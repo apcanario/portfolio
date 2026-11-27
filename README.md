@@ -1,0 +1,20 @@
+# Portfolio
+
+Pedro Canário's portfolio site: case studies of products he specified, designed and shipped with AI doing the typing. Each project repo owns its own case study in a `portfolio/` folder. This repo fetches those folders, checks them, and builds one static site.
+
+- The spec: `docs/PLAN.md`
+- What a project repo must provide: `docs/CONTRACT.md`
+- Rows to build: `docs/BACKLOG.md`. What ran: `docs/CHANGELOG.md`. How a chat runs: `docs/RUN.md`
+- Which repos feed the site: `sources.toml`
+- A worked example of a project folder: `examples/portfolio/`
+- The hand-built first version of the site, the content source for row C3: `reference/current-site/`
+
+## Hard rules
+
+1. Content and frontend are separate. A project is a folder of data. Adding, removing or reordering a project edits no code.
+2. Python standard library plus Playwright for checks. No framework, no bundler, no CDN at run time. Static files on GitHub Pages.
+3. One theme file, `design/theme.css`. No page gets its own CSS.
+4. Every diagram is declared as data and drawn at build time. None is drawn by hand.
+5. Nothing is published that fails `check.py`. A project that fails keeps its last good snapshot; the others still update.
+6. No number, name or quote that is not in a project's `portfolio/` folder. The builder invents nothing.
+7. Nothing is built that is not a row of `docs/BACKLOG.md`.

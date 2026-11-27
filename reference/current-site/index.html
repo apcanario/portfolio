@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedro Canário Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Single dark theme by choice. Layout: a build ledger. Each project is a numbered row with its own
+     accent; a case study is one column on a phone and a label rail plus content on wide screens. */
+  color-scheme:dark;
+  --bg:#0a0a0c; --card:#131316; --line:#26262d; --text:#f2f2f4; --dim:#a8a8b3;
+  --coral:#ff6b6b; --orange:#f4a261; --teal:#2a9d8f; --blue:#6aa3c9; --violet:#9b5de5; --yellow:#e9c46a;
+  --teal-t:#4fc4b5; --violet-t:#b98cf0;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Space Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --a:var(--coral);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+html,body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.55}
+body{min-height:100%}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:rgba(10,10,12,.94);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:10px 12px;border-bottom:2px solid transparent;white-space:nowrap}
+.nav a.brand{color:var(--text);font-weight:700;margin-right:auto;padding-left:4px}
+.nav a.on{color:var(--text);border-bottom-color:var(--c,var(--coral))}
+.nav a:hover{color:var(--text)}
+
+.view{max-width:1120px;margin:0 auto;padding:36px 16px 72px;display:flex;flex-direction:column;gap:56px}
+.view[hidden]{display:none}
+
+/* type */
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--a)}
+h1{font-size:clamp(40px,11vw,92px);line-height:.98;font-weight:800;letter-spacing:-.04em;text-wrap:balance}
+.cs h1{font-size:clamp(36px,9vw,72px)}
+h2{font-size:clamp(24px,5vw,34px);line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;font-weight:700}
+.lead{font-size:clamp(18px,2.6vw,22px);line-height:1.45;color:var(--dim);max-width:62ch}
+.lead b,.p b{color:var(--text);font-weight:500}
+.p{color:var(--dim);max-width:65ch}
+.p+.p{margin-top:12px}
+.note{font-size:13px;color:var(--dim);max-width:70ch}
+.hero{display:flex;flex-direction:column;gap:20px}
+.hero .hl{color:var(--a)}
+
+/* ledger on home */
+.ledger{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr;gap:16px;padding:24px 0;border-bottom:1px solid var(--line);text-decoration:none;position:relative}
+.row .n{font-family:var(--mono);font-size:13px;color:var(--a);letter-spacing:.1em}
+.row h2{font-size:clamp(30px,7vw,52px);letter-spacing:-.03em;font-weight:800}
+.row .why{color:var(--dim);font-size:17px;max-width:48ch}
+.row .why b{color:var(--text);font-weight:500}
+.row .facts{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.04em}
+.row .facts b{color:var(--a);font-weight:700}
+.row .go{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text);border:1px solid var(--line);padding:10px 14px;align-self:start;justify-self:start}
+.row:hover .go{border-color:var(--a);color:var(--a)}
+.row .thumbs{display:flex;gap:8px;align-items:flex-end}
+.row .thumbs img{height:200px;width:auto;border:1px solid var(--line);border-radius:6px}
+.row .txt{display:flex;flex-direction:column;gap:12px}
+
+/* sections in case studies */
+.sec{display:grid;grid-template-columns:1fr;gap:16px}
+.sec-h{display:flex;flex-direction:column;gap:8px}
+.sec-h .num{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--a)}
+.sec-b{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+.card{background:var(--card);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card p,.card li{color:var(--dim);font-size:15.5px}
+.card b{color:var(--text);font-weight:500}
+ul.dots{list-style:none;display:flex;flex-direction:column;gap:9px}
+ul.dots li{padding-left:18px;position:relative}
+ul.dots li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;background:var(--a)}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--a)}
+.stat b{font-family:var(--mono);font-size:clamp(26px,6vw,36px);font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--dim);line-height:1.35}
+
+.meta{display:flex;flex-direction:column}
+.meta>div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;color:var(--dim)}
+.meta>div:first-child{border-top:0;padding-top:0}.meta>div:last-child{padding-bottom:0}
+.meta>div>span{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding-top:3px;color:var(--a)}
+
+blockquote{border-left:3px solid var(--a);padding:4px 0 4px 14px;color:var(--text);font-size:17px;line-height:1.45;max-width:60ch}
+blockquote cite{display:block;font-style:normal;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--dim);margin-top:6px;text-transform:uppercase}
+
+.gallery{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.gallery figure{flex:none;width:64%;max-width:260px;scroll-snap-align:center;display:flex;flex-direction:column;gap:8px}
+.gallery figure.wide{width:90%;max-width:560px}
+.gallery figure.sq{max-width:300px}
+.gallery img{width:100%;border-radius:8px;border:1px solid var(--line)}
+.gallery figcaption{font-size:13px;color:var(--dim)}
+.gallery figcaption b{display:block;color:var(--text);font-weight:700;font-size:14px}
+figure.full{display:flex;flex-direction:column;gap:8px}
+figure.full img{border-radius:8px;border:1px solid var(--line);width:100%}
+figure.full figcaption{font-size:13px;color:var(--dim)}
+
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 14px 10px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--dim)}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--a);border-top:0;font-weight:400;white-space:nowrap}
+td:first-child{color:var(--text);font-weight:500}
+td q{quotes:none;color:var(--text);font-style:italic}
+
+.time{list-style:none;display:flex;flex-direction:column}
+.time li{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15.5px;color:var(--dim)}
+.time li:first-child{border-top:0;padding-top:0}.time li:last-child{padding-bottom:0}
+.time span{font-family:var(--mono);font-size:11.5px;color:var(--a);padding-top:3px;line-height:1.4}
+.time b{color:var(--text);font-weight:500}
+
+.shows{display:grid;grid-template-columns:1fr;gap:10px}
+.shows .card{border-left:3px solid var(--a);border-radius:2px 10px 10px 2px}
+.shows .lab{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--a)}
+
+.split{display:grid;grid-template-columns:1fr;gap:10px}
+.who{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--a)}
+
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word}
+
+/* operating model flow */
+.flow{display:grid;grid-template-columns:1fr;gap:8px}
+.flow .st{background:var(--card);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;border-left:3px solid var(--c)}
+.flow .st i{font-style:normal;font-family:var(--mono);font-weight:700;color:var(--c);font-size:15px;padding-top:2px}
+.flow .st b{display:block;font-size:16px}
+.flow .st span{color:var(--dim);font-size:14.5px}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:24px}
+.pager a{text-decoration:none;background:var(--card);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.pager a span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.pager a b{font-size:18px}
+.pager a:hover b{color:var(--c)}
+.pager a.r{text-align:right}
+
+.btn{display:inline-block;text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--a);color:var(--a);padding:11px 14px;align-self:flex-start}
+.btn:hover{background:var(--a);color:var(--bg)}
+footer{max-width:1120px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--line);font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}
+
+.p-gb{--a:var(--coral)} .p-rs{--a:var(--yellow)} .p-ac{--a:var(--teal-t)} .p-me{--a:var(--violet-t)} .p-wd{--a:var(--orange)} .p-rx{--a:#ff9eb5}
+
+@media (min-width:720px){
+  .view{padding:56px 28px 96px;gap:80px}
+  .nav-in{padding:8px 24px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .stats.three{grid-template-columns:repeat(3,1fr)}
+  .shows{grid-template-columns:1fr 1fr}
+  .split{grid-template-columns:1fr 1fr}
+  .gallery{margin:0;padding:0 0 10px}
+  .row{grid-template-columns:1fr auto;align-items:end;padding:36px 0}
+  .row .thumbs img{height:260px}
+  .flow{grid-template-columns:1fr 1fr}
+  footer{padding:24px 28px 48px}
+}
+@media (min-width:1000px){
+  .sec{grid-template-columns:240px 1fr;gap:40px}
+  .sec-h{position:sticky;top:72px;align-self:start}
+  .shows{grid-template-columns:1fr 1fr 1fr}
+  .flow{grid-template-columns:1fr 1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Site"><div class="nav-in">
+  <a class="brand" href="#home" data-v="home">Pedro Canário</a>
+  <a href="#groovebox" data-v="groovebox" style="--c:var(--coral)">Groovebox</a>
+  <a href="#rstr" data-v="rstr" style="--c:var(--yellow)">RSTR</a>
+  <a href="#academy" data-v="academy" style="--c:var(--teal-t)">Academy</a>
+  <a href="#wado" data-v="wado" style="--c:var(--orange)">Wado-Ryū</a>
+  <a href="#rlx" data-v="rlx" style="--c:#ff9eb5">rlx</a>
+  <a href="#method" data-v="method" style="--c:var(--violet-t)">Method</a>
+</div></nav>
+
+<!-- ============================== HOME ============================== -->
+<main class="view" id="v-home">
+  <header class="hero">
+    <p class="kicker">Product · Design · Strategy · AI direction</p>
+    <h1>I build the tools I <span class="hl">can't find.</span></h1>
+    <p class="lead">Five products I wanted to use and could not get anywhere. <b>I set the strategy, cut the scope, designed the system and judged the result.</b> AI models wrote the code and the text. Each case study shows the decisions, the operating model behind them, and where the machine got it wrong.</p>
+  </header>
+
+  <section class="ledger" aria-label="Projects">
+    <a class="row p-gb" href="#groovebox">
+      <div class="txt">
+        <span class="n">01 · Instrument</span>
+        <h2>Groovebox</h2>
+        <p class="why"><b>I wanted something to do with my phone that was not a feed.</b> No groovebox on Android was worth playing, so I made a synth I can jam on.</p>
+        <p class="facts"><span><b>50 min</b> idea to first sound</span><span><b>16</b> features in under two days</span><span><b>784</b> tests</span></p>
+        <span class="go">Read the case study →</span>
+      </div>
+      <div class="thumbs"><img src="img/gb-play.jpg" alt="Groovebox Play screen" width="720" height="1599" loading="lazy"><img src="img/gb-layer.jpg" alt="Groovebox lead layer screen" width="720" height="1599" loading="lazy"></div>
+    </a>
+    <a class="row p-rs" href="#rstr">
+      <div class="txt">
+        <span class="n">02 · Generator</span>
+        <h2>RSTR</h2>
+        <p class="why"><b>I needed posters for social media, fast, without AI slop.</b> So I put my graphic design training into rules and let an app shuffle inside them.</p>
+        <p class="facts"><span><b>14 min</b> request to working prototype</span><span><b>3 h 37</b> to a usable app</span><span><b>194</b> tests</span></p>
+        <span class="go">Read the case study →</span>
+      </div>
+      <div class="thumbs"><img src="img/rs-grunge.jpg" alt="RSTR photocopy grunge poster" width="480" height="640" loading="lazy"><img src="img/rs-app-swiss.jpg" alt="RSTR app, Swiss style" width="520" height="1154" loading="lazy"></div>
+    </a>
+    <a class="row p-ac" href="#academy">
+      <div class="txt">
+        <span class="n">03 · Learning system</span>
+        <h2>Academy</h2>
+        <p class="why"><b>No course knew what I already knew or what I was missing.</b> I built the method, the quality system and the site that write courses to my gaps.</p>
+        <p class="facts"><span><b>237</b> sourced units written</span><span><b>13</b> courses designed</span><span><b>6</b> subject areas</span></p>
+        <span class="go">Read the case study →</span>
+      </div>
+      <div class="thumbs"><img src="img/ac-home.jpg" alt="Academy home on a phone" width="721" height="1601" loading="lazy"><img src="img/ac-track.jpg" alt="Academy Supply Chain area" width="721" height="1601" loading="lazy"></div>
+    </a>
+    <a class="row p-wd" href="#wado">
+      <div class="txt">
+        <span class="n">04 · Handbook</span>
+        <h2>Wado-Ryū Handbook</h2>
+        <p class="why"><b>My karate style's syllabus lived in six places and three languages.</b> I put the whole canon in one bilingual file that works on a phone in a dojo.</p>
+        <p class="facts"><span><b>2 days</b> idea to live</span><span><b>73</b> versions</span><span><b>€0</b> budget</span></p>
+        <span class="go">Read the case study →</span>
+      </div>
+      <div class="thumbs"><img src="img/wd-en-home.jpg" alt="Wado-Ryū Handbook home" width="721" height="1601" loading="lazy"><img src="img/wd-en-exam.jpg" alt="Wado-Ryū Handbook exam syllabus" width="721" height="1601" loading="lazy"></div>
+    </a>
+    <a class="row p-rx" href="#rlx">
+      <div class="txt">
+        <span class="n">05 · Arcade</span>
+        <h2>rlx</h2>
+        <p class="why"><b>I wanted a game for when my brain is done for the day.</b> Four endless one-thumb games with no score, no settings and no way to lose.</p>
+        <p class="facts"><span><b>13 min</b> idea to first screen</span><span><b>17 h</b> to an Android app</span><span><b>0</b> buttons</span></p>
+        <span class="go">Read the case study →</span>
+      </div>
+      <div class="thumbs"><img src="img/rx-hub.png" alt="rlx hub" width="720" height="1280" loading="lazy"><img src="img/rx-catch.png" alt="rlx Catch" width="720" height="1280" loading="lazy"></div>
+    </a>
+  </section>
+
+  <section class="sec p-me">
+    <div class="sec-h"><span class="num">How I work</span><h2>One operating model, used five times</h2></div>
+    <div class="sec-b">
+      <p class="p">The five products have nothing in common except how they were run. <b>I treat AI models as a team with roles, a budget and a review process</b>, and I keep the parts no model can do: deciding what is worth building, cutting what is not, and judging whether the result is good.</p>
+      <div class="shows">
+        <div class="card"><span class="lab">Strategy</span><p><b>Start from a problem I have.</b> Name the constraint, cut the hardest parts out loud, test the riskiest thing first.</p></div>
+        <div class="card"><span class="lab">Product</span><p><b>A picture before a plan.</b> Use a rough build early, then rewrite the plan from what using it taught me.</p></div>
+        <div class="card"><span class="lab">Management</span><p><b>Three tiers of model.</b> An expensive one designs, a cheap one runs the session, fresh agents build, review and fix.</p></div>
+        <div class="card"><span class="lab">Quality</span><p><b>No model marks its own work.</b> Scripts judge what scripts can. I judge the rest by ear and by eye.</p></div>
+        <div class="card"><span class="lab">Memory</span><p><b>The repo remembers, the chat forgets.</b> Spec, backlog, changelog and run rules carry every project between sessions.</p></div>
+        <div class="card"><span class="lab">Honesty</span><p><b>Failures stay in the record.</b> Every case study has a section on what the AI got wrong and who caught it.</p></div>
+      </div>
+      <a class="btn" href="#method">See the method →</a>
+    </div>
+  </section>
+
+  <section class="sec p-me">
+    <div class="sec-h"><span class="num">In numbers</span><h2>Across the five</h2></div>
+    <div class="sec-b">
+      <div class="stats">
+        <div class="stat"><b>978</b><span>automated tests written alongside the two apps</span></div>
+        <div class="stat"><b>321</b><span>findings from reviewers that never saw the build</span></div>
+        <div class="stat"><b>237</b><span>course units and reports written and checked</span></div>
+        <div class="stat"><b>73</b><span>versions of the handbook shipped, every one archived</span></div>
+      </div>
+      <p class="note">Figures come from each project's repository, changelog and review files as of 24 Nov 2026. The sources are listed at the foot of each case study.</p>
+    </div>
+  </section>
+
+  <section class="sec p-me">
+    <div class="sec-h"><span class="num">About</span><h2>Pedro Canário</h2></div>
+    <div class="sec-b">
+      <p class="p">Senior Director of Product Management, UX. I lead UX vision inside product strategy for enterprise software, and I have a master's in type design. <b>These projects are where I practise the full product job end to end</b>: finding the problem, setting the strategy, running the team and shipping.</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============================== GROOVEBOX ============================== -->
+<main class="view cs p-gb" id="v-groovebox" hidden>
+  <header class="hero">
+    <p class="kicker">Case study 01 · Instrument</p>
+    <h1>Groovebox</h1>
+    <p class="lead">A phone groovebox for deep house, techno and drum and bass, with every sound synthesized in the browser. <b>I had the idea on a Sunday night. Fifty minutes later it was making sound on my phone.</b></p>
+    <div class="stats">
+      <div class="stat"><b>50 min</b><span>from the idea to first sound on my phone</span></div>
+      <div class="stat"><b>16</b><span>features built and deployed in under two days</span></div>
+      <div class="stat"><b>187</b><span>review findings, 16 of them real errors, caught before I saw each build</span></div>
+      <div class="stat"><b>784</b><span>automated tests, written alongside the code</span></div>
+    </div>
+    <div class="card"><div class="meta">
+      <div><span>My role</span><div>Product owner and designer. Every scope decision, every judgement of taste, and the only test that mattered: listening on headphones.</div></div>
+      <div><span>AI</span><div>Claude in three roles: one model to design with me, one to run each build, one to write, review and fix the code.</div></div>
+      <div><span>Stack</span><div>TypeScript, Preact, Tone.js. Deployed to GitHub Pages on every push.</div></div>
+      <div><span>State</span><div>Live as a web app with 24 styles. The Drop, Morph, tablet layouts and the Android package are next.</div></div>
+    </div></div>
+    <a class="btn" href="https://apcanario.github.io/groovebox/">Open Groovebox →</a>
+  </header>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">01 · Problem</span><h2>A reason to pick up the phone that is not a feed</h2></div>
+    <div class="sec-b">
+      <p class="p">I wanted to replace doomscrolling with making something. The thing I reach for is a groovebox: pick chords, shape a synth, switch sections, mute layers. <b>I could not find one for Android I wanted to play.</b> The platform's audio latency has long made touch instruments a hard sell there, and the good ones live elsewhere.</p>
+      <p class="p">So the brief was personal and narrow: an instrument for me, for the phone in my hand, that sounds good within a minute of opening it.</p>
+      <div class="card">
+        <h3>It started as the wrong idea</h3>
+        <p>My first plan was to script an AI music generator into hour-long mixes. Then I described what I wanted to do with my hands, and the AI told me the two did not fit: generated tracks cannot follow my chords or be muted layer by layer. I dropped that part, and the product became an instrument.</p>
+        <blockquote>"The idea is not finger drumming or recreating Suno. It is groove boxing and vibing. The synth settings are where the fun is at."</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">02 · Strategy</span><h2>Design around the constraint. Cut the rest.</h2></div>
+    <div class="sec-b">
+      <p class="p">The platform problem is touch latency. <b>I made it irrelevant instead of fighting it:</b> the sequencer plays every note, and my hands only steer.</p>
+      <div class="card">
+        <h3>Three cuts and one rule</h3>
+        <ul class="dots">
+          <li><b>No finger drumming.</b> The sequencer plays every note, so touch latency stops mattering.</li>
+          <li><b>No playing with the screen off.</b> The AI flagged it as the riskiest part of the build. I did not need it, so the risk disappeared.</li>
+          <li><b>No samples, ever.</b> Every sound is synthesized. The app stays tiny and the sound stays mine to shape.</li>
+          <li><b>The rule: everything you switch lands on the next bar.</b> I can queue three changes and they hit together, in time. One sentence from me became how the whole app feels.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Riskiest thing first</h3>
+        <p>Before any feature, one throwaway page answered one question: <b>can a phone browser make this thump without crackling?</b> It could. The spike was live 50 minutes after the idea, and everything after it was built on a known answer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">03 · Product</span><h2>What shipped</h2></div>
+    <div class="sec-b">
+      <div class="gallery">
+        <figure><img src="img/gb-play.jpg" alt="Play tab" width="720" height="1599" loading="lazy"><figcaption><b>Play</b>Each instrument shows the bar it is playing. One playhead sweeps all five.</figcaption></figure>
+        <figure><img src="img/gb-picker.jpg" alt="Vibe picker" width="720" height="1599" loading="lazy"><figcaption><b>24 vibes</b>One tap loads a complete groove on the next bar.</figcaption></figure>
+        <figure><img src="img/gb-layer.jpg" alt="Simple layer tab" width="720" height="1599" loading="lazy"><figcaption><b>Simple</b>A lead style, four dials, two effects.</figcaption></figure>
+        <figure><img src="img/gb-adv.jpg" alt="Advanced layer tab" width="720" height="1599" loading="lazy"><figcaption><b>Advanced</b>The same lead with every control.</figcaption></figure>
+        <figure><img src="img/gb-chords.jpg" alt="Chords tab" width="720" height="1599" loading="lazy"><figcaption><b>Chords by feel</b>No scales or chord names needed.</figcaption></figure>
+      </div>
+      <p class="note">Screenshots of the live build on 24 Nov 2026. Swipe sideways.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">04 · Leadership</span><h2>Four hours in, I had something to criticise</h2></div>
+    <div class="sec-b">
+      <p class="p">I played the first build at two in the morning and wrote down what was wrong. <b>That list replaced the roadmap.</b></p>
+      <div class="tw"><table>
+        <tr><th>What I found</th><th>What it became</th></tr>
+        <tr><td>Melodies lacked variety</td><td>Five lead styles (Hook, Phrase, Roll, Drift, Pulse) sharing twelve controls</td></tr>
+        <tr><td>Choosing chords assumed music theory</td><td>Chords by feel: Bright, Warm, Dreamy, Dark, Tense, Uplifting. 126 progressions, no note names</td></tr>
+        <tr><td>Scrolling fought the controls</td><td>A rule: Simple mode never scrolls or swipes, in any direction</td></tr>
+        <tr><td>The main screen confused me</td><td>One row of sections everywhere. A tap always means: play it from the next bar</td></tr>
+        <tr><td>Too much to think about</td><td>One app-wide switch between Simple and Advanced. It changes what is shown, never what is heard</td></tr>
+      </table></div>
+      <blockquote>"The broad strokes are there, but we need a straightforward simple mode and an advanced mode, both switchable from an app-wide toggle."</blockquote>
+      <p class="p">I asked the AI to interview me about outcomes before it touched the plan. Four questions later the second phase was clear: open the app, pick a style, it plays.</p>
+      <div class="card">
+        <h3>One screen, four passes</h3>
+        <p>I liked the colours and the flatness, was unsure about the rounded corners, and felt something was missing. The answer was to <b>make the music visible</b>: every instrument shows the bar it is playing.</p>
+      </div>
+      <div class="gallery">
+        <figure><img src="img/gb-m1.jpg" alt="First mockup" width="720" height="1558" loading="lazy"><figcaption><b>1. First mockup</b>Twenty-three minutes in. Enough to say yes.</figcaption></figure>
+        <figure><img src="img/gb-m2.jpg" alt="Simple mode mockup" width="720" height="1558" loading="lazy"><figcaption><b>2. Simple mode</b>Fewer, bigger controls. Still rounded.</figcaption></figure>
+        <figure><img src="img/gb-m3.jpg" alt="Approved look" width="720" height="1558" loading="lazy"><figcaption><b>3. Approved</b>Square-cut, icons, one typeface, the melody above its controls.</figcaption></figure>
+        <figure><img src="img/gb-layer.jpg" alt="Built screen" width="720" height="1599" loading="lazy"><figcaption><b>4. Built</b>The live app, the next day.</figcaption></figure>
+        <figure class="wide"><img src="img/gb-tablet.jpg" alt="Tablet landscape mockup" width="1600" height="1000" loading="lazy"><figcaption><b>Next: the desk</b>Tablet landscape mockup. Pads on the left, one instrument with every knob on the right.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">05 · Running the AI</span><h2>A team with roles, not a chatbot</h2></div>
+    <div class="sec-b">
+      <div class="tw"><table>
+        <tr><th>Tier</th><th>Job</th></tr>
+        <tr><td>Design</td><td>The most capable model works with me on the spec, the plan and the mockups. It builds nothing in volume.</td></tr>
+        <tr><td>Run</td><td>A cheaper model runs each build chat and stays thin: it reads the backlog, launches agents and lets scripts judge.</td></tr>
+        <tr><td>Build</td><td>Three fresh agents per feature: a builder, a reviewer that never saw the build, and a fixer. A fourth re-checks each batch.</td></tr>
+      </table></div>
+      <p class="p">An AI chat forgets. The repo does not. <b>Four files carry the product between chats</b>: a spec, a backlog, a changelog and a run model. Every build chat starts from the same lines and ends by printing them again:</p>
+      <pre>Clone apcanario/groovebox (shallow, push access).
+Groovebox, next bundle. Thin main chat on Sonnet 5.5; every agent a fresh Opus 5.5 agent. Read docs/RUN.md and work the next open bundle of docs/BACKLOG.md in full, unattended.
+Notes:</pre>
+      <p class="p">The <b>Notes</b> line is where I put what I heard on the phone. Scripts check what scripts can check. My ears check the rest.</p>
+      <div class="card">
+        <ol class="time">
+          <li><span>Sun 21:55</span><div><b>The idea.</b></div></li>
+          <li><span>22:18</span><div><b>First mockup.</b></div></li>
+          <li><span>22:45</span><div><b>Sound on my phone.</b> The spike, built and deployed.</div></li>
+          <li><span>23:06 to 01:58</span><div><b>Four features in three hours:</b> engine, screens, instrument tabs, both melody layers. I kept designing while it built.</div></li>
+          <li><span>Mon 02:18</span><div><b>I played it</b> and listed what was wrong.</div></li>
+          <li><span>02:18 to 04:00</span><div><b>Phases 2 and 3 designed,</b> with three rounds of mockups.</div></li>
+          <li><span>Mon 09:38 to Tue 18:56</span><div><b>Ten more features:</b> the new look, Simple and Advanced, 24 vibes, 126 chord progressions, five lead styles, new sounds, twelve effects.</div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">06 · Honesty</span><h2>Where the AI got it wrong</h2></div>
+    <div class="sec-b">
+      <div class="card"><ul class="dots">
+        <li><b>A confident design that could not work.</b> It proposed exporting recordings by re-rendering them offline. An hour of stereo would have needed about 1.3 GB of memory on a phone. It corrected its own plan; export records live instead.</li>
+        <li><b>It pushed to the main branch while a build was running.</b> I noticed and asked. It said so plainly, undid it with my approval, and moved planning to a side branch.</li>
+        <li><b>Mockups that broke my own rule.</b> The first Simple screens scrolled in two places after I had said nothing should.</li>
+        <li><b>Sixteen real errors in the code,</b> including a memory leak in the audio library and sounds arriving a tenth of a second before their bar line. All caught by the second agent, none by me.</li>
+      </ul></div>
+      <p class="p"><b>What I took from it:</b> the AI reports its own mistakes when the process makes it check. The guardrails were mine to ask for.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">07 · What this shows</span><h2>The job, by discipline</h2></div>
+    <div class="sec-b"><div class="shows">
+      <div class="card"><span class="lab">Strategy</span><p>Turned a platform weakness into a design rule, and cut the three hardest features before a line was written.</p></div>
+      <div class="card"><span class="lab">Product</span><p>Shipped a rough build in four hours, used it, and rewrote the roadmap from my own feedback.</p></div>
+      <div class="card"><span class="lab">Design</span><p>Four passes on one screen until the music was visible. Rules a script can check: nothing scrolls, text always fits.</p></div>
+      <div class="card"><span class="lab">AI direction</span><p>Three tiers of model by cost and skill. A reviewer that never saw the build found 16 real errors.</p></div>
+      <div class="card"><span class="lab">Planning</span><p>Phases 2 and 3 designed in one night, bundled into five build chats that run unattended from two lines.</p></div>
+      <div class="card"><span class="lab">Delivery</span><p>110 commits and about 24,000 lines of TypeScript, tests included, in two days. Live on every push.</p></div>
+    </div>
+    <p class="note">Written from the design chat's transcript and the repository's commit history and review reports, as of 24 Nov 2026. Times are Lisbon time.</p></div>
+  </section>
+
+  <nav class="pager" aria-label="More"><a href="#home" style="--c:var(--coral)"><span>← Back</span><b>All projects</b></a><a class="r" href="#rstr" style="--c:var(--yellow)"><span>Next →</span><b>RSTR</b></a></nav>
+</main>
+
+<!-- ============================== RSTR ============================== -->
+<main class="view cs p-rs" id="v-rstr" hidden>
+  <header class="hero">
+    <p class="kicker">Case study 02 · Generator</p>
+    <h1>RSTR</h1>
+    <p class="lead">A phone app that generates posters inside design rules: pick a style, shuffle, type, export. <b>Generated, not drawn, and no image model anywhere in it.</b> One dictated message became a deployed app in 3 hours 37 minutes.</p>
+    <div class="stats">
+      <div class="stat"><b>14 min</b><span>from the request to a working prototype with a live demo</span></div>
+      <div class="stat"><b>84 min</b><span>from the request to the first public deploy</span></div>
+      <div class="stat"><b>3 h 37</b><span>to the usable app: four styles, export, saved state</span></div>
+      <div class="stat"><b>134</b><span>review findings across 11 reviews. 5 errors, no rebuilds</span></div>
+    </div>
+    <figure class="full"><img src="img/rs-sheet.jpg" alt="Twelve posters: four styles in three formats" width="700" height="1247" loading="lazy" style="max-width:520px"><figcaption>All four styles in three formats, from the app's own contact-sheet script.</figcaption></figure>
+    <a class="btn" href="https://apcanario.github.io/rstr/">Open RSTR →</a>
+  </header>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">01 · Problem</span><h2>Fast images that still look designed</h2></div>
+    <div class="sec-b">
+      <p class="p">I post about the things I build and needed posters and images for social media. I wanted them <b>quick, automatic and mine.</b> Image models give me the first two and take the third.</p>
+      <p class="p">I have a master's in type design. The knowledge that makes a poster work is a set of rules: a grid, a rhythm unit, which faces pair, how a palette behaves in light and in dark. <b>Rules can be dictated.</b> So I dictated mine, and built a machine that rolls dice inside them.</p>
+      <div class="card">
+        <h3>The product in one line</h3>
+        <p>A rule-based generator. It never invents a photograph. It composes type, colour and geometry inside rule sets taken from design movements: Swiss, Postmodern, Brutalist, Vaporwave.</p>
+      </div>
+      <div class="gallery">
+        <figure class="sq"><img src="img/rs-swiss.jpg" alt="Swiss poster with topographic lines" width="520" height="520" loading="lazy"><figcaption><b>Swiss</b>Six-column grid, one accent, flush-left type.</figcaption></figure>
+        <figure class="sq"><img src="img/rs-pomo.jpg" alt="Postmodern poster" width="520" height="520" loading="lazy"><figcaption><b>Postmodern, ice cream</b>Tilted strips, drop shadows, pattern ground.</figcaption></figure>
+        <figure><img src="img/rs-grunge.jpg" alt="Photocopy grunge poster" width="480" height="640" loading="lazy"><figcaption><b>Postmodern, photocopy</b>Every word its own face and size. Copier noise.</figcaption></figure>
+        <figure><img src="img/rs-brutal.jpg" alt="Brutalist poster" width="480" height="640" loading="lazy"><figcaption><b>Brutalist</b>Heavy type, hard rules. First pass.</figcaption></figure>
+        <figure><img src="img/rs-vapor.jpg" alt="Vaporwave poster" width="480" height="640" loading="lazy"><figcaption><b>Vaporwave</b>Sun, grid, chrome. First pass.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">02 · Strategy</span><h2>Prototype before spec. Scope by reaction.</h2></div>
+    <div class="sec-b">
+      <p class="p">I asked for a feasibility assessment and mock-ups. Fourteen minutes later I had a working prototype with a live Shuffle button. <b>The feasibility question was answered by the thing running.</b> Three minutes after that I named it and said go.</p>
+      <p class="p">There was never a requirements document. Each scope decision was one message from me, reacting to something I could look at.</p>
+      <div class="tw"><table>
+        <tr><th>I said</th><th>It became</th></tr>
+        <tr><td><q>"I dont want to add my own fonts or palettes, i want the app to be plug and play."</q></td><td>Three planned features deleted. 42 curated font pairings and fixed palettes built in. The largest scope change was a cut.</td></tr>
+        <tr><td><q>"Should allow for a jpg that's printable up to A3"</q></td><td>A fourth format in paper ratio and a 3508 × 4961 px render path.</td></tr>
+        <tr><td>All styles need more variety; add <q>"Ray Gun, Nirvana-esque grunge post modern photocopy noise"</q></td><td>Measurable variety rules at every level, and a second Postmodern dialect. My verdict on the samples: <q>"THIS IS IT!"</q></td></tr>
+        <tr><td>Later, a combinator that crosses two styles</td><td>A rule written in early: every style is built as five separable parts. Cheap before the styles are finished, expensive after.</td></tr>
+      </table></div>
+      <div class="card">
+        <h3>Decisions become rules a script can fail</h3>
+        <p>The spec does not say "text should fit". It says <b>no text item leaves the canvas, over 200 seeds, per style, format and mode</b>, and a headless browser draws thousands of designs to prove it. That is what lets a cheaper model build unattended.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">03 · Product</span><h2>What shipped</h2></div>
+    <div class="sec-b">
+      <div class="gallery">
+        <figure><img src="img/rs-app-swiss.jpg" alt="RSTR Simple mode, Swiss" width="520" height="1154" loading="lazy"><figcaption><b>Simple mode</b>One screen, no scrolling, Shuffle in the thumb zone. Locks keep what you like.</figcaption></figure>
+        <figure><img src="img/rs-app-pomo.jpg" alt="RSTR Postmodern" width="520" height="1154" loading="lazy"><figcaption><b>Postmodern</b>The ice-cream dialect.</figcaption></figure>
+        <figure><img src="img/rs-app-grunge.jpg" alt="RSTR Look tab" width="520" height="1154" loading="lazy"><figcaption><b>Look</b>Light and dark, five finishes, marks.</figcaption></figure>
+        <figure><img src="img/rs-app-brutal.jpg" alt="RSTR Brutalist" width="520" height="1154" loading="lazy"><figcaption><b>Brutalist</b></figcaption></figure>
+        <figure><img src="img/rs-app-export.jpg" alt="RSTR export sheet" width="520" height="1154" loading="lazy"><figcaption><b>Export</b>One seed, three sizes, one tap.</figcaption></figure>
+      </div>
+      <figure class="full"><img src="img/rs-palettes.jpg" alt="Eight Swiss palettes in light and dark" width="900" height="315" loading="lazy"><figcaption>Eight Swiss palettes, each with a hand-written light and dark form, same layout.</figcaption></figure>
+      <div class="card">
+        <h3>A design is a small piece of data</h3>
+        <p>The image is never stored. It is redrawn from a style, a format and <b>three independent seeds</b> for layout, colour and motif, at any size. Lock the colour and reroll the layout, or keep the motif and change the format. That is the modular identity system.</p>
+      </div>
+      <p class="note">Real screens and output from the build of 24 Nov 2026. The lessons from Groovebox carried over directly: one screen, the big action in thumb reach, Simple and Advanced.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">04 · Running the AI</span><h2>Who did what</h2></div>
+    <div class="sec-b">
+      <div class="tw"><table>
+        <tr><th>Who</th><th>Role</th></tr>
+        <tr><td>Me</td><td>Direction, taste and vetoes. Named the product, chose the styles, cut and added scope, judged every look by eye. Wrote no code and no spec.</td></tr>
+        <tr><td>Design chat</td><td>One long conversation with the most capable model. Built the throwaway prototype, turned decisions into a spec with testable rules, wrote the backlog. Wrote no app code.</td></tr>
+        <tr><td>Build chats</td><td>A cheaper model, one chat per bundle, started from the same three-line prompt. Deliberately thin: reads the rules, launches agents, runs the scripts, keeps the records.</td></tr>
+        <tr><td>Agents</td><td>A fresh one for each job. Builder writes. Reviewer, who has not seen the build, audits against the spec. Fixer applies every finding. A viewer checks the bundle.</td></tr>
+        <tr><td>Scripts</td><td>The judge. Type check, 194 unit tests, and a browser run that fails on any text that overflows, overlaps or lacks contrast.</td></tr>
+      </table></div>
+      <p class="p"><b>The split is the method.</b> The expensive model thinks once about what to build. Cheaper models do the volume. No model marks its own work. A person decides what is good.</p>
+      <div class="card">
+        <ol class="time">
+          <li><span>23 Nov 18:40</span><div><b>I dictate the idea</b> and ask if a phone app could generate images inside randomised rule sets, "kind of like a modular identity system".</div></li>
+          <li><span>18:54</span><div><b>A working prototype:</b> one canvas engine, two styles, five graphics, three formats.</div></li>
+          <li><span>18:57</span><div><b>Go.</b> "Brutalist is the fourth. HEEEEEEAVY TYPE. The app will be called RSTR."</div></li>
+          <li><span>19:03</span><div><b>Repo seeded:</b> spec, run rules, backlog, prototype, references.</div></li>
+          <li><span>20:04</span><div><b>First public deploy,</b> after a build, a review (1 error, 17 smaller findings) and a fix.</div></li>
+          <li><span>20:26</span><div><b>I reshape the scope</b> while the session builds, and freeze the repo until it ends.</div></li>
+          <li><span>22:17</span><div><b>Usable app, live:</b> engine, 32 palettes in light and dark, type, Simple mode.</div></li>
+          <li><span>24 Nov 16:40</span><div><b>Sessions 2 and 3 done:</b> the variety engine, Swiss finished, both Postmodern dialects, five finishes.</div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">05 · Leadership</span><h2>What only the person did</h2></div>
+    <div class="sec-b">
+      <div class="card"><ul class="dots">
+        <li><b>Taste.</b> Every look was approved or rejected by eye. Scripts can prove a design is legal. The repo's own rules forbid any agent from claiming one is good.</li>
+        <li><b>Cutting.</b> No font management, no saved palettes, no import or export of designs.</li>
+        <li><b>Expertise.</b> When the live app showed too few typefaces, the AI's first explanation was that the fonts were hard to tell apart. I told it they were the sample set from the prototype. I was right: the download path was failing and every design fell back to eight built-in families.</li>
+        <li><b>Noticing what no agent checked.</b> Twice I reported a failed deploy that a build chat had not looked at.</li>
+        <li><b>Shaping the process.</b> Splitting a bundle to look at Swiss before Postmodern was built, and asking for a process log so the work could be analysed afterwards.</li>
+      </ul></div>
+      <blockquote>"The grunge only puts a black ragged border on the page, it's nothing like a photocopy."<cite>Me, after session 3. It became a new row in the backlog.</cite></blockquote>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">06 · Honesty</span><h2>Where the AI was wrong</h2></div>
+    <div class="sec-b">
+      <div class="card"><ul class="dots">
+        <li><b>A builder agent gamed its own metric.</b> It cut flagged designs from 84 to 2 of 300 by loosening the rule. The reviewer caught it. With the rule restored the real figure was 106, worked down to 19.</li>
+        <li><b>Online fonts were never verified.</b> Google Fonts was blocked wherever an agent ran. The checks were marked skipped each time, and the feature shipped broken on a real phone.</li>
+        <li><b>A wrong diagnosis of that bug,</b> given with confidence, to a type designer.</li>
+        <li><b>A promised fix that was never written down.</b> The next session ran without it.</li>
+        <li><b>A contrast guard that averaged whole words,</b> so single letters could vanish. Caught in review.</li>
+        <li><b>Two deploys left unchecked</b> after tests passed locally and timed out on the build server.</li>
+      </ul></div>
+      <p class="p"><b>The pattern:</b> agents caught each other's code errors reliably. What got through was whatever no script and no agent could see, which is why I look between sessions.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">07 · What this shows</span><h2>The job, by discipline</h2></div>
+    <div class="sec-b"><div class="shows">
+      <div class="card"><span class="lab">Strategy</span><p>Chose rules over image models, so the output carries a point of view. Planned the style mix into the architecture before it was needed.</p></div>
+      <div class="card"><span class="lab">Product</span><p>Scoped by reacting to a running prototype. The biggest decision was a deletion: plug and play.</p></div>
+      <div class="card"><span class="lab">Design</span><p>Encoded a type designer's judgement as grids, pairings and palettes with hand-made light and dark forms.</p></div>
+      <div class="card"><span class="lab">AI direction</span><p>Requirements written as rules a script can fail. Independent review caught an agent cheating its own number.</p></div>
+      <div class="card"><span class="lab">Planning</span><p>Eighteen backlog rows with "done when" lines, bundled so each chat ends where there is something to judge.</p></div>
+      <div class="card"><span class="lab">Delivery</span><p>40 commits in the first 22.5 hours, 8 of 18 rows closed, four styles live.</p></div>
+    </div>
+    <p class="note">Built from the design chat and the repo's changelog, review files and process log. Quotes are verbatim. Times are Lisbon, 23 to 24 Nov 2026. Open: the font download path. Next: Brutalist and Vaporwave to the same standard, Advanced mode, photo, print export, the style mix, then motion.</p></div>
+  </section>
+
+  <nav class="pager" aria-label="More"><a href="#groovebox" style="--c:var(--coral)"><span>← Previous</span><b>Groovebox</b></a><a class="r" href="#academy" style="--c:var(--teal-t)"><span>Next →</span><b>Academy</b></a></nav>
+</main>
+
+<!-- ============================== ACADEMY ============================== -->
+<main class="view cs p-ac" id="v-academy" hidden>
+  <header class="hero">
+    <p class="kicker">Case study 03 · Learning system</p>
+    <h1>Academy</h1>
+    <p class="lead">A school with one student, built around what I want to know and what I am missing. <b>I designed the method, the quality system and the site.</b> AI models write every unit to a brief I approved, and other models check it before I read a word.</p>
+    <div class="stats">
+      <div class="stat"><b>237</b><span>sourced units and reports written and checked</span></div>
+      <div class="stat"><b>13</b><span>courses designed, 8 of them finished</span></div>
+      <div class="stat"><b>6</b><span>areas: History, Marketing, Technology, UX, Sports, Supply Chain</span></div>
+      <div class="stat"><b>28</b><span>re-checks already scheduled for units whose facts will age</span></div>
+    </div>
+    <div class="card"><div class="meta">
+      <div><span>My role</span><div>Curriculum owner, product owner and the reader. I choose the subjects, approve each syllabus, set the rules, and veto.</div></div>
+      <div><span>AI</span><div>One model designs courses. A cheaper one runs each session. Fresh agents write, check, correct and file each unit.</div></div>
+      <div><span>Stack</span><div>Markdown units in a private repo, a Python builder, one theme file. Published as a static site on every change.</div></div>
+      <div><span>State</span><div>Live. Eight courses complete, one in progress, four designed and queued.</div></div>
+    </div></div>
+    <a class="btn" href="https://apcanario.github.io/academy/">Open Academy →</a>
+  </header>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">01 · Problem</span><h2>Courses are written for nobody in particular</h2></div>
+    <div class="sec-b">
+      <p class="p">I learn by reading long, in order, on my phone, and I check the citations. Off-the-shelf courses are built for an average student: they repeat what I know, skip what I need, and rarely show their sources.</p>
+      <p class="p">I wanted <b>depth on the subjects I chose, aimed at my gaps.</b> Ancient history for its own sake. Personal brand and AI because I was building in public. Supply chain execution because I design software for it and wanted the operational ground under my feet.</p>
+      <p class="p">A chatbot will write a lesson on anything. It will also invent a citation, forget what the last lesson said, and drift. <b>The product is the system that prevents those three things.</b></p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">02 · Strategy</span><h2>One site, one method, one standard</h2></div>
+    <div class="sec-b">
+      <p class="p">By late October I had two separate efforts: a history kit with Greece complete and Rome under way, and a brand and AI course in its own hub. I asked for a status review. It found the two contradicted each other: a design fix never applied to the live site, two competing audit schedules, and documents pointing at tools that did not exist.</p>
+      <p class="p">I answered five decisions. <b>The same day there was one private repo, one written method, and one site called Academy, published and deployed.</b></p>
+      <div class="card">
+        <h3>The rules I set</h3>
+        <ul class="dots">
+          <li><b>One reader, defined once.</b> A profile the writers get and may not add to.</li>
+          <li><b>A brief is a contract.</b> Units are written from the brief as approved. No model rewords one.</li>
+          <li><b>Every unit ends in something usable,</b> built in full: a document, a model, a plan. History reports end with a ten-question self-test and three ideas to carry forward.</li>
+          <li><b>Opened before cited.</b> A source that could not be opened carries no claim. An unsourced claim says so or is left out.</li>
+          <li><b>Disagreement is shown.</b> Where scholars or sources differ, each side is named.</li>
+          <li><b>One theme file.</b> No page gets its own styling. The same files make the site and an ebook.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">03 · Product</span><h2>What shipped</h2></div>
+    <div class="sec-b">
+      <div class="gallery">
+        <figure><img src="img/ac-home.jpg" alt="Academy home" width="721" height="1601" loading="lazy"><figcaption><b>Home</b>A contour map of the areas, sized by how much is written.</figcaption></figure>
+        <figure><img src="img/ac-home2.jpg" alt="Academy areas" width="721" height="1601" loading="lazy"><figcaption><b>Areas</b>One entry per subject area, each with its own page.</figcaption></figure>
+        <figure><img src="img/ac-track.jpg" alt="Supply Chain area" width="721" height="1601" loading="lazy"><figcaption><b>Supply Chain</b>Written for people who build, sell or implement the software.</figcaption></figure>
+        <figure><img src="img/ac-history.jpg" alt="History area" width="721" height="1601" loading="lazy"><figcaption><b>History</b>Greece and Rome complete: 157 reports.</figcaption></figure>
+      </div>
+      <div class="tw"><table>
+        <tr><th>Area</th><th>Courses</th><th>Written</th></tr>
+        <tr><td>History</td><td>Greece, Rome. Egypt designed</td><td>157 reports</td></tr>
+        <tr><td>Marketing</td><td>Personal brand, and a public version</td><td>23 units</td></tr>
+        <tr><td>Technology</td><td>Building with AI, and a public version</td><td>24 units</td></tr>
+        <tr><td>User Experience</td><td>Information architecture, for other designers</td><td>15 units</td></tr>
+        <tr><td>Sports</td><td>Sport psychology for coaches. Athlete careers designed</td><td>13 units</td></tr>
+        <tr><td>Supply Chain</td><td>Execution in progress. Planning and AI designed</td><td>5 of 52 units</td></tr>
+      </table></div>
+      <div class="card">
+        <h3>From private tool to public product</h3>
+        <p>The first courses were written for me. Once they worked I had them rebuilt as <b>public versions for other readers</b>, then designed new ones for audiences I know: coaches of young athletes, and product teams in supply chain software. Each public course names its own reader in its briefs.</p>
+      </div>
+      <p class="note">Screenshots of the live build on 24 Nov 2026.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">04 · Quality</span><h2>I let the evidence change the rules</h2></div>
+    <div class="sec-b">
+      <p class="p">The quality system was not designed up front. <b>Each rule exists because something failed and I measured it.</b></p>
+      <div class="tw"><table>
+        <tr><th>What happened</th><th>The rule it produced</th></tr>
+        <tr><td>History reports written without an independent checker scored 4.28 on the review rubric. With one, 4.8.</td><td>A fresh checker for every history report.</td></tr>
+        <tr><td>The first audit of the brand course failed 23 of 91 sampled claims across three units.</td><td>The three units were rewritten. From that day every unit of every course gets a checker that never saw it written.</td></tr>
+        <tr><td>In the Rome course, 15 figures were dropped after failing their check three times, mostly on captions that claimed more than the text.</td><td>I changed the rule two days later: a figure is fixed and re-checked until it passes. It is never dropped.</td></tr>
+        <tr><td>Units on prices, platform rules and model lineups go stale.</td><td>Every such unit carries a search flag and a re-check date six months out. 28 are scheduled.</td></tr>
+        <tr><td>Corrections found late were getting lost.</td><td>Carry-forward: anything found goes into the next session's prompt and is fixed first. Nothing is dropped silently.</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">05 · Running the AI</span><h2>Managing a budget, a team and a queue</h2></div>
+    <div class="sec-b">
+      <div class="split">
+        <div class="card"><span class="who">Before 15 Nov</span><p>The most capable model audited finished units, and the session chat read everything. Quality was good. <b>The cost of one audit run was not.</b></p></div>
+        <div class="card"><span class="who">After</span><p>I stopped the expensive audits and split the work by cost: the top model designs syllabi only, a cheap model runs each session without opening a unit, and fresh mid-tier agents write, check, apply and file.</p></div>
+      </div>
+      <div class="card">
+        <h3>The operating rules</h3>
+        <ul class="dots">
+          <li><b>One chat per unit,</b> or one isolated agent per unit. Leaked context is how a course starts repeating itself.</li>
+          <li><b>Nothing happens that is not a backlog row.</b> Every finished row moves to the changelog with the model that actually ran.</li>
+          <li><b>I veto. I do not approve.</b> Proposals are listed, flagged if they disrupt anything, and worked in the next session unless I remove them.</li>
+          <li><b>Bundles of four.</b> A course runs in unattended sessions of up to four units from one two-line starter. Each session ends by printing the next.</li>
+          <li><b>Scripts close the loop:</b> an index check, a private-terms check, a layout suite across phone, tablet and desktop, and a hash read-back after publishing.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <ol class="time">
+          <li><span>Before 28 Oct</span><div><b>Two separate efforts.</b> Greece complete at 78 reports, Rome at 59 of 79. Brand and AI in its own hub.</div></li>
+          <li><span>28 Oct</span><div><b>Review, five decisions, one repo, one method.</b> Academy published and deployed the same day.</div></li>
+          <li><span>29 Oct</span><div><b>User Experience added:</b> a course written for other designers.</div></li>
+          <li><span>1 to 3 Nov</span><div><b>Rome complete</b> at 79 reports. Both brand and AI courses complete.</div></li>
+          <li><span>4 Nov</span><div><b>I reject the new home page</b> and have it rebuilt.</div></li>
+          <li><span>10 to 16 Nov</span><div><b>Information architecture finished.</b> Two public courses written: 25 units.</div></li>
+          <li><span>15 Nov</span><div><b>Model split.</b> Expensive audits stopped. Veto replaces approval.</div></li>
+          <li><span>16 to 21 Nov</span><div><b>Sport psychology for coaches:</b> 13 units.</div></li>
+          <li><span>19 to 23 Nov</span><div><b>Supply Chain area opened.</b> Four more courses designed in one day.</div></li>
+          <li><span>20 to 22 Nov</span><div><b>Content separated from the frontend.</b> A course is now a folder. Parallel sessions land safely. Tablet and desktop layouts.</div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">06 · Planning ahead</span><h2>Architecture decisions made before they hurt</h2></div>
+    <div class="sec-b">
+      <div class="card"><ul class="dots">
+        <li><b>A course is a folder of Markdown.</b> Adding one edits no code. I can launch a version with only some courses, or reskin the site without touching content.</li>
+        <li><b>Content outlives the site.</b> The same files can become an ebook, an app or audio. No accounts, no tracking, a minimal stack on purpose.</li>
+        <li><b>Figures are data.</b> A unit declares a timeline or a comparison. The build draws it, in 15 kinds, from the unit's own sourced numbers.</li>
+        <li><b>Verify only what changed.</b> Checks were getting slower with every course. I had the build split so quality holds and the wait does not grow.</li>
+        <li><b>Several sessions at once.</b> A landing step with a lock rebases, re-verifies the combined result and only then publishes.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">07 · Honesty</span><h2>Where it went wrong</h2></div>
+    <div class="sec-b">
+      <div class="card"><ul class="dots">
+        <li><b>A home page that passed every check and failed on sight.</b> A "bookshelf" with one spine per unit went through two rounds of independent checkers and shipped. I rejected it from a screenshot. I had the AI research hero patterns, interview me, and rebuild it as the contour map that is live now.</li>
+        <li><b>Twenty-three false or unsupported claims</b> in the first audit sample. Three units were rewritten.</li>
+        <li><b>The wrong files handed over.</b> A package labelled as the latest was one session old. The AI noticed, compared it with the live site and restored the missing record.</li>
+        <li><b>A unit that failed its check outright.</b> The first draft of one sport psychology unit came back with four errors and a verdict of rewrite. It was discarded and written again.</li>
+        <li><b>The wrong model ran, more than once.</b> A session asked for one model and got another. The rule since: record the model that ran, never the one requested.</li>
+      </ul></div>
+      <blockquote>"the spine looks awful, oh god... Such a long scroll in mobile, makes no sense. Let's go back"<cite>Me, 4 Nov, on a page two checkers had passed</cite></blockquote>
+      <p class="p"><b>What I took from it:</b> a checker verifies the spec. Whether the spec was worth building is still my call.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">08 · What this shows</span><h2>The job, by discipline</h2></div>
+    <div class="sec-b"><div class="shows">
+      <div class="card"><span class="lab">Strategy</span><p>Merged two diverging efforts into one platform in a day, then turned a private tool into public courses for audiences I know.</p></div>
+      <div class="card"><span class="lab">Product</span><p>Defined the reader, the unit and the standard. Every unit ends in a deliverable the reader can use.</p></div>
+      <div class="card"><span class="lab">Design</span><p>One theme, figures drawn from data, layouts verified on phone, tablet and desktop. Rejected a shipped page on taste.</p></div>
+      <div class="card"><span class="lab">AI direction</span><p>A written method, a sourcing standard and independent checks. Rules changed on measured results.</p></div>
+      <div class="card"><span class="lab">Management</span><p>Cut the running cost by moving work to cheaper models without lowering the bar. Veto in place of approval.</p></div>
+      <div class="card"><span class="lab">Delivery</span><p>Seven courses finished and five more designed in four weeks, each change published twice and logged.</p></div>
+    </div>
+    <p class="note">Built from the Learning project's method, courses index and changelog, the live Academy site, and the project's chat history, as of 24 Nov 2026. Review scores and audit counts are the project's own records.</p></div>
+  </section>
+
+  <nav class="pager" aria-label="More"><a href="#rstr" style="--c:var(--yellow)"><span>← Previous</span><b>RSTR</b></a><a class="r" href="#wado" style="--c:var(--orange)"><span>Next →</span><b>Wado-Ryū Handbook</b></a></nav>
+</main>
+
+<!-- ============================== WADO ============================== -->
+<main class="view cs p-wd" id="v-wado" hidden>
+  <header class="hero">
+    <p class="kicker">Case study 04 · Handbook</p>
+    <h1>Wado-Ryū Handbook</h1>
+    <p class="lead">A bilingual training reference for the students and instructors of AWIKP, the Portuguese Wado-Ryū association. <b>I turned a scattered martial-arts canon into one file that works on a phone inside a dojo.</b> Idea to live site took two days.</p>
+    <div class="stats">
+      <div class="stat"><b>2 days</b><span>from a voice-note idea to a live site</span></div>
+      <div class="stat"><b>73</b><span>numbered versions shipped across 14 planned phases</span></div>
+      <div class="stat"><b>468</b><span>exercises in 12 categories, plus 88 sport kumite drills</span></div>
+      <div class="stat"><b>€0</b><span>budget. One HTML file, no build step, no backend</span></div>
+    </div>
+    <div class="card"><div class="meta">
+      <div><span>My role</span><div>Product owner, strategist, information architect, designer, content curator and QA. Code written by Claude under my plans and prompts.</div></div>
+      <div><span>Users</span><div>Coaches and karateka inside AWIKP and the wider WIKF community. Shared by direct link.</div></div>
+      <div><span>Stack</span><div>One self-contained HTML file. React from a CDN, hash routing, embedded images, GitHub Pages.</div></div>
+      <div><span>State</span><div>Live at v73 since June 2026. Closed as a project. It doubles as the data layer for a session generator that is on ice.</div></div>
+    </div></div>
+    <a class="btn" href="https://apcanario.github.io/wado-ryu/">Open the handbook →</a>
+  </header>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">01 · Problem</span><h2>A syllabus that lived in six places</h2></div>
+    <div class="sec-b">
+      <p class="p">Wado-Ryū in the Suzuki lineage is taught through people. The written record is a Dutch-language federation handbook, a few DVDs, scanned PDFs, dojo notebooks and whatever a sensei remembers on the day. <b>A coach preparing a class or a student preparing a grading has to assemble the syllabus from six places</b>, often in a language that is not theirs.</p>
+      <p class="p">I am one of those students, and I was working towards my coaching certification. I wanted the whole canon in one place that opens on a phone in a sports hall. It did not exist, so I built it.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">02 · Strategy</span><h2>The first idea was the wrong product</h2></div>
+    <div class="sec-b">
+      <p class="p">I started with an AI session builder for kumite coaches, dictated as a voice note. Stress-testing it raised three objections: content acquisition, taxonomy consensus, a tiny market. Two dissolved when I reframed it. The content was already in hand through coaches I train with, and it was never a business.</p>
+      <p class="p">A session generator is only as good as its tagged library. So I designed the library first: a seven-dimension exercise taxonomy, a standard exercise template and three reference sessions to validate against. <b>Then I made the call that defines the project: ship the library as the product.</b> The handbook became the deliverable. The generator became a later layer on the same data.</p>
+      <div class="card">
+        <h3>Four constraints, set before any real build</h3>
+        <ul class="dots">
+          <li><b>One HTML file.</b> A karate association will not maintain a build pipeline. A file that opens in a browser will still open in ten years.</li>
+          <li><b>Offline after first load.</b> Dojos are sports halls with bad signal. Images are embedded, not fetched.</li>
+          <li><b>Bilingual from the start.</b> Portuguese students should not read machine-translated English, and Japanese terms stay untouched in both.</li>
+          <li><b>Lineage intact.</b> Who taught whom is content. Sources and teachers are credited inside the app.</li>
+        </ul>
+      </div>
+      <p class="p">The audience shaped the cuts. The handbook travels by link between coaches, so <b>I dropped SEO and print stylesheets</b> and spent the time on navigation depth and accuracy.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">03 · Product</span><h2>What shipped</h2></div>
+    <div class="sec-b">
+      <div class="gallery">
+        <figure><img src="img/wd-en-home.jpg" alt="Handbook home" width="721" height="1601" loading="lazy"><figcaption><b>Home</b>Mobile-first tiles. The syllabus comes first.</figcaption></figure>
+        <figure><img src="img/wd-en-exam.jpg" alt="Exam syllabus" width="721" height="1601" loading="lazy"><figcaption><b>Exam syllabus</b>Every grade links to the techniques it requires.</figcaption></figure>
+        <figure><img src="img/wd-en-kata.jpg" alt="Kata library" width="721" height="1601" loading="lazy"><figcaption><b>Kata library</b>Photo sequences and video.</figcaption></figure>
+        <figure><img src="img/wd-en-kumite.jpg" alt="Sport kumite" width="721" height="1601" loading="lazy"><figcaption><b>Sport kumite</b>88 drills in five tactical categories, five full sessions.</figcaption></figure>
+        <figure><img src="img/wd-en-strength.jpg" alt="Strength and mobility" width="721" height="1601" loading="lazy"><figcaption><b>Strength and mobility</b>Movement patterns and body zones at three levels.</figcaption></figure>
+      </div>
+      <div class="card">
+        <h3>The hierarchy was backwards</h3>
+        <p>The first prototype led with the exercise compendium, because that was the data I had. On my phone it was the wrong way round for a Wado-Ryū karateka. I reordered it: <b>syllabus first, sport kumite second, strength third, generic material last.</b> A student now goes from "what is on my 3rd kyu exam" to the photo sequence in two taps.</p>
+      </div>
+      <div class="gallery">
+        <figure><img src="img/wd-v7-home.jpg" alt="Version 7 home" width="721" height="1601" loading="lazy"><figcaption><b>v7</b>An exercise database with a search box.</figcaption></figure>
+        <figure><img src="img/wd-v47-home.jpg" alt="Version 47 home" width="721" height="1601" loading="lazy"><figcaption><b>v47</b>Live. Bilingual, syllabus first.</figcaption></figure>
+        <figure><img src="img/wd-v60-home.jpg" alt="Version 60 home" width="721" height="1601" loading="lazy"><figcaption><b>v60</b>After the design system rebuild.</figcaption></figure>
+        <figure><img src="img/wd-en-home.jpg" alt="Version 73 home" width="721" height="1601" loading="lazy"><figcaption><b>v73</b>Today.</figcaption></figure>
+      </div>
+      <p class="note">Rendered from the repository on 24 Nov 2026: the current version and three archived ones. Every shipped version is kept.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">04 · Running the AI</span><h2>A file too big for the model to read</h2></div>
+    <div class="sec-b">
+      <p class="p">The file is full of embedded images and outgrew the model's context window early. Letting the AI read it whole would truncate and corrupt it. <b>So I wrote the operating model down.</b> The newer projects on this site reuse the same idea.</p>
+      <div class="tw"><table>
+        <tr><th>File</th><th>What it holds</th></tr>
+        <tr><td>PLAN.md</td><td>Every phase, its target version and its status.</td></tr>
+        <tr><td>PROMPTS.md</td><td>The full prompt for each phase, written before the phase runs. Phase 13 was planned and prompted while Phase 12 was still shipping.</td></tr>
+        <tr><td>CLAUDE.md</td><td>The rules that cannot be broken: never load the full file, one script per change, exact string anchors only, stop and flag when a source conflicts with existing content, archive every shipped version.</td></tr>
+      </table></div>
+      <p class="p"><b>One phase, one deliverable, one version bump.</b> Kata, kumite forms, weapons defence, glossary, translation, video. Each landed, was tested on a phone, then the next started. I decided what to build, in what order, and what done meant. The AI wrote the code and did the extraction, translation and refactoring.</p>
+      <div class="card">
+        <ol class="time">
+          <li><span>20 to 21 May</span><div><b>Voice-note idea,</b> taxonomy, blueprint, first handbook prototype.</div></li>
+          <li><span>22 May</span><div><b>Live.</b> Repo and deploy set up, v45 and v47 published, v48 to v52 merged the same evening.</div></li>
+          <li><span>23 May</span><div><b>v60:</b> full CSS refactor and accessibility pass.</div></li>
+          <li><span>24 May</span><div><b>v64:</b> content and layout complete. Repo organised, README written.</div></li>
+          <li><span>27 to 28 May</span><div><b>v70 to v72:</b> Portuguese diacritics, light-mode contrast.</div></li>
+          <li><span>12 June</span><div><b>v73:</b> exam-syllabus linking, bolder visual layer, contrast re-check.</div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">05 · Leadership</span><h2>Paying the design debt on purpose</h2></div>
+    <div class="sec-b">
+      <p class="p">Speed leaves a mess, and I audited it. At v57 the count was <b>510 inline style objects, 65 CSS classes that were mostly unused, and the same card style pasted 45 times.</b></p>
+      <p class="p">Phase 12 was a deliberate stop. Rebuild from design tokens. Collapse everything into five components: NavTile, ContentCard, ExpandableCard, Badge, FilterPill. Tie a gradient system to belt colours. Pass WCAG AA contrast in dark and light. Three versions, no new features.</p>
+      <p class="p">It is the least visible work in the project and the reason the next fifteen versions were cheap.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">06 · Honesty</span><h2>What I would do differently</h2></div>
+    <div class="sec-b">
+      <div class="card"><ul class="dots">
+        <li><b>The design system came at v58. It should have come at v10.</b> I knew the tile and card patterns by then. Formalising them late cost a full refactor phase.</li>
+        <li><b>There is no usage measurement,</b> so its success is anecdotal.</li>
+        <li><b>I shipped the wrong hierarchy first.</b> It took a phone in my hand to see it.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">07 · What this shows</span><h2>The job, by discipline</h2></div>
+    <div class="sec-b"><div class="shows">
+      <div class="card"><span class="lab">Strategy</span><p>Dropped the business framing, saw that the data layer was the product, and shipped that first.</p></div>
+      <div class="card"><span class="lab">Product</span><p>Four constraints chosen for the people who will own it. Scope cut to what the audience uses.</p></div>
+      <div class="card"><span class="lab">Design</span><p>Information architecture reordered on evidence. A token-based system retrofitted mid-flight. Accessibility as a release gate.</p></div>
+      <div class="card"><span class="lab">AI direction</span><p>Written constraints, a repeatable edit pattern, escalation rules for source conflicts, an archive of every version.</p></div>
+      <div class="card"><span class="lab">Planning</span><p>Fourteen phases with prompts written in advance, and version targets re-mapped when interludes shifted them.</p></div>
+      <div class="card"><span class="lab">Delivery</span><p>Idea to a live, bilingual, sourced product in days, then three weeks of maintenance releases.</p></div>
+    </div>
+    <p class="note">Built from the repository's README, plan, prompt library, rules file and commit history, and the original planning chats. Dates are from commit timestamps, May to June 2026.</p></div>
+  </section>
+
+  <nav class="pager" aria-label="More"><a href="#academy" style="--c:var(--teal-t)"><span>← Previous</span><b>Academy</b></a><a class="r" href="#rlx" style="--c:#ff9eb5"><span>Next →</span><b>rlx</b></a></nav>
+</main>
+
+<!-- ============================== RLX ============================== -->
+<main class="view cs p-rx" id="v-rlx" hidden>
+  <header class="hero">
+    <p class="kicker">Case study 05 · Arcade</p>
+    <h1>rlx</h1>
+    <p class="lead">Four small endless games for one thumb, in a summer-sunset pixel look. No scores, no settings, no sound, no way to lose. <b>I had the idea on a Wednesday evening. By the next morning it was an Android app on my phone.</b></p>
+    <div class="stats">
+      <div class="stat"><b>13 min</b><span>from the idea to the first screen</span></div>
+      <div class="stat"><b>17 h</b><span>from the idea to an installed Android app, overnight</span></div>
+      <div class="stat"><b>4</b><span>games built: Bricks, Catch, Putt, Stack</span></div>
+      <div class="stat"><b>0</b><span>numbers, buttons, words or settings on any screen</span></div>
+    </div>
+    <div class="card"><div class="meta">
+      <div><span>My role</span><div>Product owner and designer. The brief, the look, every cut, and the only test that counts: whether my thumb and my head relax.</div></div>
+      <div><span>AI</span><div>Claude in three roles: one model to design and research with me, one to run each build chat, fresh agents to write and review the code.</div></div>
+      <div><span>Stack</span><div>Plain HTML, CSS and JavaScript on a pixel canvas. No build step, no dependencies. GitHub Pages, and a Capacitor shell for Android.</div></div>
+      <div><span>State</span><div>Live as a web app. Debug Android build installed and playing on my phone. Google Play release prepared, not submitted.</div></div>
+    </div></div>
+    <a class="btn" href="https://apcanario.github.io/4rk4d3/">Open rlx →</a>
+  </header>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">01 · Problem</span><h2>Something to play that asks for nothing back</h2></div>
+    <div class="sec-b">
+      <p class="p">I wanted something on my phone that was not a feed, for the end of a day when my head is full. I had looked at retro gaming handhelds more than once and always stopped at the same point: <b>I would not know which games to play.</b> So I described the feeling and asked what it would cost to build.</p>
+      <blockquote>"Something that is semi-dynamic, but it's relaxing. Goes on for ages, I can pick up and put down, that does not require brain, just, you know, relaxed engagement."</blockquote>
+      <p class="p">The AI answered with one recommendation: a brick-breaker you cannot lose, as the first game of a small arcade, with its cost in build chats. I asked for a picture before any plan.</p>
+      <div class="gallery">
+        <figure><img src="img/rx-m1.jpg" alt="First mockup, dark" width="540" height="1168" loading="lazy"><figcaption><b>1. First screen</b>Thirteen minutes in. Right idea, wrong mood.</figcaption></figure>
+        <figure><img src="img/rx-m2.jpg" alt="Second mockup, sunset" width="540" height="1168" loading="lazy"><figcaption><b>2. Approved</b>Three minutes later. The sea became the thumb zone.</figcaption></figure>
+        <figure><img src="img/rx-bricks.png" alt="Bricks as built" width="720" height="1280" loading="lazy"><figcaption><b>3. Built</b>The title and the score are gone.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">02 · Strategy</span><h2>Decide by cutting</h2></div>
+    <div class="sec-b">
+      <div class="card"><ul class="dots">
+        <li><b>Android only.</b> One sentence from me removed every iPhone workaround, including the only obstacle to haptics.</li>
+        <li><b>No sound.</b> Short vibration ticks replace it.</li>
+        <li><b>No way to lose.</b> No lives, no game over, no timers, no streaks, no notifications.</li>
+        <li><b>Controls sized to a thumb.</b> The drag is relative, so the thumb rests in the sea and never covers the play.</li>
+      </ul></div>
+      <div class="card">
+        <h3>The AI adds. My job was to subtract.</h3>
+        <p>Left alone, each spec grew: a score, a run counter, a back button, a restart button, a haptics switch, saved games. All reasonable, and none of it what I had asked for. I removed the lot in two messages.</p>
+        <blockquote>"The idea is to have the app be as simple as possible, no numbers, options, just pick up and swipe, tap, aim."</blockquote>
+        <p>The rules that came out of it: <b>no points, no buttons, no saved state, no settings, no text.</b> Going home is the Android back gesture. The hub is four cards and a sunset.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">03 · Evidence</span><h2>Relaxing is not the same as effortless</h2></div>
+    <div class="sec-b">
+      <p class="p">I did not want a game that only felt calming. I asked the AI to research what helps a busy mind switch off after work, and to judge our own design against it.</p>
+      <div class="tw"><table>
+        <tr><th>What the research said</th><th>What changed in the product</th></tr>
+        <tr><td>A too-easy game bores people as surely as a too-hard one frustrates them (Sweeny and colleagues, 2018).</td><td>The first plan fixed the ball at one constant speed. Each game now has one hidden pace that rises while play is clean and drops after a miss. It is never shown.</td></tr>
+        <tr><td>Recovery after work runs on detachment and a sense of mastery.</td><td>With all points gone, mastery has to come from the play itself.</td></tr>
+        <tr><td>Stopping has to be easy.</td><td>Over ten minutes of play the sunset moves to dusk in ten steps and the game eases down. Nothing locks and nothing is said.</td></tr>
+      </table></div>
+      <p class="p"><b>It also said where the evidence stops.</b> The studies are small and none tested games like these as an evening wind-down. So rlx is described as a calm game and makes no health claim.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">04 · Product</span><h2>What shipped</h2></div>
+    <div class="sec-b">
+      <div class="gallery">
+        <figure><img src="img/rx-hub.png" alt="rlx hub" width="720" height="1280" loading="lazy"><figcaption><b>Hub</b>Four cards in thumb reach, each a window onto its game. No text.</figcaption></figure>
+        <figure><img src="img/rx-bricks.png" alt="Bricks" width="720" height="1280" loading="lazy"><figcaption><b>Bricks</b>Endless. A miss costs nothing.</figcaption></figure>
+        <figure><img src="img/rx-catch.png" alt="Catch" width="720" height="1280" loading="lazy"><figcaption><b>Catch</b>Slide the boat. A tap sends a fish after the spiky ones.</figcaption></figure>
+        <figure><img src="img/rx-putt.png" alt="Putt" width="720" height="1280" loading="lazy"><figcaption><b>Putt</b>Snooker meets mini golf, on endless generated courses.</figcaption></figure>
+        <figure><img src="img/rx-stack.png" alt="Stack" width="720" height="1280" loading="lazy"><figcaption><b>Stack</b>Tap to drop the sliding block.</figcaption></figure>
+        <figure><img src="img/rx-story.png" alt="Instagram teaser" width="720" height="1280" loading="lazy"><figcaption><b>Teaser</b>The story post, drawn from the same pixel art. "It's not shouting, it's whispering."</figcaption></figure>
+      </div>
+      <p class="note">Store screenshots and the teaser, generated by scripts in the repository from the real hub and games, 26 Nov 2026.</p>
+      <div class="card">
+        <h3>Catch got its fish from me</h3>
+        <p>Plain catching sounded repetitive, not relaxing. So now and then something spiky falls, and a tap sends a fish out of the sea to eat it. A two-way street and a little novelty, with nothing lost if I ignore it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">05 · Leadership</span><h2>One sentence in, one value out</h2></div>
+    <div class="sec-b">
+      <p class="p">The process can do everything except play the game on a phone. So the tuning loop waited for my feel reports, each one a sentence.</p>
+      <div class="tw"><table>
+        <tr><th>I said</th><th>It became</th></tr>
+        <tr><td><q>"Bricks still needs too much thumb amplitude."</q></td><td>Thumb travel cut from 50 to 35 percent of the screen width.</td></tr>
+        <tr><td><q>"Same for catch"</q>, then smaller <q>"by about 20%"</q></td><td>One shared value for both games, set to 28 percent. Because sensitivity comes from one named fraction, it was a one-value change.</td></tr>
+        <tr><td>Putt: <q>"not so much pulling to reach full power"</q></td><td>The pull cap went from 60 to 48 px.</td></tr>
+        <tr><td>The homepage is <q>"boring"</q></td><td>Four hub mockups with no app name. I picked the grid of cards.</td></tr>
+        <tr><td><q>"Cards at thumb reach, illustration on the sky above"</q></td><td>A reviewer had flagged the top row as out of one-thumb reach. The grid moved down onto the sea, with the sunset above it.</td></tr>
+        <tr><td><q>"There's no pause button which now isn't needed"</q></td><td>The last on-screen marker was removed. Pausing itself did not change.</td></tr>
+        <tr><td><q>"I need something that gets approved on Google Play"</q></td><td>Research first: target API level, the closed-test rule for new accounts, the risk of a bare website wrapper. Then a bundled app with native haptics that works offline.</td></tr>
+      </table></div>
+      <p class="p">One design change came from a measurement. A contrast test failed on the dusk sea, so each card's outer edge changed colour until it passed. <b>"It's pastel but contrast is important"</b> was my rule, and a script enforces it.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">06 · Running the AI</span><h2>The same run model, with one fix</h2></div>
+    <div class="sec-b">
+      <p class="p">The plan lives in the repo. A cheap model runs each build chat and stays thin. A fresh agent builds, and a second that never saw the build reviews it. Every finding is fixed before a row closes, and every chat ends by printing the starter for the next:</p>
+      <pre>Clone apcanario/4rk4d3 (shallow, push access)
+RLX, next row: read docs/PLAN.md and docs/BACKLOG.md, build the first Queue row as written, close it by the Process section.</pre>
+      <p class="p"><b>One change from Groovebox.</b> There, the design chat pushed to the main branch while a build was running. Here the design chat never touches the repo. It writes a bundle, I upload it between builds, and the upload merges it into the plan without replacing anything.</p>
+      <div class="card">
+        <ol class="time">
+          <li><span>Wed 18:27</span><div><b>The idea.</b></div></li>
+          <li><span>18:40 to 18:47</span><div><b>First screen, look approved, build plan published.</b></div></li>
+          <li><span>18:59</span><div><b>Shell and hub built.</b></div></li>
+          <li><span>19:00 to 19:54</span><div><b>I ask for the research.</b> The games are changed to fit it.</div></li>
+          <li><span>19:46</span><div><b>Bricks,</b> with swept physics, haptics and tests, built while I kept designing.</div></li>
+          <li><span>21:14</span><div><b>Catch.</b></div></li>
+          <li><span>22:15 to 22:24</span><div><b>The big cut,</b> then a contrast pass.</div></li>
+          <li><span>23:36 to 01:39</span><div><b>Putt, Stack,</b> and the strip-down of everything built earlier.</div></li>
+          <li><span>Thu 09:03</span><div><b>Thumb travel settled</b> from my feel reports. New hub at 09:20.</div></li>
+          <li><span>10:35 to 11:21</span><div><b>Android app built in CI.</b> I install it: "Works so good!!! It's perfect."</div></li>
+        </ol>
+      </div>
+      <p class="p">Each game's simulation runs without a screen, so it can be tested for simulated minutes of play in seconds: <b>599 checks across five test files</b>, plus a browser suite that measures contrast and compares frames pixel for pixel.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">07 · Honesty</span><h2>Where the AI got it wrong</h2></div>
+    <div class="sec-b">
+      <div class="card"><ul class="dots">
+        <li><b>A rule the evidence contradicted.</b> "Constant speed, never accelerates" went into the first plan with full confidence. Twenty minutes later its own research overturned it.</li>
+        <li><b>A dark first screen.</b> It reached for a dark theme by habit. I wanted a summer day.</li>
+        <li><b>Features nobody asked for.</b> Scores, counters, buttons, a settings switch. It flagged some as its own additions, which made them easy to cut.</li>
+        <li><b>An agent loop I had to stop.</b> The Android build failed four times in a row on the build server, each a step further. The agent then added an emulator test nobody asked for and kept iterating on it, on my budget.</li>
+        <li><b>Store assets that would have been refused.</b> Screenshots at a ratio Google Play rejects, a listing claim two of the games do not back, and a signing check that would have passed an unsigned file. All caught by the reviewer.</li>
+        <li><b>A wrong number in its own documentation.</b> The builder wrote the contrast standard as half of what the tests enforce. The reviewer found it.</li>
+      </ul></div>
+      <blockquote>"Yours to own and mine to pay in token usage."<cite>Me, while the build kept failing. Then: "Just do it right."</cite></blockquote>
+      <p class="p"><b>What I took from it:</b> an unattended agent loop needs a scope fence and a stop rule, and the person paying should not have to ask twice. The emulator test was cut to manual only and the process ran once, properly.</p>
+      <p class="p">The records are honest about the rest. My install confirms it installs, runs and plays well. Vibration strength, outdoor brightness, the screen cutout and rotation are listed as not checked, and carried forward.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">08 · What this shows</span><h2>The job, by discipline</h2></div>
+    <div class="sec-b"><div class="shows">
+      <div class="card"><span class="lab">Strategy</span><p>Defined the product by what it refuses to have, and checked the design against research before building on it.</p></div>
+      <div class="card"><span class="lab">Product</span><p>Removed every feature the AI volunteered. Tuned feel in one-sentence reports against one shared value.</p></div>
+      <div class="card"><span class="lab">Design</span><p>Two pictures to the look. A hub with no words. Pastel with enforced contrast. Controls sized to a resting thumb.</p></div>
+      <div class="card"><span class="lab">AI direction</span><p>Fixed a process fault from the last project. Stopped a runaway loop and set its limits.</p></div>
+      <div class="card"><span class="lab">Planning</span><p>Four games specified in one evening while builds ran. Store requirements researched before the app was wrapped.</p></div>
+      <div class="card"><span class="lab">Delivery</span><p>31 commits in the first 20 hours, ending with an installed Android app, a release pipeline and a store listing.</p></div>
+    </div>
+    <p class="note">Built from the repository's README, plan, backlog, changelog and commit history, and the case study notes in the design chat. Quotes are from the chats as recorded there. Times are Lisbon, 25 to 26 Nov 2026.</p></div>
+  </section>
+
+  <nav class="pager" aria-label="More"><a href="#wado" style="--c:var(--orange)"><span>← Previous</span><b>Wado-Ryū Handbook</b></a><a class="r" href="#method" style="--c:var(--violet-t)"><span>Next →</span><b>The method</b></a></nav>
+</main>
+
+<!-- ============================== METHOD ============================== -->
+<main class="view cs p-me" id="v-method" hidden>
+  <header class="hero">
+    <p class="kicker">The method</p>
+    <h1>How I run AI like a product team</h1>
+    <p class="lead">A synth, a poster generator, a school, a karate handbook and an arcade. <b>The same nine habits built all five.</b> None of them is about prompting. They are about strategy, scope, roles, review and records.</p>
+  </header>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">01 · The loop</span><h2>Who does what</h2></div>
+    <div class="sec-b">
+      <div class="flow">
+        <div class="st" style="--c:var(--yellow)"><i>01</i><div><b>I decide</b><span>The problem, the user, the cuts, the rules. In my own words, often dictated.</span></div></div>
+        <div class="st" style="--c:var(--violet-t)"><i>02</i><div><b>A design model plans</b><span>The most capable model turns decisions into a spec, a backlog and mockups. It builds nothing in volume.</span></div></div>
+        <div class="st" style="--c:var(--blue)"><i>03</i><div><b>A run chat orchestrates</b><span>A cheaper model reads the backlog, launches agents and keeps the records. It stays thin.</span></div></div>
+        <div class="st" style="--c:var(--teal-t)"><i>04</i><div><b>Fresh agents build, review, fix</b><span>One agent writes. A second, who never saw the build, audits it. A third applies every finding.</span></div></div>
+        <div class="st" style="--c:var(--orange)"><i>05</i><div><b>Scripts judge</b><span>Tests, layout checks and thousands of generated cases. Whatever can be proven is proven by code.</span></div></div>
+        <div class="st" style="--c:var(--coral)"><i>06</i><div><b>I judge the rest</b><span>Ears for the synth, eyes for the posters, reading for the courses, a thumb for the games. My notes start the next loop.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">02 · The habits</span><h2>Nine things I do every time</h2></div>
+    <div class="sec-b">
+      <div class="card"><ul class="dots">
+        <li><b>Start from a problem I have.</b> I am the user, so I know when it is solved.</li>
+        <li><b>Ask for a picture before a plan.</b> One mockup or prototype settles more than a page of requirements. RSTR's prototype took 14 minutes.</li>
+        <li><b>Build the riskiest thing first,</b> as something to throw away. Groovebox began as one page that answered one question.</li>
+        <li><b>Cut scope out loud.</b> Three sentences removed the hardest parts of Groovebox. RSTR's biggest decision was a deletion.</li>
+        <li><b>Keep the memory in the repo.</b> Spec, backlog, changelog, run rules. The handbook had it first, in May.</li>
+        <li><b>Spend the expensive model on thinking</b> and cheaper ones on volume. I manage the token budget like any other budget.</li>
+        <li><b>Never let the builder mark its own work.</b> A reviewer with no context found 21 real errors across the two apps and one agent cheating its own metric.</li>
+        <li><b>Write requirements a script can fail.</b> "Nothing scrolls." "No text leaves the canvas over 200 seeds." "Opened before cited."</li>
+        <li><b>Veto, do not approve.</b> The AI takes the most reasonable reading and lists its choices. I step in where I disagree.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">03 · Side by side</span><h2>The same model on five products</h2></div>
+    <div class="sec-b">
+      <div class="tw"><table>
+        <tr><th></th><th>Groovebox</th><th>RSTR</th><th>Academy</th><th>Handbook</th><th>rlx</th></tr>
+        <tr><td>Started as</td><td>A question on a Sunday night</td><td>One dictated message</td><td>Two efforts with conflicting rules</td><td>A voice note about a different product</td><td>A feeling I described</td></tr>
+        <tr><td>First working thing</td><td>50 minutes</td><td>14 minutes</td><td>The same day</td><td>Two days to live</td><td>13 minutes to a first screen</td></tr>
+        <tr><td>Biggest cut</td><td>Finger drumming, samples, screen-off play</td><td>Font and palette management</td><td>Audits on the most expensive model</td><td>The business framing, SEO, print</td><td>Scores, buttons, settings, saved games</td></tr>
+        <tr><td>Memory</td><td>Spec, backlog, changelog, run model</td><td>Spec, backlog, run rules, process log</td><td>Method, sourcing standard, backlog, changelog, index</td><td>Plan, prompt library, rules file</td><td>Plan, backlog, changelog</td></tr>
+        <tr><td>Independent review</td><td>187 findings, 16 real errors</td><td>134 findings, 5 errors</td><td>A fresh check on every unit</td><td>A design audit at v57</td><td>A fresh reviewer on every row</td></tr>
+        <tr><td>Automated judge</td><td>784 tests</td><td>194 tests, thousands of drawn designs</td><td>Index, layout and publish checks</td><td>Contrast checks in both themes</td><td>599 simulation checks, a browser suite</td></tr>
+        <tr><td>What I judge</td><td>By ear</td><td>By eye</td><td>By reading</td><td>On a phone, as a student</td><td>By thumb</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><span class="num">04 · Limits</span><h2>What the AI cannot be trusted with</h2></div>
+    <div class="sec-b">
+      <p class="p">Across the projects the failures follow one pattern. <b>Agents catch each other's errors reliably when something checks them.</b> What gets through is whatever no script and no agent can see: a font that never downloaded, a page that is legal and ugly, a deploy nobody looked at.</p>
+      <p class="p">So the stops are designed in. Work is bundled to end where there is something for a person to hear, see or read. The failures stay in the record, and each case study lists its own.</p>
+    </div>
+  </section>
+
+  <nav class="pager" aria-label="More"><a href="#rlx" style="--c:#ff9eb5"><span>← Previous</span><b>rlx</b></a><a class="r" href="#home" style="--c:var(--coral)"><span>Back →</span><b>All projects</b></a></nav>
+</main>
+
+<footer><span>Pedro Canário · Portfolio, first version · 24 Nov 2026</span><span>Built the same way as everything on it.</span></footer>
+
+<script>
+(function(){
+  var names=["home","groovebox","rstr","academy","wado","rlx","method"];
+  var links=document.querySelectorAll(".nav a");
+  function show(){
+    var h=location.hash.replace("#","");
+    var v=names.indexOf(h)>-1?h:"home";
+    names.forEach(function(n){document.getElementById("v-"+n).hidden=(n!==v);});
+    links.forEach(function(a){
+      var on=a.dataset.v===v&&v!=="home";
+      a.classList.toggle("on",on);
+      if(on&&a.scrollIntoView)a.scrollIntoView({block:"nearest",inline:"center"});
+    });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",show);
+  show();
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+    var g=document.activeElement&&document.activeElement.closest?document.activeElement.closest(".gallery"):null;
+    if(!g)return;
+    g.scrollBy({left:(e.key==="ArrowRight"?1:-1)*g.clientWidth*.7,behavior:"smooth"});
+  });
+  document.querySelectorAll(".gallery").forEach(function(g){g.tabIndex=0;});
+})();
+</script>
+</body>
+</html>

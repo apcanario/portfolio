@@ -1,0 +1,8 @@
+title = "Pedro Canário"
+thesis = "I build the tools I can't find."
+order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx"]
+
+[about]
+bio = ""        # H3
+contact = ""    # H3
+link_repos = false

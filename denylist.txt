@@ -1,0 +1,2 @@
+# One term per line. A match anywhere in a project's folder fails the check. Case-insensitive, whole word.
+# Pedro fills this (H2). Lines starting with # are ignored.

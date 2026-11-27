@@ -2,6 +2,10 @@
 
 Newest first. One entry per row: date, row, the models that ran, what was built, review findings and fixes, what was not checked.
 
+## 2026-11-27: backlog readied for building
+
+Pedro approved the style reference ("that's the style") and asked for the backlog to start building. The Queue is re-cut so each bundle ends with something he can open: bundle 1 a live site with the rlx and Academy case studies in the approved look (F1, F2, C1, C2); bundle 2 the other three cases written here for now, the checks, method and about (F3, C3, M1); bundle 3 the case prompt in grv, RSTR and the handbook (A1, A4). F1 now folds the fetch into one workflow with the build and deploy, because a commit made by a workflow starts no other workflow, so a separate fetch job would never publish what it fetched. RUN.md: the bundle's reply sends phone screenshots in both themes, and a visual row is not closed against Pedro's word.
+
 ## 2026-11-27: S2 the look, four featured, the degree
 
 Design chat, Fable 5.2, no agents.

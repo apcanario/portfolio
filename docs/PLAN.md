@@ -89,7 +89,7 @@ Every project carries at least: one `sitemap` named `ia` (its screens), one `dec
 
 ## 6. Look
 
-Pedro's direction of 27 Nov 2026, which replaces the dark-only scheme this plan started with: **brutalist Swiss, in the manner of 1990s outdoor technical gear graphics (his reference: Nike ACG). Orange, off-black and off-white. Topographic elements. Light and dark.** `docs/style-reference.jpg` is the approved-for-review example (home and a case brief on a phone, both themes); `docs/reference/style/make-example.py` drew it.
+Pedro's direction of 27 Nov 2026, which replaces the dark-only scheme this plan started with: **brutalist Swiss, in the manner of 1990s outdoor technical gear graphics (his reference: Nike ACG). Orange, off-black and off-white. Topographic elements. Light and dark.** `docs/style-reference.jpg` is the example Pedro approved ("that's the style") (home and a case brief on a phone, both themes); `docs/reference/style/make-example.py` drew it.
 
 What is taken from the reference is a manner, not a mark: no logo, wordmark, triangle device or slogan of that brand appears anywhere.
 
@@ -130,7 +130,7 @@ The totals on the home and the side-by-side table on the method page are compute
     denylist.txt            private terms; a match fails the check
     content/<id>/           snapshots (fetched) and local projects
     design/theme.css        the one stylesheet
-    design/fonts/           DM Sans, Space Mono
+    design/fonts/           Archivo (variable), Space Mono
     templates/              home, case, method, about (plain HTML with slots)
     tools/build.py          content + templates + theme -> site/
     tools/fetch.py          sources -> content/
@@ -139,16 +139,17 @@ The totals on the home and the side-by-side table on the method page are compute
     tools/viz.py            diagram kinds
     tools/topo.py           terrain generator
     tests/                  unit tests for build, check, viz, topo
-    .github/workflows/site.yml   fetch, check, build, verify, deploy
+    .github/workflows/site.yml   fetch, check, build, verify, deploy, in one run
     docs/                   PLAN, CONTRACT, BACKLOG, CHANGELOG, RUN
-    examples/portfolio/     the worked example folder
+    docs/style-reference.jpg   the approved look
+    docs/reference/         profile, the script that drew the style reference
     reference/current-site/ the hand-built first version (removed by row C3)
 
 `site/` is build output and is not committed.
 
 ## 9. Rows
 
-Defined in `docs/BACKLOG.md` with their done-when lines. Three bundles, then one short chat per project repo.
+Defined in `docs/BACKLOG.md` with their done-when lines. Bundle 1 ends with a live site and two case studies; bundle 2 with all five, checked; bundle 3 moves the last three folders into their own repos.
 
 ## 10. Decisions
 

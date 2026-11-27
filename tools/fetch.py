@@ -8,6 +8,7 @@ A repo without the folder leaves content/<id>/ as it is (local content).
 A source that fails keeps what it had; the others carry on; exit code 1 at the end.
 Standard library and git only. No token: every source is public.
 """
+import datetime
 import json
 import pathlib
 import shutil
@@ -24,6 +25,11 @@ def git(*args, cwd=None):
                           capture_output=True, text=True).stdout.strip()
 
 
+def utc(seconds):
+    """A commit time as UTC text, the same on every git version."""
+    return datetime.datetime.fromtimestamp(int(seconds), datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def fetch(src, tmp, content):
     sid, repo, ref, path = src["id"], src["repo"], src.get("ref", "main"), src.get("path", "portfolio")
     clone = tmp / sid
@@ -35,8 +41,8 @@ def fetch(src, tmp, content):
         "ref": ref,
         "head": git("rev-parse", "HEAD", cwd=clone),
         "commits": int(git("rev-list", "--count", "HEAD", cwd=clone)),
-        "first_commit": git("show", "-s", "--format=%cI", root, cwd=clone),
-        "last_commit": git("show", "-s", "--format=%cI", "HEAD", cwd=clone),
+        "first_commit": utc(git("show", "-s", "--format=%ct", root, cwd=clone)),
+        "last_commit": utc(git("show", "-s", "--format=%ct", "HEAD", cwd=clone)),
         "folder": False,
     }
     dest = content / sid

@@ -7,7 +7,7 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 ### Bundle 1 · the frame (one chat)
 
 - **F1 Builder and deploy.** `tools/build.py` turns `content/` (start with `content/rlx/`, the reference folder), `templates/` and `design/theme.css` into `site/`; `.github/workflows/site.yml` builds and deploys to Pages. Done when: the example project's page is live on the Pages URL; a second copy of the folder under another id adds a second page and a home row with no code change; the build makes no network request.
-- **F2 Theme and terrain.** `design/theme.css` from PLAN §6 after reading Academy's and the handbook's tokens; fonts as files; `tools/topo.py`. Done when: the same seed gives byte-identical SVG twice; the home terrain has one peak per project in its accent; lines move by the core-fixed rule and are still under reduced motion; text contrast is at least 4.5:1 on every ground; no request leaves the site.
+- **F2 Theme and terrain.** `design/theme.css` from PLAN §6 and `docs/style-reference.jpg` (brutalist Swiss; orange, off-black, off-white; light and dark); fonts as files; `tools/topo.py` (a height field and contour lines, as in `docs/reference/style/make-example.py`). Done when: the same seed gives byte-identical SVG twice; the home terrain has one peak per project with its code and commit count; a fresh agent's comparison of the built home with the style reference has no open finding in either theme; lines move by the core-fixed rule and are still under reduced motion; text contrast is at least 4.5:1 on every ground; no request leaves the site.
 - **F3 Contract and checks.** `tools/check.py` for `docs/CONTRACT.md`; `tools/verify.py` for PLAN §4; unit tests. Done when: each rule of PLAN §4 has a failing fixture that names the file and line and a passing one; `verify.py` passes at the five widths.
 
 ### Bundle 2 · the content (one chat)
@@ -38,12 +38,12 @@ P1 to P6: PLAN §11.
 
 - X1 `learning`'s landing script counts `portfolio/` as build-relevant (13 paths), so adding the folder ran Academy's full verification, about 14 minutes with the landing lock held. Propose in the Learning backlog: leave `portfolio/` out of the build-relevant paths in `kit/land.py`.
 - X2 `docs/method.md` in `learning` does not yet carry the standing line (a row that changes anything stated in `portfolio/` updates it). Propose in the Learning backlog.
-- X3 The hand-built site says "master's in type design"; LinkedIn says MA in Graphic and Editorial Design. C3 uses Pedro's wording once he gives it.
 
 ## Done
 
 - A1b Academy (2026-11-27): `portfolio/` landed in `apcanario/learning` through `kit/land.py` (its row S-PF1, commit `fd1b53d`), fetched here.
 - A1a rlx (2026-11-27): `portfolio/` pushed to `apcanario/4rk4d3` (its row PF1), the reference folder for the contract.
+- S2 Look (2026-11-27): Pedro's direction (brutalist Swiss in the manner of ACG, orange, off-black, off-white, topographic, light and dark), RSTR featured, and his degree wording. PLAN §6 rewritten; `docs/style-reference.jpg`.
 - S1 Format (2026-11-27): the case study format for a product strategist and orchestrator, from research (`docs/RESEARCH.md`): a brief that stands alone, six story sections, Decisions in review, Outcome, evidence trail. `docs/CONTRACT.md` rewritten; `docs/CASE-PROMPT.md` is the one prompt for every repo.
 
 - A2a Connect the five repos (2026-11-27): `tools/fetch.py`, `.github/workflows/fetch.yml`, `sources.toml` without kinds. Git facts for all five on every run; a repo's `portfolio/` folder is fetched as soon as it exists.

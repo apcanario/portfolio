@@ -89,19 +89,25 @@ Every project carries at least: one `sitemap` named `ia` (its screens), one `dec
 
 ## 6. Look
 
-Pedro's scheme, as in Academy and the handbook. One dark theme.
+Pedro's direction of 27 Nov 2026, which replaces the dark-only scheme this plan started with: **brutalist Swiss, in the manner of 1990s outdoor technical gear graphics (his reference: Nike ACG). Orange, off-black and off-white. Topographic elements. Light and dark.** `docs/style-reference.jpg` is the approved-for-review example (home and a case brief on a phone, both themes); `docs/reference/style/make-example.py` drew it.
 
-- Ground `#0a0a0c`, cards `#131316`, lines `#26262d`, text `#f2f2f4`, quiet text `#a8a8b3`.
-- Accents: coral `#ff6b6b` (primary), orange `#f4a261`, teal `#2a9d8f` (as text `#4fc4b5`), blue `#457b9d` (as text `#6aa3c9`), violet `#9b5de5` (as text `#b98cf0`), yellow `#e9c46a`, pink `#ff9eb5`. A project takes one accent; grey is never an accent.
-- Type: DM Sans for everything read, Space Mono for labels, codes and numbers. Both shipped as files in `design/fonts/`, no web font request.
-- Row F2 reads Academy's `design/theme.css` and the handbook's tokens first and takes their values where they differ from this list, recording each difference.
+What is taken from the reference is a manner, not a mark: no logo, wordmark, triangle device or slogan of that brand appears anywhere.
+
+- **Three colours.** Orange `#FF5A1F`, off-black `#161614` (dark ground `#131311`), off-white `#EFECE3` (dark text `#ECE8DE`). One quiet tone per theme for secondary text. Orange is the only accent: it marks numbers, the one word that matters in a headline, arrows, peaks and "needs work". Projects are told apart by their code and number, not by a colour of their own; `accent` in `case.toml` is kept for the project's own page furniture only if a later row wants it.
+- **Light and dark** follow the device, with a switch in the bar. Both are designed: the same rules, grounds swapped. Orange blocks keep off-black text in both.
+- **Type.** One heavy grotesque with a width axis (Archivo, variable) set condensed, black and uppercase for headlines, project codes and big numerals; the same family at normal width for reading text. Space Mono for labels, coordinates, captions and figures. Both shipped as files.
+- **Structure shows.** Hard edges, no radius, no shadow, no gradient. 3 px rules between bands, 1.5 px between rows. Content sits in bands that run edge to edge. Tables are real tables.
+- **Technical voice in the labels.** Figure numbers, coordinates, codes, counts ("FIG. 01", "04 / 05", "CASE 04 / RLX"). Dry, a little tongue in cheek, always true ("TESTED ON ONE USER: ME."). A round stamp may carry a project's rule; it never claims a check that did not run.
+- **Verdicts as tags.** HELD in ink, NEEDS WORK in orange.
+- Contrast: body text at least 4.5:1 on its ground in both themes; orange text only at sizes and weights where it passes on that ground, otherwise orange is a block behind off-black text.
+- Row F2 still reads Academy's `design/theme.css` first, for what carries over (spacing scale, figure rules, the contour code).
 
 ### Topographic lines
 
 The signature. Drawn at build time by `tools/topo.py` as SVG paths, animated by CSS only.
 
 - A terrain is a seeded height field: a few peaks, contour lines at even heights. The same seed always gives the same lines, so a build is repeatable.
-- Home: one terrain with one peak per project, in the project's accent, its height from the project's commit count (`facts.json`), so the map is true. A peak links to its case study.
+- Home: one terrain with one peak per project, marked with an orange cross, its code and its commit count; height from the commit count on a log scale (`facts.json`), so the map is true. Every fourth contour is drawn heavier, as on a printed map. A peak links to its case study.
 - Case study: the project's own peak, full width behind the hero, seeded by its id.
 - Motion, Pedro's rule from Academy (21 Nov 2026): the core stays fixed and each line moves away from the core in proportion to its distance from it, slowly, there and back. The whole drawing never pulses or zooms.
 - Academy's `kit/viz.py` already draws seeded contours (`contours` in `HOME_KINDS`); `tools/topo.py` starts from that code.
@@ -109,7 +115,7 @@ The signature. Drawn at build time by `tools/topo.py` as SVG paths, animated by 
 
 ## 7. Pages
 
-- `/`: the thesis line, the terrain, then the three projects `site.toml` features, each one click from its case study (kind, name, the why, three facts, two shots); the other projects in a shorter list below; the method in six tiles, the totals, about.
+- `/`: the thesis line, the terrain, then the four projects `site.toml` features, each one click from its case study (kind, name, the why, three facts, two shots); the other projects in a shorter list below; the method in six tiles, the totals, about.
 - `/work/<id>/`: the case study, in the ten parts of `docs/CONTRACT.md`: the brief, the six story sections with their diagrams and each decision's insight at the end of the section it names, Decisions in review, Outcome and timeline, What this shows and the evidence trail, previous and next.
 - `/method/`: the loop diagram, the habits, the projects side by side in one table built from each `case.toml` (`[method]`), the limits.
 - `/about/`: headline, bio, a short career line, education, contact and up to three references from people he worked for, all from `site.toml` (drafted from `docs/reference/profile.md`). One reference also shows on the home, under the featured projects.

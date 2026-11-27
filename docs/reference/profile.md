@@ -28,7 +28,7 @@ Skills listed first: Product Strategy, Enterprise AI, Supply Chain Management (O
 
 ## Education and certificates
 
-- MA, Graphic and Editorial Design, Faculdade de Belas Artes da Universidade do Porto, 2014 to 2016
+- MA in Editorial and Graphic Design, Faculdade de Belas Artes da Universidade do Porto, 2014 to 2016. Thesis in type design (Pedro's wording, 27 Nov 2026)
 - BA, Design and Visual Communication, same faculty, 2010 to 2014
 - IBM Product Manager Specialization; Organizational Leadership Specialization; Corporate Strategy
 

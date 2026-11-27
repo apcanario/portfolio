@@ -2,6 +2,18 @@
 
 Newest first. One entry per row: date, row, the models that ran, what was built, review findings and fixes, what was not checked.
 
+## 2026-11-27: S2 the look, four featured, the degree
+
+Design chat, Fable 5.2, no agents.
+
+Pedro: RSTR is featured too; the site is brutalist Swiss in the style of Nike ACG, orange, off-black and off-white, with topographic elements, light and dark; an example JPG; and his studies are an MA in editorial and graphic design with a thesis in type design.
+
+- PLAN §6 rewritten: three colours, both themes, one heavy grotesque with a width axis plus Space Mono, bands and rules, technical labels, verdict tags. This replaces the dark-only scheme and the one-accent-per-project rule. `docs/style-reference.jpg` is the example (home and a case brief on a phone, both themes, real numbers); `docs/reference/style/make-example.py` drew it, with the terrain as a height field and marching-squares contours.
+- Research on the reference, text only: its history and voice (dry, tongue in cheek; a motto in the form of a spec line; lettered principles; a topographic print from 1991; orange as the identity's colour). I did not look at the posters themselves, so the layout is my reading of "brutalist Swiss" and of that voice, not a study of the originals. No mark of the brand is used.
+- `site.toml`: four featured (Academy, grv, RSTR, rlx); education line. `docs/reference/profile.md` and the hand-built site's two mentions follow his wording.
+
+Not checked: contrast of orange text at small sizes in both themes (F2 measures it); the example against the real posters.
+
 ## 2026-11-27: S1 the format, A1a rlx's folder, the profile
 
 Design chat, Fable 5.2, no agents.

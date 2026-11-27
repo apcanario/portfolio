@@ -1,14 +1,14 @@
 title = "Pedro Canário"
 thesis = "I build the tools I can't find."
 order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx"]
-featured = ["academy", "groovebox", "rlx"]   # the three on the home, one click away; Pedro's to change
+featured = ["academy", "groovebox", "rstr", "rlx"]   # the four on the home, one click away (Pedro, 27 Nov 2026)
 
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
 headline = "Strategic product leader. Product strategy, enterprise AI and UX in supply chain."
 bio = "I lead product management and experience design for enterprise supply chain software: order, warehouse and transport management. I started as a designer, built and scaled a global design organisation, and moved into product strategy. My current work is making agentic AI usable in operations, with people in the loop. The projects here are where I practise the whole job, end to end, with AI doing the typing."
 location = "Porto, Portugal"
-education = "MA, Graphic and Editorial Design, Universidade do Porto"
+education = "MA in Editorial and Graphic Design, Universidade do Porto. Thesis in type design."
 linkedin = "https://www.linkedin.com/in/apcanario"
 contact = ""            # H3: the address to publish, if any
 name_employer = false   # H3: whether the about page names the employer

@@ -18,14 +18,13 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 
 ### Bundle 3 · the feed (one chat here, then one short chat per project repo)
 
-- **A2 Fetch.** `tools/fetch.py`, `sources.toml`, the snapshot commits, the daily schedule and Run button. Done when: with a test source, a change to its `case.toml` reaches the live site with no manual step; a source that fails the check keeps its last snapshot while the others update, and the run says which failed; a denylisted term never reaches `site/`.
-- **A1 Move each folder home.** For groovebox, rstr, 4rk4d3 and wado-ryu: commit `content/<id>/` to that repo as `portfolio/`, switch its source from `local` to `repo`. One repo per chat, on Pedro's word. Done when: the fetched snapshot is byte-identical to the folder that was local.
+- **A2 Fetch, the rest.** A2a (Done) connected the five repos. Left: run `check.py` on each fetched folder and restore the last snapshot when it fails, the denylist gate, and a fresh review of `tools/fetch.py` and `fetch.yml`, which were built without one. Done when: with a test source, a change to its `case.toml` reaches the live site with no manual step; a source that fails the check keeps its last snapshot while the others update, and the run says which failed; a denylisted term never reaches `site/`.
+- **A1 Move each folder home.** For groovebox, rstr, 4rk4d3 and wado-ryu: commit `content/<id>/` to that repo as `portfolio/`. The fetcher picks it up by itself. One repo per chat, on Pedro's word. Done when: the fetched snapshot is byte-identical to the folder that was local.
 - **A4 The run-rule line.** In each project's run rules or plan: "A row that changes anything stated in `portfolio/` updates it in the same commit; a decision worth telling goes into `portfolio/notes.md`." Done when: the line is in each repo's process file and its next build chat's changelog entry shows it was followed.
-- **A3 Academy's folder.** A row for the Learning backlog: keep `portfolio/` in `learning`, and have `kit/deploy.sh` copy it to the public `academy` repo; then switch Academy's source from `local` to `apcanario/academy`. ⚠ Changes Academy's deploy; must be a row of `learning/docs/BACKLOG.md` and pass Academy's `verify.py`.
+- **A3 Academy's folder.** `learning` is public since 27 Nov 2026, so Academy is fetched like the others: commit `content/academy/` to `apcanario/learning` as `portfolio/`. ⚠ Must be a row of `learning/docs/BACKLOG.md`, landed with `kit/land.py`; it touches no Academy page.
 
 ## Only Pedro
 
-- **H1** Settings, Pages: source "GitHub Actions", on `apcanario/portfolio`.
 - **H2** `denylist.txt`: the private terms that must never be published (employer and product names, people, anything else).
 - **H3** `site.toml`: bio, contact, and whether the repos are linked from the case pages.
 - **H4** The people named or quoted in the handbook's case study: cleared or removed.
@@ -37,3 +36,6 @@ P1 to P6: PLAN §11.
 ## Proposed
 
 ## Done
+
+- A2a Connect the five repos (2026-11-27): `tools/fetch.py`, `.github/workflows/fetch.yml`, `sources.toml` without kinds. Git facts for all five on every run; a repo's `portfolio/` folder is fetched as soon as it exists.
+- H1 Pages source set to GitHub Actions by Pedro (2026-11-27).

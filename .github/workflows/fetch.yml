@@ -1,0 +1,41 @@
+name: fetch
+
+# Reads every source in sources.toml: git facts always, the portfolio/ folder when the repo has one.
+# Daily, on the Run button, and when the sources or the fetcher change. No token: every source is public.
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["sources.toml", "tools/fetch.py", ".github/workflows/fetch.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch sources
+        id: fetch
+        run: python3 tools/fetch.py
+      - name: Commit what changed, one commit per project
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in content/*/; do
+            id=$(basename "$d")
+            git add "$d"
+            if ! git diff --cached --quiet; then
+              head=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['head'][:7])" "$d/facts.json")
+              git commit -q -m "content: $id @$head"
+            fi
+          done
+          git push

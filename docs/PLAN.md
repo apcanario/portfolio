@@ -1,6 +1,6 @@
 # Portfolio: plan
 
-Designed 27 Nov 2026 on Fable 5.2. State of the inputs on that day: `apcanario/portfolio` exists, public and empty. Sources: `groovebox`, `rstr`, `4rk4d3` and `wado-ryu` are public; `learning` (Academy's source) is private; `academy` (Academy's built site) is public.
+Designed 27 Nov 2026 on Fable 5.2. State of the inputs on that day: `apcanario/portfolio` exists, public and empty. Sources: `groovebox`, `rstr`, `4rk4d3`, `wado-ryu` and `learning` (Academy's source, public since the evening of 27 Nov 2026) are all public.
 
 ## 1. What it is
 
@@ -29,20 +29,20 @@ The project's own chats keep it current. Its run rules get one line (row A4): a 
 
 `sources.toml` lists the sources. `tools/fetch.py`, for each source:
 
-1. Shallow, sparse clone of the repo at its ref: only `portfolio/`.
-2. Copy it to `content/<id>/` in this repo (the snapshot).
-3. Write `content/<id>/facts.json` from git: commit count, first and last commit date, the source commit hash. Nothing else is derived.
-4. Run `tools/check.py content/<id>`. On failure, restore the previous snapshot of that project and record the failure. The others carry on.
+1. Blobless clone of the repo at its ref, nothing checked out.
+2. Write `content/<id>/facts.json` from git: commit count, first and last commit date, the head commit. Nothing else is derived. This runs for every source from day one.
+3. If the repo has a `portfolio/` folder whose `case.toml` parses and carries the source's id: check out only that folder and replace `content/<id>/` with it (the snapshot). If it has none, `content/<id>/` stays as it is: local content, edited here.
+4. Run `tools/check.py content/<id>` (from row F3 on). On failure, restore the previous snapshot of that project and record the failure. The others carry on.
+
+Built and connected on 27 Nov 2026 (row A2a): steps 1 to 3 and the workflow `.github/workflows/fetch.yml`. A repo is switched from local to fetched by adding the folder to it; nothing changes here.
 
 Then, if any snapshot changed: one commit per project (`content: rlx @<hash>`), build, verify, deploy.
-
-A source of kind `local` is a folder already in this repo (`content/<id>/`, edited here). Academy starts as `local` because its source repo is private (row A3 moves it).
 
 ### 3.3 When it runs
 
 - On a schedule, once a day.
 - By hand: the workflow's Run button.
-- On every push to this repo.
+- On a push to this repo that changes `sources.toml` or the fetcher.
 
 No token and no secret is needed: every fetched repo is public. A push trigger from the project repos (so a change shows in minutes) needs one personal access token and is parked (P1).
 
@@ -162,11 +162,11 @@ Override if: you want client-side interactivity beyond links and scrolling.
 - The snapshots hold only `portfolio/` folders.
 Override if: you want drafts hidden; then source goes private and a second public repo takes the output, as Academy does.
 
-**Academy's folder.** Pick: local in this repo first, moved by row A3.
-- `learning` is private.
-- No token needed to start.
-- A3 changes Academy's deploy, so it needs a row in the Learning backlog.
-Override if: you would rather give this repo a read token for `learning`.
+**Academy's folder.** Pick: fetched from `apcanario/learning` like the others (it went public on 27 Nov 2026).
+- No token, no change to Academy's deploy.
+- Adding `portfolio/` there is still a row of the Learning backlog.
+- Until then Academy's content is local here.
+Override if: `learning` goes private again; then Academy's deploy copies the folder to the public `academy` repo.
 
 **Narrative.** Pick: facts update automatically; the story is rewritten only in a project's design chat.
 - A build agent should not write Pedro's voice.

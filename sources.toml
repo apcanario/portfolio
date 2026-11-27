@@ -1,38 +1,34 @@
 # Which projects feed the site, in no particular order (site.toml sets the order).
-# kind = "repo": fetched from repo@ref:path. kind = "local": edited here in content/<id>/.
-# Every source starts local (row C3) and moves to its repo in row A1.
+# tools/fetch.py reads each repo's git facts into content/<id>/facts.json on every run.
+# When a repo has a portfolio/ folder at `path`, that folder replaces content/<id>/.
+# Until it does, content/<id>/ is edited here. All five repos are public: no token.
 
 [[source]]
 id = "groovebox"
-kind = "local"
 repo = "apcanario/groovebox"
 ref = "main"
 path = "portfolio"
 
 [[source]]
 id = "rstr"
-kind = "local"
 repo = "apcanario/rstr"
 ref = "main"
 path = "portfolio"
 
 [[source]]
 id = "academy"
-kind = "local"            # learning is private; row A3 moves it to apcanario/academy
-repo = "apcanario/academy"
+repo = "apcanario/learning"     # public since 27 Nov 2026
 ref = "main"
 path = "portfolio"
 
 [[source]]
 id = "wado-ryu"
-kind = "local"
 repo = "apcanario/wado-ryu"
 ref = "main"
 path = "portfolio"
 
 [[source]]
 id = "rlx"
-kind = "local"
 repo = "apcanario/4rk4d3"
 ref = "main"
 path = "portfolio"

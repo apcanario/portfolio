@@ -97,7 +97,7 @@ What is taken from the reference is a manner, not a mark: no logo, wordmark, tri
 - **Light and dark** follow the device, with a switch in the bar. Both are designed: the same rules, grounds swapped. Orange blocks keep off-black text in both.
 - **Type.** One heavy grotesque with a width axis (Archivo, variable) set condensed, black and uppercase for headlines, project codes and big numerals; the same family at normal width for reading text. Space Mono for labels, coordinates, captions and figures. Both shipped as files.
 - **Structure shows.** Hard edges, no radius, no shadow, no gradient. 3 px rules between bands, 1.5 px between rows. Content sits in bands that run edge to edge. Tables are real tables.
-- **Technical voice in the labels.** Figure numbers, coordinates, codes, counts ("FIG. 01", "04 / 05", "CASE 04 / RLX"). Dry, a little tongue in cheek, always true ("TESTED ON ONE USER: ME."). A round stamp may carry a project's rule; it never claims a check that did not run.
+- **Technical voice in the labels.** Figure numbers, coordinates, codes, counts ("FIG. 01", "04 / 05", "CASE 04 / RLX"). Dry, a little tongue in cheek, always true. The site's stance line is "BUILT FOR ME. SHARED WITH THE WORLD FOR FREE." (`site.toml`), shown with the count of projects on the home. A round stamp may carry a project's rule; it never claims a check that did not run.
 - **Verdicts as tags.** HELD in ink, NEEDS WORK in orange.
 - Contrast: body text at least 4.5:1 on its ground in both themes; orange text only at sizes and weights where it passes on that ground, otherwise orange is a block behind off-black text.
 - Row F2 still reads Academy's `design/theme.css` first, for what carries over (spacing scale, figure rules, the contour code).
@@ -115,7 +115,7 @@ The signature. Drawn at build time by `tools/topo.py` as SVG paths, animated by 
 
 ## 7. Pages
 
-- `/`: the thesis line, the terrain, then the four projects `site.toml` features, each one click from its case study (kind, name, the why, three facts, two shots); the other projects in a shorter list below; the method in six tiles, the totals, about.
+- `/`: the thesis line, the terrain, then the projects `site.toml` features (all five today), each one click from its case study (code, kind, name, one fact); a project left out of `featured` would sit in a shorter list below; the method in six tiles, the totals, about.
 - `/work/<id>/`: the case study, in the ten parts of `docs/CONTRACT.md`: the brief, the six story sections with their diagrams and each decision's insight at the end of the section it names, Decisions in review, Outcome and timeline, What this shows and the evidence trail, previous and next.
 - `/method/`: the loop diagram, the habits, the projects side by side in one table built from each `case.toml` (`[method]`), the limits.
 - `/about/`: headline, bio, a short career line, education, contact and up to three references from people he worked for, all from `site.toml` (drafted from `docs/reference/profile.md`). One reference also shows on the home, under the featured projects.

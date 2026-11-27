@@ -1,0 +1,36 @@
+{
+  "kind": "sitemap",
+  "caption": "The handbook's pages. The syllabus comes first; every exam grade links into it.",
+  "source": "the hash routes in index.html (v73) and docs/PLAN.md, 27 Nov 2026",
+  "root": {
+    "label": "Home",
+    "note": "tiles, language switch, light and dark",
+    "state": "live",
+    "children": [
+      {"label": "Wado-Ryū syllabus", "state": "live", "children": [
+        {"label": "Kihon", "state": "live"},
+        {"label": "Kata", "note": "library, then one page per kata with photos and video", "state": "live"},
+        {"label": "Kumite forms", "state": "live"},
+        {"label": "Weapons defence", "state": "live"},
+        {"label": "Principles", "state": "live"},
+        {"label": "History and lineage", "state": "live"},
+        {"label": "Glossary", "state": "live"}
+      ]},
+      {"label": "Exam syllabus", "note": "one page per grade, each requirement linked to its technique", "state": "live"},
+      {"label": "Sport kumite", "state": "live", "children": [
+        {"label": "Drills", "note": "88, filtered by category and level", "state": "live"},
+        {"label": "Sessions", "note": "five, 60 minutes each", "state": "live"},
+        {"label": "Competition rules and gestures", "state": "live"}
+      ]},
+      {"label": "Strength and mobility", "state": "live", "children": [
+        {"label": "Strength", "state": "live"}, {"label": "Mobility", "state": "live"}, {"label": "Warm-up", "state": "live"}
+      ]},
+      {"label": "Exercise categories", "note": "the original compendium, now last", "state": "live"},
+      {"label": "Search", "state": "live"},
+      {"label": "Credits", "note": "sources and teachers", "state": "live"},
+      {"label": "Installable, offline app", "note": "manifest and service worker, deferred", "state": "planned"},
+      {"label": "Session generator", "note": "the first idea; on ice", "state": "planned"},
+      {"label": "Print and search-engine pages", "note": "cut: the handbook travels by link", "state": "cut"}
+    ]
+  }
+}

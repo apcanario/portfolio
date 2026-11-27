@@ -1,0 +1,14 @@
+{
+  "kind": "decision",
+  "caption": "How the AI is allowed to change a file it cannot read.",
+  "source": "CLAUDE.md, The Rules That Cannot Be Broken, and docs/WAY_OF_WORKING.md, 27 Nov 2026",
+  "tree": {
+    "ask": "Does the change need the whole file in view?",
+    "yes": {"end": "Not allowed", "note": "the file would be truncated and corrupted"},
+    "no": {
+      "ask": "Does the source conflict with what the handbook already says?",
+      "yes": {"end": "Stop and flag to Pedro", "note": "never reconcile"},
+      "no": {"end": "One script, exact string anchors", "note": "archive the current version first; delete the script after"}
+    }
+  }
+}

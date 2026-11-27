@@ -1,0 +1,18 @@
+{
+  "kind": "decision",
+  "caption": "The test a feature had to pass, from the four constraints and the audience.",
+  "source": "README.md and the case study source pack, section 4, 27 Nov 2026",
+  "tree": {
+    "ask": "Does a coach or student use it in a dojo, from a link?",
+    "no": {"end": "Cut", "note": "SEO, print stylesheets"},
+    "yes": {
+      "ask": "Does it need a server, an account or a build step?",
+      "yes": {"end": "Cut or defer", "note": "the session generator, accounts"},
+      "no": {
+        "ask": "Can it ship in both languages with its source credited?",
+        "yes": {"end": "A phase in the plan", "note": "one deliverable, one version"},
+        "no": {"end": "Wait for the content", "note": "stop and flag; do not reconcile"}
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "system",
+  "caption": "Sources in, one file out. The same libraries are meant to feed the generator.",
+  "source": "CLAUDE.md (Directory Structure) and README.md, 27 Nov 2026",
+  "lanes": [
+    {"name": "Sources", "nodes": [{"id": "pdf", "label": "federation handbook and rules"}, {"id": "bp", "label": "drill and session blueprint"}]},
+    {"name": "Data", "nodes": [{"id": "json", "label": "JSON libraries"}, {"id": "img", "label": "extracted images"}]},
+    {"name": "Product", "nodes": [{"id": "html", "label": "one HTML file"}, {"id": "arch", "label": "archive of every version"}]},
+    {"name": "Later", "nodes": [{"id": "gen", "label": "session generator, on ice"}]}
+  ],
+  "edges": [
+    {"from": "pdf", "to": "img"}, {"from": "pdf", "to": "json", "label": "extraction, translation"}, {"from": "bp", "to": "json"},
+    {"from": "json", "to": "html", "label": "embedded"}, {"from": "img", "to": "html", "label": "embedded"},
+    {"from": "html", "to": "arch"}, {"from": "json", "to": "gen"}
+  ]
+}

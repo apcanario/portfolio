@@ -1,7 +1,8 @@
 title = "Pedro Canário"
 thesis = "I build the tools I can't find."
+stance = "Built for me. Shared with the world for free."   # Pedro, 27 Nov 2026: true of all five
 order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx"]
-featured = ["academy", "groovebox", "rstr", "rlx"]   # the four on the home, one click away (Pedro, 27 Nov 2026)
+featured = ["academy", "groovebox", "rstr", "rlx", "wado-ryu"]   # all five on the home, one click away (Pedro, 27 Nov 2026)
 
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).

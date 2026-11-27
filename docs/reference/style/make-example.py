@@ -40,7 +40,7 @@ def topo(cls=''):
         marks.append(f'<g class="pk"><path d="M{px-4} {py}h8M{px} {py-4}v8"/><text x="{px+7}" y="{py-5}">{lab}</text><text class="v" x="{px+7}" y="{py+7}">{val}</text></g>')
     return f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice">'+"".join(out)+"".join(marks)+'</svg>'
 T=topo()
-rows=[("01","ACADEMY","Learning system","239 units / 13 courses"),("02","GRV","Instrument","50 min to first sound"),("03","RSTR","Generator","14 min to prototype"),("04","RLX","Arcade","5 games built, 2 kept")]
+rows=[("01","ACADEMY","Learning system","239 units / 13 courses"),("02","GRV","Instrument","50 min to first sound"),("03","RSTR","Generator","14 min to prototype"),("04","RLX","Arcade","5 games built, 2 kept"),("05","WADO","Handbook","2 days to live / 73 versions")]
 def phone(theme):
     r="".join(f'<a class="row"><span class="n">{n}</span><span class="nm">{nm}</span><span class="k">{k}</span><span class="f">{f}</span><span class="ar">&#8599;</span></a>' for n,nm,k,f in rows)
     return f'''<div class="ph {theme}">
@@ -50,8 +50,8 @@ def phone(theme):
     <h1>I build<br>the tools<br>I can't<br><em>find.</em></h1>
   </div>
   <div class="map">{T}<div class="cap"><b>FIG. 01</b> TERRAIN. ONE PEAK PER PROJECT. HEIGHT FROM COMMITS, LOG SCALE.</div></div>
-  <div class="blk"><span class="big">05</span><span class="bt">PRODUCTS I WANTED,<br>SPECIFIED AND SHIPPED.<br>AI DID THE TYPING.<br>TESTED ON ONE USER: ME.</span></div>
-  <div class="hd"><span>FEATURED</span><span>04 / 05</span></div>
+  <div class="blk"><span class="big">05</span><span class="bt">PRODUCTS I WANTED,<br>SPECIFIED AND SHIPPED.<br>AI DID THE TYPING.<br>BUILT FOR ME. SHARED<br>WITH THE WORLD FOR FREE.</span></div>
+  <div class="hd"><span>WORK</span><span>05 / 05</span></div>
   <div class="rows">{r}</div>
   <div class="brief">
     <div class="hd2"><span>CASE 04 / RLX</span><span>BRIEF</span></div>

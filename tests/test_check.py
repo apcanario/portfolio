@@ -1,0 +1,286 @@
+"""tools/check.py: every rule fails on its fixture, naming the file and line, and passes on a passing one.
+
+tests/fixtures/check/good/ is a folder that meets every rule. Each fixture under fail/<case>/ and pass/<case>/ is an
+overlay: its files replace or add to a copy of good/ (expect.toml is not copied; its `delete` list removes files).
+A fail fixture's expect.toml names the rule, the file and the line the finding must carry.
+fixtures/check/site/ holds small built sites for `check.py --site`.
+"""
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FIX = ROOT / "tests" / "fixtures" / "check"
+sys.path.insert(0, str(ROOT / "tools"))
+import check  # noqa: E402
+
+
+def build(overlay, tmp, name="good"):
+    dst = pathlib.Path(tmp) / name
+    shutil.copytree(FIX / "good", dst)
+    expect = tomllib.loads((overlay / "expect.toml").read_text(encoding="utf-8"))
+    for p in sorted(overlay.rglob("*")):
+        if p.is_file() and p.name != "expect.toml":
+            t = dst / p.relative_to(overlay)
+            t.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(p, t)
+    for rel in expect.get("delete", []):
+        (dst / rel).unlink()
+    return dst, expect
+
+
+def run(folder, expect):
+    return check.check_folder(folder, denylist=FIX / expect.get("denylist", "denylist.txt"),
+                              sources=check.source_ids(FIX / expect.get("sources", "sources.toml")))
+
+
+class Fails(unittest.TestCase):
+    def test_every_fail_fixture(self):
+        cases = sorted((FIX / "fail").iterdir())
+        self.assertGreater(len(cases), 40)
+        for case in cases:
+            with self.subTest(case=case.name), tempfile.TemporaryDirectory() as tmp:
+                folder, expect = build(case, tmp)
+                rep = run(folder, expect)
+                want = (str(folder / expect["file"]), expect["line"], expect["rule"], expect["level"])
+                got = [(i["file"], i["line"], i["rule"], i["level"]) for i in rep.items]
+                self.assertIn(want, got, f"{case.name}: expected {want[2]} at {expect['file']}:{expect['line']}; "
+                              f"got {[check.fmt(i) for i in rep.items]}")
+                printed = [check.fmt(i) for i in rep.items if i["rule"] == expect["rule"]]
+                self.assertTrue(any(f"{expect['file']}:{expect['line']}: " in p for p in printed), printed)
+                if expect["level"] == "error":
+                    self.assertTrue(rep.errors(), case.name)
+
+    def test_every_rule_has_a_fail_fixture(self):
+        rules = {tomllib.loads((c / "expect.toml").read_text())["rule"] for c in (FIX / "fail").iterdir()}
+        self.assertEqual(set(check.RULES) - rules, set(), "a documented rule with no failing fixture")
+
+
+class Passes(unittest.TestCase):
+    def test_rule_ids_are_documented(self):
+        for r in check.RULES:
+            self.assertIn(r, check.__doc__, r)
+
+    def test_every_pass_fixture(self):
+        cases = sorted((FIX / "pass").iterdir())
+        for case in cases:
+            with self.subTest(case=case.name), tempfile.TemporaryDirectory() as tmp:
+                folder, expect = build(case, tmp, expect_name(case))
+                rep = run(folder, expect)
+                self.assertEqual([check.fmt(i) for i in rep.errors()], [], case.name)
+                warned = sorted({i["rule"] for i in rep.items if i["level"] == "warning"})
+                self.assertEqual(warned, sorted(expect.get("warn", [])), case.name)
+
+    def test_the_cli_exit_codes_and_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good, _ = build(FIX / "pass" / "base", tmp)
+            args = ["--denylist", str(FIX / "denylist.txt"), "--sources", str(FIX / "sources.toml")]
+            r = subprocess.run([sys.executable, str(ROOT / "tools" / "check.py"), str(good), *args, "--json"],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue(json.loads(r.stdout)["ok"])
+        with tempfile.TemporaryDirectory() as tmp:
+            bad, _ = build(FIX / "fail" / "denylist", tmp)
+            r = subprocess.run([sys.executable, str(ROOT / "tools" / "check.py"), str(bad), *args],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("notes.md:4: denylist:", r.stdout)
+            r = subprocess.run([sys.executable, str(ROOT / "tools" / "check.py"), str(bad), *args, "--json"],
+                               capture_output=True, text=True)
+            out = json.loads(r.stdout)
+            self.assertFalse(out["ok"])
+            self.assertEqual(out["checked"][str(bad)]["rules"], ["denylist"])
+
+
+def expect_name(case):
+    return tomllib.loads((case / "expect.toml").read_text()).get("folder", "good")
+
+
+class Site(unittest.TestCase):
+    """A denylisted term in a built site fails --site; employer entries are exempt under cv/ only."""
+
+    def site(self, name):
+        return check.check_site(FIX / "site" / name, denylist=FIX / "denylist.txt")
+
+    def test_pass(self):
+        self.assertEqual([check.fmt(i) for i in self.site("pass").errors()], [])
+
+    def test_plain(self):
+        got = [(pathlib.Path(i["file"]).name, i["line"]) for i in self.site("fail-plain").errors()]
+        self.assertIn(("index.html", 2), got)
+
+    def test_split_by_a_tag_and_an_entity(self):
+        # the finding names the denylist line (3: zorblax, 4: quux corp), never the term
+        terms = {i["message"] for i in self.site("fail-split").errors()}
+        self.assertTrue(any("denylist.txt line 3" in t for t in terms) and any("denylist.txt line 4" in t
+                                                                              for t in terms), terms)
+        self.assertFalse(any("zorblax" in t.lower() or "quux" in t.lower() for t in terms), terms)
+        self.assertTrue(self.site("fail-entity").errors())
+
+    def test_employer_outside_cv(self):
+        errs = self.site("fail-employer").errors()
+        self.assertEqual([(pathlib.Path(i["file"]).parts[-3:], i["line"]) for i in errs],
+                         [(("work", "x", "index.html"), 2)])
+
+    def test_cli(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "check.py"), "--site",
+                            str(FIX / "site" / "fail-plain"), "--denylist", str(FIX / "denylist.txt")],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("index.html:2: denylist:", r.stdout)
+        self.assertNotIn("zorblax", r.stdout.lower())
+
+    def test_file_name(self):
+        errs = self.site("fail-filename").errors()
+        self.assertEqual([(i["rule"], pathlib.Path(i["file"]).name) for i in errs],
+                         [("denylist", check.WITHHELD_NAME)], errs)
+
+    def test_utf16_and_soft_hyphen(self):
+        got = [(pathlib.Path(i["file"]).name, i["line"], i["rule"]) for i in self.site("fail-utf16").errors()]
+        self.assertIn(("index.html", 2, "denylist"), got)
+        # the built site is not held to the encoding rule (it is the build's output, not a contract file)
+        self.assertNotIn("encoding", {r for _, _, r in got})
+
+    def test_name_employer_conflict(self):
+        """name_employer = true with an employer entry: one finding that says why, besides any hit."""
+        rep = check.check_site(FIX / "site" / "pass", denylist=FIX / "denylist.txt",
+                               site_toml=FIX / "site-toml" / "name-employer-true.toml")
+        errs = [i for i in rep.errors() if i["rule"] == "site.employer"]
+        self.assertEqual(len(errs), 1, [check.fmt(i) for i in rep.items])
+        self.assertEqual((pathlib.Path(errs[0]["file"]).name, errs[0]["line"]), ("name-employer-true.toml", 3))
+        self.assertIn("denylist.txt line 5 is an employer entry", errs[0]["message"])
+        self.assertNotIn("acmeco", errs[0]["message"].lower())
+        rep = check.check_site(FIX / "site" / "pass", denylist=FIX / "denylist.txt",
+                               site_toml=FIX / "site-toml" / "name-employer-false.toml")
+        self.assertEqual([check.fmt(i) for i in rep.errors()], [])
+        rep = check.check_site(FIX / "site" / "pass", denylist=FIX / "denylist-empty.txt",
+                               site_toml=FIX / "site-toml" / "name-employer-true.toml")
+        self.assertEqual([check.fmt(i) for i in rep.errors()], [], "no employer entry: no conflict")
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "check.py"), "--site", str(FIX / "site" / "pass"),
+                            "--denylist", str(FIX / "denylist.txt"), "--site-toml",
+                            str(FIX / "site-toml" / "name-employer-true.toml")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("name-employer-true.toml:3: site.employer: name_employer = true", r.stdout)
+
+
+TERMS = ("zorblax", "quux", "acmeco")
+
+
+class NoTermIsPrinted(unittest.TestCase):
+    """The repo and its Actions logs are public: no output of check.py carries a denylisted term (finding 3)."""
+
+    def test_every_fail_fixture_text_and_json(self):
+        args = ["--denylist", str(FIX / "denylist.txt"), "--sources", str(FIX / "sources.toml")]
+        with tempfile.TemporaryDirectory() as tmp:
+            folders = []
+            for case in sorted((FIX / "fail").iterdir()):
+                folder, _ = build(case, pathlib.Path(tmp) / case.name)
+                folders.append(str(folder))
+            for extra in ([], ["--json"]):
+                r = subprocess.run([sys.executable, str(ROOT / "tools" / "check.py"), *folders, *args, *extra],
+                                   capture_output=True, text=True)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn("denylist", r.stdout)
+                out = check.fold(r.stdout + r.stderr)
+                for t in TERMS:
+                    self.assertNotIn(t, out, f"{t!r} printed with {extra}")
+
+    def test_a_message_that_would_quote_a_term_is_withheld(self):
+        rep = check.Report(check.load_denylist(FIX / "denylist.txt"))
+        rep.error("/x/zorblax/notes.md", 2, "cleared.quote", "a quote is attributed to 'Quux Corp'", "/x/zorblax")
+        self.assertEqual(rep.items[0]["file"], f"/x/{check.WITHHELD_NAME}/notes.md")
+        self.assertNotIn("quux", rep.items[0]["message"].lower())
+        # a masked folder still counts its own errors, so main() never prints `ok` for it
+        self.assertEqual(len(rep.errors("/x/zorblax")), 1)
+
+
+class Robust(unittest.TestCase):
+    """A folder the script cannot read fails; it never stops the run (finding 6)."""
+
+    def test_a_crash_is_a_failing_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, _ = build(FIX / "pass" / "base", tmp)
+            real = check._check_folder
+            check._check_folder = lambda *a, **k: 1 / 0
+            try:
+                rep = check.check_folder(folder, denylist=FIX / "denylist.txt")
+            finally:
+                check._check_folder = real
+            self.assertEqual([i["rule"] for i in rep.errors()], ["check.crash"])
+            self.assertIn("ZeroDivisionError", rep.errors()[0]["message"])
+
+    def test_invalid_utf8_in_every_file_kind_does_not_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, _ = build(FIX / "pass" / "base", tmp)
+            for rel in ("case.toml", "case.md", "diagrams/ia.json", "notes.md", "facts.json"):
+                p = folder / rel
+                p.write_bytes(p.read_bytes() + b"\n\xff\xfe\n")
+            rep = check.check_folder(folder, denylist=FIX / "denylist.txt",
+                                     sources=check.source_ids(FIX / "sources.toml"))
+            bad = {pathlib.Path(i["file"]).relative_to(folder).as_posix() for i in rep.errors()
+                   if i["rule"] == "encoding"}
+            self.assertEqual(bad, {"case.toml", "case.md", "diagrams/ia.json", "notes.md", "facts.json"})
+            self.assertNotIn("check.crash", {i["rule"] for i in rep.items})
+            msg = next(i["message"] for i in rep.errors() if i["file"].endswith("notes.md"))
+            self.assertRegex(msg, r"byte \d+ \(0xff\), line \d+")
+
+    def test_fold(self):
+        self.assertEqual(check.fold("Zоrblаx"), "zorblax")
+        self.assertEqual(check.fold("Zor​bl­ax"), "zorblax")
+        self.assertEqual(check.fold("Ｚorblax"), "zorblax")
+        self.assertEqual(check.fold("my_zorblax"), "my zorblax")
+        self.assertEqual(check.fold("Canário\nx"), "canario\nx")
+
+
+class Gate(unittest.TestCase):
+    """tools/gate.py moves a failing folder out of content/ before the build and names it and its rule."""
+
+    def test_failing_folder_is_left_out(self):
+        import gate
+        with tempfile.TemporaryDirectory() as tmp:
+            content = pathlib.Path(tmp) / "content"
+            content.mkdir()
+            build(FIX / "pass" / "base", content)
+            bad, _ = build(FIX / "fail" / "denylist", tmp + "/x")
+            shutil.copytree(bad, content / "bad")
+            (content / "bad" / "case.toml").write_text(
+                (content / "bad" / "case.toml").read_text().replace('id = "good"', 'id = "bad"'))
+            (content / "facts-only").mkdir()
+            (content / "facts-only" / "facts.json").write_text("{}\n")
+            srcs = pathlib.Path(tmp) / "sources.toml"
+            srcs.write_text("".join(f'[[source]]\nid = "{i}"\nrepo = "x/{i}"\n' for i in ("good", "bad", "facts-only")))
+            to = pathlib.Path(tmp) / "out"
+            r = subprocess.run([sys.executable, str(ROOT / "tools" / "gate.py"), "--content", str(content),
+                                "--to", str(to), "--denylist", str(FIX / "denylist.txt"), "--sources", str(srcs)],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("left out of the build: bad", r.stdout)
+            self.assertIn("bad: denylist:", r.stdout)
+            self.assertIn("notes.md,line=4::", r.stdout)
+            self.assertEqual(sorted(p.name for p in content.iterdir()), ["facts-only", "good"])
+            self.assertTrue((to / "bad" / "case.toml").exists())
+            r = subprocess.run([sys.executable, str(ROOT / "tools" / "gate.py"), "--content", str(content),
+                                "--to", str(to), "--denylist", str(FIX / "denylist.txt"), "--sources", str(srcs)],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+
+class Content(unittest.TestCase):
+    """The folders of content/ that hold a case study pass (C3's folders are skipped while they are being written)."""
+
+    def test_existing_folders(self):
+        for fid in ("rlx", "academy", "wado-ryu"):
+            if not (ROOT / "content" / fid).is_dir():
+                continue  # left out of this build by tools/gate.py, which already said why
+            with self.subTest(fid=fid):
+                rep = check.check_folder(ROOT / "content" / fid, sources=check.source_ids(ROOT / "sources.toml"))
+                self.assertEqual([check.fmt(i) for i in rep.errors()], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

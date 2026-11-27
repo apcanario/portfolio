@@ -1,0 +1,4 @@
+rule = "diagram.source"
+file = "diagrams/timeline.json"
+line = 4
+level = "error"

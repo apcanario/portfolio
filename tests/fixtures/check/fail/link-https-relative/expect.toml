@@ -1,0 +1,4 @@
+rule = "link.https"
+file = "case.toml"
+line = 13
+level = "error"

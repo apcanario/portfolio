@@ -1,0 +1,4 @@
+rule = "toml.type"
+file = "case.toml"
+line = 97
+level = "error"

@@ -1,0 +1,1399 @@
+#!/usr/bin/env python3
+"""Check a project folder against docs/CONTRACT.md and PLAN §4, and a built site against the denylist.
+
+    python3 tools/check.py                       every folder of content/
+    python3 tools/check.py content/rlx [...]     the folders named
+    python3 tools/check.py --site site/          the built site: no denylisted term anywhere in it
+    options: --json (one JSON object on stdout), --denylist PATH, --sources PATH, --id ID (the project id of the
+    one folder named, when its name is not the id; content/.<id>.new, fetch.py's staging name, is read as <id>)
+
+Every finding is printed as `file:line: rule: message` (a warning as `file:line: warning: rule: message`).
+Errors exit 1; warnings never fail. The rules, by id:
+
+  toml.parse toml.required toml.type toml.unknown   case.toml parses; every required key with its type
+  id.folder id.source         id equals the folder name, and the folder is a source of sources.toml
+  status accent kind          status is live|building|closed; accent one of the accents; kind one word (warning:
+                              content/academy's kind is two words today)
+  summary.words summary.under-method    the summary has at most 40 words and sits at the top level (X3)
+  stats.count stats.source    exactly four stats, each with a source
+  decisions.count decisions.needs-work decisions.key decisions.verdict decisions.section
+                              6 to 12; at least two "needs work"; exactly three key = true; verdict held|needs work;
+                              section a `## ` heading of case.md
+  orchestration.count checks.count      at least two, at least one
+  outcome.not-measured        non-empty, and does not start with "nothing", "none", "n/a" (an answer that says
+                              nothing: "Nothing at all." fails)
+  shows.sentence              each [shows] value is one sentence (warning: most real folders have two or more)
+  cleared.type cleared.quote cleared.unused cleared.cited
+                              [cleared].people a list of names; every quote attribution (`-- who`) other than
+                              Pedro's is in it; a cleared name that appears nowhere (warning); a cited author
+                              ("X and colleagues", "X et al.") not in it (warning: names in running text cannot be
+                              found by a script, so this is a pointer, not the rule)
+  md.missing md.headings md.extras md.html md.words md.diagram
+                              the six fixed headings once each, in order; at most two extra `## ` sections, after
+                              Strategy; no HTML (a tag left open at the end of a line, `<img` then `src=x>` on the
+                              next, is HTML too); at most 1500 words (warning above 1200); a ```diagram block names
+                              a file of diagrams/
+  image.exists image.format image.width image.size image.alt image.title
+                              every image referenced exists in the folder, is PNG or JPG, at most 1440 px wide and
+                              300 KB, has alt text and a `label | caption` title; every file of shots/ meets the
+                              format, width and size rules too
+  image.mockup image.version image.phone
+                              a shot named `m-*` says "mockup" in its alt text or title, and one that says so is
+                              named `m-*`; a shot named for a version is `v<N>-*`, and one captioned as no longer
+                              live, retired, archived or an old/previous version is named so; a phone screen
+                              (taller than wide) is 720 px wide (warning)
+  diagram.parse diagram.kind diagram.caption diagram.source diagram.shape diagram.draw
+  diagram.ia diagram.loop diagram.decision diagram.place
+                              every diagrams/*.json parses, is a CONTRACT kind with a caption and a source and the
+                              kind's shape, and is drawn by tools/viz.py; `ia` is a sitemap, `loop` a loop, and at
+                              least one decision exists; a decision diagram is named in Strategy, `ia` in Product,
+                              `loop` in Orchestration
+  link.https                  every link in case.toml, case.md and diagrams/ is https
+  encoding                    a text file (by extension: .md .toml .json .txt .svg ...) is UTF-8 without a BOM and
+                              without a NUL byte; the finding names the byte offset and the line
+  denylist                    no term of denylist.txt in any file or file name of the folder (text files line by
+                              line, whatever their bytes: UTF-8, UTF-16 by BOM, NULs dropped; PNG and JPG metadata:
+                              text chunks, comments, EXIF and XMP; other binaries as Latin-1). Whole word, after
+                              NFKC, format characters (zero-width space, soft hyphen) removed, accents dropped,
+                              Cyrillic and Greek look-alikes of Latin letters folded, and case folded; `_` is a
+                              word boundary.
+
+A denylist finding names the file, the line and the line of denylist.txt that matched, never the term: the repo and
+its Actions logs are public. A message or path that would quote a term is withheld or masked, in the printed lines,
+in --json and in tools/gate.py's annotations and step summary alike.
+
+denylist.txt: one term per line; blank lines and lines starting with # are ignored; an empty list passes. A term
+written `employer: Name` is an employer entry (PLAN §7): it applies everywhere except the CV page, site/cv/, which
+names employers by design. Content folders are never exempt.
+
+--site also fails on `site.employer`: site.toml [about] name_employer = true while denylist.txt holds an employer
+entry. /about/ would then name the employer, which the entry forbids outside /cv/, so the deploy would always stop;
+the finding says so in one line. Set name_employer = false, or drop the entry.
+
+A folder that makes this script stop with an exception is reported as `check.crash` and fails (tools/gate.py leaves
+it out of the build).
+
+Standard library only. No network.
+"""
+import argparse
+import html
+import importlib
+import json
+import pathlib
+import re
+import struct
+import sys
+import tomllib
+import datetime
+import unicodedata
+from collections import namedtuple
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TOOLS = pathlib.Path(__file__).resolve().parent
+
+FIXED = ["Problem", "Strategy", "Product", "Leadership", "Orchestration", "Where it went wrong"]
+MAX_EXTRAS = 2
+MAX_WORDS, WARN_WORDS = 1500, 1200
+SUMMARY_WORDS = 40
+MAX_WIDTH, MAX_BYTES = 1440, 300 * 1024
+PHONE_WIDTH = 720
+STATUSES = ("live", "building", "closed")
+VERDICTS = ("held", "needs work")
+# docs/CONTRACT.md, case.toml: `accent = "pink"  # coral orange teal blue violet yellow pink`. design/theme.css has no
+# accent tokens of its own today (PLAN §6: orange is the one accent); when it declares `--accent-<name>` tokens, those
+# names are the list instead.
+CONTRACT_ACCENTS = ("coral", "orange", "teal", "blue", "violet", "yellow", "pink")
+KINDS = ("sitemap", "decision", "loop", "flow", "system", "states", "timeline", "compare")
+BARE = {"nothing", "none", "n/a", "na", "-", "nil"}
+PEDRO = {"pedro", "pedro canário", "pedro canario", "me", "i", "myself"}
+
+RULES = ("toml.parse", "toml.required", "toml.type", "toml.unknown", "id.folder", "id.source", "status", "accent",
+         "kind", "summary.words", "summary.under-method", "stats.count", "stats.source", "decisions.count",
+         "decisions.needs-work", "decisions.key", "decisions.verdict", "decisions.section", "orchestration.count",
+         "checks.count", "outcome.not-measured", "shows.sentence", "cleared.type", "cleared.quote",
+         "cleared.unused", "cleared.cited", "md.missing", "md.headings", "md.extras", "md.html", "md.words",
+         "md.diagram", "image.exists", "image.format", "image.width", "image.size", "image.alt", "image.title",
+         "image.mockup", "image.version", "image.phone", "diagram.parse", "diagram.kind", "diagram.caption",
+         "diagram.source", "diagram.shape", "diagram.draw", "diagram.ia", "diagram.loop", "diagram.decision",
+         "diagram.place", "link.https", "encoding", "denylist")
+
+S, B, L, D = str, bool, list, dict
+DATE = "date"
+REQUIRED = {  # path: type. A table's keys are required when the table is.
+    "id": S, "name": S, "kind": S, "accent": S, "line": S, "why": S, "summary": S, "status": S,
+    "started": DATE, "updated": DATE,
+    "links": D, "links.live": S,
+    "role": D, "role.me": S, "role.ai": S, "role.stack": S, "role.state": S,
+    "outcome": D, "outcome.result": S, "outcome.evidence": S, "outcome.not_measured": S, "outcome.next": S,
+    "stats": L, "timeline": L, "orchestration": L, "checks": L, "decisions": L, "evidence": L,
+    "shows": D, "shows.strategy": S, "shows.product": S, "shows.design": S, "shows.ai": S, "shows.planning": S,
+    "shows.delivery": S,
+    "method": D, "method.started_as": S, "method.first_working": S, "method.biggest_cut": S, "method.memory": S,
+    "method.review": S, "method.judge": S, "method.my_test": S,
+    "cleared": D, "cleared.people": L,
+}
+ITEMS = {  # array of tables: required keys of each item
+    "stats": {"value": S, "label": S, "source": S},
+    "timeline": {"at": S, "text": S},
+    "orchestration": {"role": S, "model": S, "why": S},
+    "checks": {"name": S, "what": S},
+    "decisions": {"title": S, "key": B, "verdict": S, "section": S, "what": S, "tradeoff": S, "evidence": S,
+                  "insight": S},
+    "evidence": {"label": S, "url": S},
+}
+
+IMAGE = re.compile(r'!\[([^\]]*)\]\(\s*([^\s)"]+)(?:\s+"((?:[^"\\]|\\.)*)")?\s*\)')
+LINK = re.compile(r"(?<!!)\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+\"[^\"]*\")?\)")
+FENCE = re.compile(r"^```\s*(\w*)\s*$")
+HTML = re.compile(r"<!--|<\s*/?\s*[A-Za-z][A-Za-z0-9-]*(\s[^<>]*)?/?\s*>")
+OPEN_TAG = re.compile(r"</?[A-Za-z][A-Za-z0-9-]*(\s[^<>]*)?$")  # `<img` with its `>` on a later line
+URL = re.compile(r"\b(https?)://[^\s\"'<>)\]]*", re.I)
+CITED = re.compile(r"\b([A-Z][\w'\-]+)(?:\s+and\s+(?:colleagues|co-workers|coworkers)|\s+et\s+al\b)")
+
+
+# ---------------------------------------------------------------- findings
+
+class Report:
+    """The findings. `terms` (the denylist) is never quoted: a message that would quote a term is withheld, and a
+    path component that holds one is masked, so nothing printed, in --json or by tools/gate.py, carries it."""
+
+    def __init__(self, terms=None):
+        self.items = []
+        self.terms = list(terms or [])
+
+    def _masked(self, path):
+        if not self.terms:
+            return str(path)
+        p = pathlib.PurePath(str(path))
+        parts = [WITHHELD_NAME if find_terms(name_text(part), self.terms) else part for part in p.parts]
+        return str(pathlib.PurePath(*parts)) if parts else str(path)
+
+    def add(self, level, path, line, rule, message, folder=None):
+        if self.terms and find_terms(message, self.terms):
+            message = f"{rule}: the message is withheld, because it would quote a term of the denylist"
+        self.items.append({"level": level, "file": self._masked(path), "line": int(line or 1), "rule": rule,
+                           "message": message, "folder": self._masked(folder) if folder else None})
+
+    def error(self, path, line, rule, message, folder=None):
+        self.add("error", path, line, rule, message, folder)
+
+    def warn(self, path, line, rule, message, folder=None):
+        self.add("warning", path, line, rule, message, folder)
+
+    def errors(self, folder=None):
+        f = None if folder is None else self._masked(folder)
+        return [i for i in self.items if i["level"] == "error" and (f is None or i["folder"] == f)]
+
+    def of(self, folder):
+        f = self._masked(folder)
+        return [i for i in self.items if i["folder"] == f]
+
+
+def shown(path):
+    p = pathlib.Path(path)
+    try:
+        return str(p.resolve().relative_to(pathlib.Path.cwd().resolve()))
+    except ValueError:
+        return str(p)
+
+
+def fmt(i):
+    warn = "warning: " if i["level"] == "warning" else ""
+    return f"{shown(i['file'])}:{i['line']}: {warn}{i['rule']}: {i['message']}"
+
+
+# ---------------------------------------------------------------- where a TOML key is
+
+def toml_lines(text):
+    """{'id': 1, 'links': 12, 'links.live': 13, 'decisions[2]': 140, 'decisions[2].section': 144, ...}.
+    Headers, keys of tables and of arrays of tables; multi-line strings and arrays are stepped over."""
+    out, table, counts, open_ml = {}, "", {}, None
+    for n, raw in enumerate(text.split("\n"), 1):
+        line = raw.strip()
+        if open_ml:
+            if open_ml in line:
+                open_ml = None
+            continue
+        if not line or line.startswith("#"):
+            continue
+        m = re.match(r"^\[\[\s*([\w.\-\"]+)\s*\]\]", line)
+        if m:
+            name = m.group(1).replace('"', "")
+            counts[name] = counts.get(name, -1) + 1
+            table = f"{name}[{counts[name]}]"
+            out.setdefault(table, n)
+            continue
+        m = re.match(r"^\[\s*([\w.\-\"]+)\s*\]", line)
+        if m:
+            table = m.group(1).replace('"', "")
+            out.setdefault(table, n)
+            continue
+        m = re.match(r"^([\w\-\"]+(?:\s*\.\s*[\w\-\"]+)*)\s*=\s*(.*)$", line)
+        if m:
+            key = re.sub(r"\s*\.\s*", ".", m.group(1)).replace('"', "")
+            out.setdefault(f"{table}.{key}" if table else key, n)
+            rest = m.group(2)
+            for q in ('"""', "'''"):
+                if rest.startswith(q) and rest.count(q) == 1:
+                    open_ml = q
+    return out
+
+
+def line_of(lines, path):
+    while path:
+        if path in lines:
+            return lines[path]
+        if "." in path:
+            path = path.rsplit(".", 1)[0]
+        elif "[" in path:
+            path = path.split("[", 1)[0]
+        else:
+            break
+    return 1
+
+
+# ---------------------------------------------------------------- JSON with line numbers
+
+class JDict(dict):
+    line = 1
+    lines = None
+
+
+class JList(list):
+    line = 1
+    lines = None
+
+
+def jparse(text):
+    """json.loads, except that every object is a JDict and every array a JList that knows its line and the line of
+    each of its keys or items. Raises ValueError with the line on bad JSON."""
+    dec = json.JSONDecoder()
+    pos = 0
+
+    def lineno(i):
+        return text.count("\n", 0, i) + 1
+
+    def ws(i):
+        while i < len(text) and text[i] in " \t\r\n":
+            i += 1
+        return i
+
+    def value(i):
+        i = ws(i)
+        if i >= len(text):
+            raise ValueError(f"line {lineno(i)}: unexpected end of the file")
+        c = text[i]
+        if c == "{":
+            d = JDict()
+            d.line, d.lines = lineno(i), {}
+            i = ws(i + 1)
+            if text[i:i + 1] == "}":
+                return d, i + 1
+            while True:
+                i = ws(i)
+                if text[i:i + 1] != '"':
+                    raise ValueError(f"line {lineno(i)}: expected a key in double quotes")
+                key, i = json.decoder.scanstring(text, i + 1)
+                kl = lineno(i)
+                i = ws(i)
+                if text[i:i + 1] != ":":
+                    raise ValueError(f"line {lineno(i)}: expected ':'")
+                v, i = value(i + 1)
+                d[key], d.lines[key] = v, kl
+                i = ws(i)
+                if text[i:i + 1] == ",":
+                    i += 1
+                    continue
+                if text[i:i + 1] == "}":
+                    return d, i + 1
+                raise ValueError(f"line {lineno(i)}: expected ',' or '}}'")
+        if c == "[":
+            a = JList()
+            a.line, a.lines = lineno(i), []
+            i = ws(i + 1)
+            if text[i:i + 1] == "]":
+                return a, i + 1
+            while True:
+                i = ws(i)
+                a.lines.append(lineno(i))
+                v, i = value(i)
+                a.append(v)
+                i = ws(i)
+                if text[i:i + 1] == ",":
+                    i += 1
+                    continue
+                if text[i:i + 1] == "]":
+                    return a, i + 1
+                raise ValueError(f"line {lineno(i)}: expected ',' or ']'")
+        try:
+            v, j = dec.raw_decode(text, i)
+        except json.JSONDecodeError as e:
+            raise ValueError(f"line {e.lineno}: {e.msg}") from None
+        return v, j
+
+    v, pos = value(pos)
+    if ws(pos) != len(text):
+        raise ValueError(f"line {lineno(ws(pos))}: extra data after the JSON value")
+    return v
+
+
+def jline(o, key=None):
+    if key is not None and isinstance(o, JDict) and key in o.lines:
+        return o.lines[key]
+    if isinstance(key, int) and isinstance(o, JList) and key < len(o.lines):
+        return o.lines[key]
+    return getattr(o, "line", 1)
+
+
+# ---------------------------------------------------------------- images
+
+def image_info(path):
+    """(format, width) from the file's header, or (None, None)."""
+    data = path.read_bytes()
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+        return "png", struct.unpack(">I", data[16:20])[0]
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 4 <= len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7 or marker == 0xFF:
+                i += 1 if marker == 0xFF else 2
+                continue
+            seg = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return "jpg", struct.unpack(">H", data[i + 7:i + 9])[0]
+            i += 2 + seg
+        return "jpg", None
+    return None, None
+
+
+def image_height(path):
+    """The height from a PNG or JPG header, or None."""
+    data = path.read_bytes()
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+        return struct.unpack(">I", data[20:24])[0]
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 4 <= len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7 or marker == 0xFF:
+                i += 1 if marker == 0xFF else 2
+                continue
+            seg = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return struct.unpack(">H", data[i + 5:i + 7])[0]
+            i += 2 + seg
+    return None
+
+
+def image_text(data):
+    """The text an image carries besides its pixels: PNG tEXt/iTXt/zTXt chunks, JPEG COM and APPn segments."""
+    import zlib
+    out = []
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        i = 8
+        while i + 8 <= len(data):
+            n, kind = struct.unpack(">I", data[i:i + 4])[0], data[i + 4:i + 8]
+            body = data[i + 8:i + 8 + n]
+            if kind == b"tEXt":
+                out.append(body.replace(b"\x00", b" ").decode("latin-1"))
+            elif kind == b"zTXt":
+                k, _, rest = body.partition(b"\x00")
+                try:
+                    out.append(k.decode("latin-1") + " " + zlib.decompress(rest[1:]).decode("latin-1"))
+                except zlib.error:
+                    out.append(k.decode("latin-1"))
+            elif kind == b"iTXt":
+                parts = body.split(b"\x00", 2)
+                k, rest = parts[0], parts[2] if len(parts) > 2 else b""
+                # compression flag, method, language tag, translated keyword, then the text
+                flag = rest[:1]
+                rest = rest[2:].split(b"\x00", 2)
+                txt = rest[2] if len(rest) > 2 else b""
+                if flag == b"\x01":
+                    try:
+                        txt = zlib.decompress(txt)
+                    except zlib.error:
+                        txt = b""
+                out.append(k.decode("latin-1") + " " + " ".join(r.decode("utf-8", "replace") for r in rest[:2])
+                           + " " + txt.decode("utf-8", "replace"))
+            elif kind == b"eXIf":
+                out.append(body.decode("latin-1"))
+            i += 12 + n
+    elif data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 4 <= len(data):
+            if data[i] != 0xFF:
+                break
+            marker = data[i + 1]
+            if marker == 0xDA:  # start of scan: pixels from here on
+                break
+            seg = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if marker == 0xFE or 0xE0 <= marker <= 0xEF:
+                out.append(data[i + 4:i + 2 + seg].decode("latin-1"))
+            i += 2 + seg
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------- denylist
+
+Term = namedtuple("Term", "text employer line source")  # line: its line in denylist.txt; source: that file's name
+WITHHELD_NAME = "[name withheld: denylisted]"
+
+
+def load_denylist(path):
+    """[Term(text, employer, line, source)] from denylist.txt."""
+    path = pathlib.Path(path)
+    if not path.exists():
+        return []
+    out = []
+    for n, raw in enumerate(decode(path.read_bytes())[0].split("\n"), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        employer = False
+        m = re.match(r"(?i)^employer\s*:\s*(.+)$", line)
+        if m:
+            line, employer = m.group(1).strip(), True
+        if line:
+            out.append(Term(line, employer, n, path.name))
+    return out
+
+
+# Look-alikes of Latin letters, folded before the case is: upper and lower case apart, since Greek Ν is N and ν is v.
+HOMOGLYPHS = str.maketrans({
+    # Cyrillic
+    "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X",
+    "У": "Y", "І": "I", "Ї": "I", "Ј": "J", "Ѕ": "S", "Ԁ": "D", "Һ": "H", "Ӏ": "I", "Ԛ": "Q", "Ԝ": "W", "Ү": "Y",
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ї": "i", "ј": "j", "ѕ": "s",
+    "ԁ": "d", "һ": "h", "ӏ": "l", "ԛ": "q", "ԝ": "w", "ү": "y", "ɡ": "g",
+    # Greek
+    "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P",
+    "Τ": "T", "Υ": "Y", "Χ": "X",
+    "α": "a", "ο": "o", "ρ": "p", "ν": "v", "ι": "i", "κ": "k", "τ": "t", "υ": "u", "χ": "x", "ε": "e",
+})
+
+
+def fold(s):
+    """The form a term is matched in: NFKC; format characters (category Cf: zero-width space, soft hyphen, BOM)
+    removed; Cyrillic and Greek look-alikes made Latin; accents dropped; case folded; `_` a space. Newlines are kept,
+    so a match's line is its line in the original text."""
+    s = unicodedata.normalize("NFKC", s)
+    s = "".join(c for c in s if unicodedata.category(c) != "Cf")
+    s = s.translate(HOMOGLYPHS)
+    s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+    return unicodedata.normalize("NFKC", s).casefold().replace("_", " ")
+
+
+def term_re(term):
+    body = r"\s+".join(re.escape(w) for w in fold(term).split())
+    return re.compile(r"(?<!\w)" + body + r"(?!\w)", re.I)
+
+
+def find_terms(text, terms):
+    """The terms (Term or plain text) that occur in text, whole word, after fold()."""
+    f = fold(text or "")
+    return [t for t in terms if term_re(t.text if isinstance(t, Term) else t).search(f)]
+
+
+def scan_text(text, terms):
+    """[(line, Term)] for every whole-word match, after fold()."""
+    f = fold(text)
+    hits = []
+    for t in terms:
+        for m in term_re(t.text).finditer(f):
+            hits.append((f.count("\n", 0, m.start()) + 1, t))
+    return sorted(set(hits), key=lambda h: (h[0], h[1].line))
+
+
+INLINE = "a|abbr|b|bdi|bdo|cite|code|data|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var|wbr|tspan"
+INLINE_TAG = re.compile(r"</?(?:" + INLINE + r")\b[^>]*>", re.I)
+BLOCK_TAG = re.compile(r"<(?!/?(?:" + INLINE + r")\b)[^>]*>", re.I)
+
+# Files read as text whatever their bytes: a NUL or a bad byte in one is an `encoding` error, never a reason to skip it.
+TEXT_EXT = {".md", ".markdown", ".toml", ".json", ".txt", ".html", ".htm", ".css", ".js", ".mjs", ".svg", ".xml",
+            ".csv", ".tsv", ".yml", ".yaml", ".py", ".sh", ".ini", ".cfg", ".webmanifest", ".map", ".rst", ".tex"}
+IMAGE_EXT = {".png", ".jpg", ".jpeg"}
+BOMS = ((b"\x00\x00\xfe\xff", "utf-32-be", "UTF-32"), (b"\xff\xfe\x00\x00", "utf-32-le", "UTF-32"),
+        (b"\xef\xbb\xbf", "utf-8", "UTF-8 with a BOM"), (b"\xfe\xff", "utf-16-be", "UTF-16"),
+        (b"\xff\xfe", "utf-16-le", "UTF-16"))
+
+
+def decode(data):
+    """(text, [(byte offset, line, problem)]) for bytes meant as text. Never raises: a BOM picks the codec (and is a
+    problem, since every text file is plain UTF-8); bad UTF-8 is replaced and its first byte named; a NUL is named."""
+    problems = []
+    for bom, codec, name in BOMS:
+        if data.startswith(bom):
+            text = data[len(bom):].decode(codec, "replace")
+            problems.append((0, 1, f"starts with a {name} byte-order mark; text files are UTF-8 without one"))
+            break
+    else:
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as e:
+            text = data.decode("utf-8", "replace")
+            line = data.count(b"\n", 0, e.start) + 1
+            problems.append((e.start, line, f"is not valid UTF-8: byte {e.start} (0x{data[e.start]:02x}), line {line}"))
+    if "\x00" in text:
+        at = data.find(b"\x00")
+        line = text.count("\n", 0, text.find("\x00")) + 1
+        problems.append((at, line, f"has a NUL byte (byte {at}, line {line}); a text file has none"))
+    return text, problems
+
+
+def read_text(path):
+    """A folder file as text; never raises on its bytes (decode() and the `encoding` rule say what was wrong)."""
+    return decode(pathlib.Path(path).read_bytes())[0]
+
+
+def variants(text):
+    """The text, and the text with NULs dropped and with NULs as spaces (UTF-16 without a BOM, a NUL inside a term)."""
+    return [text] if "\x00" not in text else [text.replace("\x00", ""), text.replace("\x00", " ")]
+
+
+def scan_file(path, terms, rep, folder=None, html_too=False, strict=True):
+    """Report every denylist hit in the file, and in strict mode (content folders) its `encoding` problems.
+    The finding names the file, the line and the line of the denylist; never the term."""
+    path = pathlib.Path(path)
+    data = path.read_bytes()
+    ext = path.suffix.lower()
+    texts = []
+    if ext in TEXT_EXT or ext not in IMAGE_EXT:
+        text, problems = decode(data)
+        if ext not in TEXT_EXT and problems:
+            # not a text file by name, and not clean text: a binary. Its strings: NULs dropped (UTF-16), every byte
+            # that is not printable ASCII a space; and the bytes as UTF-8, bad ones replaced.
+            strings = re.sub(rb"[^\x20-\x7e\n]", b" ", data.replace(b"\x00", b"")).decode("ascii")
+            texts = [(strings, False), (text.replace("\x00", ""), False)]
+        else:
+            if strict:
+                for _, line, msg in problems:
+                    rep.error(path, line, "encoding", f"the file {msg}", folder)
+            texts = [(t, True) for t in variants(text)]
+    else:
+        texts = [(t, False) for t in variants(image_text(data))]
+    hits = set()
+    for t, lined in texts:
+        found = scan_text(t, terms)
+        if html_too and lined:
+            # a term split by a tag or written as an entity: strip tags line by line and unescape
+            plain = "\n".join(html.unescape(INLINE_TAG.sub("", BLOCK_TAG.sub(" ", ln))) for ln in t.split("\n"))
+            found += scan_text(plain, terms)
+        hits |= {(line if lined else 1, term) for line, term in found}
+    hits = sorted(hits, key=lambda h: (h[0], h[1].line))
+    for line, term in hits:
+        rep.error(path, line, "denylist", f"holds a term of the denylist ({term.source} line {term.line})", folder)
+    return hits
+
+
+def name_text(name):
+    """A file name as text: its dots and dashes as spaces, so `zorblax.png`, `quux-corp.md` hold whole words."""
+    return re.sub(r"[.\-]", " ", name)
+
+
+def scan_names(base, terms, rep, folder=None, exempt=None):
+    """Every file and folder name under base: no denylisted term. exempt(rel_parts, term) -> True skips a term."""
+    hits = []
+    for p in sorted(pathlib.Path(base).rglob("*")):
+        rel = p.relative_to(base).parts
+        use = [t for t in terms if not (exempt and exempt(rel, t))]
+        for _, term in scan_text(name_text(p.name), use):
+            hits.append((p, term))
+            rep.error(p, 1, "denylist", f"its {'folder' if p.is_dir() else 'file'} name holds a term of the denylist "
+                      f"({term.source} line {term.line})", folder)
+    return hits
+
+
+# ---------------------------------------------------------------- the folder
+
+def accents(root):
+    theme = pathlib.Path(root) / "design" / "theme.css"
+    if theme.exists():
+        found = re.findall(r"--accent-([a-z]+)\s*:", theme.read_text(encoding="utf-8"))
+        if found:
+            return tuple(dict.fromkeys(found))
+    return CONTRACT_ACCENTS
+
+
+def words(s):
+    return re.findall(r"[\w’'\-]+", s or "")
+
+
+def sentences(s):
+    """The sentences of s: a split after . ! or ? followed by a space and a capital, digit or quote (so "e.g. x",
+    "v1.2" and "22 h 25 min" do not split)."""
+    parts = re.split(r"(?<=[.!?])[\"”’)]?\s+(?=[A-Z0-9\"“‘(])", (s or "").strip())
+    return [p for p in parts if p.strip()]
+
+
+def type_ok(v, t):
+    if t == DATE:
+        return isinstance(v, datetime.date) and not isinstance(v, datetime.datetime)
+    if t is S:
+        return isinstance(v, str) and bool(v.strip())
+    return isinstance(v, t)
+
+
+TYPE_NAME = {S: "non-empty text", B: "true or false", L: "a list", D: "a table", DATE: "a date (YYYY-MM-DD)"}
+
+
+def get(case, path):
+    o = case
+    for k in path.split("."):
+        if not isinstance(o, dict) or k not in o:
+            return KeyError
+        o = o[k]
+    return o
+
+
+def check_toml(folder, case, lines, rep, sources, accent_names, fid):
+    f = folder / "case.toml"
+    E = lambda path, rule, msg: rep.error(f, line_of(lines, path), rule, msg, folder)
+    W = lambda path, rule, msg: rep.warn(f, line_of(lines, path), rule, msg, folder)
+
+    # X3: a key written after [method] belongs to [method]; `summary` there is the case summary misplaced
+    if isinstance(case.get("method"), dict) and "summary" in case["method"]:
+        E("method.summary", "summary.under-method",
+          "`summary` is under [method] (TOML files every key after a [table] header in that table); move it above "
+          "the first [table] of case.toml")
+
+    for path, t in REQUIRED.items():
+        parent = path.rsplit(".", 1)[0] if "." in path else None
+        if parent and not isinstance(get(case, parent), dict):
+            continue  # reported on the table
+        v = get(case, path)
+        if v is KeyError:
+            E(path if not parent else parent, "toml.required", f"required key `{path}` is missing")
+        elif not type_ok(v, t):
+            E(path, "toml.type", f"`{path}` must be {TYPE_NAME[t]}, not {type(v).__name__} {v!r:.60}")
+
+    known_top = {p.split(".")[0] for p in REQUIRED}
+    for k in case:
+        if k not in known_top:
+            W(k, "toml.unknown", f"key `{k}` is not in docs/CONTRACT.md; the page does not read it")
+    for table in ("links", "role", "outcome", "shows", "method", "cleared"):
+        t = case.get(table)
+        if not isinstance(t, dict) or table == "links":
+            continue
+        for k in t:
+            if f"{table}.{k}" not in REQUIRED and not (table == "method" and k == "summary"):
+                W(f"{table}.{k}", "toml.unknown", f"key `{table}.{k}` is not in docs/CONTRACT.md")
+
+    for name, keys in ITEMS.items():
+        items = case.get(name)
+        if not isinstance(items, list):
+            continue
+        for n, it in enumerate(items):
+            where = f"{name}[{n}]"
+            if not isinstance(it, dict):
+                E(where, "toml.type", f"each item of `{name}` must be a table ([[{name}]])")
+                continue
+            for k, t in keys.items():
+                if k not in it:
+                    if name == "stats" and k == "source":
+                        E(where, "stats.source", f"{where} has no `source`: every stat names where it is recorded")
+                    else:
+                        E(where, "toml.required", f"{where} has no `{k}`")
+                elif not type_ok(it[k], t):
+                    rule = "stats.source" if (name == "stats" and k == "source") else "toml.type"
+                    E(f"{where}.{k}", rule, f"{where}.{k} must be {TYPE_NAME[t]}")
+            for k in it:
+                if k not in keys:
+                    W(f"{where}.{k}", "toml.unknown", f"key `{where}.{k}` is not in docs/CONTRACT.md")
+
+    # identity
+    cid = case.get("id")
+    if isinstance(cid, str) and cid != fid:
+        E("id", "id.folder", f"id is {cid!r}; the folder is {fid!r}: they must be equal")
+    if sources is not None and fid not in sources:
+        E("id", "id.source", f"{fid!r} is not the id of any [[source]] in sources.toml")
+
+    if isinstance(case.get("status"), str) and case["status"] not in STATUSES:
+        E("status", "status", f"status is {case['status']!r}; it is one of {', '.join(STATUSES)}")
+    if isinstance(case.get("accent"), str) and case["accent"] not in accent_names:
+        E("accent", "accent", f"accent {case['accent']!r} is not one of the accents: {', '.join(accent_names)}")
+    if isinstance(case.get("kind"), str) and len(case["kind"].split()) > 1:
+        W("kind", "kind", f"kind {case['kind']!r} is more than one word (docs/CONTRACT.md: one word)")
+    if isinstance(case.get("summary"), str) and len(words(case["summary"])) > SUMMARY_WORDS:
+        E("summary", "summary.words", f"summary has {len(words(case['summary']))} words; at most {SUMMARY_WORDS}")
+    elif (isinstance(case.get("method"), dict) and isinstance(case["method"].get("summary"), str)
+          and len(words(case["method"]["summary"])) > SUMMARY_WORDS):
+        E("method.summary", "summary.words", f"summary has {len(words(case['method']['summary']))} words; "
+          f"at most {SUMMARY_WORDS}")
+
+    stats = case.get("stats")
+    if isinstance(stats, list) and len(stats) != 4:
+        E("stats" if not stats else f"stats[{min(len(stats), 5) - 1}]", "stats.count",
+          f"{len(stats)} [[stats]]; exactly four")
+
+    ds = case.get("decisions")
+    if isinstance(ds, list):
+        at = f"decisions[{len(ds) - 1}]" if ds else "decisions"
+        if not 6 <= len(ds) <= 12:
+            E(at, "decisions.count", f"{len(ds)} [[decisions]]; 6 to 12")
+        dicts = [d for d in ds if isinstance(d, dict)]
+        nw = sum(1 for d in dicts if d.get("verdict") == "needs work")
+        if nw < 2:
+            E(at, "decisions.needs-work", f"{nw} decision(s) with verdict \"needs work\"; at least two")
+        keys = [n for n, d in enumerate(ds) if isinstance(d, dict) and d.get("key") is True]
+        if len(keys) != 3:
+            E(f"decisions[{keys[3]}].key" if len(keys) > 3 else at, "decisions.key",
+              f"{len(keys)} decisions with key = true; exactly three")
+        for n, d in enumerate(ds):
+            if isinstance(d, dict) and isinstance(d.get("verdict"), str) and d["verdict"] not in VERDICTS:
+                E(f"decisions[{n}].verdict", "decisions.verdict",
+                  f"verdict {d['verdict']!r}; it is \"held\" or \"needs work\"")
+
+    for name, least in (("orchestration", 2), ("checks", 1)):
+        v = case.get(name)
+        if isinstance(v, list) and len(v) < least:
+            E(name if not v else f"{name}[0]", f"{name}.count", f"{len(v)} [[{name}]]; at least {least}")
+
+    nm = case.get("outcome", {}).get("not_measured") if isinstance(case.get("outcome"), dict) else None
+    if isinstance(nm, str):
+        first = (re.split(r"[\s.!,;:]+", nm.strip().lower(), maxsplit=1) or [""])[0]
+        if not nm.strip() or first in BARE or re.sub(r"[\s.!,;:]+", " ", nm).strip().lower() in BARE:
+            E("outcome.not_measured", "outcome.not-measured",
+              f"not_measured is {nm!r:.60}; say what is not known (an answer that starts with \"nothing\", \"none\" "
+              "or \"n/a\" says nothing)")
+
+    shows = case.get("shows")
+    for k, v in (shows.items() if isinstance(shows, dict) else []):
+        if isinstance(v, str) and len(sentences(v)) > 1:
+            W(f"shows.{k}", "shows.sentence", f"shows.{k} has {len(sentences(v))} sentences; one each "
+              "(docs/CONTRACT.md)")
+
+
+def all_strings(o, path=""):
+    if isinstance(o, str):
+        yield path, o
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            yield from all_strings(v, f"{path}.{k}" if path else k)
+    elif isinstance(o, list):
+        for n, v in enumerate(o):
+            yield from all_strings(v, f"{path}[{n}]")
+
+
+def check_links_toml(folder, case, lines, rep):
+    f = folder / "case.toml"
+    for path, s in all_strings(case):
+        for m in URL.finditer(s):
+            if m.group(1).lower() != "https":
+                rep.error(f, line_of(lines, path), "link.https", f"`{path}` links {m.group(0)!r}; every link is https",
+                          folder)
+    for k, url in (case.get("links") or {}).items() if isinstance(case.get("links"), dict) else []:
+        if isinstance(url, str) and not url.lower().startswith(("https://", "http://")):
+            rep.error(f, line_of(lines, f"links.{k}"), "link.https", f"links.{k} is {url!r}; a link is https://",
+                      folder)
+    for n, e in enumerate(case.get("evidence") or []) if isinstance(case.get("evidence"), list) else []:
+        url = e.get("url") if isinstance(e, dict) else None
+        if isinstance(url, str) and not url.lower().startswith(("https://", "http://")):
+            rep.error(f, line_of(lines, f"evidence[{n}].url"), "link.https", f"evidence[{n}].url is {url!r}; a link "
+                      "is https://", folder)
+
+
+def md_lines(text):
+    """[(n, line, in_fence, fence_info)]; the fence lines themselves count as in a fence."""
+    out, fence = [], None
+    for n, line in enumerate(text.replace("\r\n", "\n").split("\n"), 1):
+        m = FENCE.match(line.strip())
+        if fence is None and m:
+            fence = m.group(1) or ""
+            out.append((n, line, True, fence))
+            continue
+        if fence is not None:
+            out.append((n, line, True, fence))
+            if m:
+                fence = None
+            continue
+        out.append((n, line, False, None))
+    return out
+
+
+def check_md(folder, case, rep):
+    f = folder / "case.md"
+    text = read_text(f)
+    lines = md_lines(text)
+    E = lambda n, rule, msg: rep.error(f, n, rule, msg, folder)
+
+    heads = [(n, line[3:].strip()) for n, line, fenced, _ in lines if not fenced and line.startswith("## ")]
+    titles = [t for _, t in heads]
+    fixed_at = [(n, t) for n, t in heads if t in FIXED]
+    seen = {}
+    for n, t in fixed_at:
+        if t in seen:
+            E(n, "md.headings", f"`## {t}` appears twice (first on line {seen[t]})")
+        seen.setdefault(t, n)
+    for t in FIXED:
+        if t not in seen:
+            E(1, "md.missing", f"the fixed heading `## {t}` is missing")
+    order = [t for _, t in fixed_at if t in seen]
+    expected = [t for t in FIXED if t in seen]
+    if list(dict.fromkeys(order)) != expected:
+        prev = -1
+        for n, t in fixed_at:
+            i = FIXED.index(t)
+            if i < prev:
+                E(n, "md.headings", f"`## {t}` is out of order; the fixed headings run "
+                  + ", ".join(FIXED))
+                break
+            prev = i
+    extras = [(n, t) for n, t in heads if t not in FIXED]
+    strategy = seen.get("Strategy")
+    for k, (n, t) in enumerate(extras):
+        if strategy is None or n < strategy:
+            E(n, "md.extras", f"extra section `## {t}` comes before Strategy; extras sit after it")
+        if k == MAX_EXTRAS:
+            E(n, "md.extras", f"`## {t}` is extra section {k + 1}; at most {MAX_EXTRAS}")
+
+    for n, line, fenced, _ in lines:
+        if fenced:
+            continue
+        bare = re.sub(r"`[^`]*`", "", line)
+        m = HTML.search(bare)
+        if m:
+            E(n, "md.html", f"HTML in case.md ({m.group(0)[:40]!r}); markdown only")
+        elif OPEN_TAG.search(bare):
+            E(n, "md.html", f"an HTML tag opens at the end of the line ({OPEN_TAG.search(bare).group(0)[:40]!r}) "
+              "and closes on a later one; markdown only")
+        for lm in LINK.finditer(bare):
+            url = lm.group(2)
+            if not url.lower().startswith("https://"):
+                E(n, "link.https", f"link to {url!r}; every link is https")
+        for um in URL.finditer(re.sub(LINK, "", bare)):
+            if um.group(1).lower() != "https":
+                E(n, "link.https", f"{um.group(0)!r}; every link is https")
+
+    # words: prose and captions, not markup, fenced blocks or image paths
+    count = 0
+    for n, line, fenced, _ in lines:
+        if fenced:
+            continue
+        s = IMAGE.sub(lambda m: " ".join(p for p in (m.group(1), m.group(3) or "")), line)
+        s = LINK.sub(lambda m: m.group(1), s)
+        count += len([w for w in words(s) if re.search(r"[^\W_]", w)])
+    if count > MAX_WORDS:
+        E(1, "md.words", f"case.md has {count} words; at most {MAX_WORDS}")
+    elif count > WARN_WORDS:
+        rep.warn(f, 1, "md.words", f"case.md has {count} words; the contract warns above {WARN_WORDS}", folder)
+
+    # diagram blocks
+    named = []
+    for k, (n, line, fenced, info) in enumerate(lines):
+        if fenced and info == "diagram" and FENCE.match(line.strip()) and FENCE.match(line.strip()).group(1):
+            j = k + 1
+            while j < len(lines) and not FENCE.match(lines[j][1].strip()):
+                name = lines[j][1].strip()
+                if name:
+                    named.append((lines[j][0], name, section_at(heads, lines[j][0])))
+                    if not (folder / "diagrams" / f"{name}.json").exists():
+                        E(lines[j][0], "md.diagram", f"```diagram names {name!r}; diagrams/{name}.json does not exist")
+                j += 1
+
+    # images
+    for n, line, fenced, _ in lines:
+        if fenced:
+            continue
+        for m in IMAGE.finditer(line):
+            alt, src, title = m.group(1), m.group(2), (m.group(3) or "").replace('\\"', '"')
+            if not alt.strip():
+                E(n, "image.alt", f"image {src!r} has no alt text")
+            label, bar, caption = title.partition("|")
+            if not (bar and label.strip() and caption.strip()):
+                E(n, "image.title", f"image {src!r} has the title {title!r}; it is \"label | caption\"")
+            target = (folder / src)
+            inside = re.fullmatch(r"[\w./\-]+", src) and ".." not in src.split("/") and not src.startswith("/")
+            if not inside or not target.is_file():
+                E(n, "image.exists", f"image {src!r} is not a file of the folder")
+                continue
+            image_rules(target, rep, folder, f, n)
+            naming_rules(target.name, alt + " " + title, rep, folder, f, n)
+
+    return titles, text, named
+
+
+def section_at(heads, n):
+    """The `## ` heading a line of case.md sits under, or None above the first."""
+    title = None
+    for hn, t in heads:
+        if hn > n:
+            break
+        title = t
+    return title
+
+
+MOCKUP = re.compile(r"\bmock-?ups?\b", re.I)
+OLD = re.compile(r"\b(no longer live|retired|archived|old version|previous version|former version)\b", re.I)
+VERSIONED = re.compile(r"^v\d+-[\w.\-]+$")
+
+
+def naming_rules(name, says, rep, folder, where, n):
+    """docs/CONTRACT.md, shots/: a mockup is named m-* and captioned as one; an old version's screen is v<N>-*."""
+    if name.startswith("m-") and not MOCKUP.search(says):
+        rep.error(where, n, "image.mockup", f"{name} is named as a mockup (m-*); its alt text or title says "
+                  "\"mockup\"", folder)
+    elif MOCKUP.search(says) and not name.startswith("m-"):
+        rep.error(where, n, "image.mockup", f"{name} is captioned as a mockup; a mockup is named m-*", folder)
+    if OLD.search(says) and not VERSIONED.match(name):
+        rep.error(where, n, "image.version", f"{name} is captioned as a version no longer live; it is named with "
+                  "the version (v1-*)", folder)
+    version_name(name, rep, folder, where, n)
+
+
+def version_name(name, rep, folder, where, n):
+    if re.match(r"^v\d", name, re.I) and not VERSIONED.match(name):
+        rep.error(where, n, "image.version", f"{name} starts with a version but is not named v<N>-<name> "
+                  "(v1-hub.png)", folder)
+
+
+def image_rules(target, rep, folder, where=None, n=1):
+    where = where or target
+    fmt_, width = image_info(target)
+    height = image_height(target) if fmt_ else None
+    if width and height and height > width and width != PHONE_WIDTH:
+        rep.warn(where, n, "image.phone", f"{target.name} is a phone screen (taller than wide) {width} px wide; "
+                 f"phone screens are {PHONE_WIDTH} px", folder)
+    if fmt_ is None:
+        rep.error(where, n, "image.format", f"{target.name} is not a PNG or JPG", folder)
+        return
+    if width is None:
+        rep.error(where, n, "image.format", f"{target.name}: cannot read its width", folder)
+    elif width > MAX_WIDTH:
+        rep.error(where, n, "image.width", f"{target.name} is {width} px wide; at most {MAX_WIDTH}", folder)
+    size = target.stat().st_size
+    if size > MAX_BYTES:
+        rep.error(where, n, "image.size", f"{target.name} is {size // 1024} KB; at most {MAX_BYTES // 1024} KB", folder)
+
+
+def check_shots(folder, rep, referenced):
+    d = folder / "shots"
+    if not d.is_dir():
+        return
+    for p in sorted(d.rglob("*")):
+        if p.is_file() and p.resolve() not in referenced:
+            image_rules(p, rep, folder)
+            version_name(p.name, rep, folder, p, 1)
+
+
+# ---------------------------------------------------------------- diagrams
+
+def _txt(o, k):
+    return isinstance(o.get(k), str) and bool(o[k].strip())
+
+
+def shape(kind, d, err):
+    """The kind's data, per docs/CONTRACT.md. err(obj, key, message)."""
+    def need(o, k, where, opt=False):
+        if k not in o:
+            if not opt:
+                err(o, None, f"{where} needs \"{k}\"")
+            return False
+        if not _txt(o, k):
+            err(o, k, f"{where}: \"{k}\" must be non-empty text")
+            return False
+        return True
+
+    def lst(o, k, where, nonempty=True):
+        v = o.get(k)
+        if not isinstance(v, list) or (nonempty and not v):
+            err(o, k if k in o else None, f"{where} needs \"{k}\": a non-empty list")
+            return []
+        return v
+
+    def obj(v, parent, idx, where):
+        if not isinstance(v, dict):
+            err(parent, idx, f"{where} must be an object")
+            return False
+        return True
+
+    if kind == "sitemap":
+        def node(t, parent, key, where):
+            if not obj(t, parent, key, where):
+                return
+            need(t, "label", where)
+            need(t, "note", where, opt=True)
+            if "state" in t and t["state"] not in ("live", "planned", "cut"):
+                err(t, "state", f"{where}: state {t['state']!r} is not live, planned or cut")
+            if "children" in t:
+                if not isinstance(t["children"], list):
+                    err(t, "children", f"{where}: children must be a list")
+                else:
+                    for n, c in enumerate(t["children"]):
+                        node(c, t["children"], n, f"{where} > {t.get('label', '?')}[{n}]")
+        if "root" not in d:
+            err(d, None, "a sitemap needs \"root\"")
+        else:
+            node(d["root"], d, "root", "root")
+    elif kind == "decision":
+        def node(t, parent, key, where):
+            if not obj(t, parent, key, where):
+                return
+            if "end" in t:
+                need(t, "end", where)
+                need(t, "note", where, opt=True)
+                return
+            if not need(t, "ask", where):
+                return
+            for k in ("yes", "no"):
+                if k not in t:
+                    err(t, None, f"{where}: the question needs a \"{k}\" branch")
+                else:
+                    node(t[k], t, k, f"{where}.{k}")
+        if "tree" not in d:
+            err(d, None, "a decision needs \"tree\"")
+        else:
+            node(d["tree"], d, "tree", "tree")
+    elif kind == "loop":
+        for n, r in enumerate(lst(d, "roles", "a loop")):
+            if obj(r, d["roles"], n, f"roles[{n}]"):
+                need(r, "who", f"roles[{n}]")
+                need(r, "job", f"roles[{n}]")
+    elif kind == "flow":
+        for n, s in enumerate(lst(d, "steps", "a flow")):
+            if obj(s, d["steps"], n, f"steps[{n}]"):
+                need(s, "label", f"steps[{n}]")
+                need(s, "note", f"steps[{n}]", opt=True)
+                if "branches" in s:
+                    for m, b in enumerate(lst(s, "branches", f"steps[{n}]")):
+                        if obj(b, s["branches"], m, f"steps[{n}].branches[{m}]"):
+                            need(b, "label", f"steps[{n}].branches[{m}]")
+    elif kind == "system":
+        ids = set()
+        for n, lane in enumerate(lst(d, "lanes", "a system")):
+            if obj(lane, d["lanes"], n, f"lanes[{n}]"):
+                need(lane, "name", f"lanes[{n}]")
+                for m, nd in enumerate(lst(lane, "nodes", f"lanes[{n}]")):
+                    if obj(nd, lane["nodes"], m, f"lanes[{n}].nodes[{m}]"):
+                        need(nd, "id", f"lanes[{n}].nodes[{m}]") and ids.add(nd["id"])
+                        need(nd, "label", f"lanes[{n}].nodes[{m}]")
+        for n, e in enumerate(lst(d, "edges", "a system", nonempty=False)):
+            if obj(e, d["edges"], n, f"edges[{n}]"):
+                for k in ("from", "to"):
+                    if need(e, k, f"edges[{n}]") and e[k] not in ids:
+                        err(e, k, f"edges[{n}].{k} names {e[k]!r}, which is no node id")
+    elif kind == "states":
+        ids = set()
+        for n, s in enumerate(lst(d, "states", "a states diagram")):
+            if obj(s, d["states"], n, f"states[{n}]"):
+                need(s, "id", f"states[{n}]") and ids.add(s["id"])
+                need(s, "label", f"states[{n}]")
+        for n, mv in enumerate(lst(d, "moves", "a states diagram", nonempty=False)):
+            if obj(mv, d["moves"], n, f"moves[{n}]"):
+                for k in ("from", "to"):
+                    if need(mv, k, f"moves[{n}]") and mv[k] not in ids:
+                        err(mv, k, f"moves[{n}].{k} names {mv[k]!r}, which is no state id")
+                need(mv, "on", f"moves[{n}]")
+    elif kind == "timeline":
+        for n, ev in enumerate(lst(d, "events", "a timeline")):
+            if obj(ev, d["events"], n, f"events[{n}]"):
+                need(ev, "at", f"events[{n}]")
+                need(ev, "text", f"events[{n}]")
+    elif kind == "compare":
+        for n, r in enumerate(lst(d, "rows", "a compare")):
+            if obj(r, d["rows"], n, f"rows[{n}]"):
+                need(r, "label", f"rows[{n}]")
+                v = r.get("value")
+                if isinstance(v, bool) or not isinstance(v, (int, float, str)) or (isinstance(v, str) and not v.strip()):
+                    err(r, "value" if "value" in r else None, f"rows[{n}] needs a \"value\": a number or text")
+
+
+def viz_module():
+    if str(TOOLS) not in sys.path:
+        sys.path.insert(0, str(TOOLS))
+    try:
+        return importlib.import_module("viz")
+    except Exception:
+        return None
+
+
+def check_diagrams(folder, rep, named, viz):
+    d = folder / "diagrams"
+    files = sorted(d.glob("*.json")) if d.is_dir() else []
+    kinds = {}
+    for f in files:
+        text = read_text(f)
+        try:
+            data = jparse(text)
+        except ValueError as e:
+            m = re.match(r"line (\d+): (.*)", str(e))
+            rep.error(f, int(m.group(1)) if m else 1, "diagram.parse", f"not valid JSON: {m.group(2) if m else e}",
+                      folder)
+            kinds[f.stem] = None  # reported above; not reported again as missing
+            continue
+        if not isinstance(data, dict):
+            rep.error(f, 1, "diagram.parse", "a diagram is a JSON object", folder)
+            continue
+        kind = data.get("kind")
+        kinds[f.stem] = kind
+        ok = True
+        for key, rule in (("caption", "diagram.caption"), ("source", "diagram.source")):
+            if not _txt(data, key):
+                rep.error(f, jline(data, key), rule, f"no {key}: every diagram has a caption and a source line",
+                          folder)
+                ok = False
+        if kind not in KINDS:
+            rep.error(f, jline(data, "kind"), "diagram.kind", f"kind {kind!r} is not one of {', '.join(KINDS)}",
+                      folder)
+            continue
+        before = len(rep.errors(folder))
+        shape(kind, data, lambda o, k, msg: rep.error(f, jline(o, k), "diagram.shape", msg, folder))
+        for path, s in all_strings(data):
+            for m in URL.finditer(s):
+                if m.group(1).lower() != "https":
+                    rep.error(f, 1 + text[:max(text.find(m.group(0)), 0)].count("\n"), "link.https",
+                              f"{m.group(0)!r}; every link is https", folder)
+        if ok and len(rep.errors(folder)) == before and viz is not None:
+            try:
+                viz.render(f.stem, json.loads(text))
+            except ValueError as e:
+                rep.error(f, 1, "diagram.draw", f"tools/viz.py cannot draw it: {e}", folder)
+    unread = {k for k, v in kinds.items() if v is None}
+    if kinds.get("ia") != "sitemap" and "ia" not in unread:
+        rep.error(d / "ia.json", 1, "diagram.ia", "every folder has a sitemap named ia (diagrams/ia.json)"
+                  if "ia" not in kinds else f"diagrams/ia.json is a {kinds['ia']!r}; it must be a sitemap", folder)
+    if kinds.get("loop") != "loop" and "loop" not in unread:
+        rep.error(d / "loop.json", 1, "diagram.loop", "every folder has a loop named loop (diagrams/loop.json)"
+                  if "loop" not in kinds else f"diagrams/loop.json is a {kinds['loop']!r}; it must be a loop", folder)
+    if "decision" not in kinds.values():
+        rep.error(d, 1, "diagram.decision", "every folder has at least one decision diagram", folder)
+    return kinds
+
+
+def check_place(folder, kinds, named, heads, rep):
+    """docs/CONTRACT.md, the page it makes: Strategy holds a decision diagram, Product the sitemap `ia`,
+    Orchestration the `loop`. Only diagrams that exist and are of the right kind are placed (the rest are reported
+    by diagram.ia, diagram.loop and diagram.decision)."""
+    f = folder / "case.md"
+    at = {t: n for n, t in heads}
+    sections = {}
+    for n, name, sec in named:
+        sections.setdefault(name, []).append((n, sec))
+    decisions = [k for k, v in kinds.items() if v == "decision"]
+    if decisions and "Strategy" in at and not any(sec == "Strategy" for k in decisions for _, sec in sections.get(k, [])):
+        rep.error(f, at["Strategy"], "diagram.place", "Strategy names no decision diagram in a ```diagram block "
+                  f"(decision diagrams: {', '.join(sorted(decisions))})", folder)
+    for name, kind, sec in (("ia", "sitemap", "Product"), ("loop", "loop", "Orchestration")):
+        if kinds.get(name) != kind or sec not in at:
+            continue
+        if not any(s == sec for _, s in sections.get(name, [])):
+            elsewhere = sections.get(name)
+            rep.error(f, elsewhere[0][0] if elsewhere else at[sec], "diagram.place",
+                      f"the {kind} `{name}` sits in {elsewhere[0][1] or 'no section'}; it belongs in {sec}"
+                      if elsewhere else f"{sec} names no ```diagram {name}; the {kind} sits there", folder)
+
+
+# ---------------------------------------------------------------- cleared
+
+def check_cleared(folder, case, lines, md, rep):
+    f = folder / "case.toml"
+    cleared = case.get("cleared")
+    people = cleared.get("people") if isinstance(cleared, dict) else None
+    if not isinstance(people, list):
+        return
+    if not all(isinstance(p, str) and p.strip() for p in people):
+        rep.error(f, line_of(lines, "cleared.people"), "cleared.type", "[cleared].people is a list of names (text)",
+                  folder)
+        return
+    names = {p.strip().lower() for p in people}
+
+    def cleared_name(who):
+        w = who.strip().lower()
+        return w in PEDRO or w in names or any(w.startswith(n) or n.startswith(w) for n in names)
+
+    mdf = folder / "case.md"
+    for n, line, fenced, _ in md_lines(md):
+        m = None if fenced else re.match(r"^\s*>\s*(?:--|—|–)\s*([^,]+)", line)
+        if m and not cleared_name(m.group(1)):
+            rep.error(mdf, n, "cleared.quote", f"a quote is attributed to {m.group(1).strip()!r}, who is not in "
+                      "[cleared].people", folder)
+        for cm in ([] if fenced else CITED.finditer(line)):
+            if not cleared_name(cm.group(1)):
+                rep.warn(mdf, n, "cleared.cited", f"{cm.group(0)!r} names a person not in [cleared].people", folder)
+    corpus = (md + "\n" + "\n".join(s for p, s in all_strings(case) if not p.startswith("cleared"))).lower()
+    for p in people:
+        if not term_re(p).search(corpus):
+            rep.warn(f, line_of(lines, "cleared.people"), "cleared.unused",
+                     f"{p!r} is cleared but named nowhere in the folder", folder)
+
+
+# ---------------------------------------------------------------- entry points
+
+def folder_id(folder):
+    """The project id a folder stands for: its name, or <id> for the staging name tools/fetch.py uses
+    (content/.<id>.new) while it checks a fetched folder before the swap."""
+    m = re.fullmatch(r"\.(.+)\.new", folder.name)
+    return m.group(1) if m else folder.name
+
+
+def check_folder(folder, rep=None, denylist=None, sources=None, root=ROOT, viz=True, fid=None):
+    """Check one folder. Returns the report. sources: a set of ids, or None to skip the id.source rule.
+    fid: the project id, when the folder's name is not it (default folder_id(folder))."""
+    folder = pathlib.Path(folder)
+    fid = fid or folder_id(folder)
+    terms = load_denylist(denylist or (pathlib.Path(root) / "denylist.txt"))
+    rep = rep or Report(terms)
+    rep.terms = list(dict.fromkeys(rep.terms + terms))
+    try:
+        return _check_folder(folder, rep, terms, sources, root, viz, fid)
+    except Exception as e:  # a folder this script cannot read is a failing folder, never a stopped run
+        rep.error(folder, 1, "check.crash", f"tools/check.py stopped on this folder ({type(e).__name__}); "
+                  "it fails until the cause is fixed", folder)
+        return rep
+
+
+def _check_folder(folder, rep, terms, sources, root, viz, fid):
+    viz = viz_module() if viz is True else (viz or None)
+    toml_f, md_f = folder / "case.toml", folder / "case.md"
+
+    for p in sorted(folder.rglob("*")):
+        if p.is_file():
+            scan_file(p, terms, rep, folder)
+    scan_names(folder, terms, rep, folder)
+
+    if not toml_f.exists():
+        if md_f.exists() or (folder / "diagrams").exists() or (folder / "shots").exists():
+            rep.error(toml_f, 1, "toml.required", "the folder has a case study but no case.toml", folder)
+        return rep  # facts only (no case study yet): nothing else to check
+    text = read_text(toml_f)
+    lines = toml_lines(text)
+    try:
+        case = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        m = re.search(r"line (\d+)", str(e))
+        rep.error(toml_f, int(m.group(1)) if m else 1, "toml.parse", f"case.toml does not parse: {e}", folder)
+        return rep
+    check_toml(folder, case, lines, rep, sources, accents(root), fid)
+    check_links_toml(folder, case, lines, rep)
+
+    titles, md, named = [], "", []
+    if md_f.exists():
+        titles, md, named = check_md(folder, case, rep)
+    else:
+        rep.error(md_f, 1, "md.missing", "case.md is missing", folder)
+    if md_f.exists() and isinstance(case.get("decisions"), list):
+        for n, d in enumerate(case["decisions"]):
+            if isinstance(d, dict) and isinstance(d.get("section"), str) and d["section"] not in titles:
+                rep.error(toml_f, line_of(lines, f"decisions[{n}].section"), "decisions.section",
+                          f"decisions[{n}] names section {d['section']!r}, which is no `## ` heading of case.md",
+                          folder)
+    referenced = set()
+    for _, line, fenced, _ in md_lines(md):
+        if not fenced:
+            for m in IMAGE.finditer(line):
+                referenced.add((folder / m.group(2)).resolve())
+    check_shots(folder, rep, referenced)
+    kinds = check_diagrams(folder, rep, named, viz)
+    if md_f.exists():
+        heads = [(n, line[3:].strip()) for n, line, fenced, _ in md_lines(md) if not fenced and line.startswith("## ")]
+        check_place(folder, kinds, named, heads, rep)
+    check_cleared(folder, case, lines, md, rep)
+    return rep
+
+
+def source_ids(path):
+    path = pathlib.Path(path)
+    if not path.exists():
+        return set()
+    return {s.get("id") for s in tomllib.loads(path.read_text(encoding="utf-8")).get("source", [])}
+
+
+SITE_TEXT = {".html", ".htm", ".css", ".js", ".json", ".svg", ".txt", ".xml", ".md", ".webmanifest", ".map", ""}
+
+
+def check_site(site, rep=None, denylist=None, root=ROOT, site_toml=None):
+    """Every file of the built site: no denylisted term. Employer entries are not applied under site/cv/."""
+    site = pathlib.Path(site)
+    terms = load_denylist(denylist or (pathlib.Path(root) / "denylist.txt"))
+    rep = rep or Report(terms)
+    rep.terms = list(dict.fromkeys(rep.terms + terms))
+    employer_conflict(site_toml or pathlib.Path(root) / "site.toml", terms, rep, site)
+    if not site.is_dir():
+        rep.error(site, 1, "site.missing", "the built site does not exist; run tools/build.py first", site)
+        return rep
+    cv = lambda rel, t: t.employer and rel and rel[0] == "cv"
+    for p in sorted(site.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(site).parts
+        use = [t for t in terms if not cv(rel, t)]
+        if p.suffix.lower() in (".woff", ".woff2", ".ttf", ".otf"):
+            continue  # font files: glyph names, not published text
+        scan_file(p, use, rep, site, html_too=p.suffix.lower() in (".html", ".htm", ".svg", ".xml"), strict=False)
+    scan_names(site, terms, rep, site, exempt=cv)
+    return rep
+
+
+def employer_conflict(site_toml, terms, rep, site):
+    """site.employer: name_employer = true puts the employer on /about/, which an employer entry forbids outside
+    /cv/, so --site could never pass. Say so in one line (it still fails)."""
+    site_toml = pathlib.Path(site_toml)
+    employers = [t for t in terms if t.employer]
+    if not employers or not site_toml.is_file():
+        return
+    try:
+        about = tomllib.loads(read_text(site_toml)).get("about", {})
+    except tomllib.TOMLDecodeError:
+        return  # the build reads site.toml and says what is wrong with it
+    if isinstance(about, dict) and about.get("name_employer") is True:
+        n = next((i for i, ln in enumerate(read_text(site_toml).split("\n"), 1)
+                  if re.match(r"\s*name_employer\s*=", ln)), 1)
+        rep.error(site_toml, n, "site.employer", f"name_employer = true, but {employers[0].source} line "
+                  f"{employers[0].line} is an employer entry: /about/ names the employer, which that entry forbids "
+                  "outside /cv/, so every deploy stops; set name_employer = false or remove the entry (PLAN §7)", site)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("folders", nargs="*", help="content folders (default: every folder of content/)")
+    ap.add_argument("--site", help="check a built site directory for denylisted terms instead")
+    ap.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
+    ap.add_argument("--denylist", help="default: denylist.txt at the repo root")
+    ap.add_argument("--sources", help="default: sources.toml at the repo root")
+    ap.add_argument("--site-toml", help="with --site: the site.toml the build read (default: the repo's)")
+    ap.add_argument("--id", help="the project id of the one folder named, when its name is not the id")
+    args = ap.parse_args(argv)
+    rep = Report()
+    checked = []
+    if args.site:
+        check_site(args.site, rep, args.denylist, site_toml=args.site_toml)
+        checked = [pathlib.Path(args.site)]
+    else:
+        folders = [pathlib.Path(f) for f in args.folders] or sorted(
+            p for p in (ROOT / "content").iterdir() if p.is_dir())
+        sources = source_ids(args.sources or ROOT / "sources.toml")
+        for folder in folders:
+            if not folder.is_dir():
+                rep.error(folder, 1, "folder.missing", "no such folder", folder)
+            else:
+                check_folder(folder, rep, args.denylist, sources, fid=args.id if len(folders) == 1 else None)
+            checked.append(folder)
+    errs = rep.errors()
+    if args.json:
+        summary = {}
+        for c in checked:
+            mine = rep.of(c)
+            summary[rep._masked(c)] = {"ok": not any(i["level"] == "error" for i in mine),
+                               "errors": sum(i["level"] == "error" for i in mine),
+                               "warnings": sum(i["level"] == "warning" for i in mine),
+                               "rules": sorted({i["rule"] for i in mine if i["level"] == "error"})}
+        print(json.dumps({"ok": not errs, "checked": summary, "findings": rep.items}, indent=2, ensure_ascii=False))
+    else:
+        for i in rep.items:
+            print(fmt(i))
+        for c in checked:
+            n = len(rep.errors(c))
+            w = sum(1 for i in rep.of(c) if i["level"] == "warning")
+            print(f"{'ok  ' if not n else 'FAIL'} {shown(rep._masked(c))}: {n} error(s), {w} warning(s)")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

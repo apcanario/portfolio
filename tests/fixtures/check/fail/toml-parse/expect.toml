@@ -1,0 +1,4 @@
+rule = "toml.parse"
+file = "case.toml"
+line = 2
+level = "error"

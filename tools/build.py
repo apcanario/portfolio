@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the site: content/ + templates/ + site.toml + design/theme.css -> site/.
 
-Pages: / and /work/<id>/ (index.html in each folder). Shots are copied next to
+Pages: /, /work/<id>/, /method/, /about/ and /cv/ (index.html in each folder; the last three are row M1's). Shots are copied next to
 their case page; design/fonts/ is copied to site/fonts/. Links are relative, so
 the site works under any base path (GitHub Pages serves it under /portfolio/).
 
@@ -15,7 +15,11 @@ Home (PLAN §7): the thesis (its one orange word is the one it marks with *...*,
 the count with the stance, the featured rows (number, name, kind, the first stat), the totals computed from every
 folder, the method in six tiles from [shows], the about band from site.toml. Case (docs/CONTRACT.md, ten parts):
 the brief, the story with each decision's insight at the end of its section, Decisions in review, Outcome and
-timeline, What this shows and the evidence trail, previous and next. Fixed words are build.UI; what each folder's
+timeline, What this shows and the evidence trail, previous and next. Method: the loop (one project's loop.json,
+site.toml `method_loop`), the habits (site.toml [[habits]], each checked against the field it quotes), the projects
+side by side from each [method] (a gap where a project states nothing), the limits (each [outcome] not_measured and
+the count of decisions that need work). About: site.toml [about], the repos, the references. CV: cv.toml. A
+reference ([[references]]) reaches a page only with confirmed = true (H4). Fixed words are build.UI; what each folder's
 fields become is tools/coverage.py.
 
 Optional hooks, used when the file exists in tools/ and skipped when it does not:
@@ -193,8 +197,10 @@ def render(md, diagram=None, source="<markdown>"):
             while i < len(lines) and IMAGE.match(lines[i].strip()):
                 figs.append(image(IMAGE.match(lines[i].strip())))
                 i += 1
-            # one sideways strip (theme.css .gallery: scroll-snap); a keyboard stop, as it scrolls
-            out.append('<div class="gallery" role="group" aria-label="Gallery" tabindex="0">' + "".join(figs) + "</div>")
+            # one sideways strip (theme.css .gallery: scroll-snap); a keyboard stop, as it scrolls. The cue before it
+            # says it scrolls; theme.css hides the cue where the whole strip fits the screen
+            out.append('<p class="gallery-cue" aria-hidden="true">Scroll</p>'
+                       '<div class="gallery" role="group" aria-label="Gallery" tabindex="0">' + "".join(figs) + "</div>")
             continue
         if s.startswith(">"):
             flush()
@@ -291,7 +297,7 @@ UI = (
     # home
     "Fig.", "Terrain. One peak per project. Height from commits, log scale.", "projects.", "Work",
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "decisions held",
-    "decisions need work", "Method", "About", "Location", "Education",
+    "decisions need work", "decision needs work", "Method", "About", "Location", "Education",
     # case: brief
     "Case", "Brief", "Me", "AI", "Stack", "State", "Key decisions", "Trade-off",
     # case: story
@@ -302,6 +308,11 @@ UI = (
     "First commit", "Last commit", "Head", "Previous",
     # aria-labels (not text nodes, kept here so every fixed word is in one list)
     "Gallery", "no commit count",
+    # the cue over a sideways strip (case pages, theme.css .gallery-cue)
+    "Scroll",
+    # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
+    "CV", "Pages", "The loop", "Habits", "Side by side", "Limits", "From", "Lesson learnt", "Contact", "Employer",
+    "Repos", "References", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
 )
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
 
@@ -409,6 +420,15 @@ def initials(title):
     return "".join(w[0] for w in title.split() if w[:1].isalpha()).upper()
 
 
+NAV = (("method/", "Method"), ("about/", "About"), ("cv/", "CV"))   # the bar's page links (PLAN §7)
+
+
+def nav_html(root, path):
+    """The bar's links to /method/, /about/ and /cv/; the page the reader is on is marked aria-current."""
+    cur = ' aria-current="page"'
+    return "".join(f'<a href="{root}{href}"{cur if path == href else ""}>{word}</a>' for href, word in NAV)
+
+
 def page(site, title, description, root, body, path="", share=""):
     """`path` and `share` are relative to the site root. og:url, og:image and the canonical link are absolute,
     from site.toml's `url`; with no `url` they are left out, never emitted relative."""
@@ -422,7 +442,7 @@ def page(site, title, description, root, body, path="", share=""):
             tags += f'\n<meta property="og:image" content="{esc(base + share)}">'
     return fill(template("base.html"), {
         "title": esc(title), "description": esc(plain(description)), "root": root, "body": body,
-        "share": tags, "initials": esc(initials(site.get("title", "")))})
+        "share": tags, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path)})
 
 
 def number(p):
@@ -570,9 +590,17 @@ def home(site, projects, topo):
         "totals": "".join(f'<li><span class="value">{n}</span> {w}</li>' for n, w in totals),
         "method": method_tiles(projects, featured),
         "about": about_html(site),
+        "quote": home_quote(site),
     })
-    first = next((s for s in map(share_shot, featured + projects) if s), "")
-    return page(site, site.get("title", ""), site.get("thesis", ""), "./", body, path="", share=first)
+    return page(site, site.get("title", ""), site.get("thesis", ""), "./", body, path="", share=site_share(site, projects))
+
+
+def site_share(site, projects):
+    """The site's share image (the home's, and the method, about and CV pages', which have no shot of their own): the
+    first share shot of the featured projects, then of the rest."""
+    by_id = {p["id"]: p for p in projects}
+    featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
+    return next((s for s in map(share_shot, featured + projects) if s), "")
 
 # ---------------------------------------------------------------- case
 
@@ -796,6 +824,262 @@ def case_page(p, prev, nxt, topo, viz, site=None):
     return page(site, title, c.get("summary") or c.get("line", ""),
                 "../../", body, path=f"work/{p['id']}/", share=share)
 
+# ---------------------------------------------------------------- references (site.toml [[references]], row M1)
+
+def references(site):
+    """The references that may be published: those with confirmed = true (H4: Pedro confirms each person and their
+    current title). An unconfirmed one reaches no page. A confirmed one must carry its name, role, an https link and
+    its text in full; its `pull`, if any, must be the text's own words. Anything else stops the build."""
+    out = []
+    for n, r in enumerate(site.get("references", [])):
+        if r.get("confirmed") is not True:
+            continue
+        where = f"site.toml: references[{n}] ({r.get('name', '')!r})"
+        for key in ("name", "role", "text", "link"):
+            if not isinstance(r.get(key), str) or not r[key].strip():
+                raise ValueError(f"{where} is confirmed but has no {key}; a reference is shown in full")
+        if not r["link"].startswith("https://"):
+            raise ValueError(f"{where}: link is not https; PLAN §4: every link is https")
+        if r.get("pull") and " ".join(r["pull"].split()) not in " ".join(r["text"].split()):
+            raise ValueError(f"{where}: pull is not in its text; the home quotes a reference's own words")
+        out.append(r)
+    return out
+
+
+def paras(text):
+    """A text of one or more paragraphs (blank lines between them) as <p>s."""
+    return "".join(f"<p>{inline(' '.join(b.split()))}</p>" for b in re.split(r"\n\s*\n", text.strip()) if b.strip())
+
+
+def who_html(r):
+    """A reference's name (linked to its profile) and role, each its own element, so the words stay the data's."""
+    return (f'<footer><cite><a href="{esc(r["link"])}">{esc(r["name"])}</a></cite> '
+            f'<span class="role">{inline(r["role"])}</span></footer>')
+
+
+def home_quote(site):
+    """The one reference quoted on the home (PLAN §7): the confirmed one marked home = true, else the first confirmed;
+    its `pull`, else its whole text. None confirmed: no band."""
+    refs = references(site)
+    if not refs:
+        return ""
+    r = next((x for x in refs if x.get("home")), refs[0])
+    words = r.get("pull") or r["text"]
+    return ('<section class="band" id="reference"><h2>References</h2>'
+            f'<blockquote class="quote">{paras(words)}{who_html(r)}</blockquote>'
+            '<p class="more-link"><a href="about/#references">About</a></p></section>')
+
+
+# ---------------------------------------------------------------- method (row M1)
+
+METHOD_KEYS = ("started_as", "first_working", "biggest_cut", "memory", "review", "judge", "my_test")   # CONTRACT order
+
+
+def field(case, path):
+    """The value at a field path of a case.toml (`decisions[2].insight`, `outcome.not_measured`); None if absent."""
+    v = case
+    for part in path.split("."):
+        m = re.fullmatch(r"(\w+)(?:\[(\d+)\])?", part)
+        if not m or not isinstance(v, dict) or m.group(1) not in v:
+            return None
+        v = v[m.group(1)]
+        if m.group(2) is not None:
+            k = int(m.group(2))
+            if not isinstance(v, list) or k >= len(v):
+                return None
+            v = v[k]
+    return v
+
+
+def check_habits(site, projects):
+    """Every [[habits]] row names a project and a field (`from = "<id> / <path>"`) and its text is that field's own
+    words. A habit with no source, or with words the source does not hold, stops the build."""
+    by_id = {p["id"]: p for p in projects}
+    for n, h in enumerate(site.get("habits", [])):
+        where = f"site.toml: habits[{n}] ({h.get('letter', '')})"
+        for key in ("letter", "name", "text", "from"):
+            if not isinstance(h.get(key), str) or not h[key].strip():
+                raise ValueError(f"{where} has no {key}")
+        pid, _, path = (x.strip() for x in h["from"].partition("/"))
+        if pid not in by_id or not by_id[pid]["page"]:
+            raise ValueError(f"{where}: from names {pid!r}, which is no project with a case.toml")
+        src = field(by_id[pid]["case"], path)
+        if not isinstance(src, str):
+            raise ValueError(f"{where}: from names {path!r}, which is no text field of content/{pid}/case.toml")
+        if " ".join(h["text"].split()) not in " ".join(src.split()):
+            raise ValueError(f"{where}: its text is not the words of {h['from']}; a habit quotes its source")
+        if h.get("kind", "habit") not in ("habit", "lesson"):
+            raise ValueError(f"{where}: kind is {h['kind']!r}; a habit's kind is \"habit\" or \"lesson\"")
+        if path.startswith("decisions[") and h.get("kind") != "lesson":
+            d = field(by_id[pid]["case"], path.rpartition(".")[0])
+            if isinstance(d, dict) and d.get("verdict") == "needs work":
+                raise ValueError(f"{where}: {h['from']} is a needs-work decision; mark it kind = \"lesson\"")
+
+
+def method_loop(site, projects):
+    """The project whose diagrams/loop.json the method page draws: site.toml's `method_loop`, else the first project
+    in display order that has one. None if no project has one."""
+    want = site.get("method_loop")
+    for p in sorted(projects, key=lambda p: p["id"] != want):
+        if (p["dir"] / "diagrams" / "loop.json").exists():
+            return p
+    return None
+
+
+def method_page(site, projects, viz):
+    root = "../"
+    lp = method_loop(site, projects)
+    loop, loop_from = "", ""
+    if lp:
+        data, svg = check_diagrams(lp, viz)["loop"]
+        tab = ' tabindex="0"' if scrolls(svg, viz) else ""
+        loop = (f'<figure class="diagram" id="fig-loop" data-kind="loop" data-project="{esc(lp["id"])}">'
+                f'<div class="frame" role="group"{tab} aria-label="FIG. 01">{svg}</div>'
+                f'<figcaption><span class="fig-n">FIG. 01</span> {esc(data["caption"])}'
+                f' <span class="source">Source: {esc(data["source"])}</span></figcaption></figure>')
+        name = (f'<a href="{root}work/{esc(lp["id"])}/">{esc(short(lp))}</a>' if lp["page"] else esc(short(lp)))
+        loop_from = f'<span class="n">{number(lp)}</span> {name}'
+
+    check_habits(site, projects)
+    by_id = {p["id"]: p for p in projects}
+
+    def habit(h):
+        pid = h["from"].partition("/")[0].strip()
+        # a habit drawn from a needs-work decision is a lesson learnt, not a practised habit: said on the page
+        kind = ('<p class="kind"><span class="label">Lesson learnt</span></p>' if h.get("kind") == "lesson" else "")
+        return (f'<li{" class=\"lesson\"" if kind else ""}><span class="letter value">{esc(h["letter"])}</span>'
+                f'<div><h3>{inline(h["name"])}</h3>{kind}<p>{inline(h["text"])}</p>'
+                f'<p class="from"><span class="label">From</span> '
+                f'<a href="{root}work/{esc(pid)}/" title="{esc(h["from"])}" data-from="{esc(h["from"])}">'
+                f'{esc(name_of(by_id[pid]))}</a></p></div></li>')
+    habits = "".join(habit(h) for h in site.get("habits", []))
+
+    head = "".join(f'<th scope="col"><span class="code">{number(p)}</span> {esc(name_of(p))}</th>' for p in projects)
+    rows = []
+    for key in METHOD_KEYS:
+        tds = []
+        for p in projects:
+            v = p["case"].get("method", {}).get(key) if p["page"] else None
+            lab = f"{number(p)} {short(p)}"
+            if isinstance(v, str) and v.strip():
+                tds.append(f'<td data-label="{esc(lab)}">{inline(v)}</td>')
+            else:   # no case study, or no such key in its [method]: a ruled gap, never a value. With no case study,
+                # data-gap carries the home's own words for it, shown in place of the rule on a phone (theme.css td.gap)
+                gap = "" if p["page"] else ' data-gap="No case study yet"'
+                tds.append(f'<td class="gap" data-label="{esc(lab)}"{gap}></td>')
+        rows.append(f'<tr><th scope="row">{label_of(key)}</th>{"".join(tds)}</tr>')
+    table = ('<div class="table side"><table><thead><tr><th scope="col"><span class="code">Method</span></th>'
+             f'{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+    limits = []
+    for p in projects:
+        c = p["case"]
+        top = f'<span class="code">{number(p)}</span> <strong>{esc(name_of(p))}</strong>'
+        if not p["page"]:
+            limits.append(f'<li>{top} <span class="kind">No case study yet</span></li>')
+            continue
+        nm = c.get("outcome", {}).get("not_measured", "")
+        work = sum(d.get("verdict") == "needs work" for d in c.get("decisions", []))
+        limits.append(f'<li>{top}<dl><dt>Not measured</dt><dd>{inline(nm)}</dd>'
+                      f'<dt>Needs work</dt><dd><a href="{root}work/{esc(p["id"])}/#needs-work">'
+                      f'<span class="value">{work}</span> '
+                      f'{"decision needs work" if work == 1 else "decisions need work"}</a></dd></dl></li>')
+
+    body = fill(template("method.html"), {
+        "loop": loop, "loop_from": loop_from,
+        "habits": habits, "habit_count": f'{len(site.get("habits", [])):02d}',
+        "table": table, "project_count": f"{len(projects):02d}",
+        "limits": "".join(limits),
+    })
+    title = " · ".join(x for x in ("Method", site.get("title", "")) if x)
+    return page(site, title, site.get("thesis", ""), root, body, path="method/", share=site_share(site, projects))
+
+
+# ---------------------------------------------------------------- about (row M1)
+
+def employer(cv):
+    """The employer, read from cv.toml: the company of the newest role whose `to` is "now"; "" if none."""
+    r = next((r for r in cv.get("role", []) if r.get("to") == "now"), None)
+    return r.get("company", "") if r else ""
+
+
+def about_page(site, projects, cv):
+    root = "../"
+    a = site.get("about", {})
+    facts = [("Location", esc(a.get("location", ""))), ("Education", inline(a.get("education", "")))]
+    if a.get("name_employer"):
+        facts.append(("Employer", esc(employer(cv))))
+    contact = a.get("contact", "").strip()
+    if contact:
+        facts.append(("Contact", f'<a href="mailto:{esc(contact)}">{esc(contact)}</a>'))
+    url = a.get("linkedin", "")
+    links = (f'<ul class="links"><li><a href="{esc(url)}">{esc(re.sub(r"^https://(www.)?", "", url))}</a></li></ul>'
+             if url.startswith("https://") else "")
+    repos = ""
+    if a.get("link_repos"):
+        items = [(p, p["facts"].get("repo", "")) for p in projects]
+        lis = "".join(f'<li><span class="code">{number(p)}</span> <a href="https://github.com/{esc(r)}">{esc(r)}</a></li>'
+                      for p, r in items if re.fullmatch(r"[\w.-]+/[\w.-]+", r or ""))
+        if lis:
+            repos = f'<section class="band" id="repos"><h2>Repos</h2><ul class="links repos">{lis}</ul></section>'
+    refs = references(site)
+    band = ""
+    if refs:
+        arts = "".join(f'<article class="reference"><blockquote>{paras(r["text"])}{who_html(r)}</blockquote></article>'
+                       for r in refs)
+        band = f'<section class="band" id="references"><h2>References <span class="r">{len(refs):02d}</span></h2>{arts}</section>'
+    body = fill(template("about.html"), {
+        "name": esc(site.get("title", "")), "headline": inline(a.get("headline", "")), "bio": inline(a.get("bio", "")),
+        "facts": dl(facts), "links": links, "repos": repos, "references": band})
+    title = " · ".join(x for x in ("About", site.get("title", "")) if x)
+    return page(site, title, a.get("headline", "") or site.get("thesis", ""), root, body, path="about/",
+                share=site_share(site, projects))
+
+
+# ---------------------------------------------------------------- CV (row M1)
+
+def span_of(a, b):
+    """`Oct 2025 – now`: two data values and the dash between them, each its own element."""
+    if a and b:
+        return f'<span class="at"><span>{esc(a)}</span><span class="dash"> – </span><span>{esc(b)}</span></span>'
+    return f'<span class="at">{esc(a or b)}</span>'
+
+
+def cv_page(site, cv, projects):
+    root = "../"
+    url = cv.get("linkedin", "")
+    facts = dl([("Location", esc(cv.get("location", "")))])
+    if url.startswith("https://"):
+        facts += f'<ul class="links"><li><a href="{esc(url)}">{esc(re.sub(r"^https://(www.)?", "", url))}</a></li></ul>'
+    roles = "".join(
+        f'<li>{span_of(r.get("from", ""), r.get("to", ""))}<div><h3>{inline(r.get("title", ""))}</h3>'
+        f'<p class="org">{inline(r.get("company", ""))}</p>'
+        + (f'<p class="note">{inline(r["note"])}</p>' if r.get("note") else "") + "</div></li>"
+        for r in cv.get("role", []))
+    education = "".join(
+        f'<li><span class="at">{esc(e.get("years", ""))}</span><div><h3>{inline(e.get("what", ""))}</h3>'
+        f'<p class="org">{inline(e.get("where", ""))}</p></div></li>' for e in cv.get("education", []))
+
+    def col(word, items):
+        if not items:
+            return ""
+        return f'<div class="cv-col"><h2>{word}</h2><ul>{"".join(f"<li>{inline(i)}</li>" for i in items)}</ul></div>'
+
+    refs = references(site)
+    referees = ""
+    if refs:
+        names = "".join(f'<li><a href="{root}about/#references">{esc(r["name"])}</a></li>' for r in refs)
+        referees = f'<section class="band" id="referees"><h2>Referees</h2><ul class="referees">{names}</ul></section>'
+    body = fill(template("cv.html"), {
+        "name": esc(cv.get("name", "")), "headline": inline(cv.get("headline", "")), "facts": facts,
+        "summary": inline(cv.get("summary", "")), "roles": roles, "education": education,
+        "certificates": col("Certificates", [c.get("name", "") for c in cv.get("certificate", [])]),
+        "skills": col("Skills", cv.get("skills", [])), "languages": col("Languages", cv.get("languages", [])),
+        "referees": referees})
+    title = " · ".join(x for x in ("CV", cv.get("name") or site.get("title", "")) if x)
+    return page(site, title, cv.get("summary", "") or cv.get("headline", ""), root, body, path="cv/",
+                share=site_share(site, projects))
+
 # ---------------------------------------------------------------- build
 
 STYLE_LINK = re.compile(r'<link\b[^>]*rel="stylesheet"[^>]*>', re.I)
@@ -843,6 +1127,12 @@ def build(root=ROOT, out=None):
                 shutil.copytree(p["dir"] / "shots", d / "shots")
             (d / "index.html").write_text(case_page(p, prev, nxt, topo, viz, site), encoding="utf-8")
             written.append(d / "index.html")
+        cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
+        for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv)),
+                             ("cv", cv_page(site, cv, projects))):
+            (out / slug_).mkdir()
+            (out / slug_ / "index.html").write_text(html_, encoding="utf-8")
+            written.append(out / slug_ / "index.html")
         for w in written:
             only_stylesheet(w)
         return written

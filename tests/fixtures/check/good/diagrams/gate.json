@@ -1,0 +1,15 @@
+{
+  "kind": "decision",
+  "caption": "The rule.",
+  "source": "this fixture",
+  "tree": {
+    "ask": "Does it pass?",
+    "yes": {
+      "end": "Publish"
+    },
+    "no": {
+      "end": "Keep the last snapshot",
+      "note": "and say which"
+    }
+  }
+}

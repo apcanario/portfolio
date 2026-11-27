@@ -1,0 +1,4 @@
+rule = "stats.source"
+file = "case.toml"
+line = 42
+level = "error"

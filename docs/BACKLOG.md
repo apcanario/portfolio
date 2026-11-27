@@ -13,9 +13,8 @@ Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`do
 
 ### Bundle 2 · five case studies, checked
 
-- **F3 Checks.** `tools/check.py` for `docs/CONTRACT.md` and PLAN §4 (shape, word budget, images, links, the denylist, cleared names), run by the workflow on every fetched folder: a folder that fails keeps its last snapshot and the run says which. `tools/verify.py` for the built site at 360, 412, 768, 1280 and 1440 px in both themes. A fresh review of `tools/fetch.py`, built on 27 Nov without one. Done when: each rule has a failing fixture that names the file and line, and a passing one; a denylisted term never reaches `site/`; `verify.py` passes.
-- **C3 grv and RSTR, for now from here.** `content/groovebox/` and `content/rstr/` written to the contract by the method of `docs/CASE-PROMPT.md`, reading each repo (read only: grv and RSTR have sessions running) and `reference/current-site/` for the approved story. Decisions in review from each repo's own record. Done when: a fresh agent finds no sentence or figure of the reference lost without a recorded reason; every stat has a source; each folder passes `check.py`; `reference/` is deleted.
-- **M1 Method, about and CV.** `/method/` (the loop, the habits lettered A to I, the projects side by side from each `[method]`, the limits). `/about/` from `site.toml`, with the three recommendations read from https://www.pedrocanario.info/recommendations into `[[references]]` and shown in full; one quoted on the home. `/cv/` from `cv.toml`, with a print stylesheet. Done when: nothing on the three pages is absent from the data; the CV prints on one A4 page from Chrome with no clipped line; no reference is published before H4.
+- **C3 grv and RSTR, for now from here.** RSTR half BUILT 27 Nov (`content/rstr/`: 12 decisions, 13 shots, passes `check.py`, fresh review 8 findings fixed). grv half NOT DONE: read access to `apcanario/groovebox` was refused by the session's permission check, and it was not worked around; `reference/` stays until grv is done. Needs Pedro's word to read the repo, or his own run of `docs/CASE-PROMPT.md` in it (row A1). `content/groovebox/` and `content/rstr/` written to the contract by the method of `docs/CASE-PROMPT.md`, reading each repo (read only: grv and RSTR have sessions running) and `reference/current-site/` for the approved story. Decisions in review from each repo's own record. Done when: a fresh agent finds no sentence or figure of the reference lost without a recorded reason; every stat has a source; each folder passes `check.py`; `reference/` is deleted.
+- **M1 Method, about and CV.** BUILT 27 Nov, awaiting Pedro's look; every checkable line passes except "shown in full": the recommendations page was refused (403) to the shell and only a summary could be read, so every `[[references]]` text is empty and unconfirmed (see H4). Four people listed on that page, not three. `/method/` (the loop, the habits lettered A to I, the projects side by side from each `[method]`, the limits). `/about/` from `site.toml`, with the three recommendations read from https://www.pedrocanario.info/recommendations into `[[references]]` and shown in full; one quoted on the home. `/cv/` from `cv.toml`, with a print stylesheet. Done when: nothing on the three pages is absent from the data; the CV prints on one A4 page from Chrome with no clipped line; no reference is published before H4.
 
 ### Bundle 3 · every project feeds itself (one short chat per repo, on Pedro's word)
 
@@ -26,7 +25,7 @@ Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`do
 
 - **H2** `denylist.txt`: the private terms that must never be published (employer and product names, people, anything else).
 - **H3** `site.toml` and `cv.toml`: the drafted headline, bio and CV (from LinkedIn), the contact address, and whether the about page names your employer. The CV does.
-- **H4** People: the three referees from your earlier site (still willing, current titles). The handbook's case study names no one.
+- **H4** People: the referees from your earlier site (still willing, current titles). The page lists four: Gary Jarvis, Nathan Guideau, Frank D'Andrea, Filipe Lima. Paste each full text into `[[references]]` in `site.toml` (`text`), keep the ones you want, then set `confirmed = true`; until then nothing of them is published.  The handbook's case study names no one.
 - **H5** `apcanario/wado-ryu` keeps three third-party PDFs in `sources/` in a public repo (the federation handbook, its translation, the competition rules). Decide whether they stay. Left out of the published decisions on purpose.
 
 ## Parked
@@ -40,6 +39,7 @@ P1 to P7: PLAN §11.
 
 ## Done
 
+- F3 Checks (2026-11-27): `tools/check.py` (48 rules, failing and passing fixture each, file and line), `tools/gate.py`, `tools/verify.py` (7 rules, 5 widths, both themes), the workflow wired (X4), `tools/fetch.py` reviewed and hardened. A first run on GitHub is still to come (X19).
 - F1 Builder and one workflow (2026-11-27): `tools/build.py`, `.github/workflows/site.yml` (replaces `fetch.yml`). Live line (pages on the Pages URL, an rlx change live after one run) is checked after the push; see CHANGELOG.
 - C2 Diagram kinds (2026-11-27): `tools/viz.py`, eight kinds, all fifteen diagrams checked at 360 and 1280 px in both themes.
 
@@ -51,9 +51,19 @@ P1 to P7: PLAN §11.
 
 - A2a Connect the five repos (2026-11-27): `tools/fetch.py`, `.github/workflows/fetch.yml`, `sources.toml` without kinds. Git facts for all five on every run; a repo's `portfolio/` folder is fetched as soon as it exists.
 - H1 Pages source set to GitHub Actions by Pedro (2026-11-27).
-- X3 Upstream `4rk4d3/portfolio/case.toml`: `summary` sits under `[method]`; the build falls back and warns. Fix there; F3's `check.py` rejects it. Also its quote "Just do it right." echoes the slogan of the brand PLAN §6 bars: reword in rlx's design chat.
-- X4 F3: `check.py` enforces the contract's required diagrams (`ia`, `loop`, at least one `decision`); `build.py` deliberately does not. Wire `check.py` and `verify.py` into `site.yml` (Playwright install).
+- X3 Upstream `4rk4d3/portfolio/case.toml`: `summary` sits under `[method]`; the build falls back and warns. Fix there. `check.py` rejects it; the local snapshot was fixed in bundle 2 (summary moved to the top level) and the gate keeps it if the upstream file is fetched bad. Also its quote "Just do it right." echoes the slogan of the brand PLAN §6 bars: reword in rlx's design chat.
 - X5 Look, for Pedro's call: in light, orange numbers and words become orange blocks (contrast 2.64:1 forbids orange text); the reference shows orange type. The bar has no coordinates and the hero no eyebrow line; the case headline is the project name, not the one-line claim; home peak labels are about 7 px at 1280 px.
 - X6 Home shows one stat per project; CONTRACT says the first three show on the home: reconcile.
 - X7 Site-wide mono-label rule uppercases some data text (gallery `.source`, `.label` captions): decide whether data text is ever transformed.
+- X9 `denylist.txt` is public and empty. Filling it (H2) would publish the private terms. Options: an Actions secret written to the file at run time, or salted hashes. Pedro picks. Until then the denylist checks nothing real.
+- X10 `denylist.txt` entries written `employer: Name` are exempt only under `site/cv/` (a convention built in F3; PLAN §7 says the CV may name employers). Pedro to approve with H2.
+- X11 Case terrain is a band under the brief on all five case pages; PLAN §6 says full width behind the hero. The theme forbids text on terrain, so PLAN §6 should change (reviewer's view).
+- X12 Decide whether Filipe Lima (fourth person on the recommendations page) stays.
+- X13 `method_loop` is `rstr` (rlx's loop is v1, its caption says so). Confirm, or choose Academy's. Habit names A to I are drafts; habit H is marked a lesson (its source decision needs work).
+- X14 `check.py` warnings on upstream folders: `image.phone` (academy 4, wado-ryu 9 at 721 px; rlx 2 mockups at 540 px), `shows.sentence` (11 across the four case folders), rlx names "Sweeny and colleagues" who is not in `[cleared].people`, rlx and academy `case.md` over 1,200 words, academy `kind` is two words. Fix upstream, in each repo's own chat.
+- X15 `check.py` reports `ok` for `content/groovebox/`, which has no `case.toml` (local, facts only): it should say "no case study".
+- X16 The CV's three role notes and its summary are not traceable to `docs/reference/profile.md`; the LinkedIn PDF is not in the repo. Pedro to confirm (H3).
+- X17 rstr `case.md` states what the record does not hold, removed pending Pedro: the font download failing on his phone, the AI's wrong diagnosis, the promised fix never written down (listed in `content/rstr/notes.md`). Also: "Session N" as the public word for "bundle"; the "lessons from Groovebox" line; the Grunge poster shown as the rejected finish.
+- X18 The case brief on phones (under 560 px) was tightened (role and key-decision text 14 to 13.5 px, summary 17 to 16 px) so rstr's brief fits 1.5 screens. Visible on all four briefs: Pedro's look.
+- X19 The workflow has not run on GitHub: Playwright install, the gate, `check.py --site`, `verify.py` and the live Pages URL are unverified until the first run after this push.
 - X8 `*word*` in `site.toml`'s thesis marks the orange word; unmarked, the last word is orange. Mark it.

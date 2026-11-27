@@ -1,0 +1,4 @@
+rule = "encoding"
+file = "notes.md"
+line = 4
+level = "error"

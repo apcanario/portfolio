@@ -1,0 +1,4 @@
+rule = "denylist"
+file = "shots/a.png"
+line = 1
+level = "error"

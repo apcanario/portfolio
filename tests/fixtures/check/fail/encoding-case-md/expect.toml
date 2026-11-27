@@ -1,0 +1,4 @@
+rule = "encoding"
+file = "case.md"
+line = 31
+level = "error"

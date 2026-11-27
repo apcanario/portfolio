@@ -1,0 +1,4 @@
+rule = "decisions.section"
+file = "case.toml"
+line = 109
+level = "error"

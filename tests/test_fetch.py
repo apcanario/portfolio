@@ -1,0 +1,278 @@
+"""Tests for tools/fetch.py: fixture git repos in a temp dir, file:// URLs, no network.
+
+Standard library only: python3 -m unittest tests.test_fetch
+"""
+import contextlib
+import io
+import json
+import os
+import pathlib
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from unittest import mock
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import fetch as F  # noqa: E402
+
+REAL_CHECK = F.check_folder
+
+DATE = "2026-01-01T00:00:00Z"
+
+
+def sh(*args, cwd, date=DATE):
+    env = dict(os.environ, GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date,
+               GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@t")
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, env=env)
+
+
+def make_repo(base, name, files=None, links=None, extra=None):
+    """A bare repo base/o/<name>.git with one commit of `files` ({path: bytes}) and `links` ({path: target})."""
+    work = base / "w" / name
+    work.mkdir(parents=True)
+    sh("init", "-q", "-b", "main", cwd=work)
+    for p, data in (files or {}).items():
+        f = work / p
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
+    for p, target in (links or {}).items():
+        (work / p).parent.mkdir(parents=True, exist_ok=True)
+        os.symlink(target, work / p)
+    sh("add", "-A", cwd=work)
+    sh("commit", "-qm", "1", cwd=work)
+    if extra:
+        extra(work)
+    bare = base / "o" / f"{name}.git"
+    sh("clone", "-q", "--bare", str(work), str(bare), cwd=base)
+    sh("config", "uploadpack.allowFilter", "true", cwd=bare)
+
+
+def two_roots(work):
+    sh("checkout", "-q", "--orphan", "other", cwd=work)
+    sh("rm", "-qrf", ".", cwd=work)
+    (work / "b").write_text("b")
+    sh("add", "b", cwd=work, date="2025-01-01T00:00:00Z")
+    sh("commit", "-qm", "r2", cwd=work, date="2025-01-01T00:00:00Z")
+    sh("checkout", "-q", "main", cwd=work)
+    sh("merge", "-q", "--allow-unrelated-histories", "other", "-m", "m", cwd=work, date="2026-02-01T00:00:00Z")
+
+
+class FetchTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._d = tempfile.TemporaryDirectory()
+        b = cls.base = pathlib.Path(cls._d.name)
+        (b / "o").mkdir()
+        case = lambda i: f'id = "{i}"\n'.encode()  # noqa: E731
+        make_repo(b, "good", {"portfolio/case.toml": case("good"), "portfolio/case.md": b"new", "out.txt": b"x"})
+        make_repo(b, "sym", {"portfolio/case.toml": case("sym"), "out.txt": b"SECRET"},
+                  links={"portfolio/leak.txt": "../out.txt"})
+        make_repo(b, "symdir", {"portfolio/case.toml": case("symdir")}, links={"portfolio/etc": "/etc"})
+        make_repo(b, "symcase", {"real.toml": case("symcase")}, links={"portfolio/case.toml": "../real.toml"})
+        make_repo(b, "big", {"portfolio/case.toml": case("big"), "portfolio/a.bin": b"a" * 3000})
+        make_repo(b, "many", {"portfolio/case.toml": case("many"),
+                              **{f"portfolio/{i}.bin": b"a" * 900 for i in range(5)}})
+        make_repo(b, "wrongid", {"portfolio/case.toml": case("other")})
+        make_repo(b, "none", {"a": b"a"})
+        make_repo(b, "roots", {"a": b"a"}, extra=two_roots)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._d.cleanup()
+
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        t = pathlib.Path(self._t.name)
+        self.tmp, self.content = t / "tmp", t / "content"
+        self.tmp.mkdir()
+        self.content.mkdir()
+        p = mock.patch.multiple(F, BASE_URL=f"file://{self.base}/", check_folder=lambda path: None)
+        p.start()
+        self.addCleanup(p.stop)
+        self.addCleanup(self._t.cleanup)
+
+    def old(self, sid):
+        d = self.content / sid
+        d.mkdir()
+        (d / "case.toml").write_text(f'id = "{sid}"\n')
+        (d / "stale.md").write_text("old")
+        return d
+
+    def run_fetch(self, sid, **kw):
+        return F.fetch({"id": sid, "repo": f"o/{sid}", **kw}, self.tmp, self.content)
+
+    def assert_kept(self, sid):
+        d = self.content / sid
+        self.assertEqual((d / "stale.md").read_text(), "old")
+        self.assertEqual(sorted(p.name for p in self.content.iterdir()), [sid])
+
+    # 1 symlinks
+    def test_symlink_file_rejected_nothing_leaks(self):
+        self.old("sym")
+        with self.assertRaisesRegex(F.FetchError, r"^portfolio/leak\.txt is a symlink$"):
+            self.run_fetch("sym")
+        self.assert_kept("sym")
+        self.assertFalse((self.content / "sym" / "leak.txt").exists())
+
+    def test_symlink_dir_rejected(self):
+        self.old("symdir")
+        with self.assertRaisesRegex(F.FetchError, "portfolio/etc is a symlink"):
+            self.run_fetch("symdir")
+        self.assert_kept("symdir")
+
+    def test_symlinked_case_toml_rejected_before_read(self):
+        self.old("symcase")
+        with self.assertRaisesRegex(F.FetchError, "portfolio/case.toml is a symlink"):
+            self.run_fetch("symcase")
+        self.assert_kept("symcase")
+
+    # 2 atomic replacement
+    def test_good_replaces_and_cleans_up(self):
+        self.old("good")
+        f = self.run_fetch("good")
+        self.assertTrue(f["folder"])
+        d = self.content / "good"
+        self.assertEqual(sorted(p.name for p in d.iterdir()), ["case.md", "case.toml", "facts.json"])
+        self.assertTrue(json.loads((d / "facts.json").read_text())["folder"])
+        self.assertEqual(sorted(p.name for p in self.content.iterdir()), ["good"])
+
+    def test_interrupted_swap_restores_old(self):
+        self.old("good")
+        real, calls = os.rename, []
+
+        def rename(a, b):
+            calls.append(b)
+            if len(calls) == 2:
+                raise KeyboardInterrupt("killed between renames")
+            return real(a, b)
+        with mock.patch.object(F.os, "rename", rename), self.assertRaises(KeyboardInterrupt):
+            self.run_fetch("good")
+        self.assert_kept("good")
+
+    def test_stale_new_and_lone_old_recovered(self):
+        (self.content / ".good.new").mkdir()
+        old = self.content / ".good.old"
+        old.mkdir()
+        (old / "stale.md").write_text("old")
+        F.recover(self.content, "good")
+        self.assert_kept("good")
+        (self.content / ".good.new").mkdir()
+        (self.content / ".good.old").mkdir()
+        F.recover(self.content, "good")
+        self.assert_kept("good")
+
+    # 3 timeout and no prompt
+    def test_git_timeout_reported(self):
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        s.listen(5)
+        self.addCleanup(s.close)
+        threading.Thread(target=lambda: [s.accept() for _ in range(3)], daemon=True).start()
+        with mock.patch.multiple(F, GIT_TIMEOUT=1, BASE_URL=f"http://127.0.0.1:{s.getsockname()[1]}/"):
+            with self.assertRaisesRegex(F.FetchError, "git clone timed out after 1 s"):
+                self.run_fetch("hang")
+
+    def test_git_never_prompts(self):
+        with mock.patch.object(F.subprocess, "run") as run:
+            run.return_value.stdout = ""
+            F.git("status")
+        kw = run.call_args.kwargs
+        self.assertEqual(kw["env"]["GIT_TERMINAL_PROMPT"], "0")
+        self.assertEqual(kw["timeout"], F.GIT_TIMEOUT)
+
+    # 4 size caps
+    def test_file_over_cap_rejected(self):
+        self.old("big")
+        with mock.patch.object(F, "MAX_FILE", 2000), \
+                self.assertRaisesRegex(F.FetchError, "portfolio/a.bin is 3000 bytes, over the 2000 byte limit"):
+            self.run_fetch("big")
+        self.assert_kept("big")
+
+    def test_folder_over_cap_rejected(self):
+        self.old("many")
+        with mock.patch.object(F, "MAX_TOTAL", 4000), \
+                self.assertRaisesRegex(F.FetchError, "portfolio is over the 4000 byte limit"):
+            self.run_fetch("many")
+        self.assert_kept("many")
+
+    # 5 messages
+    def test_git_reason(self):
+        self.assertEqual(F.git_reason("warning: x\nfatal: no such ref\nfatal: second"), "no such ref")
+        self.assertEqual(F.git_reason("error: a\nerror: b"), "\n    error: a\n    error: b")
+
+    def test_main_fail_lines_on_stderr_without_quotes(self):
+        root = pathlib.Path(self._t.name) / "root"
+        (root / "content").mkdir(parents=True)
+        (root / "sources.toml").write_text('[[source]]\nid = "wrongid"\nrepo = "o/wrongid"\n'
+                                           '[[source]]\nid = "none"\nrepo = "o/none"\n')
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(F, "ROOT", root), contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as e:
+            F.main()
+        self.assertEqual(e.exception.code, 1)
+        self.assertIn("FAIL  wrongid    portfolio/case.toml has id other, expected wrongid\n", err.getvalue())
+        self.assertIn("kept as they were: wrongid", err.getvalue())
+        self.assertIn("ok    none", out.getvalue())
+        self.assertNotIn("FAIL", out.getvalue())
+        self.assertNotIn("'", err.getvalue())
+
+    # 6 facts before the folder, only when changed
+    def test_rejected_folder_still_refreshes_facts(self):
+        d = self.old("wrongid")
+        with self.assertRaises(F.FetchError):
+            self.run_fetch("wrongid")
+        facts = json.loads((d / "facts.json").read_text())
+        self.assertEqual(facts["commits"], 1)
+        self.assertFalse(facts["folder"])
+        self.assert_kept("wrongid")
+
+    def test_facts_not_rewritten_when_unchanged(self):
+        self.run_fetch("none")
+        p = self.content / "none" / "facts.json"
+        os.utime(p, (1, 1))
+        self.run_fetch("none")
+        self.assertEqual(p.stat().st_mtime, 1)
+
+    # 7 first commit across roots
+    def test_first_commit_is_earliest_root(self):
+        f = self.run_fetch("roots")
+        self.assertEqual(f["first_commit"], "2025-01-01T00:00:00Z")
+        self.assertEqual(f["commits"], 3)
+
+    # 8 git version note
+    def test_docstring_notes_no_cone(self):
+        self.assertIn("--no-cone", F.__doc__)
+
+    # check_folder seam
+    def test_failing_check_keeps_old(self):
+        self.old("good")
+
+        def reject(path):
+            self.assertEqual(path, self.content / ".good.new")
+            self.assertTrue((path / "case.md").exists())
+            raise F.FetchError("tools/check.py rejected the folder")
+        with mock.patch.object(F, "check_folder", reject), self.assertRaisesRegex(F.FetchError, "rejected"):
+            self.run_fetch("good")
+        self.assert_kept("good")
+
+    def test_default_check_skips_without_script(self):
+        err = io.StringIO()
+        with mock.patch.object(F, "ROOT", pathlib.Path(self._t.name)), contextlib.redirect_stderr(err):
+            REAL_CHECK(self.content)
+        self.assertIn("tools/check.py not found", err.getvalue())
+
+    def test_default_check_runs_script_and_rejects(self):
+        root = pathlib.Path(self._t.name)
+        (root / "tools").mkdir()
+        (root / "tools" / "check.py").write_text("import sys; print('bad', sys.argv[1]); sys.exit(1)\n")
+        with mock.patch.object(F, "ROOT", root), \
+                self.assertRaisesRegex(F.FetchError, r"rejected the folder\n    bad "):
+            REAL_CHECK(self.content)
+
+if __name__ == "__main__":
+    unittest.main()

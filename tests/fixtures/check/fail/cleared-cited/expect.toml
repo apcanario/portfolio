@@ -1,0 +1,4 @@
+rule = "cleared.cited"
+file = "case.md"
+line = 31
+level = "warning"

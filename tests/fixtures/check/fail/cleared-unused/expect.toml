@@ -1,0 +1,4 @@
+rule = "cleared.unused"
+file = "case.toml"
+line = 147
+level = "warning"

@@ -1,0 +1,4 @@
+rule = "image.width"
+file = "shots/wide.png"
+line = 1
+level = "error"

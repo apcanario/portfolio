@@ -1,0 +1,22 @@
+{
+  "kind": "states",
+  "caption": "States.",
+  "source": "this fixture",
+  "states": [
+    {
+      "id": "a",
+      "label": "Draft"
+    },
+    {
+      "id": "b",
+      "label": "Live"
+    }
+  ],
+  "moves": [
+    {
+      "from": "a",
+      "to": "b",
+      "on": "check passes"
+    }
+  ]
+}

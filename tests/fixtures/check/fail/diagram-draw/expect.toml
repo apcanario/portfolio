@@ -1,0 +1,4 @@
+rule = "diagram.draw"
+file = "diagrams/ia.json"
+line = 1
+level = "error"

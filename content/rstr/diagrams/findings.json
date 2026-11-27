@@ -1,0 +1,13 @@
+{
+  "kind": "compare",
+  "caption": "Review findings per bundle: the row reviews plus the bundle's viewer check. 277 in all, 14 of them errors.",
+  "source": "verdict lines of docs/reviews/R1.md to R17.md and bundle-1.md to bundle-6.md, read at 09c82bb on 27 Nov 2026",
+  "rows": [
+    {"label": "1 Engine, colour, type, Simple mode", "value": 67, "note": "5 reviews, 1 error"},
+    {"label": "2 Parts, Swiss", "value": 29, "note": "3 reviews, 0 errors"},
+    {"label": "3 Postmodern, finishes, marks", "value": 38, "note": "3 reviews, 4 errors"},
+    {"label": "4 Brutalist, Vaporwave, Advanced", "value": 56, "note": "4 reviews, 4 errors"},
+    {"label": "5 Photo, treatments, export", "value": 51, "note": "4 reviews, 2 errors"},
+    {"label": "6 Text layers, retouch", "value": 36, "note": "3 reviews, 3 errors"}
+  ]
+}

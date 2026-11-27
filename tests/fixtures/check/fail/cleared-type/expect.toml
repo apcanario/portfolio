@@ -1,0 +1,4 @@
+rule = "cleared.type"
+file = "case.toml"
+line = 147
+level = "error"

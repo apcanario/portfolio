@@ -1,0 +1,5 @@
+rule = "id.source"
+file = "case.toml"
+line = 1
+level = "error"
+sources = "sources-other.toml"

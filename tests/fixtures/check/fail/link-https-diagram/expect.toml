@@ -1,0 +1,4 @@
+rule = "link.https"
+file = "diagrams/flow.json"
+line = 4
+level = "error"

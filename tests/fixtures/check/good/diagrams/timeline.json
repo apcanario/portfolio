@@ -1,0 +1,11 @@
+{
+  "kind": "timeline",
+  "caption": "Dates.",
+  "source": "this fixture",
+  "events": [
+    {
+      "at": "27 Nov",
+      "text": "Written."
+    }
+  ]
+}

@@ -32,7 +32,7 @@ import build  # noqa: E402
 NOT_SHOWN = {
     "accent": "PLAN §6: projects are told apart by code and number, not by a colour of their own",
     "stats[].source": "CONTRACT: required for the record, not shown",
-    "method.*": "the /method/ page's side-by-side table (row M1); no page shows it before then",
+    "method.*": "shown on /method/, in the side-by-side table (row M1), not on the case page",
     "cleared.people": "an input of the publishing check (PLAN §4), not content",
     "facts.ref": "fetch input: the branch that was read",
     "facts.folder": "fetch flag: whether the repo has a portfolio/ folder",
@@ -70,12 +70,15 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack, self.text, self.by_id, self.hrefs, self.srcs, self.ids = [], [], {}, set(), set(), set()
+        self.froms = set()   # data-from: the source path of a habit, kept in the link's attributes
         self.skip = 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if a.get("href"):
             self.hrefs.add(a["href"])
+        if a.get("data-from"):
+            self.froms.add(a["data-from"])
         if tag == "img" and a.get("src"):
             self.srcs.add(a["src"])
         if tag in self.VOID:
@@ -267,9 +270,100 @@ def coverage(root=ROOT, site_dir=None):
     return rows
 
 
+# ---------------------------------------------------------------- site.toml and cv.toml (row M1)
+
+# Fields of site.toml and cv.toml kept off every page on purpose: pattern -> reason. Gated fields are decided per row
+# in site_rows (an unconfirmed reference, an empty contact, the employer switch).
+SITE_NOT_SHOWN = {
+    "site.toml order": "an input: the order of the projects (build.display_order)",
+    "site.toml featured": "an input: which projects the home lists (build.display_order)",
+    "site.toml method_loop": "an input: which project's loop.json /method/ draws (its code heads the band)",
+    "site.toml about.name_employer": "a switch: whether /about/ names the employer (read from cv.toml)",
+    "site.toml about.link_repos": "a switch: whether pages link the public repos",
+    "site.toml references[].confirmed": "a switch: H4, a reference is published only when Pedro confirms it",
+    "site.toml references[].home": "a switch: which confirmed reference the home quotes",
+}
+
+
+def site_rows(root=ROOT, site_dir=None):
+    """(file, field, status, where) for every leaf of site.toml and cv.toml: shown on its page, not shown with a
+    reason, or MISSING."""
+    root = pathlib.Path(root)
+    site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
+    pages = {}
+    for name in ("", "method/", "about/", "cv/"):
+        f = site_dir / name / "index.html"
+        pg = Page()
+        if f.exists():
+            pg.feed(f.read_text(encoding="utf-8"))
+        pages[name] = pg
+    site = tomllib.loads((root / "site.toml").read_text(encoding="utf-8"))
+    rows = []
+
+    def add(fname, path, found, where, why=None):
+        rows.append((fname, path, "shown" if found else ("not shown" if why else "MISSING"), where if found else (why or where)))
+
+    def text_on(name, value):
+        return plain(str(value)) in pages[name].all()
+
+    about = site.get("about", {})
+    for path, value in walk(site, ""):
+        field = f"site.toml {pattern(path)}"
+        if field in SITE_NOT_SHOWN:
+            rows.append(("site.toml", path, "not shown", SITE_NOT_SHOWN[field]))
+            continue
+        m = re.fullmatch(r"references\[(\d+)\]\.(\w+)", path)
+        if m:
+            r = site["references"][int(m.group(1))]
+            if r.get("confirmed") is not True:
+                rows.append(("site.toml", path, "not shown", "confirmed = false: no reference is published before H4"))
+                continue
+            if m.group(2) == "link":
+                add("site.toml", path, value in pages["about/"].hrefs, "about/ href")
+            elif m.group(2) == "pull":
+                add("site.toml", path, text_on("", value), "home quote")
+            else:
+                add("site.toml", path, text_on("about/", value), "about/ #references")
+            continue
+        if path == "url":
+            add("site.toml", path, any(h.startswith(value) for h in pages[""].hrefs), "canonical href")
+        elif path in ("title", "thesis", "stance"):
+            add("site.toml", path, text_on("", value), "home")
+        elif path == "about.contact":
+            if not str(value).strip():
+                rows.append(("site.toml", path, "not shown", "empty: no address to publish (H3)"))
+            else:
+                add("site.toml", path, text_on("about/", value), "about/")
+        elif path.startswith("about."):
+            add("site.toml", path, value in pages["about/"].hrefs if path == "about.linkedin" else text_on("about/", value),
+                "about/")
+        elif re.fullmatch(r"habits\[\d+\]\.from", path):   # the reader sees the project's name; the path is the link's
+            add("site.toml", path, value in pages["method/"].froms, "method/ #habits data-from")
+        elif re.fullmatch(r"habits\[\d+\]\.kind", path):
+            add("site.toml", path, value == "lesson" and text_on("method/", "Lesson learnt"), "method/ #habits label")
+        elif path.startswith("habits["):
+            add("site.toml", path, text_on("method/", value), "method/ #habits")
+        else:
+            add("site.toml", path, False, "")
+
+    cv_file = root / "cv.toml"
+    if cv_file.exists():
+        cv = tomllib.loads(cv_file.read_text(encoding="utf-8"))
+        for path, value in walk(cv, ""):
+            if path == "linkedin":
+                add("cv.toml", path, value in pages["cv/"].hrefs, "cv/ href")
+            elif isinstance(value, list):
+                add("cv.toml", path, bool(value) and all(text_on("cv/", v) for v in value), "cv/")
+            else:
+                add("cv.toml", path, text_on("cv/", value), "cv/")
+        if about.get("name_employer"):
+            add("cv.toml", "employer (newest role)", text_on("about/", build.employer(cv)), "about/")
+    return rows
+
+
 def main(argv):
     site_dir = pathlib.Path(argv[1]) if len(argv) > 1 else ROOT / "site"
-    rows = coverage(ROOT, site_dir)
+    rows = coverage(ROOT, site_dir) + site_rows(ROOT, site_dir)
     w = max(len(r[1]) for r in rows)
     for pid, field, status, note in rows:
         print(f"{pid:10} {field:{w}}  {status:9}  {note}")

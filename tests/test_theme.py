@@ -197,6 +197,11 @@ def built_site():
     return pages
 
 
+def terrain_pages(pages):
+    """The pages that carry a terrain: the home and each case page (PLAN §6). /method/, /about/ and /cv/ have none."""
+    return {k: v for k, v in pages.items() if k == "index.html" or k.startswith("work/")}
+
+
 def built_ids():
     return [d.name for d in sorted((ROOT / "content").iterdir()) if (d / "case.toml").exists()]
 
@@ -315,7 +320,8 @@ class Swell(unittest.TestCase):
         every built project's case terrain, both drawings each: no crossing at rest, half way or at full swell, each
         core group at its own grow."""
         ids = built_ids()
-        self.assertEqual(len(ids), 3)
+        self.assertEqual(len(ids), len([d for d in (ROOT / "content").iterdir() if (d / "case.toml").exists()]))
+        self.assertGreaterEqual(len(ids), 4)
         drawings = {}
         for pid in ids:
             drawings[f"case-{pid}-n"], drawings[f"case-{pid}-w"] = drawings_of(topo.case_terrain(pid))
@@ -328,6 +334,23 @@ class Swell(unittest.TestCase):
             self.assertTrue(_swollen(svg, 0), name)
             for t in (0, 0.5, 1):
                 self.assertEqual(crossings(svg, t), set(), f"{name} at swell {t}")
+
+    def test_no_crossing_for_any_number_of_projects(self):
+        """The safe swell is a property of the terrain, not of today's folders: home terrains of one to seven projects
+        (fixture ids and counts, a missing count among them) and their case terrains never cross, at rest, half
+        way or at full swell."""
+        for n in range(1, 8):
+            projects = [{"id": f"p{k}", "name": f"P{k}", "code": f"P{k}", "commits": (None if k == 2 else 10 * 3 ** k),
+                         "page": k != 1} for k in range(n)]
+            for name, svg in zip(("n", "w"), drawings_of(topo.home_terrain(projects))):
+                self.assertTrue(_swollen(svg, 0), f"{n} projects, {name}")
+                for t in (0, 0.5, 1):
+                    with self.subTest(projects=n, drawing=name, swell=t):
+                        self.assertEqual(crossings(svg, t), set())
+            for name, svg in zip(("n", "w"), drawings_of(topo.case_terrain(f"p{n}"))):
+                for t in (0, 0.5, 1):
+                    with self.subTest(case=f"p{n}", drawing=name, swell=t):
+                        self.assertEqual(crossings(svg, t), set())
 
     def test_the_swell_stays_visible(self):
         """Every core group of the drawn home and the case terrains swells by at least .03 and at most the ceiling
@@ -359,7 +382,10 @@ class Weight(unittest.TestCase):
     LIMIT = 40_000
 
     def test_terrain_at_most_40_kb_per_page(self):
-        for name, text in built_site().items():
+        pages = built_site()
+        for name in ("method/index.html", "about/index.html", "cv/index.html"):
+            self.assertNotIn('<svg class="topo', pages.get(name, ""), name)
+        for name, text in terrain_pages(pages).items():
             terrain = sum(len(m.encode("utf-8")) for m in re.findall(r'<svg class="topo.*?</svg>', text, re.S))
             self.assertGreater(terrain, 0, name)
             self.assertLessEqual(terrain, self.LIMIT, f"{name}: {terrain} bytes of terrain")
@@ -459,7 +485,7 @@ class Uses(unittest.TestCase):
                 self.assertEqual(rest.strip(), "", f"{name}: something besides the drawing in a terrain band")
             for hero in re.findall(r'<section class="band hero[^"]*">(.*?)</section>', text, re.S):
                 self.assertNotIn("topo", hero, name)
-            self.assertEqual(text.count('class="terrain"'), 1, name)
+            self.assertEqual(text.count('class="terrain"'), 1 if name in terrain_pages({name: ""}) else 0, name)
 
     def test_no_orange_on_orange(self):
         """An orange word or number (.hi, .value, .fig-n, em in a headline) inside .block is covered by the .block

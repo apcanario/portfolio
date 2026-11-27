@@ -1,0 +1,4 @@
+rule = "image.version"
+file = "shots/v1hub.png"
+line = 1
+level = "error"

@@ -1,0 +1,4 @@
+rule = "status"
+file = "case.toml"
+line = 8
+level = "error"

@@ -1,0 +1,22 @@
+{
+  "kind": "flow",
+  "caption": "A flow.",
+  "source": "http://example.org/x",
+  "steps": [
+    {
+      "label": "Fetch"
+    },
+    {
+      "label": "Check",
+      "branches": [
+        {
+          "label": "Fail",
+          "when": "a rule breaks"
+        }
+      ]
+    },
+    {
+      "label": "Build"
+    }
+  ]
+}

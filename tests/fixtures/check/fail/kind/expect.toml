@@ -1,0 +1,4 @@
+rule = "kind"
+file = "case.toml"
+line = 3
+level = "warning"

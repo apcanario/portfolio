@@ -1,0 +1,4 @@
+rule = "diagram.shape"
+file = "diagrams/system.json"
+line = 28
+level = "error"

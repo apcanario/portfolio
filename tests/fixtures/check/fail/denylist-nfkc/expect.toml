@@ -1,0 +1,4 @@
+rule = "denylist"
+file = "notes.md"
+line = 4
+level = "error"

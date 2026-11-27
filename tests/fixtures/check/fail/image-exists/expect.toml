@@ -1,0 +1,4 @@
+rule = "image.exists"
+file = "case.md"
+line = 23
+level = "error"

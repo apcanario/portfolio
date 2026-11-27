@@ -1,0 +1,4 @@
+rule = "decisions.verdict"
+file = "case.toml"
+line = 108
+level = "error"

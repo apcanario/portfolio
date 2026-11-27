@@ -1,0 +1,32 @@
+{
+  "kind": "system",
+  "caption": "A system.",
+  "source": "this fixture",
+  "lanes": [
+    {
+      "name": "Repo",
+      "nodes": [
+        {
+          "id": "c",
+          "label": "content"
+        }
+      ]
+    },
+    {
+      "name": "Site",
+      "nodes": [
+        {
+          "id": "s",
+          "label": "site"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "c",
+      "to": "s",
+      "label": "build"
+    }
+  ]
+}

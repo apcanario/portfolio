@@ -1,0 +1,4 @@
+rule = "summary.under-method"
+file = "case.toml"
+line = 145
+level = "error"

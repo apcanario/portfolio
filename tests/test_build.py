@@ -17,6 +17,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 
+
+def misplaced_summary_root(dest):
+    """A copy of the repo (no site/, tests/ or .git) whose content/rlx/case.toml has its top-level `summary` moved
+    under [method], the misplacement build.py warns about and coverage.py counts as a data defect."""
+    shutil.copytree(ROOT, dest, ignore=shutil.ignore_patterns("site", "tests", ".git", "__pycache__", "reference"))
+    case = dest / "content" / "rlx" / "case.toml"
+    text = case.read_text(encoding="utf-8")
+    m = re.search(r'(?m)^summary = .*\n', text)
+    assert m and text.index("[method]") > m.start(), "fixture: rlx summary is expected at the top level"
+    text = text[:m.start()] + text[m.end():]
+    text = text.replace("[method]\n", "[method]\n" + m.group(0), 1)
+    case.write_text(text, encoding="utf-8")
+    return dest
+
 VOID = {"img", "br", "hr", "meta", "link", "input"}
 
 
@@ -111,6 +125,9 @@ class Markdown(unittest.TestCase):
               "\n![Alone](shots/a.png)")
         html = build.render(md)
         self.assertEqual(html.count('<div class="gallery" role="group" aria-label="Gallery" tabindex="0">'), 2)
+        # each strip has its cue before it (theme.css shows it only where the strip is wider than the screen)
+        self.assertEqual(html.count('<p class="gallery-cue" aria-hidden="true">Scroll</p><div class="gallery"'), 2)
+        self.assertIn("Scroll", build.UI)
         first = html.split("</div>")[0]
         self.assertEqual(first.count("<figure>"), 2)
         self.assertIn('<img src="shots/hub.png" alt="Hub" loading="lazy">', first)
@@ -330,11 +347,14 @@ class C1Fixes(TempDir):
                 self.assertLessEqual(b, a + 1, f"{page}: h{a} then h{b}")
 
     def test_misplaced_summary_warns_with_file_and_key(self):
+        # a fixture: a copy of the repo whose rlx case.toml has `summary` written under [method] (the real one no
+        # longer does, since F3's X3 fix)
         import contextlib
         import io
+        root = misplaced_summary_root(self.tmp / "root")
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
-            build.build(root=ROOT, out=self.tmp / "s")
+            build.build(root=root, out=self.tmp / "s")
         text = err.getvalue().replace("\\", "/")
         self.assertIn("warning:", text)
         self.assertIn("content/rlx/case.toml", text)

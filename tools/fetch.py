@@ -7,22 +7,62 @@ case.toml parses and carries the same id, replace content/<id>/ with it.
 A repo without the folder leaves content/<id>/ as it is (local content).
 A source that fails keeps what it had; the others carry on; exit code 1 at the end.
 Standard library and git only. No token: every source is public.
+
+Safety of a fetched folder: it is rejected if any entry in it is not a regular
+file or a directory (a symlink, for one), if any file is over 10 MB, or if the
+folder is over 50 MB in all. It is then checked by check_folder() (tools/check.py
+when it exists). Only then does it replace content/<id>/, by rename on the same
+filesystem: content/.<id>.new is staged, content/<id> moves to content/.<id>.old,
+.new moves to content/<id>, .old is removed. Any failure puts .old back, so
+content/<id>/ is never half-written or missing. Each git call times out after
+GIT_TIMEOUT seconds and never prompts.
+
+Requires git 2.25 or later: `git sparse-checkout set --no-cone` (non-cone
+patterns) is used to check out only the folder.
 """
 import datetime
 import json
+import os
 import pathlib
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+BASE_URL = "https://github.com/"
+GIT_TIMEOUT = 300                    # seconds, per git call
+CHECK_TIMEOUT = 300                  # seconds, for tools/check.py
+MAX_FILE = 10 * 1024 * 1024          # bytes, any one file of the folder
+MAX_TOTAL = 50 * 1024 * 1024         # bytes, the whole folder
+
+
+class FetchError(Exception):
+    """A source failed; the message is one line, or a line and an indented block."""
 
 
 def git(*args, cwd=None):
-    return subprocess.run(["git", *args], cwd=cwd, check=True,
-                          capture_output=True, text=True).stdout.strip()
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    try:
+        return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True,
+                              text=True, env=env, timeout=GIT_TIMEOUT).stdout.strip()
+    except subprocess.TimeoutExpired:
+        raise FetchError(f"git {args[0]} timed out after {GIT_TIMEOUT} s") from None
+    except subprocess.CalledProcessError as e:
+        raise FetchError(f"git {args[0]} failed: {git_reason(e.stderr)}") from None
+
+
+def git_reason(stderr):
+    """The first `fatal:` line of git's stderr, or all of it indented."""
+    lines = [ln for ln in (stderr or "").splitlines() if ln.strip()]
+    for ln in lines:
+        if ln.startswith("fatal:"):
+            return ln[len("fatal:"):].strip()
+    if not lines:
+        return "no message"
+    return "\n" + "\n".join("    " + ln for ln in lines)
 
 
 def utc(seconds):
@@ -30,44 +70,151 @@ def utc(seconds):
     return datetime.datetime.fromtimestamp(int(seconds), datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def scan(folder, rel):
+    """Fail on any entry that is not a regular file or directory, or on size; never follows a link."""
+    total = 0
+    st = os.lstat(folder)
+    if not stat.S_ISDIR(st.st_mode):
+        raise FetchError(f"{rel} is not a directory")
+    stack = [(folder, rel)]
+    while stack:
+        d, r = stack.pop()
+        with os.scandir(d) as it:
+            entries = sorted(it, key=lambda e: e.name)
+        for e in entries:
+            er = f"{r}/{e.name}"
+            st = os.lstat(e.path)
+            if stat.S_ISDIR(st.st_mode):
+                stack.append((e.path, er))
+            elif stat.S_ISREG(st.st_mode):
+                if st.st_size > MAX_FILE:
+                    raise FetchError(f"{er} is {st.st_size} bytes, over the {MAX_FILE} byte limit per file")
+                total += st.st_size
+                if total > MAX_TOTAL:
+                    raise FetchError(f"{rel} is over the {MAX_TOTAL} byte limit for the folder")
+            else:
+                kind = "a symlink" if stat.S_ISLNK(st.st_mode) else "not a regular file or directory"
+                raise FetchError(f"{er} is {kind}")
+    return total
+
+
+def check_folder(staged_path):
+    """Check a staged folder before it replaces content/<id>/. Raises FetchError to reject it.
+
+    Runs tools/check.py <path> when that file exists; otherwise says so and passes."""
+    script = ROOT / "tools" / "check.py"
+    if not script.exists():
+        print("note  tools/check.py not found: staged folder not checked", file=sys.stderr)
+        return
+    try:
+        r = subprocess.run([sys.executable, str(script), str(staged_path)], capture_output=True,
+                           text=True, timeout=CHECK_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise FetchError(f"tools/check.py timed out after {CHECK_TIMEOUT} s") from None
+    if r.returncode != 0:
+        out = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip()]
+        raise FetchError("tools/check.py rejected the folder" +
+                         ("".join("\n    " + ln for ln in out) if out else ""))
+
+
+def write_if_changed(path, text):
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.write_text(text, encoding="utf-8")
+
+
+def recover(content, sid):
+    """Clear what an interrupted run left: put a lone .old back, remove stale .new and .old."""
+    dest, new, old = content / sid, content / f".{sid}.new", content / f".{sid}.old"
+    if old.exists() and not dest.exists():
+        os.rename(old, dest)
+    for p in (new, old):
+        if p.exists():
+            shutil.rmtree(p)
+
+
 def fetch(src, tmp, content):
     sid, repo, ref, path = src["id"], src["repo"], src.get("ref", "main"), src.get("path", "portfolio")
-    clone = tmp / sid
+    recover(content, sid)
+    clone = pathlib.Path(tempfile.mkdtemp(prefix=f"{sid}-", dir=tmp)) / "clone"
     git("clone", "--quiet", "--filter=blob:none", "--no-checkout", "--single-branch",
-        "--branch", ref, f"https://github.com/{repo}.git", str(clone))
-    root = git("rev-list", "--max-parents=0", "HEAD", cwd=clone).splitlines()[-1]
+        "--branch", ref, f"{BASE_URL}{repo}.git", str(clone))
+    roots = git("log", "--max-parents=0", "--format=%ct", "HEAD", cwd=clone).split()
     facts = {
         "repo": repo,
         "ref": ref,
         "head": git("rev-parse", "HEAD", cwd=clone),
         "commits": int(git("rev-list", "--count", "HEAD", cwd=clone)),
-        "first_commit": utc(git("show", "-s", "--format=%ct", root, cwd=clone)),
+        "first_commit": utc(min(int(s) for s in roots)),
         "last_commit": utc(git("show", "-s", "--format=%ct", "HEAD", cwd=clone)),
-        "folder": False,
     }
     dest = content / sid
-    has_folder = bool(git("ls-tree", "-d", "HEAD", path, cwd=clone))
-    if has_folder:
-        git("sparse-checkout", "set", "--no-cone", f"/{path}/", cwd=clone)
-        git("checkout", "--quiet", ref, cwd=clone)
-        folder = clone / path
-        case = tomllib.loads((folder / "case.toml").read_text(encoding="utf-8"))
-        if case.get("id") != sid:
-            raise ValueError(f"{path}/case.toml has id {case.get('id')!r}, expected {sid!r}")
-        staged = tmp / f"{sid}.new"
-        shutil.copytree(folder, staged)
-        if dest.exists():
-            shutil.rmtree(dest)
-        shutil.move(str(staged), dest)
-        facts["folder"] = True
+
+    # Facts first, so a rejected folder still refreshes them. `folder` says what content/<id>/ is
+    # now: a fetched snapshot or local content; it is kept from the last run until a swap.
+    old_facts = {}
+    try:
+        old_facts = json.loads((dest / "facts.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    facts["folder"] = bool(old_facts.get("folder", False))
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / "facts.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
+    write_if_changed(dest / "facts.json", json.dumps(facts, indent=2) + "\n")
+
+    if not git("ls-tree", "-d", "HEAD", path, cwd=clone):
+        return dict(facts, folder=False)
+    git("sparse-checkout", "set", "--no-cone", f"/{path}/", cwd=clone)
+    git("checkout", "--quiet", ref, cwd=clone)
+    folder = clone / path
+    scan(folder, path)
+    case_file = folder / "case.toml"
+    if not case_file.exists():
+        raise FetchError(f"{path}/case.toml is missing")
+    try:
+        case = tomllib.loads(case_file.read_text(encoding="utf-8"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+        raise FetchError(f"{path}/case.toml does not parse: {e}") from None
+    if case.get("id") != sid:
+        raise FetchError(f"{path}/case.toml has id {case.get('id')}, expected {sid}")
+
+    new, old = content / f".{sid}.new", content / f".{sid}.old"
+    try:
+        shutil.copytree(folder, new, symlinks=True)
+        facts["folder"] = True
+        (new / "facts.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
+        check_folder(new)
+        swap(new, dest, old)
+    except BaseException:
+        if new.exists():
+            shutil.rmtree(new, ignore_errors=True)
+        raise
+    shutil.rmtree(old, ignore_errors=True)
     return facts
+
+
+def swap(new, dest, old):
+    """content/<id> becomes new by two renames; on any failure the old one is put back."""
+    moved = False
+    try:
+        if dest.exists():
+            os.rename(dest, old)
+            moved = True
+        os.rename(new, dest)
+    except BaseException:
+        if moved and not dest.exists():
+            os.rename(old, dest)
+        raise
 
 
 def main():
     sources = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]
     content = ROOT / "content"
+    for p in content.glob(".*.old"):         # stale ones of sources no longer listed
+        if not (content / p.name[1:-4]).exists():
+            os.rename(p, content / p.name[1:-4])
+        else:
+            shutil.rmtree(p, ignore_errors=True)
+    for p in content.glob(".*.new"):
+        shutil.rmtree(p, ignore_errors=True)
     failed = []
     with tempfile.TemporaryDirectory() as t:
         for src in sources:
@@ -76,11 +223,11 @@ def main():
                 print(f"ok    {src['id']:<10} {f['commits']:>4} commits  head {f['head'][:7]}  "
                       f"{'folder fetched' if f['folder'] else 'no portfolio/ folder yet: local content kept'}")
             except Exception as e:  # one bad source must not stop the rest
-                detail = getattr(e, "stderr", "") or str(e)
-                print(f"FAIL  {src['id']:<10} {detail.strip().splitlines()[-1] if detail.strip() else e!r}")
+                detail = str(e).strip() or type(e).__name__
+                print(f"FAIL  {src['id']:<10} {detail}", file=sys.stderr)
                 failed.append(src["id"])
     if failed:
-        print("kept as they were: " + ", ".join(failed))
+        print("kept as they were: " + ", ".join(failed), file=sys.stderr)
         sys.exit(1)
 
 

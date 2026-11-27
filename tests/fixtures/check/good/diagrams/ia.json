@@ -1,0 +1,19 @@
+{
+  "kind": "sitemap",
+  "caption": "Every screen.",
+  "source": "this fixture, 27 Nov 2026",
+  "root": {
+    "label": "Home",
+    "state": "live",
+    "children": [
+      {
+        "label": "A",
+        "note": "first"
+      },
+      {
+        "label": "B",
+        "state": "cut"
+      }
+    ]
+  }
+}

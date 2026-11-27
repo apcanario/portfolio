@@ -1,0 +1,4 @@
+rule = "image.format"
+file = "case.md"
+line = 23
+level = "error"

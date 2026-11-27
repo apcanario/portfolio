@@ -1,0 +1,4 @@
+rule = "decisions.count"
+file = "case.toml"
+line = 105
+level = "error"

@@ -1,0 +1,4 @@
+rule = "id.folder"
+file = "case.toml"
+line = 1
+level = "error"

@@ -6,6 +6,13 @@ name: site
 # Daily, on the Run button, and on every push to main. No token: every source is public.
 # A source that fails to fetch keeps its last snapshot; the site is still built and
 # deployed, and the run is marked failed at the end. The same holds for a failed push.
+# Checks (row F3): fetch.py runs tools/check.py on each fetched folder before it replaces
+# content/<id>/, so a fetched folder that fails keeps its last snapshot. tools/gate.py then
+# leaves out of the build any committed snapshot that itself fails. After the build,
+# `check.py --site` stops the run before the deploy if a denylisted term is in site/, and
+# tools/verify.py checks the pages in Chromium; a verify failure marks the run failed after
+# the deploy, like a fetch failure. So does a failing test of the builder: only the
+# denylist check of site/ (and a build that cannot run at all) stops the deploy.
 on:
   schedule:
     - cron: "23 4 * * *"
@@ -25,6 +32,7 @@ concurrency:
 jobs:
   site:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -33,6 +41,10 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Fetch sources
         id: fetch
@@ -79,11 +91,40 @@ jobs:
           echo "::warning::could not push the snapshots; building and deploying the working tree"
           exit 1
 
+      - name: Leave out any folder whose committed snapshot fails check.py
+        id: gate
+        # after the commit step on purpose: the folder is moved out of the working tree for this
+        # build only, and nothing is committed after this point
+        continue-on-error: true
+        run: python3 tools/gate.py --to "$RUNNER_TEMP/left-out"
+
+      - name: Install Playwright and Chromium (for verify.py and its tests)
+        id: playwright
+        # a failed install never stops the deploy: verify.py then exits 2 and the run is marked failed
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet playwright==1.63.0
+          python3 -m playwright install --with-deps chromium
+
       - name: Test the builder
+        id: tests
+        # after the gate on purpose, so the tests see the content that is built. No test failure stops the
+        # deploy (README hard rule 5: a failing folder is only left out): one content change that breaks a test
+        # must not stop every deploy. The site is built and deployed, and the run is marked failed at the end.
+        continue-on-error: true
         run: python3 -m unittest discover -s tests
 
       - name: Build
         run: python3 tools/build.py
+
+      - name: No denylisted term in the built site
+        # no continue-on-error: a private term in site/ stops the run before the deploy
+        run: python3 tools/check.py --site site
+
+      - name: Verify the built site in Chromium
+        id: verify
+        continue-on-error: true
+        run: python3 tools/verify.py site
 
       - uses: actions/configure-pages@v5
 
@@ -95,11 +136,23 @@ jobs:
         id: deploy
         uses: actions/deploy-pages@v4
 
-      - name: Mark the run if a source failed to fetch or the snapshots were not pushed
-        if: steps.fetch.outcome == 'failure' || steps.commit.outcome == 'failure'
+      - name: Mark the run if a source failed to fetch or a check, or the snapshots were not pushed
+        if: steps.fetch.outcome == 'failure' || steps.commit.outcome == 'failure' || steps.gate.outcome == 'failure' || steps.playwright.outcome == 'failure' || steps.tests.outcome == 'failure' || steps.verify.outcome == 'failure'
         run: |
+          if [ "${{ steps.tests.outcome }}" = "failure" ]; then
+            echo "::error::At least one test of the builder failed; the site was built and deployed anyway. See the Test the builder step."
+          fi
+          if [ "${{ steps.playwright.outcome }}" = "failure" ]; then
+            echo "::error::Playwright or Chromium did not install, so verify.py and its tests could not run; see the install step."
+          fi
+          if [ "${{ steps.gate.outcome }}" = "failure" ]; then
+            echo "::error::At least one folder's committed snapshot fails check.py and was left out of the build; see the gate step."
+          fi
+          if [ "${{ steps.verify.outcome }}" = "failure" ]; then
+            echo "::error::verify.py found a failure on the built site, which was deployed; see the verify step."
+          fi
           if [ "${{ steps.fetch.outcome }}" = "failure" ]; then
-            echo "::error::At least one source failed to fetch and kept its last snapshot; see the Fetch sources step."
+            echo "::error::At least one source failed to fetch or failed check.py and kept its last snapshot; see the Fetch sources step."
           fi
           if [ "${{ steps.commit.outcome }}" = "failure" ]; then
             echo "::error::The snapshots were not pushed to main; the site was deployed from this run's working tree. See the commit step."

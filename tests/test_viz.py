@@ -188,8 +188,12 @@ class Kinds(unittest.TestCase):
                 self.assertEqual([c.split()[-1] for c, _ in out], ["viz-n", "viz-w"])
 
     def test_fifteen_real_diagrams(self):
-        self.assertEqual(len(REAL), 15)
-        self.assertEqual({json.loads(f.read_text())["kind"] for f in REAL}, {"sitemap", "decision", "loop", "system"})
+        # every diagram file of every project (20 with rstr's five); counted from the folders, not a literal
+        self.assertTrue(REAL)
+        self.assertEqual(len(REAL), sum(len(list(d.glob("diagrams/*.json"))) for d in (ROOT / "content").iterdir()))
+        kinds = {json.loads(f.read_text())["kind"] for f in REAL}
+        self.assertTrue({"sitemap", "decision", "loop", "system"} <= kinds)
+        self.assertTrue(kinds <= set(viz.KINDS_DOC), kinds - set(viz.KINDS_DOC))   # rstr's findings.json: a compare
 
 
 class Labels(unittest.TestCase):

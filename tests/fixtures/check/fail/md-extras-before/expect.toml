@@ -1,0 +1,4 @@
+rule = "md.extras"
+file = "case.md"
+line = 8
+level = "error"

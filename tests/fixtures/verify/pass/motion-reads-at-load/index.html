@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fixture</title><style>
+:root { --fg: #161614; --bg: #EFECE3; color-scheme: light; }
+:root[data-theme="dark"] { --fg: #ECE8DE; --bg: #131311; color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fg: #ECE8DE; --bg: #131311; color-scheme: dark; } }
+body { margin: 0; padding: 14px; color: var(--fg); background: var(--bg); font: 16px/1.4 sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+.frame { overflow-x: auto; max-width: 100%; }
+.tag { background: #FF5A1F; color: #161614; padding: 2px 4px; }
+.veil { background: rgba(0, 0, 0, 0.04); }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(4px); } }
+.terrain path { animation: drift 8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .terrain path { animation: none; } }
+</style></head><body><button class="theme-switch" type="button">Theme</button><script>(function(){var b=document.querySelector(".theme-switch"),r=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)");function cur(){return r.getAttribute("data-theme")||(m.matches?"dark":"light")}b.addEventListener("click",function(){r.setAttribute("data-theme",cur()==="dark"?"light":"dark")})})();</script>
+<h1>Fixture</h1>
+<p>Plain text on its ground. <span class="tag">HELD</span></p>
+<p class="veil">Text on a faint veil.</p>
+<img src="shot.png" alt="A shot" width="300" height="40">
+<figure class="diagram"><div class="frame"><svg class="viz" viewBox="0 0 300 60" width="300" height="60"><rect x="1" y="1" width="298" height="58" fill="none" stroke="currentColor"/><text x="10" y="35" fill="currentColor" font-size="12">Step one</text></svg></div><figcaption>FIG. 01 A drawing.</figcaption></figure>
+<svg class="terrain" viewBox="0 0 100 20" width="100" height="20" aria-hidden="true"><path d="M0 10 L100 10" stroke="currentColor"/></svg>
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector(".terrain path").animate([{transform:"translateX(0)"},{transform:"translateX(4px)"}],{duration:8000,iterations:Infinity});</script></body></html>

@@ -1,0 +1,4 @@
+rule = "denylist"
+file = "data/blob.bin"
+line = 1
+level = "error"

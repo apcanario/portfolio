@@ -1,0 +1,14 @@
+{
+  "kind": "loop",
+  "caption": "Who does what.",
+  "source": "this fixture",
+  "roles": [
+    {
+      "who": "Me",
+      "job": "Decide"
+    },
+    {
+      "who": "Script"
+    }
+  ]
+}

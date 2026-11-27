@@ -1,0 +1,4 @@
+rule = "checks.count"
+file = "case.toml"
+line = 11
+level = "error"

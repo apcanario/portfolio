@@ -1,0 +1,4 @@
+rule = "image.phone"
+file = "case.md"
+line = 22
+level = "warning"

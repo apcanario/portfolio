@@ -1,0 +1,4 @@
+rule = "shows.sentence"
+file = "case.toml"
+line = 132
+level = "warning"

@@ -1,0 +1,4 @@
+rule = "cleared.quote"
+file = "case.md"
+line = 32
+level = "error"

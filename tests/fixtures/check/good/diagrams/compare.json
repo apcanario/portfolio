@@ -1,0 +1,15 @@
+{
+  "kind": "compare",
+  "caption": "Numbers.",
+  "source": "this fixture",
+  "rows": [
+    {
+      "label": "Before",
+      "value": 5
+    },
+    {
+      "label": "After",
+      "value": 2
+    }
+  ]
+}

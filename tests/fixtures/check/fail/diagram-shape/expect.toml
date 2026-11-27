@@ -1,0 +1,4 @@
+rule = "diagram.shape"
+file = "diagrams/loop.json"
+line = 10
+level = "error"

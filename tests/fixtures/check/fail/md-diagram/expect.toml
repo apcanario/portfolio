@@ -1,0 +1,4 @@
+rule = "md.diagram"
+file = "case.md"
+line = 34
+level = "error"

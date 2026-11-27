@@ -1,0 +1,5 @@
+rule = "diagram.ia"
+file = "diagrams/ia.json"
+line = 1
+level = "error"
+delete = ["diagrams/ia.json"]

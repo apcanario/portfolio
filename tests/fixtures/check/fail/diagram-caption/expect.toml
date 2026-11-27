@@ -1,0 +1,4 @@
+rule = "diagram.caption"
+file = "diagrams/timeline.json"
+line = 1
+level = "error"

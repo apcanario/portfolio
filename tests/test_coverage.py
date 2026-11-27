@@ -281,8 +281,11 @@ class Pages(unittest.TestCase):
             self.assertEqual(pos, sorted(pos), pid)
             orch = page[page.index('id="s-orchestration"'):page.index('id="s-where-it-went-wrong"')]
             self.assertIn('id="fig-loop"', orch)
-            self.assertLess(orch.rindex('id="fig-loop"'), orch.index("<th>Role</th>"))
-            self.assertLess(orch.index("<th>Role</th>"), orch.index('id="checks"'))
+            # the [[orchestration]] table is the last Role table of the section: case.md prose may hold its own
+            # (rstr's Orchestration section has a Who / Role table before the loop)
+            role = orch.rindex("<th>Role</th>")
+            self.assertLess(orch.rindex('id="fig-loop"'), role, pid)
+            self.assertLess(role, orch.index('id="checks"'), pid)
 
     def test_stamp_carries_a_held_key_decision(self):
         for pid in CASES:
@@ -299,8 +302,14 @@ class Pages(unittest.TestCase):
             self.assertEqual(page.count('<svg class="stamp"'), 1)
 
     def test_misplaced_summary_is_a_data_defect(self):
-        bad = coverage.defects(ROOT)
-        self.assertIn(("rlx", "content/rlx/case.toml", "method.summary"), [r[:3] for r in bad])
+        # a fixture, not the real rlx (its summary is at the top level since F3's X3 fix)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "content" / "rlx").mkdir(parents=True)
+            (root / "content" / "rlx" / "case.toml").write_text('id = "rlx"\n[method]\nsummary = "s"\n', encoding="utf-8")
+            bad = coverage.defects(root)
+            self.assertIn(("rlx", "content/rlx/case.toml", "method.summary"), [r[:3] for r in bad])
+        self.assertNotIn("method.summary", [r[2] for r in coverage.defects(ROOT)])
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             (root / "content" / "x").mkdir(parents=True)

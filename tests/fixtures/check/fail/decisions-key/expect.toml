@@ -1,0 +1,4 @@
+rule = "decisions.key"
+file = "case.toml"
+line = 97
+level = "error"

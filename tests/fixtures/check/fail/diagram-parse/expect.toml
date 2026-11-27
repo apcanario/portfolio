@@ -1,0 +1,4 @@
+rule = "diagram.parse"
+file = "diagrams/loop.json"
+line = 5
+level = "error"

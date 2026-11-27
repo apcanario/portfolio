@@ -1,0 +1,4 @@
+rule = "denylist"
+file = "shots/[name withheld: denylisted]"
+line = 1
+level = "error"

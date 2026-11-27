@@ -1,0 +1,4 @@
+rule = "accent"
+file = "case.toml"
+line = 4
+level = "error"

@@ -59,7 +59,7 @@ No token and no secret is needed: every fetched repo is public. A push trigger f
 `tools/check.py` (content) fails with the file and line:
 
 - `case.toml` has every required key with the right type; `id` equals the source id; `accent` is one of the theme's accents.
-- `case.md` has the fixed headings in order, at most one extra section, and no HTML.
+- `case.md` has the fixed headings in order, at most two extra sections (after Strategy), and no HTML.
 - Every image referenced exists, is at most 1440 px wide and 300 KB, and has alt text.
 - Every diagram parses, is one of the kinds, and has a caption and a source line.
 - Every link is https.
@@ -119,7 +119,7 @@ The signature. Drawn at build time by `tools/topo.py` as SVG paths, animated by 
 - `/work/<id>/`: the case study, in the ten parts of `docs/CONTRACT.md`: the brief, the six story sections with their diagrams and each decision's insight at the end of the section it names, Decisions in review, Outcome and timeline, What this shows and the evidence trail, previous and next.
 - `/method/`: the loop diagram, the habits, the projects side by side in one table built from each `case.toml` (`[method]`), the limits.
 - `/about/`: headline, bio, contact, and the references from people he worked for, each in full with name, role and link, from `site.toml`. References are a band of this page, not a page of their own: three texts do not carry one. One reference is also quoted on the home, under the projects.
-- `/cv/`: the CV as its own page, from `cv.toml`: summary, roles newest first, education, certificates, skills, languages, the referees by name with a link to `/about/`. It is the one page with a print stylesheet, so it saves as a clean one-page PDF from the browser. The bar links to it. A CV names employers, so `cv.toml` is exempt from the employer entries of `denylist.txt`; the case studies are not.
+- `/cv/`: the CV as its own page, from `cv.toml`: summary, roles newest first, education, certificates, skills, languages, the referees by name with a link to `/about/`. It is the one page with a print stylesheet, so it saves as a clean one-page PDF from the browser. The bar links to it. A CV names employers, so `cv.toml` is exempt from the employer entries of `denylist.txt`; the case studies are not. Nor is `/about/`: `name_employer = true` in `site.toml` while `denylist.txt` holds an employer entry fails `check.py --site` as `site.employer`, which names the conflict, and stops every deploy until one of the two changes.
 - Real pages with real addresses, each with a title, a description and a share image (the project's first shot). A sticky bar links the projects. Left and right swipe at the screen edge is the browser's own back and forward.
 
 The totals on the home and the side-by-side table on the method page are computed from the projects' data. No page of the site holds a project fact of its own.

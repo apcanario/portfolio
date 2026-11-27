@@ -1,0 +1,4 @@
+rule = "toml.unknown"
+file = "case.toml"
+line = 9
+level = "warning"

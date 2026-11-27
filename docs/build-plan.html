@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Build Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* single dark theme by choice; one column; a seeded contour terrain behind the header; rows striped by bundle */
+  color-scheme:dark;
+  --bg:#0a0a0c;--card:#131316;--line:#26262d;--text:#f2f2f4;--dim:#a8a8b3;
+  --coral:#ff6b6b;--orange:#f4a261;--teal:#4fc4b5;--blue:#6aa3c9;--violet:#b98cf0;--yellow:#e9c46a;
+  --body:'DM Sans',system-ui,sans-serif;--mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.5}
+main{max-width:680px;margin:0 auto;padding:0 16px 64px;display:flex;flex-direction:column;gap:36px}
+header{position:relative;margin:0 -16px;padding:56px 16px 28px;overflow:hidden;border-bottom:1px solid var(--line)}
+header>*{position:relative}
+.topo{position:absolute;inset:0;width:100%;height:100%}
+.topo .r{fill:none;stroke:var(--coral);stroke-width:1;opacity:calc(.75 - var(--i)*.05);transform-origin:300px 170px;animation:drift 11s ease-in-out infinite alternate}
+.topo .core{fill:var(--coral)}
+@keyframes drift{to{transform:scale(calc(1 + var(--i)*.018))}}
+@media (prefers-reduced-motion:reduce){.topo .r{animation:none}}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+h1{font-size:clamp(34px,9vw,52px);line-height:1;font-weight:800;letter-spacing:-.035em;margin-top:10px;text-wrap:balance}
+header p.sub{color:var(--dim);margin-top:12px;max-width:52ch;background:rgba(10,10,12,.7)}
+section{display:flex;flex-direction:column;gap:12px}
+h2{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+h3{font-size:17px;font-weight:700;line-height:1.3}
+.card{background:var(--card);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.card p,.card li{color:var(--dim);font-size:15px}
+b{color:var(--text);font-weight:500}
+code{font-family:var(--mono);font-size:.86em;color:var(--yellow);word-break:break-word}
+ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+li{padding-left:16px;position:relative}
+li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;background:var(--line)}
+.pick{border-left:4px solid var(--c,var(--coral));border-radius:3px 10px 10px 3px}
+.pick .lab{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c,var(--coral))}
+.pick .ov{font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:8px}
+.pick li::before{background:var(--c,var(--coral))}
+.flow{display:flex;flex-direction:column;gap:6px}
+.flow div{background:var(--card);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:34px 1fr;gap:10px;border-left:3px solid var(--c)}
+.flow i{font-style:normal;font-family:var(--mono);font-weight:700;color:var(--c)}
+.flow span{color:var(--dim);font-size:15px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--dim)}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--yellow);border-top:0;font-weight:400}
+td:first-child{color:var(--text);font-weight:500;white-space:nowrap}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.bundle{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:8px}
+.row{border-left:4px solid var(--c);border-radius:3px 10px 10px 3px}
+.row .top{display:flex;align-items:baseline;gap:10px}
+.row .n{font-family:var(--mono);font-weight:700;font-size:17px;color:var(--c)}
+.done{font-size:14px;color:var(--text);border-top:1px solid var(--line);padding-top:8px}
+.done span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin-right:6px}
+.status>div{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;color:var(--dim)}
+.status>div:first-child{border-top:0;padding-top:0}.status>div:last-child{padding-bottom:0}
+.status span{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding-top:3px}
+button{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--coral);color:var(--bg);border:0;border-radius:8px;padding:13px 14px;font-weight:700;cursor:pointer;align-self:flex-start}
+button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.note{font-size:13px;color:var(--dim)}
+</style></head><body><main>
+<header><svg class="topo" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g style="transform-origin:300px 170px"><path class="r" style="--i:0" d="M320.9 170.0 L320.5 171.6 L319.8 173.1 L318.7 174.6 L317.3 175.9 L315.4 177.0 L313.2 177.8 L310.7 178.3 L308.2 178.5 L306.0 178.5 L303.9 178.7 L302.0 179.0 L300.0 179.5 L297.7 180.1 L295.2 180.6 L292.5 180.7 L289.8 180.5 L287.4 179.8 L285.3 178.7 L283.7 177.4 L282.3 176.0 L281.2 174.6 L280.4 173.1 L279.8 171.6 L279.7 170.0 L280.2 168.5 L281.3 167.0 L282.7 165.8 L284.4 164.7 L286.0 163.7 L287.6 162.7 L289.2 161.7 L290.9 160.7 L292.9 159.8 L295.1 159.2 L297.6 159.0 L300.0 159.1 L302.3 159.6 L304.5 160.2 L306.5 160.7 L308.6 161.2 L310.8 161.6 L313.3 162.1 L315.7 162.9 L317.8 163.9 L319.5 165.2 L320.5 166.7 L321.0 168.4Z"/><path class="r" style="--i:1" d="M347.1 170.0 L345.5 173.6 L343.3 176.9 L340.6 180.0 L337.3 182.8 L333.3 185.2 L328.7 187.0 L323.6 188.2 L318.4 188.9 L313.4 189.2 L308.8 189.6 L304.5 190.2 L300.0 191.2 L295.0 192.4 L289.4 193.5 L283.3 193.9 L277.2 193.4 L271.7 191.9 L267.2 189.4 L263.8 186.5 L261.2 183.3 L259.2 180.0 L257.6 176.7 L256.4 173.4 L255.9 170.0 L256.3 166.6 L258.0 163.3 L260.8 160.4 L264.4 157.8 L268.3 155.6 L272.2 153.5 L276.0 151.5 L280.1 149.5 L284.4 147.7 L289.3 146.4 L294.6 145.8 L300.0 146.0 L305.1 146.9 L309.9 148.2 L314.3 149.5 L318.8 150.7 L323.7 151.7 L329.0 152.8 L334.6 154.3 L339.7 156.4 L343.9 159.2 L346.5 162.6 L347.5 166.3Z"/><path class="r" style="--i:2" d="M374.1 170.0 L370.9 175.5 L366.5 180.6 L361.5 185.1 L356.0 189.2 L350.1 192.8 L343.6 195.8 L336.4 198.1 L328.8 199.5 L321.3 200.4 L314.0 201.0 L307.1 201.9 L300.0 203.2 L292.3 204.8 L283.6 206.2 L274.2 206.9 L264.7 206.3 L256.0 204.0 L248.9 200.3 L243.7 195.6 L240.2 190.5 L237.7 185.3 L235.8 180.2 L234.1 175.1 L232.9 170.0 L232.8 164.8 L234.4 159.6 L238.0 154.8 L243.1 150.5 L249.4 147.0 L256.0 143.9 L262.7 141.2 L269.4 138.6 L276.4 136.2 L283.8 134.3 L291.8 133.2 L300.0 133.2 L307.9 134.3 L315.3 136.2 L322.2 138.2 L329.1 140.2 L336.4 141.9 L344.6 143.6 L353.3 145.8 L361.8 148.9 L368.8 153.1 L373.4 158.3 L375.1 164.1Z"/><path class="r" style="--i:3" d="M401.7 170.0 L396.7 177.5 L389.6 184.2 L381.7 190.1 L373.7 195.2 L365.8 199.9 L357.6 204.1 L348.8 207.7 L339.3 210.3 L329.5 212.1 L319.6 213.4 L309.9 214.4 L300.0 215.7 L289.5 217.3 L277.9 218.8 L265.4 219.6 L252.5 218.7 L240.6 215.9 L230.8 211.0 L223.6 204.7 L219.1 197.7 L216.2 190.6 L214.2 183.6 L212.3 176.8 L210.5 170.0 L209.7 163.0 L210.7 155.8 L214.4 149.0 L220.8 142.9 L229.4 137.9 L239.0 133.9 L249.0 130.6 L258.9 127.8 L268.7 125.2 L278.7 122.9 L289.2 121.4 L300.0 121.0 L310.7 121.9 L320.8 123.9 L330.4 126.5 L339.7 129.2 L349.6 131.7 L360.4 134.2 L372.1 137.2 L383.7 141.4 L393.8 147.0 L400.6 154.0 L403.3 161.9Z"/><path class="r" style="--i:4" d="M429.5 170.0 L422.7 179.6 L412.8 187.9 L401.7 195.0 L390.8 201.1 L380.7 206.7 L370.9 212.0 L360.8 216.9 L349.8 221.2 L338.0 224.3 L325.5 226.5 L312.9 227.9 L300.0 229.1 L286.6 230.3 L272.3 231.3 L256.9 231.7 L241.0 230.5 L226.0 227.1 L213.3 221.4 L203.8 213.7 L197.8 205.0 L194.3 195.9 L192.2 187.1 L190.3 178.6 L188.3 170.0 L186.8 161.2 L187.1 152.1 L190.6 143.2 L197.9 135.1 L208.5 128.4 L221.3 123.4 L234.9 119.8 L248.4 117.0 L261.3 114.6 L274.0 112.4 L286.8 110.6 L300.0 109.6 L313.3 109.9 L326.4 111.6 L338.9 114.3 L351.1 117.6 L363.5 121.0 L376.8 124.5 L391.1 128.6 L405.5 133.9 L418.3 141.0 L427.4 149.8 L431.3 159.8Z"/><path class="r" style="--i:5" d="M456.8 170.0 L448.7 181.6 L436.1 191.6 L421.8 199.9 L407.7 206.9 L395.1 213.2 L383.7 219.6 L372.4 225.9 L360.3 231.9 L346.7 236.8 L331.8 240.3 L316.1 242.4 L300.0 243.3 L283.6 243.8 L266.6 243.9 L248.7 243.3 L230.4 241.5 L212.5 237.6 L196.7 231.2 L184.5 222.5 L176.3 212.3 L171.7 201.5 L169.3 190.8 L167.5 180.3 L165.5 170.0 L163.8 159.4 L163.7 148.4 L167.0 137.4 L174.9 127.2 L187.3 118.7 L203.1 112.6 L220.5 108.6 L237.8 106.2 L254.1 104.4 L269.5 102.6 L284.6 100.7 L300.0 99.1 L315.9 98.5 L332.0 99.3 L347.8 101.6 L363.2 105.1 L378.5 109.4 L394.2 114.2 L410.6 119.7 L427.1 126.5 L442.1 135.1 L453.3 145.7 L458.5 157.6Z"/><path class="r" style="--i:6" d="M482.8 170.0 L474.1 183.6 L459.7 195.4 L442.4 205.0 L425.2 212.8 L409.8 219.9 L396.4 227.1 L383.9 234.8 L370.6 242.5 L355.5 249.4 L338.2 254.5 L319.4 257.4 L300.0 258.3 L280.5 257.8 L260.9 256.5 L240.9 254.6 L220.4 251.7 L200.1 247.1 L181.5 240.3 L166.0 230.9 L155.0 219.6 L148.3 207.2 L144.9 194.6 L143.1 182.2 L141.6 170.0 L140.3 157.5 L140.4 144.7 L143.9 131.7 L152.3 119.5 L166.3 109.2 L184.9 101.8 L205.9 97.3 L227.1 95.2 L247.0 94.2 L265.2 93.1 L282.6 91.5 L300.0 89.3 L318.3 87.6 L337.5 87.1 L356.9 88.5 L376.1 91.9 L394.6 96.9 L412.8 103.2 L431.0 110.4 L448.8 119.1 L465.1 129.5 L477.6 141.8 L484.1 155.6Z"/><path class="r" style="--i:7" d="M507.1 170.0 L498.5 185.5 L483.1 199.1 L463.7 210.2 L443.7 219.2 L425.4 227.0 L409.7 235.0 L395.4 243.7 L380.8 253.0 L364.1 261.7 L344.6 268.7 L322.8 272.8 L300.0 273.8 L277.3 272.4 L255.1 269.4 L233.1 265.7 L211.0 261.3 L188.8 255.8 L167.5 248.5 L148.6 238.8 L133.9 226.8 L124.2 213.2 L118.9 198.8 L116.7 184.3 L115.9 170.0 L115.8 155.6 L117.1 141.0 L121.5 126.2 L130.8 112.1 L146.2 100.1 L167.1 91.2 L191.3 86.1 L216.3 84.0 L239.7 83.8 L261.0 83.7 L280.6 82.5 L300.0 80.1 L320.6 77.2 L342.9 75.2 L366.2 75.3 L389.5 78.1 L411.8 83.7 L432.7 91.3 L452.4 100.7 L470.8 111.5 L487.4 124.0 L500.4 138.2 L507.6 153.8Z"/><path class="r" style="--i:8" d="M529.2 170.0 L521.5 187.3 L506.2 202.7 L485.8 215.6 L463.6 226.0 L442.5 234.8 L424.0 243.5 L407.4 253.0 L391.0 263.4 L372.5 273.8 L350.8 282.4 L326.2 287.9 L300.0 289.4 L274.0 287.2 L249.1 282.6 L225.4 276.8 L202.0 270.6 L178.3 264.0 L154.6 256.2 L132.3 246.3 L113.4 233.8 L99.6 219.2 L91.4 203.1 L88.1 186.5 L88.0 170.0 L89.9 153.6 L93.4 137.2 L99.8 120.9 L110.7 105.2 L127.6 91.6 L150.4 81.3 L177.2 75.2 L205.4 72.9 L232.2 73.1 L256.5 73.8 L278.5 73.3 L300.0 70.8 L322.9 67.1 L348.1 63.5 L375.4 62.1 L403.2 64.0 L429.8 69.8 L453.8 78.9 L474.9 90.5 L493.4 103.8 L509.2 118.6 L521.7 134.8 L529.0 152.1Z"/><path class="r" style="--i:9" d="M549.1 170.0 L542.6 188.9 L528.5 206.3 L508.4 221.2 L485.0 233.3 L461.5 243.4 L439.8 252.9 L420.3 262.9 L401.3 274.0 L380.7 285.4 L356.7 295.5 L329.4 302.2 L300.0 304.4 L270.7 301.9 L243.1 295.9 L217.4 288.2 L192.8 280.0 L168.1 271.9 L142.5 263.4 L116.9 253.3 L93.5 240.6 L74.9 225.2 L62.8 207.7 L57.5 188.9 L57.9 170.0 L62.1 151.4 L69.0 133.3 L78.6 115.7 L92.2 98.9 L110.9 84.0 L135.2 72.4 L164.0 65.0 L194.7 61.9 L224.5 62.0 L251.7 63.1 L276.3 63.2 L300.0 61.1 L325.1 56.8 L353.3 52.1 L384.5 49.1 L416.9 50.0 L448.0 55.7 L475.5 66.0 L498.3 79.8 L516.6 95.9 L531.0 113.3 L541.8 131.6 L548.4 150.6Z"/><path class="r" style="--i:10" d="M567.0 170.0 L561.9 190.4 L549.9 209.7 L531.2 226.7 L507.7 241.1 L482.4 252.9 L457.6 263.4 L434.4 273.8 L412.0 285.0 L388.6 296.7 L362.2 307.5 L332.3 315.3 L300.0 318.3 L267.6 316.0 L237.0 309.3 L209.2 299.9 L183.3 289.8 L157.5 280.0 L130.4 270.5 L102.0 260.0 L74.3 247.2 L50.5 231.2 L33.7 212.3 L25.6 191.4 L25.8 170.0 L32.4 149.1 L43.5 129.3 L57.7 110.5 L74.9 93.0 L96.1 77.3 L121.9 64.5 L152.0 55.7 L184.3 51.3 L216.5 50.5 L246.4 51.5 L273.8 52.0 L300.0 50.3 L327.5 46.0 L358.5 40.6 L393.3 36.5 L430.2 36.4 L466.0 41.8 L497.4 53.1 L522.3 68.9 L540.4 87.7 L553.0 107.9 L561.5 128.5 L566.4 149.2Z"/><circle cx="300" cy="170" r="3.5" class="core"/></g></svg>
+  <p class="kicker">Build plan · 27 Nov 2026</p>
+  <h1>Portfolio</h1>
+  <p class="sub">A modular site that builds itself from the projects' own repos. Each project keeps its case study, diagrams and screenshots in one folder. The site fetches, checks and publishes them.</p>
+</header>
+
+<section>
+  <h2>Manual or automatic</h2>
+  <div class="card pick">
+    <span class="lab">Pick</span>
+    <h3>Automatic. Each project repo owns its case study; the portfolio fetches it daily and on demand.</h3>
+    <ul>
+      <li><b>Facts change where the work happens.</b></li>
+      <li><b>No token needed:</b> four of five sources are public.</li>
+      <li><b>Every update is a commit you can revert.</b></li>
+    </ul>
+    <p class="ov"><b>Override if:</b> you want changes live within minutes. That adds a push trigger and one access token (parked as P1).</p>
+  </div>
+  <div class="card">
+    <h3>What updates by itself, and what does not</h3>
+    <div class="tw"><table>
+      <tr><th>Part</th><th>Kept current by</th></tr>
+      <tr><td>Commits, dates</td><td>The fetch job, read from git.</td></tr>
+      <tr><td>Stats, status, links, timeline</td><td>The project's own build chats. One line in its run rules: a row that changes a stated fact updates the folder in the same commit.</td></tr>
+      <tr><td>Screenshots, diagrams</td><td>The same chats, as files in the folder.</td></tr>
+      <tr><td>The story</td><td>That project's design chat only. Build chats add dated notes; they never write your voice.</td></tr>
+    </table></div>
+    <p><b>Why it matters now:</b> the rlx page I built yesterday says four games. The repo says two since this morning (Bricks and Pool; v1 archived). A hand-built page goes stale within a day.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Where it stands</h2>
+  <div class="card"><div class="status">
+    <div><span style="color:var(--teal)">Done</span><div><b>Seed pushed to <code>apcanario/portfolio</code></b> (commit <code>6f4198c</code>): plan, contract, run rules, backlog, changelog, a worked example folder, and the hand-built first version as the content source.</div></div>
+    <div><span style="color:var(--coral)">Next</span><div><b>Bundle 1:</b> builder, theme and terrain, checks. One chat from the starter at the bottom.</div></div>
+    <div><span>You</span><div>Four small things only you can do. Listed below.</div></div>
+  </div></div>
+</section>
+
+<section>
+  <h2>How content gets in</h2>
+  <div class="flow">
+    <div style="--c:var(--yellow)"><i>01</i><span><b>A project repo</b> holds a <code>portfolio/</code> folder. Its chats keep it current.</span></div>
+    <div style="--c:var(--blue)"><i>02</i><span><b>Fetch.</b> Daily, on the Run button, and on every push to the portfolio repo: a sparse clone of each source, that folder only.</span></div>
+    <div style="--c:var(--orange)"><i>03</i><span><b>Check.</b> Schema, images, links, a private-terms list, cleared names. A project that fails keeps its last good version; the others still update.</span></div>
+    <div style="--c:var(--violet)"><i>04</i><span><b>Snapshot.</b> One commit per changed project in the portfolio repo. That diff is your veto point.</span></div>
+    <div style="--c:var(--teal)"><i>05</i><span><b>Build and verify.</b> Static pages, diagrams drawn from data, layout and contrast checked at five widths.</span></div>
+    <div style="--c:var(--coral)"><i>06</i><span><b>Deploy</b> to GitHub Pages.</span></div>
+  </div>
+  <p class="note">Academy is the exception: its source repo is private. It starts as a folder inside the portfolio repo. Row A3 moves it by having Academy's deploy copy the folder to the public <code>academy</code> repo.</p>
+</section>
+
+<section>
+  <h2>The project folder</h2>
+  <div class="card">
+    <pre>portfolio/
+  case.toml       facts
+  case.md         the story, fixed headings
+  notes.md        dated notes, not published
+  diagrams/*.json
+  shots/*.png|jpg</pre>
+    <ul>
+      <li><b><code>case.toml</code>:</b> name, one line, the why, accent, status, links, four stats (each with its source), timeline, the "what this shows" lines, and this project's column of the method table.</li>
+      <li><b><code>case.md</code>:</b> Problem, Strategy, Product, Leadership, Running the AI, Where it went wrong. One extra section allowed. Markdown only.</li>
+      <li><b>Adding a project</b> is a folder and one entry in <code>sources.toml</code>. No code changes. Removing one is deleting the entry.</li>
+      <li><b>Home totals and the method table</b> are computed from the projects' data. No page holds a project fact of its own.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Diagrams</h2>
+  <div class="card">
+    <p>Declared as data, drawn at build time, styled by the theme. None is drawn by hand. The code starts from Academy's figure kinds, which already pass on a phone.</p>
+    <div class="tw"><table>
+      <tr><th>Kind</th><th>Shows</th></tr>
+      <tr><td>sitemap</td><td>Information architecture: every screen, with live, planned or cut.</td></tr>
+      <tr><td>flow</td><td>A user flow or a pipeline.</td></tr>
+      <tr><td>system</td><td>Architecture: parts and what passes between them.</td></tr>
+      <tr><td>states</td><td>Modes and what switches them, such as Simple and Advanced.</td></tr>
+      <tr><td>timeline</td><td>The build, dated.</td></tr>
+      <tr><td>loop</td><td>The AI run model: who does what.</td></tr>
+      <tr><td>compare</td><td>Before and after, or numbers side by side.</td></tr>
+    </table></div>
+    <p><b>Every app gets at least</b> a sitemap, one flow and its loop. Academy and the handbook add a system diagram. Each diagram carries a caption and a line saying what it was read from and when.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The look</h2>
+  <div class="card">
+    <ul>
+      <li><b>Your scheme:</b> near-black ground, coral first, one accent per project, DM Sans with Space Mono for labels. The first row reads Academy's and the handbook's theme files and takes their values.</li>
+      <li><b>Topographic lines as the signature,</b> drawn at build time, moved by CSS only. The header above is the rule in small.</li>
+      <li><b>Your motion rule:</b> the core stays fixed and each line moves away from it in proportion to its distance. Nothing pulses or zooms.</li>
+      <li><b>The home terrain is true:</b> one peak per project in its accent, its height from that project's commit count. A peak links to its case study.</li>
+      <li><b>Each case study</b> gets its own peak, seeded by its id, so the same project always has the same terrain.</li>
+      <li><b>Still under reduced motion.</b> Lines never sit under body text.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Rows</h2>
+  <p class="bundle">Bundle 1 · the frame · one chat</p>
+  <div class="card row" style="--c:var(--coral)"><div class="top"><span class="n">F1</span><h3>Builder and deploy</h3></div><p class="done"><span>Done when</span>The example project is live on the Pages URL; a second folder adds a second page and a home row with no code change.</p></div>
+  <div class="card row" style="--c:var(--coral)"><div class="top"><span class="n">F2</span><h3>Theme and terrain</h3></div><p class="done"><span>Done when</span>The same seed draws the same lines twice; one peak per project; the motion rule holds; contrast passes; no request leaves the site.</p></div>
+  <div class="card row" style="--c:var(--coral)"><div class="top"><span class="n">F3</span><h3>Contract and checks</h3></div><p class="done"><span>Done when</span>Each check has a failing example that names the file and line; layout passes at five widths.</p></div>
+  <p class="bundle">Bundle 2 · the content · one chat</p>
+  <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">C1</span><h3>Templates</h3></div><p class="done"><span>Done when</span>Every element of the current site has a place or a recorded reason for being dropped.</p></div>
+  <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">C2</span><h3>Diagram kinds</h3></div><p class="done"><span>Done when</span>Each of the seven draws inside its frame at 360 px; a diagram with no source fails.</p></div>
+  <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">C3</span><h3>The five case studies</h3></div><p>Converted from the current site, with each app's diagrams read from its repo as it is today. rlx is rewritten for v2.</p><p class="done"><span>Done when</span>A fresh agent finds nothing lost without a reason; every stat has a source.</p></div>
+  <p class="bundle">Bundle 3 · the feed · one chat, then one short chat per project repo</p>
+  <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A2</span><h3>Fetch</h3></div><p class="done"><span>Done when</span>A change in a project repo reaches the live site with no manual step; a failing source keeps its last version; a private term never reaches the site.</p></div>
+  <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A1</span><h3>Move each folder home</h3></div><p>Groovebox, RSTR, rlx, the handbook. One repo per chat, on your word, never while a session of yours is running there.</p></div>
+  <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A4</span><h3>The run-rule line</h3></div><p>One sentence in each project's process file, so its chats keep the folder current.</p></div>
+  <div class="card row" style="--c:var(--orange)"><div class="top"><span class="n">A3</span><h3>Academy's folder</h3></div><p>⚠ Changes Academy's deploy. It has to be a row of the Learning backlog, not this one.</p></div>
+</section>
+
+<section>
+  <h2>Only you</h2>
+  <div class="card"><ul>
+    <li><b>H1 Pages source.</b> In the repo's Pages settings it must be "GitHub Actions". If you set "Deploy from a branch", the build cannot publish.</li>
+    <li><b>H2 Private terms.</b> Fill <code>denylist.txt</code>: employer and product names, people, anything that must never be published.</li>
+    <li><b>H3 About.</b> Bio and contact in <code>site.toml</code>, and whether case pages link to the repos.</li>
+    <li><b>H4 Names.</b> The people named or quoted in the handbook's case study: cleared or removed.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Other decisions</h2>
+  <div class="card pick" style="--c:var(--blue)"><span class="lab">Pick · stack</span><h3>A Python build, as in Academy.</h3><ul><li>Academy's figure code and layout checks carry over.</li><li>No dependency to keep updated.</li><li>A project is a folder.</li></ul><p class="ov"><b>Override if:</b> you want interactivity beyond links and scrolling.</p></div>
+  <div class="card pick" style="--c:var(--violet)"><span class="lab">Pick · repo</span><h3>The public repo is both source and site.</h3><ul><li>Everything in it is meant to be read.</li><li>One repo, one deploy.</li><li>Snapshots hold only the case-study folders.</li></ul><p class="ov"><b>Override if:</b> you want drafts hidden. Then the source goes private with a second public repo for output, as Academy does.</p></div>
+  <div class="card pick" style="--c:var(--yellow)"><span class="lab">Pick · pages</span><h3>Real pages with real addresses.</h3><ul><li>A case study can be linked and shared on its own.</li><li>Each gets a title and a share image.</li><li>Browser back and edge swipe work.</li></ul><p class="ov"><b>Override if:</b> you want it kept as one file, like the handbook.</p></div>
+</section>
+
+<section>
+  <h2>Parked</h2>
+  <div class="card"><ul>
+    <li><b>P1</b> Push trigger from the project repos, with one token.</li>
+    <li><b>P2</b> A custom domain.</li>
+    <li><b>P3</b> Screenshots made by each project's own script on release.</li>
+    <li><b>P4</b> Share images made with RSTR.</li>
+    <li><b>P5</b> A visit counter with no cookies.</li>
+    <li><b>P6</b> A sitemap generated from an app's routes by a script in its repo.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Starter</h2>
+  <div class="card">
+    <p>Paste into a Sonnet 5.5 chat. The same lines start every bundle and resume a stopped one.</p>
+    <pre id="st">Clone apcanario/portfolio (shallow, push access).
+Portfolio, next bundle. Thin main chat on Sonnet 5.5; every agent a fresh Opus 5.5 agent. Read docs/RUN.md and work the next open bundle of docs/BACKLOG.md in full, unattended.
+Notes:</pre>
+    <button type="button" id="cp">Copy starter</button>
+  </div>
+</section>
+</main>
+<script>
+(function(){var b=document.getElementById('cp'),t=document.getElementById('st'),l=b.textContent;
+b.addEventListener('click',function(){function d(m){b.textContent=m;setTimeout(function(){b.textContent=l},2000)}
+function s(){var r=document.createRange();r.selectNodeContents(t);var x=getSelection();x.removeAllRanges();x.addRange(r);d('Selected. Copy from the menu')}
+try{navigator.clipboard.writeText(t.textContent).then(function(){d('Copied')},s)}catch(e){s()}});})();
+</script></body></html>

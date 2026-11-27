@@ -74,7 +74,7 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
     <h3>Automatic. Each project repo owns its case study; the portfolio fetches it daily and on demand.</h3>
     <ul>
       <li><b>Facts change where the work happens.</b></li>
-      <li><b>No token needed:</b> four of five sources are public.</li>
+      <li><b>No token needed:</b> all five sources are public.</li>
       <li><b>Every update is a commit you can revert.</b></li>
     </ul>
     <p class="ov"><b>Override if:</b> you want changes live within minutes. That adds a push trigger and one access token (parked as P1).</p>
@@ -95,9 +95,10 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 <section>
   <h2>Where it stands</h2>
   <div class="card"><div class="status">
-    <div><span style="color:var(--teal)">Done</span><div><b>Seed pushed to <code>apcanario/portfolio</code></b> (commit <code>6f4198c</code>): plan, contract, run rules, backlog, changelog, a worked example folder, and the hand-built first version as the content source.</div></div>
+    <div><span style="color:var(--teal)">Done</span><div><b>Seed in <code>apcanario/portfolio</code>:</b> plan, contract, run rules, backlog, changelog, a worked example folder, and the hand-built first version as the content source.</div></div>
+    <div><span style="color:var(--teal)">Done</span><div><b>All five repos connected.</b> A daily job reads each one's commit facts. A repo's <code>portfolio/</code> folder is fetched as soon as it exists. Pages deploys from Actions.</div></div>
     <div><span style="color:var(--coral)">Next</span><div><b>Bundle 1:</b> builder, theme and terrain, checks. One chat from the starter at the bottom.</div></div>
-    <div><span>You</span><div>Four small things only you can do. Listed below.</div></div>
+    <div><span>You</span><div>Three small things only you can do. Listed below.</div></div>
   </div></div>
 </section>
 
@@ -105,13 +106,13 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
   <h2>How content gets in</h2>
   <div class="flow">
     <div style="--c:var(--yellow)"><i>01</i><span><b>A project repo</b> holds a <code>portfolio/</code> folder. Its chats keep it current.</span></div>
-    <div style="--c:var(--blue)"><i>02</i><span><b>Fetch.</b> Daily, on the Run button, and on every push to the portfolio repo: a sparse clone of each source, that folder only.</span></div>
+    <div style="--c:var(--blue)"><i>02</i><span><b>Fetch.</b> Daily and on the Run button: each repo's commit facts, and its folder when it has one. Until then its content is edited in the portfolio repo.</span></div>
     <div style="--c:var(--orange)"><i>03</i><span><b>Check.</b> Schema, images, links, a private-terms list, cleared names. A project that fails keeps its last good version; the others still update.</span></div>
     <div style="--c:var(--violet)"><i>04</i><span><b>Snapshot.</b> One commit per changed project in the portfolio repo. That diff is your veto point.</span></div>
     <div style="--c:var(--teal)"><i>05</i><span><b>Build and verify.</b> Static pages, diagrams drawn from data, layout and contrast checked at five widths.</span></div>
     <div style="--c:var(--coral)"><i>06</i><span><b>Deploy</b> to GitHub Pages.</span></div>
   </div>
-  <p class="note">Academy is the exception: its source repo is private. It starts as a folder inside the portfolio repo. Row A3 moves it by having Academy's deploy copy the folder to the public <code>academy</code> repo.</p>
+  <p class="note">Academy is fetched from <code>learning</code> like the others, now that it is public. Adding the folder there is still a row of the Learning backlog.</p>
 </section>
 
 <section>
@@ -175,16 +176,15 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
   <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">C2</span><h3>Diagram kinds</h3></div><p class="done"><span>Done when</span>Each of the seven draws inside its frame at 360 px; a diagram with no source fails.</p></div>
   <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">C3</span><h3>The five case studies</h3></div><p>Converted from the current site, with each app's diagrams read from its repo as it is today. rlx is rewritten for v2.</p><p class="done"><span>Done when</span>A fresh agent finds nothing lost without a reason; every stat has a source.</p></div>
   <p class="bundle">Bundle 3 · the feed · one chat, then one short chat per project repo</p>
-  <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A2</span><h3>Fetch</h3></div><p class="done"><span>Done when</span>A change in a project repo reaches the live site with no manual step; a failing source keeps its last version; a private term never reaches the site.</p></div>
+  <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A2</span><h3>Fetch, the rest</h3></div><p>The connection is live. Left: the content checks and private-terms gate on fetched folders, and a fresh review of the fetcher, which was built without one.</p><p class="done"><span>Done when</span>A change in a project repo reaches the live site with no manual step; a failing source keeps its last version; a private term never reaches the site.</p></div>
   <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A1</span><h3>Move each folder home</h3></div><p>Groovebox, RSTR, rlx, the handbook. One repo per chat, on your word, never while a session of yours is running there.</p></div>
   <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A4</span><h3>The run-rule line</h3></div><p>One sentence in each project's process file, so its chats keep the folder current.</p></div>
-  <div class="card row" style="--c:var(--orange)"><div class="top"><span class="n">A3</span><h3>Academy's folder</h3></div><p>⚠ Changes Academy's deploy. It has to be a row of the Learning backlog, not this one.</p></div>
+  <div class="card row" style="--c:var(--orange)"><div class="top"><span class="n">A3</span><h3>Academy's folder</h3></div><p>⚠ Adds a folder to <code>learning</code>. It has to be a row of the Learning backlog, landed by its own rules. It touches no Academy page.</p></div>
 </section>
 
 <section>
   <h2>Only you</h2>
   <div class="card"><ul>
-    <li><b>H1 Pages source.</b> In the repo's Pages settings it must be "GitHub Actions". If you set "Deploy from a branch", the build cannot publish.</li>
     <li><b>H2 Private terms.</b> Fill <code>denylist.txt</code>: employer and product names, people, anything that must never be published.</li>
     <li><b>H3 About.</b> Bio and contact in <code>site.toml</code>, and whether case pages link to the repos.</li>
     <li><b>H4 Names.</b> The people named or quoted in the handbook's case study: cleared or removed.</li>

@@ -1,44 +1,88 @@
 # The `portfolio/` folder
 
-What a project repo provides. `tools/check.py` enforces it. `examples/portfolio/` is a worked example.
+What a project repo provides. `tools/check.py` enforces it. The reasons for the shape are in `docs/RESEARCH.md`. The reference folder is rlx's: `content/rlx/` here, `portfolio/` in `apcanario/4rk4d3`. `docs/CASE-PROMPT.md` is the one prompt that creates or refreshes a folder.
 
     portfolio/
-      case.toml
-      case.md
-      notes.md          optional; not published
+      case.toml         facts, decisions, outcome
+      case.md           the story, fixed headings
+      notes.md          dated notes from build chats; not published
       diagrams/*.json
       shots/*.png|jpg
+
+## The page it makes
+
+1. **Brief** (from `case.toml`; readable alone in a minute): kind, name, `summary`, the four `[[stats]]`, `[role]`, the three `[[decisions]]` with `key = true` (title, what, trade-off), `[links]`.
+2. **Problem** (`case.md`)
+3. **Strategy**: the bet and its trade-offs. Holds at least one `decision` diagram.
+4. **Product**: shots and the `sitemap`.
+5. **Leadership**: what changed because of my calls.
+6. **Orchestration**: who did what. The page adds the `[[orchestration]]` table and the `[[checks]]` after the text, and the `loop` diagram sits here.
+7. **Where it went wrong**
+8. **Decisions in review** (from `[[decisions]]`): held, and needs work, each with evidence, trade-off and insight.
+9. **Outcome** (from `[outcome]`) and the timeline.
+10. **What this shows** (from `[shows]`) and the evidence trail (`[[evidence]]`).
+
+Inside sections 2 to 7, each decision's `insight` is shown as a note at the end of the section it names, so the insights run through the story.
 
 ## case.toml
 
     id = "rlx"                  # equals the id in sources.toml
     name = "rlx"
-    kind = "Arcade"             # one word, shown as the label
+    kind = "Arcade"             # one word
     accent = "pink"             # coral orange teal blue violet yellow pink
-    line = "One sentence: what it is."
-    why = "One sentence: the problem I had."
-    status = "live"             # live, building, closed
+    line = "What it is, one sentence."
+    why = "The problem I had, one sentence."
+    summary = "The whole case in one sentence: what I did and what came of it."   # at most 40 words
+    status = "building"         # live, building, closed
     started = 2026-11-25
     updated = 2026-11-27        # the day this file last changed
 
     [links]
-    live = "https://apcanario.github.io/4rk4d3/"
-    # repo = "..."              # only when the repo is fit to be linked
+    live = "https://..."
 
-    [role]                      # the four rows of the hero table
-    me = "..."
-    ai = "..."
+    [role]
+    me = "..."                  # what I owned
+    ai = "..."                  # what the models did
     stack = "..."
     state = "..."
 
-    [[stats]]                   # exactly four on the case page; the first three show on the home
+    [outcome]
+    result = "What changed for the user."
+    evidence = "How that is known, and for how many users."
+    not_measured = "What is not known."      # required; "nothing" is not an answer
+    next = "..."
+
+    [[stats]]                   # exactly four; the first three show on the home
     value = "13 min"
     label = "from the idea to the first screen"
-    source = "design chat, 25 Nov 2026"     # required; not shown, checked for presence
+    source = "where the number is recorded"   # required; not shown
 
     [[timeline]]
-    at = "Wed 18:27"
+    at = "Wed 25 Nov 18:27"
     text = "The idea."
+
+    [[orchestration]]           # at least two
+    role = "Design"
+    model = "Fable"
+    why = "..."
+
+    [[checks]]                  # at least one: how the output is judged without me
+    name = "..."
+    what = "..."
+
+    [[decisions]]               # 6 to 12; at least two "needs work"; exactly three with key = true
+    title = "..."
+    key = true
+    verdict = "held"            # held, needs work
+    section = "Strategy"        # a heading of case.md
+    what = "The call that was made."
+    tradeoff = "What was given up."
+    evidence = "What the record shows, with where it is recorded."
+    insight = "What to carry to the next project, one or two sentences."
+
+    [[evidence]]                # the trail: plan, backlog, changelog, archive
+    label = "..."
+    url = "https://..."
 
     [shows]                     # one sentence each
     strategy = "..."
@@ -68,12 +112,12 @@ Markdown. No HTML. Headings, in this order:
     ## Strategy
     ## Product
     ## Leadership
-    ## Running the AI
+    ## Orchestration
     ## Where it went wrong
 
-One extra `##` section is allowed, anywhere after Strategy. `### ` for a card title. Lists, tables, `> quotes` (a quote's last line may be `-- who, when`).
+Up to two extra `##` sections are allowed, anywhere after Strategy (rlx: Evidence. Academy: Quality, Planning ahead). `### ` for a card title. Lists, tables, `> quotes` (a quote's last line may be `-- who, when`). At most 1,500 words; the check warns above 1,200.
 
-A screenshot row: consecutive image lines become one sideways gallery.
+A screenshot row: consecutive image lines become one sideways gallery. The title is `label | caption`.
 
     ![Hub](shots/hub.png "Hub | Two cards in thumb reach. No text.")
 
@@ -83,21 +127,23 @@ A diagram: a fenced block naming a file in `diagrams/`.
     ia
     ```
 
-"What this shows", the stats, the role table and the timeline are not written in `case.md`. They come from `case.toml`.
-
 ## diagrams/<name>.json
 
-    {
-      "kind": "sitemap",
-      "caption": "Every screen of rlx.",
-      "source": "index.html and games/, 27 Nov 2026",
-      ...kind's own fields: see tools/viz.py and examples/portfolio/diagrams/
-    }
+Every diagram has `kind`, `caption` and `source` (what it was read from, and when). Required in every folder: one `sitemap` named `ia`, one `loop` named `loop`, at least one `decision`.
+
+    sitemap    {"root": {"label", "note"?, "state"?: live|planned|cut, "children"?: [...]}}
+    decision   {"tree": {"ask", "yes": node, "no": node}}   a node is another question or {"end", "note"?}
+    loop       {"roles": [{"who", "job"}]}
+    flow       {"steps": [{"label", "note"?}]}
+    system     {"lanes": [{"name", "nodes": [{"id", "label"}]}], "edges": [{"from", "to", "label"?}]}
+    states     {"states": [{"id", "label"}], "moves": [{"from", "to", "on"}]}
+    timeline   {"events": [{"at", "text"}]}
+    compare    {"rows": [{"label", "value", "note"?}]}
 
 ## shots/
 
-PNG or JPG, at most 1440 px wide and 300 KB. Phone screens at 720 px wide. A mockup is named `m-*.jpg` and is captioned as a mockup.
+PNG or JPG, at most 1440 px wide and 300 KB. Phone screens at 720 px wide. A mockup is named `m-*` and captioned as a mockup. A screen of a version no longer live is named with it (`v1-*`).
 
 ## notes.md
 
-Dated lines a build chat adds when a session produced a decision worth telling (who said what, what was cut, what went wrong and who caught it). Not published. The design chat turns them into `case.md`.
+Dated lines a build chat adds when a session produced a decision worth telling. Not published. The design chat turns them into `case.md` and `[[decisions]]`.

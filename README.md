@@ -6,7 +6,8 @@ Pedro Canário's portfolio site: case studies of products he specified, designed
 - What a project repo must provide: `docs/CONTRACT.md`
 - Rows to build: `docs/BACKLOG.md`. What ran: `docs/CHANGELOG.md`. How a chat runs: `docs/RUN.md`
 - Which repos feed the site: `sources.toml`
-- A worked example of a project folder: `examples/portfolio/`
+- What the format is built on: `docs/RESEARCH.md`. The one prompt that makes a project's folder: `docs/CASE-PROMPT.md`
+- The reference project folder: `content/rlx/`
 - The hand-built first version of the site, the content source for row C3: `reference/current-site/`
 
 ## Hard rules

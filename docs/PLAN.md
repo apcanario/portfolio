@@ -6,7 +6,9 @@ Designed 27 Nov 2026 on Fable 5.2. State of the inputs on that day: `apcanario/p
 
 One static site with a home, one page per project, a method page and an about page. The reader is someone hiring or partnering at product leadership level: they read on a phone first, skim the home, open one or two case studies, and want evidence of strategy, product judgment, design, AI direction and delivery.
 
-A case study has a fixed order so the five read as one system: Problem, Strategy, Product, Leadership, Running the AI, Where it went wrong, What this shows. A project may add one section of its own (rlx: Evidence. Academy: Quality and Planning ahead).
+The reader is hiring or partnering for a product strategist who orchestrates AI. `docs/RESEARCH.md` holds what such readers look for and what each finding decided. In short: they scan before they read, they reject a case with no outcome, no clear role or no trade-offs, and for AI work they look for the author's own decisions and for how the output was judged.
+
+So a case study has a fixed order and two depths. First a brief that stands alone in a minute: the result in one sentence, who did what, four numbers, three key decisions with their trade-offs, the live link. Then the story: Problem, Strategy, Product, Leadership, Orchestration, Where it went wrong, followed by Decisions in review (held, and needs work), Outcome, What this shows and the evidence trail. A project may add up to two sections of its own (rlx: Evidence. Academy: Quality, Planning ahead). `docs/CONTRACT.md` is the exact shape and `docs/CASE-PROMPT.md` the one prompt that produces it in every repo.
 
 ## 2. Hard rules
 
@@ -73,6 +75,7 @@ Declared as JSON, drawn to inline SVG by `tools/viz.py`, styled only by theme to
 | Kind | Use | Data |
 |---|---|---|
 | `sitemap` | information architecture of an app or a site | a tree of screens, each with an optional note and state (live, planned, cut) |
+| `decision` | a rule the project applies, as a tree | yes and no questions ending in outcomes |
 | `flow` | a user flow or a pipeline | steps in order, optional branches |
 | `system` | architecture: parts and what passes between them | nodes in named lanes, labelled edges |
 | `states` | modes and what moves between them | states, transitions with their trigger |
@@ -80,9 +83,9 @@ Declared as JSON, drawn to inline SVG by `tools/viz.py`, styled only by theme to
 | `loop` | the AI run model: who does what | roles in order, each with its job |
 | `compare` | before and after, or numbers side by side | rows of label and value |
 
-Each kind starts from the same kind in Academy's `kit/viz.py` where one exists (sitemap, flow, states, timeline, compare, and `system` from swimlanes): row C2 copies that code in, with its phone rules, and adds `loop`. Every label and number in a diagram comes from the project's own folder; the caption says what it shows and the source line says what it was read from and when.
+Each kind starts from the same kind in Academy's `kit/viz.py` where one exists (sitemap, decision, flow, states, timeline, compare, and `system` from swimlanes): row C2 copies that code in, with its phone rules, and adds `loop`. Every label and number in a diagram comes from the project's own folder; the caption says what it shows and the source line says what it was read from and when.
 
-Every app project carries at least: one `sitemap` (its screens), one `flow` (the main thing a user does), one `loop` (how its build chats run). Academy and the handbook add a `system` (content in, site out).
+Every project carries at least: one `sitemap` named `ia` (its screens), one `decision` tree (a rule it really applies), one `loop` (how its build chats run). Academy and the handbook add a `system` (content in, site out).
 
 ## 6. Look
 
@@ -101,14 +104,15 @@ The signature. Drawn at build time by `tools/topo.py` as SVG paths, animated by 
 - Home: one terrain with one peak per project, in the project's accent, its height from the project's commit count (`facts.json`), so the map is true. A peak links to its case study.
 - Case study: the project's own peak, full width behind the hero, seeded by its id.
 - Motion, Pedro's rule from Academy (21 Nov 2026): the core stays fixed and each line moves away from the core in proportion to its distance from it, slowly, there and back. The whole drawing never pulses or zooms.
+- Academy's `kit/viz.py` already draws seeded contours (`contours` in `HOME_KINDS`); `tools/topo.py` starts from that code.
 - Lines sit behind text at low contrast and never under body text. With reduced motion the terrain is still. No canvas, no script, no WebGL.
 
 ## 7. Pages
 
-- `/`: the thesis line, the terrain, one row per project (code, kind, name, the why, three facts, two shots), the method in six tiles, the totals, about.
-- `/work/<id>/`: the case study. Hero (kind, name, one line, four stats, role table, live link), then the sections. Diagrams sit in the section that discusses them. Ends with "what this shows" by discipline, the sources note, previous and next.
+- `/`: the thesis line, the terrain, then the three projects `site.toml` features, each one click from its case study (kind, name, the why, three facts, two shots); the other projects in a shorter list below; the method in six tiles, the totals, about.
+- `/work/<id>/`: the case study, in the ten parts of `docs/CONTRACT.md`: the brief, the six story sections with their diagrams and each decision's insight at the end of the section it names, Decisions in review, Outcome and timeline, What this shows and the evidence trail, previous and next.
 - `/method/`: the loop diagram, the habits, the projects side by side in one table built from each `case.toml` (`[method]`), the limits.
-- `/about/`: a short bio and contact, from `site.toml`.
+- `/about/`: headline, bio, a short career line, education, contact and up to three references from people he worked for, all from `site.toml` (drafted from `docs/reference/profile.md`). One reference also shows on the home, under the featured projects.
 - Real pages with real addresses, each with a title, a description and a share image (the project's first shot). A sticky bar links the projects. Left and right swipe at the screen edge is the browser's own back and forward.
 
 The totals on the home and the side-by-side table on the method page are computed from the projects' data. No page of the site holds a project fact of its own.
@@ -182,3 +186,4 @@ Override if: a project is finished; then its folder is frozen and marked `status
 - P4 Share images made with RSTR.
 - P5 A visit counter with no cookies. The handbook's own lesson was that it had no usage measurement.
 - P6 A sitemap generated from an app's routes by a script in its repo.
+- P7 A home filter by discipline (strategy, product, design, AI, planning, delivery), from each project's `[shows]`.

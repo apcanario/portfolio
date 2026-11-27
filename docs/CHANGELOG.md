@@ -2,6 +2,14 @@
 
 Newest first. One entry per row: date, row, the models that ran, what was built, review findings and fixes, what was not checked.
 
+## 2026-11-27: the handbook's folder, five featured, the stance line
+
+Design chat, Fable 5.2, no agents.
+
+- Pedro: the handbook is featured too, and its repo is idle, so its case study can be done now. `portfolio/` is in `apcanario/wado-ryu` (commit `0a01cab`), written by the method of `docs/CASE-PROMPT.md` from the hand-built page, his source pack and the repo as it stands: the story unchanged, nine decisions in review (five held, four that need work), five diagrams (pages from the app's routes, the scope gate, the edit rule, the phase loop, sources to file). New findings from the record: "offline after first load" was a constraint with no row in the plan (no service worker; an 11 MB first load); the plan stops at v57 and the README at v64 while the app is v73. Its CLAUDE.md lists the folder and gains a fifth rule to keep it true.
+- All five projects are featured. `site.toml` gains the stance line, Pedro's wording: "Built for me. Shared with the world for free." It replaces "tested on one user: me" in the style reference, which is redrawn with five rows.
+- Left out of the published decisions and given to Pedro as H5: third-party PDFs in the handbook's public repo.
+
 ## 2026-11-27: backlog readied for building
 
 Pedro approved the style reference ("that's the style") and asked for the backlog to start building. The Queue is re-cut so each bundle ends with something he can open: bundle 1 a live site with the rlx and Academy case studies in the approved look (F1, F2, C1, C2); bundle 2 the other three cases written here for now, the checks, method and about (F3, C3, M1); bundle 3 the case prompt in grv, RSTR and the handbook (A1, A4). F1 now folds the fetch into one workflow with the build and deploy, because a commit made by a workflow starts no other workflow, so a separate fetch job would never publish what it fetched. RUN.md: the bundle's reply sends phone screenshots in both themes, and a visual row is not closed against Pedro's word.

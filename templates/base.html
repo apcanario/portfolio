@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+{{share}}
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preload" href="{{root}}fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}theme.css">
+</head>
+<body>
+<header class="bar">
+<a class="bar-home" href="{{root}}"><span class="initials">{{initials}}</span> / Portfolio</a>
+<button class="theme-switch" type="button" hidden>Theme</button>
+</header>
+<main>
+{{body}}
+</main>
+<script>(function(){var b=document.querySelector(".theme-switch"),r=document.documentElement;if(!b||!window.matchMedia)return;var m=matchMedia("(prefers-color-scheme: dark)");function cur(){return r.getAttribute("data-theme")||(m.matches?"dark":"light")}function show(){var c=cur();b.textContent=c;b.setAttribute("aria-label","Theme: "+c+". Switch to "+(c==="dark"?"light":"dark"))}b.hidden=false;show();b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}show()});if(m.addEventListener)m.addEventListener("change",show)})();</script>
+</body>
+</html>

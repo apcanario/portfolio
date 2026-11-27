@@ -1,5 +1,7 @@
 title = "Pedro Canário"
+url = "https://apcanario.github.io/portfolio/"   # the Pages URL: og:url and og:image are absolute from it
 thesis = "I build the tools I can't find."
+# The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
 stance = "Built for me. Shared with the world for free."   # Pedro, 27 Nov 2026: true of all five
 order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx"]
 featured = ["academy", "groovebox", "rstr", "rlx", "wado-ryu"]   # all five on the home, one click away (Pedro, 27 Nov 2026)

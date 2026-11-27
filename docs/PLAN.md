@@ -36,15 +36,15 @@ The project's own chats keep it current. Its run rules get one line (row A4): a 
 3. If the repo has a `portfolio/` folder whose `case.toml` parses and carries the source's id: check out only that folder and replace `content/<id>/` with it (the snapshot). If it has none, `content/<id>/` stays as it is: local content, edited here.
 4. Run `tools/check.py content/<id>` (from row F3 on). On failure, restore the previous snapshot of that project and record the failure. The others carry on.
 
-Built and connected on 27 Nov 2026 (row A2a): steps 1 to 3 and the workflow `.github/workflows/fetch.yml`. A repo is switched from local to fetched by adding the folder to it; nothing changes here.
+Built and connected on 27 Nov 2026 (row A2a): steps 1 to 3. Row F1 folded the fetch into `.github/workflows/site.yml`. A repo is switched from local to fetched by adding the folder to it; nothing changes here.
 
-Then, if any snapshot changed: one commit per project (`content: rlx @<hash>`), build, verify, deploy.
+Then, in the same run: one commit per project whose snapshot changed (`content: rlx @<hash>`), then build, verify and deploy, whether or not anything changed. A source that fails keeps its last snapshot; the site is still deployed and the run is marked failed after the deploy.
 
 ### 3.3 When it runs
 
 - On a schedule, once a day.
 - By hand: the workflow's Run button.
-- On a push to this repo that changes `sources.toml` or the fetcher.
+- On every push to `main`. A commit the workflow pushes itself starts no second run, which is why fetch and deploy are one run.
 
 No token and no secret is needed: every fetched repo is public. A push trigger from the project repos (so a change shows in minutes) needs one personal access token and is parked (P1).
 

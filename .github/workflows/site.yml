@@ -1,0 +1,107 @@
+name: site
+
+# One run does it all: fetch every source, commit the snapshots (one commit per project),
+# build, deploy to Pages. A commit pushed here with GITHUB_TOKEN starts no second run,
+# so the deploy has to be in this run.
+# Daily, on the Run button, and on every push to main. No token: every source is public.
+# A source that fails to fetch keeps its last snapshot; the site is still built and
+# deployed, and the run is marked failed at the end. The same holds for a failed push.
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fetch
+  cancel-in-progress: false
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch sources
+        id: fetch
+        continue-on-error: true
+        run: python3 tools/fetch.py
+
+      - name: Commit what changed, one commit per project, and push
+        id: commit
+        # A failed push or rebase never stops the build: the site is built and deployed
+        # from the working tree, and the run is marked failed at the end.
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in content/*/; do
+            id=$(basename "$d")
+            git add -A -- "$d"
+            if ! git diff --cached --quiet; then
+              head=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['head'][:7])" "$d/facts.json" 2>/dev/null || echo local)
+              git commit -q -m "content: $id @$head"
+            fi
+          done
+          # folders removed from content/: the loop above never sees them
+          git add -A -- content
+          if ! git diff --cached --quiet; then
+            gone=$(git diff --cached --name-only --diff-filter=D -- content | cut -d/ -f2 | sort -u | tr '\n' ' ')
+            gone=${gone% }
+            git commit -q -m "content: remove ${gone:-files}"
+          fi
+          git fetch --quiet origin main || { echo "::warning::could not fetch origin/main; building the working tree"; exit 1; }
+          if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then
+            echo "nothing to push"
+            git merge --quiet --ff-only origin/main || echo "::warning::could not fast-forward to origin/main; building the working tree"
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase origin main && git push --quiet origin HEAD:main; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "push attempt $attempt failed; retrying"
+            sleep $((attempt * 5))
+          done
+          echo "::warning::could not push the snapshots; building and deploying the working tree"
+          exit 1
+
+      - name: Test the builder
+        run: python3 -m unittest discover -s tests
+
+      - name: Build
+        run: python3 tools/build.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Mark the run if a source failed to fetch or the snapshots were not pushed
+        if: steps.fetch.outcome == 'failure' || steps.commit.outcome == 'failure'
+        run: |
+          if [ "${{ steps.fetch.outcome }}" = "failure" ]; then
+            echo "::error::At least one source failed to fetch and kept its last snapshot; see the Fetch sources step."
+          fi
+          if [ "${{ steps.commit.outcome }}" = "failure" ]; then
+            echo "::error::The snapshots were not pushed to main; the site was deployed from this run's working tree. See the commit step."
+          fi
+          exit 1

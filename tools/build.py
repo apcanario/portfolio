@@ -1,0 +1,860 @@
+#!/usr/bin/env python3
+"""Build the site: content/ + templates/ + site.toml + design/theme.css -> site/.
+
+Pages: / and /work/<id>/ (index.html in each folder). Shots are copied next to
+their case page; design/fonts/ is copied to site/fonts/. Links are relative, so
+the site works under any base path (GitHub Pages serves it under /portfolio/).
+
+A project is any folder of content/ with a case.toml or a facts.json; its id is the folder name. One with a
+case.toml gets a page; one with only facts.json (no case study yet) is a home row and a terrain peak with no link.
+Adding, removing or reordering one edits no code. The display order is site.toml's `featured`, then the rest in
+`order`, then by id; a project's code (01 / 05) is its place in that order, so the codes run 01, 02, 03 down the home,
+across the terrain peaks, on each case page and in previous and next (see display_order).
+
+Home (PLAN §7): the thesis (its one orange word is the one it marks with *...*, else its last word), the terrain,
+the count with the stance, the featured rows (number, name, kind, the first stat), the totals computed from every
+folder, the method in six tiles from [shows], the about band from site.toml. Case (docs/CONTRACT.md, ten parts):
+the brief, the story with each decision's insight at the end of its section, Decisions in review, Outcome and
+timeline, What this shows and the evidence trail, previous and next. Fixed words are build.UI; what each folder's
+fields become is tools/coverage.py.
+
+Optional hooks, used when the file exists in tools/ and skipped when it does not:
+  topo.home_terrain(projects, base='') -> svg string   projects: list of dicts (see terrain_input);
+                                              peaks link to base + 'work/<id>/'
+  topo.case_terrain(id)       -> svg string
+  viz.render(name, data)      -> svg string   data: the parsed diagrams/<name>.json
+
+Standard library only. No network request. The builder invents nothing: every
+project fact on a page comes from that project's folder, every site fact from site.toml.
+"""
+import html
+import importlib
+import json
+import pathlib
+import re
+import shutil
+import sys
+import tomllib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TOOLS = pathlib.Path(__file__).resolve().parent
+
+
+# ---------------------------------------------------------------- markdown subset
+# docs/CONTRACT.md, case.md: `## ` and `### ` headings, paragraphs, `-`/`*` and `1.` lists,
+# pipe tables, `> ` quotes (a last line `-- who, when` becomes the attribution), image lines
+# (consecutive ones become one gallery; the title is `label | caption`), and ```diagram
+# fenced blocks naming a file in diagrams/. Inline: **bold**, *italic*, `code`, [text](url).
+# Everything else is escaped: no HTML passes.
+
+IMAGE = re.compile(r'^!\[([^\]]*)\]\(\s*([^\s)"]+)(?:\s+"((?:[^"\\]|\\.)*)")?\s*\)\s*$')
+ULIST = re.compile(r"^[-*]\s+(.*)$")
+OLIST = re.compile(r"^\d+[.)]\s+(.*)$")
+TABLE_RULE = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
+FENCE = re.compile(r"^```\s*(\w*)\s*$")
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def slug(text):
+    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return s or "section"
+
+
+LINK = re.compile(r"\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)")  # one level of balanced () in the url
+PLACE = re.compile(r"\x00(\d+)\x00")
+BOLD = re.compile(r"\*\*(?=\S)(.+?)(?<=\S)\*\*")
+ITALIC = re.compile(r"(?<![*\w])\*(?=\S)(.+?)(?<=\S)\*(?![*\w])")
+
+
+def inline(text):
+    """Inline marks on one line of plain text.
+
+    Code spans, then links, are taken out to placeholders before emphasis, so a `*` in a
+    url or a code span is never read as a mark. Emphasis only pairs marks within one text
+    run: a link's text is its own run, and a <strong> is a unit the <em> pass cannot split,
+    so the HTML is always well-formed. NUL is stripped first: it is the placeholder delimiter.
+    """
+    text = text.replace("\x00", "")
+    kept = []
+
+    def hold(fragment):
+        kept.append(fragment)
+        return f"\x00{len(kept) - 1}\x00"
+
+    def emphasis(run):
+        run = BOLD.sub(lambda m: hold("<strong>" + ITALIC.sub(r"<em>\1</em>", m.group(1)) + "</strong>"), run)
+        return ITALIC.sub(r"<em>\1</em>", run)
+
+    def link(m):
+        label, url = emphasis(esc(m.group(1))), m.group(2)
+        if re.match(r"^[a-z][a-z0-9+.-]*:", url, re.I) and not url.lower().startswith(("https:", "http:", "mailto:")):
+            return hold(label)  # no javascript: or data: links
+        return hold(f'<a href="{esc(url)}">{label}</a>')
+
+    text = re.sub(r"`([^`]+)`", lambda m: hold(f"<code>{esc(m.group(1))}</code>"), text)
+    text = LINK.sub(link, text)
+    text = emphasis(esc(text))
+    while PLACE.search(text):
+        text = PLACE.sub(lambda m: kept[int(m.group(1))], text)
+    return text
+
+
+def image(m):
+    alt, src, title = m.group(1), m.group(2), (m.group(3) or "").replace('\\"', '"')
+    label, _, caption = title.partition("|")
+    label, caption = label.strip(), caption.strip()
+    if not caption and not _:
+        label, caption = "", label
+    cap = ""
+    if label or caption:
+        parts = []
+        if label:
+            parts.append(f'<span class="label">{inline(label)}</span>')
+        if caption:
+            parts.append(f'<span class="caption">{inline(caption)}</span>')
+        cap = "<figcaption>" + " ".join(parts) + "</figcaption>"
+    return f'<figure><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">{cap}</figure>'
+
+
+def cells(line):
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|"):
+        line = line[:-1]
+    return [c.strip() for c in line.split("|")]
+
+
+def clean(md):
+    """Normalise line ends and strip NUL (the inline placeholder delimiter)."""
+    return md.replace("\r\n", "\n").replace("\x00", "")
+
+
+def unclosed(source, n):
+    return ValueError(f"{source}:{n}: code fence opened here is never closed")
+
+
+def render(md, diagram=None, source="<markdown>"):
+    """Markdown text -> HTML. `diagram(name)` returns the HTML of a ```diagram block.
+
+    An unclosed fence stops the build. A heading starts at the first column, as in sections().
+    """
+    lines = clean(md).split("\n")
+    out, para, i = [], [], 0
+
+    def flush():
+        if para:
+            out.append("<p>" + inline(" ".join(s.strip() for s in para)) + "</p>")
+            para.clear()
+
+    while i < len(lines):
+        line = lines[i]
+        s = line.strip()
+        if not s:
+            flush()
+            i += 1
+            continue
+        fence = FENCE.match(s)
+        if fence:
+            flush()
+            body, opened = [], i + 1
+            i += 1
+            while i < len(lines) and not FENCE.match(lines[i].strip()):
+                body.append(lines[i])
+                i += 1
+            if i >= len(lines):
+                raise unclosed(source, opened)
+            i += 1  # the closing fence
+            if fence.group(1) == "diagram":
+                for name in (b.strip() for b in body):
+                    if name:
+                        out.append(diagram(name) if diagram else "")
+            else:
+                out.append("<pre><code>" + esc("\n".join(body)) + "</code></pre>")
+            continue
+        if line.startswith("### "):
+            flush()
+            t = s[4:].strip()
+            out.append(f'<h3 id="{slug(t)}">{inline(t)}</h3>')
+            i += 1
+            continue
+        if line.startswith("## "):
+            flush()
+            t = s[3:].strip()
+            out.append(f'<h2 id="{slug(t)}">{inline(t)}</h2>')
+            i += 1
+            continue
+        if IMAGE.match(s):
+            flush()
+            figs = []
+            while i < len(lines) and IMAGE.match(lines[i].strip()):
+                figs.append(image(IMAGE.match(lines[i].strip())))
+                i += 1
+            # one sideways strip (theme.css .gallery: scroll-snap); a keyboard stop, as it scrolls
+            out.append('<div class="gallery" role="group" aria-label="Gallery" tabindex="0">' + "".join(figs) + "</div>")
+            continue
+        if s.startswith(">"):
+            flush()
+            q = []
+            while i < len(lines) and lines[i].strip().startswith(">"):
+                q.append(lines[i].strip()[1:].strip())
+                i += 1
+            who = ""
+            if q and q[-1].startswith("-- "):
+                who = f"<footer>{inline(q.pop()[3:].strip())}</footer>"
+            body = " ".join(x for x in q if x)
+            out.append(f"<blockquote><p>{inline(body)}</p>{who}</blockquote>")
+            continue
+        if s.startswith("|") and i + 1 < len(lines) and TABLE_RULE.match(lines[i + 1].strip()):
+            flush()
+            head = cells(s)
+            i += 2
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                rows.append(cells(lines[i]))
+                i += 1
+            th = "".join(f"<th>{inline(c)}</th>" for c in head)
+            # each cell names its column (theme.css stacks a row under 560 px, each cell under its data-label)
+            labels = [esc(plain(c)) for c in head]
+            trs = "".join("<tr>" + "".join(f'<td data-label="{labels[k]}">{inline(c)}</td>' if k < len(labels)
+                                           else f"<td>{inline(c)}</td>" for k, c in enumerate(r)) + "</tr>"
+                          for r in rows)
+            out.append(f'<div class="table"><table><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>')
+            continue
+        for pattern, tag in ((ULIST, "ul"), (OLIST, "ol")):
+            if pattern.match(s):
+                flush()
+                items = []
+                while i < len(lines) and lines[i].strip() and not FENCE.match(lines[i].strip()):
+                    m = pattern.match(lines[i].strip())
+                    if m:
+                        items.append(m.group(1))
+                    elif items and lines[i].startswith((" ", "\t")):
+                        items[-1] += " " + lines[i].strip()  # continuation line
+                    else:
+                        break
+                    i += 1
+                out.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+                break
+        else:
+            para.append(line)
+            i += 1
+    flush()
+    return "\n".join(out)
+
+
+def sections(md, source="<markdown>"):
+    """Split at `## ` headings: [(title, body)]. Text before the first heading has title ''.
+
+    Fences are read as render() reads them; an unclosed one stops the build.
+    """
+    out, title, body, fenced = [], "", [], 0
+    for n, line in enumerate(clean(md).split("\n"), 1):
+        if FENCE.match(line.strip()):
+            fenced = 0 if fenced else n
+        if not fenced and line.startswith("## "):
+            if title or "".join(body).strip():
+                out.append((title, "\n".join(body)))
+            title, body = line[3:].strip(), []
+        else:
+            body.append(line)
+    if fenced:
+        raise unclosed(source, fenced)
+    if title or "".join(body).strip():
+        out.append((title, "\n".join(body)))
+    return out
+
+
+# ---------------------------------------------------------------- hooks
+
+def hook(name):
+    """tools/<name>.py if it exists, else None."""
+    if not (TOOLS / f"{name}.py").exists():
+        return None
+    if str(TOOLS) not in sys.path:
+        sys.path.insert(0, str(TOOLS))
+    return importlib.import_module(name)
+
+
+# ---------------------------------------------------------------- fixed UI strings
+
+# Every word a page shows that is not read from a project's folder, site.toml or computed (a count, a date, a
+# code number) is one of these. tests/test_coverage.py (class Provenance) fails on any text node of a built page that is
+# none of the three, and on any literal in templates/ that is missing here. Case does not matter: theme.css sets most of them
+# in capitals.
+UI = (
+    # bar (templates/base.html)
+    "/ Portfolio", "Theme",   # the initials before it are computed from site.toml's title (initials())
+    # home
+    "Fig.", "Terrain. One peak per project. Height from commits, log scale.", "projects.", "Work",
+    "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "decisions held",
+    "decisions need work", "Method", "About", "Location", "Education",
+    # case: brief
+    "Case", "Brief", "Me", "AI", "Stack", "State", "Key decisions", "Trade-off",
+    # case: story
+    "What it is", "Why", "Insight", "Role", "Model", "Checks", "Source",
+    # case: review, outcome, what this shows
+    "Decisions in review", "Evidence", "Held", "Needs work", "Outcome", "Result", "Not measured", "Next",
+    "Status", "Started", "Updated", "Timeline", "What this shows", "Evidence trail", "Repository", "Commits",
+    "First commit", "Last commit", "Head", "Previous",
+    # aria-labels (not text nodes, kept here so every fixed word is in one list)
+    "Gallery", "no commit count",
+)
+SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
+
+
+def label_of(key):
+    """A data key as a label: `ai` -> AI, `not_measured` -> Not measured. The words are the key's own."""
+    return "AI" if key == "ai" else key.replace("_", " ").capitalize()
+
+
+# ---------------------------------------------------------------- data
+
+def load_toml(path):
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def load_projects(content, site):
+    """Every content/<id>/ with a case.toml or a facts.json, in site order: `order` first, then the rest by id.
+
+    A project with a case.toml has a page (`page` True). One with only facts.json (fetched from git, no case study
+    yet) has no page: the home lists it from facts.json and site.toml only, and its peak links nowhere."""
+    projects = []
+    for d in sorted(p for p in content.iterdir() if p.is_dir()):
+        has_case = (d / "case.toml").exists()
+        facts_file = d / "facts.json"
+        if not has_case and not facts_file.exists():
+            continue
+        case = load_toml(d / "case.toml") if has_case else {}
+        if has_case and "summary" not in case and isinstance(case.get("method", {}).get("summary"), str):
+            # content/rlx/case.toml has `summary` written after its [method] header, so TOML files it under
+            # [method]. It is the case's summary by the contract; check.py (row F3) is to reject the misplacement.
+            case["summary"] = case["method"]["summary"]
+            print(f"warning: {d / 'case.toml'}: key `summary` is under [method] (read as method.summary); shown as the "
+                  "case summary until the folder moves it above [method]", file=sys.stderr)
+        facts = json.loads(facts_file.read_text(encoding="utf-8")) if facts_file.exists() else {}
+        md_file = d / "case.md"
+        projects.append({"id": d.name, "dir": d, "case": case, "facts": facts, "page": has_case,
+                         "md": clean(md_file.read_text(encoding="utf-8")) if md_file.exists() else ""})
+    projects = display_order(projects, site)
+    for n, p in enumerate(projects, 1):
+        p["number"] = n
+        p["total"] = len(projects)
+    return projects
+
+
+def display_order(projects, site):
+    """The order every page shows the projects in: `featured` first (as the home lists them), then the rest in
+    `order`, then by id. Codes are numbered in this order, so they climb down the home and never jump."""
+    featured, order = list(site.get("featured", [])), list(site.get("order", []))
+
+    def rank(p):
+        pid = p["id"]
+        if pid in featured:
+            return (0, featured.index(pid), pid)
+        return (1, order.index(pid) if pid in order else len(order), pid)
+    return sorted(projects, key=rank)
+
+
+def short(p):
+    """The project's short code. The contract has no field for one, so it is the id upper-cased."""
+    return p["id"].upper()
+
+
+def name_of(p):
+    return p["case"].get("name", p["id"])
+
+
+def commits_of(p):
+    c = p["facts"].get("commits")
+    return c if isinstance(c, int) and not isinstance(c, bool) else None
+
+
+def terrain_input(projects):
+    """What topo.home_terrain receives: one dict per project, all read from its folder. `page` False: no link."""
+    return [{"id": p["id"], "code": short(p), "name": name_of(p), "kind": p["case"].get("kind", ""),
+             "number": p["number"], "commits": commits_of(p), "page": p["page"],
+             "href": f"work/{p['id']}/" if p["page"] else None} for p in projects]
+
+
+# ---------------------------------------------------------------- templates
+
+def template(name):
+    return (ROOT / "templates" / name).read_text(encoding="utf-8")
+
+
+def fill(text, slots):
+    """Replace {{slot}} with its value. An unknown slot stops the build."""
+    def sub(m):
+        key = m.group(1)
+        if key not in slots:
+            raise KeyError(f"template slot {{{{{key}}}}} has no value")
+        return str(slots[key])
+    return re.sub(r"\{\{\s*(\w+)\s*\}\}", sub, text)
+
+
+def plain(text):
+    """Inline Markdown marks off, for a meta description: links keep their text, `**`, `*` and backticks go."""
+    text = LINK.sub(lambda m: m.group(1), text)
+    text = text.replace("**", "").replace("`", "")
+    text = ITALIC.sub(r"\1", text)
+    return " ".join(text.split())
+
+
+def initials(title):
+    """The bar's initials: the first letter of each word of site.toml's `title` ("Pedro Canário" -> PC)."""
+    return "".join(w[0] for w in title.split() if w[:1].isalpha()).upper()
+
+
+def page(site, title, description, root, body, path="", share=""):
+    """`path` and `share` are relative to the site root. og:url, og:image and the canonical link are absolute,
+    from site.toml's `url`; with no `url` they are left out, never emitted relative."""
+    base = site.get("url", "").strip()
+    tags = ""
+    if base:
+        base = base if base.endswith("/") else base + "/"
+        tags = (f'<link rel="canonical" href="{esc(base + path)}">\n'
+                f'<meta property="og:url" content="{esc(base + path)}">')
+        if share:
+            tags += f'\n<meta property="og:image" content="{esc(base + share)}">'
+    return fill(template("base.html"), {
+        "title": esc(title), "description": esc(plain(description)), "root": root, "body": body,
+        "share": tags, "initials": esc(initials(site.get("title", "")))})
+
+
+def number(p):
+    """`01 / 05`: the project's place in the display order (display_order), of all projects."""
+    return f"{p['number']:02d} / {p['total']:02d}"
+
+
+def code(p):
+    return f'<span class="n">{number(p)}</span> <span class="sc">{esc(short(p))}</span>'
+
+
+def stamp(rule, word, uid, fit=False):
+    """The round stamp of PLAN §6 (theme.css: svg.stamp): `rule` runs round the ring, `word` sits in the
+    middle. It carries a project's rule, read from its folder by the template that places it, and never
+    claims a check that did not run. `uid` keeps the ring path's id unique on its page. `fit` spreads the text
+    evenly round the whole ring (textLength), so a repeated rule closes on itself."""
+    ring = f"stamp-{esc(uid)}"
+    return (f'<svg class="stamp" viewBox="0 0 100 100" role="img" aria-label="{esc(word)}: {esc(rule)}">'
+            '<circle class="disc" cx="50" cy="50" r="48"/><circle class="ring" cx="50" cy="50" r="46"/>'
+            f'<path id="{ring}" d="M50 12a38 38 0 1 1-.1 0" fill="none"/>'
+            f'<text><textPath href="#{ring}"{RING_FIT if fit else ""}>{esc(rule)}</textPath></text>'
+            f'<text class="m" x="50" y="55" text-anchor="middle">{esc(word)}</text></svg>')
+
+
+# The ring text is 9.2 units of a 100-unit viewBox drawn 120 px wide (theme.css svg.stamp): 11 px at 1:1 (tests).
+STAMP_TEXT = 9.2    # units; theme.css `.stamp text` sets the same size
+STAMP_RING = int(2 * 3.14159 * 38 / (STAMP_TEXT * (0.62 + 0.05)))   # characters the ring holds: 38 (Space Mono)
+STAMP_MIN = 30      # a shorter rule is repeated until it is at least this long, so the ring reads as text
+RING_FIT = ' textLength="238" lengthAdjust="spacing"'   # 2 pi 38: the ring path's length
+
+
+def case_stamp(p):
+    """The stamp on a case page: the project's first key decision that the record holds (verdict `held`), its
+    title round the ring (repeated to close it) and its verdict in the middle. A verdict is the folder's own; the
+    stamp claims nothing that is not in [[decisions]]. No held key decision, or a title too long: no stamp."""
+    d = next((d for d in p["case"].get("decisions", []) if d.get("key") and d.get("verdict") == "held"), None)
+    if not d or not d.get("title") or len(d["title"]) + 3 > STAMP_RING:
+        return ""
+    unit = d["title"].rstrip(".") + " · "
+    times = max(1, -(-STAMP_MIN // len(unit)))
+    while times > 1 and len(unit) * times > STAMP_RING:
+        times -= 1
+    return stamp(unit * times, d["verdict"], p["id"], fit=True)
+
+
+# ---------------------------------------------------------------- home
+
+THESIS_MARK = re.compile(r"(?<![*\w])\*(?=\S)([^*]+?)(?<=\S)\*(?![*\w])")
+
+
+def thesis_html(text):
+    """The thesis, one orange word: the one the text marks with *...* (the stars are not shown), else its last word.
+    No word is added."""
+    m = THESIS_MARK.search(text)
+    if m:
+        return (esc(text[:m.start()]) + f"<em>{esc(m.group(1))}</em>" + esc(text[m.end():])).strip()
+    head, _, last = text.strip().rpartition(" ")
+    return (esc(head) + " " if head else "") + f"<em>{esc(last)}</em>"
+
+
+def project_row(p, site, short_row=False):
+    c, pid = p["case"], esc(p["id"])
+    cls = "project-short" if short_row else "project"
+    if p["page"]:
+        first = (c.get("stats") or [{}])[0]
+        fact = (f'<p class="fact"><span class="value">{inline(first.get("value", ""))}</span> '
+                f'<span class="stat-label">{inline(first.get("label", ""))}</span></p>') if first else ""
+        return (f'<li class="{cls}" id="p-{pid}"><a href="work/{pid}/">'
+                f'<span class="code">{number(p)}</span><h3>{esc(name_of(p))}</h3>'
+                f'<span class="kind">{esc(c.get("kind", ""))}</span>{fact}</a></li>')
+    # facts.json only: code, id, commit count, the fixed note, and the public repo when site.toml links repos
+    n = commits_of(p)
+    fact = (f'<p class="fact"><span class="value">{n}</span> <span class="stat-label">commits</span></p>'
+            if n is not None else "")
+    repo = p["facts"].get("repo", "")
+    link = (f' <a class="repo" href="https://github.com/{esc(repo)}">Repo</a>'
+            if site.get("about", {}).get("link_repos") and re.fullmatch(r"[\w.-]+/[\w.-]+", repo or "") else "")
+    return (f'<li class="{cls} pending" id="p-{pid}"><div class="row">'
+            f'<span class="code">{number(p)}</span><h3>{esc(name_of(p))}</h3>'
+            f'<span class="kind">No case study yet</span>{fact}{link}</div></li>')
+
+
+def method_tiles(projects, featured):
+    """The method in six tiles, one per [shows] key: each takes its sentence from the featured case studies in
+    turn (round robin, in `featured` order), so all of them speak and none twice in a row. Computed from data: a
+    key no case study states gets no tile, and with no case study the band is left out."""
+    cases = [p for p in featured if p["page"] and p["case"].get("shows")]
+    if not cases:
+        return ""
+    tiles, n = [], 0
+    for key in SHOWS_ORDER:
+        for k in range(len(cases)):
+            q = cases[(n + k) % len(cases)]
+            text = q["case"]["shows"].get(key)
+            if text:
+                tiles.append(f'<li><span class="label">{label_of(key)}</span><p>{inline(text)}</p>'
+                             f'<span class="code">{esc(short(q))}</span></li>')
+                n = (n + k + 1) % len(cases)
+                break
+    return ('<section class="band" id="method"><h2>Method</h2>'
+            f'<ul class="tiles">{"".join(tiles)}</ul></section>') if tiles else ""
+
+
+def about_html(site):
+    a = site.get("about", {})
+    if not a:
+        return ""
+    url = a.get("linkedin", "")
+    rows = [("Location", esc(a.get("location", ""))), ("Education", esc(a.get("education", "")))]
+    meta = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v)
+    link = (f'<ul class="links"><li><a href="{esc(url)}">{esc(re.sub(r"^https://(www.)?", "", url))}</a></li></ul>'
+            if url.startswith("https://") else "")
+    contact = a.get("contact", "")
+    if contact:
+        link = link.replace("</ul>", f'<li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>') \
+            if link else f'<ul class="links"><li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>'
+    return ('<section class="band" id="about"><h2>About</h2>'
+            f'<p class="headline">{inline(a.get("headline", ""))}</p><p>{inline(a.get("bio", ""))}</p>'
+            f'<dl>{meta}</dl>{link}</section>')
+
+
+def home(site, projects, topo):
+    by_id = {p["id"]: p for p in projects}
+    featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
+    others = [p for p in projects if p not in featured]
+    cases = [p for p in projects if p["page"]]
+    decisions = [d for p in cases for d in p["case"].get("decisions", [])]
+    commits = [n for n in map(commits_of, projects) if n is not None]
+
+    totals = [(len(projects), "projects"), (len(cases), "case studies")]
+    if commits:
+        totals.append((sum(commits), "commits"))
+    if decisions:
+        totals += [(sum(d.get("verdict") == "held" for d in decisions), "decisions held"),
+                   (sum(d.get("verdict") == "needs work" for d in decisions), "decisions need work")]
+
+    body = fill(template("home.html"), {
+        "thesis": thesis_html(site.get("thesis", "")),
+        "stance": inline(site.get("stance", "")),
+        "count": f"{len(projects):02d}",
+        "shown": f"{len(featured):02d} / {len(projects):02d}",
+        "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
+        "projects": "".join(project_row(p, site) for p in featured),
+        "more": f'<ul class="more">{"".join(project_row(p, site, True) for p in others)}</ul>' if others else "",
+        "totals": "".join(f'<li><span class="value">{n}</span> {w}</li>' for n, w in totals),
+        "method": method_tiles(projects, featured),
+        "about": about_html(site),
+    })
+    first = next((s for s in map(share_shot, featured + projects) if s), "")
+    return page(site, site.get("title", ""), site.get("thesis", ""), "./", body, path="", share=first)
+
+# ---------------------------------------------------------------- case
+
+def shots(p):
+    """The project's shots in the order case.md uses them, as paths relative to the site root."""
+    found = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)', p["md"])
+    return [f"work/{p['id']}/{s}" for s in found]
+
+
+def share_shot(p):
+    """The share image: the first shot that is neither a mockup (m-*) nor a v1 screen (v1-*), else the first shot."""
+    found = shots(p)
+    keep = [s for s in found if not re.match(r"(m|v1)-", s.rsplit("/", 1)[-1])]
+    return (keep or found or [""])[0]
+
+
+def check_diagrams(p, viz):
+    """Every diagrams/*.json of a project, named in case.md or not: valid JSON with a caption, a source and a known
+    kind, and (with viz) drawn once, so a bad id or an unknown key stops the build too. An error names the file.
+    Returns {name: svg}. The contract's required diagrams (ia, loop, a decision) are check.py's (row F3), not this."""
+    out = {}
+    d = p["dir"] / "diagrams"
+    for f in sorted(d.glob("*.json")) if d.is_dir() else []:
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError as e:
+            raise ValueError(f"{f}: not valid JSON: {e}") from e
+        if not isinstance(data, dict):
+            raise ValueError(f"{f}: a diagram is a JSON object")
+        for key in ("caption", "source"):
+            if not isinstance(data.get(key), str) or not data[key].strip():
+                raise ValueError(f"{f}: the diagram has no {key}; every diagram carries a caption and a source")
+        if not isinstance(data.get("kind"), str) or not data["kind"].strip():
+            raise ValueError(f"{f}: the diagram has no kind")
+        try:
+            out[f.stem] = (data, viz.render(f.stem, data) if viz else "")
+        except ValueError as e:
+            raise ValueError(f"{f}: {e}") from e
+    return out
+
+
+def scrolls(svg, viz):
+    """True when a drawing is wider than the frame it was drawn for (the phone one past NARROW, the wide one past
+    WIDE): only then does the frame scroll, so only then is it a stop for the keyboard."""
+    if not viz:
+        return False
+    for which, w in re.findall(r'<svg class="viz [^"]*\b(viz-[nw1])" viewBox="[^"]*" width="([\d.]+)"', svg):
+        if float(w) > (viz.NARROW if which == "viz-n" else viz.WIDE) + 0.05:
+            return True
+    return False
+
+
+def diagram_html(p, viz):
+    """The ```diagram blocks of one case page, numbered FIG. 01, 02 ... in the order the page shows them. Every file
+    of diagrams/ was checked and drawn by check_diagrams before this (CONTRACT.md: every diagram has a caption and a
+    source). The frame is a labelled group; it takes the keyboard only when its drawing is wider than it."""
+    count = [0]
+    drawn = check_diagrams(p, viz)
+
+    def render_one(name):
+        f = p["dir"] / "diagrams" / f"{name}.json"
+        if name not in drawn:
+            raise FileNotFoundError(f"{p['id']}: case.md names diagram {name!r}, {f} does not exist")
+        data, svg = drawn[name]
+        count[0] += 1
+        fig = f"FIG. {count[0]:02d}"
+        tab = ' tabindex="0"' if scrolls(svg, viz) else ""
+        return (f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{esc(data.get("kind", ""))}">'
+                f'<div class="frame" role="group"{tab} aria-label="{fig}">{svg}</div>'
+                f'<figcaption><span class="fig-n">{fig}</span> {esc(data["caption"])}'
+                f' <span class="source">Source: {esc(data["source"])}</span></figcaption></figure>')
+    return render_one
+
+
+def dl(pairs, cls=""):
+    rows = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in pairs if v)
+    return f'<dl class="{cls}">{rows}</dl>' if cls else f"<dl>{rows}</dl>"
+
+
+def check_https(p):
+    """PLAN §4: every link is https. An http:// one in [links] or [[evidence]] stops the build, naming file and key."""
+    f = p["dir"] / "case.toml"
+    for k, url in p["case"].get("links", {}).items():
+        if isinstance(url, str) and url.lower().startswith("http://"):
+            raise ValueError(f"{f}: links.{k} is http://; PLAN §4: every link is https")
+    for n, e in enumerate(p["case"].get("evidence", [])):
+        if str(e.get("url", "")).lower().startswith("http://"):
+            raise ValueError(f"{f}: evidence[{n}].url is http://; PLAN §4: every link is https")
+
+
+def check_sections(p, titles):
+    """Every decision's `section` names a `## ` heading of case.md, or its insight would have nowhere to go."""
+    for n, d in enumerate(p["case"].get("decisions", [])):
+        if d.get("section") and d["section"] not in titles:
+            raise ValueError(f"{p['dir'] / 'case.toml'}: decisions[{n}] ({d.get('title', '')!r}) names section "
+                             f"{d['section']!r}, which is no ## heading of {p['dir'] / 'case.md'}")
+
+
+def links_html(links):
+    return "".join(f'<li><a href="{esc(url)}">{esc(label_of(k))}</a></li>' for k, url in links.items()
+                   if isinstance(url, str) and url.startswith("https://"))
+
+
+def verdict_tag(d):
+    verdict = d.get("verdict", "")
+    return f'<span class="verdict {"needs-work" if verdict == "needs work" else "held"}">{esc(verdict)}</span>'
+
+
+def decision_html(d, full, level=4):
+    """`level`: the heading under its band's h2 (h3 in the brief, under Key decisions; h4 under Held, Needs work)."""
+    parts = [f"<h{level}>{verdict_tag(d)} {inline(d.get('title', ''))}</h{level}>"]
+    parts.append(f"<p>{inline(d.get('what', ''))}</p>")
+    parts.append(f'<p class="tradeoff"><span class="label">Trade-off</span> {inline(d.get("tradeoff", ""))}</p>')
+    if full:
+        parts.append(f'<p class="evidence"><span class="label">Evidence</span> {inline(d.get("evidence", ""))}</p>')
+        parts.append(f'<p class="insight"><span class="label">Insight</span> {inline(d.get("insight", ""))}</p>')
+    return '<article class="decision">' + "".join(parts) + "</article>"
+
+
+def day(v):
+    """A TOML date or a git timestamp as its ISO day, as written in the data."""
+    return str(v)[:10] if v else ""
+
+
+def case_page(p, prev, nxt, topo, viz, site=None):
+    site = site or {}
+    c = p["case"]
+    decisions = c.get("decisions", [])
+
+    stats = "".join(f'<li><span class="value">{inline(s.get("value", ""))}</span> '
+                    f'<span class="stat-label">{inline(s.get("label", ""))}</span></li>' for s in c.get("stats", []))
+    role = c.get("role", {})
+    keys = "".join(decision_html(d, False, 3) for d in decisions if d.get("key"))
+
+    story = []
+    draw = diagram_html(p, viz)
+    source = f"content/{p['id']}/case.md"
+    parts = sections(p["md"], source=source)
+    check_sections(p, {t for t, _ in parts if t})
+    check_https(p)
+    lead_at = next((t for t, _ in parts if t == "Problem"), parts[0][0] if parts else "")
+    for title, body in parts:
+        inner = render(body, diagram=draw, source=source)
+        notes = "".join(f'<aside class="insight"><span class="label">Insight</span> '
+                        f'<span class="title">{inline(d.get("title", ""))}</span> {inline(d.get("insight", ""))}</aside>'
+                        for d in decisions if title and d.get("section") == title and d.get("insight"))
+        lead = ""
+        if title == lead_at:
+            lead = dl([("What it is", inline(c.get("line", ""))), ("Why", inline(c.get("why", "")))], "lead")
+        extra = ""
+        if title == "Orchestration":
+            orch = "".join(f'<tr><td data-label="Role">{inline(o.get("role", ""))}</td>'
+                           f'<td data-label="Model">{inline(o.get("model", ""))}</td>'
+                           f'<td data-label="Why">{inline(o.get("why", ""))}</td></tr>' for o in c.get("orchestration", []))
+            checks = "".join(f"<li><strong>{inline(k.get('name', ''))}</strong> {inline(k.get('what', ''))}</li>"
+                             for k in c.get("checks", []))
+            if orch:
+                extra += ('<div class="table"><table><thead><tr><th>Role</th><th>Model</th><th>Why</th></tr>'
+                          f"</thead><tbody>{orch}</tbody></table></div>")
+            if checks:
+                extra += f'<h3 id="checks">Checks</h3><ul class="checks">{checks}</ul>'
+        head = f'<h2 id="{slug(title)}">{inline(title)}</h2>' if title else ""
+        story.append(f'<section class="band story" id="s-{slug(title)}">{head}{lead}{inner}{extra}{notes}</section>')
+
+    held = "".join(decision_html(d, True) for d in decisions if d.get("verdict") == "held")
+    work = "".join(decision_html(d, True) for d in decisions if d.get("verdict") == "needs work")
+
+    out = c.get("outcome", {})
+    timeline = "".join(f"<li><span class=\"at\">{inline(t.get('at', ''))}</span> <span>{inline(t.get('text', ''))}</span></li>"
+                       for t in c.get("timeline", []))
+    shows = c.get("shows", {})
+    ordered = [k for k in SHOWS_ORDER if k in shows] + [k for k in shows if k not in SHOWS_ORDER]
+    evidence = "".join(f'<li><a href="{esc(e.get("url", ""))}">{inline(e.get("label", ""))}</a></li>'
+                       for e in c.get("evidence", []) if str(e.get("url", "")).startswith("https://"))
+    f = p["facts"]
+    repo = f.get("repo", "")
+    repo_link = (f'<a href="https://github.com/{esc(repo)}">{esc(repo)}</a>'
+                 if site.get("about", {}).get("link_repos") and re.fullmatch(r"[\w.-]+/[\w.-]+", repo or "")
+                 else esc(repo))
+    record = dl([("Repository", repo_link), ("Commits", esc(str(commits_of(p) or ""))),
+                 ("First commit", day(f.get("first_commit"))), ("Last commit", day(f.get("last_commit"))),
+                 ("Head", esc(str(f.get("head", ""))[:7]))])
+    links = links_html(c.get("links", {}))
+
+    def nav(q, rel, word):
+        if not q:
+            return ""
+        return (f'<a class="{rel}" rel="{rel}" href="../{esc(q["id"])}/">'
+                f'<span class="code">{word} · {number(q)}</span> {esc(name_of(q))}</a>')
+
+    body = fill(template("case.html"), {
+        "terrain": topo.case_terrain(p["id"]) if topo else "",
+        "number": number(p),
+        "short": esc(short(p)),
+        "kind": esc(c.get("kind", "")),
+        "status": esc(c.get("status", "")),
+        "name": esc(name_of(p)),
+        "stamp": case_stamp(p),
+        "summary": inline(c.get("summary", "")),
+        "stats": stats,
+        "role": dl([("Me", inline(role.get("me", ""))), ("AI", inline(role.get("ai", ""))),
+                    ("Stack", inline(role.get("stack", ""))), ("State", inline(role.get("state", "")))], "role"),
+        "key_decisions": keys,
+        "links": f'<ul class="links">{links}</ul>' if links else "",
+        "story": "".join(story),
+        "held": held,
+        "needs_work": work,
+        "outcome": dl([("Result", inline(out.get("result", ""))), ("Evidence", inline(out.get("evidence", ""))),
+                       ("Not measured", inline(out.get("not_measured", ""))), ("Next", inline(out.get("next", "")))]),
+        "dates": dl([("Status", esc(c.get("status", ""))), ("Started", day(c.get("started"))),
+                     ("Updated", day(c.get("updated")))], "meta"),
+        "timeline": timeline,
+        "shows": dl([(label_of(k), inline(shows[k])) for k in ordered]),
+        "evidence": evidence,
+        "record": record,
+        "prev": nav(prev, "prev", "Previous"),
+        "next": nav(nxt, "next", "Next"),
+    })
+    share = share_shot(p)
+    title = " · ".join(x for x in (name_of(p), c.get("kind", ""), site.get("title", "")) if x)
+    return page(site, title, c.get("summary") or c.get("line", ""),
+                "../../", body, path=f"work/{p['id']}/", share=share)
+
+# ---------------------------------------------------------------- build
+
+STYLE_LINK = re.compile(r'<link\b[^>]*rel="stylesheet"[^>]*>', re.I)
+
+
+def only_stylesheet(path):
+    """Hard rule 3: a page links theme.css and nothing else, and carries no CSS of its own."""
+    text = path.read_text(encoding="utf-8")
+    links = STYLE_LINK.findall(text)
+    bad = [l for l in links if not re.search(r'href="(?:\./|(?:\.\./)*)theme\.css"', l)]
+    if len(links) != 1 or bad or re.search(r"<style\b|\sstyle=", text, re.I):
+        raise ValueError(f"{path}: hard rule 3, theme.css must be the only stylesheet and no page has its own CSS")
+
+
+def build(root=ROOT, out=None):
+    """Write the site to `out` (default root/site). Returns the list of page paths written."""
+    root = pathlib.Path(root)
+    out = pathlib.Path(out) if out else root / "site"
+    global ROOT
+    saved, ROOT = ROOT, root
+    try:
+        site = load_toml(root / "site.toml")
+        projects = load_projects(root / "content", site)
+        topo, viz = hook("topo"), hook("viz")
+
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir(parents=True)
+        # Hard rule 3: design/theme.css is the one stylesheet. It is copied as site/theme.css, and
+        # only_stylesheet() below stops the build if a page carries any other CSS.
+        shutil.copyfile(root / "design" / "theme.css", out / "theme.css")
+        if (root / "design" / "fonts").is_dir():
+            shutil.copytree(root / "design" / "fonts", out / "fonts")
+        (out / ".nojekyll").write_text("", encoding="utf-8")
+
+        written = [out / "index.html"]
+        (out / "index.html").write_text(home(site, projects, topo), encoding="utf-8")
+        pages = [p for p in projects if p["page"]]   # previous and next run over the projects with a page
+        for n, p in enumerate(pages):
+            prev = pages[n - 1] if n > 0 else None
+            nxt = pages[n + 1] if n + 1 < len(pages) else None
+            d = out / "work" / p["id"]
+            d.mkdir(parents=True)
+            if (p["dir"] / "shots").is_dir():
+                shutil.copytree(p["dir"] / "shots", d / "shots")
+            (d / "index.html").write_text(case_page(p, prev, nxt, topo, viz, site), encoding="utf-8")
+            written.append(d / "index.html")
+        for w in written:
+            only_stylesheet(w)
+        return written
+    finally:
+        ROOT = saved
+
+
+def main():
+    written = build()
+    for w in written:
+        print("built", w.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()

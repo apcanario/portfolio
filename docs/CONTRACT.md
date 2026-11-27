@@ -134,11 +134,11 @@ Every diagram has `kind`, `caption` and `source` (what it was read from, and whe
     sitemap    {"root": {"label", "note"?, "state"?: live|planned|cut, "children"?: [...]}}
     decision   {"tree": {"ask", "yes": node, "no": node}}   a node is another question or {"end", "note"?}
     loop       {"roles": [{"who", "job"}]}
-    flow       {"steps": [{"label", "note"?}]}
+    flow       {"steps": [{"label", "note"?, "branches"?: [{"label", "when"?, "note"?}]}]}   a branch leaves its step to the side
     system     {"lanes": [{"name", "nodes": [{"id", "label"}]}], "edges": [{"from", "to", "label"?}]}
     states     {"states": [{"id", "label"}], "moves": [{"from", "to", "on"}]}
     timeline   {"events": [{"at", "text"}]}
-    compare    {"rows": [{"label", "value", "note"?}]}
+    compare    {"rows": [{"label", "value", "note"?}]}   all values numbers: bars to scale; any text value: a ruled table
 
 ## shots/
 

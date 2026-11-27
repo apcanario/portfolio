@@ -1,0 +1,495 @@
+/* Portfolio theme. The one stylesheet of the site (README hard rule 3); tools/build.py copies it to site/theme.css.
+   PLAN §6: brutalist Swiss in the manner of 1990s outdoor technical gear graphics. Orange, off-black, off-white.
+   Topographic lines. Light and dark. Approved look: docs/style-reference.jpg.
+
+   Themes. Light and dark follow the device (prefers-color-scheme) unless <html data-theme="light|dark"> says
+   otherwise: the bar's switch (templates/base.html) sets it and keeps the choice in localStorage. Without script
+   the switch stays hidden and the device decides. The dark tokens are written twice (media query and override);
+   tools/contrast.py checks that the two copies agree.
+
+   Orange. #FF5A1F passes 4.5:1 on the dark ground (5.97) and fails on the light one (2.64). So orange text is
+   drawn through the --hi tokens: in dark, orange text on the ground; in light, an orange block behind off-black
+   text. Orange blocks keep off-black text in both themes.
+
+   Contrast. tools/contrast.py reads the pairs below and measures each in both themes; under 4.5:1 fails. It then
+   measures each real use (USES in contrast.py): the colours the rules below give an element and its ground, the
+   peak cross as a mark (3:1), the labels on their halo and plate, and lists the pairs that cannot occur.
+   @pairs --ink/--ground --quiet/--ground --ground/--ink --on-orange/--orange --hi-fg/--hi-bg --stamp-fg/--stamp-bg
+
+   Class hooks (for C1 and the templates):
+     layout      .bar .bar-home .theme-switch  main  .band (edge to edge, 3 px rule under it)  .band > h2 (the band's
+                 head bar)  .block (orange band)  .hero  .terrain-band (.case-terrain on a case page)  .fig .fig-n
+                 No text sits on a terrain: the hero is a band of its own; the .fig caption is a solid plate.
+     type        .display (condensed black uppercase headline)  .hi (one orange word or number)  .big (block numeral)
+                 .code .kind .label .at .source .count .unit (mono labels)  .line .summary .stance
+     lists       .projects > .project (row: a > .code h3 .kind p.fact; .pending: div.row, no link, a.repo)  .more >
+                 .project-short  .stats (ruled cells: .value .stat-label; 2 across on a phone, 4 from 768 px)  .totals
+                 .tiles (the method: li > .label p .code)  .links  .evidence  .checks  .timeline (.at)  .pager (.prev .next)
+     brief       .brief > p.head (.n .sc .r: the band head, .r set right; a p, so the name is the page's first heading)
+                 h2.sub (Key decisions)  .brief-head (the name, its .kind .status and the
+                 stamp)  dl.role  .decisions.key (compact)  dl.lead (what it is, why: top of Problem)  dl.meta
+     about       #about .headline
+     decisions   .decisions > .decision (h4, h3 in the brief, > .verdict + title; .tradeoff .evidence .insight with .label)  .verdict.held
+                 .verdict.needs-work  aside.insight (.label .title)
+     figures     .gallery (one sideways scroll-snap strip) > figure (img, figcaption .label .caption)  figure.diagram > .frame (scrolls) > svg.viz
+                 (.viz-n phone, .viz-w wide) + figcaption (.fig-n "FIG. 01", the caption, .source)
+     diagram     tools/viz.py inside svg.viz: g.box > rect (.node .dash .cut .solid .plate .num-bg) + text (.t-label
+                 .t-body .t-note .t-link .t-tag .t-num .t-on .t-onnote .t-ontag); path.wire .rule, path.head (orange
+                 arrowhead on its --x-edge), rect.lane .tick .track .bar .bar.peak
+                 .table > table (real tables; below 560 px each row is a block, each cell under its td[data-label])
+     stamp       svg.stamp: circle.disc (the ground of the stamp), circle.ring, text (round text on a textPath),
+                 text.m (the middle word). Carries a project's rule; never claims a check that did not run.
+     terrain     tools/topo.py: svg.topo (.topo-home | .topo-case, each as .topo-n narrow and .topo-w wide),
+                 g.lines > g.sw.gNN (one per core, transform-origin at the core; gNN its swell) > path.c (.idx every
+                 fourth level),
+                 g.peaks > .pk (path.xo the edge and path.x the cross, text the code, rect.vb + text.v the commit
+                 count or an en dash)
+
+   Motion (PLAN §6, Pedro's rule from Academy, 21 Nov 2026): the core stays fixed and each line moves away from it in
+   proportion to its distance from it: each core's group of lines scales about the core from 1 to 1 + --topo-grow and
+   back, over --topo-breath each way, so a point r from the core moves r x --topo-grow. Each group's --topo-grow is
+   its class .g20 to .g60 (thousandths), chosen by tools/topo.py at build time so no two lines cross at full swell
+   (tests); --topo-grow in :root is the ceiling. The frame, the crosses and the labels never move. Under prefers-reduced-motion nothing moves. CSS only.
+
+   Carried over from Academy (design/theme.css 6.15, kit/viz.py): the contour method (marching squares, the swell
+   about the core with transform-box view-box), the 4 px spacing steps, figures scrolling inside their frame on a
+   phone, figure text without ligatures. */
+
+@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
+  src: url(fonts/archivo-latin-wdth-normal.woff2) format("woff2-variations"), url(fonts/archivo-latin-wdth-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
+  src: url(fonts/archivo-latin-ext-wdth-normal.woff2) format("woff2-variations"), url(fonts/archivo-latin-ext-wdth-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Space Mono"; font-style: normal; font-display: swap; font-weight: 400;
+  src: url(fonts/space-mono-latin-400-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Space Mono"; font-style: normal; font-display: swap; font-weight: 400;
+  src: url(fonts/space-mono-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Space Mono"; font-style: normal; font-display: swap; font-weight: 700;
+  src: url(fonts/space-mono-latin-700-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Space Mono"; font-style: normal; font-display: swap; font-weight: 700;
+  src: url(fonts/space-mono-latin-ext-700-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* ---------------------------------------------------------------- tokens */
+
+:root {
+  /* the three colours */
+  --orange: #FF5A1F;
+  --on-orange: #161614;
+  /* light (the default) */
+  --ground: #EFECE3;
+  --ink: #161614;
+  --quiet: #5E5B53;
+  --hi-fg: #161614;
+  --hi-bg: #FF5A1F;
+  --stamp-fg: #161614;
+  --stamp-bg: #FF5A1F;
+  --x-edge: #161614;   /* the edge under the orange peak cross: ink in light, so the mark keeps 3:1 */
+  --topo-a: .5;        /* terrain lines */
+  --topo-ai: .9;       /* every fourth line */
+  /* type */
+  --sans: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --mono: "Space Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* structure */
+  --band-rule: 3px;
+  --row-rule: 1.5px;
+  --pad: 14px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --measure: 40rem;
+  /* motion */
+  --topo-grow: .06;
+  --topo-breath: 8s;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #131311;
+    --ink: #ECE8DE;
+    --quiet: #9A968B;
+    --hi-fg: #FF5A1F;
+    --hi-bg: transparent;
+    --stamp-fg: #FF5A1F;
+    --stamp-bg: transparent;
+    --x-edge: #131311;
+    --topo-a: .45;
+    --topo-ai: .85;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #131311;
+  --ink: #ECE8DE;
+  --quiet: #9A968B;
+  --hi-fg: #FF5A1F;
+  --hi-bg: transparent;
+  --stamp-fg: #FF5A1F;
+  --stamp-bg: transparent;
+  --x-edge: #131311;
+  --topo-a: .45;
+  --topo-ai: .85;
+  color-scheme: dark;
+}
+@media (min-width: 768px) { :root { --pad: 32px; } }
+
+/* ---------------------------------------------------------------- base */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--ground); }
+body { margin: 0; background: var(--ground); color: var(--ink);
+  font: 400 17px/1.5 var(--sans); font-stretch: 100%; overflow-wrap: break-word; }
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+img, svg { display: block; max-width: 100%; }
+p, ul, ol, dl, figure, blockquote, table { margin: 0 0 var(--s4); }
+ul, ol { padding-left: 1.2em; }
+strong, b { font-weight: 800; }
+code, pre { font-family: var(--mono); font-size: .86em; }
+pre { padding: var(--s3); border: var(--row-rule) solid var(--ink); overflow-x: auto; white-space: pre-wrap; }
+
+/* headings */
+h1, h2, h3, h4 { margin: 0; line-height: 1; overflow-wrap: anywhere; }
+h1, .display { font-weight: 900; font-stretch: 68%; text-transform: uppercase; letter-spacing: -.02em;
+  font-size: clamp(64px, 22vw, 168px); line-height: .84; margin: 0 0 var(--s4); }
+h3 { font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: 28px; line-height: .95;
+  letter-spacing: -.01em; margin: var(--s6) 0 var(--s3); }
+h4, .decision h3 { font-weight: 800; font-size: 17px; line-height: 1.3; margin: 0 0 var(--s2); font-stretch: 100%;
+  text-transform: none; letter-spacing: 0; }
+
+/* the one orange word or number: orange text on dark, an orange block on light */
+.hi, h1 em, .display em { font-style: normal; color: var(--hi-fg); background: var(--hi-bg);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* mono labels */
+.code, .kind, .label, .at, .source, .unit, .fig, .stat-label, .count:not(.big) {
+  font-family: var(--mono); font-size: 11px; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase;
+  font-variant-ligatures: none; }
+.kind, .source, .stat-label { color: var(--quiet); }
+.label { font-weight: 700; }
+
+/* ---------------------------------------------------------------- bar */
+
+.bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s3); min-height: 44px; padding: 0 var(--pad); background: var(--ground);
+  border-bottom: var(--band-rule) solid var(--ink);
+  font: 700 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.bar a { text-decoration: none; padding: var(--s3) 0; }
+.theme-switch { font: 700 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  background: var(--ink); color: var(--ground); border: 0; border-radius: 0; padding: 6px 8px; min-width: 52px;
+  min-height: 28px; }
+.theme-switch[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- bands */
+
+main { display: block; }
+.band { position: relative; padding: 0 var(--pad) var(--s5); border-bottom: var(--band-rule) solid var(--ink); }
+.band > p, .band > ul:not(.projects):not(.stats):not(.totals):not(.tiles), .band > ol, .band > dl, .band > blockquote,
+.band > aside, .band > h3, .band > h4 { max-width: var(--measure); }
+/* the band's head: a mono bar ruled edge to edge */
+.band > h2, .band > p.head { margin: 0 calc(var(--pad) * -1) var(--s5); padding: var(--s3) var(--pad);
+  border-bottom: var(--band-rule) solid var(--ink); max-width: none;
+  font: 700 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.band > h2 .r, .band > p.head .r { float: right; }
+.band > h2 .n, .band > h2 .sc, .band > p.head .n, .band > p.head .sc { margin-left: .4em; }
+/* a case page has one h1, the name: the brief's head bar above it is a p.head, and Key decisions is an h2.sub set
+   as a sub-head, its decisions h3 (h4 under Held and Needs work) */
+.band > h2.sub { margin: var(--s4) 0 var(--s2); padding: 0; border: 0; font: 900 22px/.95 var(--sans);
+  font-stretch: 75%; letter-spacing: -.01em; text-transform: uppercase; max-width: var(--measure); }
+.band + .band { margin-top: 0; }
+
+.hero { padding-top: var(--s5); }
+.hero .code { margin-bottom: var(--s3); }
+.hero .line { font-size: 19px; line-height: 1.35; max-width: 32rem; }
+
+/* orange band: off-black text on orange in both themes. An orange word or number inside it would be orange on
+   orange (dark) or vanish (light): there it turns into an off-black plate with orange text (5.81:1). */
+.block { background: var(--orange); color: var(--on-orange); border-bottom-color: var(--ink); }
+.block .hi, .block .value, .block .fig-n, .block h1 em, .block .display em { color: var(--orange); background: var(--on-orange); }
+.stance-band { display: grid; grid-template-columns: auto 1fr; gap: var(--s4); align-items: end;
+  padding-top: var(--s3); padding-bottom: var(--s3); }
+.big { font-weight: 900; font-stretch: 62%; font-size: 120px; line-height: .78; letter-spacing: -.03em; }
+.stance { margin: 0; padding-bottom: var(--s1); font: 700 12px/1.4 var(--mono); letter-spacing: .06em;
+  text-transform: uppercase; max-width: 22rem; }
+.stance .unit { font-size: inherit; }
+
+/* ---------------------------------------------------------------- terrain */
+
+.terrain { position: relative; height: 300px; overflow: hidden; }
+.terrain-band { padding: 0; }
+/* the case band takes its drawing's proportion (tools/topo.py CASE_N 412 x 180, CASE_W 1200 x 300), so the whole
+   terrain shows edge to edge, never cropped, its project's peak in the middle */
+.terrain-band.case-terrain .terrain { height: auto; aspect-ratio: 412 / 180; }
+/* the home's phone drawing (412 x 300) keeps its proportion past 412 px, so it is never cropped top and bottom: a peak
+   placed clear of the Fig. plate stays clear of it, and none is cut off */
+@media (max-width: 767px) { .terrain-band:not(.case-terrain) .terrain { height: max(300px, calc(100vw * 300 / 412)); } }
+.terrain > svg.topo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.topo-w { display: none !important; }
+@media (min-width: 768px) {
+  .topo-n { display: none !important; }
+  .topo-w { display: block !important; }
+  .terrain-band .terrain { height: clamp(300px, 35vw, 480px); }
+  .terrain-band.case-terrain .terrain { height: auto; aspect-ratio: 1200 / 300; }
+}
+.topo .sw { transform-box: view-box; }
+.topo .c { fill: none; stroke: var(--ink); stroke-width: .75; opacity: var(--topo-a); vector-effect: non-scaling-stroke; }
+.topo .c.idx { stroke-width: 1.5; opacity: var(--topo-ai); }
+.topo .xo { fill: none; stroke: var(--x-edge); stroke-width: 4.6; vector-effect: non-scaling-stroke; }
+.topo .x { fill: none; stroke: var(--orange); stroke-width: 2.2; vector-effect: non-scaling-stroke; }
+.topo text { font: 700 9px var(--mono); font-variant-ligatures: none; fill: var(--ink); letter-spacing: .06em;
+  paint-order: stroke; stroke: var(--ground); stroke-width: 3px; stroke-linejoin: round; }
+.topo .vb { fill: var(--orange); }
+.topo text.v { fill: var(--on-orange); stroke: none; letter-spacing: 0; }
+.topo a.pk { cursor: pointer; }
+.topo a.pk:focus-visible { outline: 2px solid var(--ink); }
+.topo a.pk:hover text:not(.v) { text-decoration: underline; }
+.band > .fig, .fig { position: absolute; left: 0; bottom: 0; z-index: 1; margin: 0; max-width: 74%; padding: 6px 8px;
+  background: var(--ground); border-top: var(--band-rule) solid var(--ink); border-right: var(--band-rule) solid var(--ink);
+  font-size: 10px; letter-spacing: .06em; }
+.fig-n { font-weight: 700; color: var(--hi-fg); background: var(--hi-bg); padding: 0 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .topo .sw { animation: topo-swell var(--topo-breath) ease-in-out infinite alternate both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topo .sw, .topo * { animation: none !important; transition: none !important; }
+}
+/* each core group's swell (tools/topo.py safe_grow: the largest step at which its lines cross no neighbour's) */
+.topo .g0 { --topo-grow: 0; }
+.topo .g20 { --topo-grow: .02; }
+.topo .g25 { --topo-grow: .025; }
+.topo .g30 { --topo-grow: .03; }
+.topo .g35 { --topo-grow: .035; }
+.topo .g40 { --topo-grow: .04; }
+.topo .g45 { --topo-grow: .045; }
+.topo .g50 { --topo-grow: .05; }
+.topo .g55 { --topo-grow: .055; }
+.topo .g60 { --topo-grow: .06; }
+@keyframes topo-swell { from { transform: scale(1); } to { transform: scale(calc(1 + var(--topo-grow))); } }
+
+/* ---------------------------------------------------------------- project rows */
+
+.projects, .more { list-style: none; padding: 0; margin: calc(var(--s5) * -1) calc(var(--pad) * -1) 0; }
+.project, .project-short { position: relative; padding: var(--s3) var(--pad); border-bottom: var(--row-rule) solid var(--ink); }
+.project:last-child { border-bottom: 0; }
+.project > a, .project > .row { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; padding-right: 44px; }
+.project > a::after { content: "\2197"; position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%);
+  font: 900 30px/1 var(--sans); color: var(--hi-fg); background: var(--hi-bg); padding: 0 3px; }
+.project .code { margin-bottom: 6px; font-weight: 700; font-size: 10px;
+  color: var(--hi-fg); background: var(--hi-bg); padding: 0 2px; }
+.project h3 { margin: 0; font-size: 44px; line-height: .9; font-stretch: 72%; }
+.project .kind { display: block; margin-top: var(--s2); font-weight: 700; font-size: 10px; letter-spacing: .12em; }
+.project .fact { margin: var(--s1) 0 0; font: 400 11px/1.4 var(--mono); }
+.project .fact .value { font: inherit; font-weight: 700; color: inherit; background: none; display: inline; padding: 0;
+  text-transform: uppercase; }
+.project .fact .stat-label { display: inline; margin: 0; font-size: 11px; text-transform: none; letter-spacing: 0; color: var(--quiet); }
+.project.pending > .row { padding-right: 0; }
+.project .repo { margin-top: var(--s2); font: 700 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.project .repo::after { content: " \2197"; }
+.project-short { padding-left: var(--pad); font-size: 15px; }
+.project-short > a, .project-short > .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2);
+  text-decoration: none; }
+.project-short h3 { margin: 0; font-size: 22px; font-stretch: 75%; }
+
+/* ---------------------------------------------------------------- stats and totals */
+
+.stats { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 calc(var(--pad) * -1) var(--s5); border-top: var(--band-rule) solid var(--ink);
+  border-bottom: var(--band-rule) solid var(--ink); }
+.stats li { padding: var(--s3) 10px; border-right: var(--row-rule) solid var(--ink); min-width: 0; }
+.stats li:nth-child(2n) { border-right: 0; }
+.stats li:nth-child(n+3) { border-top: var(--row-rule) solid var(--ink); }
+.value { display: inline-block; font-family: var(--sans); font-weight: 900; font-stretch: 70%; font-size: 30px; line-height: 1;
+  text-transform: uppercase; color: var(--hi-fg); background: var(--hi-bg); padding: 0 2px; }
+.stats .stat-label { display: block; margin-top: 6px; font-size: 9.5px; letter-spacing: .06em; color: var(--ink); }
+.totals { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s4) var(--s6); }
+.totals li { font: 700 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.totals .value { display: table; font-size: 56px; margin-bottom: var(--s1); }
+.tiles { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--row-rule);
+  background: var(--ink); margin: calc(var(--s5) * -1) calc(var(--pad) * -1) calc(var(--s5) * -1); }
+.tiles li { padding: var(--s3) var(--pad) var(--s4); background: var(--ground); }
+.tiles p { margin: var(--s1) 0 var(--s2); font-size: 15px; line-height: 1.4; max-width: var(--measure); }
+.tiles .code { color: var(--quiet); }
+@media (min-width: 600px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#about .headline { font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: 28px; line-height: .95;
+  letter-spacing: -.01em; }
+
+/* ---------------------------------------------------------------- brief, role, lists */
+
+.summary { font-size: 17px; line-height: 1.4; margin-bottom: var(--s4); }
+.brief-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.brief-head > div { min-width: 0; }
+.brief-head .kind { margin: 0 0 var(--s2); font-weight: 700; }
+.brief-head .status { margin-left: var(--s1); padding-left: var(--s2); border-left: var(--row-rule) solid currentColor; }
+.brief-head .display { font-size: clamp(44px, 13vw, 128px); margin-bottom: var(--s3); }
+.brief-head svg.stamp { width: 120px; height: 120px; margin-top: var(--s1); }
+.brief .stats { margin-bottom: 0; }
+.brief .stats li { padding: 10px; }
+.brief .value { font-size: 26px; }
+.brief .stats .stat-label { margin-top: 4px; }
+dl.role { grid-template-columns: 3.6rem 1fr; margin: 0 0 var(--s2); }
+dl.role dt, dl.role dd { border-top: var(--row-rule) solid var(--ink); padding: var(--s2) 0; margin: 0; }
+dl.role > dt:first-child, dl.role > dd:nth-child(2) { border-top: 0; }
+dl.role dd { font-size: 14px; line-height: 1.38; }
+.decisions.key .decision { padding-top: var(--s2); padding-bottom: var(--s2); }
+.decisions.key h3, .decisions.key h4 { font-size: 15px; margin-bottom: var(--s1); }
+.decisions.key p { font-size: 14px; line-height: 1.38; margin-bottom: var(--s1); }
+.brief .links { margin: 0; }
+.brief .links li:first-child { border-top: 0; }
+dl.lead dd { font-size: 19px; line-height: 1.35; }
+dl.meta { margin-top: var(--s4); }
+dl { display: grid; grid-template-columns: 1fr; gap: 0; }
+dt { font: 700 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding-top: var(--s3);
+  border-top: var(--row-rule) solid var(--ink); }
+dd { margin: var(--s1) 0 var(--s3); }
+@media (min-width: 600px) {
+  dl { grid-template-columns: 9rem 1fr; }
+  dl.role { grid-template-columns: 9rem 1fr; }
+  dt, dd { border-top: var(--row-rule) solid var(--ink); padding-top: var(--s3); margin: 0; padding-bottom: var(--s3); }
+}
+.links, .evidence, .checks { list-style: none; padding: 0; }
+.links li, .evidence li, .checks li { padding: var(--s2) 0; border-top: var(--row-rule) solid var(--ink); }
+.links a, .evidence a { font: 700 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.links a::after, .evidence a::after { content: " \2197"; }
+.timeline { list-style: none; padding: 0; }
+.timeline li { display: grid; grid-template-columns: 7rem 1fr; gap: var(--s3); padding: var(--s2) 0;
+  border-top: var(--row-rule) solid var(--ink); }
+.timeline .at { font-weight: 700; }
+blockquote { margin-left: 0; padding-left: var(--s4); border-left: var(--band-rule) solid var(--ink);
+  font-size: 19px; line-height: 1.4; }
+blockquote footer { font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--quiet); }
+
+/* ---------------------------------------------------------------- decisions and verdicts */
+
+.decisions { margin: 0 calc(var(--pad) * -1) var(--s4); border-top: var(--row-rule) solid var(--ink); }
+.decision { padding: var(--s3) var(--pad); border-bottom: var(--row-rule) solid var(--ink); }
+.decision p { margin: 0 0 var(--s2); max-width: var(--measure); font-size: 15px; line-height: 1.4; }
+.decision .label { margin-right: var(--s1); }
+.verdict { display: inline-block; vertical-align: 2px; margin-right: var(--s2); padding: 4px 6px;
+  font: 700 9.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  border: var(--row-rule) solid var(--ink); }
+.verdict.held { background: var(--ink); color: var(--ground); }
+.verdict.needs-work { background: var(--orange); color: var(--on-orange); border-color: var(--orange); }
+aside.insight { margin: var(--s4) 0; padding: var(--s3) var(--s4); border-left: var(--band-rule) solid var(--orange);
+  border-top: var(--row-rule) solid var(--ink); border-bottom: var(--row-rule) solid var(--ink); }
+aside.insight .label { display: block; margin-bottom: var(--s1); }
+aside.insight .title { display: block; font-weight: 800; margin-bottom: var(--s1); }
+
+/* ---------------------------------------------------------------- figures, tables */
+
+/* consecutive image lines: one sideways strip, edge to edge, that snaps figure by figure */
+.gallery { display: flex; gap: var(--s3); overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); overscroll-behavior-x: contain;
+  margin: 0 calc(var(--pad) * -1) var(--s5); padding: 0 var(--pad) var(--s3); }
+.gallery:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.gallery figure { margin: 0; flex: 0 0 auto; width: min(68vw, 260px); scroll-snap-align: start; }
+.gallery img { width: 100%; height: auto; border: var(--row-rule) solid var(--ink); }
+figcaption { margin-top: var(--s2); font-size: 14px; line-height: 1.35; }
+figcaption .label { display: block; margin-bottom: 2px; }
+.table { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 var(--s5); }
+table { border-collapse: collapse; width: 100%; min-width: 30rem; font-size: 14px; line-height: 1.35; }
+th { font: 700 10.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; text-align: left;
+  border-bottom: var(--band-rule) solid var(--ink); padding: var(--s2) var(--s3) var(--s2) 0; vertical-align: bottom; }
+td { border-bottom: var(--row-rule) solid var(--ink); padding: var(--s2) var(--s3) var(--s2) 0; vertical-align: top; }
+th, td { overflow-wrap: break-word; }
+/* a phone: each row a block, each cell under its column's name (td[data-label], written by build.py from the head);
+   the head stays in the markup for assistive technology, off screen */
+@media (max-width: 559px) {
+  .table { overflow-x: visible; }
+  .table table { min-width: 0; }
+  .table table, .table tbody, .table tr, .table td { display: block; width: auto; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .table tr { border-bottom: var(--band-rule) solid var(--ink); padding: var(--s2) 0; }
+  .table tr:first-child { border-top: var(--band-rule) solid var(--ink); }
+  .table td { border-bottom: 0; padding: var(--s1) 0; }
+  .table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px;
+    font: 700 10.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+}
+
+/* ---------------------------------------------------------------- diagrams (row C2, tools/viz.py)
+
+   A diagram is figure.diagram > .frame (the scroll frame: a drawing wider than it scrolls inside it, the frame never
+   wider than its band) > svg.viz, then figcaption > .fig-n (FIG. 01) + the caption + .source. viz.py draws two
+   drawings: svg.viz-n (the phone one, 328 units, shown below 768 px) and svg.viz-w (shown from 768 px).
+   1 unit is 1 px: text keeps its size. Hard edges; one ink, one quiet tone; orange only as the
+   accent: arrowheads (with the --x-edge under them, as the peak cross, so the mark keeps 3:1 on light), the peak bar,
+   and numbers on their --hi plate (rect.num-bg + text.t-num). Every label is Space Mono, at 11 px or more, and is
+   shown as the data writes it: no text-transform on a diagram's words or its source (tags are stored as shown). */
+
+figure.diagram { margin: 0 0 var(--s5); min-width: 0; max-width: 100%; }
+figure.diagram .frame { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; max-width: 100%;
+  border-top: var(--row-rule) solid var(--ink); border-bottom: var(--row-rule) solid var(--ink); padding: var(--s3) 0; }
+figure.diagram .frame:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+figure.diagram svg { max-width: none; height: auto; font-variant-ligatures: none; }
+figure.diagram figcaption { max-width: var(--measure); }
+figure.diagram .fig-n { font: 700 11px/1.4 var(--mono); letter-spacing: .08em; margin-right: var(--s1); }
+figure.diagram .source { display: block; margin-top: var(--s1); text-transform: none; }
+svg.viz-w { display: none; }
+@media (min-width: 768px) {
+  svg.viz-w { display: block; }
+  svg.viz-n { display: none; }
+}
+.viz text { font-family: var(--mono); font-variant-ligatures: none; fill: var(--ink); }
+.viz .t-label { font-size: 12px; font-weight: 700; }
+.viz .t-body { font-size: 11px; }
+.viz .t-note { font-size: 11px; fill: var(--quiet); }
+.viz .t-link { font-size: 11px; }
+.viz .t-tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+.viz .t-num { font-size: 11px; font-weight: 700; letter-spacing: .04em; fill: var(--hi-fg); }
+.viz .num-bg { fill: var(--hi-bg); }
+.viz .t-on { font-size: 12px; font-weight: 700; fill: var(--ground); }
+.viz .t-onnote { font-size: 11px; fill: var(--ground); }
+.viz .t-ontag { font-size: 11px; font-weight: 700; letter-spacing: .06em; fill: var(--ground); }
+.viz .node { fill: var(--ground); stroke: var(--ink); stroke-width: 1.5; }
+.viz .dash { stroke-dasharray: 5 3; }
+.viz .solid { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
+.viz .cut ~ text { fill: var(--quiet); }
+.viz .plate { fill: var(--ground); }
+.viz .lane { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.viz .wire { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.viz .rule { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.viz .head { fill: var(--orange); stroke: var(--x-edge); stroke-width: 1; stroke-linejoin: miter; }
+.viz .tick { fill: var(--ink); }
+.viz .track { fill: none; stroke: var(--ink); stroke-width: 1; }
+.viz .bar { fill: var(--ink); }
+.viz .bar.peak { fill: var(--orange); stroke: var(--x-edge); stroke-width: 1; }
+
+/* ---------------------------------------------------------------- stamp */
+
+svg.stamp { width: 120px; height: 120px; transform: rotate(-12deg); flex: 0 0 auto; }
+.stamp .disc { fill: var(--stamp-bg); stroke: none; }
+.stamp .ring { fill: none; stroke: var(--stamp-fg); stroke-width: 2.5; }
+.stamp text { font: 700 9.2px var(--mono); fill: var(--stamp-fg); letter-spacing: .05em; font-variant-ligatures: none; }
+.stamp text.m { font: 900 13px var(--sans); font-stretch: 70%; text-transform: uppercase; }
+
+/* ---------------------------------------------------------------- pager */
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; }
+.pager a { display: block; padding: var(--s4) var(--pad); text-decoration: none; font-weight: 900; font-stretch: 75%;
+  text-transform: uppercase; font-size: 22px; line-height: 1; }
+.pager .next { text-align: right; grid-column: 2; border-left: var(--row-rule) solid var(--ink); }
+.pager .code { display: block; margin-bottom: var(--s1); font-weight: 700; }
+
+/* ---------------------------------------------------------------- wider screens */
+
+@media (min-width: 768px) {
+  .band > h2 { font-size: 12px; }
+  .project h3 { font-size: 64px; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stats li:nth-child(2n) { border-right: var(--row-rule) solid var(--ink); }
+  .stats li:nth-child(4n) { border-right: 0; }
+  .stats li:nth-child(n+3) { border-top: 0; }
+  .stats li:nth-child(n+5) { border-top: var(--row-rule) solid var(--ink); }
+  .stats li { padding: var(--s4); }
+  .value { font-size: 40px; }
+  h3 { font-size: 34px; }
+}
+
+/* ---------------------------------------------------------------- joins */
+
+.band > p:empty { display: none; }
+.band > h2 + .stats, .band > h2 + p:empty + .stats { margin-top: calc(var(--s5) * -1); border-top: 0; }
+.band > h2 + dl > dt:first-child, .band > h2 + dl > dd:nth-child(2) { border-top: 0; }

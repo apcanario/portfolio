@@ -1,0 +1,408 @@
+"""Tests for tools/build.py: the markdown subset, content folders as data, no network.
+
+Standard library only: python3 -m unittest discover -s tests (pytest runs them too).
+"""
+import pathlib
+import re
+import shutil
+import socket
+import sys
+import tempfile
+import types
+import unittest
+from html.parser import HTMLParser
+from unittest import mock
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import build  # noqa: E402
+
+VOID = {"img", "br", "hr", "meta", "link", "input"}
+
+
+def well_formed(html):
+    """True if every opened element is closed in order."""
+    stack, ok = [], [True]
+
+    class P(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag not in VOID:
+                stack.append(tag)
+
+        def handle_endtag(self, tag):
+            if not stack or stack.pop() != tag:
+                ok[0] = False
+
+    P().feed(html)
+    return ok[0] and not stack
+
+
+class TempDir(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def make_root(self, url=True):
+        """A copy of what the build reads: site.toml, content/, templates/, design/."""
+        root = self.tmp / "repo"
+        root.mkdir()
+        text = (ROOT / "site.toml").read_text(encoding="utf-8")
+        if not url:
+            text = re.sub(r"(?m)^url\s*=.*\n", "", text)
+        (root / "site.toml").write_text(text, encoding="utf-8")
+        for d in ("content", "templates", "design"):
+            shutil.copytree(ROOT / d, root / d)
+        return root
+
+
+# ---------------------------------------------------------------- markdown subset
+
+class Markdown(unittest.TestCase):
+    def test_headings_and_paragraphs(self):
+        html = build.render("## Problem\n\nOne line\nand its continuation.\n\n### A card\n\nNext.")
+        self.assertIn('<h2 id="problem">Problem</h2>', html)
+        self.assertIn('<h3 id="a-card">A card</h3>', html)
+        self.assertIn("<p>One line and its continuation.</p>", html)
+        self.assertIn("<p>Next.</p>", html)
+
+    def test_lists(self):
+        html = build.render("- one\n- **two**\n\n1. first\n2. second")
+        self.assertIn("<ul><li>one</li><li><strong>two</strong></li></ul>", html)
+        self.assertIn("<ol><li>first</li><li>second</li></ol>", html)
+
+    def test_table(self):
+        html = build.render("| A | B |\n|---|---|\n| 1 | *x* |\n| 2 | `y` |")
+        self.assertIn("<thead><tr><th>A</th><th>B</th></tr></thead>", html)
+        self.assertIn('<tr><td data-label="1">1</td><td data-label="B">2</td></tr>'.replace("1\">1", "A\">1")
+                      .replace("2</td></tr>", "<em>x</em></td></tr>"), html)
+        self.assertIn('<tr><td data-label="A">2</td><td data-label="B"><code>y</code></td></tr>', html)
+
+    def test_table_cells_name_their_column(self):
+        """Every body cell carries its header's plain text as data-label (theme.css stacks rows on a phone under it),
+        escaped; the head stays a real <thead>."""
+        html = build.render('| **What** changed | Why "now" |\n|---|---|\n| a | b |')
+        self.assertIn('<td data-label="What changed">a</td><td data-label="Why &quot;now&quot;">b</td>', html)
+        self.assertIn("<thead><tr><th><strong>What</strong> changed</th>", html)
+
+    def test_quote_with_attribution(self):
+        html = build.render('> "Just do it."\n> -- me, 4 Nov')
+        self.assertIn("<blockquote><p>&quot;Just do it.&quot;</p><footer>me, 4 Nov</footer></blockquote>", html)
+        self.assertEqual(build.render("> No one said it."), "<blockquote><p>No one said it.</p></blockquote>")
+
+    def test_inline_marks_and_links(self):
+        html = build.render("A **bold** and *italic* word, `a<b>` and [a link](https://example.org/x?a=1&b=2).")
+        self.assertIn("<strong>bold</strong>", html)
+        self.assertIn("<em>italic</em>", html)
+        self.assertIn("<code>a&lt;b&gt;</code>", html)
+        self.assertIn('<a href="https://example.org/x?a=1&amp;b=2">a link</a>', html)
+
+    def test_no_html_passes(self):
+        html = build.render('<script>alert(1)</script> and [x](javascript:alert(1))')
+        self.assertNotIn("<script>", html)
+        self.assertIn("&lt;script&gt;", html)
+        self.assertNotIn('href="javascript', html)
+
+    def test_consecutive_images_make_one_gallery(self):
+        md = ('![Hub](shots/hub.png "Hub | Two cards. No text.")\n'
+              '![Teaser](shots/t.png "Teaser | It said \\"whispering\\".")\n'
+              "\n![Alone](shots/a.png)")
+        html = build.render(md)
+        self.assertEqual(html.count('<div class="gallery" role="group" aria-label="Gallery" tabindex="0">'), 2)
+        first = html.split("</div>")[0]
+        self.assertEqual(first.count("<figure>"), 2)
+        self.assertIn('<img src="shots/hub.png" alt="Hub" loading="lazy">', first)
+        self.assertIn('<span class="label">Hub</span> <span class="caption">Two cards. No text.</span>', first)
+        self.assertIn("It said &quot;whispering&quot;.", first)
+        self.assertIn('<img src="shots/a.png" alt="Alone" loading="lazy"></figure>', html)
+
+    def test_diagram_block_calls_back_with_the_name(self):
+        seen = []
+        html = build.render("Before.\n\n```diagram\nia\n```\n\nAfter.",
+                            diagram=lambda name: seen.append(name) or f"<figure>{name}</figure>")
+        self.assertEqual(seen, ["ia"])
+        self.assertEqual(html, "<p>Before.</p>\n<figure>ia</figure>\n<p>After.</p>")
+
+    def test_sections_split_at_h2_outside_fences(self):
+        parts = build.sections("## Problem\nA\n## Strategy\nB\n```\n## not a heading\n```\n")
+        self.assertEqual([t for t, _ in parts], ["Problem", "Strategy"])
+
+    # review findings, F1
+
+    def test_star_in_url_survives_emphasis(self):
+        html = build.inline("see [a](https://e.org/*x*/y) and [b](https://e.org/**z**)")
+        self.assertIn('<a href="https://e.org/*x*/y">a</a>', html)
+        self.assertIn('<a href="https://e.org/**z**">b</a>', html)
+        self.assertNotIn("<em>", html)
+        self.assertNotIn("<strong>", html)
+
+    def test_star_in_code_survives_emphasis(self):
+        self.assertEqual(build.inline("`a*b*c` and *d*"), "<code>a*b*c</code> and <em>d</em>")
+
+    def test_url_with_balanced_parentheses(self):
+        html = build.inline("[Foo](https://en.wikipedia.org/wiki/Foo_(bar)) after")
+        self.assertIn('<a href="https://en.wikipedia.org/wiki/Foo_(bar)">Foo</a> after', html)
+
+    def test_emphasis_never_crosses_a_link(self):
+        for text in ("*a [b* c](https://e.org) d*", "**a [b** c](https://e.org)", "[x *y](https://e.org) z*",
+                     "**a *b** c*", "*a **b* c**", "*a `b* c` d*"):
+            html = build.inline(text)
+            self.assertTrue(well_formed(html), f"{text!r} -> {html!r}")
+
+    def test_emphasis_inside_link_text_and_around_a_link(self):
+        self.assertEqual(build.inline("[*x*](https://e.org)"), '<a href="https://e.org"><em>x</em></a>')
+        self.assertEqual(build.inline("**see [x](https://e.org)**"),
+                         '<strong>see <a href="https://e.org">x</a></strong>')
+
+    def test_a_literal_placeholder_does_not_crash(self):
+        for text in ("a \x000\x00 b", "`c` \x005\x00", "\x00"):
+            html = build.inline(text)
+            self.assertNotIn("\x00", html)
+        self.assertNotIn("\x00", build.render("x \x000\x00\n\n```\n\x00\n```"))
+
+    def test_an_unclosed_fence_stops_with_file_and_line(self):
+        md = "## A\n\ntext\n\n```diagram\nia\n"
+        with self.assertRaises(ValueError) as e:
+            build.sections(md, source="content/x/case.md")
+        self.assertIn("content/x/case.md:5", str(e.exception))
+        with self.assertRaises(ValueError) as e:
+            build.render(md, source="content/x/case.md")
+        self.assertIn("content/x/case.md:5", str(e.exception))
+
+    def test_an_indented_h2_is_not_a_heading_in_either(self):
+        md = "## Real\n\n  ## indented\n\ntext"
+        self.assertEqual([t for t, _ in build.sections(md)], ["Real"])
+        self.assertNotIn('<h2 id="indented">', build.render(md))
+        self.assertIn("<p>## indented</p>", build.render(md))
+
+
+# ---------------------------------------------------------------- content is data
+
+class ContentIsData(TempDir):
+    def test_copying_a_folder_adds_a_page_and_a_home_row(self):
+        root = self.make_root()
+        before = build.build(root=root, out=self.tmp / "a")
+        shutil.copytree(root / "content" / "rlx", root / "content" / "rlx-copy")
+        after = build.build(root=root, out=self.tmp / "b")
+        self.assertEqual(len(after), len(before) + 1)
+        self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "index.html").exists())
+        self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "shots" / "hub.png").exists())
+        home = (self.tmp / "b" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="work/rlx-copy/"', home)
+        # not in site.toml's featured: it sits in the shorter list below
+        more = home.split('<ul class="more">', 1)[1]
+        self.assertIn('id="p-rlx-copy"', more)
+
+    def test_home_follows_featured_order(self):
+        root = self.make_root()
+        build.build(root=root, out=self.tmp / "s")
+        home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
+        site = build.load_toml(root / "site.toml")
+        present = [p for p in site["featured"] if (root / "content" / p / "case.toml").exists()]
+        positions = [home.index(f'id="p-{p}"') for p in present]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_a_folder_without_case_toml_makes_no_page(self):
+        root = self.make_root()
+        (root / "content" / "facts-only").mkdir()
+        (root / "content" / "facts-only" / "facts.json").write_text('{"commits": 3}', encoding="utf-8")
+        build.build(root=root, out=self.tmp / "s")
+        self.assertFalse((self.tmp / "s" / "work" / "facts-only").exists())
+
+    def test_a_missing_diagram_stops_the_build(self):
+        root = self.make_root()
+        (root / "content" / "rlx" / "diagrams" / "ia.json").unlink()
+        with self.assertRaises(FileNotFoundError):
+            build.build(root=root, out=self.tmp / "s")
+
+    def test_an_unclosed_fence_in_a_case_stops_the_build(self):
+        root = self.make_root()
+        case = root / "content" / "rlx" / "case.md"
+        text = case.read_text(encoding="utf-8")
+        n = text.count("\n") + 2
+        case.write_text(text + "\n```\nnever closed\n", encoding="utf-8")
+        with self.assertRaises(ValueError) as e:
+            build.build(root=root, out=self.tmp / "s")
+        self.assertIn(f"rlx{'/'}case.md:{n}", str(e.exception).replace("\\", "/"))
+
+    def test_hooks_are_used_when_present(self):
+        topo = types.SimpleNamespace(
+            home_terrain=lambda projects: "<svg id=home>" + ",".join(p["id"] for p in projects) + "</svg>",
+            case_terrain=lambda pid: f"<svg id=case-{pid}></svg>")
+        viz = types.SimpleNamespace(render=lambda name, data: f"<svg id=viz-{name}>{data['kind']}</svg>")
+        with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz}[name]):
+            build.build(root=ROOT, out=self.tmp / "s")
+        home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<svg id=home>", home)
+        self.assertIn("rlx", home.split("<svg id=home>")[1].split("</svg>")[0])
+        case = (self.tmp / "s" / "work" / "rlx" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<svg id=case-rlx></svg>", case)
+        self.assertIn("<svg id=viz-ia>sitemap</svg>", case)
+
+
+# ---------------------------------------------------------------- share tags
+
+class ShareTags(TempDir):
+    def test_og_image_and_url_are_absolute(self):
+        root = self.make_root()
+        base = build.load_toml(root / "site.toml")["url"]
+        self.assertTrue(base.startswith("https://"))
+        build.build(root=root, out=self.tmp / "s")
+        for rel, path in (("index.html", ""), ("work/rlx/index.html", "work/rlx/")):
+            page = (self.tmp / "s" / rel).read_text(encoding="utf-8")
+            images = re.findall(r'<meta property="og:image" content="([^"]+)"', page)
+            self.assertEqual(len(images), 1, rel)
+            self.assertTrue(images[0].startswith(base), images[0])
+            target = self.tmp / "s" / images[0][len(base):]
+            self.assertTrue(target.exists(), target)
+            self.assertIn(f'<meta property="og:url" content="{base}{path}">', page)
+
+    def test_no_url_means_no_og_image(self):
+        root = self.make_root(url=False)
+        build.build(root=root, out=self.tmp / "s")
+        for rel in ("index.html", "work/rlx/index.html"):
+            page = (self.tmp / "s" / rel).read_text(encoding="utf-8")
+            self.assertNotIn("og:image", page)
+            self.assertNotIn("og:url", page)
+
+
+# ---------------------------------------------------------------- no network
+
+class NoNetwork(TempDir):
+    def test_build_makes_no_network_request(self):
+        calls = []
+
+        def refuse(*args, **kwargs):
+            calls.append(args)
+            raise AssertionError("the build tried to reach the network")
+
+        with mock.patch.object(socket.socket, "connect", refuse), \
+                mock.patch.object(socket.socket, "connect_ex", refuse), \
+                mock.patch.object(socket, "create_connection", refuse), \
+                mock.patch.object(socket, "getaddrinfo", refuse):
+            written = build.build(root=ROOT, out=self.tmp / "site")
+        self.assertTrue(written)
+        self.assertEqual(calls, [])
+
+
+# ---------------------------------------------------------------- row C1 fixes
+
+def headings(page):
+    return [int(n) for n in re.findall(r"<h([1-6])\b", page)]
+
+
+class C1Fixes(TempDir):
+    def test_a_decision_naming_no_heading_stops_the_build(self):
+        root = self.make_root()
+        f = root / "content" / "rlx" / "case.toml"
+        f.write_text(f.read_text(encoding="utf-8").replace('section = "Product"', 'section = "Nowhere"', 1),
+                     encoding="utf-8")
+        with self.assertRaises(ValueError) as e:
+            build.build(root=root, out=self.tmp / "s")
+        msg = str(e.exception).replace("\\", "/")
+        self.assertIn("rlx/case.toml", msg)
+        self.assertIn("'Nowhere'", msg)
+        self.assertRegex(msg, r"decisions\[\d+\] \('[^']+'\)")
+
+    def test_http_link_or_evidence_stops_the_build(self):
+        root = self.make_root()
+        f = root / "content" / "rlx" / "case.toml"
+        text = f.read_text(encoding="utf-8")
+        for old, new, key in (('live = "https://', 'live = "http://', "links.live"),
+                              ('url = "https://', 'url = "http://', "evidence[0].url")):
+            self.assertIn(old, text)
+            f.write_text(text.replace(old, new, 1), encoding="utf-8")
+            with self.assertRaises(ValueError) as e:
+                build.build(root=root, out=self.tmp / "s")
+            self.assertIn(key, str(e.exception))
+            self.assertIn("case.toml", str(e.exception))
+        f.write_text(text, encoding="utf-8")
+
+    def test_one_h1_then_h2s_on_every_page(self):
+        build.build(root=ROOT, out=self.tmp / "s")
+        for page in sorted((self.tmp / "s").rglob("index.html")):
+            levels = headings(page.read_text(encoding="utf-8"))
+            self.assertEqual(levels[0], 1, page)
+            self.assertEqual(levels.count(1), 1, page)
+            for a, b in zip(levels, levels[1:]):
+                self.assertLessEqual(b, a + 1, f"{page}: h{a} then h{b}")
+
+    def test_misplaced_summary_warns_with_file_and_key(self):
+        import contextlib
+        import io
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            build.build(root=ROOT, out=self.tmp / "s")
+        text = err.getvalue().replace("\\", "/")
+        self.assertIn("warning:", text)
+        self.assertIn("content/rlx/case.toml", text)
+        self.assertIn("`summary` is under [method]", text)
+
+    def test_codes_follow_the_display_order(self):
+        build.build(root=ROOT, out=self.tmp / "s")
+        site = build.load_toml(ROOT / "site.toml")
+        projects = build.load_projects(ROOT / "content", site)
+        ids = [p["id"] for p in projects]
+        featured = [x for x in site["featured"] if x in ids]
+        self.assertEqual(ids[:len(featured)], featured)
+        self.assertEqual([p["number"] for p in projects], list(range(1, len(projects) + 1)))
+        home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
+        codes = [int(n) for n in re.findall(r'<li class="project[^"]*" id="p-[^"]+">.*?<span class="code">(\d+) / ', home)]
+        self.assertEqual(codes, sorted(codes))
+        self.assertEqual(codes[0], 1)
+        for p in projects:
+            if p["page"]:
+                page = (self.tmp / "s" / "work" / p["id"] / "index.html").read_text(encoding="utf-8")
+                self.assertIn(f'<span class="n">{p["number"]:02d} / {len(projects):02d}</span>', page)
+
+    def test_thesis_marked_with_stars(self):
+        self.assertEqual(build.thesis_html("I build the *tools* I can't find."),
+                         "I build the <em>tools</em> I can&#x27;t find.")
+        self.assertEqual(build.thesis_html("I build the tools I can't find."),
+                         "I build the tools I can&#x27;t <em>find.</em>")
+        root = self.make_root()
+        f = root / "site.toml"
+        f.write_text(f.read_text(encoding="utf-8").replace("the tools I", "the *tools* I", 1), encoding="utf-8")
+        build.build(root=root, out=self.tmp / "s")
+        home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("I build the <em>tools</em> I can&#x27;t find.</h1>", home)
+        self.assertIn('<meta name="description" content="I build the tools I can&#x27;t find.">', home)
+
+    def test_description_strips_markdown(self):
+        self.assertEqual(build.plain("A **bold** [link](https://x.org) and *it* `code`."), "A bold link and it code.")
+        build.build(root=ROOT, out=self.tmp / "s")
+        for page in (self.tmp / "s").rglob("index.html"):
+            desc = re.search(r'<meta name="description" content="([^"]*)">', page.read_text(encoding="utf-8")).group(1)
+            self.assertNotRegex(desc, r"\*|`|\]\(", page)
+
+    def test_share_image_skips_mockups_and_v1(self):
+        p = {"id": "x", "md": "![a](shots/m-first.jpg)\n![b](shots/v1-hub.png)\n![c](shots/bricks.png)"}
+        self.assertEqual(build.share_shot(p), "work/x/shots/bricks.png")
+        p["md"] = "![a](shots/m-first.jpg)\n![b](shots/v1-hub.png)"
+        self.assertEqual(build.share_shot(p), "work/x/shots/m-first.jpg")
+        self.assertEqual(build.share_shot({"id": "x", "md": ""}), "")
+
+    def test_initials_from_the_title(self):
+        self.assertEqual(build.initials("Pedro Canário"), "PC")
+        root = self.make_root()
+        f = root / "site.toml"
+        f.write_text(f.read_text(encoding="utf-8").replace('title = "Pedro Canário"', 'title = "Ana Maria Silva"', 1),
+                     encoding="utf-8")
+        build.build(root=root, out=self.tmp / "s")
+        home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<span class="initials">AMS</span> / Portfolio', home)
+        self.assertNotIn(">PC<", home)
+
+    def test_ui_comment_names_a_real_test(self):
+        src = (ROOT / "tools" / "build.py").read_text(encoding="utf-8")
+        cited = set(re.findall(r"tests/(test_\w+\.py)", src))
+        self.assertTrue(cited)
+        for name in cited:
+            self.assertTrue((ROOT / "tests" / name).exists(), name)
+        self.assertIn("class Provenance", (ROOT / "tests" / "test_coverage.py").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,17 @@
 # Portfolio: changelog
 
+## 2026-11-27: Bundle 1, F1 F2 C1 C2
+
+Thin main chat Sonnet 5.5. Per row a fresh Opus 5.5 builder, reviewer and fixer; a fourth fresh Opus 5.5 agent reviewed screenshots of every page (412, 360, 320 and 1280 px, both themes), and a fifth fixed its findings.
+
+- F1: `tools/build.py` (stdlib only, own markdown subset, no network), `templates/`, `.github/workflows/site.yml` (fetch, snapshot commits, tests, build, Pages deploy in one run; a failed fetch or push still deploys and marks the run failed after). Review: 9 findings (push/rebase failure skipping deploy, `*` in URLs, relative og:image, unclosed fences, removals not committed, tests needing pytest), all fixed.
+- F2: `design/theme.css`, `design/fonts/` (Archivo variable, Space Mono, OFL), `tools/topo.py`, `tools/contrast.py`. Review: lines under the case hero text, a checker that measured tokens not uses, 70-82 KB of terrain per page, swell not proportional to distance; fixed (terrain 10-23 KB, 19 real contrast uses, orange cross given an ink edge at 2.64:1).
+- C2: `tools/viz.py`, eight kinds. Review blocker: two wires shared a stem in the handbook's system diagram and showed an edge not in the data. Also text under 11 px, CJK width, orphan diagrams unvalidated, unknown keys; all fixed.
+- C1: home and ten-part case page, `tools/coverage.py` (577 fields, 0 missing, 48 not shown with reasons, 1 data defect), provenance test. Review: 12 findings (insight dropped for an unknown section, heading order, wrapping gallery, numbering out of display order, http links, share image a rejected mockup); fixed.
+- Bundle review: 5-peak home terrain crossed lines at full swell (test used 3 projects), a peak cut at 320 px, tables cut mid-word, case terrain cropped; fixed (per-group safe swell, labels kept inside, stacked rows below 560 px, whole terrain shown).
+
+Checked: 149 tests, contrast 0 failures, brief 1.34-1.40 phone screens at 412 px, no off-site request, deterministic output. Not checked: a real Actions run and the live Pages URL (see the push entry), motion by eye, Safari and Firefox, dark-theme table screenshots, widths over 1920 px. F2 and C1 stay open until Pedro has looked.
+
 Newest first. One entry per row: date, row, the models that ran, what was built, review findings and fixes, what was not checked.
 
 ## 2026-11-27: the CV page

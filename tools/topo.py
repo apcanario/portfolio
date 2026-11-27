@@ -1,0 +1,513 @@
+#!/usr/bin/env python3
+"""Topographic lines: a seeded height field and its contour lines, drawn as inline SVG (PLAN §6).
+
+Started from docs/reference/style/make-example.py (the approved drawing) and Academy's kit/viz.py
+`contours` (marching squares joined into whole lines, the swell about a core). Standard library only.
+
+API (the build.py hooks):
+  home_terrain(projects, base="") -> svg string
+      projects: list of dicts with id, code (the label; the id upper-cased when absent) and commits
+      (int or None). One peak per project: an orange cross, its code and its commit count; height
+      from the commit count on a log scale (log c / log c_max). Every fourth contour is heavier.
+      Each peak links to base + "work/<id>/", except a project whose `page` is False (no case study yet).
+  case_terrain(id) -> svg string: the project's own peak, centred, seeded by its id: two drawings (topo-n,
+      topo-w) for the band under the brief, each in a frame of its own proportion, so none is cropped. No text on it.
+
+The home returns two drawings, `topo-n` (narrow, phones) and `topo-w` (wide); theme.css shows one. Its labels
+are drawing units, so one drawing cropped to both frames would set them at two sizes and cut peaks off the phone.
+A project with no commit count is labelled with an en dash; no peak goes without its number. Every peak mark and
+label is placed inside the part of its drawing that every frame shows (visible: 320 px phones up).
+
+Weight: each contour is simplified (Ramer-Douglas-Peucker, EPS drawing units at the phone scale), rounded to
+tenths and written as relative steps; a page carries at most 40 KB of terrain (tests).
+
+Repeatable: the seed is a CRC-32 of text (never hash(), which PYTHONHASHSEED changes), the random
+source is random.Random(seed), and every coordinate is written with fixed decimals, so the same
+input gives byte-identical SVG in any process.
+
+Motion (CSS only, theme.css), PLAN §6: lines are grouped by core, g.sw with transform-origin at the core (the
+peak that dominates the line; a case page has one core, its project's peak). theme.css scales each group from
+1 to 1 + --topo-grow and back, slowly, so each point moves away from the core in proportion to its distance from
+it; the core, the crosses and the labels never move. Each core group carries a class gNN, its swell: the largest
+step at which its lines cross no neighbour's half way, at full swell or a little past (safe_grow, at build time;
+tests). Under
+prefers-reduced-motion nothing moves.
+"""
+import html
+import math
+import random
+import zlib
+
+NARROW = (412, 300)    # home, phone: the reference drawing's frame
+WIDE = (1200, 420)     # home, from 768 px
+CASE_N = (412, 180)    # case band, phone: theme.css gives the band this proportion, so nothing is cropped
+CASE_W = (1200, 300)   # case band, from 768 px: the same
+# The home frames as theme.css sizes them at the extremes they are served at (css px, width x height): the phone
+# frame is max(300px, 100vw x 300/412) tall, so at 320 px the drawing is cropped left and right; the wide frame is
+# clamp(300px, 35vw, 480px) tall, so at 768 px it is cropped left and right and at 1920 px top and bottom. No peak
+# mark or label is placed in a crop.
+NARROW_FRAMES = ((320, 300),)
+WIDE_FRAMES = ((768, 300), (1920, 480))
+EDGE = 6               # clear space between a label box and the visible edge, drawing units
+# The swell steps a core group can take (theme.css .topo .gNN sets --topo-grow to NN thousandths); safe_grow picks
+# each group's at build time from the drawing's own lines.
+GROWS = (.02, .025, .03, .035, .04, .045, .05, .055, .06)
+STEP = 4               # grid spacing at the phone scale, drawing units (scaled with the frame)
+EPS = 0.2              # path simplification tolerance at the phone scale, drawing units
+NO_COUNT = "\u2013"    # the label of a peak whose project has no commit count
+LEVELS = [0.06 + 0.072 * k for k in range(13)]   # even heights, as the reference
+MONO_ADVANCE = 0.62    # Space Mono's advance width, in em (612/1000)
+LABEL_SIZE = 9
+
+
+def _n(v, places=1):
+    """Fixed-decimal number; never '-0.0'."""
+    s = f"{v:.{places}f}"
+    return "0" + s[2:] if s.startswith("-0") and float(s) == 0 else s
+
+
+def _seed(text):
+    return zlib.crc32(text.encode("utf-8"))
+
+
+# ---------------------------------------------------------------- the field
+
+def _field(peaks, w, h, rng, step):
+    """peaks: [(x, y, height, sigma, phase1, phase2)]. A sum of Gaussian rises whose outlines are pushed
+    in and out by two angular harmonics (land, not targets), plus a low seeded ripple."""
+    a, b, c = rng.uniform(0, 6.283), rng.uniform(0, 6.283), rng.uniform(0, 6.283)
+    fx, fy = rng.uniform(19, 27), rng.uniform(16, 22)
+
+    def f(x, y):
+        v = 0.0
+        for px, py, ph, sg, p1, p2 in peaks:
+            dx, dy = (x - px) / sg, (y - py) / sg
+            q = dx * dx + dy * dy
+            if q > 50:
+                continue
+            t = math.atan2(dy, dx)
+            m = 1 + 0.14 * math.sin(2 * t + p1) + 0.08 * math.sin(3 * t + p2)
+            v += ph * math.exp(-q / (2 * m * m))
+        v += 0.035 * math.sin(x / fx + a) * math.cos(y / fy + b) + 0.02 * math.sin((x + y) / 11.0 + c)
+        return v
+
+    nx, ny = int(w // step) + 1, int(h // step) + 1
+    return [[f(i * step, j * step) for i in range(nx)] for j in range(ny)], nx, ny
+
+
+def _march(F, nx, ny, level, g):
+    """Marching squares at `level` over F[j][i] (the point (i*g, j*g)). Returns whole lines
+    [(points, closed)]: crossings interpolated on grid edges, saddles resolved by the cell mean, and the
+    segments joined through the grid edge they share."""
+
+    def ip(ax, ay, bx, by, va, vb):
+        t = (level - va) / (vb - va) if vb != va else 0.5
+        return (ax + (bx - ax) * t, ay + (by - ay) * t)
+
+    # corners: bit 0 top left, 1 top right, 2 bottom right, 3 bottom left; edges t r b l
+    pairs = {1: (("l", "t"),), 2: (("t", "r"),), 3: (("l", "r"),), 4: (("r", "b"),), 6: (("t", "b"),),
+             7: (("l", "b"),), 8: (("b", "l"),), 9: (("b", "t"),), 11: (("b", "r"),), 12: (("r", "l"),),
+             13: (("r", "t"),), 14: (("t", "l"),)}
+    adj, pts, order = {}, {}, []
+    for j in range(ny - 1):
+        r0, r1 = F[j], F[j + 1]
+        for i in range(nx - 1):
+            v0, v1, v2, v3 = r0[i], r0[i + 1], r1[i + 1], r1[i]
+            code = (v0 > level) | (v1 > level) << 1 | (v2 > level) << 2 | (v3 > level) << 3
+            if code in (0, 15):
+                continue
+            x0, y0, x1, y1 = i * g, j * g, (i + 1) * g, (j + 1) * g
+
+            def edge(k):
+                if k == "t":
+                    key, p = ("h", i, j), (x0, y0, x1, y0, v0, v1)
+                elif k == "r":
+                    key, p = ("v", i + 1, j), (x1, y0, x1, y1, v1, v2)
+                elif k == "b":
+                    key, p = ("h", i, j + 1), (x0, y1, x1, y1, v3, v2)
+                else:
+                    key, p = ("v", i, j), (x0, y0, x0, y1, v0, v3)
+                if key not in pts:
+                    pts[key] = ip(*p)
+                    order.append(key)
+                return key
+
+            if code in (5, 10):
+                mid = (v0 + v1 + v2 + v3) / 4 > level
+                if code == 5:
+                    pr = (("l", "b"), ("r", "t")) if mid else (("l", "t"), ("r", "b"))
+                else:
+                    pr = (("t", "l"), ("b", "r")) if mid else (("t", "r"), ("b", "l"))
+            else:
+                pr = pairs[code]
+            for ea, eb in pr:
+                ka, kb = edge(ea), edge(eb)
+                adj.setdefault(ka, []).append(kb)
+                adj.setdefault(kb, []).append(ka)
+
+    seen, lines = set(), []
+
+    def walk(start):
+        line, cur, prev = [start], start, None
+        seen.add(start)
+        while True:
+            nxt = [k for k in adj[cur] if k != prev and k not in seen]
+            if not nxt:
+                return line
+            prev, cur = cur, nxt[0]
+            seen.add(cur)
+            line.append(cur)
+
+    for k in order:                       # open lines first, from an end (they meet the frame)
+        if len(adj[k]) == 1 and k not in seen:
+            lines.append(([pts[x] for x in walk(k)], False))
+    for k in order:
+        if k not in seen:
+            lines.append(([pts[x] for x in walk(k)], True))
+    return lines
+
+
+def _rdp(points, eps):
+    """Ramer-Douglas-Peucker, iterative: keep a point only where dropping it would move the line more
+    than eps (drawing units). Ends are kept."""
+    n = len(points)
+    if n < 3:
+        return list(points)
+    keep = [False] * n
+    keep[0] = keep[-1] = True
+    stack = [(0, n - 1)]
+    while stack:
+        a, b = stack.pop()
+        ax, ay = points[a]
+        bx, by = points[b]
+        dx, dy = bx - ax, by - ay
+        L = math.hypot(dx, dy)
+        best, k = -1.0, -1
+        for i in range(a + 1, b):
+            px, py = points[i]
+            d = abs(dy * (px - ax) - dx * (py - ay)) / L if L else math.hypot(px - ax, py - ay)
+            if d > best:
+                best, k = d, i
+        if k > 0 and best > eps:
+            keep[k] = True
+            stack.append((a, k))
+            stack.append((k, b))
+    return [p for p, f in zip(points, keep) if f]
+
+
+def _simplify(points, closed, eps):
+    if not closed:
+        return _rdp(points, eps)
+    # a ring: split at its first point and the point farthest from it, simplify both halves
+    x0, y0 = points[0]
+    far = max(range(len(points)), key=lambda i: (points[i][0] - x0) ** 2 + (points[i][1] - y0) ** 2)
+    a = _rdp(points[:far + 1], eps)
+    b = _rdp(points[far:] + [points[0]], eps)
+    return a + b[1:-1]
+
+
+def _c(v):
+    """Compact fixed-decimal number: one decimal at most, no trailing zero, no leading zero, never '-0'."""
+    s = _n(v)
+    if s.endswith(".0"):
+        s = s[:-2]
+    if s.startswith("0."):
+        s = s[1:]
+    elif s.startswith("-0."):
+        s = "-" + s[2:]
+    return s
+
+
+def _nums(vals):
+    out = ""
+    for v in vals:
+        t = _c(v)
+        out += t if (not out or t.startswith("-")) else " " + t
+    return out
+
+
+def _path_d(points, closed, eps):
+    """Absolute points, simplified, rounded to tenths, then written as relative steps (the deltas of the
+    rounded points, so the error never accumulates)."""
+    q = [(round(x * 10), round(y * 10)) for x, y in _simplify(points, closed, eps)]
+    r = [q[0]] + [b for a, b in zip(q, q[1:]) if b != a]
+    if closed and len(r) > 1 and r[-1] == r[0]:
+        r.pop()
+    if len(r) < 2 or (closed and len(r) < 3):
+        return "", []
+    steps = []
+    for (ax, ay), (bx, by) in zip(r, r[1:]):
+        steps += [(bx - ax) / 10, (by - ay) / 10]
+    pts = [(x / 10, y / 10) for x, y in r] + ([(r[0][0] / 10, r[0][1] / 10)] if closed else [])
+    return "M" + _nums([r[0][0] / 10, r[0][1] / 10]) + "l" + _nums(steps) + ("z" if closed else ""), pts
+
+
+def _lines(peaks, w, h, rng, step, eps, cores=None):
+    """The contour paths of a field, grouped by core: one <g class="sw" transform-origin="core"> per core,
+    one <path> per line inside it. A line's core is the peak that dominates its centre, or, with `cores`
+    given, the nearest of those points (a case page has one core: its project's peak).
+    Each group carries a class gNN, the swell it can take without crossing a neighbour's lines (safe_grow)."""
+    F, nx, ny = _field(peaks, w, h, rng, step)
+    groups, geo = {}, {}
+    for n, level in enumerate(LEVELS):
+        for points, closed in _march(F, nx, ny, level, step):
+            if len(points) < 3:
+                continue
+            if closed and max(max(q[0] for q in points) - min(q[0] for q in points),
+                              max(q[1] for q in points) - min(q[1] for q in points)) < 3 * step:
+                continue          # a speck: a ripple ring under three grid steps reads as noise, not land
+            d, pts = _path_d(points, closed, eps)
+            if not d:
+                continue
+            cx = sum(p[0] for p in points) / len(points)
+            cy = sum(p[1] for p in points) / len(points)
+            if cores:
+                core = min(cores, key=lambda c: (c[0] - cx) ** 2 + (c[1] - cy) ** 2)
+            else:
+                core = max(peaks, key=lambda pk: pk[2] * math.exp(-((cx - pk[0]) ** 2 + (cy - pk[1]) ** 2)
+                                                                     / (2 * pk[3] * pk[3])))[:2]
+            key = (_n(core[0]), _n(core[1]))
+            groups.setdefault(key, []).append(f'<path class="c{" idx" if n % 4 == 0 else ""}" d="{d}"/>')
+            geo.setdefault(key, []).append(pts)
+    grows = safe_grow(geo)
+    return grows, "".join(f'<g class="sw {grow_class(g)}" transform-origin="{x} {y}">{"".join(ps)}</g>'
+                   for ((x, y), ps), g in zip(groups.items(), grows))
+
+
+def _hits_at(geo, grows, t):
+    """The core groups (indices) whose lines cross another group's lines with group n scaled about its core by
+    1 + t x grows[n] (lines of one group scale together, so they cannot cross each other). Proper segment
+    intersections, bucketed on a 20-unit grid."""
+    segs = []
+    for n, ((ox, oy), lines) in enumerate(geo.items()):
+        ox, oy, k = float(ox), float(oy), 1 + t * grows[n]
+        for pl in lines:
+            q = [(ox + (x - ox) * k, oy + (y - oy) * k) for x, y in pl]
+            segs += [(n, a, b) for a, b in zip(q, q[1:])]
+    grid = {}
+    for i, (_, a, b) in enumerate(segs):
+        for gx in range(int(min(a[0], b[0]) // 20), int(max(a[0], b[0]) // 20) + 1):
+            for gy in range(int(min(a[1], b[1]) // 20), int(max(a[1], b[1]) // 20) + 1):
+                grid.setdefault((gx, gy), []).append(i)
+
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    out = set()
+    for ks in grid.values():
+        for x in range(len(ks)):
+            n1, a, b = segs[ks[x]]
+            for y in range(x + 1, len(ks)):
+                n2, c, d = segs[ks[y]]
+                if n1 == n2 or (n1 in out and n2 in out):
+                    continue
+                if side(c, d, a) * side(c, d, b) < 0 and side(a, b, c) * side(a, b, d) < 0:
+                    out |= {n1, n2}
+    return out
+
+
+# The swell is checked half way, at full swell and a little past it (headroom, so lines never touch at full swell).
+SWELL_CHECKS = (0.5, 1.0, 1.15)
+
+
+def safe_grow(geo):
+    """The swell of each core group: every group starts at the largest step of GROWS; while lines of two groups
+    cross at any of SWELL_CHECKS, each group in a crossing steps down one (below the smallest: still, 0).
+    Deterministic: the drawing's own rounded geometry. Returns one grow per group, in geo's order."""
+    grows = [GROWS[-1]] * len(geo)
+    if len(geo) < 2:
+        return grows
+    while True:
+        hit = set()
+        for t in SWELL_CHECKS:
+            hit |= _hits_at(geo, grows, t)
+        if not hit:
+            return grows
+        for n in hit:
+            k = GROWS.index(grows[n]) if grows[n] else -1
+            grows[n] = GROWS[k - 1] if k > 0 else 0.0
+
+
+def grow_class(g):
+    """theme.css .topo .gNN sets --topo-grow to NN thousandths."""
+    return f"g{round(g * 1000)}"
+
+
+def _cross(x, y, r):
+    """The peak mark: an orange cross over an edge of the same shape (theme.css: .xo ink in light, so the
+    orange mark keeps 3:1 against the light ground; ground in dark, where orange passes on its own)."""
+    d = f'M{_c(x - r)} {_c(y)}h{_c(2 * r)}M{_c(x)} {_c(y - r)}v{_c(2 * r)}'
+    return f'<path class="xo" d="{d}"/><path class="x" d="{d}"/>'
+
+
+def _svg(cls, w, h, body, label="", role="img"):
+    """With a label, a named `role` (the home: a group, its peaks the links in it); without, decorative."""
+    aria = f' role="{role}" aria-label="{html.escape(label, quote=True)}"' if label else ' aria-hidden="true"'
+    return (f'<svg class="topo {cls}" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice"'
+            f' focusable="false"{aria}>{body}</svg>')
+
+
+# ---------------------------------------------------------------- home
+
+def _hits(box, rect):
+    return box[0] < rect[2] and box[2] > rect[0] and box[1] < rect[3] and box[3] > rect[1]
+
+
+def _place(n, w, h, rng, margin, boxes=None, keep_out=None, safe=None):
+    """n peak positions spread over the frame: best-candidate sampling (each new peak the farthest of 40
+    seeded candidates from those already placed), inside the margins. With `keep_out` (a rect) and `boxes` (each
+    peak's label box relative to its cross), a candidate whose label box meets the rect is never picked. With
+    `safe` (a rect) and `boxes`, every label box lies inside it: the part of the drawing every frame shows."""
+    left, top, right, bottom = margin
+    placed = []
+    for i in range(n):
+        best, pick, fallback = -1.0, None, None
+        x0, x1, y0, y1 = left, w - right, top, h - bottom
+        if safe and boxes:
+            b = boxes[i]
+            x0, x1 = max(x0, safe[0] - b[0]), min(x1, safe[2] - b[2])
+            y0, y1 = max(y0, safe[1] - b[1]), min(y1, safe[3] - b[3])
+            if x1 < x0:
+                x0 = x1 = (safe[0] - b[0] + safe[2] - b[2]) / 2
+        for _ in range(40):
+            x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
+            dmin = min((math.hypot((x - a) / w, (y - b) / h) for a, b in placed), default=1.0)
+            if keep_out and boxes and _hits((x + boxes[i][0], y + boxes[i][1], x + boxes[i][2], y + boxes[i][3]),
+                                            keep_out):
+                fallback = fallback or (x, min(y, keep_out[1] - boxes[i][3]))
+                continue
+            if dmin > best:
+                best, pick = dmin, (x, y)
+        placed.append(pick or fallback)
+    return placed
+
+
+def label_box(p):
+    """A peak's label box relative to its cross, drawing units: the cross, the code above, the count plate below."""
+    commits = p.get("commits")
+    txt = str(commits) if isinstance(commits, int) and not isinstance(commits, bool) else NO_COUNT
+    code = str(p.get("code") or p["id"])
+    width = max(len(code) * LABEL_SIZE * MONO_ADVANCE * 1.1, len(txt) * LABEL_SIZE * MONO_ADVANCE + 4)
+    return (-5, -15, 7 + width + 2, 12)
+
+
+# The Fig. 01 caption plate (theme.css .fig) sits on the terrain's bottom left: up to 74% of the frame wide and, on
+# a phone, two lines tall. No peak label is placed under it: a fraction of the width, a height in phone units.
+PLATE_W, PLATE_H = 0.8, 56
+
+
+def _heights(projects):
+    """Peak height from the commit count on a log scale: log c / log c_max. No count: the lowest rise."""
+    counts = [p.get("commits") for p in projects]
+    known = [c for c in counts if isinstance(c, int) and not isinstance(c, bool) and c > 0]
+    top = math.log(max(known + [2])) if known else 1.0
+    out = []
+    for c in counts:
+        if isinstance(c, int) and not isinstance(c, bool) and c > 0:
+            out.append(max(0.3, math.log(max(c, 2)) / top))
+        else:
+            out.append(0.3)
+    return out
+
+
+def _peak_name(p):
+    """A peak's accessible name: the project's name and its commit count."""
+    name = str(p.get("name") or p.get("code") or p["id"])
+    commits = p.get("commits")
+    count = f"{commits} commits" if isinstance(commits, int) and not isinstance(commits, bool) else "no commit count"
+    return html.escape(f"{name}, {count}", quote=True)
+
+
+def visible(w, h, frames):
+    """The part of a w x h drawing (preserveAspectRatio xMidYMid slice) that every one of `frames` (css w, h) shows,
+    less EDGE: the rect a peak's label box must stay in."""
+    cx = cy = 0.0
+    for fw, fh in frames:
+        k = max(fw / w, fh / h)
+        cx, cy = max(cx, (w - fw / k) / 2), max(cy, (h - fh / k) / 2)
+    return (cx + EDGE, cy + EDGE, w - cx - EDGE, h - cy - EDGE)
+
+
+def _home_one(projects, w, h, base, cls, seed, label, frames):
+    rng = random.Random(seed)
+    s = h / NARROW[1]
+    hs = _heights(projects)
+    plate = (0, h - PLATE_H * s, PLATE_W * w, h)
+    pos = _place(len(projects), w, h, rng, (36 * s, 46 * s, 36 * s, 64 * s), [label_box(p) for p in projects], plate,
+                 visible(w, h, frames))
+    peaks = [(x, y, hh, (20 + hh * 30) * s, rng.uniform(0, 6.283), rng.uniform(0, 6.283))
+             for (x, y), hh in zip(pos, hs)]
+    grows, lines = _lines(peaks, w, h, rng, STEP * s, EPS * s)
+    marks = []
+    for p, (x, y, *_ ) in zip(projects, peaks):
+        code = str(p.get("code") or p["id"]).upper()
+        href = f'{base}work/{p["id"]}/'
+        commits = p.get("commits")
+        tx, ty = x + 7, y - 5
+        # every peak carries its number; a project with no count says so with an en dash, never a bare peak
+        txt = str(commits) if isinstance(commits, int) and not isinstance(commits, bool) else NO_COUNT
+        bw = len(txt) * LABEL_SIZE * MONO_ADVANCE + 4
+        value = (f'<rect class="vb" x="{_c(tx - 2)}" y="{_c(y)}" width="{_c(bw)}" height="11"/>'
+                 f'<text class="v" x="{_c(tx)}" y="{_c(y + 8.5)}">{txt}</text>')
+        name = html.escape(code)
+        inner = f'{_cross(x, y, 4)}<text x="{_c(tx)}" y="{_c(ty)}">{name}</text>{value}'
+        aria = f' aria-label="{_peak_name(p)}"'
+        if p.get("page", True):
+            marks.append(f'<a class="pk" href="{html.escape(href, quote=True)}"{aria}>{inner}</a>')
+        else:   # no case study yet: the peak, its code and its count, linking nowhere
+            marks.append(f'<g class="pk" role="img"{aria}>{inner}</g>')
+    return (min(grows), sum(grows) / len(grows)), _svg(
+        cls, w, h, f'<g class="lines" aria-hidden="true">{lines}</g><g class="peaks">{"".join(marks)}</g>', label,
+        role="group")
+
+
+LAYOUTS = 8   # seeded layouts tried per home drawing (home_terrain)
+HOME_LABEL = "Terrain. One peak per project. Height from commits, log scale."   # build.UI, the Fig. 01 caption
+
+
+def home_terrain(projects, base=""):
+    """One terrain, one peak per project (see module docstring). Two drawings, narrow and wide: the
+    labels are drawing units, so one drawing cropped to both frames would set them at two sizes and cut
+    peaks off the phone. Each is a labelled group whose peak links are named (project name, commit count);
+    theme.css sets the one not shown to display: none, so only the visible drawing's links are focusable."""
+    projects = list(projects)
+    seed = _seed("home:" + ",".join(str(p["id"]) for p in projects))
+    out = ""
+    for (w, h), cls, frames in ((NARROW, "topo-home topo-n", NARROW_FRAMES), (WIDE, "topo-home topo-w", WIDE_FRAMES)):
+        # LAYOUTS seeded candidates; the one whose lines can swell most (its slowest core first, then the mean)
+        best = None
+        for k in range(LAYOUTS):
+            score, svg = _home_one(projects, w, h, base, cls, (seed + k) & 0xFFFFFFFF, HOME_LABEL, frames)
+            if best is None or score > best[0]:
+                best = (score, svg)
+        out += best[1]
+    return out
+
+
+# ---------------------------------------------------------------- case
+
+def _case_one(pid, w, h, cls):
+    rng = random.Random(_seed("case:" + str(pid)))
+    s = h / 260
+    x = w / 2                                   # the project's own peak, centred
+    y = h * rng.uniform(0.44, 0.56)
+    peaks = [(x, y, 1.0, 62 * s, rng.uniform(0, 6.283), rng.uniform(0, 6.283))]
+    for k in range(round(1.3 * w / h)):         # lesser rises across the width, so the band reads as land
+        lo, hi = k / round(1.3 * w / h), (k + 1) / round(1.3 * w / h)
+        peaks.append((w * rng.uniform(lo, hi), h * rng.uniform(0.1, 0.9), rng.uniform(0.25, 0.45),
+                      rng.uniform(24, 36) * s, rng.uniform(0, 6.283), rng.uniform(0, 6.283)))
+    _, lines = _lines(peaks, w, h, rng, STEP * s, EPS * s, cores=[(x, y)])
+    return _svg(f"topo-case {cls}", w, h,
+                f'<g class="lines">{lines}</g><g class="peaks"><g class="pk">{_cross(x, y, 7)}</g></g>')
+
+
+def case_terrain(pid):
+    """The project's own peak, centred and seeded by its id, in its own band under the brief (never under text).
+    Two drawings, `topo-n` (phones) and `topo-w` (from 768 px); theme.css gives the band each one's proportion, so
+    the whole terrain shows edge to edge, uncropped. One core: the peak."""
+    return _case_one(pid, *CASE_N, "topo-n") + _case_one(pid, *CASE_W, "topo-w")
+
+
+if __name__ == "__main__":
+    import sys
+    print(home_terrain([{"id": "a", "code": "A", "commits": 1987}, {"id": "b", "code": "B", "commits": 45}]) if len(sys.argv) < 2
+          else case_terrain(sys.argv[1]))

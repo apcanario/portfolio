@@ -23,7 +23,6 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 - **A2 Fetch, the rest.** A2a (Done) connected the five repos. Left: run `check.py` on each fetched folder and restore the last snapshot when it fails, the denylist gate, and a fresh review of `tools/fetch.py` and `fetch.yml`, which were built without one. Done when: with a test source, a change to its `case.toml` reaches the live site with no manual step; a source that fails the check keeps its last snapshot while the others update, and the run says which failed; a denylisted term never reaches `site/`.
 - **A1 The case prompt in each repo.** rlx and Academy are done (see Done). For groovebox (grv) and rstr, when their sessions end, and wado-ryu: run `docs/CASE-PROMPT.md` in the repo. The fetcher picks the folder up by itself. One repo per chat, on Pedro's word. Done when: the fetched snapshot is byte-identical to the folder that was local.
 - **A4 The run-rule line.** In each project's run rules or plan: "A row that changes anything stated in `portfolio/` updates it in the same commit; a decision worth telling goes into `portfolio/notes.md`." Done when: the line is in each repo's process file and its next build chat's changelog entry shows it was followed.
-- **A3 Academy's folder (superseded by A1b in Done if it landed).** `learning` is public since 27 Nov 2026, so Academy is fetched like the others: commit `content/academy/` to `apcanario/learning` as `portfolio/`. ⚠ Must be a row of `learning/docs/BACKLOG.md`, landed with `kit/land.py`; it touches no Academy page.
 
 ## Only Pedro
 
@@ -37,8 +36,13 @@ P1 to P6: PLAN §11.
 
 ## Proposed
 
+- X1 `learning`'s landing script counts `portfolio/` as build-relevant (13 paths), so adding the folder ran Academy's full verification, about 14 minutes with the landing lock held. Propose in the Learning backlog: leave `portfolio/` out of the build-relevant paths in `kit/land.py`.
+- X2 `docs/method.md` in `learning` does not yet carry the standing line (a row that changes anything stated in `portfolio/` updates it). Propose in the Learning backlog.
+- X3 The hand-built site says "master's in type design"; LinkedIn says MA in Graphic and Editorial Design. C3 uses Pedro's wording once he gives it.
+
 ## Done
 
+- A1b Academy (2026-11-27): `portfolio/` landed in `apcanario/learning` through `kit/land.py` (its row S-PF1, commit `fd1b53d`), fetched here.
 - A1a rlx (2026-11-27): `portfolio/` pushed to `apcanario/4rk4d3` (its row PF1), the reference folder for the contract.
 - S1 Format (2026-11-27): the case study format for a product strategist and orchestrator, from research (`docs/RESEARCH.md`): a brief that stands alone, six story sections, Decisions in review, Outcome, evidence trail. `docs/CONTRACT.md` rewritten; `docs/CASE-PROMPT.md` is the one prompt for every repo.
 

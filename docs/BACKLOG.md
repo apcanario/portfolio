@@ -17,7 +17,7 @@ Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`do
 
 - **F3 Checks.** `tools/check.py` for `docs/CONTRACT.md` and PLAN §4 (shape, word budget, images, links, the denylist, cleared names), run by the workflow on every fetched folder: a folder that fails keeps its last snapshot and the run says which. `tools/verify.py` for the built site at 360, 412, 768, 1280 and 1440 px in both themes. A fresh review of `tools/fetch.py`, built on 27 Nov without one. Done when: each rule has a failing fixture that names the file and line, and a passing one; a denylisted term never reaches `site/`; `verify.py` passes.
 - **C3 grv and RSTR, for now from here.** `content/groovebox/` and `content/rstr/` written to the contract by the method of `docs/CASE-PROMPT.md`, reading each repo (read only: grv and RSTR have sessions running) and `reference/current-site/` for the approved story. Decisions in review from each repo's own record. Done when: a fresh agent finds no sentence or figure of the reference lost without a recorded reason; every stat has a source; each folder passes `check.py`; `reference/` is deleted.
-- **M1 Method and about.** `/method/` (the loop, the habits lettered A to I, the projects side by side from each `[method]`, the limits) and `/about/` from `site.toml` and `docs/reference/profile.md`, with the three recommendations read from https://www.pedrocanario.info/recommendations into `[[references]]`. Done when: nothing on either page is absent from the data; no reference is published before H4.
+- **M1 Method, about and CV.** `/method/` (the loop, the habits lettered A to I, the projects side by side from each `[method]`, the limits). `/about/` from `site.toml`, with the three recommendations read from https://www.pedrocanario.info/recommendations into `[[references]]` and shown in full; one quoted on the home. `/cv/` from `cv.toml`, with a print stylesheet. Done when: nothing on the three pages is absent from the data; the CV prints on one A4 page from Chrome with no clipped line; no reference is published before H4.
 
 ### Bundle 3 · every project feeds itself (one short chat per repo, on Pedro's word)
 
@@ -27,7 +27,7 @@ Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`do
 ## Only Pedro
 
 - **H2** `denylist.txt`: the private terms that must never be published (employer and product names, people, anything else).
-- **H3** `site.toml`: the drafted headline and bio, the contact address, and whether the about page names your employer.
+- **H3** `site.toml` and `cv.toml`: the drafted headline, bio and CV (from LinkedIn), the contact address, and whether the about page names your employer. The CV does.
 - **H4** People: the three referees from your earlier site (still willing, current titles). The handbook's case study names no one.
 - **H5** `apcanario/wado-ryu` keeps three third-party PDFs in `sources/` in a public repo (the federation handbook, its translation, the competition rules). Decide whether they stay. Left out of the published decisions on purpose.
 

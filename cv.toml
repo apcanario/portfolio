@@ -1,0 +1,89 @@
+# The CV page, /cv/. From Pedro's LinkedIn profile (PDF of 27 Nov 2026). Pedro's to edit; nothing here is invented.
+# Roles newest first. `note` is optional and uses his own wording.
+
+name = "Pedro Canário"
+headline = "Strategic product leader. Product strategy, enterprise AI and UX in supply chain."
+location = "Porto, Portugal"
+linkedin = "https://www.linkedin.com/in/apcanario"
+summary = "Product management and experience leader. I build high-performing teams and outcome-driven processes, and orchestrate complex enterprise solutions. Over five years I grew from establishing a design centre of excellence to driving core product strategy across a global supply chain portfolio: order, warehouse and transport management. My current focus is operationalising agentic AI and autonomous workflows, with human-in-the-loop systems that earn trust and adoption."
+skills = ["Product strategy", "Enterprise AI", "Supply chain management (OMS, WMS, TMS)"]
+languages = ["Portuguese (native)", "English (full professional)"]
+
+[[role]]
+title = "Senior Director of Product Management, User Experience Design"
+company = "Infios"
+from = "Oct 2025"
+to = "now"
+note = "Executive cross-functional product alignment across AI, order, warehouse and transport management, through and after a platform consolidation."
+
+[[role]]
+title = "Director of Product Management, User Experience Design"
+company = "Infios"
+from = "Aug 2022"
+to = "Oct 2025"
+note = "Built and scaled the global user experience and product design organisation; introduced product prioritisation frameworks; aligned design output with revenue and engineering roadmaps."
+
+[[role]]
+title = "Team Lead, User Experience Design"
+company = "Infios"
+from = "Apr 2021"
+to = "Jul 2022"
+
+[[role]]
+title = "Senior User Experience Designer"
+company = "Critical TechWorks"
+from = "Apr 2020"
+to = "Mar 2021"
+note = "Product design and workflow logic for BMW Group's enterprise risk management platforms."
+
+[[role]]
+title = "Product Design Manager"
+company = "Jscrambler"
+from = "Jun 2019"
+to = "Mar 2020"
+note = "Product design, website and communication, trade show design. Started the company's webinars."
+
+[[role]]
+title = "Product Designer"
+company = "Jscrambler"
+from = "Dec 2016"
+to = "May 2019"
+
+[[role]]
+title = "UI/UX Designer"
+company = "Hive Solutions"
+from = "Sep 2015"
+to = "Sep 2016"
+
+[[role]]
+title = "Graphic Designer"
+company = "Lugar da Jóia"
+from = "Sep 2015"
+to = "Sep 2016"
+
+[[role]]
+title = "UI/UX Designer"
+company = "Multiverso"
+from = "Sep 2014"
+to = "Sep 2015"
+
+[[education]]
+what = "MA in Editorial and Graphic Design. Thesis in type design."
+where = "Faculdade de Belas Artes da Universidade do Porto"
+years = "2014 to 2016"
+
+[[education]]
+what = "BA in Design and Visual Communication"
+where = "Faculdade de Belas Artes da Universidade do Porto"
+years = "2010 to 2014"
+
+[[certificate]]
+name = "IBM Product Manager Specialization"
+
+[[certificate]]
+name = "Organizational Leadership Specialization"
+
+[[certificate]]
+name = "Corporate Strategy"
+
+# [[references]] live in site.toml (row M1), shown on /about/, quoted once on the home and listed by name on /cv/.

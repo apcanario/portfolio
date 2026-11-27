@@ -2,6 +2,10 @@
 
 Newest first. One entry per row: date, row, the models that ran, what was built, review findings and fixes, what was not checked.
 
+## 2026-11-27: the CV page
+
+Pedro: the CV should be included, and perhaps the references, on separate pages. Decided: `/cv/` is its own page, from the new `cv.toml` (drafted from his LinkedIn profile: nine roles, education, certificates), with the site's only print stylesheet. The references stay a band of `/about/`, quoted once on the home and named on the CV: three texts do not carry a page. Row M1 covers all three pages. A CV names employers, so `cv.toml` is exempt from the employer entries of the denylist.
+
 ## 2026-11-27: the handbook's folder, five featured, the stance line
 
 Design chat, Fable 5.2, no agents.

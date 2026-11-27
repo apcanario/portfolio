@@ -93,10 +93,33 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 </section>
 
 <section>
+  <h2>The case study format</h2>
+  <div class="card">
+    <p>Built for someone hiring a product strategist who orchestrates AI. The research says they scan before they read, reject a case with no outcome, no clear role or no trade-offs, and for AI work look for the author's own decisions and for how the output was judged.</p>
+    <div class="tw"><table>
+      <tr><th>Part</th><th>What it holds</th></tr>
+      <tr><td>Brief</td><td>Readable alone in a minute: the result in one sentence, who did what, four numbers, three key decisions with their trade-offs, the live link.</td></tr>
+      <tr><td>Problem</td><td>The need, in specifics.</td></tr>
+      <tr><td>Strategy</td><td>The bet and what was given up. A decision tree of a rule the project really applies.</td></tr>
+      <tr><td>Product</td><td>Screens and the information architecture.</td></tr>
+      <tr><td>Leadership</td><td>What changed because of my calls.</td></tr>
+      <tr><td>Orchestration</td><td>Which model did which job and why, how output is judged without me, the run loop.</td></tr>
+      <tr><td>Where it went wrong</td><td>What the AI got wrong and who caught it.</td></tr>
+      <tr><td>Decisions in review</td><td>Six to twelve, each held or needs work, with evidence, trade-off and insight. Each insight also shows inside the section it belongs to.</td></tr>
+      <tr><td>Outcome</td><td>What changed for the user, how that is known, and what is not measured.</td></tr>
+      <tr><td>Evidence trail</td><td>Links to the plan, backlog, changelog and check reports.</td></tr>
+    </table></div>
+    <p><b>Replicated by one prompt,</b> run in each project's repo. It reads the record, keeps the approved story, and goes looking for decisions that did not hold. A decision counts as held only if the record shows it surviving a later test.</p>
+    <p><b>The gap the research exposed:</b> outcome is the weakest part of all five projects. They are tools for one user and none measures use. The format shows that instead of hiding it.</p>
+  </div>
+</section>
+
+<section>
   <h2>Where it stands</h2>
   <div class="card"><div class="status">
     <div><span style="color:var(--teal)">Done</span><div><b>Seed in <code>apcanario/portfolio</code>:</b> plan, contract, run rules, backlog, changelog, a worked example folder, and the hand-built first version as the content source.</div></div>
     <div><span style="color:var(--teal)">Done</span><div><b>All five repos connected.</b> A daily job reads each one's commit facts. A repo's <code>portfolio/</code> folder is fetched as soon as it exists. Pages deploys from Actions.</div></div>
+    <div><span style="color:var(--teal)">Done</span><div><b>rlx and Academy have their folders</b> in their own repos, in the new format. rlx's is fetched and is the reference. grv, RSTR and the handbook follow with the same prompt.</div></div>
     <div><span style="color:var(--coral)">Next</span><div><b>Bundle 1:</b> builder, theme and terrain, checks. One chat from the starter at the bottom.</div></div>
     <div><span>You</span><div>Three small things only you can do. Listed below.</div></div>
   </div></div>
@@ -125,8 +148,8 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
   diagrams/*.json
   shots/*.png|jpg</pre>
     <ul>
-      <li><b><code>case.toml</code>:</b> name, one line, the why, accent, status, links, four stats (each with its source), timeline, the "what this shows" lines, and this project's column of the method table.</li>
-      <li><b><code>case.md</code>:</b> Problem, Strategy, Product, Leadership, Running the AI, Where it went wrong. One extra section allowed. Markdown only.</li>
+      <li><b><code>case.toml</code>:</b> the brief, four stats (each with its source), the outcome, who did what, the checks, the decisions in review, the timeline, the evidence links.</li>
+      <li><b><code>case.md</code>:</b> Problem, Strategy, Product, Leadership, Orchestration, Where it went wrong. Up to two extra sections. Markdown only.</li>
       <li><b>Adding a project</b> is a folder and one entry in <code>sources.toml</code>. No code changes. Removing one is deleting the entry.</li>
       <li><b>Home totals and the method table</b> are computed from the projects' data. No page holds a project fact of its own.</li>
     </ul>
@@ -140,6 +163,7 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
     <div class="tw"><table>
       <tr><th>Kind</th><th>Shows</th></tr>
       <tr><td>sitemap</td><td>Information architecture: every screen, with live, planned or cut.</td></tr>
+      <tr><td>decision</td><td>A rule the project applies, as a tree.</td></tr>
       <tr><td>flow</td><td>A user flow or a pipeline.</td></tr>
       <tr><td>system</td><td>Architecture: parts and what passes between them.</td></tr>
       <tr><td>states</td><td>Modes and what switches them, such as Simple and Advanced.</td></tr>
@@ -147,7 +171,7 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
       <tr><td>loop</td><td>The AI run model: who does what.</td></tr>
       <tr><td>compare</td><td>Before and after, or numbers side by side.</td></tr>
     </table></div>
-    <p><b>Every app gets at least</b> a sitemap, one flow and its loop. Academy and the handbook add a system diagram. Each diagram carries a caption and a line saying what it was read from and when.</p>
+    <p><b>Every project gets at least</b> a sitemap, one decision tree and its loop. Academy and the handbook add a system diagram. Each diagram carries a caption and a line saying what it was read from and when.</p>
   </div>
 </section>
 
@@ -173,11 +197,12 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
   <div class="card row" style="--c:var(--coral)"><div class="top"><span class="n">F3</span><h3>Contract and checks</h3></div><p class="done"><span>Done when</span>Each check has a failing example that names the file and line; layout passes at five widths.</p></div>
   <p class="bundle">Bundle 2 · the content · one chat</p>
   <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">C1</span><h3>Templates</h3></div><p class="done"><span>Done when</span>Every element of the current site has a place or a recorded reason for being dropped.</p></div>
-  <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">C2</span><h3>Diagram kinds</h3></div><p class="done"><span>Done when</span>Each of the seven draws inside its frame at 360 px; a diagram with no source fails.</p></div>
+  <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">C2</span><h3>Diagram kinds</h3></div><p class="done"><span>Done when</span>Each of the eight draws inside its frame at 360 px; a diagram with no source fails.</p></div>
   <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">C3</span><h3>The five case studies</h3></div><p>Converted from the current site, with each app's diagrams read from its repo as it is today. rlx is rewritten for v2.</p><p class="done"><span>Done when</span>A fresh agent finds nothing lost without a reason; every stat has a source.</p></div>
   <p class="bundle">Bundle 3 · the feed · one chat, then one short chat per project repo</p>
   <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A2</span><h3>Fetch, the rest</h3></div><p>The connection is live. Left: the content checks and private-terms gate on fetched folders, and a fresh review of the fetcher, which was built without one.</p><p class="done"><span>Done when</span>A change in a project repo reaches the live site with no manual step; a failing source keeps its last version; a private term never reaches the site.</p></div>
-  <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A1</span><h3>Move each folder home</h3></div><p>Groovebox, RSTR, rlx, the handbook. One repo per chat, on your word, never while a session of yours is running there.</p></div>
+  <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A1</span><h3>The case prompt in each repo</h3></div><p>rlx and Academy are done. grv and RSTR when their sessions end, then the handbook. The fetcher picks each folder up by itself.</p></div>
+  <div class="card row" style="--c:var(--yellow)"><div class="top"><span class="n">R1</span><h3>About and references</h3></div><p>From your LinkedIn profile and the three recommendations on your earlier site.</p></div>
   <div class="card row" style="--c:var(--teal)"><div class="top"><span class="n">A4</span><h3>The run-rule line</h3></div><p>One sentence in each project's process file, so its chats keep the folder current.</p></div>
   <div class="card row" style="--c:var(--orange)"><div class="top"><span class="n">A3</span><h3>Academy's folder</h3></div><p>⚠ Adds a folder to <code>learning</code>. It has to be a row of the Learning backlog, landed by its own rules. It touches no Academy page.</p></div>
 </section>
@@ -186,8 +211,8 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
   <h2>Only you</h2>
   <div class="card"><ul>
     <li><b>H2 Private terms.</b> Fill <code>denylist.txt</code>: employer and product names, people, anything that must never be published.</li>
-    <li><b>H3 About.</b> Bio and contact in <code>site.toml</code>, and whether case pages link to the repos.</li>
-    <li><b>H4 Names.</b> The people named or quoted in the handbook's case study: cleared or removed.</li>
+    <li><b>H3 About.</b> The drafted headline and bio in <code>site.toml</code>, the contact address, and whether the page names your employer.</li>
+    <li><b>H4 People.</b> Your three referees (still willing, current titles), and the people named in the handbook's case study.</li>
   </ul></div>
 </section>
 

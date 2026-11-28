@@ -39,8 +39,8 @@
                  .project-short  .stats (ruled cells: .value .stat-label; 2 across on a phone, 4 from 768 px)  .totals
                  .tiles (the method: li > .label p .code)  .links  .evidence  .checks  .timeline (.at)  .pager (.prev .next)
      case        nav.tabs (p.case-code, a.tab: BRIEF and DEEP DIVE, the current one aria-current)  .sheet > .cell (the
-                 brief: .c-head .c-summary .c-stats .c-role .c-key .c-shots .c-fig .c-outcome .c-review .c-shows,
-                 nav.deep-link; see "brief and deep dive" below)  .deep-head  nav.contents > ol.parts  dl.lead (what it
+                 brief: .c-head .c-summary .c-stats .c-shots .c-who .c-key .c-outcome .c-bar, nav.deep-link; a.to:
+                 a link into the deep page; see "brief and deep dive" below)  .deep-head  nav.contents > ol.parts  dl.lead (what it
                  is, why: top of Problem)  dl.meta
      about       #about .headline
      decisions   .decisions > .decision (h4, h3 in the brief, > .verdict + title; .tradeoff .evidence .insight with .label)  .verdict.held
@@ -433,10 +433,6 @@ main { display: block; }
 /* ---------------------------------------------------------------- brief, role, lists */
 
 .summary { font-size: var(--t-body); line-height: 1.4; margin-bottom: var(--s4); max-width: var(--measure); }
-dl.role { grid-template-columns: 3.6rem 1fr; margin: 0 0 var(--s2); }
-dl.role dt, dl.role dd { border-top: var(--row-rule) solid var(--ink); padding: var(--s2) 0; margin: 0; }
-dl.role > dt:first-child, dl.role > dd:nth-child(2) { border-top: 0; }
-dl.role dd { font-size: var(--t-small); line-height: 1.38; }
 .decisions.key .decision { padding-top: var(--s2); padding-bottom: var(--s2); }
 .decisions.key h3, .decisions.key h4 { font-size: var(--t-small); margin-bottom: var(--s1); }
 .decisions.key p { font-size: var(--t-small); line-height: 1.38; margin-bottom: var(--s1); }
@@ -449,11 +445,10 @@ dd { margin: var(--s1) 0 var(--s3); }
 /* two columns from 600 px: the term and its description each carry the row's rule, so it runs the full row */
 @media (min-width: 600px) {
   dl { grid-template-columns: 9rem 1fr; }
-  dl.role { grid-template-columns: 9rem 1fr; }
   dt, dd { border-top: var(--row-rule) solid var(--ink); padding-top: var(--s3); margin: 0; padding-bottom: var(--s3); }
 }
 @media (min-width: 1024px) {
-  dl, dl.role { grid-template-columns: 11rem minmax(0, 1fr); }
+  dl { grid-template-columns: 11rem minmax(0, 1fr); }
 }
 .links, .evidence, .checks { list-style: none; padding: 0; }
 .links li, .evidence li, .checks li { padding: var(--s2) 0; border-top: var(--row-rule) solid var(--ink); }
@@ -476,30 +471,34 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
    case in its ten parts. Both open with nav.tabs: the case code, then two tabs (a.tab, real links); the page the
    reader is on carries aria-current and is set in ink.
 
-   The brief is one .sheet of cells (section.cell, each headed by an h2.sub): .c-head (kind, the name), .c-summary
-   (the stamp, the summary), .c-stats, .c-role (dl.role, the live link), .c-key (the three key decisions), .c-shots
-   (.strip: the first three shots, the product's before the mockups (figure.mock, a dashed frame and .mock-tag), each
-   cut from its top (4:3 on a phone, 3:4 on a tablet, square from 1024 px) and labelled; the whole shot and its caption
-   are on the deep page; the heading counts them and, where the strip is wider than the screen, cues the scroll),
-   .c-fig (row R4: the project's process diagram in its compact drawing, svg.viz-brief: the step names and the arrows,
-   288 units, centred in its frame, so it fits from a 320 px phone; its caption at most two sentences; its head
-   links the full figure and its source on the deep page), .c-outcome and
-   .c-shows (ul.runin: a label run in before its line), .c-review (p.tally, ul.verdicts: tag, title, a link to the
-   decision on the deep page), nav.deep-link (the orange way in: .go, and .code: how many parts and words, as tall as
-   its words). The evidence trail is the deep page's (row R4 fix: the brief's length). Below 768 px the cells stack,
-   ruled edge to edge, the shots before the diagram; from 768 px two columns, the diagram beside the shots; from
-   1024 px a three-column grid, the diagram in the third column:
+   The brief (row R7) is one .sheet of cells (section.cell, each headed by an h2.sub), in this order at every width:
+   .c-head (kind, status, the live link, the name), .c-summary (the stamp, the summary), .c-stats, .c-shots (.strip:
+   the first three shots, the product's before the mockups (figure.mock, a dashed frame and .mock-tag), each cut from
+   its top (4:3 on a phone, 3:4 from 1024 px) and labelled; the whole shot and its caption are on the deep page; the
+   heading counts them, the count links the Product section, and where the strip is wider than the screen it cues
+   the scroll), .c-who (Who did what: p.me, [role].me with its label run in, then figure.diagram: FIG. 01, a link to
+   the whole figure on the deep page, its caption, and the loop's chain, svg.viz-chain, centred), .c-key (the three
+   key decisions, a ledger: h3 > a.to (the verdict tag, .title; its entry on the deep page), p.call and p.cost with
+   their labels run in), .c-outcome (ul.runin: Result, Not measured; the heading links the deep page's Outcome),
+   .c-bar (the verdict bar, svg.viz-verdicts; it and the heading link Decisions in review), nav.deep-link (the orange
+   way in: .go, and .code: how many parts and words). Every a.to carries an arrow. Below 768 px the cells stack,
+   ruled edge to edge; from 768 px two columns, from 1024 px three, the cells placed so that each starts below or
+   to the right of the one before it and no cell or column is left with a tall blank, under its last line or in its
+   middle (tools/sheet.py, rule blank):
 
-     head    summary summary
-     stats   stats   stats
-     role    key     fig
-     shots   shots   fig
-     outcome review  deep
-     shows   shows   shows
+     768 to 1023               from 1024
+     head    head              head    summary summary
+     summary summary           stats   stats   stats
+     stats   stats             shots   shots   who
+     shots   shots             key     key     key      (the three decisions side by side)
+     who     who               outcome outcome bar
+     key     key               outcome outcome deep
+     outcome bar
+     outcome deep
 
-   Every gap is a step of the rhythm (--rh-*, tokens): rows of a list with a rule between them (the role, the key
-   decisions, the stats) keep --rh-row on either side of it; the one-line lists (the verdicts, the outcome, what this
-   shows, the links) are spaced by --rh-gap, without rules. The brief's height is held by tests/test_coverage.py
+   Every gap is a step of the rhythm (--rh-*, tokens): rows of a list with a rule between them (the key decisions,
+   the stats) keep --rh-row on either side of it; the one-line lists (the outcome, the links) are spaced by --rh-gap,
+   without rules. No reading text of the brief is under 14 px. The brief's height is held by tests/test_coverage.py
    (BUDGETS at 412, 1024 and 1280 px, per face, under CEILINGS), in fallback faces too.
    The deep page: .deep-head, nav.contents (ol.parts, the anchors of its parts), then the story as before. */
 
@@ -534,6 +533,11 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .cell h2.sub { margin: 0 0 var(--rh-head); font: 900 clamp(20px, 17px + .5vw, 28px)/.95 var(--sans); font-stretch: 75%;
   letter-spacing: -.01em; text-transform: uppercase; }
 .cell h2.sub .r { float: right; font: 700 var(--t-label)/2 var(--mono); letter-spacing: .08em; }
+/* a link into the deep page (row R7: every cell links its part there): the words and an arrow, underlined on hover */
+.sheet a.to { text-decoration: none; }
+.sheet a.to:hover, .sheet a.to:hover .title { text-decoration: underline; }
+.sheet h2.sub a.to::after, .c-shots h2.sub .r a.to::after, .sheet .fig-n.to::after,
+.decisions.key h3 a.to::after { content: " \2192"; font-family: var(--mono); }
 .c-head { padding-top: var(--rh-cell); padding-bottom: var(--rh-cell); }
 .c-head .kind { margin: 0 0 var(--s1); font-weight: 700; }
 .c-head .status, .deep-head .status { margin-left: var(--s1); padding-left: var(--s2); border-left: var(--row-rule) solid currentColor; }
@@ -541,26 +545,35 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
    rhythm's gap from the kind over it and the summary under it */
 .c-head .display { font-size: clamp(44px, 13vw, max(112px, 7.5vw)); margin: 0 0 calc(var(--s2) + .1em); padding-top: .1em; }
 .c-summary svg.stamp { float: right; width: 120px; height: 120px; margin: 0 0 var(--s2) var(--s3); }
-.c-summary .summary { font-size: 16px; line-height: 1.42; margin: 0; }
+.c-summary .summary { font-size: 17px; line-height: 1.42; margin: 0; max-width: var(--measure); }
 .c-stats { padding: 0 var(--gut); }
 .c-stats .stats { margin: 0; border: 0; }
 .c-stats .stats li { padding: var(--rh-row) var(--s3); }
 .c-stats .value { font-size: clamp(26px, 20px + 1.2vw, 44px); }
 .c-stats .stat-label { margin-top: var(--s2); line-height: var(--lh-label); }
-.c-role dl.role { margin: 0; grid-template-columns: 3.4rem minmax(0, 1fr); }
-.c-role dl.role dt, .c-role dl.role dd { padding: var(--rh-row) 0; }
-.c-role dl.role dt { line-height: var(--lh-label); }   /* ME, AI, STACK, STATE: the small mono labels' line */
-.c-role dl.role > dt:first-child, .c-role dl.role > dd:nth-child(2) { padding-top: 0; }
 .head-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s4);
   margin-bottom: var(--rh-head); }
 .head-line .kind { margin: 0; }
 .c-head .links { margin: 0; }
 .c-head .links li { border-top: 0; padding: 0; }
+
+/* the reading text of the brief: 14 px at the least, at every width (row R7 undoes X18's 13.5) */
+.c-who .me, .decisions.key p, .runin li { font-size: 15px; line-height: 1.38; max-width: var(--measure); margin: 0; }
+.c-who .me .label, .decisions.key .label, .runin .label { margin-right: var(--s1); }
+
+/* Who did what: [role].me, then FIG. 01, the loop's chain under its caption; FIG. 01 links the whole figure */
+.c-who figure.diagram { margin: var(--rh-gap) 0 0; }
+.c-who figure.diagram figcaption { margin: 0 0 var(--rh-gap); font-size: 14px; line-height: 1.35; }
+.c-who figure.diagram .frame { border: 0; padding: 0; }
+.c-who svg.viz-brief { margin: 0 auto; }
+
+/* the key decisions: a ledger, each its tag and title (a link to its entry), Call and Cost */
 .c-key .decisions.key { margin: 0 calc(var(--edge) * -1); border-top: 0; }
 .c-key .decisions.key .decision { padding: var(--rh-row) var(--edge); }
 .c-key .decisions.key .decision:first-child { padding-top: 0; }
 .c-key .decisions.key .decision:last-child { border-bottom: 0; padding-bottom: 0; }
-.decisions.key .decision h3 { margin-bottom: var(--rh-gap); }
+.decisions.key .decision h3 { margin-bottom: var(--rh-gap); font-size: 16px; line-height: 1.3; }
+.decisions.key .decision h3 a { color: inherit; }
 .decisions.key .decision p { margin-bottom: var(--rh-gap); }
 .decisions.key .decision p:last-child { margin-bottom: 0; }
 
@@ -595,30 +608,14 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .cue { display: inline; }
 .c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .strip { border-right: var(--band-rule) solid var(--ink); }
 
-.runin { list-style: none; padding: 0; }
-.runin li { padding: 0; font-size: var(--t-small); line-height: 1.38;
-  max-width: var(--measure); }
+.runin { list-style: none; padding: 0; margin: 0; }
+.runin li { padding: 0; }
 .runin li + li { margin-top: var(--rh-gap); }
-.runin .label { margin-right: var(--s1); }
 
-.tally { margin: 0 0 var(--rh-head); font: 700 var(--t-label)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.tally .value { font-size: clamp(22px, 18px + .6vw, 28px); vertical-align: -.15em; }
-.tally .word { margin: 0 var(--s3) 0 var(--s1); }
-.cell > .verdicts { list-style: none; padding: 0; margin: 0; flex: 1 1 100%; }
-/* the tally sits on the heading's line, set right; on a narrow screen it wraps under it */
-.c-review { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; justify-content: space-between;
-  column-gap: var(--s3); }
-.c-review .tally { margin-left: auto; margin-bottom: var(--rh-head); }
-.verdicts li + li, .verdicts + .verdicts { margin-top: var(--rh-gap); }
-.verdicts a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: var(--s2);
-  padding: 0; text-decoration: none; font-size: 14px; line-height: 1.3; }
-.verdicts a::after { content: "\2192"; font-family: var(--mono); }
-.verdicts a:hover .title { text-decoration: underline; }
-.verdicts .verdict { justify-self: start; margin: 0; vertical-align: 0; padding: 3px 5px; }
+/* the verdict bar: every decision a segment, the counts its labels; it and its heading link Decisions in review */
+.c-bar .bar-link { display: block; width: max-content; max-width: 100%; }
+.c-bar svg.viz-verdicts { display: block; max-width: 100%; height: auto; }
 
-.c-fig figure.diagram { margin: 0; }
-.c-fig figure.diagram .frame { border-top: 0; padding-top: 0; }
-.c-fig svg.viz-brief { margin: 0 auto; }
 .deep-link { border-top-color: var(--ink); }
 .deep-link a { display: flex; flex-direction: column; gap: var(--s5); text-decoration: none; }
 .deep-link .go { font: 900 clamp(40px, 11vw, 64px)/.84 var(--sans); font-stretch: 68%; letter-spacing: -.02em;
@@ -627,10 +624,8 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .deep-link a:hover .go { text-decoration: underline; text-decoration-thickness: 4px; }
 .deep-link .code { font-weight: 700; }
 
-/* the brief on a phone and a small tablet: 13.5 px reading text (as the one-page brief had on a phone) and the role's
-   labels run in, as Outcome's do; the room between rows and blocks is the rhythm's (--rh-*, row R4), as at every
-   width, so the brief stays within its budget at 412 px (tests/test_coverage.py) by its type, not by its spacing. No
-   reading text under 13.5 px */
+/* the brief on a phone and a small tablet: the cells stacked, 14 px reading text (no reading text of the brief is
+   under 14 px: row R7), the room between rows and blocks the rhythm's (--rh-*, row R4) */
 @media (max-width: 767px) {
   :root { --rh-cell: var(--s3); }
   .sheet + .pager a, .sheet + .pager a.next { padding-top: var(--s2); padding-bottom: var(--s2); }
@@ -638,78 +633,68 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-stats .stats li { padding: var(--rh-row) var(--s2); }
   .c-stats .value { font-size: 24px; }
   .c-stats .stats .stat-label { font-size: 11px; letter-spacing: .02em; }
-  /* the role's labels run in, as the outcome's do, and its rows are spaced as theirs are (no rule) */
-  .c-role dl.role { display: block; }
-  .c-role dl.role dt { float: left; clear: left; margin: 0 var(--s2) 0 0; padding: 1px 0 0; border: 0; }
-  .c-role dl.role dd { padding: 0; border-top: 0; }
-  .c-role dl.role dd + dt, .c-role dl.role dd + dt + dd { margin-top: var(--rh-gap); }
-  .c-summary .summary { font-size: 15.5px; line-height: 1.4; }
-  .c-role dl.role dd, .decisions.key p, .runin li, .verdicts a { font-size: 13.5px; line-height: 1.35; }
-  .decisions.key h3 { font-size: 14.5px; }
-  .verdicts .verdict { padding: 2px 4px; }
-  .tally .value { font-size: 20px; }
+  .c-who .me, .decisions.key p, .runin li { font-size: 14px; line-height: 1.36; }
+  .c-who .me, .c-who figure.diagram figcaption { line-height: 1.3; }
+  .decisions.key h3 { font-size: 15px; }
   .deep-link .go { font-size: 40px; }
 }
 @media (min-width: 560px) { .c-summary .summary { font-size: var(--t-body); } }
 /* a phone: each shot of the strip is cut from its top, 4:3 (200 x 150 px: the top of a phone screen, the head of a
-   poster; the whole shot is on the deep page), so the brief keeps its three screens with room for a fallback face */
+   poster; the whole shot is on the deep page), so the first picture is on the first screen at 412 x 915 */
 @media (max-width: 559px) { .strip img { aspect-ratio: 4 / 3; } }
 
-/* a tablet (768 to 1023 px): two columns, the role beside the key decisions, the outcome beside the verdicts */
+/* a tablet (768 to 1023 px): two columns. The shots across both; Who did what across both, the role beside its
+   figure; each key decision a row of the ledger, its tag and title beside its call and cost; the outcome beside the
+   bar, with the way in under the bar */
 @media (min-width: 768px) and (max-width: 1023px) {
   .sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0;
-    grid-template-areas: "head head" "summary summary" "stats stats" "role key" "shots shots" "fig fig" "outcome review"
-                         "shows review" "shows deep";
-    grid-template-rows: auto auto auto auto auto auto auto 1fr auto; }
-  .c-fig { grid-area: fig; }
+    grid-template-areas: "head head" "summary summary" "stats stats" "shots shots" "who who" "key key" "outcome bar"
+                         "outcome deep";
+    grid-template-rows: auto auto auto auto auto auto auto 1fr; }
   .c-head { grid-area: head; } .c-summary { grid-area: summary; } .c-stats { grid-area: stats; }
-  .c-shots { grid-area: shots; }
-  .c-role, .c-outcome, .c-shows { padding-right: var(--s5); }
-  .c-role { grid-area: role; } .c-outcome { grid-area: outcome; } .c-shows { grid-area: shows; }
-  .c-key, .c-review, .deep-link { padding-left: var(--s5); border-left: var(--row-rule) solid var(--ink); }
-  .c-key { grid-area: key; } .c-review { grid-area: review; } .deep-link { grid-area: deep; }
-  .c-key .decisions.key { margin: 0 calc(var(--edge) * -1) 0 calc(var(--s5) * -1); }
-  .c-key .decisions.key .decision { padding: var(--s2) var(--edge) var(--s2) var(--s5); }
-  .c-shows { border-top-width: var(--row-rule); }
+  .c-shots { grid-area: shots; } .c-who { grid-area: who; } .c-key { grid-area: key; }
+  .c-outcome { grid-area: outcome; } .c-bar { grid-area: bar; } .deep-link { grid-area: deep; }
+  .c-outcome { padding-right: var(--s5); }
+  .c-bar, .deep-link { padding-left: var(--s5); border-left: var(--row-rule) solid var(--ink); }
+  /* the role, then FIG. 01 and its caption under it on the left, the chain beside them on the right (a subgrid: the
+     figure spans both columns, its caption in the first and its drawing in the second), so neither column is left
+     with a tall blank beside the other (R7 fix: the role alone beside the figure left 183 px empty under it) */
+  .c-who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+    column-gap: var(--s6); align-content: start; }
+  .c-who h2.sub { grid-column: 1 / -1; }
+  .c-who .me { grid-column: 1; grid-row: 2; }
+  .c-who figure.diagram { grid-column: 1 / -1; grid-row: 2 / span 2; margin-top: 0; display: grid;
+    grid-template-columns: subgrid; grid-template-rows: subgrid; }
+  .c-who figure.diagram figcaption { grid-column: 1; grid-row: 2; margin: var(--rh-gap) 0 0; }
+  .c-who figure.diagram .frame { grid-column: 2; grid-row: 1 / span 2; }
+  .c-key .decisions.key .decision { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--s6); }
+  .c-key .decisions.key .decision h3 { grid-row: 1 / span 2; margin-bottom: 0; }
 }
 
-/* the grid from 1024 px */
+/* the grid from 1024 px: three columns. The shots across two, Who did what in the third; the three key decisions side
+   by side, a column each; the outcome across two, the bar and the way in under each other in the third */
 @media (min-width: 1024px) {
-  .sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); padding: 0 var(--gut);
-    grid-template-areas: "head summary summary" "stats stats stats" "role key fig" "shots shots fig"
-                         "outcome review review" "shows shows deep";
-    grid-template-rows: auto auto auto auto auto auto; }
-  /* the diagram's column: 325 px wide at 1024, so 16 px on either side leave its frame 293 px, more than the 288
-     units of the compact drawing, which is centred in it */
-  .cell.c-fig { grid-area: fig; padding: 10px var(--s4) var(--s3); border-left: var(--row-rule) solid var(--ink); }
-  .cell { padding: 10px var(--s5) var(--s3); border-top: var(--band-rule) solid var(--ink); }
+  /* three equal columns: at 1024 the third is 341 px, so Who did what's frame keeps the chain's 288 units beside its
+     padding (16 and, under 1280, 24), and the shots' two hold three shots of 200 px or more (verify.py, rule shots) */
+  .sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(320px, 1fr); padding: 0 var(--gut);
+    grid-template-areas: "head summary summary" "stats stats stats" "shots shots who" "key key key"
+                         "outcome outcome bar" "outcome outcome deep";
+    grid-template-rows: auto auto auto auto auto 1fr; }
+  .cell { padding: 10px var(--s5) var(--s4); border-top: var(--band-rule) solid var(--ink); }
   .c-head { grid-area: head; padding-left: var(--pad); border-top: 0; padding-top: var(--s3); }
   .c-summary { grid-area: summary; border-top: 0; padding-top: var(--s3); padding-right: var(--pad); }
   .c-stats { grid-area: stats; padding: 0; }
-  .c-role { grid-area: role; padding-left: var(--pad); }
-  .c-key { grid-area: key; border-left: var(--row-rule) solid var(--ink); }
-  .c-outcome { grid-area: outcome; padding-left: var(--pad); }
   .c-shots { grid-area: shots; padding-left: var(--pad); }
-  .c-shows { grid-area: shows; padding-left: var(--pad); }
-  .c-review { grid-area: review; border-left: var(--row-rule) solid var(--ink); padding-right: var(--pad); }
-  /* the verdicts in two columns, held beside needs work; the tally keeps the heading's line */
-  .c-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s5);
-    align-content: start; }
-  .c-review h2.sub { grid-column: 1; }
-  .c-review .tally { grid-column: 2; justify-self: end; white-space: nowrap; }
-  .cell.c-review > .verdicts { grid-row: 2; }
-  .cell.c-review > .verdicts + .verdicts { margin-top: 0; }
-  /* the way in is as tall as its words, at the top of its cell's row */
-  .deep-link { grid-area: deep; align-self: start; border-left: var(--row-rule) solid var(--ink); padding-right: var(--pad); }
-  .c-summary .summary { font-size: clamp(19px, 14px + .5vw, 24px); line-height: 1.32; max-width: var(--measure); }
+  .c-who { grid-area: who; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }
+  .c-key { grid-area: key; padding-left: var(--pad); padding-right: var(--pad); }
+  .c-outcome { grid-area: outcome; padding-left: var(--pad); }
+  .c-bar { grid-area: bar; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }
+  .deep-link { grid-area: deep; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }
+  .c-summary .summary { font-size: clamp(19px, 14px + .5vw, 24px); line-height: 1.32; }
   /* the name fits its cell: nine condensed capitals are about 5.5 em */
   .c-head { container-type: inline-size; }
   .c-head .display { font-size: min(112px, 18cqi); }
-  .c-role dl.role { grid-template-columns: 4rem minmax(0, 1fr); }
-  .c-role dl.role dd, .decisions.key p, .runin li { font-size: 15px; line-height: 1.32; }
-  .decisions.key h3 { font-size: 16px; }
-  .strip figure:not(.landscape) { width: 200px; }
-  .strip img { aspect-ratio: 1; }
   .c-summary + .c-stats .stats li { padding-top: var(--s2); padding-bottom: var(--s2); }
   .c-summary svg.stamp { width: 120px; height: 120px; margin: 0 0 0 var(--s4); }
   .c-head, .c-summary { padding-bottom: var(--s3); }
@@ -717,15 +702,37 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-stats .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 0; padding: 0; }
   .c-stats .stats li, .c-stats .stats li:first-child { padding: var(--s2) var(--s5) var(--s3); border-top: 0; }
   .c-stats .stats li:first-child { padding-left: var(--pad); }
-  .c-key .decisions.key { margin: 0 calc(var(--s5) * -1); }
-  .c-key .decisions.key .decision { padding: var(--s2) var(--s5); }
+  /* the shots taller here (3:4, up to 240 px wide, the three always side by side), as tall as the cell beside them
+     needs */
   .strip { margin: 0; padding: 0 0 var(--s1); scroll-padding: 0; }
-  .c-shows .runin { columns: 2; column-gap: var(--s6); }
-  .c-shows .runin li { break-inside: avoid; margin: 0 0 var(--rh-gap); }
-  /* a verdict row is a 24 px target, as on a phone */
-  .verdicts a { min-height: 24px; }
+  .strip figure:not(.landscape) { width: min(240px, (100% - 2 * var(--s3)) / 3); }
+  .c-shots .strip { gap: var(--s3); }
+  .strip img { aspect-ratio: 3 / 4; }
+  /* the ledger in three columns, a rule between them */
+  .c-key .decisions.key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+  .c-key .decisions.key .decision, .c-key .decisions.key .decision:first-child, .c-key .decisions.key .decision:last-child {
+    padding: 0 var(--s5); border: 0; }
+  .c-key .decisions.key .decision + .decision { border-left: var(--row-rule) solid var(--ink); }
+  .c-key .decisions.key .decision:first-child { padding-left: 0; }
+  .c-key .decisions.key .decision:last-child { padding-right: 0; }
+  /* the reading text grows with the screen, 15 px at 1024 to 18 at 2560 */
+  .c-who .me, .decisions.key p, .runin li { font-size: clamp(15px, 13px + .2vw, 18px); }
+  /* the outcome's two lines side by side */
+  .c-outcome .runin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s6); }
+  .c-outcome .runin li + li { margin-top: 0; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .c-who, .c-bar, .deep-link { padding-right: var(--s5); }
+  .c-shots .strip { gap: var(--s2); }
+  .c-shots .strip figure:not(.landscape) { width: min(240px, (100% - 2 * var(--s2)) / 3); }
 }
 @media (min-width: 1920px) { .c-summary svg.stamp { width: 160px; height: 160px; } }
+/* a wide screen: the chain drawn a fifth larger (its labels 14 px), so it holds its column */
+@media (min-width: 1440px) { .c-who svg.viz-brief { width: 346px; height: auto; }
+  /* and the shots up to 300 px wide, cut 4:5, so the three fill the two columns (at 240 they left about 290 px empty
+     beside the third: R7 fix) and the row grows by no more than Who did what beside them can fill */
+  .strip figure:not(.landscape) { width: min(300px, (100% - 2 * var(--s3)) / 3); }
+  .strip figure:not(.landscape) img { aspect-ratio: 4 / 5; } }
 
 .deep-head { padding-top: var(--rh-cell); }
 .deep-head .kind { margin: 0 0 var(--rh-head); font-weight: 700; }
@@ -740,6 +747,16 @@ main:has(> .tabs) .story :is(ul, ol) > li + li { margin-top: var(--rh-gap); }
 main:has(> .tabs) aside.insight .label, main:has(> .tabs) aside.insight .title { margin-bottom: var(--rh-gap); }
 @media (max-width: 599px) { main:has(> .tabs) dd { margin-top: var(--rh-gap); } }
 main:has(> .tabs) .band > h3 + p.gallery-cue { margin-top: var(--rh-head); }
+/* [role] opening Orchestration (dl.role, Me, AI, Stack, State): at every width each term beside its words, one row
+   each, --rh-row above and below the rule between two rows; a rule under the last and --rh-row under it, so the
+   section's text does not run on from State (R7 fix) */
+.story > dl.role { grid-template-columns: 4rem minmax(0, 1fr); margin: 0 0 var(--rh-row); }
+.story > dl.role > :is(dt, dd) { margin: 0; padding: var(--rh-row) 0; border-top: var(--row-rule) solid var(--ink); }
+.story > dl.role > :is(dt:nth-last-child(2), dd:last-child) { border-bottom: var(--row-rule) solid var(--ink); }
+.story > dl.role > dd { padding-left: var(--s3); }
+.band.story > h2 + dl.role > :is(dt:first-child, dd:nth-child(2)) { border-top: 0; padding-top: 0; }
+@media (min-width: 600px) { .story > dl.role { grid-template-columns: 9rem minmax(0, 1fr); } .story > dl.role > dd { padding-left: 0; } }
+@media (min-width: 1024px) { .story > dl.role { grid-template-columns: var(--rail) minmax(0, 1fr); } }
 .band > ol.parts { list-style: none; padding: 0; margin: calc(var(--s5) * -1) calc(var(--edge) * -1) calc(var(--s5) * -1);
   max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--row-rule);
   background: var(--ink); border-inline: var(--gut) solid var(--ground); }
@@ -934,6 +951,8 @@ svg.stamp { width: 120px; height: 120px; transform: rotate(-12deg); flex: 0 0 au
   .sheet + .pager .code { display: inline; margin: 0 var(--s3) 0 0; vertical-align: .3em; } }
 .pager .next { text-align: right; grid-column: 2; border-left: var(--row-rule) solid var(--ink); }
 .pager .code { display: block; margin-bottom: var(--s1); font-weight: 700; }
+/* its number keeps one line (at 320 px "Previous · 01 / 05" breaks after the dot, never inside the number) */
+.pager .code .n { white-space: nowrap; }
 
 /* ---------------------------------------------------------------- wider screens */
 

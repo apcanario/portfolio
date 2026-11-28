@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body { margin: 0; font: 15px/1.4 Arial, sans-serif; }
+.cell { padding: 12px 16px; border-top: 3px solid #000; }
+.label { font-family: monospace; text-transform: uppercase; font-size: 11px; }
+h2 { margin: 0 0 16px; font-size: 20px; text-transform: uppercase; }
+p { margin: 0; }
+.strip img { width: 200px; height: 150px; display: block; }
+.c-who .tall { display: block; height: 200px; }
+@media (min-width: 1024px) {
+  .sheet { display: grid; grid-template-columns: 1fr 1fr 1fr;
+    grid-template-areas: "head summary summary" "stats stats stats" "shots shots who" "key key key"
+                         "outcome outcome bar" "outcome outcome deep"; }
+  .c-head { grid-area: head; } .c-summary { grid-area: summary; } .c-stats { grid-area: stats; }
+  .c-shots { grid-area: shots; } .c-who { grid-area: who; } .c-key { grid-area: key; }
+  .c-outcome { grid-area: outcome; } .c-bar { grid-area: bar; } .deep-link { grid-area: deep; }
+  .decisions { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (max-width: 600px) { .c-head, .c-summary { padding-bottom: 380px; } }</style></head><body>
+<div class="sheet" id="brief">
+<section class="cell c-head"><p class="label">Kind</p><h1>Name</h1></section>
+<section class="cell c-summary"><p class="summary">One sentence of summary, the whole case in a line or two.</p></section>
+<section class="cell c-stats"><ul><li>14 min</li><li>3 h</li><li>358</li><li>277</li></ul></section>
+<section class="cell c-shots"><h2>Shots</h2><div class="strip"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect width='300' height='400' fill='%23888'/%3E%3C/svg%3E" alt="a shot"></div></section>
+<section class="cell c-who"><h2>Who did what</h2><p class="me">What I owned, in a sentence.</p><svg class="tall" width="200" height="200" aria-hidden="true"><rect width="200" height="200"/></svg></section>
+<section class="cell c-key"><h2>Key decisions</h2><div class="decisions"><article class="decision"><p>Call one.</p></article><article class="decision"><p>Call two.</p></article><article class="decision"><p>Call three.</p></article></div></section>
+<section class="cell c-outcome"><h2>Outcome</h2><p>The result in a line.</p></section>
+<section class="cell c-bar"><h2>Decisions in review</h2><svg width="200" height="40"><rect width="200" height="20"/></svg></section>
+<nav class="cell block deep-link"><a href="deep/">Deep dive</a></nav>
+</div>
+</body></html>

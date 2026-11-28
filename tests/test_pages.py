@@ -332,7 +332,11 @@ class Method(unittest.TestCase):
             self.assertIn(build.inline(p["case"]["outcome"]["not_measured"]), lim)
             work = sum(d["verdict"] == "needs work" for d in p["case"]["decisions"])
             said = "decision needs work" if work == 1 else "decisions need work"
-            self.assertIn(f'href="../work/{p["id"]}/#needs-work"><span class="value">{work}</span> {said}</a>', lim)
+            self.assertIn(f'href="../work/{p["id"]}/deep/#needs-work"><span class="value">{work}</span> {said}</a>', lim)
+            # the anchor is the deep page's list of needs-work decisions, and no closed <details> folds it (R7 fix)
+            deep = read(self.out, f'work/{p["id"]}/deep/')
+            at = deep.index('id="needs-work"')
+            self.assertEqual(deep[:at].count("<details") - deep[:at].count("</details>"), 0, p["id"])
             self.assertIn(said, build.UI)
 
 

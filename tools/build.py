@@ -340,10 +340,10 @@ UI = (
     "decisions need work", "decision needs work", "Method", "About", "Location", "Education",
     # case: brief
     "Case", "Brief", "Me", "AI", "Stack", "State", "Key decisions", "Trade-off",
+    # case: the brief's second cut (row R7): the role and its figure, a key decision's call and its cost
+    "Who did what", "Call", "Cost",
     # case: the brief's own bands and the tab bar (row R3)
     "Deep dive", "Shots", "of", "shots", "Mockup", "held", "need work", "needs work", "parts", "words", "Contents",
-    # case: the brief's diagram cell (row R4; its "Source" links the whole figure on the deep page)
-    "Process",
     # case: story
     "What it is", "Why", "Insight", "Role", "Model", "Checks", "Source",
     # case: review, outcome, what this shows
@@ -763,8 +763,8 @@ def verdict_tag(d):
 
 
 def decision_html(d, full, level=4, did=""):
-    """`level`: the heading under its band's h2 (h3 in the brief, under Key decisions; h4 under Held, Needs work).
-    `did`: its anchor on the deep page, which the brief's Decisions in review links."""
+    """`level`: the heading under its band's h2 (h4 under Held, Needs work on the deep page).
+    `did`: its anchor on the deep page, which the brief's key decisions link (key_decision_html)."""
     parts = [f"<h{level}>{verdict_tag(d)} {inline(d.get('title', ''))}</h{level}>"]
     parts.append(f"<p>{inline(d.get('what', ''))}</p>")
     parts.append(f'<p class="tradeoff"><span class="label">Trade-off</span> {inline(d.get("tradeoff", ""))}</p>')
@@ -773,6 +773,15 @@ def decision_html(d, full, level=4, did=""):
         parts.append(f'<p class="insight"><span class="label">Insight</span> {inline(d.get("insight", ""))}</p>')
     anchor = f' id="{esc(did)}"' if did else ""
     return f'<article class="decision"{anchor}>' + "".join(parts) + "</article>"
+
+
+def key_decision_html(d, did):
+    """A key decision on the brief (row R7), a line of the ledger: its verdict tag and title, a link to its entry on
+    the deep page (`did`), then Call (`what`) and Cost (`tradeoff`), each its label run in."""
+    return (f'<article class="decision"><h3><a class="to" href="deep/#{esc(did)}">{verdict_tag(d)} '
+            f'<span class="title">{inline(d.get("title", ""))}</span></a></h3>'
+            f'<p class="call"><span class="label">Call</span> {inline(d.get("what", ""))}</p>'
+            f'<p class="cost"><span class="label">Cost</span> {inline(d.get("tradeoff", ""))}</p></article>')
 
 
 def day(v):
@@ -850,7 +859,7 @@ def pager(prev, nxt, up):
         if not q:
             return ""
         return (f'<a class="{rel}" rel="{rel}" href="{up}{esc(q["id"])}/">'
-                f'<span class="code">{word} · {number(q)}</span> {esc(name_of(q))}</a>')
+                f'<span class="code">{word} · <span class="n">{number(q)}</span></span> {esc(name_of(q))}</a>')
     return one(prev, "prev", "Previous"), one(nxt, "next", "Next")
 
 
@@ -912,6 +921,9 @@ def deep_body(p, prev, nxt, topo, viz, site):
                           f"</thead><tbody>{orch}</tbody></table></div>")
             if checks:
                 extra += f'<h3 id="checks">Checks</h3><ul class="checks">{checks}</ul>'
+        if title == "Orchestration":   # `[role]` opens the section (row R7 moves it off the brief; PLAN §7)
+            role = c.get("role", {})
+            lead = dl([(label_of(k), inline(role.get(k, ""))) for k in ("me", "ai", "stack", "state")], "role") + lead
         head = f'<h2 id="{slug(title)}">{inline(title)}</h2>' if title else ""
         notes = f'<div class="insights">{notes}</div>' if notes else ""   # theme.css sets them side by side when wide
         story.append(f'<section class="band story" id="s-{slug(title)}">{head}{lead}{inner}{extra}{notes}</section>')
@@ -1012,9 +1024,11 @@ def first_sentence(text):
 # The brief's caption (row R4 fix: rlx's first sentence alone, "How one v1 build chat ran.", showed a retired process
 # without the sentence that says so): the caption's sentences from the first, as many as BRIEF_CAPTION_SENTENCES and
 # no more than BRIEF_CAPTION_CHARS characters in all; the first sentence always, whatever its length. Never a cut
-# sentence: the whole caption is on the deep page.
+# sentence: the whole caption is on the deep page. Row R7 (the brief holds at most 320 words read from the folder,
+# PLAN §7): 120 characters, so a short second sentence, a caveat such as rlx's (93 in all), stays and a long one, the
+# account of the loop (rstr 143, groovebox 139), is the deep page's, one link away under FIG. 01.
 BRIEF_CAPTION_SENTENCES = 2
-BRIEF_CAPTION_CHARS = 220
+BRIEF_CAPTION_CHARS = 120
 
 
 def sentences(text):
@@ -1056,11 +1070,10 @@ def brief_diagram_name(p, drawn, viz):
 
 
 def brief_figure(p, viz):
-    """The brief's diagram as its own cell (after the shots): its compact drawing (viz.render mode "brief": for the
-    loop the chain of row R6, for a flow the column of step names; BRIEF_W units, so it fits the frame from a 320 px
-    phone) and its caption by brief_caption,
-    after FIG. 01; the full drawing, the whole caption and its source are under the same figure on the deep page
-    (#fig-<name>), linked from the cell's head."""
+    """The brief's diagram (rows R4, R6, R7): its compact drawing (viz.render mode "brief": for the loop the chain of
+    row R6, for a flow the column of step names; BRIEF_W units, so it fits the frame from a 320 px phone) under FIG. 01
+    and its caption by brief_caption, set in the Who did what cell under `[role].me`. FIG. 01 links the full drawing,
+    the whole caption and its source on the deep page (#fig-<name>)."""
     drawn = check_diagrams(p, viz)
     name = brief_diagram_name(p, drawn, viz)
     if not name:
@@ -1068,27 +1081,26 @@ def brief_figure(p, viz):
     data, _ = drawn[name]
     svg = viz.render(name, data, "brief")
     tab = ' tabindex="0"' if scrolls(svg, viz) else ""
-    return (f'<section class="cell c-fig" id="process"><h2 class="sub">Process <span class="r">'
-            f'<a href="deep/#fig-{esc(name)}">Source</a></span></h2>'
-            f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{esc(data.get("kind", ""))}">'
+    return (f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{esc(data.get("kind", ""))}">'
+            f'<figcaption><a class="fig-n to" href="deep/#fig-{esc(name)}">FIG. 01</a> '
+            f'{esc(brief_caption(data["caption"]))}</figcaption>'
             f'<div class="frame" role="group"{tab} aria-label="FIG. 01">{svg}</div>'
-            f'<figcaption><span class="fig-n">FIG. 01</span> {esc(brief_caption(data["caption"]))}</figcaption>'
-            f'</figure></section>')
+            f'</figure>')
 
 
 def brief_body(p, prev, nxt, site, deep_words, viz=None):
+    """The brief (row R7, PLAN §7), its cells in this order: the head (kind, status, live link, name), the summary,
+    the four stats, the shots, Who did what (`[role].me`, then FIG. 01), the three key decisions (tag, title, Call,
+    Cost), Outcome (result, not measured), the verdict bar, the way into the deep dive; then the pager. Every cell
+    links its part of the deep page: the shots' count the Product section, FIG. 01 the full figure, each key decision
+    its entry, Outcome and the bar their bands. On the deep page only: `[role]`'s other fields, the outcome's evidence
+    and next, every decision's title, `[shows]`, the evidence trail."""
     c = p["case"]
     decisions = c.get("decisions", [])
     stats = "".join(f'<li><span class="value">{inline(s.get("value", ""))}</span> '
                     f'<span class="stat-label">{inline(s.get("label", ""))}</span></li>' for s in c.get("stats", []))
     role = c.get("role", {})
-    keys = "".join(decision_html(d, False, 3) for d in decisions if d.get("key"))
-
-    def verdict_item(n, d):
-        return (f'<li><a href="deep/#{decision_id(decisions, n)}">{verdict_tag(d)} '
-                f'<span class="title">{inline(d.get("title", ""))}</span></a></li>')
-    held = "".join(verdict_item(n, d) for n, d in enumerate(decisions) if d.get("verdict") == "held")
-    work = "".join(verdict_item(n, d) for n, d in enumerate(decisions) if d.get("verdict") == "needs work")
+    keys = "".join(key_decision_html(d, decision_id(decisions, n)) for n, d in enumerate(decisions) if d.get("key"))
     figs = brief_shots(p)
     shots = ""
     if figs:
@@ -1097,10 +1109,13 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
                         else mark_landscape(f, p["dir"]) for f, mock in figs)
         strip = re.sub(r'<figure data-mock(?: class="([^"]*)")?>',
                        lambda m: f'<figure class="{(m.group(1) + " ") if m.group(1) else ""}mock">', strip)
+        product = next((a for a, t in deep_parts(p) if t == "Product"), "")
+        count = (f'<span class="n">{len(figs)}</span> of <span class="n">{total}</span> shots')
+        if product:
+            count = f'<a class="to" href="deep/#{product}">{count}</a>'
         # the count, then the cue that the strip scrolls (theme.css shows it only where the strip is wider than the
         # screen, as over the deep page's galleries)
-        shots = (f'<section class="cell c-shots" id="shots"><h2 class="sub">Shots <span class="r">'
-                 f'<span class="n">{len(figs)}</span> of <span class="n">{total}</span> shots'
+        shots = (f'<section class="cell c-shots" id="shots"><h2 class="sub">Shots <span class="r">{count}'
                  f'<span class="cue" aria-hidden="true">Scroll</span></span></h2>'
                  f'<div class="strip" role="group" aria-label="Shots">{strip}</div></section>')
     out = c.get("outcome", {})
@@ -1110,24 +1125,26 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
                  f'<span class="go">Deep dive</span>'
                  f'<span class="code"><span class="n">{len(plist):02d}</span> parts · '
                  f'<span class="n">{thousands(deep_words)}</span> words</span></a></nav>')
+    bar = verdict_bar(p, viz)
+    if bar:
+        # out of the tab order (the heading's link goes to the same place, so one tab stop), but not hidden: the link's
+        # name is the bar's aria-label, its two counts, read out by a screen reader (R7 fix)
+        bar = (f'<a class="bar-link" href="deep/#decisions-in-review" tabindex="-1">{bar}</a>')
     prev_a, next_a = pager(prev, nxt, "../")
+    me = inline(role.get("me", ""))
     return fill(template("case.html"), {
         **case_common(p, site),
         "tabs": case_tabs(p, "brief", ""),
         "stamp": case_stamp(p),
         "stats": stats,
-        "role": dl([("Me", inline(role.get("me", ""))), ("AI", inline(role.get("ai", ""))),
-                    ("Stack", inline(role.get("stack", ""))), ("State", inline(role.get("state", "")))], "role"),
+        "me": f'<p class="me"><span class="label">Me</span> {me}</p>' if me else "",
         "key_decisions": keys,
         "figure": brief_figure(p, viz),
         "links": f'<ul class="links">{links}</ul>' if links else "",
         "shots": shots,
-        "outcome": runin([("Result", inline(out.get("result", ""))), ("Evidence", inline(out.get("evidence", ""))),
+        "outcome": runin([("Result", inline(out.get("result", ""))),
                           ("Not measured", inline(out.get("not_measured", "")))]),
-        "shows": runin([(label_of(k), inline(c["shows"][k])) for k in shows_order(c.get("shows", {}))]),
-        "tally": tally(decisions),
-        "held": held,
-        "needs_work": work,
+        "bar": bar,
         "deep_link": deep_link,
         "prev": prev_a,
         "next": next_a,
@@ -1313,7 +1330,7 @@ def method_page(site, projects, viz):
         nm = c.get("outcome", {}).get("not_measured", "")
         work = sum(d.get("verdict") == "needs work" for d in c.get("decisions", []))
         limits.append(f'<li>{top}<dl><dt>Not measured</dt><dd>{inline(nm)}</dd>'
-                      f'<dt>Needs work</dt><dd><a href="{root}work/{esc(p["id"])}/#needs-work">'
+                      f'<dt>Needs work</dt><dd><a href="{root}work/{esc(p["id"])}/deep/#needs-work">'
                       f'<span class="value">{work}</span> '
                       f'{"decision needs work" if work == 1 else "decisions need work"}</a></dd></dl></li>')
 

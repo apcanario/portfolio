@@ -1,0 +1,201 @@
+"""Row R7: the brief's sheet, measured in Chromium by tools/sheet.py. Each rule fails on a fixture that breaks it
+(tests/fixtures/sheet/fail-<rule>/) and passes on one that keeps it (pass/); on the built site, every brief keeps
+every rule at the twelve widths of tools/verify.py: the cells in their order, the stats and the first shot above the
+fold at 412 x 915, no cell over 640 px at 412 and Who did what at most 420, no blank area over 160 px at 1280 (the
+tallest uncovered stretch of a cell's content box, at its top, in its middle or at its foot, and of each column set
+beside another), no reading text under 14 px. The words read from the folder (at most 320) are counted by tools/coverage.py.
+
+Skips, saying why, when Playwright or its Chromium is not installed.
+"""
+import pathlib
+import sys
+import tempfile
+import tomllib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FIX = ROOT / "tests" / "fixtures" / "sheet"
+sys.path.insert(0, str(ROOT / "tools"))
+import build  # noqa: E402
+import coverage  # noqa: E402
+import sheet  # noqa: E402
+import verify  # noqa: E402
+
+CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
+try:
+    from playwright.sync_api import sync_playwright
+    WHY = None
+except ImportError:
+    sync_playwright, WHY = None, "Playwright is not installed"
+
+
+def rules(measured, width):
+    return {r for r, _ in sheet.findings(measured, width, sheet.viewport(width))}
+
+
+class Words(unittest.TestCase):
+    """At most 320 words read from the folder on each brief (PLAN §7), counted by coverage.sheet_words: every word of
+    the sheet but the fixed ones of the page (build.UI, viz.UI_WORDS) and the numbers round them, and a drawing's
+    title and desc (not drawn)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = pathlib.Path(cls.tmp.name) / "site"
+        build.build(root=ROOT, out=cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_each_brief_within_its_words(self):
+        counts = coverage.brief_words(ROOT, self.out)
+        self.assertEqual(set(counts), set(CASES))
+        for pid, n in counts.items():
+            self.assertLessEqual(n, coverage.SHEET_MAX_WORDS, f"{pid}: {n} words read from the folder")
+            self.assertGreater(n, 150, pid)   # the count reads the folder's words, not nothing
+
+    def test_the_count_on_fixtures(self):
+        page = ('<div class="sheet" id="brief"><h2 class="sub">Key decisions</h2><p>Four words of data.</p>'
+                '<span class="value">6</span> <span class="word">held</span><svg class="viz"><title>Title words '
+                'hidden</title><desc>A long desc</desc><text>Me</text><text>Builder</text></svg>'
+                '<span class="code"><span class="n">09</span> parts · <span class="n">6,256</span> words</span>'
+                '<p>14 min</p></div><p>Outside the sheet entirely</p>')
+        n, words = coverage.sheet_words(page)
+        # a stat's value alone ("6") is read from the folder and counts (R7 fix); a number the page computes, in a
+        # span.n ("09", "6,256"), does not
+        self.assertEqual(words, ["Four", "words", "of", "data", "6", "Me", "Builder", "14", "min"])
+        self.assertEqual(n, 9)
+        over = '<div id="brief"><p>' + "word " * (coverage.SHEET_MAX_WORDS + 1) + "</p></div>"
+        self.assertEqual(coverage.sheet_words(over)[0], coverage.SHEET_MAX_WORDS + 1)
+
+    def test_coverage_fails_a_brief_over_its_words(self):
+        import contextlib
+        import io
+        import shutil
+        site = pathlib.Path(self.tmp.name) / "wordy"
+        shutil.copytree(self.out, site)
+        f = site / "work" / CASES[0] / "index.html"
+        f.write_text(f.read_text(encoding="utf-8").replace('<div class="sheet" id="brief">', '<div class="sheet" id="brief"><p>'
+                     + "padding " * 400 + "</p>", 1), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = coverage.main(["coverage.py", str(site)])
+        self.assertEqual(code, 1)
+        self.assertIn(f"OVER: {CASES[0]}'s brief", out.getvalue())
+
+
+@unittest.skipIf(WHY, WHY or "")
+class Fixtures(unittest.TestCase):
+    """Each rule of tools/sheet.py fails on its fixture and on nothing else; the passing fixture keeps every rule."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pw = sync_playwright().start()
+        try:
+            cls.browser = cls.pw.chromium.launch()
+        except Exception as e:
+            cls.pw.stop()
+            raise unittest.SkipTest(f"Chromium for Playwright is not installed ({str(e).splitlines()[0]})")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def found(self, case, widths=(412, 1280)):
+        got = sheet.measure(FIX, [f"{case}/"], widths, browser=self.browser)
+        return {w: sheet.findings(m, w, sheet.viewport(w)) for (_, w), m in got.items()}
+
+    def test_pass(self):
+        for w, f in self.found("pass", verify.WIDTHS).items():
+            self.assertEqual(f, [], w)
+
+    def test_each_failing_fixture_breaks_its_rule(self):
+        want = {"fail-blank": {1280: {"blank"}}, "fail-blank-mid": {1280: {"blank"}},
+                "fail-blank-column": {1280: {"blank"}}, "fail-fold": {412: {"fold"}}, "fail-order": {412: {"order"},
+                1280: {"order"}}, "fail-small": {412: {"small"}, 1280: {"small"}}, "fail-tall": {412: {"tall"}}}
+        for case, by_width in want.items():
+            with self.subTest(case=case):
+                got = self.found(case)
+                for w in (412, 1280):
+                    self.assertEqual({r for r, _ in got[w]}, by_width.get(w, set()), f"{case} at {w}: {got[w]}")
+
+    def test_the_blank_is_the_room_under_the_last_line(self):
+        """The room under the lowest text, image or drawing of a cell, to its padding, is blank: the shots' cell of
+        fail-blank, beside a Who did what 400 px tall, holds about 400 - 150 (its image) - the heading; Who did what,
+        full to its foot, holds only the gap under its heading (its 16 px margin and the line's half-leading)."""
+        got = sheet.measure(FIX, ["fail-blank/"], (1280,), browser=self.browser)[("fail-blank/", 1280)]
+        shots = next(c for c in got["cells"] if c["cls"] == "c-shots")
+        who = next(c for c in got["cells"] if c["cls"] == "c-who")
+        self.assertAlmostEqual(shots["height"], who["height"], delta=1)
+        self.assertGreater(shots["blank"], sheet.BLANK_MAX)
+        self.assertLess(who["blank"], 30)
+
+    def test_a_gap_in_the_middle_of_a_cell_is_blank(self):
+        """R7 fix: the blank is the tallest stretch of the content box that nothing covers, not only the room under the
+        last line: fail-blank-mid's Who did what ends with its drawing, 200 px under its role."""
+        got = sheet.measure(FIX, ["fail-blank-mid/"], (1280,), browser=self.browser)[("fail-blank-mid/", 1280)]
+        who = next(c for c in got["cells"] if c["cls"] == "c-who")
+        self.assertGreater(who["blank"], sheet.BLANK_MAX)
+        self.assertAlmostEqual(who["blank"], 200, delta=8)
+        self.assertEqual(who["where"], "the cell")
+        shots = next(c for c in got["cells"] if c["cls"] == "c-shots")
+        self.assertLess(shots["blank"], sheet.BLANK_MAX)
+
+    def test_a_shorter_column_beside_a_taller_one_is_blank(self):
+        """R7 fix: a block beside another (a flex row, a grid's items) holds the room of the row they share: in
+        fail-blank-column the outcome's line beside a drawing 250 px tall leaves its column blank under it, though the
+        cell's lowest content is at its foot."""
+        got = sheet.measure(FIX, ["fail-blank-column/"], (1280,), browser=self.browser)[("fail-blank-column/", 1280)]
+        out = next(c for c in got["cells"] if c["cls"] == "c-outcome")
+        self.assertGreater(out["blank"], sheet.BLANK_MAX)
+        self.assertEqual(out["where"], "the column p")
+
+
+@unittest.skipIf(WHY, WHY or "")
+class Site(unittest.TestCase):
+    """The built briefs keep every rule at the twelve widths of tools/verify.py."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = pathlib.Path(cls.tmp.name) / "site"
+        build.build(root=ROOT, out=cls.out)
+        cls.got = sheet.measure(cls.out, [f"work/{pid}/" for pid in CASES], verify.WIDTHS)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_every_brief_keeps_every_rule(self):
+        bad = [(path, w, f) for (path, w), m in self.got.items() for f in sheet.findings(m, w, sheet.viewport(w))]
+        self.assertEqual(bad, [])
+
+    def test_every_rule_measured_something(self):
+        """No rule passes on nothing: every brief has its nine cells, a first shot, three key decisions."""
+        for (path, w), m in self.got.items():
+            self.assertEqual(len(m["cells"]), len(sheet.ORDER), f"{path} {w}")
+            self.assertIsNotNone(m["firstShot"], f"{path} {w}")
+            self.assertEqual(len(m["decisions"]), 3, f"{path} {w}")
+        self.assertIn(412, {w for _, w in self.got})
+        self.assertIn(1280, {w for _, w in self.got})
+
+    def test_the_cells_link_their_parts_of_the_deep_page(self):
+        """Each key decision its entry, FIG. 01 the loop, the shots' count the Product section, Outcome and the bar
+        their parts: every href of the brief into deep/ lands on an id of the deep page."""
+        import re
+        for pid in CASES:
+            brief = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
+            deep = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
+            ids = set(re.findall(r'\bid="([^"]+)"', deep))
+            hrefs = re.findall(r'href="deep/#([^"]+)"', brief)
+            case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
+            keys = [build.decision_id(case["decisions"], n) for n, d in enumerate(case["decisions"]) if d.get("key")]
+            want = set(keys) | {"fig-loop", "s-product", "outcome", "decisions-in-review"}
+            self.assertEqual(set(hrefs), want, pid)
+            for h in hrefs:
+                self.assertIn(h, ids, f"{pid}: deep/#{h} is dead")
+
+
+if __name__ == "__main__":
+    unittest.main()

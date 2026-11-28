@@ -249,7 +249,8 @@ class ContentIsData(TempDir):
         topo = types.SimpleNamespace(
             home_terrain=lambda projects: "<svg id=home>" + ",".join(p["id"] for p in projects) + "</svg>",
             case_terrain=lambda pid: f"<svg id=case-{pid}></svg>")
-        viz = types.SimpleNamespace(render=lambda name, data, mode="full": f"<svg id=viz-{name}>{data['kind']}</svg>")
+        viz = types.SimpleNamespace(render=lambda name, data, mode="full": f"<svg id=viz-{name}>{data['kind']}</svg>",
+                                    render_verdicts=lambda decisions, where="": f"<svg id=bar>{len(decisions)}</svg>")
         with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz}[name]):
             build.build(root=ROOT, out=self.tmp / "s")
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
@@ -260,6 +261,7 @@ class ContentIsData(TempDir):
         self.assertIn("<svg id=viz-ia>sitemap</svg>", case)
         brief = (self.tmp / "s" / "work" / "rlx" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("<svg id=case-rlx>", brief)
+        self.assertIn("<svg id=bar>", brief)   # row R7: the verdict bar, drawn by the viz hook
 
 
 # ---------------------------------------------------------------- share tags

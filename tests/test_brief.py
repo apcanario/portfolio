@@ -23,6 +23,38 @@ CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml")
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 
 
+class _Accessible(HTMLParser):
+    """The text a screen reader is given: text nodes and role="img" aria-labels, leaving out anything under an
+    aria-hidden="true" element and an <svg role="img">'s own children (its label stands for them)."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack, self.out = [], []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        hidden = bool(self.stack and self.stack[-1]) or a.get("aria-hidden") == "true"
+        if not hidden and a.get("role") == "img" and a.get("aria-label"):
+            self.out.append(a["aria-label"])
+            hidden = True
+        if tag not in ("br", "img", "rect", "path", "circle", "line", "input", "meta", "link"):
+            self.stack.append(hidden)
+
+    def handle_endtag(self, tag):
+        if tag not in ("br", "img", "rect", "path", "circle", "line", "input", "meta", "link") and self.stack:
+            self.stack.pop()
+
+    def handle_data(self, data):
+        if not (self.stack and self.stack[-1]) and data.strip():
+            self.out.append(data.strip())
+
+
+def accessible_text(html):
+    p = _Accessible()
+    p.feed(html)
+    return " ".join(p.out)
+
+
 class Links(HTMLParser):
     """Every <a> (href, class, aria-current, its text), every id, every img src, the <title> and the meta tags."""
     def __init__(self):
@@ -127,17 +159,28 @@ class R3(unittest.TestCase):
             c = self.cases[pid]
             html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
             pg = coverage.Page()
-            pg.feed(html)
-            for k in ("result", "evidence", "not_measured"):
+            pg.feed(re.sub(r"<desc>.*?</desc>", "", html, flags=re.S))   # what is drawn or read, not a drawing's desc
+            for k in ("result", "not_measured"):
                 self.assertIn(coverage.plain(c["outcome"][k]), pg.of("outcome"), f"{pid} outcome.{k}")
-            self.assertNotIn(coverage.plain(c["outcome"]["next"]), pg.of("outcome"), f"{pid}: next is the deep page's")
+            for k in ("evidence", "next"):   # row R7: the deep page's
+                self.assertNotIn(coverage.plain(c["outcome"][k]), pg.all(), f"{pid}: outcome.{k} is the deep page's")
             self.assertEqual(html.count('<li><span class="value">'), 4, pid)   # the four stats
-            for k, v in c["shows"].items():
-                self.assertIn(coverage.plain(v), pg.of("what-this-shows"), f"{pid} shows.{k}")
-            keys = [d["title"] for d in c["decisions"] if d.get("key")]
-            for t in keys:
-                self.assertIn(coverage.plain(t), pg.of("key-decisions"), pid)
-            self.assertEqual(html.count('<span class="label">Trade-off</span>'), len(keys), pid)
+            for k, v in c["shows"].items():   # row R7: [shows] is the deep page's (the decisions are the evidence)
+                self.assertNotIn(coverage.plain(v), pg.all(), f"{pid} shows.{k}")
+            self.assertNotIn('id="what-this-shows"', html, pid)
+            self.assertIn(coverage.plain(c["role"]["me"]), pg.of("who"), pid)
+            for k in ("ai", "stack", "state"):   # row R7: the chain draws who did what; [role] heads Orchestration
+                self.assertNotIn(coverage.plain(c["role"][k]), pg.all(), f"{pid} role.{k}")
+            keys = [d for d in c["decisions"] if d.get("key")]
+            for d in keys:
+                for k in ("title", "what", "tradeoff"):
+                    self.assertIn(coverage.plain(d[k]), pg.of("key-decisions"), f"{pid} {k}")
+            for d in c["decisions"]:   # the list of every decision's title is the deep page's; the bar counts them
+                if not d.get("key"):
+                    self.assertNotIn(coverage.plain(d["title"]), pg.all(), pid)
+            self.assertEqual(html.count('<span class="label">Call</span>'), len(keys), pid)
+            self.assertEqual(html.count('<span class="label">Cost</span>'), len(keys), pid)
+            self.assertNotIn("Trade-off", html, pid)
             # the evidence trail is the deep page's (row R4 fix: the brief's length); the brief links the deep page
             deep = coverage.Page()
             deep.feed((self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8"))
@@ -200,22 +243,32 @@ class R3(unittest.TestCase):
                 target, _ = self.resolve(f"work/{pid}/deep/", s)
                 self.assertTrue(target.exists() if not s.endswith("/") else False, f"{pid}: {s}")
 
-    def test_review_lists_every_verdict_with_counts(self):
+    def test_the_verdict_bar_in_place_of_the_list(self):
+        """Row R7: every decision's verdict as one bar (build.verdict_bar, row R6), linked to Decisions in review on the
+        deep page, its heading too; no list of verdicts or titles, no tally of words."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import viz
         for pid in CASES:
-            decisions = self.cases[pid]["decisions"]
             html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
-            review = html[html.index('id="review"'):html.index('id="what-this-shows"')]
-            items = re.findall(r'<li><a href="deep/#([^"]+)"><span class="verdict ([a-z-]+)">([^<]+)</span> '
-                               r'<span class="title">(.*?)</span></a></li>', review)
-            self.assertEqual(len(items), len(decisions), pid)
-            want = [d for d in decisions if d["verdict"] == "held"] + [d for d in decisions if d["verdict"] == "needs work"]
-            self.assertEqual([build.inline(d["title"]) for d in want], [i[3] for i in items], pid)
-            self.assertEqual([d["verdict"] for d in want], [i[2] for i in items], pid)
-            held = sum(d["verdict"] == "held" for d in decisions)
-            work = len(decisions) - held
-            word = "needs work" if work == 1 else "need work"
-            self.assertIn(f'<span class="value">{held}</span> <span class="word">held</span> '
-                          f'<span class="value">{work}</span> <span class="word">{word}</span>', review, pid)
+            cell = html[html.index('id="review"'):html.index('class="cell block deep-link"')]
+            p = {"id": pid, "case": self.cases[pid]}
+            bar = build.verdict_bar(p, viz)
+            self.assertTrue(bar, pid)
+            self.assertIn(f'<a class="bar-link" href="deep/#decisions-in-review" tabindex="-1">{bar}</a>', cell, pid)
+            # the counts are in the accessibility tree: the link is out of the tab order (its heading goes to the same
+            # place) but hidden from nothing; its name is the bar's role="img" aria-label, the two counts (R7 fix)
+            self.assertNotIn("aria-hidden", cell[:cell.index("<svg")], pid)
+            label = re.search(r'<svg class="viz viz-verdicts[^>]*role="img" aria-label="([^"]+)"', cell)
+            self.assertTrue(label, pid)
+            held = sum(d["verdict"] == "held" for d in self.cases[pid]["decisions"])
+            work = len(self.cases[pid]["decisions"]) - held
+            self.assertIn(f"{held} held", label.group(1), pid)
+            self.assertIn(f"{work} need", label.group(1), pid)
+            self.assertIn(label.group(1), accessible_text(cell), pid)
+            self.assertIn('<a class="to" href="deep/#decisions-in-review">Decisions in review</a>', cell, pid)
+            self.assertEqual(html.count('class="viz viz-verdicts'), 1, pid)
+            self.assertNotIn('class="verdicts"', html, pid)
+            self.assertNotIn('class="tally"', html, pid)
 
     # ---------------------------------------------------------------- the brief's one diagram (row R4)
 
@@ -236,7 +289,7 @@ class R3(unittest.TestCase):
             self.assertEqual(name, "loop", pid)
             data = json.loads((ROOT / "content" / pid / "diagrams" / f"{name}.json").read_text(encoding="utf-8"))
             self.assertEqual(kind, data["kind"])
-            svg = re.search(r'<div class="frame"[^>]*>(.*)</div><figcaption>', inner, re.S).group(1)
+            svg = re.search(r'<div class="frame"[^>]*>(.*)</div>$', inner, re.S).group(1)
             self.assertEqual(svg, viz.render(name, data, "brief"), pid)
             self.assertEqual(svg.count("<svg"), 1, pid)
             self.assertIn('class="viz viz-loop viz-brief viz-chain viz-1"', svg, pid)   # row R6: the chain
@@ -249,13 +302,18 @@ class R3(unittest.TestCase):
                 self.assertNotIn(r["job"], svg, f"{pid}: a job is the deep page's full drawing")
             self.assertIn(viz.render(name, data), deep, f"{pid}: the deep page draws the full figure")
             cap = re.search(r"<figcaption>(.*?)</figcaption>", inner, re.S).group(1)
-            self.assertEqual(cap, f'<span class="fig-n">FIG. 01</span> {build.esc(build.brief_caption(data["caption"]))}')
+            self.assertEqual(cap, f'<a class="fig-n to" href="deep/#fig-{name}">FIG. 01</a> '
+                                  f'{build.esc(build.brief_caption(data["caption"]))}')
+            self.assertLess(inner.index("<figcaption>"), inner.index('<div class="frame"'), f"{pid}: the chain under its caption")
             self.assertTrue(data["caption"].startswith(build.brief_caption(data["caption"])), pid)
-            # its place: after the shots, before the outcome; its head links the whole figure on the deep page
-            self.assertLess(html.index('id="key-decisions"'), html.index('id="shots"'), pid)
-            self.assertLess(html.index('id="shots"'), html.index('id="process"'), pid)
-            self.assertLess(html.index('id="process"'), html.index('id="outcome"'), pid)
-            self.assertIn(f'<a href="deep/#fig-{name}">', html, pid)
+            # its place (row R7): in Who did what, under [role].me, after the shots and before the key decisions;
+            # FIG. 01 links the whole figure on the deep page
+            who = html[html.index('id="who"'):html.index('id="key-decisions"')]
+            self.assertIn(f'id="fig-{name}"', who, pid)
+            self.assertLess(who.index('class="me"'), who.index(f'id="fig-{name}"'), pid)
+            self.assertLess(html.index('id="shots"'), html.index('id="who"'), pid)
+            self.assertLess(html.index('id="key-decisions"'), html.index('id="outcome"'), pid)
+            self.assertIn(f'<a class="fig-n to" href="deep/#fig-{name}">', html, pid)
             self.assertIn(f'id="fig-{name}"', deep, pid)
 
     def test_brief_diagram_rule_on_fixtures(self):
@@ -279,31 +337,41 @@ class R3(unittest.TestCase):
         self.assertEqual(build.first_sentence("No full stop"), "No full stop")
 
     def test_brief_caption_rule(self):
-        """The brief's caption: up to BRIEF_CAPTION_SENTENCES (2) sentences and BRIEF_CAPTION_CHARS (220) characters,
-        the first sentence always, never a cut sentence (rlx: its second sentence says v1 is retired)."""
-        self.assertEqual((build.BRIEF_CAPTION_SENTENCES, build.BRIEF_CAPTION_CHARS), (2, 220))
+        """The brief's caption: up to BRIEF_CAPTION_SENTENCES (2) sentences and BRIEF_CAPTION_CHARS (120, row R7)
+        characters, the first sentence always, never a cut sentence (rlx: its second sentence says v1 is retired)."""
+        self.assertEqual((build.BRIEF_CAPTION_SENTENCES, build.BRIEF_CAPTION_CHARS), (2, 120))
         self.assertEqual(build.brief_caption("How one phase ran."), "How one phase ran.")
         self.assertEqual(build.brief_caption("How one v1 build chat ran. v2 ran as one session."),
                          "How one v1 build chat ran. v2 ran as one session.")
         self.assertEqual(build.brief_caption("One. Two. Three."), "One. Two.")
         self.assertEqual(build.brief_caption("No full stop"), "No full stop")
-        long2 = "Short one. " + "y" * 215 + "."
+        long2 = "Short one. " + "y" * 115 + "."
         self.assertEqual(build.brief_caption(long2), "Short one.")
-        self.assertEqual(build.brief_caption("x" * 230 + ". Two."), "x" * 230 + ".")
-        exact = "A" * 100 + ". " + "B" * 117 + "."        # 220 characters with the space
+        self.assertEqual(build.brief_caption("x" * 130 + ". Two."), "x" * 130 + ".")
+        exact = "A" * 50 + ". " + "B" * 67 + "."        # 120 characters with the space
         self.assertEqual(build.brief_caption(exact), exact)
-        self.assertEqual(build.brief_caption(exact[:-1] + "B."), "A" * 100 + ".")
+        self.assertEqual(build.brief_caption(exact[:-1] + "B."), "A" * 50 + ".")
+        # the five folders: rlx and academy keep their short second sentence, rstr and groovebox show their first
+        import json
+        want = {"rlx": 2, "academy": 2, "rstr": 1, "groovebox": 1, "wado-ryu": 1}
+        for pid, n in want.items():
+            cap = json.loads((ROOT / "content" / pid / "diagrams" / "loop.json").read_text(encoding="utf-8"))["caption"]
+            self.assertEqual(len(build.sentences(build.brief_caption(cap))), n, pid)
 
     def test_every_deep_anchor_the_brief_links_exists(self):
         for pid in CASES:
             deep_ids = self.page(pid, True).ids
             links = [a["href"] for a in self.page(pid).a if a["href"].startswith("deep/")]
             anchors = [h.partition("#")[2] for h in links if "#" in h and not h.partition("#")[2].startswith("fig-")]
-            self.assertEqual(len(anchors), len(self.cases[pid]["decisions"]), pid)
+            keys = [build.decision_id(self.cases[pid]["decisions"], n) for n, d in enumerate(self.cases[pid]["decisions"])
+                    if d.get("key")]
+            # each cell its part (row R7); Decisions in review twice, by its heading and by the bar
+            self.assertEqual(sorted(anchors), sorted(keys + ["s-product", "outcome", "decisions-in-review",
+                                                             "decisions-in-review"]), pid)
             for h in links:
                 if "#fig-" in h:
                     self.assertIn(h.partition("#")[2], deep_ids, f"{pid}: {h}")
-            self.assertEqual(len(set(anchors)), len(anchors), f"{pid}: two decisions share an anchor")
+            self.assertEqual(len(set(keys)), len(keys), f"{pid}: two key decisions share an anchor")
             for a in anchors:
                 self.assertIn(a, deep_ids, f"{pid}: deep/#{a}")
             self.assertIn("deep/", links, f"{pid}: the way into the deep dive")
@@ -336,11 +404,14 @@ class R3(unittest.TestCase):
                 self.assertTrue(pager, path)
                 for a in pager:
                     self.assertIn(self.resolve(path, a["href"])[0], briefs, f"{path}: {a['href']}")
+        # the method page points to the brief, unless a link targets a part of the deep page (PLAN §7): its "N decisions
+        # need work" lands on the deep page's list of them (R7 fix; the brief no longer has the list)
+        deeps = {self.out / "work" / pid / "deep" / "index.html" for pid in CASES}
         method = parse(self.out / "method" / "index.html")
         for a in method.a:
             if "work/" in a["href"]:
                 target, frag = self.resolve("method/", a["href"])
-                self.assertIn(target, briefs, a["href"])
+                self.assertIn(target, briefs | (deeps if frag else set()), a["href"])
                 if frag:
                     self.assertIn(frag, parse(target).ids, a["href"])
 
@@ -367,7 +438,9 @@ class R3(unittest.TestCase):
             d = pathlib.Path(tmp) / "content" / "x"
             d.mkdir(parents=True)
             (d / "case.toml").write_text('summary = "Done in session 4, see below."\n[outcome]\nresult = "R12 and H4 closed, A3 export."\n'
-                                         '[[decisions]]\ntitle = "PF1 held"\n', encoding="utf-8")
+                                         'evidence = "G0 closed."\n'   # row R7: the evidence is the deep page's
+                                         '[[decisions]]\ntitle = "PF1 held"\nkey = true\n'
+                                         '[[decisions]]\ntitle = "PF2 not key"\n', encoding="utf-8")
             hits = {(f, w) for _, f, _, w in coverage.brief_reading(pathlib.Path(tmp))}
             self.assertEqual(hits, {("summary", "session 4"), ("summary", "see below"), ("outcome.result", "R12"),
                                     ("outcome.result", "H4"), ("decisions[0].title", "PF1")})
@@ -382,11 +455,11 @@ class R3(unittest.TestCase):
                 'kind = "App"\n'                                                                  # 1
                 'summary = "Rows closed in Phase 2, see docs/BACKLOG.md."\n'                     # 2
                 '[role]\n'                                                                       # 3
-                'ai = "Fable for the spec; a bundle per chat; Tone.js in v2."\n'                 # 4
+                'me = "Fable for the spec; a bundle per chat; Tone.js in v2."\n'                 # 4
                 '[outcome]\n'                                                                    # 5
                 'result = "A Done-when line per row, a smoke test, session 3, head 3f9a2c1."\n'  # 6
-                'evidence = "G0 and PF1 closed; state in case.toml; A3 and MP3 export."\n'       # 7
-                '[[decisions]]\ntitle = "Bundled by build.py"\n',                               # 8, 9
+                'not_measured = "G0 and PF1 closed; state in case.toml; A3 and MP3 export."\n'   # 7
+                '[[decisions]]\ntitle = "Bundled by build.py"\nkey = true\n',                 # 8, 9, 10
                 encoding="utf-8")
             (d / "case.md").write_text('![a](shots/a.png "R2 hub | caption")\n', encoding="utf-8")
             site = pathlib.Path(tmp) / "site" / "work" / "x"

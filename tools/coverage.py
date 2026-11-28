@@ -6,9 +6,9 @@ For every content/<id>/ with a case.toml it lists each field: every key of case.
 `## ` section of case.md (its heading and every piece of its text), each diagram (its figure, caption and source),
 each file of shots/, each key of facts.json, and notes.md. Each is `shown` (found on the page and in the place the
 contract puts it; the note says which page: brief or deep), `not shown` (listed in NOT_SHOWN with the reason), or
-`MISSING`. The brief's own fields (summary, the stats, the role, the key decisions, the outcome's result, evidence and
-not_measured, [shows]) must be on the brief; the story, the diagrams, every shot and the full decisions on the deep
-page. A field the folder files
+`MISSING`. The brief's own fields (row R7: summary, the stats, `[role].me`, the key decisions, the outcome's result
+and not_measured) must be on the brief; the rest of `[role]` (at the head of Orchestration), the outcome's evidence
+and next, [shows], the story, the diagrams, every shot and the full decisions on the deep page. A field the folder files
 in the wrong place (DEFECTS: the build reads it through a fallback) is also listed as a `data defect`, for the folder to
 fix. Prints the table, then the defects; exits 1 on any MISSING. tests/test_coverage.py runs it on a fresh build.
 
@@ -218,9 +218,9 @@ def check_field(path, value, case, pg, brief=None):
         if m.group(2) == "key":
             in_key = title in brief.of("key-decisions")
             return (in_key == bool(value)), "brief key-decisions" if value else "not in brief key-decisions"
-        if m.group(2) == "verdict":
+        if m.group(2) == "verdict":   # the brief draws every verdict in its bar (drawing_rows), the deep page lists it
             where = "needs-work" if value == "needs work" else "held"
-            return title in pg.of(where) and title in brief.of(where), f"deep and brief {where}"
+            return title in pg.of(where), f"deep {where}"
         if m.group(2) == "section":
             sid = "s-" + build.slug(value)
             return plain(d.get("insight", "")) in pg.of(sid), sid
@@ -239,13 +239,17 @@ def check_field(path, value, case, pg, brief=None):
         return value.isoformat()[:10] in whole, "page"
     if isinstance(value, list):
         return all(plain(str(v)) in whole for v in value) and bool(value), "page"
-    if path in ("summary", "method.summary") or re.fullmatch(r"(stats\[\d+\]\.\w+|role\.\w+)", path):
+    if path in ("summary", "method.summary", "role.me") or re.fullmatch(r"stats\[\d+\]\.\w+", path):
         return plain(str(value)) in brief.of("brief"), "brief"
-    m = re.fullmatch(r"outcome\.(result|evidence|not_measured)", path)
+    if re.fullmatch(r"role\.\w+", path):   # row R7: the brief's chain draws who did what; [role] heads Orchestration
+        return plain(str(value)) in pg.of("s-orchestration"), "deep s-orchestration"
+    m = re.fullmatch(r"outcome\.(result|not_measured)", path)
     if m:
         return plain(str(value)) in brief.of("outcome") and plain(str(value)) in pg.of("outcome"), "brief and deep outcome"
-    if re.fullmatch(r"shows\.\w+", path):
-        return plain(str(value)) in brief.of("what-this-shows"), "brief what-this-shows"
+    if path == "outcome.evidence":
+        return plain(str(value)) in pg.of("outcome"), "deep outcome"
+    if re.fullmatch(r"shows\.\w+", path):   # row R7: the deep page's alone
+        return plain(str(value)) in pg.of("what-this-shows"), "deep what-this-shows"
     if plain(str(value)) in whole:
         return True, "page"
     drawn = compact(plain(str(value)))   # a field drawn only in a figure (row R6: the timeline from case.toml)
@@ -267,7 +271,7 @@ def drawing_rows(case, loop, pg, brief):
     the loop's data then, None when there is no loop or the brief draws another diagram, see brief_name), the
     verdict bar (one segment per decision, the held first, its two labels the counts build.tally gives), the timeline
     (every [[timeline]] `at` and `text`, nothing else). (field, found, where) each; the bar and the timeline only
-    once a page carries them (rows R7 and R8 place them)."""
+    once a page carries them, the bar always on the brief (row R7 places it there; R8 on the deep page)."""
     out = []
     if loop is not None:
         names = [r.get("who", "") for r in loop.get("roles", [])]
@@ -275,6 +279,8 @@ def drawing_rows(case, loop, pg, brief):
         ok = len(chains) == 1 and compact("".join(chains[0]["texts"])) == compact("".join(names))
         out.append(("drawing: the loop's chain", ok, "brief svg.viz-chain"))
     decisions = case.get("decisions", [])
+    if decisions and not brief.drawings("viz-verdicts"):   # row R7: the brief draws every verdict in its bar
+        out.append(("drawing: the verdict bar", False, "brief svg.viz-verdicts"))
     for where, page in (("brief", brief), ("deep", pg)):
         for d in page.drawings("viz-verdicts"):
             segs = [c for c in d["rects"] if c.startswith("seg-")]
@@ -410,14 +416,12 @@ def brief_fields(case):
     """(field, text) for every data field the brief shows (CONTRACT, The pages it makes: the brief)."""
     out = [("kind", case.get("kind", "")), ("summary", case.get("summary", ""))]
     out += [(f"stats[{i}].{k}", s.get(k, "")) for i, s in enumerate(case.get("stats", [])) for k in ("value", "label")]
-    out += [(f"role.{k}", v) for k, v in case.get("role", {}).items()]
+    out += [("role.me", case.get("role", {}).get("me", ""))]
     for i, d in enumerate(case.get("decisions", [])):
-        out.append((f"decisions[{i}].title", d.get("title", "")))
-        if d.get("key"):
-            out += [(f"decisions[{i}].what", d.get("what", "")), (f"decisions[{i}].tradeoff", d.get("tradeoff", ""))]
-    out += [(f"outcome.{k}", case.get("outcome", {}).get(k, "")) for k in ("result", "evidence", "not_measured")]
-    out += [(f"shows.{k}", v) for k, v in case.get("shows", {}).items()]
-    return out   # the evidence trail is the deep page's (row R4 fix)
+        if d.get("key"):   # row R7: the list of every decision's title is the deep page's; the bar counts them
+            out += [(f"decisions[{i}].{k}", d.get(k, "")) for k in ("title", "what", "tradeoff")]
+    out += [(f"outcome.{k}", case.get("outcome", {}).get(k, "")) for k in ("result", "not_measured")]
+    return out   # row R7: [role]'s other fields, the outcome's evidence and [shows] are the deep page's
 
 
 def hits(text):
@@ -513,6 +517,95 @@ def brief_report(root=ROOT, site_dir=None):
 def brief_reading(root=ROOT):
     """(id, field, what, the words) for every entry of brief_report."""
     return [(r["id"], r["field"], r["kind"], r["words"]) for r in brief_report(root)]
+
+
+# ---------------------------------------------------------------- the brief's words (row R7)
+
+SHEET_MAX_WORDS = 320   # PLAN §7: the brief's sheet holds at most this many words read from the folder
+WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
+COMPUTED_TEXT = re.compile(r"^[\d\W_]+$")   # counts, code numbers and the punctuation between them
+
+
+class Sheet(HTMLParser):
+    """The text nodes a reader sees inside the brief's sheet (the element with id="brief"): <script>, <style> and an
+    SVG's <title> and <desc> (what a screen reader is told of a drawing, not drawn) left out."""
+    HIDDEN = {"script", "style", "title", "desc"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        # nodes: (text, drawn in an svg, a number the page computes: set in a span.n, as the shots' and parts' counts)
+        self.depth, self.hidden, self.svg, self.nodes, self.computed = 0, 0, 0, [], []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in Page.VOID:
+            return
+        if self.depth or dict(attrs).get("id") == "brief":
+            self.depth += 1
+            self.hidden += tag in self.HIDDEN
+            self.svg += tag == "svg"
+            self.computed.append("n" in (dict(attrs).get("class") or "").split())
+
+    def handle_endtag(self, tag):
+        if self.depth and tag not in Page.VOID:
+            self.hidden -= tag in self.HIDDEN
+            self.svg -= tag == "svg"
+            self.depth -= 1
+            if self.computed:
+                self.computed.pop()
+
+    def handle_data(self, data):
+        if self.depth and not self.hidden and data.strip():
+            self.nodes.append((data, bool(self.svg), any(self.computed)))
+
+
+def ui_words():
+    """The words a page shows that are not read from a folder: build.UI and viz.UI_WORDS, case ignored."""
+    viz = build.hook("viz")
+    return {norm(w) for w in build.UI} | {norm(w) for w in getattr(viz, "UI_WORDS", ())}
+
+
+def sheet_words(page_html, ui=None):
+    """(count, words) of the words read from the folder on a brief: every word of each text node of its sheet, but a
+    node that is only fixed words of the page (ui_words) with numbers and separators round them ("Shots", "6 held",
+    "09 parts · 6,256 words") counts nothing. A drawn label counts (the chain's names, its "Me" too: in a drawing only
+    viz.UI_WORDS and the numbers are fixed); a drawing's title and desc do not. A number alone counts, as a stat's
+    value (R7 fix: it is read from the folder), unless the page computes it (in a span.n: the shots' count, the deep
+    dive's parts and words)."""
+    ui = ui_words() if ui is None else ui
+    drawn_ui = {norm(w) for w in getattr(build.hook("viz"), "UI_WORDS", ())}
+    p = Sheet()
+    p.feed(page_html)
+    words = []
+    for node, in_svg, computed in p.nodes:
+        t = norm(node)
+        if in_svg:
+            if not (COMPUTED_TEXT.match(t) or t in drawn_ui or t in ("held", "need work", "needs work")
+                    or re.fullmatch(r"\d+ (?:held|needs? work)", t)):
+                words += WORD.findall(html.unescape(node))
+            continue
+        rest = " ".join(re.sub(r"[\d\W_]+", " ", t).split())
+        if not rest:
+            if not computed:
+                words += WORD.findall(html.unescape(node))
+            continue
+        if rest in ui or all(norm(part) in ui for part in re.split(r"\s*[·:]\s*|\s+(?=\d)", t)
+                                         if re.sub(r"[\d\W_]+", "", part)):
+            continue
+        words += WORD.findall(html.unescape(node))
+    return len(words), words
+
+
+def brief_words(root=ROOT, site_dir=None):
+    """{id: words read from the folder on its built brief} for every folder with a case.toml and a built brief."""
+    root = pathlib.Path(root)
+    site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
+    ui = ui_words()
+    out = {}
+    for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
+        f = site_dir / "work" / folder.name / "index.html"
+        if f.exists():
+            out[folder.name] = sheet_words(f.read_text(encoding="utf-8"), ui)[0]
+    return out
 
 
 # ---------------------------------------------------------------- site.toml and cv.toml (row M1)
@@ -628,9 +721,15 @@ def main(argv):
             print(f"{r['file']}:{r['line']}  {r['field']}: {r['kind']} {r['words']!r} ({where})")
         print(f"{len(reading)} place{'' if len(reading) == 1 else 's'}, "
               f"{sum(r['on_brief'] is True for r in reading)} on the brief")
+    counts = brief_words(ROOT, site_dir)
+    over = {pid: n for pid, n in counts.items() if n > SHEET_MAX_WORDS}
+    print("\nwords read from the folder on each brief (at most %d): %s" % (
+        SHEET_MAX_WORDS, ", ".join(f"{pid} {n}" for pid, n in counts.items())))
+    for pid, n in over.items():
+        print(f"OVER: {pid}'s brief holds {n} words read from its folder, over {SHEET_MAX_WORDS}")
     print(f"\n{len(rows)} fields: {shown} shown, {len(rows) - shown - len(missing)} not shown with a reason, "
           f"{len(missing)} missing; {len(bad)} data defect{'' if len(bad) == 1 else 's'}")
-    return 1 if missing else 0
+    return 1 if missing or over else 0
 
 
 if __name__ == "__main__":

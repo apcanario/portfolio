@@ -71,17 +71,21 @@ class Coverage(unittest.TestCase):
         shutil.copytree(self.out, site)
         brief = site / "work" / "rlx" / "index.html"
         text = brief.read_text(encoding="utf-8")
-        text = re.sub(r'<dl class="role">.*?</dl>', "", text, flags=re.S)
-        text = re.sub(r'<section class="cell c-shows".*?</section>', "", text, flags=re.S)
+        text = re.sub(r'<p class="me">.*?</p>', "", text, flags=re.S)
+        text = re.sub(r'<a class="bar-link".*?</a>', "", text, flags=re.S)
         brief.write_text(text, encoding="utf-8")
         deep = site / "work" / "rlx" / "deep" / "index.html"
         text = deep.read_text(encoding="utf-8")
+        text = re.sub(r'(<h2>What this shows</h2>\s*)<dl>.*?</dl>', r"\1", text, flags=re.S)
+        text = re.sub(r'<dl class="role">.*?</dl>', "", text, flags=re.S)
         text = re.sub(r'<figure class="diagram" id="fig-ia".*?</figure>', "", text, flags=re.S)
         text = re.sub(r'<div class="decisions" id="needs-work">.*?</div>\s*</section>', "</section>", text, flags=re.S)
         deep.write_text(text, encoding="utf-8")
         missing = {r[1] for r in coverage.coverage(ROOT, site) if r[0] == "rlx" and r[2] == "MISSING"}
         self.assertIn("role.me", missing)
-        self.assertIn("shows.strategy", missing)      # on the deep page too, but the brief must carry it (row R3)
+        self.assertIn("role.ai", missing)             # row R7: at the head of the deep page's Orchestration
+        self.assertIn("shows.strategy", missing)      # row R7: the deep page's alone
+        self.assertIn("drawing: the verdict bar", missing)   # row R7: the brief draws every verdict
         self.assertIn("diagrams/ia.json", missing)
         self.assertTrue(any(m.startswith("decisions[") and m.endswith(".verdict") for m in missing))
 
@@ -220,14 +224,17 @@ COMPUTED = re.compile(r"^[\d\W_]+$")   # counts, code numbers, dates and the pun
 
 def allowed(node, text, ui):
     """A text node is data (a substring of `text`), a fixed UI string, a computed number, a fixed string followed by
-    a number ("Fig. 01"), or pieces of those joined by a separator: a page title joins with a middle dot, a source
+    a number ("Fig. 01") or a count followed by one ("6 held"), or pieces of those joined by a separator: a page title joins with a middle dot, a source
     line with a colon, a diagram's accessible description joins its labels with full stops."""
     def one(t):
         t = t.strip()
         if not t or COMPUTED.match(t) or t in ui or t in text:
             return True
         core = re.sub(r"\s*\d+$", "", t)
-        return core != t and core in ui
+        if core != t and core in ui:
+            return True
+        count = re.sub(r"^\d+\s+", "", t)   # a count before a fixed word: the verdict bar's "6 held" (row R7)
+        return count != t and count in ui
     t = coverage.norm(node)
     if one(t):
         return True
@@ -409,21 +416,23 @@ except ImportError:   # pragma: no cover
 PHONE = (412, 915)      # the phone the brief is measured on
 TABLET_WIDE = (1024, 800)   # the laptop grid's narrowest width (row R4 fix: the diagram in its own column from here)
 LAPTOP = (1280, 800)    # the laptop screen
-# Row R4 fix (Pedro, 28 Nov 2026: the R4 brief was 4.8 phone screens, "too long"): the shots before the diagram, the
-# diagram in its compact drawing (the step names and the arrows), the evidence trail on the deep page only. The
-# targets were 3700 px at 412 and 2000 px at 1280 in the web fonts. Each budget below is the tallest brief measured
-# after the fix, in that face at that size, plus 40 (tests/test_coverage.py, 28 Nov 2026):
-#   web fonts        412: 3676 (rstr)   1024: 2206 (groovebox)   1280: 1916 (groovebox)
-#   system fallback  412: 3717 (rstr)   1024: 2232 (groovebox)   1280: 1988 (groovebox)
-#   Liberation Sans  412: 3727 (rstr)   1024: 2238 (groovebox)   1280: 1992 (groovebox)
-# so a brief that grows past its budget fails, and raising a budget is a decision made in this file. The ceilings
-# are the hard limit no budget may be raised past without a new row: 3800 px at 412, 2300 at 1024, 2050 at 1280.
+# Row R7 (PLAN §7, the brief's second cut, 28 Nov 2026): the shots on the first screen, Who did what ([role].me and
+# the loop's chain), the key decisions as a ledger, the outcome without its evidence, the verdict bar in place of the
+# list of titles; [role]'s other fields, [shows] and the evidence on the deep page. The ceilings are PLAN §7's, the
+# hard limit no budget may be raised past without a new row: 2600 px at 412 (under three screens of 915), 1900 at
+# 1024, 1600 at 1280 (two screens of 800). Each budget below is the tallest brief measured after R7, in that face at
+# that size, plus 40 (tests/test_coverage.py, 28 Nov 2026, re-measured after R7's fixes: the key decisions' arrow,
+# the pager's number on one line):
+#   web fonts        412: 2366 (rstr)   1024: 1332 (groovebox)   1280: 1381 (wado-ryu)
+#   system fallback  412: 2383 (rstr)   1024: 1357 (groovebox)   1280: 1434 (wado-ryu)
+#   Liberation Sans  412: 2395 (rstr)   1024: 1362 (groovebox)   1280: 1439 (wado-ryu)
+# so a brief that grows past its budget fails, and raising a budget is a decision made in this file.
 BUDGETS = {
-    "web fonts":       {412: 3716, 1024: 2246, 1280: 1956},
-    "system fallback": {412: 3757, 1024: 2272, 1280: 2028},
-    "Liberation Sans": {412: 3767, 1024: 2278, 1280: 2032},
+    "web fonts":       {412: 2406, 1024: 1372, 1280: 1421},
+    "system fallback": {412: 2423, 1024: 1397, 1280: 1474},
+    "Liberation Sans": {412: 2435, 1024: 1402, 1280: 1479},
 }
-CEILINGS = {412: 3800, 1024: 2300, 1280: 2050}
+CEILINGS = {412: 2600, 1024: 1900, 1280: 1600}
 # The faces a brief is measured in: the web fonts; the system's fallback for them (every .woff2 request fails, so
 # theme.css's stacks fall through to Arial Narrow, Arial, sans-serif and the system monospace); Liberation Sans and
 # Liberation Mono named outright (metric twins of Arial and Courier New, the common fallback on Linux).
@@ -437,7 +446,7 @@ FACES = {
 
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Browser(unittest.TestCase):
-    """Rows R3 and R4: each brief, the whole page from the top of the bar to the end of the pager, is within its
+    """Rows R3, R4 and R7: each brief, the whole page from the top of the bar to the end of the pager, is within its
     budget (BUDGETS: per face, at 412, 1024 and 1280 px) in both themes and in fallback faces too, and no budget is
     past its ceiling; no case page scrolls sideways at 360, 412, 768 or 1280 px."""
 
@@ -515,7 +524,7 @@ class Browser(unittest.TestCase):
     LH_LABEL = 1.6   # theme.css --lh-label, as the design states it: the small mono labels' line, 1.6 times their size
     RHYTHM_JS = """() => {
       const r = e => e.getBoundingClientRect(), cs = e => getComputedStyle(e);
-      const labels = [...document.querySelectorAll('.sheet :is(.stat-label, .runin .label, .c-head .kind, dl.role dt)')]
+      const labels = [...document.querySelectorAll('.sheet :is(.stat-label, .runin .label, .c-head .kind, .c-who .me .label, .decisions.key p .label)')]
         .map(e => ({what: e.tagName + '.' + e.className, lh: parseFloat(cs(e).lineHeight), fs: parseFloat(cs(e).fontSize)}));
       const stats = [...document.querySelectorAll('.c-stats .stats li')].map(li =>
         r(li.querySelector('.stat-label')).top - r(li.querySelector('.value')).bottom);
@@ -523,7 +532,7 @@ class Browser(unittest.TestCase):
       const kids = [...tabs.children].map(k => ({what: k.className, top: r(k).top, bottom: r(k).bottom, fs: parseFloat(cs(k).fontSize)}));
       const pager = [...document.querySelectorAll('.sheet + .pager a')].map(a => ({pt: parseFloat(cs(a).paddingTop),
         pb: parseFloat(cs(a).paddingBottom), h: r(a).height, inner: a.scrollHeight}));
-      const fr = document.querySelector('.c-fig .frame'), sv = fr && fr.querySelector('svg');
+      const fr = document.querySelector('.c-who .frame'), sv = fr && fr.querySelector('svg');
       const fig = fr && {cw: fr.clientWidth, sw: fr.scrollWidth, fl: r(fr).left, fr: r(fr).right, sl: r(sv).left, sr: r(sv).right};
       return {labels, stats, kids, tabsH: r(tabs).height, tabsSW: tabs.scrollWidth, tabsCW: tabs.clientWidth, pager, fig};
     }"""

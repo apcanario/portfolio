@@ -1,5 +1,15 @@
 # Portfolio: changelog
 
+## 2026-11-28: the case study, second cut (spec)
+
+Design chat, Fable 5.2, no agents, nothing built. Pedro: review the backlog and specify how a case study is shown; the brief at four phone screens is still too long and still a wall of text.
+
+- Specified: rows R5 to R9 (BACKLOG, Bundle 3) and PLAN §5 and §7. The brief returns to three phone screens (2745 px at 412; 1900 at 1024; 1600 at 1280) and at most 320 words, by letting each visual replace the text it draws: the loop as a wrapping chain in place of the AI, stack and state lines; a verdict bar in place of the list of decision titles; `[shows]`, `[outcome].evidence` and the role's other fields on the deep page only. The deep dive holds every field, one open figure per section, the rest folded. The home row gains the project's `line`.
+- Backlog: R3 and R4 to Done as superseded (two pages, the tab bar and the 16 px rhythm stay). C1's brief clause replaced. The project-repo bundle (A1, A4) moves after this one. Pedro's look is split: home, method, about and CV now; case pages after the bundle. New: X20, X21, X22.
+- Counted from the folders, not measured on a page: words the brief shows today (rlx 476, rstr 650, groovebox 673, academy 495, wado-ryu 456) and after the rows (220, 299, 293, 260, 237).
+
+Not checked, and it matters: no page was seen. The live site was out of the chat's reach (the shell cannot reach github.io, and the page fetch waited on an approval nobody was there to give) and a local build was refused under "no builds". Every height in the spec is an estimate against the heights CHANGELOG records for R3 and R4; R7 measures first (X22).
+
 ## 2026-11-28: R4 fix, the brief made shorter
 
 Pedro: the brief is squashed and a wall of text; R4 made it 4.8 phone screens, too long. Fresh Opus 5.5 fixer after a fresh review (5 majors, 3 minors).

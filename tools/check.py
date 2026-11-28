@@ -1168,7 +1168,7 @@ def check_diagrams(folder, rep, named, viz):
 
 
 def check_place(folder, kinds, named, heads, rep):
-    """docs/CONTRACT.md, the page it makes: Strategy holds a decision diagram, Product the sitemap `ia`,
+    """docs/CONTRACT.md, the pages it makes: Strategy holds a decision diagram, Product the sitemap `ia`,
     Orchestration the `loop`. Only diagrams that exist and are of the right kind are placed (the rest are reported
     by diagram.ia, diagram.loop and diagram.decision)."""
     f = folder / "case.md"

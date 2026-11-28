@@ -14,9 +14,9 @@ live = "https://apcanario.github.io/groovebox/"
 
 [role]
 me = "Product owner and designer. Every scope decision, every judgement of taste, and the only test that matters: listening on headphones."
-ai = "Fable for the spec, the plans and the mockups. A thin Sonnet 5.5 chat per bundle. Fresh Opus 5.5 agents to build, review, fix and play each bundle."
+ai = "The most capable model for the spec, the plans and the mockups. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and play each one."
 stack = "TypeScript, Vite, Preact and Tone.js. Vitest, and Python with Playwright, for the checks. GitHub Pages on every push; a Capacitor shell for Android."
-state = "Live as a web app with 24 vibes, the Drop, Morph, effects, record to MP3 and tablet layouts. A debug APK is built on every push; no device has run it yet. Phase 4 is planned."
+state = "Live as a web app with 24 vibes, the Drop, Morph, effects, record to MP3 and tablet layouts. A debug Android app file (APK) is built on every push; no device has run it yet. The next phase is planned: straight in with a random top vibe, a new kick, leads that hold together, a harmony pad."
 
 [[stats]]
 value = "16"
@@ -25,7 +25,7 @@ source = "docs/BACKLOG.md, Done: G0 to G5, P1 to P9 and P1b (16 rows); first com
 
 [[stats]]
 value = "972"
-label = "automated tests passing at the last row's close"
+label = "automated tests passing when the latest task closed"
 source = "docs/CHANGELOG.md, G6 row, 27 Nov 2026: check pass (972 tests); rerun at 059fc3b in a scratch copy on 28 Nov: 40 files, 972 passed"
 
 [[stats]]
@@ -87,7 +87,7 @@ strategy = "Designed touch latency out of the problem, and cut the three hardest
 product = "Shipped a rough build in under four hours, used it, and rewrote the roadmap from my own feedback."
 design = "Four passes on one screen until the music was visible, and rules a script can check: nothing scrolls, text always fits."
 ai = "Three tiers of model by cost and skill, with reviewers that never saw the build finding 31 errors."
-planning = "Phases 2 and 3 designed in one night, bundled into chats that run unattended from two lines."
+planning = "Two development phases designed in one night, split into work packages a chat runs unattended from two lines."
 delivery = "110 commits and about 24,000 lines of TypeScript, tests included, in under two days; 256 commits in five."
 
 [method]
@@ -101,9 +101,9 @@ my_test = "By ear"
 
 [outcome]
 result = "An instrument on my phone that plays a full groove from one tap: 24 vibes, the Drop, Morph, record to MP3, and a desk on a tablet."
-evidence = "The live web app, deployed on every push, and 26 rows closed, 25 after review (docs/BACKLOG.md, Done; G0 had no review). One user: me. My ears are on record a few times: the spike on 22 Nov, the first build on 23 Nov, the drop's wind-down and the play button on 25 Nov (docs/CHANGELOG.md)."
-not_measured = "Whether I jam instead of scrolling: nothing counts jams, takes or minutes played. The listen list open since 22 Nov, the load on a real phone, and the APK on any device."
-next = "The bass fix first, then phase 4: straight in with a random top vibe, the new kick, leads that hold together, the harmony pad."
+evidence = "The live web app, deployed on every push, and 26 tasks closed, 25 after review (the first, the sound spike, had none). One user: me. My ears are on record a few times: the spike on 22 Nov, the first build on 23 Nov, the drop's wind-down and the play button on 25 Nov."
+not_measured = "Whether I jam instead of scrolling: nothing counts jams, takes or minutes played. The listen list open since 22 Nov, the load on a real phone, and the Android app on any device."
+next = "The bass fix first, then the next phase: straight in with a random top vibe, the new kick, leads that hold together, the harmony pad."
 
 [[orchestration]]
 role = "Design"
@@ -141,7 +141,7 @@ label = "Spec"
 url = "https://github.com/apcanario/groovebox/blob/main/docs/SPEC.md"
 
 [[evidence]]
-label = "Backlog, with Carried and the listen list"
+label = "Backlog, with carried-over items and the listen list"
 url = "https://github.com/apcanario/groovebox/blob/main/docs/BACKLOG.md"
 
 [[evidence]]
@@ -214,7 +214,7 @@ evidence = "Phase 2 went onto main at 02:29 while G5 was running and was reverte
 insight = "A fix made once, at night, is not yet a rule. Next: write it into the run model, where the next design chat will read it."
 
 [[decisions]]
-title = "A smoke that survives a restart"
+title = "An automated end-to-end test run that survives a restart"
 key = false
 verdict = "held"
 section = "Orchestration"
@@ -224,11 +224,11 @@ evidence = "Six parts in P10, twelve in R1. T1 to T3 and G6 each closed with all
 insight = "When the environment is unreliable, make the check resumable before making it faster."
 
 [[decisions]]
-title = "Twenty-six rows before my ears caught up"
+title = "Twenty-six tasks before my ears caught up"
 key = true
 verdict = "needs work"
 section = "Product"
-what = "Every judgement of sound is mine, and the build went on without waiting for it: 24 vibes, twelve effects, the Drop, Morph, tablet layouts, punch pads and the APK in five days."
+what = "Every judgement of sound is mine, and the build went on without waiting for it: 24 vibes, twelve effects, the Drop, Morph, tablet layouts, punch pads and the Android app in five days."
 tradeoff = "Speed bought with sounds nobody has judged."
 evidence = "H8, the listen list, holds every sound question since 22 Nov: whether the first night's treble crackle is gone (C1), whether each vibe sounds like its name (C19), whether each drop lands (C20), whether Morph is good to coast on (C22) (docs/BACKLOG.md). Phase 4 reworks the fourteen top vibes before the list is answered."
 insight = "The agents cannot hear, and I was the only test. Next: a Notes line after every bundle, before the next one starts."
@@ -264,7 +264,7 @@ evidence = "P1b: per-frame cost on the phone not measured (C6). P8: \"the phone 
 insight = "A budget measured somewhere else is a proxy. Next: one reading on the phone itself before the next cap is set."
 
 [[decisions]]
-title = "An APK no device has run"
+title = "An Android app no device has run"
 key = false
 verdict = "needs work"
 section = "Where it went wrong"

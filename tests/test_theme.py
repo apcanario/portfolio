@@ -198,8 +198,9 @@ def built_site():
 
 
 def terrain_pages(pages):
-    """The pages that carry a terrain: the home and each case page (PLAN §6). /method/, /about/ and /cv/ have none."""
-    return {k: v for k, v in pages.items() if k == "index.html" or k.startswith("work/")}
+    """The pages that carry a terrain: the home and each case's deep page (PLAN §6; row R3 keeps the brief to its length
+    limits, so its terrain is the deep page's). The briefs, /method/, /about/ and /cv/ have none."""
+    return {k: v for k, v in pages.items() if k == "index.html" or (k.startswith("work/") and "/deep/" in k)}
 
 
 def built_ids():

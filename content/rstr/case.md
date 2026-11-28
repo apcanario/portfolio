@@ -63,7 +63,7 @@ Captured headless from the app on 27 Nov 2026. "Offline" above each poster: the 
 - **Taste.** Every look was approved or rejected by eye. Scripts can prove a design is legal. The repo's own rules forbid any agent from claiming one is good.
 - **Cutting.** No font management, no saved palettes, no import or export of designs.
 - **Noticing what no agent checked.** Twice I reported a failed deploy that a build chat had not looked at.
-- **Shaping the process.** Splitting a bundle to look at Swiss before Postmodern was built, and asking for a process log so the work could be analysed afterwards.
+- **Shaping the process.** Splitting a work package to look at Swiss before Postmodern was built, and asking for a process log so the work could be analysed afterwards.
 - **Adding depth.** On day five I made Swiss and Brutalist the prime styles. A design chat turned that into research and a re-plan, with 20 open choices for me to veto.
 
 > "The grunge only puts a black ragged border on the page, it's nothing like a photocopy."

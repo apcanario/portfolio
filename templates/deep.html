@@ -1,0 +1,36 @@
+{{tabs}}
+<section class="band deep-head" id="top">
+  <p class="kind"><span>{{kind}}</span> <span class="status">{{status}}</span></p>
+  <h1 class="display">{{name}}</h1>
+  <p class="summary">{{summary}}</p>
+</section>
+<nav class="band contents" id="contents" aria-label="Contents">
+  <h2>Contents <span class="r">{{part_count}}</span></h2>
+  <ol class="parts">{{parts}}</ol>
+</nav>
+<section class="band terrain-band case-terrain">
+  <div class="terrain">{{terrain}}</div>
+</section>
+{{story}}
+<section class="band" id="decisions-in-review">
+  <h2>Decisions in review</h2>
+  <h3>Held</h3>
+  <div class="decisions" id="held">{{held}}</div>
+  <h3>Needs work</h3>
+  <div class="decisions" id="needs-work">{{needs_work}}</div>
+</section>
+<section class="band" id="outcome">
+  <h2>Outcome</h2>
+  {{outcome}}
+  {{dates}}
+  <h3>Timeline</h3>
+  <ol class="timeline">{{timeline}}</ol>
+</section>
+<section class="band" id="what-this-shows">
+  <h2>What this shows</h2>
+  {{shows}}
+  <h3>Evidence trail</h3>
+  <ul class="evidence">{{evidence}}</ul>
+  {{record}}
+</section>
+<nav class="band pager">{{prev}} {{next}}</nav>

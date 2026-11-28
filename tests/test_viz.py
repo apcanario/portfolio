@@ -396,7 +396,7 @@ class Page(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             build.build(root=ROOT, out=pathlib.Path(tmp) / "s")
             for p in ("academy", "rlx", "wado-ryu"):
-                text = (pathlib.Path(tmp) / "s" / "work" / p / "index.html").read_text(encoding="utf-8")
+                text = (pathlib.Path(tmp) / "s" / "work" / p / "deep" / "index.html").read_text(encoding="utf-8")
                 md = (ROOT / "content" / p / "case.md").read_text(encoding="utf-8")
                 names = re.findall(r"```diagram\n(.*?)\n```", md)
                 figs = re.findall(r'<figure class="diagram" id="fig-([\w-]+)" data-kind="(\w+)">'
@@ -823,7 +823,7 @@ class Browser(unittest.TestCase):
                         ctx = b.new_context(viewport={"width": width, "height": 2400}, color_scheme=scheme)
                         page = ctx.new_page()
                         for proj in ("academy", "rlx", "wado-ryu"):
-                            page.goto(f"{base}/work/{proj}/")
+                            page.goto(f"{base}/work/{proj}/deep/")   # the diagrams are on the deep page (row R3)
                             page.evaluate("document.fonts.ready.then(() => true)")
                             r = page.evaluate(PROBE)
                             where = f"{proj} {width}px {scheme}"

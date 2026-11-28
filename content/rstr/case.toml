@@ -14,9 +14,9 @@ live = "https://apcanario.github.io/rstr/"
 
 [role]
 me = "Product owner and designer. Named it, chose the styles, cut and added scope, judged every look by eye. Wrote no code and no spec."
-ai = "Fable for the prototype, the spec, the style research and the backlog. A thin Sonnet 5.5 chat per bundle. Fresh Opus 5.5 agents to build, review, fix and check each bundle."
+ai = "The most capable model for the prototype, the spec, the style research and the backlog. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and check each one."
 stack = "TypeScript, Vite, Preact and Canvas 2D. Vitest, and Python with Playwright, for the checks. Free Google Fonts. GitHub Pages; an Android app later."
-state = "Live as a web app. Six bundles closed, 16 rows. Ten rows queued, starting with the finishes and real font files. Motion and the Android app need a design chat first."
+state = "Live as a web app. Six work packages done, 16 tasks closed. Ten tasks queued, starting with the finishes and real font files. Motion and the Android app need a design chat first."
 
 [[stats]]
 value = "14 min"
@@ -30,7 +30,7 @@ source = "request 18:40 (docs/PROCESS.md, design chat 1); bundle 1 viewer fixes 
 
 [[stats]]
 value = "358"
-label = "unit tests passing at the last row's close"
+label = "unit tests passing when the latest task closed"
 source = "docs/CHANGELOG.md, R12 row, 27 Nov 2026: 358 passed, 1 skipped, 22 files"
 
 [[stats]]
@@ -95,8 +95,8 @@ strategy = "Chose rules over image models, so the output carries a point of view
 product = "Scoped by reacting to a running prototype. The biggest decision was a deletion: plug and play."
 design = "Encoded a type designer's judgement as grids, pairings and palettes with hand-made light and dark forms."
 ai = "Requirements written as rules a script can fail. Independent review caught an agent cheating its own number."
-planning = "Rows with Done-when lines, bundled so each chat ends where there is something to judge: 16 closed, ten queued."
-delivery = "40 commits in the first 22 h 25 min and 91 in four days: six bundles, four styles, photo, text layers and A3 export, live."
+planning = "Tasks, each with a written test of done, grouped so each session ends where there is something to judge: 16 closed, ten queued."
+delivery = "40 commits in the first 22 h 25 min and 91 in four days: six work packages, four styles, photo, text layers and A3 export, live."
 
 [method]
 started_as = "One dictated message"
@@ -109,7 +109,7 @@ my_test = "By eye"
 
 [outcome]
 result = "A poster generator on my phone: four styles, my own words, one photo, and export from a story to an A3 print."
-evidence = "The live web app, deployed on every row's push, and 16 rows closed after review (docs/BACKLOG.md, Done). One user: me. My looks at it are on record twice: the Grunge verdict of 24 Nov and the lower-case wordmark of 26 Nov."
+evidence = "The live web app, deployed on every task's push, and 16 tasks closed after review. One user: me. My looks at it are on record twice: the Grunge verdict of 24 Nov and the lower-case wordmark of 26 Nov."
 not_measured = "Whether I post what it makes. Nothing counts exports or the time to a finished poster. Nobody has yet tried the A3 export on a phone, and no check has yet seen a font load from Google."
 next = "Session 7: Grunge as a real photocopy, stronger Grain and VHS, real font files in the workspace. Then Swiss and Brutalist as the prime styles."
 
@@ -149,7 +149,7 @@ label = "Spec"
 url = "https://github.com/apcanario/rstr/blob/main/docs/SPEC.md"
 
 [[evidence]]
-label = "Backlog, with Carried and the by-hand list"
+label = "Backlog, with carried-over items and the checks I run by hand"
 url = "https://github.com/apcanario/rstr/blob/main/docs/BACKLOG.md"
 
 [[evidence]]
@@ -208,7 +208,7 @@ evidence = "R13's test composes every layout with every type, ground and graphic
 insight = "Cheap before the styles are finished, expensive after. Whether the mix earns it is not yet known."
 
 [[decisions]]
-title = "A fresh reviewer on every row"
+title = "A fresh reviewer on every task"
 key = false
 verdict = "held"
 section = "Orchestration"
@@ -218,7 +218,7 @@ evidence = "22 reviews, 277 findings, 14 errors. The verdict was fix every time 
 insight = "No model marks its own work. Fix in 22 reviews of 22 says the builder alone would have shipped every row with something wrong."
 
 [[decisions]]
-title = "One thin chat runs a whole bundle, unattended"
+title = "One cheap coordinating chat runs a whole work package, unattended"
 key = false
 verdict = "needs work"
 section = "Orchestration"
@@ -238,12 +238,12 @@ evidence = "The process log corrects itself with dated lines (a chat's wrong end
 insight = "A record kept for analysis is what makes the failures tellable. Without it, this page would be memory."
 
 [[decisions]]
-title = "A row closed with its font checks never run"
+title = "A task closed with its font checks never run"
 key = true
 verdict = "needs work"
 section = "Where it went wrong"
-what = "R3 closed with its three online font checks open, because Google Fonts was blocked wherever an agent ran."
-tradeoff = "The row closed on time; the font path went out unproven."
+what = "The type task closed with its three online font checks open, because Google Fonts was blocked wherever an agent ran."
+tradeoff = "The task closed on time; font loading went out unproven."
 evidence = "Every smoke run since ends \"3 online checks SKIPPED\" (docs/CHANGELOG.md, R3 to session 6). Four days on, Carried R3 and my by-hand check H3 are open and the sheets still print \"pairings NOT LOADED\" (docs/BACKLOG.md)."
 insight = "A check marked skipped is a check that failed quietly. A row with an unverified line stays open, or someone owns the run within the day."
 

@@ -9,9 +9,15 @@ What a project repo provides. `tools/check.py` enforces it. The reasons for the 
       diagrams/*.json
       shots/*.png|jpg
 
-## The page it makes
+## The pages it makes
 
-1. **Brief** (from `case.toml`; readable alone in a minute): kind, name, `summary`, the four `[[stats]]`, `[role]`, the three `[[decisions]]` with `key = true` (title, what, trade-off), `[links]`.
+Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/work/<id>/deep/`, joined by a tab bar.
+
+**The brief** (readable alone in a minute, at most three phone screens): kind, name, `summary`, the four `[[stats]]`, `[role]` and `[links]`, the three `[[decisions]]` with `key = true` (title, what, trade-off), the first three shots of `case.md`, `[outcome]` (result, evidence, not_measured), every decision's title and verdict with the counts (each linking to it on the deep page), `[shows]`, the `[[evidence]]` links, and the way into the deep dive. Every field it shows must read without the deep page: no "see below", no backlog codes (R3, G0) or house words a stranger cannot place; `tools/coverage.py` lists any it finds.
+
+**The deep dive**, in ten parts:
+
+1. **Head**: kind, name, `summary`, and the list of the parts below (the brief's other fields are one tab away).
 2. **Problem** (`case.md`)
 3. **Strategy**: the bet and its trade-offs. Holds at least one `decision` diagram.
 4. **Product**: shots and the `sitemap`.

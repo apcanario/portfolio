@@ -1,48 +1,46 @@
-<section class="band brief" id="brief">
-  <p class="head"><span>Case</span> <span class="n">{{number}}</span> <span class="sc">{{short}}</span> <span class="r">Brief</span></p>
-  <div class="brief-head">
-    <div>
+{{tabs}}
+<div class="sheet" id="brief">
+  <section class="cell c-head">
+    <div class="head-line">
       <p class="kind"><span>{{kind}}</span> <span class="status">{{status}}</span></p>
-      <h1 class="display">{{name}}</h1>
-    </div>
-    {{stamp}}
-  </div>
-  <div class="brief-cols">
-    <div class="brief-main">
-      <p class="summary">{{summary}}</p>
-      <ul class="stats">{{stats}}</ul>
-      {{role}}
       {{links}}
     </div>
-    <div class="brief-key">
-      <h2 class="sub">Key decisions</h2>
-      <div class="decisions key">{{key_decisions}}</div>
-    </div>
-  </div>
-</section>
-<section class="band terrain-band case-terrain">
-  <div class="terrain">{{terrain}}</div>
-</section>
-{{story}}
-<section class="band" id="decisions-in-review">
-  <h2>Decisions in review</h2>
-  <h3>Held</h3>
-  <div class="decisions" id="held">{{held}}</div>
-  <h3>Needs work</h3>
-  <div class="decisions" id="needs-work">{{needs_work}}</div>
-</section>
-<section class="band" id="outcome">
-  <h2>Outcome</h2>
-  {{outcome}}
-  {{dates}}
-  <h3>Timeline</h3>
-  <ol class="timeline">{{timeline}}</ol>
-</section>
-<section class="band" id="what-this-shows">
-  <h2>What this shows</h2>
-  {{shows}}
-  <h3>Evidence trail</h3>
-  <ul class="evidence">{{evidence}}</ul>
-  {{record}}
-</section>
+    <h1 class="display">{{name}}</h1>
+  </section>
+  <section class="cell c-summary">
+    {{stamp}}
+    <p class="summary">{{summary}}</p>
+  </section>
+  <section class="cell c-stats">
+    <ul class="stats">{{stats}}</ul>
+  </section>
+  <section class="cell c-role" id="role">
+    <h2 class="sub">Role</h2>
+    {{role}}
+  </section>
+  <section class="cell c-key" id="key-decisions">
+    <h2 class="sub">Key decisions</h2>
+    <div class="decisions key">{{key_decisions}}</div>
+  </section>
+  {{shots}}
+  <section class="cell c-outcome" id="outcome">
+    <h2 class="sub">Outcome</h2>
+    <ul class="runin">{{outcome}}</ul>
+  </section>
+  <section class="cell c-review" id="review">
+    <h2 class="sub">Decisions in review</h2>
+    <p class="tally">{{tally}}</p>
+    <ul class="verdicts" id="held">{{held}}</ul>
+    <ul class="verdicts" id="needs-work">{{needs_work}}</ul>
+  </section>
+  <section class="cell c-shows" id="what-this-shows">
+    <h2 class="sub">What this shows</h2>
+    <ul class="runin shows">{{shows}}</ul>
+  </section>
+  <section class="cell c-trail" id="trail">
+    <h2 class="sub">Evidence trail</h2>
+    <ul class="evidence">{{evidence}}</ul>
+  </section>
+  {{deep_link}}
+</div>
 <nav class="band pager">{{prev}} {{next}}</nav>

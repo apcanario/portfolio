@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Which field of each content folder reaches its built case page (row C1's done-when line).
+"""Which field of each content folder reaches one of its two built case pages (rows C1 and R3).
 
+A case is two pages (row R3): the brief, site/work/<id>/index.html, and the deep dive, site/work/<id>/deep/index.html.
 For every content/<id>/ with a case.toml it lists each field: every key of case.toml (arrays item by item), each
 `## ` section of case.md (its heading and every piece of its text), each diagram (its figure, caption and source),
-each file of shots/, each key of facts.json, and notes.md. Each is `shown` (found on site/work/<id>/index.html, in the
-place the contract puts it), `not shown` (listed in NOT_SHOWN with the reason), or `MISSING`. A field the folder files
+each file of shots/, each key of facts.json, and notes.md. Each is `shown` (found on the page and in the place the
+contract puts it; the note says which page: brief or deep), `not shown` (listed in NOT_SHOWN with the reason), or
+`MISSING`. The brief's own fields (summary, the stats, the role, the key decisions, the outcome's result, evidence and
+not_measured, [shows]) must be on the brief; the story, the diagrams, every shot and the full decisions on the deep
+page. A field the folder files
 in the wrong place (DEFECTS: the build reads it through a fallback) is also listed as a `data defect`, for the folder to
 fix. Prints the table, then the defects; exits 1 on any MISSING. tests/test_coverage.py runs it on a fresh build.
 
@@ -167,19 +171,20 @@ def reason(path):
     return None
 
 
-def check_field(path, value, case, pg):
-    """(found, where) for one case.toml leaf."""
-    whole = pg.all()
+def check_field(path, value, case, pg, brief=None):
+    """(found, where) for one case.toml leaf. `pg` is the deep page, `brief` the brief (row R3)."""
+    brief = brief or pg
+    whole = pg.all() + " " + brief.all()
     m = re.fullmatch(r"decisions\[(\d+)\]\.(\w+)", path)
     if m:
         d = case["decisions"][int(m.group(1))]
         title = plain(d.get("title", ""))
         if m.group(2) == "key":
-            in_brief = title in pg.of("brief")
-            return (in_brief == bool(value)), "brief" if value else "not in brief"
+            in_key = title in brief.of("key-decisions")
+            return (in_key == bool(value)), "brief key-decisions" if value else "not in brief key-decisions"
         if m.group(2) == "verdict":
             where = "needs-work" if value == "needs work" else "held"
-            return title in pg.of(where), where
+            return title in pg.of(where) and title in brief.of(where), f"deep and brief {where}"
         if m.group(2) == "section":
             sid = "s-" + build.slug(value)
             return plain(d.get("insight", "")) in pg.of(sid), sid
@@ -187,9 +192,11 @@ def check_field(path, value, case, pg):
             sid = "s-" + build.slug(d.get("section", ""))
             return (plain(value) in pg.of(sid) and plain(value) in pg.of("decisions-in-review")), \
                 f"{sid}, decisions-in-review"
-        return plain(str(value)) in pg.of("decisions-in-review"), "decisions-in-review"
-    if re.fullmatch(r"(links\.\w+|evidence\[\d+\]\.url)", path):
-        return value in pg.hrefs, "href"
+        return plain(str(value)) in pg.of("decisions-in-review"), "deep decisions-in-review"
+    if re.fullmatch(r"links\.\w+", path):
+        return value in brief.hrefs, "brief href"
+    if re.fullmatch(r"evidence\[\d+\]\.url", path):
+        return value in brief.hrefs and value in pg.hrefs, "brief and deep href"
     if isinstance(value, bool):
         return False, ""
     if hasattr(value, "isoformat"):
@@ -197,15 +204,26 @@ def check_field(path, value, case, pg):
     if isinstance(value, list):
         return all(plain(str(v)) in whole for v in value) and bool(value), "page"
     if path in ("summary", "method.summary") or re.fullmatch(r"(stats\[\d+\]\.\w+|role\.\w+)", path):
-        return plain(str(value)) in pg.of("brief"), "brief"
+        return plain(str(value)) in brief.of("brief"), "brief"
+    m = re.fullmatch(r"outcome\.(result|evidence|not_measured)", path)
+    if m:
+        return plain(str(value)) in brief.of("outcome") and plain(str(value)) in pg.of("outcome"), "brief and deep outcome"
+    if re.fullmatch(r"shows\.\w+", path):
+        return plain(str(value)) in brief.of("what-this-shows"), "brief what-this-shows"
     return plain(str(value)) in whole, "page"
+
+
+def page_of(f):
+    pg = Page()
+    if f.exists():
+        pg.feed(f.read_text(encoding="utf-8"))
+    return pg
 
 
 def rows_for(folder, site_dir):
     pid = folder.name
-    page_file = site_dir / "work" / pid / "index.html"
-    pg = Page()
-    pg.feed(page_file.read_text(encoding="utf-8"))
+    brief = page_of(site_dir / "work" / pid / "index.html")
+    pg = page_of(site_dir / "work" / pid / "deep" / "index.html")
     case = tomllib.loads((folder / "case.toml").read_text(encoding="utf-8"))
     rows = []
 
@@ -216,13 +234,13 @@ def rows_for(folder, site_dir):
     misplaced = misplaced_summary(case)
     for path, value in walk(case, ""):
         if path == "method.summary" and misplaced:
-            found, where = check_field(path, value, case, pg)
+            found, where = check_field(path, value, case, pg, brief)
             add(path, found, "brief (as summary: case.toml files it under [method])")
             continue
         if reason(path):
             rows.append((pid, path, "not shown", reason(path)))
             continue
-        found, where = check_field(path, value, case, pg)
+        found, where = check_field(path, value, case, pg, brief)
         add(path, found, where)
 
     md_file = folder / "case.md"
@@ -242,7 +260,7 @@ def rows_for(folder, site_dir):
         add(f"diagrams/{f.name}", ok, fid)
 
     for f in sorted((folder / "shots").iterdir()) if (folder / "shots").is_dir() else []:
-        add(f"shots/{f.name}", f"shots/{f.name}" in pg.srcs, "img")
+        add(f"shots/{f.name}", f"../shots/{f.name}" in pg.srcs, "deep img")
 
     facts_file = folder / "facts.json"
     if facts_file.exists():
@@ -254,7 +272,7 @@ def rows_for(folder, site_dir):
                 rows.append((pid, field, "not shown", reason(field)))
                 continue
             shown = {"head": str(v)[:7], "first_commit": str(v)[:10], "last_commit": str(v)[:10]}.get(k, str(v))
-            add(field, norm(shown) in record, "what-this-shows")
+            add(field, norm(shown) in record, "deep what-this-shows")
 
     if (folder / "notes.md").exists():
         rows.append((pid, "notes.md", "not shown", NOT_SHOWN["notes.md"]))
@@ -268,6 +286,114 @@ def coverage(root=ROOT, site_dir=None):
     for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
         rows += rows_for(folder, site_dir)
     return rows
+
+
+# ---------------------------------------------------------------- the brief reads alone (row R3)
+
+# Words that send the reader elsewhere on a page ("see below"), and codes a stranger cannot read: a backlog row (R3,
+# G0, PF1), a section sign. Common terms that look like codes are allowed (A3 paper, MP3). Every pattern ignores case,
+# so "Rows" is caught as "rows" is.
+POINTERS = re.compile(r"\b(?:see (?:below|above)|below|above|as (?:noted|shown) (?:earlier|later))\b|§", re.I)
+CODES = re.compile(r"\b(?:(?-i:(?!v\d))[A-Z]{1,2}\d{1,2}|session \d+)\b", re.I)   # a version (v2, v73) reads
+PLAIN_TERMS = {"A3", "A4", "A5", "MP3", "MP4", "H264"}
+# House words: true in the data, but a hiring manager meets them without the deep page's account of the method: the
+# backlog's rows and bundles, its Done-when lines and phases, a session's number, the design model's name, a smoke test.
+HOUSE_WORDS = re.compile(r"\b(?:rows?|bundled|bundles?|done-when|fable|smoke(?: tests?)?|phase \d+|session \d+)\b", re.I)
+# File names a stranger cannot open: a repo path (docs/BACKLOG.md) or a source or data file (case.toml, build.py).
+# Not .js: a library's name ends in it (Tone.js).
+FILES = re.compile(r"(?<![\w/.-])(?:[\w.-]+/)*[\w-]+\.(?:md|toml|py|json|ya?ml|css|html)\b|\bdocs/[\w./-]+", re.I)
+# A commit hash: 7 to 40 hex digits with at least one digit and one letter.
+HASHES = re.compile(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b", re.I)
+KINDS = (("pointer", POINTERS), ("code", CODES), ("backlog word", HOUSE_WORDS), ("file name", FILES), ("hash", HASHES))
+
+
+def plain_term(word):
+    return word.upper() in PLAIN_TERMS
+
+
+def brief_fields(case):
+    """(field, text) for every data field the brief shows (CONTRACT, The pages it makes: the brief)."""
+    out = [("kind", case.get("kind", "")), ("summary", case.get("summary", ""))]
+    out += [(f"stats[{i}].{k}", s.get(k, "")) for i, s in enumerate(case.get("stats", [])) for k in ("value", "label")]
+    out += [(f"role.{k}", v) for k, v in case.get("role", {}).items()]
+    for i, d in enumerate(case.get("decisions", [])):
+        out.append((f"decisions[{i}].title", d.get("title", "")))
+        if d.get("key"):
+            out += [(f"decisions[{i}].what", d.get("what", "")), (f"decisions[{i}].tradeoff", d.get("tradeoff", ""))]
+    out += [(f"outcome.{k}", case.get("outcome", {}).get(k, "")) for k in ("result", "evidence", "not_measured")]
+    out += [(f"shows.{k}", v) for k, v in case.get("shows", {}).items()]
+    out += [(f"evidence[{i}].label", e.get("label", "")) for i, e in enumerate(case.get("evidence", []))]
+    return out
+
+
+def hits(text):
+    """(kind, words, start) for every place in `text` that may not read alone, in order, overlaps kept once."""
+    out, taken = [], []
+    for kind, rx in KINDS:
+        for m in rx.finditer(text):
+            if kind == "code" and plain_term(m.group(0)):
+                continue
+            if any(a <= m.start() < b or m.start() <= a < m.end() for a, b in taken):
+                continue
+            taken.append((m.start(), m.end()))
+            out.append((kind, m.group(0), m.start()))
+    return sorted(out, key=lambda h: h[2])
+
+
+def line_of(raw, value, words, start):
+    """The line of case.toml that holds the `words` found at `start` in a field whose text is `value`: the same
+    occurrence counted from where the value starts (its first 24 characters, as written), else the first in the
+    file; 0 when the file does not hold the words."""
+    value = str(value)
+    rx = re.compile(re.escape(words), re.I)
+    nth = len(rx.findall(value[:start]))
+    begin = raw.find(value[:24]) if value[:24] else -1
+    found = list(rx.finditer(raw, begin)) if begin >= 0 else []
+    m = found[nth] if nth < len(found) else (found[0] if found else rx.search(raw))
+    return raw.count("\n", 0, m.start()) + 1 if m else 0
+
+
+def brief_report(root=ROOT, site_dir=None):
+    """Every place the brief's data may not read alone: a pointer elsewhere, a code, a backlog word, a file name, a
+    hash. Each a dict: id, file, line, field, kind, words, and on_brief (whether the built brief at site_dir shows
+    those words; None when there is no built brief). The words are the folder's; this lists them for the folder to
+    fix, it changes nothing and fails nothing. The fields are the brief's data fields (brief_fields) and the labels of
+    the shots the brief shows (the first three image lines of case.md)."""
+    root = pathlib.Path(root)
+    out = []
+    for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
+        raw = (folder / "case.toml").read_text(encoding="utf-8")
+        case = tomllib.loads(raw)
+        brief_text = None
+        if site_dir is not None and (pathlib.Path(site_dir) / "work" / folder.name / "index.html").exists():
+            brief_text = page_of(pathlib.Path(site_dir) / "work" / folder.name / "index.html").of("brief")
+        found = []
+        for field, text in brief_fields(case):
+            for kind, words, start in hits(str(text)):
+                found.append((f"content/{folder.name}/case.toml", line_of(raw, text, words, start), field, kind, words))
+        md_file = folder / "case.md"
+        if md_file.exists():
+            n_shot = 0
+            for n, line in enumerate(md_file.read_text(encoding="utf-8").split("\n"), 1):
+                m = build.IMAGE.match(line.strip())
+                if not (m and m.group(2).startswith("shots/")):
+                    continue
+                n_shot += 1
+                label = (m.group(3) or "").partition("|")[0] if "|" in (m.group(3) or "") else ""
+                for kind, words, _ in hits(label):
+                    found.append((f"content/{folder.name}/case.md", n, f"shot {n_shot} label", kind, words))
+                if n_shot == build.BRIEF_SHOTS:
+                    break
+        for file, line, field, kind, words in sorted(found, key=lambda h: (h[0], h[1])):
+            out.append({"id": folder.name, "file": file, "line": line, "field": field, "kind": kind, "words": words,
+                        "on_brief": None if brief_text is None else
+                        bool(re.search(r"(?<!\w)" + re.escape(norm(words)) + r"(?!\w)", brief_text))})
+    return out
+
+
+def brief_reading(root=ROOT):
+    """(id, field, what, the words) for every entry of brief_report."""
+    return [(r["id"], r["field"], r["kind"], r["words"]) for r in brief_report(root)]
 
 
 # ---------------------------------------------------------------- site.toml and cv.toml (row M1)
@@ -374,6 +500,15 @@ def main(argv):
         print("\ndata defects (the folder's to fix):")
         for pid, f, field, what in bad:
             print(f"{pid:10} {f} {field}: {what}")
+    reading = brief_report(ROOT, site_dir)
+    if reading:
+        print("\nbrief text that may not read alone (the folder's to fix; the brief shows the data as written; "
+              "reported, never a failure):")
+        for r in reading:
+            where = {True: "on the brief", False: "not on the brief", None: "no built brief"}[r["on_brief"]]
+            print(f"{r['file']}:{r['line']}  {r['field']}: {r['kind']} {r['words']!r} ({where})")
+        print(f"{len(reading)} place{'' if len(reading) == 1 else 's'}, "
+              f"{sum(r['on_brief'] is True for r in reading)} on the brief")
     print(f"\n{len(rows)} fields: {shown} shown, {len(rows) - shown - len(missing)} not shown with a reason, "
           f"{len(missing)} missing; {len(bad)} data defect{'' if len(bad) == 1 else 's'}")
     return 1 if missing else 0

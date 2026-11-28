@@ -69,14 +69,19 @@ class Coverage(unittest.TestCase):
         """The check itself: a page that loses its role, a story paragraph or a diagram fails."""
         site = pathlib.Path(self.tmp.name) / "broken"
         shutil.copytree(self.out, site)
-        page = site / "work" / "rlx" / "index.html"
-        text = page.read_text(encoding="utf-8")
+        brief = site / "work" / "rlx" / "index.html"
+        text = brief.read_text(encoding="utf-8")
         text = re.sub(r'<dl class="role">.*?</dl>', "", text, flags=re.S)
+        text = re.sub(r'<section class="cell c-shows".*?</section>', "", text, flags=re.S)
+        brief.write_text(text, encoding="utf-8")
+        deep = site / "work" / "rlx" / "deep" / "index.html"
+        text = deep.read_text(encoding="utf-8")
         text = re.sub(r'<figure class="diagram" id="fig-ia".*?</figure>', "", text, flags=re.S)
         text = re.sub(r'<div class="decisions" id="needs-work">.*?</div>\s*</section>', "</section>", text, flags=re.S)
-        page.write_text(text, encoding="utf-8")
+        deep.write_text(text, encoding="utf-8")
         missing = {r[1] for r in coverage.coverage(ROOT, site) if r[0] == "rlx" and r[2] == "MISSING"}
         self.assertIn("role.me", missing)
+        self.assertIn("shows.strategy", missing)      # on the deep page too, but the brief must carry it (row R3)
         self.assertIn("diagrams/ia.json", missing)
         self.assertTrue(any(m.startswith("decisions[") and m.endswith(".verdict") for m in missing))
 
@@ -187,6 +192,7 @@ class Provenance(unittest.TestCase):
         self.assertEqual(self.unexplained(self.out / "index.html", every), [], "home")
         for pid in CASES:
             self.assertEqual(self.unexplained(self.out / "work" / pid / "index.html", {pid}), [], pid)
+            self.assertEqual(self.unexplained(self.out / "work" / pid / "deep" / "index.html", {pid}), [], f"{pid} deep")
 
     def test_an_invented_word_is_caught(self):
         page = self.out / "work" / CASES[0] / "index.html"
@@ -263,20 +269,22 @@ class Pages(unittest.TestCase):
     def test_case_pages_have_title_description_share_and_canonical(self):
         base = self.site["url"]
         for pid in CASES:
-            page = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
-            self.assertIn(f'<link rel="canonical" href="{base}work/{pid}/">', page)
-            self.assertRegex(page, r'<meta name="description" content="[^"]{20,}">')
-            img = re.search(r'<meta property="og:image" content="([^"]+)">', page).group(1)
             found = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)',
                                (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8"))
             first = next((f for f in found if not re.match(r"(m|v1)-", f.split("/")[-1])), found[0])
-            self.assertEqual(img, f"{base}work/{pid}/{first}")
-            self.assertNotRegex(img, r"/(m|v1)-[^/]+$", pid)
+            for rel, path in (("index.html", f"work/{pid}/"), ("deep/index.html", f"work/{pid}/deep/")):
+                page = (self.out / "work" / pid / rel).read_text(encoding="utf-8")
+                self.assertIn(f'<link rel="canonical" href="{base}{path}">', page)
+                self.assertRegex(page, r'<meta name="description" content="[^"]{20,}">')
+                img = re.search(r'<meta property="og:image" content="([^"]+)">', page).group(1)
+                self.assertEqual(img, f"{base}work/{pid}/{first}")   # both pages share the brief's first shot
+                self.assertNotRegex(img, r"/(m|v1)-[^/]+$", pid)
 
     def test_case_order_brief_story_review_outcome_shows(self):
+        """The deep page keeps the ten parts in the contract's order (row R3: its head and contents first)."""
         for pid in CASES:
-            page = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
-            ids = ["brief", "s-problem", "s-strategy", "s-product", "s-leadership", "s-orchestration",
+            page = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
+            ids = ["top", "contents", "s-problem", "s-strategy", "s-product", "s-leadership", "s-orchestration",
                    "s-where-it-went-wrong", "decisions-in-review", "outcome", "what-this-shows"]
             pos = [page.index(f'id="{i}"') for i in ids]
             self.assertEqual(pos, sorted(pos), pid)
@@ -330,13 +338,29 @@ try:
     from playwright.sync_api import sync_playwright
 except ImportError:   # pragma: no cover
     sync_playwright = None
-PHONE = (412, 915)      # the phone the brief is measured on: one screen and a half is 1.5 x 915 px
+PHONE = (412, 915)      # the phone the brief is measured on (row R3: at most three of its screens)
+LAPTOP = (1280, 800)    # the laptop screen (row R3: at most two of its heights)
+# The budgets keep a margin under the limits for a face that renders wider than ours (a fallback when the web fonts
+# fail, another engine's metrics): 60 px under three phone screens, 40 px under two laptop heights. Each brief is
+# measured in the web fonts and again in fallback faces, and must be within its budget in all of them.
+PHONE_BUDGET = 3 * PHONE[1] - 60      # 2685
+LAPTOP_BUDGET = 2 * LAPTOP[1] - 40    # 1560
+# The faces a brief is measured in: the web fonts; the system's fallback for them (every .woff2 request fails, so
+# theme.css's stacks fall through to Arial Narrow, Arial, sans-serif and the system monospace); Liberation Sans and
+# Liberation Mono named outright (metric twins of Arial and Courier New, the common fallback on Linux).
+FACES = {
+    "web fonts": (False, ""),
+    "system fallback": (True, ""),
+    "Liberation Sans": (True, ':root { --sans: "Liberation Sans", Arial, sans-serif !important; '
+                              '--mono: "Liberation Mono", "Courier New", monospace !important; }'),
+}
 
 
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Browser(unittest.TestCase):
-    """The brief fits one phone screen and a half at 412 px (from the top of the page, bar included) in both themes;
-    no page scrolls sideways at 360, 412, 768 or 1280 px."""
+    """Row R3: each brief, the whole page from the top of the bar to the end of the pager, is at most three phone
+    screens high at 412 px and two screen heights at 1280 px, in both themes, with a margin (PHONE_BUDGET,
+    LAPTOP_BUDGET) that holds in fallback faces too; no case page scrolls sideways at 360, 412, 768 or 1280 px."""
 
     @classmethod
     def setUpClass(cls):
@@ -355,21 +379,45 @@ class Browser(unittest.TestCase):
         cls.srv.server_close()
         cls.tmp.cleanup()
 
-    def test_brief_fits_a_screen_and_a_half(self):
+    def heights(self, width, height, scheme, face="web fonts"):
+        """{pid: the brief's page height} at one screen size in one of FACES, fonts and images loaded."""
+        block, css = FACES[face]
+        out = {}
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME)
             try:
-                for scheme in ("light", "dark"):
-                    ctx = b.new_context(viewport={"width": PHONE[0], "height": PHONE[1]}, color_scheme=scheme)
-                    page = ctx.new_page()
-                    for pid in CASES:
-                        page.goto(f"{self.base}/work/{pid}/")
-                        page.evaluate("document.fonts.ready.then(() => true)")
-                        bottom = page.evaluate("document.querySelector('#brief').getBoundingClientRect().bottom + scrollY")
-                        self.assertLessEqual(bottom, 1.5 * PHONE[1], f"{pid} {scheme}: brief ends at {bottom:.0f} px")
-                    ctx.close()
+                ctx = b.new_context(viewport={"width": width, "height": height}, color_scheme=scheme)
+                page = ctx.new_page()
+                if block:
+                    page.route("**/*.woff2", lambda r: r.abort())
+                for pid in CASES:
+                    page.goto(f"{self.base}/work/{pid}/")
+                    if css:
+                        page.add_style_tag(content=css)
+                    page.evaluate("""async () => { await document.fonts.ready; for (const i of document.images) i.loading = 'eager';
+                                     await Promise.all([...document.images].map(i => i.decode().catch(() => null))); }""")
+                    out[pid] = page.evaluate("document.documentElement.scrollHeight")
+                ctx.close()
             finally:
                 b.close()
+        return out
+
+    def within(self, size, budget, faces):
+        for face in faces:
+            for scheme in ("light", "dark") if face == "web fonts" else ("light",):   # the scheme changes no metric
+                for pid, h in self.heights(*size, scheme, face).items():
+                    self.assertLessEqual(h, budget, f"{pid} {scheme}, {face}: the brief is {h} px at {size[0]} px, "
+                                                    f"over its budget of {budget}")
+
+    def test_brief_at_most_three_phone_screens(self):
+        self.within(PHONE, PHONE_BUDGET, ["web fonts"])
+
+    def test_brief_at_most_two_laptop_screens(self):
+        self.within(LAPTOP, LAPTOP_BUDGET, ["web fonts"])
+
+    def test_brief_within_budget_in_fallback_faces(self):
+        self.within(PHONE, PHONE_BUDGET, ["system fallback", "Liberation Sans"])
+        self.within(LAPTOP, LAPTOP_BUDGET, ["system fallback", "Liberation Sans"])
 
     def test_no_sideways_scroll(self):
         with sync_playwright() as p:
@@ -379,7 +427,7 @@ class Browser(unittest.TestCase):
                     for scheme in ("light", "dark"):
                         ctx = b.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme)
                         page = ctx.new_page()
-                        for path in [""] + [f"work/{pid}/" for pid in CASES]:
+                        for path in [""] + [f"work/{pid}/{deep}" for pid in CASES for deep in ("", "deep/")]:
                             page.goto(f"{self.base}/{path}")
                             page.evaluate("document.fonts.ready.then(() => true)")
                             sw = page.evaluate("document.documentElement.scrollWidth")

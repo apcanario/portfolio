@@ -1,0 +1,344 @@
+"""Row R3: two pages per case, the brief (/work/<id>/) and the deep dive (/work/<id>/deep/). The tab bar on both,
+each page's own title, description and canonical, what the brief carries, every link into the deep page landing on
+an anchor that exists, the home, previous and next, the terrain and the method page pointing to the brief, and the
+brief reading alone. The page lengths are measured in Chrome in test_coverage.Browser.
+
+Standard library only: python3 -m unittest discover -s tests
+"""
+import pathlib
+import re
+import sys
+import tempfile
+import tomllib
+import unittest
+import urllib.parse
+from html.parser import HTMLParser
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import build  # noqa: E402
+import coverage  # noqa: E402
+
+CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
+SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
+
+
+class Links(HTMLParser):
+    """Every <a> (href, class, aria-current, its text), every id, every img src, the <title> and the meta tags."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.a, self.ids, self.srcs, self.meta, self.title, self._a, self._t = [], set(), [], {}, "", None, False
+
+    def handle_starttag(self, tag, attrs):
+        d = dict(attrs)
+        if d.get("id"):
+            self.ids.add(d["id"])
+        if tag == "a":
+            self._a = {"href": d.get("href", ""), "class": d.get("class", ""), "current": d.get("aria-current"), "text": ""}
+            self.a.append(self._a)
+        if tag == "img":
+            self.srcs.append(d.get("src", ""))
+        if tag == "title":
+            self._t = True
+        if tag == "meta" and (d.get("name") or d.get("property")):
+            self.meta[d.get("name") or d.get("property")] = d.get("content", "")
+        if tag == "link" and d.get("rel") == "canonical":
+            self.meta["canonical"] = d.get("href", "")
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self._a = None
+        if tag == "title":
+            self._t = False
+
+    def handle_data(self, data):
+        if self._a is not None:
+            self._a["text"] += data
+        if self._t:
+            self.title += data
+
+
+def parse(path):
+    text = path.read_text(encoding="utf-8")
+    p = Links()
+    p.feed(text)
+    p.title = __import__("html").unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))   # the <title> alone
+    return p
+
+
+class R3(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = pathlib.Path(cls.tmp.name) / "site"
+        build.build(root=ROOT, out=cls.out)
+        cls.cases = {pid: tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")) for pid in CASES}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def page(self, pid, deep=False):
+        return parse(self.out / "work" / pid / ("deep/index.html" if deep else "index.html"))
+
+    def resolve(self, page_path, href):
+        """The site file a relative href from `page_path` (a path under site/, ending in /) lands on, and its #anchor."""
+        url = urllib.parse.urljoin("http://x/" + page_path, href)
+        u = urllib.parse.urlsplit(url)
+        target = self.out / u.path.lstrip("/")
+        return (target / "index.html" if u.path.endswith("/") else target), u.fragment
+
+    # ---------------------------------------------------------------- the two pages
+
+    def test_two_pages_per_case(self):
+        for pid in CASES:
+            self.assertTrue((self.out / "work" / pid / "index.html").exists(), pid)
+            self.assertTrue((self.out / "work" / pid / "deep" / "index.html").exists(), pid)
+            self.assertIn('id="brief"', (self.out / "work" / pid / "index.html").read_text(encoding="utf-8"))
+
+    def test_tab_bar_marks_the_current_page_and_links_the_other(self):
+        for pid in CASES:
+            for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
+                tabs = [a for a in self.page(pid, deep).a if a["class"] == "tab"]
+                self.assertEqual([a["text"] for a in tabs], ["Brief", "Deep dive"], path)
+                self.assertEqual([a["current"] for a in tabs], [None, "page"] if deep else ["page", None], path)
+                targets = [self.resolve(path, a["href"])[0] for a in tabs]
+                self.assertEqual(targets, [self.out / "work" / pid / "index.html",
+                                           self.out / "work" / pid / "deep" / "index.html"], path)
+
+    def test_each_page_has_its_own_title_description_and_canonical(self):
+        seen = {"title": set(), "description": set(), "canonical": set()}
+        for pid in CASES:
+            for deep in (False, True):
+                p = self.page(pid, deep)
+                for key, value in (("title", p.title), ("description", p.meta.get("description", "")),
+                                   ("canonical", p.meta.get("canonical", ""))):
+                    self.assertTrue(value, f"{pid} {key}")
+                    self.assertNotIn(value, seen[key], f"{pid} {'deep' if deep else 'brief'}: {key} {value!r} repeats")
+                    seen[key].add(value)
+                self.assertEqual(p.meta.get("og:title"), p.title)
+                self.assertEqual(p.meta.get("og:url"), p.meta["canonical"])
+            self.assertIn("Deep dive", self.page(pid, True).title)
+
+    # ---------------------------------------------------------------- what the brief carries
+
+    def test_brief_carries_the_gist(self):
+        for pid in CASES:
+            c = self.cases[pid]
+            html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
+            pg = coverage.Page()
+            pg.feed(html)
+            for k in ("result", "evidence", "not_measured"):
+                self.assertIn(coverage.plain(c["outcome"][k]), pg.of("outcome"), f"{pid} outcome.{k}")
+            self.assertNotIn(coverage.plain(c["outcome"]["next"]), pg.of("outcome"), f"{pid}: next is the deep page's")
+            self.assertEqual(html.count('<li><span class="value">'), 4, pid)   # the four stats
+            for k, v in c["shows"].items():
+                self.assertIn(coverage.plain(v), pg.of("what-this-shows"), f"{pid} shows.{k}")
+            keys = [d["title"] for d in c["decisions"] if d.get("key")]
+            for t in keys:
+                self.assertIn(coverage.plain(t), pg.of("key-decisions"), pid)
+            self.assertEqual(html.count('<span class="label">Trade-off</span>'), len(keys), pid)
+            for e in c["evidence"]:
+                self.assertIn(e["url"], pg.hrefs, pid)
+            self.assertIn(c["links"]["live"], pg.hrefs, pid)
+            self.assertNotIn('class="story', html, f"{pid}: the story is the deep page's")
+            self.assertNotIn('class="terrain"', html, f"{pid}: the terrain is the deep page's")
+
+    def test_brief_shows_the_first_three_shots(self):
+        for pid in CASES:
+            md = (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8")
+            first = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)', md)[:3]
+            srcs = self.page(pid).srcs
+            self.assertEqual(sorted(srcs), sorted(first), pid)
+            for s in srcs:
+                self.assertTrue((self.out / "work" / pid / s).exists(), s)
+
+    def test_brief_shows_the_product_before_the_mockups_and_marks_them(self):
+        """The strip's order is data-driven and stable: the shots that are not mockups (shots/m-*), then the mockups,
+        each kind in case.md's order. A mockup is figure.mock with the word Mockup before its label; every shot is
+        labelled by its title's part before `|`, the story's numbering off."""
+        for pid in CASES:
+            md = (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8")
+            lines = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)(?:\s+"((?:[^"\\]|\\.)*)")?', md)[:3]
+            want = [l for l in lines if not build.is_mockup(l[0])] + [l for l in lines if build.is_mockup(l[0])]
+            html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
+            strip = html[html.index('class="strip"'):html.index('id="outcome"')]
+            figs = re.findall(r'<figure( class="[^"]*")?><img src="([^"]+)"[^>]*>(?:<figcaption>(.*?)</figcaption>)?', strip)
+            self.assertEqual([f[1] for f in figs], [w[0] for w in want], pid)
+            for (cls, src, cap), (_, title) in zip(figs, want):
+                mock = build.is_mockup(src)
+                self.assertEqual("mock" in cls, mock, f"{pid} {src}")
+                self.assertEqual(cap.startswith('<span class="mock-tag">Mockup</span>'), mock, f"{pid} {src}")
+                label = re.sub(r"^\d+\.\s+", "", title.partition("|")[0].strip()) if "|" in title else ""
+                if label:
+                    self.assertIn(f'<span class="label">{build.inline(label)}</span>', cap, f"{pid} {src}")
+            total = len(set(re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)', md)))
+            self.assertIn(f'<span class="n">{len(figs)}</span> of <span class="n">{total}</span> shots', html, pid)
+            self.assertIn('<span class="cue" aria-hidden="true">Scroll</span>', html, pid)
+
+    def test_product_first_order_on_a_fixture(self):
+        p = {"md": '![a](shots/m-one.jpg "1. First | x")\n![b](shots/m-two.jpg "2. Second | y")\n'
+                   '![c](shots/built.png "3. Built | z")\n![d](shots/more.png "More | w")\n', "dir": ROOT}
+        figs = build.brief_shots(p)
+        self.assertEqual([re.search(r'src="([^"]+)"', f).group(1) for f, _ in figs],
+                         ["shots/built.png", "shots/m-one.jpg", "shots/m-two.jpg"])
+        self.assertEqual([m for _, m in figs], [False, True, True])
+        self.assertIn('<span class="label">Built</span>', figs[0][0])
+        self.assertIn('<span class="mock-tag">Mockup</span> <span class="label">First</span>', figs[1][0])
+
+    def test_deep_shots_load_from_beside_the_brief(self):
+        for pid in CASES:
+            srcs = self.page(pid, True).srcs
+            self.assertTrue(srcs, pid)
+            for s in srcs:
+                target, _ = self.resolve(f"work/{pid}/deep/", s)
+                self.assertTrue(target.exists() if not s.endswith("/") else False, f"{pid}: {s}")
+
+    def test_review_lists_every_verdict_with_counts(self):
+        for pid in CASES:
+            decisions = self.cases[pid]["decisions"]
+            html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
+            review = html[html.index('id="review"'):html.index('id="what-this-shows"')]
+            items = re.findall(r'<li><a href="deep/#([^"]+)"><span class="verdict ([a-z-]+)">([^<]+)</span> '
+                               r'<span class="title">(.*?)</span></a></li>', review)
+            self.assertEqual(len(items), len(decisions), pid)
+            want = [d for d in decisions if d["verdict"] == "held"] + [d for d in decisions if d["verdict"] == "needs work"]
+            self.assertEqual([build.inline(d["title"]) for d in want], [i[3] for i in items], pid)
+            self.assertEqual([d["verdict"] for d in want], [i[2] for i in items], pid)
+            held = sum(d["verdict"] == "held" for d in decisions)
+            work = len(decisions) - held
+            word = "needs work" if work == 1 else "need work"
+            self.assertIn(f'<span class="value">{held}</span> <span class="word">held</span> '
+                          f'<span class="value">{work}</span> <span class="word">{word}</span>', review, pid)
+
+    def test_every_deep_anchor_the_brief_links_exists(self):
+        for pid in CASES:
+            deep_ids = self.page(pid, True).ids
+            links = [a["href"] for a in self.page(pid).a if a["href"].startswith("deep/")]
+            anchors = [h.partition("#")[2] for h in links if "#" in h]
+            self.assertEqual(len(anchors), len(self.cases[pid]["decisions"]), pid)
+            self.assertEqual(len(set(anchors)), len(anchors), f"{pid}: two decisions share an anchor")
+            for a in anchors:
+                self.assertIn(a, deep_ids, f"{pid}: deep/#{a}")
+            self.assertIn("deep/", links, f"{pid}: the way into the deep dive")
+
+    def test_deep_contents_list_its_parts(self):
+        for pid in CASES:
+            p = self.page(pid, True)
+            parts = [a["href"][1:] for a in p.a if a["href"].startswith("#")]
+            self.assertGreaterEqual(len(parts), 9, pid)
+            for anchor in parts:
+                self.assertIn(anchor, p.ids, f"{pid}: #{anchor}")
+            self.assertEqual(parts[-3:], ["decisions-in-review", "outcome", "what-this-shows"])
+
+    # ---------------------------------------------------------------- every way in lands on the brief
+
+    def test_home_peaks_previous_next_and_method_point_to_the_brief(self):
+        briefs = {self.out / "work" / pid / "index.html" for pid in CASES}
+        home = parse(self.out / "index.html")
+        to_work = [a["href"] for a in home.a if "work/" in a["href"]]
+        self.assertTrue(to_work)
+        for h in to_work:
+            target, frag = self.resolve("", h)
+            self.assertIn(target, briefs, h)
+        svg = (self.out / "index.html").read_text(encoding="utf-8")
+        for pid in CASES:     # the terrain's peaks (SVG links, not parsed as <a> above in every engine)
+            self.assertIn(f'href="work/{pid}/"', svg)
+        for pid in CASES:
+            for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
+                pager = [a for a in self.page(pid, deep).a if a["class"] in ("prev", "next")]
+                self.assertTrue(pager, path)
+                for a in pager:
+                    self.assertIn(self.resolve(path, a["href"])[0], briefs, f"{path}: {a['href']}")
+        method = parse(self.out / "method" / "index.html")
+        for a in method.a:
+            if "work/" in a["href"]:
+                target, frag = self.resolve("method/", a["href"])
+                self.assertIn(target, briefs, a["href"])
+                if frag:
+                    self.assertIn(frag, parse(target).ids, a["href"])
+
+    # ---------------------------------------------------------------- the brief reads alone
+
+    def test_the_brief_says_nothing_of_its_own_that_needs_the_deep_page(self):
+        """The brief's own words (build.UI, templates/case.html) send the reader nowhere ("see below"), and every
+        pointer or code on the brief comes from a data field, where coverage.brief_reading lists it."""
+        for word in build.UI:
+            self.assertIsNone(coverage.POINTERS.search(word), word)
+            self.assertIsNone(coverage.CODES.search(word), word)
+        listed = {(pid, words) for pid, _, _, words in coverage.brief_reading(ROOT)}
+        for pid in CASES:
+            text = re.sub(r"<script.*?</script>", " ", (self.out / "work" / pid / "index.html").read_text(encoding="utf-8"),
+                          flags=re.S)
+            text = __import__("html").unescape(re.sub(r"<[^>]+>", " ", text))   # &#x27; is a quote, not a code
+            for m in list(coverage.POINTERS.finditer(text)) + list(coverage.CODES.finditer(text)):
+                if coverage.plain_term(m.group(0)):
+                    continue
+                self.assertIn((pid, m.group(0)), listed, f"{pid}: {m.group(0)!r} on the brief is from no listed field")
+
+    def test_brief_reading_catches_pointers_and_codes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp) / "content" / "x"
+            d.mkdir(parents=True)
+            (d / "case.toml").write_text('summary = "Done in session 4, see below."\n[outcome]\nresult = "R12 and H4 closed, A3 export."\n'
+                                         '[[decisions]]\ntitle = "PF1 held"\n', encoding="utf-8")
+            hits = {(f, w) for _, f, _, w in coverage.brief_reading(pathlib.Path(tmp))}
+            self.assertEqual(hits, {("summary", "session 4"), ("summary", "see below"), ("outcome.result", "R12"),
+                                    ("outcome.result", "H4"), ("decisions[0].title", "PF1")})
+
+    def test_brief_report_lists_the_known_offenders_with_file_line_and_place(self):
+        """The report ignores case, knows the house words, file names, row ids and hashes, names the file and line of
+        each, and says whether the built brief shows it. Plain words (A3, MP3, a version v2, Tone.js) pass."""
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp) / "content" / "x"
+            d.mkdir(parents=True)
+            (d / "case.toml").write_text(
+                'kind = "App"\n'                                                                  # 1
+                'summary = "Rows closed in Phase 2, see docs/BACKLOG.md."\n'                     # 2
+                '[role]\n'                                                                       # 3
+                'ai = "Fable for the spec; a bundle per chat; Tone.js in v2."\n'                 # 4
+                '[outcome]\n'                                                                    # 5
+                'result = "A Done-when line per row, a smoke test, session 3, head 3f9a2c1."\n'  # 6
+                'evidence = "G0 and PF1 closed; state in case.toml; A3 and MP3 export."\n'       # 7
+                '[[decisions]]\ntitle = "Bundled by build.py"\n',                               # 8, 9
+                encoding="utf-8")
+            (d / "case.md").write_text('![a](shots/a.png "R2 hub | caption")\n', encoding="utf-8")
+            site = pathlib.Path(tmp) / "site" / "work" / "x"
+            site.mkdir(parents=True)
+            (site / "index.html").write_text('<div id="brief"><p>Rows closed in Phase 2</p></div>', encoding="utf-8")
+            report = coverage.brief_report(pathlib.Path(tmp), pathlib.Path(tmp) / "site")
+            got = {(r["file"].rpartition("/")[2], r["line"], r["kind"], r["words"], r["on_brief"]) for r in report}
+            want = {
+                ("case.toml", 2, "backlog word", "Rows", True), ("case.toml", 2, "backlog word", "Phase 2", True),
+                ("case.toml", 2, "file name", "docs/BACKLOG.md", False),
+                ("case.toml", 4, "backlog word", "Fable", False), ("case.toml", 4, "backlog word", "bundle", False),
+                ("case.toml", 6, "backlog word", "Done-when", False), ("case.toml", 6, "backlog word", "row", False),
+                ("case.toml", 6, "backlog word", "smoke test", False), ("case.toml", 6, "code", "session 3", False),
+                ("case.toml", 6, "hash", "3f9a2c1", False),
+                ("case.toml", 7, "code", "G0", False), ("case.toml", 7, "code", "PF1", False),
+                ("case.toml", 7, "file name", "case.toml", False),
+                ("case.toml", 9, "backlog word", "Bundled", False), ("case.toml", 9, "file name", "build.py", False),
+                ("case.md", 1, "code", "R2", False),
+            }
+            self.assertEqual(got, want)
+            self.assertEqual({r["field"] for r in report if r["file"].endswith("case.md")}, {"shot 1 label"})
+            self.assertTrue(all(r["on_brief"] is None for r in coverage.brief_report(pathlib.Path(tmp))))
+
+    def test_the_report_fails_nothing(self):
+        """coverage.py exits 0 with offenders listed, and check.py --site does not read them."""
+        import check
+        with tempfile.TemporaryDirectory() as tmp:
+            site = pathlib.Path(tmp) / "site"
+            (site / "work" / "x").mkdir(parents=True)
+            (site / "work" / "x" / "index.html").write_text("<p>Rows bundled in session 4, docs/BACKLOG.md, R3.</p>",
+                                                           encoding="utf-8")
+            deny = pathlib.Path(tmp) / "denylist.txt"
+            deny.write_text("", encoding="utf-8")
+            with __import__("contextlib").redirect_stdout(__import__("io").StringIO()):
+                code = check.main(["--site", str(site), "--denylist", str(deny)])
+            self.assertEqual(code, 0)
+            self.assertTrue(coverage.brief_reading(ROOT) is not None)   # the scanner runs on the real folders
+
+
+if __name__ == "__main__":
+    unittest.main()

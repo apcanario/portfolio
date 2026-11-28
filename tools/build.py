@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build the site: content/ + templates/ + site.toml + design/theme.css -> site/.
 
-Pages: /, /work/<id>/, /method/, /about/ and /cv/ (index.html in each folder; the last three are row M1's). Shots are copied next to
-their case page; design/fonts/ is copied to site/fonts/. Links are relative, so
+Pages: /, /work/<id>/ (the brief), /work/<id>/deep/ (the deep dive), /method/, /about/ and /cv/ (index.html in each
+folder; the last three are row M1's, the two case pages row R3's). Shots are copied next to the brief (the deep page
+reads them from ../shots/); design/fonts/ is copied to site/fonts/. Links are relative, so
 the site works under any base path (GitHub Pages serves it under /portfolio/).
 
 A project is any folder of content/ with a case.toml or a facts.json; its id is the folder name. One with a
@@ -13,9 +14,12 @@ across the terrain peaks, on each case page and in previous and next (see displa
 
 Home (PLAN §7): the thesis (its one orange word is the one it marks with *...*, else its last word), the terrain,
 the count with the stance, the featured rows (number, name, kind, the first stat), the totals computed from every
-folder, the method in six tiles from [shows], the about band from site.toml. Case (docs/CONTRACT.md, ten parts):
-the brief, the story with each decision's insight at the end of its section, Decisions in review, Outcome and
-timeline, What this shows and the evidence trail, previous and next. Method: the loop (one project's loop.json,
+folder, the method in six tiles from [shows], the about band from site.toml. Case (docs/CONTRACT.md, row R3): two
+pages, each with a tab bar (Brief | Deep dive). The brief, readable alone in a minute: kind, name, summary, the four
+stats, the role, the three key decisions, the first three shots, the outcome, every decision's verdict linked to it on
+the deep page, what this shows, the links and the way into the deep dive. The deep dive, the ten parts: the head and
+its contents, the story with each decision's insight at the end of its section, Decisions in review, Outcome and
+timeline, What this shows and the evidence trail. Previous and next on both link the neighbours' briefs. Method: the loop (one project's loop.json,
 site.toml `method_loop`), the habits (site.toml [[habits]], each checked against the field it quotes), the projects
 side by side from each [method] (a gap where a project states nothing), the limits (each [outcome] not_measured and
 the count of decisions that need work). About: site.toml [about], the repos, the references. CV: cv.toml. A
@@ -336,6 +340,8 @@ UI = (
     "decisions need work", "decision needs work", "Method", "About", "Location", "Education",
     # case: brief
     "Case", "Brief", "Me", "AI", "Stack", "State", "Key decisions", "Trade-off",
+    # case: the brief's own bands and the tab bar (row R3)
+    "Deep dive", "Shots", "of", "shots", "Mockup", "held", "need work", "needs work", "parts", "words", "Contents",
     # case: story
     "What it is", "Why", "Insight", "Role", "Model", "Checks", "Source",
     # case: review, outcome, what this shows
@@ -754,15 +760,17 @@ def verdict_tag(d):
     return f'<span class="verdict {"needs-work" if verdict == "needs work" else "held"}">{esc(verdict)}</span>'
 
 
-def decision_html(d, full, level=4):
-    """`level`: the heading under its band's h2 (h3 in the brief, under Key decisions; h4 under Held, Needs work)."""
+def decision_html(d, full, level=4, did=""):
+    """`level`: the heading under its band's h2 (h3 in the brief, under Key decisions; h4 under Held, Needs work).
+    `did`: its anchor on the deep page, which the brief's Decisions in review links."""
     parts = [f"<h{level}>{verdict_tag(d)} {inline(d.get('title', ''))}</h{level}>"]
     parts.append(f"<p>{inline(d.get('what', ''))}</p>")
     parts.append(f'<p class="tradeoff"><span class="label">Trade-off</span> {inline(d.get("tradeoff", ""))}</p>')
     if full:
         parts.append(f'<p class="evidence"><span class="label">Evidence</span> {inline(d.get("evidence", ""))}</p>')
         parts.append(f'<p class="insight"><span class="label">Insight</span> {inline(d.get("insight", ""))}</p>')
-    return '<article class="decision">' + "".join(parts) + "</article>"
+    anchor = f' id="{esc(did)}"' if did else ""
+    return f'<article class="decision"{anchor}>' + "".join(parts) + "</article>"
 
 
 def day(v):
@@ -770,16 +778,110 @@ def day(v):
     return str(v)[:10] if v else ""
 
 
-def case_page(p, prev, nxt, topo, viz, site=None):
-    site = site or {}
+def decision_id(decisions, n):
+    """The anchor of decisions[n] on the deep page: `d-` and its title's slug, numbered when two titles share one."""
+    base = "d-" + slug(plain(decisions[n].get("title", "")) or str(n))
+    same = [k for k in range(n) if "d-" + slug(plain(decisions[k].get("title", "")) or str(k)) == base]
+    return base if not same else f"{base}-{len(same) + 1}"
+
+
+BRIEF_SHOTS = 3   # the brief's strip: the first three shots of case.md (CONTRACT, The pages it makes)
+
+
+def is_mockup(src):
+    """A mockup, by its file name (CONTRACT: shots/m-*): a design before the build, not the product."""
+    return pathlib.PurePosixPath(src).name.startswith("m-")
+
+
+def brief_shots(p):
+    """The first BRIEF_SHOTS image lines of case.md, each labelled by the part of its title before `|` (the caption is
+    under the whole shot on the deep page), the story's numbering ("3. ") off. Ordered product first: the shots that
+    are not mockups, then the mockups (each in case.md's order), so the first screen of the strip is the real product.
+    A mockup's figure is figure.mock and its caption opens with the word Mockup (theme.css marks it)."""
+    found = []
+    for line in p["md"].split("\n"):
+        m = IMAGE.match(line.strip())
+        if m and m.group(2).startswith("shots/"):
+            found.append(m)
+        if len(found) == BRIEF_SHOTS:
+            break
+    figs = []
+    for m in sorted(found, key=lambda m: is_mockup(m.group(2))):   # stable: case.md's order within each kind
+        fig = image(m)
+        if '<span class="label">' in fig:
+            fig = re.sub(r' <span class="caption">.*?</span></figcaption>', "</figcaption>", fig)
+            fig = re.sub(r'<span class="label">\d+\.\s+', '<span class="label">', fig)
+        if is_mockup(m.group(2)):
+            tag = '<span class="mock-tag">Mockup</span>'
+            fig = (fig.replace("<figcaption>", f"<figcaption>{tag} ", 1) if "<figcaption>" in fig
+                   else fig.replace("</figure>", f"<figcaption>{tag}</figcaption></figure>"))
+        figs.append((fig, is_mockup(m.group(2))))
+    return figs
+
+
+def words_in(fragment):
+    """How many words a reader meets in an HTML fragment (its text nodes; tags and scripts left out)."""
+    text = re.sub(r"<(script|style)\b.*?</\1>", " ", fragment, flags=re.S)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    return len(re.findall(r"[^\W_]+(?:['’.-][^\W_]+)*", text))
+
+
+def thousands(n):
+    return f"{n:,}"
+
+
+def case_tabs(p, current, root_brief):
+    """The tab bar on both pages of a case (row R3): the case code on the left, BRIEF and DEEP DIVE on the right, two
+    real links; the page the reader is on is marked aria-current. `root_brief` is the brief's address from this page."""
+    cur = ' aria-current="page"'
+    deep = root_brief + "deep/"
+    return ('<nav class="band tabs" aria-label="Case">'
+            f'<p class="case-code"><span>Case</span> {code(p)}</p>'
+            f'<a class="tab" href="{root_brief or "./"}"{cur if current == "brief" else ""}>Brief</a>'
+            f'<a class="tab" href="{deep if current == "brief" else "./"}"{cur if current == "deep" else ""}>Deep dive</a>'
+            '</nav>')
+
+
+def pager(prev, nxt, up):
+    """Previous and next: each links the other project's brief. `up` is the way from this page to work/."""
+    def one(q, rel, word):
+        if not q:
+            return ""
+        return (f'<a class="{rel}" rel="{rel}" href="{up}{esc(q["id"])}/">'
+                f'<span class="code">{word} · {number(q)}</span> {esc(name_of(q))}</a>')
+    return one(prev, "prev", "Previous"), one(nxt, "next", "Next")
+
+
+def shows_order(shows):
+    """The [shows] keys in the contract's order, then any others in the folder's order."""
+    return [k for k in SHOWS_ORDER if k in shows] + [k for k in shows if k not in SHOWS_ORDER]
+
+
+def case_common(p, site):
+    """What both pages of a case read from its folder."""
+    c = p["case"]
+    shows = c.get("shows", {})
+    ordered = shows_order(shows)
+    evidence = "".join(f'<li><a href="{esc(e.get("url", ""))}">{inline(e.get("label", ""))}</a></li>'
+                       for e in c.get("evidence", []) if str(e.get("url", "")).startswith("https://"))
+    return {
+        "kind": esc(c.get("kind", "")), "status": esc(c.get("status", "")), "name": esc(name_of(p)),
+        "summary": inline(c.get("summary", "")),
+        "shows": dl([(label_of(k), inline(shows[k])) for k in ordered]),
+        "evidence": evidence,
+    }
+
+
+def deep_parts(p):
+    """The parts of the deep page in order, as (anchor, title): the story's sections, then the three of the data."""
+    titled = [t for t, _ in sections(p["md"]) if t]
+    return ([("s-" + slug(t), plain(t)) for t in titled]
+            + [("decisions-in-review", "Decisions in review"), ("outcome", "Outcome"), ("what-this-shows", "What this shows")])
+
+
+def deep_body(p, prev, nxt, topo, viz, site):
     c = p["case"]
     decisions = c.get("decisions", [])
-
-    stats = "".join(f'<li><span class="value">{inline(s.get("value", ""))}</span> '
-                    f'<span class="stat-label">{inline(s.get("label", ""))}</span></li>' for s in c.get("stats", []))
-    role = c.get("role", {})
-    keys = "".join(decision_html(d, False, 3) for d in decisions if d.get("key"))
-
     story = []
     draw = diagram_html(p, viz)
     source = f"content/{p['id']}/case.md"
@@ -789,6 +891,7 @@ def case_page(p, prev, nxt, topo, viz, site=None):
     lead_at = next((t for t, _ in parts if t == "Problem"), parts[0][0] if parts else "")
     for title, body in parts:
         inner = mark_landscape(render(body, diagram=draw, source=source), p["dir"])
+        inner = inner.replace('<img src="shots/', '<img src="../shots/')   # the shots sit beside the brief
         notes = "".join(f'<aside class="insight"><span class="label">Insight</span> '
                         f'<span class="title">{inline(d.get("title", ""))}</span> {inline(d.get("insight", ""))}</aside>'
                         for d in decisions if title and d.get("section") == title and d.get("insight"))
@@ -811,16 +914,13 @@ def case_page(p, prev, nxt, topo, viz, site=None):
         notes = f'<div class="insights">{notes}</div>' if notes else ""   # theme.css sets them side by side when wide
         story.append(f'<section class="band story" id="s-{slug(title)}">{head}{lead}{inner}{extra}{notes}</section>')
 
-    held = "".join(decision_html(d, True) for d in decisions if d.get("verdict") == "held")
-    work = "".join(decision_html(d, True) for d in decisions if d.get("verdict") == "needs work")
-
+    held = "".join(decision_html(d, True, did=decision_id(decisions, n)) for n, d in enumerate(decisions)
+                   if d.get("verdict") == "held")
+    work = "".join(decision_html(d, True, did=decision_id(decisions, n)) for n, d in enumerate(decisions)
+                   if d.get("verdict") == "needs work")
     out = c.get("outcome", {})
     timeline = "".join(f"<li><span class=\"at\">{inline(t.get('at', ''))}</span> <span>{inline(t.get('text', ''))}</span></li>"
                        for t in c.get("timeline", []))
-    shows = c.get("shows", {})
-    ordered = [k for k in SHOWS_ORDER if k in shows] + [k for k in shows if k not in SHOWS_ORDER]
-    evidence = "".join(f'<li><a href="{esc(e.get("url", ""))}">{inline(e.get("label", ""))}</a></li>'
-                       for e in c.get("evidence", []) if str(e.get("url", "")).startswith("https://"))
     f = p["facts"]
     repo = f.get("repo", "")
     repo_link = (f'<a href="https://github.com/{esc(repo)}">{esc(repo)}</a>'
@@ -829,28 +929,15 @@ def case_page(p, prev, nxt, topo, viz, site=None):
     record = dl([("Repository", repo_link), ("Commits", esc(str(commits_of(p) or ""))),
                  ("First commit", day(f.get("first_commit"))), ("Last commit", day(f.get("last_commit"))),
                  ("Head", esc(str(f.get("head", ""))[:7]))])
-    links = links_html(c.get("links", {}))
-
-    def nav(q, rel, word):
-        if not q:
-            return ""
-        return (f'<a class="{rel}" rel="{rel}" href="../{esc(q["id"])}/">'
-                f'<span class="code">{word} · {number(q)}</span> {esc(name_of(q))}</a>')
-
-    body = fill(template("case.html"), {
+    prev_a, next_a = pager(prev, nxt, "../../")
+    plist = deep_parts(p)
+    return fill(template("deep.html"), {
+        **case_common(p, site),
+        "tabs": case_tabs(p, "deep", "../"),
+        "part_count": f"{len(plist):02d}",
+        "parts": "".join(f'<li><a href="#{a}"><span class="n">{n:02d}</span> {esc(t)}</a></li>'
+                         for n, (a, t) in enumerate(plist, 1)),
         "terrain": topo.case_terrain(p["id"]) if topo else "",
-        "number": number(p),
-        "short": esc(short(p)),
-        "kind": esc(c.get("kind", "")),
-        "status": esc(c.get("status", "")),
-        "name": esc(name_of(p)),
-        "stamp": case_stamp(p),
-        "summary": inline(c.get("summary", "")),
-        "stats": stats,
-        "role": dl([("Me", inline(role.get("me", ""))), ("AI", inline(role.get("ai", ""))),
-                    ("Stack", inline(role.get("stack", ""))), ("State", inline(role.get("state", "")))], "role"),
-        "key_decisions": keys,
-        "links": f'<ul class="links">{links}</ul>' if links else "",
         "story": "".join(story),
         "held": held,
         "needs_work": work,
@@ -859,16 +946,103 @@ def case_page(p, prev, nxt, topo, viz, site=None):
         "dates": dl([("Status", esc(c.get("status", ""))), ("Started", day(c.get("started"))),
                      ("Updated", day(c.get("updated")))], "meta"),
         "timeline": timeline,
-        "shows": dl([(label_of(k), inline(shows[k])) for k in ordered]),
-        "evidence": evidence,
         "record": record,
-        "prev": nav(prev, "prev", "Previous"),
-        "next": nav(nxt, "next", "Next"),
+        "prev": prev_a,
+        "next": next_a,
     })
+
+
+def runin(pairs):
+    """The brief's labelled lines: each an <li>, its label run in before its text (a dl would set it on a line of its own)."""
+    return "".join(f'<li><span class="label">{k}</span> {v}</li>' for k, v in pairs if v)
+
+
+def tally(decisions):
+    """`6 held · 6 need work`: the counts of the verdicts, each number its own element."""
+    held = sum(d.get("verdict") == "held" for d in decisions)
+    work = sum(d.get("verdict") == "needs work" for d in decisions)
+    return (f'<span class="value">{held}</span> <span class="word">held</span> '
+            f'<span class="value">{work}</span> <span class="word">{"needs work" if work == 1 else "need work"}</span>')
+
+
+def brief_body(p, prev, nxt, site, deep_words):
+    c = p["case"]
+    decisions = c.get("decisions", [])
+    stats = "".join(f'<li><span class="value">{inline(s.get("value", ""))}</span> '
+                    f'<span class="stat-label">{inline(s.get("label", ""))}</span></li>' for s in c.get("stats", []))
+    role = c.get("role", {})
+    keys = "".join(decision_html(d, False, 3) for d in decisions if d.get("key"))
+
+    def verdict_item(n, d):
+        return (f'<li><a href="deep/#{decision_id(decisions, n)}">{verdict_tag(d)} '
+                f'<span class="title">{inline(d.get("title", ""))}</span></a></li>')
+    held = "".join(verdict_item(n, d) for n, d in enumerate(decisions) if d.get("verdict") == "held")
+    work = "".join(verdict_item(n, d) for n, d in enumerate(decisions) if d.get("verdict") == "needs work")
+    figs = brief_shots(p)
+    shots = ""
+    if figs:
+        total = len(set(re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)', p["md"])))
+        strip = "".join(mark_landscape(f, p["dir"]).replace("<figure", '<figure data-mock', 1) if mock
+                        else mark_landscape(f, p["dir"]) for f, mock in figs)
+        strip = re.sub(r'<figure data-mock(?: class="([^"]*)")?>',
+                       lambda m: f'<figure class="{(m.group(1) + " ") if m.group(1) else ""}mock">', strip)
+        # the count, then the cue that the strip scrolls (theme.css shows it only where the strip is wider than the
+        # screen, as over the deep page's galleries)
+        shots = (f'<section class="cell c-shots" id="shots"><h2 class="sub">Shots <span class="r">'
+                 f'<span class="n">{len(figs)}</span> of <span class="n">{total}</span> shots'
+                 f'<span class="cue" aria-hidden="true">Scroll</span></span></h2>'
+                 f'<div class="strip" role="group" aria-label="Shots">{strip}</div></section>')
+    out = c.get("outcome", {})
+    links = links_html(c.get("links", {}))
+    plist = deep_parts(p)
+    deep_link = ('<nav class="cell block deep-link" aria-label="Deep dive"><a href="deep/">'
+                 f'<span class="go">Deep dive</span>'
+                 f'<span class="code"><span class="n">{len(plist):02d}</span> parts · '
+                 f'<span class="n">{thousands(deep_words)}</span> words</span></a></nav>')
+    prev_a, next_a = pager(prev, nxt, "../")
+    return fill(template("case.html"), {
+        **case_common(p, site),
+        "tabs": case_tabs(p, "brief", ""),
+        "stamp": case_stamp(p),
+        "stats": stats,
+        "role": dl([("Me", inline(role.get("me", ""))), ("AI", inline(role.get("ai", ""))),
+                    ("Stack", inline(role.get("stack", ""))), ("State", inline(role.get("state", "")))], "role"),
+        "key_decisions": keys,
+        "links": f'<ul class="links">{links}</ul>' if links else "",
+        "shots": shots,
+        "outcome": runin([("Result", inline(out.get("result", ""))), ("Evidence", inline(out.get("evidence", ""))),
+                          ("Not measured", inline(out.get("not_measured", "")))]),
+        "shows": runin([(label_of(k), inline(c["shows"][k])) for k in shows_order(c.get("shows", {}))]),
+        "tally": tally(decisions),
+        "held": held,
+        "needs_work": work,
+        "deep_link": deep_link,
+        "prev": prev_a,
+        "next": next_a,
+    })
+
+
+def case_pages(p, prev, nxt, topo, viz, site=None):
+    """The two pages of a case (row R3): (brief html, deep html). /work/<id>/ is the brief, readable alone in a
+    minute; /work/<id>/deep/ is the full case in its ten parts. Each has its own title, description and canonical."""
+    site = site or {}
+    c = p["case"]
+    deep = deep_body(p, prev, nxt, topo, viz, site)
+    words = words_in(deep[deep.index("</nav>") + 6:])   # the reader's words, the tab bar left out
+    brief = brief_body(p, prev, nxt, site, words)
     share = share_shot(p)
-    title = " · ".join(x for x in (name_of(p), c.get("kind", ""), site.get("title", "")) if x)
-    return page(site, title, c.get("summary") or c.get("line", ""),
-                "../../", body, path=f"work/{p['id']}/", share=share)
+    name_kind = [x for x in (name_of(p), c.get("kind", "")) if x]
+    title = " · ".join(name_kind + [x for x in (site.get("title", ""),) if x])
+    deep_title = " · ".join(name_kind[:1] + ["Deep dive"] + name_kind[1:] + [x for x in (site.get("title", ""),) if x])
+    return (page(site, title, c.get("summary") or c.get("line", ""), "../../", brief, path=f"work/{p['id']}/",
+                 share=share),
+            page(site, deep_title, c.get("line") or c.get("summary", ""), "../../../", deep,
+                 path=f"work/{p['id']}/deep/", share=share))
+
+
+def case_page(p, prev, nxt, topo, viz, site=None):
+    """The brief: /work/<id>/ (case_pages makes both pages)."""
+    return case_pages(p, prev, nxt, topo, viz, site)[0]
 
 # ---------------------------------------------------------------- references (site.toml [[references]], row M1)
 
@@ -1171,8 +1345,11 @@ def build(root=ROOT, out=None):
             d.mkdir(parents=True)
             if (p["dir"] / "shots").is_dir():
                 shutil.copytree(p["dir"] / "shots", d / "shots")
-            (d / "index.html").write_text(case_page(p, prev, nxt, topo, viz, site), encoding="utf-8")
-            written.append(d / "index.html")
+            brief, deep = case_pages(p, prev, nxt, topo, viz, site)
+            (d / "index.html").write_text(brief, encoding="utf-8")
+            (d / "deep").mkdir()
+            (d / "deep" / "index.html").write_text(deep, encoding="utf-8")
+            written += [d / "index.html", d / "deep" / "index.html"]
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
         for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv)),
                              ("cv", cv_page(site, cv, projects))):

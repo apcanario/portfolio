@@ -77,7 +77,7 @@ The look I approved on 23 Nov has one loud idea: **the music is visible**. Every
 |---|---|
 | Design | The most capable model works with me on the spec, the plans and the mockups. It builds nothing in volume. |
 | Run | A cheaper model runs each build chat and stays thin: it reads the backlog, launches agents and lets scripts judge. |
-| Build | Three fresh agents per feature: a builder, a reviewer that never saw the build, and a fixer. A fourth plays each bundle on the final build. |
+| Build | Three fresh agents per feature: a builder, a reviewer that never saw the build, and a fixer. A fourth plays each work package on the final build. |
 
 An AI chat forgets. The repo does not. **Four files carry the product between chats**: a spec, a backlog, a changelog and a run model. Every build chat starts from the same lines and ends by printing them again:
 
@@ -104,7 +104,7 @@ smoke
 - **Export by offline render, dropped at the start.** Exporting a recording by re-rendering it offline: an hour of stereo would have needed about 1.3 GB of memory on a phone. Export records live instead, and a ten-minute take measured flat.
 - **It pushed to the main branch while a build was running.** It was undone three minutes later, and planning moved to a side branch.
 - **Thirty-one errors in the code,** among them a memory leak in the audio library and sounds arriving a tenth of a second before their bar line. All caught by a second agent, none by me.
-- **A known failure, pushed.** A bass that drops the master 0.5 to 1.5 dB after a stall fails two parts of the smoke now and then. I let a row go out red and put the fix after the APK. It is first in the next bundle.
+- **A known failure, pushed.** A bass that drops the master 0.5 to 1.5 dB after a stall fails two parts of the smoke now and then. I let a row go out red and put the fix after the APK. It is first in the next work package.
 - **A check loosened.** A click test that failed once in about 24 runs now gets three tries. The record says it can hide a click on one turn in three.
 - **An APK no phone has run.** It builds on every push. Installing it is still on my list.
 

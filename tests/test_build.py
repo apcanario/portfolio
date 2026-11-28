@@ -203,8 +203,9 @@ class ContentIsData(TempDir):
         before = build.build(root=root, out=self.tmp / "a")
         shutil.copytree(root / "content" / "rlx", root / "content" / "rlx-copy")
         after = build.build(root=root, out=self.tmp / "b")
-        self.assertEqual(len(after), len(before) + 1)
+        self.assertEqual(len(after), len(before) + 2)   # its brief and its deep page (row R3)
         self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "index.html").exists())
+        self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "deep" / "index.html").exists())
         self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "shots" / "hub.png").exists())
         home = (self.tmp / "b" / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="work/rlx-copy/"', home)
@@ -254,9 +255,11 @@ class ContentIsData(TempDir):
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
         self.assertIn("<svg id=home>", home)
         self.assertIn("rlx", home.split("<svg id=home>")[1].split("</svg>")[0])
-        case = (self.tmp / "s" / "work" / "rlx" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("<svg id=case-rlx></svg>", case)
+        case = (self.tmp / "s" / "work" / "rlx" / "deep" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<svg id=case-rlx></svg>", case)     # the terrain and the diagrams are the deep page's (row R3)
         self.assertIn("<svg id=viz-ia>sitemap</svg>", case)
+        brief = (self.tmp / "s" / "work" / "rlx" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("<svg id=case-rlx>", brief)
 
 
 # ---------------------------------------------------------------- share tags
@@ -267,7 +270,8 @@ class ShareTags(TempDir):
         base = build.load_toml(root / "site.toml")["url"]
         self.assertTrue(base.startswith("https://"))
         build.build(root=root, out=self.tmp / "s")
-        for rel, path in (("index.html", ""), ("work/rlx/index.html", "work/rlx/")):
+        for rel, path in (("index.html", ""), ("work/rlx/index.html", "work/rlx/"),
+                          ("work/rlx/deep/index.html", "work/rlx/deep/")):
             page = (self.tmp / "s" / rel).read_text(encoding="utf-8")
             images = re.findall(r'<meta property="og:image" content="([^"]+)"', page)
             self.assertEqual(len(images), 1, rel)
@@ -279,7 +283,7 @@ class ShareTags(TempDir):
     def test_no_url_means_no_og_image(self):
         root = self.make_root(url=False)
         build.build(root=root, out=self.tmp / "s")
-        for rel in ("index.html", "work/rlx/index.html"):
+        for rel in ("index.html", "work/rlx/index.html", "work/rlx/deep/index.html"):
             page = (self.tmp / "s" / rel).read_text(encoding="utf-8")
             self.assertNotIn("og:image", page)
             self.assertNotIn("og:url", page)
@@ -374,8 +378,9 @@ class C1Fixes(TempDir):
         self.assertEqual(codes[0], 1)
         for p in projects:
             if p["page"]:
-                page = (self.tmp / "s" / "work" / p["id"] / "index.html").read_text(encoding="utf-8")
-                self.assertIn(f'<span class="n">{p["number"]:02d} / {len(projects):02d}</span>', page)
+                for rel in ("index.html", "deep/index.html"):
+                    page = (self.tmp / "s" / "work" / p["id"] / rel).read_text(encoding="utf-8")
+                    self.assertIn(f'<span class="n">{p["number"]:02d} / {len(projects):02d}</span>', page)
 
     def test_thesis_marked_with_stars(self):
         # a one-letter word is held to the next by a no-break space (row R2: no line ends on "I")

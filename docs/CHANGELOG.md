@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-11-28: R3 brief and deep dive
+
+Pedro: the case pages are too long. Thin main chat Sonnet 5.5; fresh Opus 5.5 builder, reviewer, two fixers (template, brief wording).
+
+- Built: `/work/<id>/` is now the brief (summary, four stats, role, three key decisions with trade-offs, first three shots, outcome with what is not measured, verdicts as titles, what this shows, links, a way into the deep dive) and `/work/<id>/deep/` is the full page with a Brief | Deep dive tab bar and a contents list. No script. Home, previous/next, method page and share image point to the brief. Own title, description and canonical per page. `coverage.py` covers both pages and reports internal wording on the brief (report only).
+- Review: 2 majors (rstr length limit had 10 px margin and broke under font fallback; rlx brief showed mockups first with no labels), 5 minors (internal jargon in brief fields, tab focus ring, first stat at 1920, "03 / 13" count, "DEEPDIVE" spacing). All fixed. Brief limits are now 2685 px at 412 and 1560 px at 1280, tested in web fonts, system fallback and Liberation Sans; worst project is 21 px under. Real shots now come before mockups, mockups are tagged, labels shown. The jargon in rstr and groovebox brief fields was reworded (rows, bundles, Fable, APK, phases), no fact changed; each notes.md has a line.
+
+Checked: build, `check.py`, `check.py --site`, contrast, coverage (0 missing), `verify.py` 14 pages x 12 widths x 2 themes 0 failures, 254 tests. Not checked: Safari, Firefox, real devices. Left: jargon in fetched fields (rlx decisions[4] "bundled", academy, wado-ryu) is upstream and reported, not fixed; groovebox tab bar wraps to two rows at 320 px; added height from later wording leaves little headroom. Whether the brief reads right is Pedro's call.
+
 ## 2026-11-28: first GitHub runs, rlx upstream fix
 
 Thin main chat Sonnet 5.5; fresh Opus 5.5 fixer for the CI findings.

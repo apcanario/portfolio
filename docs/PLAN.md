@@ -145,7 +145,6 @@ The totals on the home and the side-by-side table on the method page are compute
     docs/                   PLAN, CONTRACT, BACKLOG, CHANGELOG, RUN
     docs/style-reference.jpg   the approved look
     docs/reference/         profile, the script that drew the style reference
-    reference/current-site/ the hand-built first version (removed by row C3)
 
 `site/` is build output and is not committed.
 

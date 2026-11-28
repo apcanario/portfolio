@@ -92,6 +92,43 @@ class Verify(unittest.TestCase):
                                 [f["detail"] for f in fails])
         self.assertEqual(verify.static_hosts(FIX / "pass" / "hosts-plain-link")[0], [])
 
+    def test_measure_and_small(self):
+        """Row R2: a paragraph of reading text whose line passes 80 characters fails only where the screen lets it (not
+        at 360 px); one held to a measure passes. Text under 11 px fails, an SVG label too when its drawing is scaled
+        down; a minimum the site's theme.css names (`@min 9px .fine`) holds instead for what it names."""
+        fails = self.run_on(FIX / "fail" / "measure-long")
+        self.assertEqual({f["width"] for f in fails}, {1280})
+        self.assertIn("characters", fails[0]["detail"])
+        fails = self.run_on(FIX / "fail" / "small-svg-scaled", widths=(360,))
+        self.assertTrue(fails and all("PEAK" in f["detail"] for f in fails), fails)
+        self.assertEqual(verify.named_minimums(FIX / "pass" / "small-named"), [(9.0, ".fine")])
+        self.assertEqual(verify.named_minimums(FIX / "pass" / "all"), [])
+
+    def test_scroll_frames_and_collide(self):
+        """Row R2 (fix): a table that scrolls sideways inside an undeclared box fails overflow, though the page itself is
+        no wider than the screen; the same box named in theme.css (`@scroll .table`) passes. A wrapped headline whose
+        accent (the Á of CANÁRIO) meets the R of the line above fails collide; the same name at a full line pitch
+        passes."""
+        fails = self.run_on(FIX / "fail" / "overflow-table-scroller")
+        self.assertTrue(fails and all("not a declared scroll frame" in f["detail"] for f in fails), fails)
+        self.assertEqual(verify.scroll_frames(FIX / "pass" / "overflow-table-declared"), [".table"])
+        self.assertEqual(verify.scroll_frames(FIX / "pass" / "all"), [])
+        self.assertEqual(self.run_on(FIX / "pass" / "overflow-table-declared"), [])
+        fails = self.run_on(FIX / "fail" / "collide-accent")
+        self.assertTrue(fails and all('"\u00c1"' in f["detail"] and '"R"' in f["detail"] for f in fails),
+                        [f["detail"] for f in fails])
+        self.assertEqual(self.run_on(FIX / "pass" / "collide-clear"), [])
+
+    def test_parallel_workers_agree(self):
+        """Without a browser of the caller's, run() deals the pages and widths to workers of their own; the result is
+        the one the single browser gives."""
+        one, _ = verify.run(FIX / "fail" / "measure-long", widths=(360, 1280), browser=self.browser)
+        import concurrent.futures   # run() starts Playwright of its own: off this thread, which already runs one
+        with concurrent.futures.ThreadPoolExecutor(1) as ex:
+            many, _ = ex.submit(verify.run, FIX / "fail" / "measure-long", widths=(360, 1280), workers=2).result()
+        key = lambda f: (f["page"], f["width"], f["theme"], f["via"], f["rule"], f["detail"])
+        self.assertEqual(sorted(map(key, one)), sorted(map(key, many)))
+
     def test_cli(self):
         import subprocess
         r = subprocess.run([sys.executable, str(ROOT / "tools" / "verify.py"), str(FIX / "fail" / "hosts-stylesheet"),

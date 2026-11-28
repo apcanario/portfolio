@@ -44,10 +44,15 @@ CASE_N = (412, 180)    # case band, phone: theme.css gives the band this proport
 CASE_W = (1200, 300)   # case band, from 768 px: the same
 # The home frames as theme.css sizes them at the extremes they are served at (css px, width x height): the phone
 # frame is max(300px, 100vw x 300/412) tall, so at 320 px the drawing is cropped left and right; the wide frame is
-# clamp(300px, 35vw, 480px) tall, so at 768 px it is cropped left and right and at 1920 px top and bottom. No peak
+# clamp(300px, 35vw, 720px) tall, so at 768 px it is cropped left and right and at 2560 px top and bottom. No peak
 # mark or label is placed in a crop.
 NARROW_FRAMES = ((320, 300),)
-WIDE_FRAMES = ((768, 300), (1920, 480))
+WIDE_FRAMES = ((768, 300), (2560, 720))
+# A drawing scales with the width of the screen, so its labels would shrink with it (a 1200-unit drawing on a 768 px
+# screen sets 9-unit text at 6.4 px). Each peak's label group (cross, code, count) is scaled about its cross by
+# theme.css (`.topo .lab { scale: var(--lab) }`, a step per width band) so the text is never under 11 px. Its label box
+# is placed at the largest step theme.css gives that drawing, so no step meets the plate or the frame's edge.
+LABEL_K = {"topo-n": 1.25, "topo-w": 1.75}
 EDGE = 6               # clear space between a label box and the visible edge, drawing units
 # The swell steps a core group can take (theme.css .topo .gNN sets --topo-grow to NN thousandths); safe_grow picks
 # each group's at build time from the drawing's own lines.
@@ -381,13 +386,14 @@ def _place(n, w, h, rng, margin, boxes=None, keep_out=None, safe=None):
     return placed
 
 
-def label_box(p):
-    """A peak's label box relative to its cross, drawing units: the cross, the code above, the count plate below."""
+def label_box(p, k=1.0):
+    """A peak's label box relative to its cross, drawing units: the cross, the code above, the count plate below;
+    k: the scale theme.css sets the label group to (LABEL_K, its largest step for the drawing)."""
     commits = p.get("commits")
     txt = str(commits) if isinstance(commits, int) and not isinstance(commits, bool) else NO_COUNT
     code = str(p.get("code") or p["id"])
     width = max(len(code) * LABEL_SIZE * MONO_ADVANCE * 1.1, len(txt) * LABEL_SIZE * MONO_ADVANCE + 4)
-    return (-5, -15, 7 + width + 2, 12)
+    return (-5 * k, -15 * k, (7 + width + 2) * k, 12 * k)
 
 
 # The Fig. 01 caption plate (theme.css .fig) sits on the terrain's bottom left: up to 74% of the frame wide and, on
@@ -427,16 +433,52 @@ def visible(w, h, frames):
     return (cx + EDGE, cy + EDGE, w - cx - EDGE, h - cy - EDGE)
 
 
+FILL_GAP = 1.9         # a point of the wide home drawing this many of its nearest rise's sigmas from it is empty
+FILL_MAX = 14          # lesser rises at most, per wide drawing
+EPS_W = 0.45            # the wide home drawing's simplification tolerance (more land, same page weight)
+
+
+def _fill(peaks, w, h, rng, s):
+    """Lesser rises for the wide home drawing: each at the grid point farthest (in sigmas) from every rise so far,
+    jittered by the seeded source, until no point of the drawing is more than FILL_GAP sigmas from a rise. Lower than
+    any project's peak (a few rings each), so the peaks still read as the summits. Deterministic: the grid, the
+    order and the source are fixed."""
+    out, all_ = [], list(peaks)
+    g = 12 * s
+    grid = [(i * g, j * g) for j in range(int(h // g) + 1) for i in range(int(w // g) + 1)]
+    for _ in range(FILL_MAX):
+        far, at = 0.0, None
+        for x, y in grid:
+            d = min(math.hypot(x - px, y - py) / sg for px, py, _, sg, *_ in all_)
+            if d > far + 1e-9:
+                far, at = d, (x, y)
+        if far < FILL_GAP:
+            break
+        x = min(max(at[0] + rng.uniform(-8, 8) * s, 0), w)
+        y = min(max(at[1] + rng.uniform(-8, 8) * s, 0), h)
+        r = (x, y, rng.uniform(0.2, 0.34), rng.uniform(24, 34) * s, rng.uniform(0, 6.283), rng.uniform(0, 6.283))
+        out.append(r)
+        all_.append(r)
+    return out
+
+
 def _home_one(projects, w, h, base, cls, seed, label, frames):
     rng = random.Random(seed)
+    k = LABEL_K[cls.split()[-1]]
     s = h / NARROW[1]
     hs = _heights(projects)
     plate = (0, h - PLATE_H * s, PLATE_W * w, h)
-    pos = _place(len(projects), w, h, rng, (36 * s, 46 * s, 36 * s, 64 * s), [label_box(p) for p in projects], plate,
+    pos = _place(len(projects), w, h, rng, (36 * s, 46 * s, 36 * s, 64 * s), [label_box(p, k) for p in projects], plate,
                  visible(w, h, frames))
     peaks = [(x, y, hh, (20 + hh * 30) * s, rng.uniform(0, 6.283), rng.uniform(0, 6.283))
              for (x, y), hh in zip(pos, hs)]
-    grows, lines = _lines(peaks, w, h, rng, STEP * s, EPS * s)
+    eps = EPS * s
+    if cls.endswith("topo-w"):
+        # the wide frame is land edge to edge, not islands on empty ground: lesser rises (no cross, no label) fill
+        # the emptiest ground, seeded, so every part of every frame from 768 to 2560 px carries lines
+        peaks += _fill(peaks, w, h, rng, s)
+        eps = EPS_W * s
+    grows, lines = _lines(peaks, w, h, rng, STEP * s, eps)
     marks = []
     for p, (x, y, *_ ) in zip(projects, peaks):
         code = str(p.get("code") or p["id"]).upper()
@@ -449,7 +491,9 @@ def _home_one(projects, w, h, base, cls, seed, label, frames):
         value = (f'<rect class="vb" x="{_c(tx - 2)}" y="{_c(y)}" width="{_c(bw)}" height="11"/>'
                  f'<text class="v" x="{_c(tx)}" y="{_c(y + 8.5)}">{txt}</text>')
         name = html.escape(code)
-        inner = f'{_cross(x, y, 4)}<text x="{_c(tx)}" y="{_c(ty)}">{name}</text>{value}'
+        # the label group, scaled about the cross by theme.css: moved to the cross, scaled there, moved back
+        inner = (f'<g transform="translate({_c(x)} {_c(y)})"><g class="lab" transform="translate({_c(-x)} {_c(-y)})">'
+                 f'{_cross(x, y, 4)}<text x="{_c(tx)}" y="{_c(ty)}">{name}</text>{value}</g></g>')
         aria = f' aria-label="{_peak_name(p)}"'
         if p.get("page", True):
             marks.append(f'<a class="pk" href="{html.escape(href, quote=True)}"{aria}>{inner}</a>')

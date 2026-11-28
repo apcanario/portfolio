@@ -378,16 +378,18 @@ class C1Fixes(TempDir):
                 self.assertIn(f'<span class="n">{p["number"]:02d} / {len(projects):02d}</span>', page)
 
     def test_thesis_marked_with_stars(self):
+        # a one-letter word is held to the next by a no-break space (row R2: no line ends on "I")
         self.assertEqual(build.thesis_html("I build the *tools* I can't find."),
-                         "I build the <em>tools</em> I can&#x27;t find.")
+                         "I\u00a0build the <em>tools</em> I\u00a0can&#x27;t find.")
         self.assertEqual(build.thesis_html("I build the tools I can't find."),
-                         "I build the tools I can&#x27;t <em>find.</em>")
+                         "I\u00a0build the tools I\u00a0can&#x27;t <em>find.</em>")
+        self.assertEqual(build.keep_short("a b cd e"), "a\u00a0b\u00a0cd e")
         root = self.make_root()
         f = root / "site.toml"
         f.write_text(f.read_text(encoding="utf-8").replace("the tools I", "the *tools* I", 1), encoding="utf-8")
         build.build(root=root, out=self.tmp / "s")
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("I build the <em>tools</em> I can&#x27;t find.</h1>", home)
+        self.assertIn("I\u00a0build the <em>tools</em> I\u00a0can&#x27;t find.</h1>", home)
         self.assertIn('<meta name="description" content="I build the tools I can&#x27;t find.">', home)
 
     def test_description_strips_markdown(self):
@@ -412,7 +414,7 @@ class C1Fixes(TempDir):
                      encoding="utf-8")
         build.build(root=root, out=self.tmp / "s")
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('<span class="initials">AMS</span> / Portfolio', home)
+        self.assertIn('<span class="initials">AMS</span><span class="bar-sub"> / Portfolio</span>', home)
         self.assertNotIn(">PC<", home)
 
     def test_ui_comment_names_a_real_test(self):

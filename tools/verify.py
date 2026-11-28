@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check the built site in headless Chromium (PLAN §4): every page at 360, 412, 768, 1280 and 1440 px, light and dark.
+"""Check the built site in headless Chromium (PLAN §4, row R2): every page at twelve widths from 320 to 2560 px, light and dark.
 
-    python3 tools/verify.py [site/] [--widths 360,412] [--themes light,dark] [--json]
+    python3 tools/verify.py [site/] [--widths 360,412] [--themes light,dark] [--workers N] [--json]
 
 site/ is served on 127.0.0.1 by http.server. Each page is opened once per width and theme with the colour scheme
 emulated; when the page has a theme switch (.theme-switch), it is opened a second time in the other scheme and the
@@ -9,7 +9,9 @@ switch is pressed until <html data-theme> is the theme, so both the @media path 
 The rules, by id:
 
   overflow   no sideways overflow: the page is no wider than the screen, and no element runs past its right edge
-             unless an element between it and the page clips or scrolls it (a diagram frame that scrolls is fine)
+             unless an element between it and the page clips or scrolls it; and nothing scrolls sideways inside the
+             page (a table in a box that scrolls included) unless it is a declared scroll frame: a diagram's
+             figure.diagram .frame, or a selector the site's theme.css names in a comment line `@scroll <selector>`
   clipped    no clipped text: no text runs out of an ancestor that clips it (overflow hidden or clip, an ellipsis,
              a line clamp), and no SVG <text> runs out of its <svg>
   images     every <img> loads (lazy ones are made eager and decoded) and no image request fails
@@ -25,6 +27,20 @@ The rules, by id:
              or a transition that takes time, no SMIL animation that is not paused, and two screenshots taken
              STILL_MS apart are identical (a requestAnimationFrame loop on a canvas, a ticking script, an animated
              image fail)
+  measure    reading text keeps a readable line: no line of a paragraph of reading text (p, li, dd, blockquote,
+             figcaption, td set in a proportional face, not uppercase) holds more than MEASURE (80) characters,
+             counted word by word from where each word is drawn
+  small      no text under MIN_PX (11 px) on screen: each element's own text at its computed size, an SVG text at its
+             size times the drawing's scale (getScreenCTM), unless the site's theme.css names a minimum for it in a
+             comment line `@min <px>px <selector>` (then that minimum holds for the elements the selector matches)
+  shots      every image is drawn at a readable size: at least the smallest of its own width, the width of the
+             column it sits in (its section's content box) and SHOT_MIN (200 px wide for a portrait image,
+             960 px for a landscape one, whose screen is wider than the phone's)
+  words      a headline (h1 to h4) breaks between words, never inside one: no word (the letters between spaces,
+             hyphens and slashes) is drawn on two lines
+  collide    the lines of a headline that wraps (h1 to h4, .display, .headline) keep clear of each other: no glyph of
+             one line (its ink box: the font's own ascent and descent for that glyph, an accent included, from the
+             canvas's measureText at the element's font) overlaps a glyph of the next line by more than 0 px
   hosts      no request to any host but the local server (each is blocked and listed); and, read from the files
              without a browser, no other host in a resource that the page would load: src, srcset, poster, data,
              action and formaction attributes, href on anything but <a> and <area> (and on <link> only when its
@@ -37,9 +53,12 @@ No rule passes vacuously: each counts what it examined (elements, text nodes, im
 counts are printed (and in --json under "examined"), and a run in which a rule examined nothing fails that rule,
 unless --allow-empty names it (a site with no image at all, say).
 
-Exit 1 on any failure; 2 when Playwright or its Chromium is not installed. Standard library plus Playwright.
+Pages and widths run in parallel (--workers, default 4: each worker its own Chromium), so the twelve widths in both
+themes stay within a few minutes. Exit 1 on any failure; 2 when Playwright or its Chromium is not installed.
+Standard library plus Playwright.
 """
 import argparse
+import concurrent.futures
 import functools
 import html.parser
 import http.server
@@ -55,11 +74,18 @@ ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import contrast  # noqa: E402
 
-WIDTHS = (360, 412, 768, 1280, 1440)
+# row R2: phone (320, 360, 412), small tablet (560, 600), tablet (768, 820), laptop (1024, 1280), desktop (1440),
+# wide (1920, 2560)
+WIDTHS = (320, 360, 412, 560, 600, 768, 820, 1024, 1280, 1440, 1920, 2560)
 THEMES = ("light", "dark")
 HEIGHT = 800
 MIN = 4.5
-RULES = ("overflow", "clipped", "images", "contrast", "diagram", "motion", "hosts")
+MEASURE = 80      # characters on a line of reading text, at most
+MIN_PX = 11       # the smallest text on screen, unless theme.css names a minimum (@min)
+WORKERS = 4
+SHOT_MIN = {"portrait": 200, "landscape": 960}   # px: the least an image is drawn at (shots), the column allowing
+RULES = ("overflow", "clipped", "images", "contrast", "diagram", "measure", "small", "shots", "words", "collide",
+         "motion", "hosts")
 STILL_MS = 600  # between the two screenshots of the motion rule
 
 
@@ -122,13 +148,22 @@ function textNodes(root) {
 }
 """
 
-LAYOUT = "() => {" + COMMON + r"""
-const out = {overflow: [], clipped: [], images: [], diagram: []};
+LAYOUT = "(arg) => {" + COMMON + r"""
+const out = {overflow: [], clipped: [], images: [], diagram: [], measure: [], small: [], shots: [], words: [], collide: []};
 const de = document.documentElement;
 out.n = {overflow: document.body.querySelectorAll('*').length + 1, clipped: textNodes(document.body).length +
          document.querySelectorAll('svg text').length, images: document.images.length,
-         diagram: document.querySelectorAll('figure.diagram').length};
+         diagram: document.querySelectorAll('figure.diagram').length, measure: 0, small: 0, shots: 0, words: 0, collide: 0};
 if (de.scrollWidth > de.clientWidth + 1) out.overflow.push(`the page is ${de.scrollWidth} px wide on a ${de.clientWidth} px screen`);
+// a box that scrolls sideways inside the page (a table in its .table, say): only a declared scroll frame may
+const frames = ['figure.diagram .frame', ...arg.scroll];
+for (const e of document.body.querySelectorAll('*')) {
+  if (e.closest('svg') || hiddenish(e)) continue;
+  const cs = getComputedStyle(e);
+  if (!['auto', 'scroll'].includes(cs.overflowX) || e.scrollWidth <= e.clientWidth + 1) continue;
+  if (frames.some(s => { try { return e.matches(s); } catch (x) { return false; } })) continue;
+  out.overflow.push(`${sel(e)} scrolls sideways (${e.scrollWidth} px of content in ${e.clientWidth} px) and is not a declared scroll frame`);
+}
 for (const e of document.body.querySelectorAll('*')) {
   if (e.closest('svg') && e.tagName.toLowerCase() !== 'svg') continue;
   const r = e.getBoundingClientRect();
@@ -191,6 +226,110 @@ for (const f of document.querySelectorAll('figure.diagram')) {
     if (!['auto', 'scroll'].includes(cs.overflowY) && (r.top < T - 1 || r.bottom > B + 1))
       out.diagram.push(`${sel(f)}: the drawing runs out of the bottom or top of its frame`);
   }
+}
+// measure: the longest line of each paragraph of reading text, counted word by word from where each word is drawn
+for (const el of document.body.querySelectorAll('p, li, dd, blockquote, figcaption, td')) {
+  if (el.closest('svg') || hiddenish(el) || !el.textContent.trim()) continue;
+  const cs = getComputedStyle(el);
+  if (/mono/i.test(cs.fontFamily.split(',')[0]) || cs.textTransform === 'uppercase') continue;
+  out.n.measure++;
+  const fs = parseFloat(cs.fontSize);
+  if (el.getBoundingClientRect().width < arg.measure * fs * 0.3) continue;   // cannot hold that many characters
+  const lines = new Map();
+  for (const n of textNodes(el)) {
+    // only the element's own lines: text in a block of its own inside it (a p in an li, a grid cell) is not
+    // on them, and is measured as that block if it is reading text
+    let blk = n.parentElement;
+    while (blk !== el && getComputedStyle(blk).display.startsWith('inline')) blk = blk.parentElement;
+    if (blk !== el) continue;
+    const re = /\S+\s*/g; let m;
+    while ((m = re.exec(n.nodeValue))) {
+      const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].trimEnd().length);
+      const rs = [...rg.getClientRects()].filter(r => r.width > 0);
+      const total = rs.reduce((s, r) => s + r.width, 0);
+      for (const r of rs) {   // a word broken at its hyphen counts on each line its share of characters
+        const key = Math.round((r.top + r.bottom) / 2 / 4);
+        lines.set(key, (lines.get(key) || 0) + m[0].length * r.width / total);
+      }
+    }
+  }
+  const most = Math.round(Math.max(0, ...[...lines.values()].map(v => v - 1)));
+  if (most > arg.measure)
+    out.measure.push(`${sel(el)}: a line of ${most} characters ("${el.textContent.trim().slice(0, 40)}"), more than ${arg.measure}`);
+}
+// small: each element's own text at its size on screen (an SVG text times its drawing's scale)
+for (const el of document.body.querySelectorAll('*')) {
+  if (!['script', 'style', 'noscript', 'template'].includes(el.tagName.toLowerCase()) &&
+      [...el.childNodes].some(c => c.nodeType === 3 && c.nodeValue.trim())) {
+    if (!el.getClientRects().length || hiddenish(el)) continue;
+    out.n.small++;
+    let px = parseFloat(getComputedStyle(el).fontSize);
+    if (el instanceof SVGElement && el.getScreenCTM) { const m = el.getScreenCTM(); if (m) px *= Math.hypot(m.a, m.b); }
+    let floor = arg.minPx;
+    for (const [min, s] of arg.named) { try { if (el.matches(s)) floor = Math.min(floor, min); } catch (e) {} }
+    if (px < floor - 0.05)
+      out.small.push(`${sel(el)}: "${el.textContent.trim().slice(0, 30)}" is ${px.toFixed(1)} px, under ${floor} px`);
+  }
+}
+// shots: each image drawn at least min(its own width, its column, SHOT_MIN for its shape)
+for (const i of document.images) {
+  if (hiddenish(i) || !i.naturalWidth) continue;
+  out.n.shots++;
+  const col = i.closest('section, article, main') || document.body;
+  const cc = getComputedStyle(col);
+  const colW = col.clientWidth - parseFloat(cc.paddingLeft) - parseFloat(cc.paddingRight);
+  const shape = i.naturalWidth > i.naturalHeight ? 'landscape' : 'portrait';
+  const need = Math.min(i.naturalWidth, colW, arg.shotMin[shape]);
+  const w = i.getBoundingClientRect().width;
+  if (w < need - 1)
+    out.shots.push(`${i.getAttribute('src')}: a ${shape} image ${i.naturalWidth} px wide drawn at ${Math.round(w)} px; ` +
+                   `at least ${Math.round(need)} px reads`);
+}
+// words: no word of a headline drawn on two lines
+for (const h of document.body.querySelectorAll('h1, h2, h3, h4')) {
+  if (h.closest('svg') || hiddenish(h) || !h.textContent.trim()) continue;
+  out.n.words++;
+  for (const n of textNodes(h)) {
+    const re = /[^\s\-\u2010-\u2014\/]+/g; let m;
+    while ((m = re.exec(n.nodeValue))) {
+      const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+      const tops = new Set([...rg.getClientRects()].filter(r => r.width > 0.5).map(r => Math.round((r.top + r.bottom) / 2 / 4)));
+      if (tops.size > 1) { out.words.push(`${sel(h)}: the word "${m[0]}" breaks across two lines`); break; }
+    }
+  }
+}
+// collide: the glyph ink boxes of one line of a wrapped headline against those of the next line
+const cv = document.createElement('canvas').getContext('2d');
+for (const h of document.body.querySelectorAll('h1, h2, h3, h4, .display, .headline')) {
+  if (h.closest('svg') || hiddenish(h) || !h.textContent.trim()) continue;
+  out.n.collide++;
+  const glyphs = [];
+  for (const n of textNodes(h)) {
+    const cs = getComputedStyle(n.parentElement);
+    cv.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const up = cs.textTransform === 'uppercase', low = cs.textTransform === 'lowercase';
+    const fm = cv.measureText('H');
+    for (const m of n.nodeValue.matchAll(/\S/gu)) {
+      const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+      const r = [...rg.getClientRects()].find(q => q.width > 0); if (!r) continue;
+      const ch = up ? m[0].toUpperCase() : low ? m[0].toLowerCase() : m[0];
+      const t = cv.measureText(ch);
+      const sx = t.width ? (r.width - parseFloat(cs.letterSpacing || 0) || r.width) / t.width : 1;   // the face's width axis
+      const base = r.top + fm.fontBoundingBoxAscent * (r.height / (fm.fontBoundingBoxAscent + fm.fontBoundingBoxDescent));
+      glyphs.push({ch, mid: (r.top + r.bottom) / 2, l: r.left - t.actualBoundingBoxLeft * sx, rt: r.left + t.actualBoundingBoxRight * sx,
+                   t: base - t.actualBoundingBoxAscent, b: base + t.actualBoundingBoxDescent});
+    }
+  }
+  const lines = [];
+  for (const g of glyphs) {
+    const L = lines.find(x => Math.abs(x.mid - g.mid) < 2); if (L) L.g.push(g); else lines.push({mid: g.mid, g: [g]});
+  }
+  lines.sort((a, b) => a.mid - b.mid);
+  let hit = null;
+  for (let i = 0; i + 1 < lines.length && !hit; i++)
+    for (const a of lines[i].g) { for (const b of lines[i + 1].g)
+      if (a.l < b.rt && b.l < a.rt && a.b > b.t) { hit = [a, b, a.b - b.t]; break; } if (hit) break; }
+  if (hit) out.collide.push(`${sel(h)}: "${hit[1].ch}" of one line meets "${hit[0].ch}" of the line above by ${hit[2].toFixed(1)} px`);
 }
 return out;
 }"""
@@ -301,7 +440,29 @@ def measure(items):
     return bad, skipped
 
 
-def check_page(browser, base, path, width, theme, switch):
+NAMED_SCROLL = re.compile(r"@scroll\s+([^*\n]+?)\s*(?:\*/|$)", re.M)
+
+
+def scroll_frames(site):
+    """[selector]: the boxes the site's theme.css declares may scroll sideways (overflow rule), in comment lines
+    `@scroll <selector>`."""
+    css = pathlib.Path(site) / "theme.css"
+    return [s.strip() for s in NAMED_SCROLL.findall(css.read_text(encoding="utf-8"))] if css.exists() else []
+
+
+NAMED_MIN = re.compile(r"@min\s+([\d.]+)px\s+([^*\n]+?)\s*(?:\*/|$)", re.M)
+
+
+def named_minimums(site):
+    """[(px, selector)]: the minimums the site's theme.css names for the small rule, in comment lines
+    `@min <px>px <selector>`."""
+    css = pathlib.Path(site) / "theme.css"
+    if not css.exists():
+        return []
+    return [(float(px), s.strip()) for px, s in NAMED_MIN.findall(css.read_text(encoding="utf-8"))]
+
+
+def check_page(browser, base, path, width, theme, switch, named=()):
     """{rule: [details]} for one page at one width in one theme. switch: reach the theme with the page's switch.
     found["_n"]: {rule: how many things it examined}. Motion is check_motion's, in a context of its own."""
     host = urllib.parse.urlsplit(base).netloc
@@ -338,7 +499,9 @@ def check_page(browser, base, path, width, theme, switch):
             if page.evaluate("() => document.documentElement.getAttribute('data-theme')") != theme:
                 found["contrast"].append(f"the theme switch did not reach {theme}")
         page.evaluate(PREP)
-        lay = page.evaluate(LAYOUT)
+        mins, scroll = (named["min"], named["scroll"]) if isinstance(named, dict) else (named, [])
+        lay = page.evaluate(LAYOUT, {"measure": MEASURE, "minPx": MIN_PX, "named": [list(x) for x in mins], "scroll": scroll,
+                                     "shotMin": SHOT_MIN})
         for k, v in lay.pop("n").items():
             n[k] += v
         for k, v in lay.items():
@@ -479,10 +642,35 @@ def has_switch(browser, base, path):
 
 
 EMPTY = {"overflow": "element", "clipped": "text", "images": "<img>", "contrast": "text measured",
-         "diagram": "figure.diagram", "motion": "element", "hosts": "request or resource attribute"}
+         "diagram": "figure.diagram", "measure": "paragraph of reading text", "small": "element with text",
+         "shots": "image drawn", "words": "headline", "collide": "headline",
+         "motion": "element", "hosts": "request or resource attribute"}
 
 
-def run(site, widths=WIDTHS, themes=THEMES, browser=None, pages=None, allow_empty=(), examined=None):
+def _one(browser, base, path, width, themes, vias, named):
+    """Every check of one page at one width: [(theme, via, found)] with found["motion"] filled on the scheme pass."""
+    out = []
+    for theme in themes:
+        for via in vias:
+            found = check_page(browser, base, path, width, theme, via, named)
+            if not via:
+                found["motion"], found["_n"]["motion"] = check_motion(browser, base, path, width, theme)
+            out.append((theme, via, found))
+    return out
+
+
+def _worker(base, jobs, themes, named):
+    """A worker of its own (its own Playwright and Chromium): runs [(path, width, vias)]."""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        try:
+            return [(path, width, _one(browser, base, path, width, themes, vias, named)) for path, width, vias in jobs]
+        finally:
+            browser.close()
+
+
+def run(site, widths=WIDTHS, themes=THEMES, browser=None, pages=None, allow_empty=(), examined=None, workers=WORKERS):
     """[{page, width, theme, via, rule, detail}] for every failure, and the notes of what was not measured.
     examined: a dict to fill with {rule: how many things it examined in the whole run}. A rule that examined nothing
     fails, unless allow_empty names it."""
@@ -495,28 +683,35 @@ def run(site, widths=WIDTHS, themes=THEMES, browser=None, pages=None, allow_empt
     for page, d in static:
         if pages is None or page in pages:
             fails.append({"page": page, "width": None, "theme": None, "via": "static", "rule": "hosts", "detail": d})
+    named = {"min": named_minimums(site), "scroll": scroll_frames(site)}
     own = None
     try:
         if browser is None:
             from playwright.sync_api import sync_playwright
             own = sync_playwright().start()
             browser = own.chromium.launch()
+        jobs = []
         for path in pages or pages_of(site):
             vias = [False] + ([True] if has_switch(browser, base, path) else [])
-            for width in widths:
-                for theme in themes:
-                    for via in vias:
-                        found = check_page(browser, base, path, width, theme, via)
-                        notes.update(f"{path}: {s}" for s in found.pop("_skipped", []))
-                        for rule, k in found.pop("_n").items():
-                            counts[rule] += k
-                        if not via:
-                            found["motion"], k = check_motion(browser, base, path, width, theme)
-                            counts["motion"] += k
-                        for rule in RULES:
-                            for d in dict.fromkeys(found[rule]):
-                                fails.append({"page": path, "width": width, "theme": theme,
-                                              "via": "switch" if via else "scheme", "rule": rule, "detail": d})
+            jobs += [(path, width, vias) for width in widths]
+        if own and workers > 1 and len(jobs) > 1:
+            # each worker its own Chromium (Playwright's sync API is not shared between threads); jobs dealt round robin
+            parts = [jobs[k::workers] for k in range(workers)]
+            with concurrent.futures.ThreadPoolExecutor(workers) as ex:
+                done = [r for part in ex.map(lambda j: _worker(base, j, themes, named), [p for p in parts if p]) for r in part]
+            order = {(p, w): k for k, (p, w, _) in enumerate(jobs)}
+            done.sort(key=lambda r: order[(r[0], r[1])])
+        else:
+            done = [(path, width, _one(browser, base, path, width, themes, vias, named)) for path, width, vias in jobs]
+        for path, width, results in done:
+            for theme, via, found in results:
+                notes.update(f"{path}: {s}" for s in found.pop("_skipped", []))
+                for rule, k in found.pop("_n").items():
+                    counts[rule] += k
+                for rule in RULES:
+                    for d in dict.fromkeys(found[rule]):
+                        fails.append({"page": path, "width": width, "theme": theme,
+                                      "via": "switch" if via else "scheme", "rule": rule, "detail": d})
         for rule in RULES:
             if not counts[rule] and rule not in allow_empty:
                 fails.append({"page": "*", "width": None, "theme": None, "via": "run", "rule": rule,
@@ -536,6 +731,7 @@ def main(argv=None):
     ap.add_argument("site", nargs="?", default=str(ROOT / "site"))
     ap.add_argument("--widths", default=",".join(map(str, WIDTHS)))
     ap.add_argument("--themes", default=",".join(THEMES))
+    ap.add_argument("--workers", type=int, default=WORKERS, help="parallel Chromium workers (1: one after another)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--allow-empty", default="", help="rules that may examine nothing, comma-separated (images,...)")
     args = ap.parse_args(argv)
@@ -554,7 +750,7 @@ def main(argv=None):
     try:
         examined = {}
         fails, notes = run(site, widths, themes, allow_empty={r for r in args.allow_empty.split(",") if r},
-                           examined=examined)
+                           examined=examined, workers=args.workers)
     except Exception as e:  # Chromium missing or failing to start
         if "Executable doesn't exist" in str(e) or "playwright install" in str(e):
             print(f"verify: Chromium for Playwright is not installed: python3 -m playwright install --with-deps "

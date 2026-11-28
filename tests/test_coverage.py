@@ -253,7 +253,8 @@ class Pages(unittest.TestCase):
     def test_thesis_has_one_orange_word_of_its_own(self):
         h1 = re.search(r'<section class="band hero">\s*<h1 class="display">(.*?)</h1>', self.home, re.S).group(1)
         self.assertEqual(len(re.findall(r"<em>", h1)), 1)
-        self.assertEqual(re.sub(r"</?em>", "", h1), build.esc(self.site["thesis"].replace("*", "")))
+        # the words are the data's; only a one-letter word's space is a no-break one (build.keep_short)
+        self.assertEqual(re.sub(r"</?em>", "", h1).replace("\u00a0", " "), build.esc(self.site["thesis"].replace("*", "")))
 
     def test_method_tiles_are_the_shows_keys(self):
         tiles = re.findall(r'<li><span class="label">([^<]+)</span><p>', self.home)

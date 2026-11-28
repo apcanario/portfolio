@@ -601,14 +601,15 @@ class PlateClear(unittest.TestCase):
         real = build.terrain_input(build.load_projects(ROOT / "content", site))
         for projects in (real, FIXTURE):
             svg = topo.home_terrain(projects)
-            for one, (w, h) in zip(svg.split("</svg>")[:2], (topo.NARROW, topo.WIDE)):
+            for one, (w, h), k in zip(svg.split("</svg>")[:2], (topo.NARROW, topo.WIDE),
+                                      (topo.LABEL_K["topo-n"], topo.LABEL_K["topo-w"])):
                 s = h / topo.NARROW[1]
                 plate = (0, h - topo.PLATE_H * s, topo.PLATE_W * w, h)
                 xs = re.findall(r'<path class="x" d="M(-?[\d.]+) (-?[\d.]+)h(-?[\d.]+)', one)
                 self.assertEqual(len(xs), len(projects))
                 for p, (x0, y, dx) in zip(projects, xs):
                     x, y = float(x0) + float(dx) / 2, float(y)
-                    b = topo.label_box(p)
+                    b = topo.label_box(p, k)   # at the largest scale theme.css gives the label group
                     self.assertFalse(topo._hits((x + b[0], y + b[1], x + b[2], y + b[3]), plate), (p["id"], w))
 
 
@@ -616,8 +617,11 @@ class LabelsInView(unittest.TestCase):
     def test_every_peak_mark_and_label_inside_the_frame(self):
         """The drawn home and the fixture: every peak's label box (cross, code, count plate) lies inside the part of
         its drawing that the frame shows at 320, 360 and 412 px (phone; theme.css: max(300px, 100vw x 300/412) tall,
-        slice) and at 768 and 1920 px (wide: clamp(300px, 35vw, 480px)), with EDGE to spare."""
-        frames = {topo.NARROW: [(320, 300), (360, 300), (412, 300)], topo.WIDE: [(768, 300), (1200, 420), (1920, 480)]}
+        slice) and at 768 to 2560 px (wide: clamp(300px, 35vw, 720px)), with EDGE to spare, at the largest scale
+        theme.css sets the label group to (topo.LABEL_K)."""
+        frames = {topo.NARROW: [(320, 300), (360, 300), (412, 300)],
+                  topo.WIDE: [(768, 300), (1200, 420), (1920, 672), (2560, 720)]}
+        ks = {topo.NARROW: topo.LABEL_K["topo-n"], topo.WIDE: topo.LABEL_K["topo-w"]}
         site = build.load_toml(ROOT / "site.toml")
         real = build.terrain_input(build.load_projects(ROOT / "content", site))
         for projects in (real, FIXTURE):
@@ -630,12 +634,41 @@ class LabelsInView(unittest.TestCase):
                     cx, cy = (w - fw / k) / 2, (h - fh / k) / 2
                     for p, (x0, y, dx) in zip(projects, xs):
                         x, y = float(x0) + float(dx) / 2, float(y)
-                        b = topo.label_box(p)
+                        b = topo.label_box(p, ks[wh])
                         box = (x + b[0], y + b[1], x + b[2], y + b[3])
                         self.assertGreaterEqual(box[0], cx + topo.EDGE - 1e-6, (p["id"], fw))
                         self.assertLessEqual(box[2], w - cx - topo.EDGE + 1e-6, (p["id"], fw))
                         self.assertGreaterEqual(box[1], cy + topo.EDGE - 1e-6, (p["id"], fw))
                         self.assertLessEqual(box[3], h - cy - topo.EDGE + 1e-6, (p["id"], fw))
+
+
+class LabelSize(unittest.TestCase):
+    def test_peak_labels_at_least_11_px_at_every_width(self):
+        """Row R2: the peak labels (9 units) times the drawing's scale times the label group's --lab step that
+        theme.css sets at that width are 11 px or more from 320 to 2560 px; the largest step is topo.LABEL_K."""
+        css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)
+        size = float(re.search(r"\.topo text \{[^}]*font:\s*\d+\s+([\d.]+)px", css).group(1))
+        steps = {"topo-n": [(0, None)], "topo-w": [(0, None)]}
+        for m in re.finditer(r"(?:@media \(min-width: (\d+)px\) \{ )?\.(topo-[nw]) \{ --lab: ([\d.]+); \}", css):
+            steps[m.group(2)].append((int(m.group(1) or 0), float(m.group(3))))
+        for cls in steps:
+            base = [k for at, k in steps[cls] if at == 0 and k]
+            self.assertEqual(max(k for _, k in steps[cls] if k), topo.LABEL_K[cls], cls)
+            self.assertTrue(base, cls)
+
+        def lab(cls, vw):
+            return [k for at, k in sorted((a, k) for a, k in steps[cls] if k) if vw >= at][-1]
+        for vw in range(320, 2561):
+            if vw < 768:
+                w, h = topo.NARROW
+                fh = max(300, vw * 300 / 412)
+                cls = "topo-n"
+            else:
+                w, h = topo.WIDE
+                fh = min(max(300, 0.35 * vw), 720)
+                cls = "topo-w"
+            scale = max(vw / w, fh / h)
+            self.assertGreaterEqual(size * lab(cls, vw) * scale, 11 - 1e-6, (vw, cls))
 
 
 class LocalResource(HTMLParser):

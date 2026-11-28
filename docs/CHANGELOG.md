@@ -1,5 +1,22 @@
 # Portfolio: changelog
 
+## 2026-11-28: R2 fully responsive
+
+Pedro: the site is fully responsive, not phone-first with wider bands. Fresh Opus 5.5 builder, reviewer and fixer.
+
+- Built: six width tiers (phone, small tablet, tablet, laptop, desktop, wide) in `design/theme.css`: fluid type (reading text 17 to 20 px, nothing under 11 px), content to 1440 px (1680 from 1920) with bands edge to edge, a two-column brief at laptop, a label column in the story, a two-column decisions grid, project rows on one line from 768 px, terrain scaled with readable labels, landscape shots spanning the column, headlines that never break mid-word. `tools/verify.py` now runs twelve widths (320, 360, 412, 560, 600, 768, 820, 1024, 1280, 1440, 1920, 2560) in both themes with new rules: reading measure, minimum text size, screenshot size, no broken words, sideways-scroll of any box, glyph collisions in a wrapped headline.
+- Review: 3 majors (timeline rows misaligned at 1024 px and up; the method table scrolled sideways at tablet widths; the CV and about name collided with its own accent), 7 minors (habit columns, brief links crossing a divider, rules, headline rag, terrain gaps at 768+, totals touching, pager labels). All fixed, each new failure class given a verify rule.
+- Also from the groovebox review: the landscape desk shot drawn at 260 px, and the case hero breaking "GROOVEBO / X" at 412 px.
+
+Checked: 236 tests, `verify.py` 9 pages x 12 widths x 2 themes 0 failures, `check.py --site`, contrast, coverage 0 missing. Looked at by eye: the reviewer saw most pages at most tiers, not every page at every tier in both themes; the fixer looked at home, rlx, method, about and CV at most widths and the rest at selected widths. Not checked: Safari, Firefox, real tablets, widths above 2560, motion by eye. Weak spots left, by the builder's and reviewer's own account: type reads small at 2560, stat labels wrap to as many as five lines at 1920 and up, rules between method tiles stop at the content edge.
+
+## 2026-11-28: C3 closed, `reference/` deleted
+
+Thin main chat Sonnet 5.5; fresh Opus 5.5 builder, reviewer and fixer for `content/groovebox/`. Pedro approved reading `apcanario/groovebox` (read only) and the page was deployed from `main`.
+
+- `content/groovebox/`: 12 decisions (6 needs work after review), 11 shots, 6 diagrams. Review: 4 major (claims only the design chat holds stated as fact, a false "builds nothing", two template findings sent to R2), 9 minor; all fixed except one (the "26 beats" figure, which the record supports; reason in notes.md). Claims the repo does not hold were removed on the same rule as RSTR and are listed in `content/groovebox/notes.md` for Pedro.
+- `reference/current-site/` is deleted (45 files, kept in git history before this commit). Retired on purpose, with no replacement: its home intro (three sentences; the home is generated from `site.toml`), its method page text (the loop 01 to 06, the nine habits as worded, the Limits text and the figures 978, 321, 237 and 73; `/method/` is rebuilt from the projects' data and its habits are quoted from named fields), its about blurb (replaced by `site.toml [about]`), and rlx's "599 simulation checks" (not in rlx's record as such; the case folder's own figures stand). README and PLAN no longer point to it.
+
 ## 2026-11-27: Bundle 2, F3 and M1 built, C3 half
 
 Thin main chat Sonnet 5.5. Per row a fresh Opus 5.5 builder, reviewer and fixer; `tools/fetch.py` got its own fresh review and fixer; a fresh Opus 5.5 agent reviewed screenshots of every page (412 and 1280 px, both themes, and the CV as A4), and a fixer applied its findings.

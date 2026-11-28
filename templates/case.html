@@ -7,12 +7,18 @@
     </div>
     {{stamp}}
   </div>
-  <p class="summary">{{summary}}</p>
-  <ul class="stats">{{stats}}</ul>
-  {{role}}
-  <h2 class="sub">Key decisions</h2>
-  <div class="decisions key">{{key_decisions}}</div>
-  {{links}}
+  <div class="brief-cols">
+    <div class="brief-main">
+      <p class="summary">{{summary}}</p>
+      <ul class="stats">{{stats}}</ul>
+      {{role}}
+      {{links}}
+    </div>
+    <div class="brief-key">
+      <h2 class="sub">Key decisions</h2>
+      <div class="decisions key">{{key_decisions}}</div>
+    </div>
+  </div>
 </section>
 <section class="band terrain-band case-terrain">
   <div class="terrain">{{terrain}}</div>

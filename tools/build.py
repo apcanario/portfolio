@@ -123,6 +123,42 @@ def image(m):
     return f'<figure><img src="{esc(src)}" alt="{esc(alt)}" loading="lazy">{cap}</figure>'
 
 
+def image_size(path):
+    """(width, height) of a PNG or JPEG from its header (standard library only), or None."""
+    try:
+        data = pathlib.Path(path).read_bytes()
+    except OSError:
+        return None
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                i += 2
+                continue
+            size = int.from_bytes(data[i + 2:i + 4], "big")
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+            i += 2 + size
+    return None
+
+
+FIGURE_IMG = re.compile(r'<figure><img src="([^"]+)"')
+
+
+def mark_landscape(html_text, base):
+    """A shot wider than tall gets figure.landscape (theme.css draws it across the column, so its screen reads)."""
+    def one(m):
+        wh = image_size(pathlib.Path(base) / html.unescape(m.group(1)))
+        return f'<figure class="landscape"><img src="{m.group(1)}"' if wh and wh[0] > wh[1] else m.group(0)
+    return FIGURE_IMG.sub(one, html_text)
+
+
 def cells(line):
     line = line.strip()
     if line.startswith("|"):
@@ -493,14 +529,23 @@ def case_stamp(p):
 THESIS_MARK = re.compile(r"(?<![*\w])\*(?=\S)([^*]+?)(?<=\S)\*(?![*\w])")
 
 
+SHORT_WORD = re.compile(r"(?:(?<=^)|(?<=\s))(\w) (?=\S)")
+
+
+def keep_short(text):
+    """A one-letter word (I, a) is joined to the word after it by a no-break space, so a headline never ends a line
+    on it (`THE TOOLS I / CAN'T`). Adds no word and changes none."""
+    return SHORT_WORD.sub("\\1\u00a0", text)
+
+
 def thesis_html(text):
     """The thesis, one orange word: the one the text marks with *...* (the stars are not shown), else its last word.
     No word is added."""
     m = THESIS_MARK.search(text)
     if m:
-        return (esc(text[:m.start()]) + f"<em>{esc(m.group(1))}</em>" + esc(text[m.end():])).strip()
+        return keep_short((esc(text[:m.start()]) + f"<em>{esc(m.group(1))}</em>" + esc(text[m.end():])).strip())
     head, _, last = text.strip().rpartition(" ")
-    return (esc(head) + " " if head else "") + f"<em>{esc(last)}</em>"
+    return keep_short((esc(head) + " " if head else "") + f"<em>{esc(last)}</em>")
 
 
 def project_row(p, site, short_row=False):
@@ -560,7 +605,7 @@ def about_html(site):
         link = link.replace("</ul>", f'<li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>') \
             if link else f'<ul class="links"><li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>'
     return ('<section class="band" id="about"><h2>About</h2>'
-            f'<p class="headline">{inline(a.get("headline", ""))}</p><p>{inline(a.get("bio", ""))}</p>'
+            f'<p class="headline">{keep_short(inline(a.get("headline", "")))}</p><p>{inline(a.get("bio", ""))}</p>'
             f'<dl>{meta}</dl>{link}</section>')
 
 
@@ -743,7 +788,7 @@ def case_page(p, prev, nxt, topo, viz, site=None):
     check_https(p)
     lead_at = next((t for t, _ in parts if t == "Problem"), parts[0][0] if parts else "")
     for title, body in parts:
-        inner = render(body, diagram=draw, source=source)
+        inner = mark_landscape(render(body, diagram=draw, source=source), p["dir"])
         notes = "".join(f'<aside class="insight"><span class="label">Insight</span> '
                         f'<span class="title">{inline(d.get("title", ""))}</span> {inline(d.get("insight", ""))}</aside>'
                         for d in decisions if title and d.get("section") == title and d.get("insight"))
@@ -763,6 +808,7 @@ def case_page(p, prev, nxt, topo, viz, site=None):
             if checks:
                 extra += f'<h3 id="checks">Checks</h3><ul class="checks">{checks}</ul>'
         head = f'<h2 id="{slug(title)}">{inline(title)}</h2>' if title else ""
+        notes = f'<div class="insights">{notes}</div>' if notes else ""   # theme.css sets them side by side when wide
         story.append(f'<section class="band story" id="s-{slug(title)}">{head}{lead}{inner}{extra}{notes}</section>')
 
     held = "".join(decision_html(d, True) for d in decisions if d.get("verdict") == "held")
@@ -1029,7 +1075,7 @@ def about_page(site, projects, cv):
                        for r in refs)
         band = f'<section class="band" id="references"><h2>References <span class="r">{len(refs):02d}</span></h2>{arts}</section>'
     body = fill(template("about.html"), {
-        "name": esc(site.get("title", "")), "headline": inline(a.get("headline", "")), "bio": inline(a.get("bio", "")),
+        "name": esc(site.get("title", "")), "headline": keep_short(inline(a.get("headline", ""))), "bio": inline(a.get("bio", "")),
         "facts": dl(facts), "links": links, "repos": repos, "references": band})
     title = " · ".join(x for x in ("About", site.get("title", "")) if x)
     return page(site, title, a.get("headline", "") or site.get("thesis", ""), root, body, path="about/",
@@ -1071,7 +1117,7 @@ def cv_page(site, cv, projects):
         names = "".join(f'<li><a href="{root}about/#references">{esc(r["name"])}</a></li>' for r in refs)
         referees = f'<section class="band" id="referees"><h2>Referees</h2><ul class="referees">{names}</ul></section>'
     body = fill(template("cv.html"), {
-        "name": esc(cv.get("name", "")), "headline": inline(cv.get("headline", "")), "facts": facts,
+        "name": esc(cv.get("name", "")), "headline": keep_short(inline(cv.get("headline", ""))), "facts": facts,
         "summary": inline(cv.get("summary", "")), "roles": roles, "education": education,
         "certificates": col("Certificates", [c.get("name", "") for c in cv.get("certificate", [])]),
         "skills": col("Skills", cv.get("skills", [])), "languages": col("Languages", cv.get("languages", [])),

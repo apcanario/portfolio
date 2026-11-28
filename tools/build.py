@@ -564,15 +564,20 @@ def thesis_html(text):
 
 
 def project_row(p, site, short_row=False):
+    """A project's row on the home (row R9): code, name, kind, its `line` and its first stat, nothing else from the
+    folder, in one link, to the brief; no second link (never to the deep page). Source order is code, kind, name,
+    line, stat: the order a phone shows them (the kind on the code's line), so the order read is the order seen. A short row (a project left out of
+    `featured`) shows the same five, smaller. A project with no case study: code, name, its commits."""
     c, pid = p["case"], esc(p["id"])
     cls = "project-short" if short_row else "project"
     if p["page"]:
         first = (c.get("stats") or [{}])[0]
         fact = (f'<p class="fact"><span class="value">{inline(first.get("value", ""))}</span> '
                 f'<span class="stat-label">{inline(first.get("label", ""))}</span></p>') if first else ""
+        line = f'<p class="line">{inline(c["line"])}</p>' if c.get("line") else ""
         return (f'<li class="{cls}" id="p-{pid}"><a href="work/{pid}/">'
-                f'<span class="code">{number(p)}</span><h3>{esc(name_of(p))}</h3>'
-                f'<span class="kind">{esc(c.get("kind", ""))}</span>{fact}</a></li>')
+                f'<span class="code">{number(p)}</span><span class="kind">{esc(c.get("kind", ""))}</span>'
+                f'<h3>{esc(name_of(p))}</h3>{line}{fact}</a></li>')
     # facts.json only: code, id, commit count, the fixed note, and the public repo when site.toml links repos
     n = commits_of(p)
     fact = (f'<p class="fact"><span class="value">{n}</span> <span class="stat-label">commits</span></p>'

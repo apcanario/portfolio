@@ -35,7 +35,7 @@
                  No text sits on a terrain: the hero is a band of its own; the .fig caption is a solid plate.
      type        .display (condensed black uppercase headline)  .hi (one orange word or number)  .big (block numeral)
                  .code .kind .label .at .source .count .unit (mono labels)  .line .summary .stance
-     lists       .projects > .project (row: a > .code h3 .kind p.fact; .pending: div.row, no link, a.repo)  .more >
+     lists       .projects > .project (row: a > .code .kind h3 p.line p.fact; .pending: div.row, no link, a.repo)  .more >
                  .project-short  .stats (ruled cells: .value .stat-label; 2 across on a phone, 4 from 768 px)  .totals
                  .tiles (the method: li > .label p .code)  .links  .evidence  .checks  .timeline (.at)  .pager (.prev .next)
      case        nav.tabs (p.case-code, a.tab: BRIEF and DEEP DIVE, the current one aria-current)  .sheet > .cell (the
@@ -372,28 +372,53 @@ main { display: block; }
   color: var(--hi-fg); background: var(--hi-bg); padding: 0 2px; }
 .project h3 { margin: 0; font-size: clamp(44px, 16px + 5vw, 112px); line-height: .9; font-stretch: 72%; }
 .project .kind { display: block; margin-top: var(--s2); font-weight: 700; letter-spacing: .12em; }
+/* row R9: the line, reading text (at least 14 px), under the kind, held to the measure; on a phone it and the stat
+   take the row's full width, the arrow sits beside the code and the name, which keep clear of it */
+.project .line { margin: var(--rh-gap) 0 0; max-width: var(--measure); font: 400 var(--t-small)/1.4 var(--sans);
+  font-stretch: 100%; text-transform: none; letter-spacing: 0; }
 .project .fact { margin: var(--s1) 0 0; font: 400 var(--t-label)/1.4 var(--mono); }
+.project .line + .fact { margin-top: var(--rh-gap); }
 .project .fact .value { font: inherit; font-weight: 700; color: inherit; background: none; display: inline; padding: 0;
   text-transform: uppercase; }
 .project .fact .stat-label { display: inline; margin: 0; font-size: inherit; text-transform: none; letter-spacing: 0; color: var(--quiet); }
 .project.pending > .row { padding-right: 0; }
 .project .repo { margin-top: var(--s2); font: 700 var(--t-label)/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .project .repo::after { content: " \2197"; }
+/* below 768 px the kind sits on the code's line (the source order is code, kind, name, so it is read as seen), so a
+   row is its head, the line and the stat; from 768 px the row is one line where it fits: code, name, then kind, line
+   and stat, the name's top on the code's */
+@media (max-width: 767px) {
+  .project > a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline;
+    grid-template-areas: "code kind" "name name" "line line" "fact fact"; column-gap: var(--s3); padding-right: 0; }
+  .project > a > .code { grid-area: code; }
+  .project > a > .kind { grid-area: kind; margin: 0 44px 0 0; }
+  .project > a > h3 { grid-area: name; margin-right: 44px; }
+  .project > a > .line { grid-area: line; }
+  .project > a > .fact { grid-area: fact; }
+  .project > a::after { top: var(--s3); transform: none; }
+}
 .project-short { padding-left: var(--edge); font-size: var(--t-small); }
 .project-short > a, .project-short > .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2);
   text-decoration: none; }
 .project-short h3 { margin: 0; font-size: 22px; font-stretch: 75%; }
+.project-short .line { flex-basis: 100%; margin: 0; max-width: var(--measure); }
 @media (min-width: 768px) {
   .project > a, .project > .row { display: grid; grid-template-columns: 4.5em minmax(0, 1.6fr) minmax(0, 1fr);
-    grid-template-areas: "code name kind" "code name fact" "code name repo"; align-items: start; column-gap: var(--s5);
+    grid-template-areas: "code name kind" "code name line" "code name fact" "code name repo"; align-items: start; column-gap: var(--s5);
     padding-right: 72px; }
   .project.pending > .row { padding-right: 72px; }
   .project .code { grid-area: code; justify-self: start; margin-top: .4em; }
-  .project h3 { grid-area: name; align-self: center; }
+  .project h3 { grid-area: name; align-self: start; }
   .project .kind { grid-area: kind; margin-top: .4em; }
+  .project .line { grid-area: line; }
   .project .fact { grid-area: fact; }
   .project .repo { grid-area: repo; justify-self: start; }
   .project, .project-short { padding-top: var(--s4); padding-bottom: var(--s4); }
+}
+/* 768 to 1023 px: the third column would hold the line at about 30 characters, so the code, name and kind keep one
+   line and the line and the stat run under the name and the kind, held to the measure */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .project > a { grid-template-areas: "code name kind" ". line line" ". fact fact"; }
 }
 
 /* ---------------------------------------------------------------- stats and totals */

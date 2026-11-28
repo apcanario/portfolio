@@ -346,11 +346,31 @@ class Pages(unittest.TestCase):
                 self.assertIn(f'href="work/{pid}/"', row)
                 self.assertIn(build.inline(case["stats"][0]["label"]), row)
                 self.assertNotIn(build.inline(case["stats"][1]["label"]), row)
+                self.assertIn(f'<p class="line">{build.inline(case["line"])}</p>', row)
             else:
                 self.assertNotIn('href="work/', row)
                 self.assertIn("No case study yet", row)
                 facts = json.loads((ROOT / "content" / pid / "facts.json").read_text(encoding="utf-8"))
                 self.assertIn(f'<span class="value">{facts["commits"]}</span>', row)
+
+    def test_home_row_shows_five_things_in_one_link_to_the_brief(self):
+        """Row R9: a project's row is code, name, kind, its `line` and its first stat (value and label), nothing else
+        from the folder, in one link, to the brief: no second link, none to the deep page. Source order: code, kind,
+        name, line, stat, the order a phone shows them, so a screen reader reads the row as it is seen."""
+        for pid in CASES:
+            row = re.search(rf'<li class="project[^"]*" id="p-{re.escape(pid)}">(.*?)</li>', self.home, re.S).group(1)
+            case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
+            self.assertEqual(re.findall(r'<a\b[^>]*href="([^"]*)"', row), [f"work/{pid}/"], pid)
+            self.assertNotIn("deep/", row, pid)
+            p = Texts()
+            p.feed(row)
+            shown = [coverage.norm(t) for _, t in p.out if t.strip()]
+            stat = case["stats"][0]
+            want = [None, case["kind"], case["name"], case["line"], stat["value"], stat["label"]]
+            self.assertEqual(len(shown), len(want), f"{pid}: {shown}")
+            self.assertRegex(shown[0], r"^\d\d / \d\d$", pid)    # the code, computed
+            for got, exp in zip(shown[1:], want[1:]):
+                self.assertEqual(got, coverage.norm(coverage.plain(exp)), pid)
 
     def test_thesis_has_one_orange_word_of_its_own(self):
         h1 = re.search(r'<section class="band hero">\s*<h1 class="display">(.*?)</h1>', self.home, re.S).group(1)
@@ -662,6 +682,87 @@ class Browser(unittest.TestCase):
         sys.stderr.write("\nDecisions in review, closed, at 412 (ceiling %d): %s; closest %s %s, %.0f px under\n" % (
             self.LEDGER_MAX, ", ".join(f"{pid} {scheme} {h:.0f}" for (pid, scheme), h in sorted(heights.items())),
             tight[0], tight[1], self.LEDGER_MAX - heights[tight]))
+
+    # ---------------------------------------------------------------- the home's rows (row R9)
+
+    HOME_ROWS_MAX = 1150   # row R9: the Work band, its head bar and the five rows, at most this tall at 412 px
+    HOME_JS = """() => {
+      const r = e => e.getBoundingClientRect(), band = document.querySelector('#work');
+      const rows = [...band.querySelectorAll('ul.projects > li')];
+      const lines = [...band.querySelectorAll('ul.projects .line')].map(p => {   // characters on each drawn line
+        const words = [], walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        for (let n; (n = walk.nextNode());)
+          for (const m of n.textContent.matchAll(/\\S+/g)) {
+            const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length);
+            words.push({top: Math.round(g.getClientRects()[0].top), n: m[0].length});
+          }
+        const by = {};
+        for (const w of words) by[w.top] = (by[w.top] || -1) + w.n + 1;
+        return {most: Math.max(...Object.values(by)), fs: parseFloat(getComputedStyle(p).fontSize)};
+      });
+      return {band: r(band).height, rows: r(rows[rows.length - 1]).bottom - r(rows[0]).top, n: rows.length, lines};
+    }"""
+
+    def home(self, widths, schemes=("light",), face="web fonts", spoil=""):
+        """{(width, scheme): what HOME_JS measures on the home}; `spoil` is a script run first (the failing proof)."""
+        block, css = FACES[face]
+        out = {}
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for scheme in schemes:
+                    for width in widths:
+                        ctx = b.new_context(viewport={"width": width, "height": 915}, color_scheme=scheme)
+                        page = ctx.new_page()
+                        if block:
+                            page.route("**/*.woff2", lambda r: r.abort())
+                        page.goto(f"{self.base}/")
+                        if css:
+                            page.add_style_tag(content=css)
+                        page.evaluate("document.fonts.ready.then(() => true)")
+                        if spoil:
+                            page.evaluate(spoil)
+                        out[width, scheme] = page.evaluate(self.HOME_JS)
+                        ctx.close()
+            finally:
+                b.close()
+        return out
+
+    def over_ceiling(self, measured):
+        return [f"{w} px {s}: the Work band is {m['band']:.0f} px, {m['band'] - self.HOME_ROWS_MAX:.0f} over "
+                f"{self.HOME_ROWS_MAX}" for (w, s), m in measured.items() if m["band"] > self.HOME_ROWS_MAX]
+
+    def test_the_home_rows_within_their_height(self):
+        """Row R9: at 412 px the Work band (its head bar and the five rows, as R9's 765 px before was measured) is at
+        most 1150 px in both themes and in the fallback faces; the heights are written to stderr. The five rows
+        themselves are less (the band less its head bar)."""
+        seen = {}
+        for face in FACES:
+            m = self.home([412], ("light", "dark") if face == "web fonts" else ("light",), face)
+            self.assertEqual(self.over_ceiling(m), [], face)
+            for k, v in m.items():
+                self.assertEqual(v["n"], len(build.load_toml(ROOT / "site.toml")["featured"]))
+                self.assertLess(v["rows"], v["band"])
+                seen[(face,) + k] = v
+        sys.stderr.write("\nHome at 412 (ceiling %d): %s\n" % (self.HOME_ROWS_MAX, ", ".join(
+            f"{f} {s}: band {v['band']:.0f}, rows {v['rows']:.0f}" for (f, w, s), v in sorted(seen.items()))))
+
+    def test_the_home_ceiling_catches_a_taller_row(self):
+        """The failing proof of the ceiling: each row's line said three times (as a longer `line` would be) takes the
+        band past 1150 px at 412, and the same check reports it."""
+        spoil = "document.querySelectorAll('ul.projects .line').forEach(p => p.textContent = (p.textContent + ' ').repeat(3))"
+        found = self.over_ceiling(self.home([412], spoil=spoil))
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("412 px light: the Work band is", found[0])
+
+    def test_the_home_line_keeps_the_measure(self):
+        """Row R9: the line on each row is reading text (at least 14 px) and no drawn line of it holds more than 75
+        characters, from 320 to 2560 px."""
+        for (width, _), m in self.home((320, 360, 412, 600, 768, 1024, 1280, 1440, 1920, 2560)).items():
+            self.assertEqual(len(m["lines"]), m["n"], width)
+            for ln in m["lines"]:
+                self.assertGreaterEqual(ln["fs"], 14, f"{width} px: the line is {ln['fs']} px")
+                self.assertLessEqual(ln["most"], 75, f"{width} px: a line of {ln['most']} characters")
 
     def test_no_sideways_scroll(self):
         with sync_playwright() as p:

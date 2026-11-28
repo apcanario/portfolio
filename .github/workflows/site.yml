@@ -103,7 +103,7 @@ jobs:
         # a failed install never stops the deploy: verify.py then exits 2 and the run is marked failed
         continue-on-error: true
         run: |
-          python3 -m pip install --quiet playwright==1.63.0 pypdf pypdfium2
+          python3 -m pip install --quiet playwright==1.63.0 pypdf pypdfium2 pillow
           python3 -m playwright install --with-deps chromium
 
       - name: Test the builder

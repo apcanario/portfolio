@@ -20,7 +20,11 @@ The rules, by id:
              arithmetic. Text over a background image is listed as not measured. SVG text is measured by
              tools/contrast.py from the theme's rules, not here.
   diagram    every figure.diagram's drawing sits inside its .frame, and the frame inside the screen; a drawing
-             wider than the frame is fine only when the frame scrolls sideways (overflow-x auto or scroll)
+             wider than the frame is fine only when the frame scrolls sideways (overflow-x auto or scroll). Row R6:
+             the brief's chain (svg.viz-chain) is at most CHAIN_MAX_H units tall (its viewBox, tools/viz.py), and
+             every label of a chain, a verdict bar (svg.viz-verdicts) or a timeline (svg.viz-timeline) is drawn at
+             MIN_PX (11 px) or more on screen (its size times the drawing's scale); the rule small measures every
+             SVG text too, so a label under 11 px fails both
   motion     the page, loaded in a fresh context that prefers reduced motion from the start (not switched after
              the load, so a script that reads the preference once at load is measured as a reader meets it), is
              still: no running animation (CSS or Web Animations), no element or pseudo-element with an animation
@@ -82,6 +86,7 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import contrast  # noqa: E402
+import viz  # noqa: E402
 
 # row R2: phone (320, 360, 412), small tablet (560, 600), tablet (768, 820), laptop (1024, 1280), desktop (1440),
 # wide (1920, 2560)
@@ -96,6 +101,7 @@ SHOT_MIN = {"portrait": 200, "landscape": 960}   # px: the least an image is dra
 RULES = ("overflow", "clipped", "images", "contrast", "diagram", "measure", "small", "shots", "words", "collide",
          "rhythm", "motion", "hosts")
 RHYTHM_MIN = 16   # px between two text blocks, or on either side of a rule between them (row R4)
+CHAIN_MAX_H = viz.CHAIN_MAX_H   # units: the brief's chain at most this tall at viz.BRIEF_W wide (row R6)
 STILL_MS = 600  # between the two screenshots of the motion rule
 
 
@@ -241,6 +247,16 @@ for (const f of document.querySelectorAll('figure.diagram')) {
       out.diagram.push(`${sel(f)}: the drawing is ${Math.round(r.width)} px wide in a ${fr.clientWidth} px frame that does not scroll`);
     if (!['auto', 'scroll'].includes(cs.overflowY) && (r.top < T - 1 || r.bottom > B + 1))
       out.diagram.push(`${sel(f)}: the drawing runs out of the bottom or top of its frame`);
+    // row R6: the chain's height, and the labels of the three drawings read from case.toml or drawn for the brief
+    if (s.classList.contains('viz-chain') && s.viewBox.baseVal && s.viewBox.baseVal.height > arg.chainMax + 0.05)
+      out.diagram.push(`${sel(f)}: the chain is ${s.viewBox.baseVal.height} units tall, over ${arg.chainMax}`);
+    if (['viz-chain', 'viz-verdicts', 'viz-timeline'].some(c => s.classList.contains(c))) {
+      for (const t of s.querySelectorAll('text')) {
+        const m = t.getScreenCTM(), px = parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.a, m.b) : 1);
+        if (px < arg.minPx - 0.05)
+          out.diagram.push(`${sel(f)}: the label "${t.textContent.slice(0, 30)}" is ${px.toFixed(1)} px, under ${arg.minPx}`);
+      }
+    }
   }
 }
 // measure: the longest line of each paragraph of reading text, counted word by word from where each word is drawn
@@ -607,7 +623,8 @@ def check_page(browser, base, path, width, theme, switch, named=()):
         mins, scroll = (named["min"], named["scroll"]) if isinstance(named, dict) else (named, [])
         rhythm = named.get("rhythm", []) if isinstance(named, dict) else []
         lay = page.evaluate(LAYOUT, {"measure": MEASURE, "minPx": MIN_PX, "named": [list(x) for x in mins], "scroll": scroll,
-                                     "shotMin": SHOT_MIN, "rhythm": rhythm, "rhythmMin": RHYTHM_MIN})
+                                     "shotMin": SHOT_MIN, "rhythm": rhythm, "rhythmMin": RHYTHM_MIN,
+                                     "chainMax": CHAIN_MAX_H})
         for k, v in lay.pop("n").items():
             n[k] += v
         for k, v in lay.items():

@@ -51,7 +51,9 @@
                  (.viz-n phone, .viz-w wide) + figcaption (.fig-n "FIG. 01", the caption, .source)
      diagram     tools/viz.py inside svg.viz: g.box > rect (.node .dash .cut .solid .plate .num-bg) + text (.t-label
                  .t-body .t-note .t-link .t-tag .t-num .t-on .t-onnote .t-ontag); path.wire .rule, path.head (orange
-                 arrowhead on its --x-edge), rect.lane .tick .track .bar .bar.peak
+                 arrowhead on its --x-edge), rect.lane .tick .track .bar .bar.peak; row R6: the brief's chain
+                 (svg.viz-chain: rect.lead + text.t-lead, the first role) and the verdict bar (svg.viz-verdicts:
+                 rect.seg-held .seg-work)
                  .table > table (real tables; below 560 px each row is a block, each cell under its td[data-label])
      stamp       svg.stamp: circle.disc (the ground of the stamp), circle.ring, text (round text on a textPath),
                  text.m (the middle word). Carries a project's rule; never claims a check that did not run.
@@ -905,6 +907,13 @@ svg.viz-w { display: none; }
 .viz .track { fill: none; stroke: var(--ink); stroke-width: 1; }
 .viz .bar { fill: var(--ink); }
 .viz .bar.peak { fill: var(--orange); stroke: var(--x-edge); stroke-width: 1; }
+/* row R6: the brief's chain (its first role an orange block, rect.lead + text.t-lead, off-black on orange in both
+   themes, on its --x-edge as the peak bar) and the verdict bar (rect.seg-held in ink, rect.seg-work in orange; its
+   counts on a rect.solid and a rect.lead block) */
+.viz .lead { fill: var(--orange); stroke: var(--x-edge); stroke-width: 1.5; }
+.viz .t-lead { font-size: 12px; font-weight: 700; fill: var(--on-orange); }
+.viz .seg-held { fill: var(--ink); }
+.viz .seg-work { fill: var(--orange); stroke: var(--x-edge); stroke-width: 1; }
 
 /* ---------------------------------------------------------------- stamp */
 

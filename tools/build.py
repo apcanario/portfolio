@@ -967,6 +967,34 @@ def tally(decisions):
             f'<span class="value">{work}</span> <span class="word">{"needs work" if work == 1 else "need work"}</span>')
 
 
+def verdict_bar(p, viz):
+    """The verdict bar (row R6, PLAN §5): drawn from case.toml's [[decisions]] by viz.render_verdicts, one segment per
+    decision, held first; its two counts are tally's. No file of diagrams/ holds it. "" without viz or decisions.
+    Placed by rows R7 (the brief) and R8 (Decisions in review)."""
+    decisions = p["case"].get("decisions", [])
+    if not viz or not decisions:
+        return ""
+    return viz.render_verdicts(decisions, f"content/{p['id']}/case.toml [[decisions]]")
+
+
+def timeline_diagram(p):
+    """case.toml's [[timeline]] as the data of viz's `timeline` kind (row R6: the deep page's timeline is drawn from
+    case.toml, not from a copy in diagrams/): each entry's `at` and `text` as written, in order. Its caption is the
+    UI word the deep page heads it with; its source names the file it is read from. None when there is no timeline.
+    Drawn by viz.render("timeline", data); placed by row R8."""
+    events = p["case"].get("timeline", [])
+    if not events:
+        return None
+    return {"kind": "timeline", "caption": "Timeline", "source": f"content/{p['id']}/case.toml",
+            "events": [{"at": str(e.get("at", "")), "text": str(e.get("text", ""))} for e in events]}
+
+
+def timeline_svg(p, viz):
+    """The drawn timeline of timeline_diagram: its phone and wide drawings. "" without viz or a timeline."""
+    data = timeline_diagram(p)
+    return viz.render(f"content/{p['id']}/case.toml [[timeline]]", data) if viz and data else ""
+
+
 # The brief's one diagram (row R4, Pedro, 28 Nov 2026: "introduce a little more diagrams ... to showcase process
 # diagrammatically instead of text"): the project's own `loop` (PLAN §5: every project carries one; how its work runs).
 # If a project had none, or its phone drawing were wider than viz.NARROW (so no phone shows it whole), the brief would
@@ -1028,8 +1056,9 @@ def brief_diagram_name(p, drawn, viz):
 
 
 def brief_figure(p, viz):
-    """The brief's diagram as its own cell (after the shots): its compact drawing (viz.render mode "brief": the step
-    names and the arrows, BRIEF_W units, so it fits the frame from a 320 px phone) and its caption by brief_caption,
+    """The brief's diagram as its own cell (after the shots): its compact drawing (viz.render mode "brief": for the
+    loop the chain of row R6, for a flow the column of step names; BRIEF_W units, so it fits the frame from a 320 px
+    phone) and its caption by brief_caption,
     after FIG. 01; the full drawing, the whole caption and its source are under the same figure on the deep page
     (#fig-<name>), linked from the cell's head."""
     drawn = check_diagrams(p, viz)

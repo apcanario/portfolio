@@ -86,6 +86,74 @@ class Coverage(unittest.TestCase):
         self.assertTrue(any(m.startswith("decisions[") and m.endswith(".verdict") for m in missing))
 
 
+    def test_the_three_drawings_are_counted(self):
+        """Row R6: coverage.py reads the labels of the drawings made from the folder. The brief's chain is a row of
+        its own (every role's who, in order); a verdict bar or a timeline, once a page carries it, is checked label by
+        label; and a [[timeline]] field drawn only in the timeline (its list taken away) is still found, in the
+        drawing."""
+        import tomllib
+        site = pathlib.Path(self.tmp.name) / "drawn"
+        shutil.copytree(self.out, site)
+        p = {"id": "rstr", "case": tomllib.loads((ROOT / "content" / "rstr" / "case.toml").read_text(encoding="utf-8"))}
+        deep = site / "work" / "rstr" / "deep" / "index.html"
+        text = deep.read_text(encoding="utf-8")
+        text = re.sub(r'<ol class="timeline">.*?</ol>', lambda m: build.timeline_svg(p, viz), text, flags=re.S)
+        deep.write_text(text + build.verdict_bar(p, viz), encoding="utf-8")
+        rows = {(r[1], r[3]): r[2] for r in coverage.coverage(ROOT, site) if r[0] == "rstr"}
+        self.assertEqual(rows[("drawing: the loop's chain", "brief svg.viz-chain")], "shown")
+        self.assertEqual(rows[("drawing: the verdict bar", "deep svg.viz-verdicts")], "shown")
+        self.assertEqual(rows[("drawing: the timeline", "deep svg.viz-timeline")], "shown")
+        self.assertEqual([k for k, v in rows.items() if v == "MISSING"], [])
+        self.assertNotIn('<ol class="timeline">', deep.read_text(encoding="utf-8"))   # drawn only
+        self.assertTrue(all(v == "shown" for (f, _), v in rows.items() if f.startswith("timeline[")))
+        pg = coverage.page_of(deep)   # a word broken between characters over two lines is found in the drawing
+        self.assertIn(coverage.compact("photocopy"), pg.drawn())
+        # spoiled: a segment lost, a timeline entry and a role dropped from their drawings
+        text = deep.read_text(encoding="utf-8")
+        text = text.replace('<rect class="seg-held"', '<rect class="seg-gone"', 1)
+        text = re.sub(r'(<svg class="viz viz-timeline viz-n".*?)<text class="t-body"[^>]*>[^<]*</text>', r"\1", text,
+                      count=1, flags=re.S)
+        deep.write_text(text, encoding="utf-8")
+        brief = site / "work" / "rstr" / "index.html"
+        b = brief.read_text(encoding="utf-8")
+        brief.write_text(re.sub(r'(<svg class="viz viz-loop viz-brief viz-chain viz-1".*?)<g class="box">.*?</g>', r"\1",
+                                b, count=1, flags=re.S), encoding="utf-8")
+        missing = {r[1] for r in coverage.coverage(ROOT, site) if r[0] == "rstr" and r[2] == "MISSING"}
+        self.assertTrue({"drawing: the loop's chain", "drawing: the verdict bar", "drawing: the timeline"} <= missing,
+                        missing)
+
+
+    def test_the_chain_only_when_the_brief_draws_the_loop(self):
+        """Row R6 fix: build.brief_diagram_name falls back to another kind when the loop's phone drawing is wider
+        than viz.NARROW; the brief then draws no chain and coverage.py asks for none. Fallback case: every loop
+        reported wider than NARROW, the site built so; passing: no chain row and nothing missing; failing: the same
+        site read as if the brief drew the loop, where the chain is missing."""
+        real = build.phone_width
+        wide = lambda svg: viz.NARROW + 40 if "viz-loop" in svg else real(svg)   # noqa: E731
+        with mock.patch.object(build, "phone_width", wide):
+            tmp, out = built()
+            try:
+                self.assertTrue(all(coverage.brief_name(ROOT / "content" / pid) != "loop" for pid in CASES))
+                rows = coverage.coverage(ROOT, out)
+                self.assertFalse(any(r[1] == "drawing: the loop's chain" for r in rows))
+                self.assertEqual([r for r in rows if r[2] == "MISSING"], [])
+                with mock.patch.object(coverage, "brief_name", lambda folder: "loop"):
+                    missing = {(r[0], r[1]) for r in coverage.coverage(ROOT, out) if r[2] == "MISSING"}
+                self.assertEqual({pid for pid, f in missing if f == "drawing: the loop's chain"}, set(CASES))
+            finally:
+                tmp.cleanup()
+        self.assertTrue(all(coverage.brief_name(ROOT / "content" / pid) == "loop" for pid in CASES))
+
+    def test_a_field_drawn_in_pieces_is_found_in_the_drawing(self):
+        """A label broken between characters over two <text> lines is not in the page's text as written; check_field
+        finds it in the drawings' labels ("page drawing"), and not when no drawing carries it."""
+        pg = coverage.Page()
+        pg.feed('<svg class="viz viz-timeline viz-n"><text>Supercalifragil</text><text>isticexpialidocious</text></svg>')
+        self.assertEqual(coverage.check_field("timeline[0].text", "Supercalifragilisticexpialidocious", {}, pg),
+                         (True, "page drawing"))
+        self.assertFalse(coverage.check_field("timeline[0].text", "Antidisestablishment", {}, pg)[0])
+
+
 # ---------------------------------------------------------------- provenance
 
 class Texts(HTMLParser):

@@ -132,6 +132,8 @@ USES = [
      [(".viz .num-bg", "fill"), GROUND], 4.5),
     ("diagram outcome on its solid box (.viz .t-on)", (".viz .t-on", "fill"), [(".viz .solid", "fill")], 4.5),
     ("diagram outcome note (.viz .t-onnote)", (".viz .t-onnote", "fill"), [(".viz .solid", "fill")], 4.5),
+    ("diagram first role on its orange block (.viz .t-lead on .viz .lead)", (".viz .t-lead", "fill"),
+     [(".viz .lead", "fill")], 4.5),
     ("diagram answer tag on a solid box (.viz .t-ontag)", (".viz .t-ontag", "fill"), [(".viz .solid", "fill")], 4.5),
 ]
 # marks (non-text, 3:1): (what, mark, edge or None)
@@ -144,6 +146,9 @@ MARKS = [
     ("diagram lane rule (.viz .lane)", (".viz .lane", "stroke"), None),
     ("diagram bar (.viz .bar)", (".viz .bar", "fill"), None),
     ("diagram peak bar (.viz .bar.peak)", (".viz .bar.peak", "fill"), (".viz .bar.peak", "stroke")),
+    ("diagram orange block (.viz .lead)", (".viz .lead", "fill"), (".viz .lead", "stroke")),
+    ("verdict bar, held segment (.viz .seg-held)", (".viz .seg-held", "fill"), None),
+    ("verdict bar, needs-work segment (.viz .seg-work)", (".viz .seg-work", "fill"), (".viz .seg-work", "stroke")),
 ]
 # pairs no page can produce: (what, fg, ground, why it cannot occur, its guard[, the only theme it applies to])
 CANNOT_OCCUR = [

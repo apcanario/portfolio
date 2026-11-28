@@ -76,9 +76,25 @@ class Page(HTMLParser):
         self.stack, self.text, self.by_id, self.hrefs, self.srcs, self.ids = [], [], {}, set(), set(), set()
         self.froms = set()   # data-from: the source path of a habit, kept in the link's attributes
         self.skip = 0
+        # the drawings (row R6): each svg.viz as {"cls", "texts": its <text> labels in order, "rects": rect classes}
+        self.svgs, self._svg, self._in_text = [], 0, False
+
+    def _drawing(self, tag, a, closed):
+        if tag == "svg":
+            if not self._svg and "viz" in (a.get("class") or "").split():
+                self.svgs.append({"cls": a.get("class", ""), "texts": [], "rects": []})
+                self._svg = 0 if closed else 1
+            elif self._svg and not closed:   # an svg inside a drawing
+                self._svg += 1
+        elif self._svg and tag == "rect":
+            self.svgs[-1]["rects"].append(a.get("class", ""))
+        elif self._svg and tag == "text" and not closed:
+            self._in_text = True
+            self.svgs[-1]["texts"].append("")
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        self._drawing(tag, a, False)
         if a.get("href"):
             self.hrefs.add(a["href"])
         if a.get("data-from"):
@@ -96,12 +112,17 @@ class Page(HTMLParser):
 
     def handle_startendtag(self, tag, attrs):
         a = dict(attrs)
+        self._drawing(tag, a, True)
         if a.get("href"):
             self.hrefs.add(a["href"])
         if tag == "img" and a.get("src"):
             self.srcs.add(a["src"])
 
     def handle_endtag(self, tag):
+        if tag == "text":
+            self._in_text = False
+        elif tag == "svg" and self._svg:
+            self._svg -= 1
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == tag:
                 if tag in ("script", "style"):
@@ -112,6 +133,8 @@ class Page(HTMLParser):
     def handle_data(self, data):
         if self.skip:
             return
+        if self._in_text and self._svg:
+            self.svgs[-1]["texts"][-1] += data
         self.text.append(data)
         for _, eid in self.stack:
             if eid:
@@ -122,6 +145,19 @@ class Page(HTMLParser):
 
     def of(self, eid):
         return norm(" ".join(self.by_id.get(eid, [])))
+
+    def drawings(self, cls):
+        """The drawings whose class names `cls` (viz-chain, viz-verdicts, viz-timeline)."""
+        return [d for d in self.svgs if cls in d["cls"].split()]
+
+    def drawn(self):
+        """Every label the page's drawings draw, joined without spaces: a label wrapped (or a word broken between
+        characters) over several <text> lines reads here as written, so a field drawn only in a figure is found."""
+        return compact("".join(t for d in self.svgs for t in d["texts"]))
+
+
+def compact(s):
+    return "".join(html.unescape(s).split()).casefold()
 
 
 def norm(s):
@@ -210,7 +246,51 @@ def check_field(path, value, case, pg, brief=None):
         return plain(str(value)) in brief.of("outcome") and plain(str(value)) in pg.of("outcome"), "brief and deep outcome"
     if re.fullmatch(r"shows\.\w+", path):
         return plain(str(value)) in brief.of("what-this-shows"), "brief what-this-shows"
-    return plain(str(value)) in whole, "page"
+    if plain(str(value)) in whole:
+        return True, "page"
+    drawn = compact(plain(str(value)))   # a field drawn only in a figure (row R6: the timeline from case.toml)
+    return bool(drawn) and (drawn in pg.drawn() or drawn in brief.drawn()), "page drawing"
+
+
+def brief_name(folder):
+    """The diagram the folder's brief draws, by build.brief_diagram_name (the loop unless its phone drawing is wider
+    than viz.NARROW, when another kind stands in); None when none qualifies."""
+    viz = build.hook("viz")
+    md_file = folder / "case.md"
+    md = build.clean(md_file.read_text(encoding="utf-8")) if md_file.exists() else ""
+    return build.brief_diagram_name({"md": md}, build.check_diagrams({"dir": folder}, viz), viz)
+
+
+def drawing_rows(case, loop, pg, brief):
+    """Row R6: the three drawings made from the folder, each checked label by label where a page shows it: the
+    brief's chain (every role's `who`, in order, and nothing else; required while the brief draws the loop: `loop` is
+    the loop's data then, None when there is no loop or the brief draws another diagram, see brief_name), the
+    verdict bar (one segment per decision, the held first, its two labels the counts build.tally gives), the timeline
+    (every [[timeline]] `at` and `text`, nothing else). (field, found, where) each; the bar and the timeline only
+    once a page carries them (rows R7 and R8 place them)."""
+    out = []
+    if loop is not None:
+        names = [r.get("who", "") for r in loop.get("roles", [])]
+        chains = brief.drawings("viz-chain")
+        ok = len(chains) == 1 and compact("".join(chains[0]["texts"])) == compact("".join(names))
+        out.append(("drawing: the loop's chain", ok, "brief svg.viz-chain"))
+    decisions = case.get("decisions", [])
+    for where, page in (("brief", brief), ("deep", pg)):
+        for d in page.drawings("viz-verdicts"):
+            segs = [c for c in d["rects"] if c.startswith("seg-")]
+            held = sum(x.get("verdict") == "held" for x in decisions)
+            work = sum(x.get("verdict") == "needs work" for x in decisions)
+            tally = build.tally(decisions)   # the labels word as tally does: `6 held`, `1 needs work`, `6 need work`
+            said = [norm(f"{v} {w}") for v, w in zip(re.findall(r'<span class="value">(\d+)</span>', tally),
+                                               re.findall(r'<span class="word">([^<]+)</span>', tally))]
+            ok = (segs == ["seg-held"] * held + ["seg-work"] * work and len(segs) == len(decisions)
+                  and [norm(t) for t in d["texts"]] == said)
+            out.append(("drawing: the verdict bar", ok, f"{where} svg.viz-verdicts"))
+        for d in page.drawings("viz-timeline"):
+            labels = compact("".join(d["texts"]))
+            want = compact("".join(str(e.get(k, "")) for e in case.get("timeline", []) for k in ("at", "text")))
+            out.append(("drawing: the timeline", labels == want, f"{where} svg.viz-timeline"))
+    return out
 
 
 def page_of(f):
@@ -263,6 +343,12 @@ def rows_for(folder, site_dir):
             ok = ok and norm(build.brief_caption(data.get("caption", ""))) in brief.of(fid)
             where = f"{fid}, and on the brief"
         add(f"diagrams/{f.name}", ok, where)
+
+    loop_file = folder / "diagrams" / "loop.json"
+    loop = (json.loads(loop_file.read_text(encoding="utf-8")) if loop_file.exists() and brief_name(folder) == "loop"
+            else None)   # the chain is required only while the brief draws the loop (not when another kind stands in)
+    for field, found, where in drawing_rows(case, loop, pg, brief):
+        add(field, found, where)
 
     for f in sorted((folder / "shots").iterdir()) if (folder / "shots").is_dir() else []:
         add(f"shots/{f.name}", f"../shots/{f.name}" in pg.srcs, "deep img")
@@ -395,9 +481,7 @@ def brief_report(root=ROOT, site_dir=None):
                 if n_shot == build.BRIEF_SHOTS:
                     break
         # the brief's one diagram (row R4): its caption as the brief shows it and every label of its data
-        viz = build.hook("viz")
-        name = build.brief_diagram_name({"md": build.clean(md_file.read_text(encoding="utf-8")) if md_file.exists() else ""},
-                                        build.check_diagrams({"dir": folder}, viz), viz)
+        name = brief_name(folder)
         if name:
             dfile = folder / "diagrams" / f"{name}.json"
             draw = dfile.read_text(encoding="utf-8")

@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fixture</title><style>
+:root { --fg: #161614; --bg: #EFECE3; color-scheme: light; }
+:root[data-theme="dark"] { --fg: #ECE8DE; --bg: #131311; color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fg: #ECE8DE; --bg: #131311; color-scheme: dark; } }
+body { margin: 0; padding: 14px; color: var(--fg); background: var(--bg); font: 16px/1.4 sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+.frame { overflow-x: auto; max-width: 100%; }
+.tag { background: #FF5A1F; color: #161614; padding: 2px 4px; }
+.veil { background: rgba(0, 0, 0, 0.04); }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(4px); } }
+.terrain path { animation: drift 8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .terrain path { animation: none; } }
+.viz text { font-family: monospace; fill: var(--fg); }
+.viz .t-label, .viz .t-lead { font-size: 12px; font-weight: 700; }
+.viz .t-lead { fill: #161614; }
+.viz .node { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
+.viz .lead { fill: #FF5A1F; stroke: #161614; stroke-width: 1.5; }
+.viz .wire { fill: none; stroke: var(--fg); stroke-width: 1.5; }
+.viz .head { fill: #FF5A1F; stroke: #161614; stroke-width: 1; }
+figure.diagram { margin: 0; } figure.diagram svg { max-width: none; height: auto; }
+</style></head><body><button class="theme-switch" type="button">Theme</button><script>(function(){var b=document.querySelector(".theme-switch"),r=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)");function cur(){return r.getAttribute("data-theme")||(m.matches?"dark":"light")}b.addEventListener("click",function(){r.setAttribute("data-theme",cur()==="dark"?"light":"dark")})})();</script>
+<h1>Fixture</h1>
+<p>Plain text on its ground. <span class="tag">HELD</span></p>
+<p class="veil">Text on a faint veil.</p>
+<img src="shot.png" alt="A shot" width="300" height="40">
+<figure class="diagram"><div class="frame"><svg class="viz viz-loop viz-brief viz-chain viz-1" viewBox="0 0 288.0 207.0" width="288.0" height="207.0" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A chain of eight roles."><title>A chain of eight roles.</title><desc>Me. Design chat (most capable model). Main chat (Sonnet 5.5). Builder. Reviewer. Fixer. Scripts. Player</desc><g class="box"><rect class="lead" x="18.0" y="8.0" width="30.9" height="40.0"/><text class="t-lead" x="26.0" y="32.3">Me</text></g><g class="box"><rect class="node" x="68.9" y="8.0" width="142.5" height="40.0"/><text class="t-label" x="76.9" y="24.8">Design chat (most</text><text class="t-label" x="76.9" y="39.8">capable model)</text></g><g class="box"><rect class="node" x="18.0" y="70.0" width="179.7" height="25.0"/><text class="t-label" x="26.0" y="86.8">Main chat (Sonnet 5.5)</text></g><g class="box"><rect class="node" x="18.0" y="117.0" width="68.1" height="25.0"/><text class="t-label" x="26.0" y="133.8">Builder</text></g><g class="box"><rect class="node" x="106.1" y="117.0" width="75.5" height="25.0"/><text class="t-label" x="114.1" y="133.8">Reviewer</text></g><g class="box"><rect class="node" x="201.6" y="117.0" width="53.2" height="25.0"/><text class="t-label" x="209.6" y="133.8">Fixer</text></g><g class="box"><rect class="node" x="18.0" y="164.0" width="68.1" height="25.0"/><text class="t-label" x="26.0" y="180.8">Scripts</text></g><g class="box"><rect class="node" x="106.1" y="164.0" width="60.6" height="25.0"/><text class="t-label" x="114.1" y="180.8">Player</text></g><path class="wire" d="M48.9,28.0 L61.9,28.0"/><path class="head" d="M68.9,28.0 L61.9,32.0 L61.9,24.0 Z"/><path class="wire" d="M140.1,48.0 L140.1,59.0 L107.8,59.0 L107.8,63.0"/><path class="head" d="M107.8,70.0 L103.8,63.0 L111.8,63.0 Z"/><path class="wire" d="M107.8,95.0 L107.8,106.0 L52.0,106.0 L52.0,110.0"/><path class="head" d="M52.0,117.0 L48.0,110.0 L56.0,110.0 Z"/><path class="wire" d="M86.1,129.5 L99.1,129.5"/><path class="head" d="M106.1,129.5 L99.1,133.5 L99.1,125.5 Z"/><path class="wire" d="M181.6,129.5 L194.6,129.5"/><path class="head" d="M201.6,129.5 L194.6,133.5 L194.6,125.5 Z"/><path class="wire" d="M228.2,142.0 L228.2,153.0 L52.0,153.0 L52.0,157.0"/><path class="head" d="M52.0,164.0 L48.0,157.0 L56.0,157.0 Z"/><path class="wire" d="M86.1,176.5 L99.1,176.5"/><path class="head" d="M106.1,176.5 L99.1,180.5 L99.1,172.5 Z"/><path class="wire" d="M136.4,189.0 L136.4,203.0 L5.0,203.0 L5.0,28.0 L11.0,28.0"/><path class="head" d="M18.0,28.0 L11.0,32.0 L11.0,24.0 Z"/></svg></div><figcaption>FIG. 01 A chain of eight roles.</figcaption></figure>
+<svg class="terrain" viewBox="0 0 100 20" width="100" height="20" aria-hidden="true"><path d="M0 10 L100 10" stroke="currentColor"/></svg>
+</body></html>

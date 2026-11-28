@@ -239,7 +239,8 @@ class R3(unittest.TestCase):
             svg = re.search(r'<div class="frame"[^>]*>(.*)</div><figcaption>', inner, re.S).group(1)
             self.assertEqual(svg, viz.render(name, data, "brief"), pid)
             self.assertEqual(svg.count("<svg"), 1, pid)
-            self.assertIn('class="viz viz-loop viz-brief viz-1"', svg, pid)
+            self.assertIn('class="viz viz-loop viz-brief viz-chain viz-1"', svg, pid)   # row R6: the chain
+            self.assertLessEqual(float(re.search(r' height="([\d.]+)"', svg).group(1)), viz.CHAIN_MAX_H, pid)
             self.assertLessEqual(float(re.search(r' width="([\d.]+)"', svg).group(1)), viz.BRIEF_W, pid)
             self.assertLessEqual(viz.BRIEF_W, 292 - 4, "the brief's frame is 292 px at 320 px")
             drawn = " ".join(re.findall(r"<text[^>]*>([^<]*)</text>", svg))

@@ -332,6 +332,32 @@ class Content(unittest.TestCase):
                 rep = check.check_folder(ROOT / "content" / fid, sources=check.source_ids(ROOT / "sources.toml"))
                 self.assertEqual([check.fmt(i) for i in rep.items if i["rule"] in rules], [])
 
+    def test_every_chain_within_its_ceiling(self):
+        """Row R6 fix: diagram.chain passes on the five folders, each loop's chain measured at its height, and the
+        rule is the same measure verify.py's rule `diagram` applies (viz.chain_draw at viz.BRIEF_W, viz.CHAIN_MAX_H)."""
+        import json
+        viz = check.viz_module()
+        self.assertIsNotNone(viz)
+        for fid in ("rlx", "academy", "wado-ryu", "rstr", "groovebox"):
+            if not (ROOT / "content" / fid).is_dir():
+                continue
+            with self.subTest(fid=fid):
+                rep = check.check_folder(ROOT / "content" / fid, sources=check.source_ids(ROOT / "sources.toml"))
+                self.assertEqual([check.fmt(i) for i in rep.items if i["rule"] == "diagram.chain"], [])
+                loop = json.loads((ROOT / "content" / fid / "diagrams" / "loop.json").read_text(encoding="utf-8"))
+                _, h, _ = viz.chain_draw([r["who"] for r in loop["roles"]], viz.BRIEF_W)
+                self.assertLessEqual(h, viz.CHAIN_MAX_H)
+
+    def test_check_imports_viz_without_a_cycle(self):
+        """tools/check.py loads tools/viz.py, which imports only the standard library: no cycle, in either order."""
+        for code in ("import check, viz; check.viz_module()", "import viz, check; check.viz_module()"):
+            r = subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, 'tools'); {code}"], cwd=ROOT,
+                               capture_output=True, text=True)
+            with self.subTest(code=code):
+                self.assertEqual(r.returncode, 0, r.stderr)
+        src = (ROOT / "tools" / "viz.py").read_text(encoding="utf-8")
+        self.assertNotRegex(src, r"(?m)^\s*(import|from)\s+(check|build|coverage|verify|gate|fetch)\b")
+
 
 if __name__ == "__main__":
     unittest.main()

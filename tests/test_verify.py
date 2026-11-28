@@ -119,6 +119,24 @@ class Verify(unittest.TestCase):
                         [f["detail"] for f in fails])
         self.assertEqual(self.run_on(FIX / "pass" / "collide-clear"), [])
 
+    def test_chain_height_and_labels(self):
+        """Row R6, rule diagram: a chain past viz.CHAIN_MAX_H units fails, naming its height; the eight-role chain of
+        groovebox's length passes at 320 px; the same chain drawn smaller than its units (labels under 11 px) fails
+        diagram, naming the label, and small with it."""
+        fails = self.run_on(FIX / "fail" / "diagram-chain-tall", widths=(320, 1280))
+        self.assertTrue(fails and all(f"over {verify.CHAIN_MAX_H}" in f["detail"] for f in fails), fails)
+        self.assertEqual(self.run_on(FIX / "pass" / "diagram-chain", widths=(320, 412, 1280)), [])
+        import shutil
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            site = pathlib.Path(tmp) / "s"
+            shutil.copytree(FIX / "pass" / "diagram-chain", site)
+            f = site / "index.html"
+            f.write_text(f.read_text().replace("</style>", "figure.diagram svg { width: 200px; }</style>", 1))
+            fails = self.run_on(site, widths=(320,))
+            self.assertEqual({x["rule"] for x in fails}, {"diagram", "small"}, fails)
+            self.assertTrue(any('the label "Me"' in x["detail"] for x in fails if x["rule"] == "diagram"), fails)
+
     def test_parallel_workers_agree(self):
         """Without a browser of the caller's, run() deals the pages and widths to workers of their own; the result is
         the one the single browser gives."""

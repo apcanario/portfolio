@@ -1,0 +1,35 @@
+{
+  "kind": "loop",
+  "caption": "Who does what, seven roles with long names.",
+  "source": "this fixture",
+  "roles": [
+    {
+      "who": "Me",
+      "job": "Check"
+    },
+    {
+      "who": "Role 0 with a long name",
+      "job": "Check"
+    },
+    {
+      "who": "Role 1 with a long name",
+      "job": "Check"
+    },
+    {
+      "who": "Role 2 with a long name",
+      "job": "Check"
+    },
+    {
+      "who": "Role 3 with a long name",
+      "job": "Check"
+    },
+    {
+      "who": "Role 4 with a long name",
+      "job": "Check"
+    },
+    {
+      "who": "Role 5 with a long name",
+      "job": "Check"
+    }
+  ]
+}

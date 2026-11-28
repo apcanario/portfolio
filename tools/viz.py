@@ -26,6 +26,11 @@ The kinds and their data (docs/CONTRACT.md):
 
 Every diagram also carries "caption" and "source"; a diagram without either stops the build (VizError names it).
 
+Row R6 adds two drawings that no file of diagrams/ holds: render(name, loop, "brief") draws the loop as a chain
+(svg.viz-chain: the roles' who left to right, wrapping, the first an orange block, the return to the first), at most
+CHAIN_MAX_H units tall on the five folders; render_verdicts(decisions) draws case.toml's [[decisions]] as one bar
+(svg.viz-verdicts). build.timeline_diagram feeds case.toml's [[timeline]] to the timeline kind.
+
 Every word a diagram draws is read from its data: a label, a note, a value as written, a state, or one of UI_WORDS
 (the yes and no of a decision branch, which are the data's own keys; the order number of a role or a step). Text is
 drawn at 11 px or more (MIN_TEXT) and shown as written (the theme transforms no diagram text). It is measured per
@@ -73,7 +78,12 @@ R_NUM = ("t-num", 11, 0.04, 14)
 R_LINK = ("t-link", 11, 0.0, 13.5)
 R_ON = ("t-on", 12, 0.0, 15)
 R_ONNOTE = ("t-onnote", 11, 0.0, 14)
-ROLES = (R_LABEL, R_NOTE, R_BODY, R_TAG, R_NUM, R_LINK, R_ON, R_ONNOTE)
+R_LEAD = ("t-lead", 12, 0.0, 15)     # a name on its orange block (the chain's first role, the needs-work count)
+ROLES = (R_LABEL, R_NOTE, R_BODY, R_TAG, R_NUM, R_LINK, R_ON, R_ONNOTE, R_LEAD)
+# Row R6 (PLAN §5): the brief's loop is a chain at most CHAIN_MAX_H units tall at BRIEF_W wide (tests, verify.py rule
+# diagram); the verdict bar is drawn from case.toml's [[decisions]], one segment per decision, held first.
+CHAIN_MAX_H = 260
+VERDICTS = ("held", "needs work")
 WIDE_EM = 1.1     # a wide (East Asian W/F) or emoji character, drawn by a fallback face: about 1 em, with a margin
 
 
@@ -634,9 +644,9 @@ def loop(d, where):
 # ---------------------------------------------------------------- the brief's compact drawing
 
 def compact_draw(names, Wd, loop_back):
-    """The brief's compact drawing: one box per item, its order number and its name (no other field), top to bottom,
-    an arrow from each to the next; with loop_back, a return on the right from the last to the first. Wd units wide
-    (BRIEF_W: it fits the brief's frame from a 320 px phone), so it never scrolls."""
+    """The brief's compact drawing of a flow: one box per item, its order number and its name (no other field), top
+    to bottom, an arrow from each to the next; with loop_back, a return on the right from the last to the first. Wd
+    units wide (BRIEF_W: it fits the brief's frame from a 320 px phone), so it never scrolls."""
     RAIL = 26 if loop_back else 0
     BW = Wd - 16 - RAIL
     x = 8
@@ -662,12 +672,166 @@ def compact_draw(names, Wd, loop_back):
     return Wd, y - GAP + 8, "".join(body)
 
 
+# The chain (row R6): the loop's roles by name, left to right, wrapping to as many rows as it needs; an arrow between
+# each pair (across a row, and from the end of a row down to the start of the next) and the return from the last to
+# the first, down past the last row, up a rail on the left and into the first box from its left. The first role is
+# the orange block. Each name is wrapped inside its box at the widest text width that gives the shortest drawing
+# (ties: the fewest lines), so a long name takes two or three lines rather than a row of its own; no name is cut.
+CHAIN_X0 = 18     # the first box's left edge: the rail runs at CHAIN_RAIL, the return's arrow has the rest
+CHAIN_RAIL = 5
+CHAIN_PADX, CHAIN_PADV = 8, 5
+CHAIN_GX, CHAIN_GY = 20, 22    # between two boxes of a row (an arrow), between two rows (the turn)
+CHAIN_FOOT = 14                # under the last row: the return's run to the rail
+
+
+def _chain_rows(names, Wd, mw):
+    """[(row: [(lines, w)], h)] with each name wrapped to mw, packed greedily into rows Wd units wide."""
+    avail = Wd - CHAIN_X0 - 4
+    rows, cur, x = [], [], 0
+    for name in names:
+        lines = balanced(name, R_LABEL, mw)
+        w = width(lines, R_LABEL) + 2 * CHAIN_PADX
+        if cur and x + CHAIN_GX + w > avail:
+            rows.append(cur)
+            cur, x = [], 0
+        x += (CHAIN_GX if cur else 0) + w
+        cur.append((lines, w))
+    rows.append(cur)
+    return [(r, max(len(ln) for ln, _ in r) * R_LABEL[3] + 2 * CHAIN_PADV) for r in rows]
+
+
+def _chain_height(rows, back):
+    return 8 + sum(h for _, h in rows) + CHAIN_GY * (len(rows) - 1) + (CHAIN_FOOT if back else 0) + 4
+
+
+def chain_layout(names, Wd=BRIEF_W):
+    """The rows of the chain. The text width of a box is tried from the widest it may take down to five characters,
+    one character at a time; of the drawings within CHAIN_MAX_H the one with the least height plus a line's height
+    for every line of text wins (a name wraps only where that saves a row), then the fewest lines, then the widest
+    text; when none is within CHAIN_MAX_H, the shortest (tests and verify.py report it)."""
+    step = R_LABEL[1] * MONO
+    widest = Wd - CHAIN_X0 - 4 - 2 * CHAIN_PADX
+    fits, short = None, None
+    k = 0
+    while widest - k * step >= 5 * step or k == 0:
+        rows = _chain_rows(names, Wd, widest - k * step)
+        h = _chain_height(rows, len(names) > 1)
+        lines = sum(len(ln) for r, _ in rows for ln, _ in r)
+        if h <= CHAIN_MAX_H and (fits is None or (h + R_LABEL[3] * lines, lines) < fits[0]):
+            fits = ((h + R_LABEL[3] * lines, lines), rows)
+        if short is None or (h, lines) < short[0]:
+            short = ((h, lines), rows)
+        k += 1
+    return (fits or short)[1]
+
+
+def chain_draw(names, Wd=BRIEF_W):
+    back = len(names) > 1
+    rows = chain_layout(names, Wd)
+    boxes, y = [], 8
+    for r, h in rows:
+        x = CHAIN_X0
+        for lines, w in r:
+            boxes.append((lines, x, y, w, h))
+            x += w + CHAIN_GX
+        y += h + CHAIN_GY
+    body = []
+    starts = set()
+    k = 0
+    for r, _ in rows:
+        starts.add(k)
+        k += len(r)
+    for k, (lines, x, top, w, h) in enumerate(boxes):
+        lead = k == 0
+        role = R_LEAD if lead else R_LABEL
+        ty = top + (h - len(lines) * R_LABEL[3]) / 2
+        body.append(box(text(lines, role, x + CHAIN_PADX, ty), rect("lead" if lead else "node", x, top, w, h)))
+    for k in range(len(boxes) - 1):
+        _, x, top, w, h = boxes[k]
+        _, nx, ntop, nw_, nh = boxes[k + 1]
+        if k + 1 in starts:   # the turn: down from this box, along the gap between the rows, down into the next
+            mid = top + h + CHAIN_GY / 2
+            body.append(arrow([(x + w / 2, top + h), (x + w / 2, mid), (nx + nw_ / 2, mid), (nx + nw_ / 2, ntop)]))
+        else:
+            body.append(arrow([(x + w, top + h / 2), (nx, ntop + nh / 2)]))
+    if back:
+        _, x, top, w, h = boxes[-1]
+        _, fx, ftop, fw, fh = boxes[0]
+        low = top + h + CHAIN_FOOT
+        body.append(arrow([(x + w / 2, top + h), (x + w / 2, low), (CHAIN_RAIL, low), (CHAIN_RAIL, ftop + fh / 2),
+                           (fx, ftop + fh / 2)]))
+    return Wd, _chain_height(rows, back), "".join(body)
+
+
 def brief(d, where):
-    """The compact drawing of a diagram whose kind is in BRIEF_FIELDS: its items' names, from the data, nothing else."""
+    """The compact drawing of a diagram whose kind is in BRIEF_FIELDS: its items' names, from the data, nothing else.
+    A loop is the chain (row R6); a flow the column of numbered boxes (row R4)."""
     key, field = BRIEF_FIELDS[d["kind"]]
     names = [it[field] for it in d[key]]
-    w, h, b = compact_draw(names, BRIEF_W, d["kind"] == "loop")
+    if d["kind"] == "loop":
+        w, h, b = chain_draw(names, BRIEF_W)
+        return [("viz-brief viz-chain viz-1", w, h, b)]
+    w, h, b = compact_draw(names, BRIEF_W, False)
     return [("viz-brief viz-1", w, h, b)]
+
+
+# ---------------------------------------------------------------- the verdict bar (row R6, from case.toml)
+
+def verdict_counts(decisions):
+    """(held, needs work): the two counts the bar draws, as build.tally counts them."""
+    return (sum(d.get("verdict") == "held" for d in decisions), sum(d.get("verdict") == "needs work" for d in decisions))
+
+
+def verdict_labels(decisions):
+    """The bar's two labels, worded as build.tally words them: `6 held`, `1 needs work`, `6 need work`."""
+    held, work = verdict_counts(decisions)
+    return f"{held} held", f"{work} {'needs work' if work == 1 else 'need work'}"
+
+
+SEG_MIN = 1       # units: the narrowest segment of the verdict bar; more decisions than fit stop the drawing
+
+
+def verdicts_draw(decisions, Wd, where="case.toml [[decisions]]"):
+    held, work = verdict_counts(decisions)
+    count = held + work
+    GAP, BH, X = 2, 16, 8
+    sw = (Wd - 2 * X - GAP * (count - 1)) / count
+    if sw < SEG_MIN:
+        most = int((Wd - 2 * X + GAP) // (SEG_MIN + GAP))
+        fail(where, f"{count} decisions do not fit one bar {n(Wd)} units wide: a segment would be {n(sw)} units, "
+             f"under {SEG_MIN}; at most {most} fit")
+    body = []
+    for k in range(count):
+        cls = "seg-held" if k < held else "seg-work"
+        body.append(rect(cls, X + k * (sw + GAP), 8, sw, BH))
+    top = 8 + BH + 6
+    labels = []
+    for s, cls, trole, anchor in zip(verdict_labels(decisions), ("solid", "lead"), (R_ON, R_LEAD), ("start", "end")):
+        w = tw(s, trole) + 12
+        x = X if anchor == "start" else Wd - X - w
+        labels.append(box(text([s], trole, x + 6, top + 2), rect(cls, x, top, w, trole[3] + 4)))
+    return Wd, top + R_LEAD[3] + 4 + 8, "".join(body) + "".join(labels)
+
+
+def render_verdicts(decisions, where="case.toml [[decisions]]", Wd=BRIEF_W):
+    """case.toml's [[decisions]] -> one svg.viz.viz-verdicts.viz-1, Wd units wide: one segment per decision, the held
+    first in ink, then the needs-work in orange, and the two counts as its labels (`6 held`, `6 need work`, worded
+    as build.tally words them: `1 needs work`), the held one under the bar's start on an ink block, the needs-work
+    one under its end on an orange block. Its title and aria-label are those labels; its desc each decision's verdict
+    and title in the order drawn. No file of diagrams/ holds it (a copy of the decisions would drift)."""
+    if not isinstance(decisions, list) or not decisions:
+        fail(where, "a verdict bar needs decisions")
+    for d in decisions:
+        if not isinstance(d, dict):
+            fail(where, f"a decision must be a table: {d!r:.90}")
+        if d.get("verdict") not in VERDICTS:
+            fail(where, f'a decision\'s verdict is {d.get("verdict")!r}; it is one of {", ".join(VERDICTS)}')
+    order = [d for d in decisions if d["verdict"] == "held"] + [d for d in decisions if d["verdict"] == "needs work"]
+    desc = ". ".join(f'{d["verdict"]}: {d["title"]}' if isinstance(d.get("title"), str) and d["title"].strip()
+                     else d["verdict"] for d in order)
+    w, h, b = verdicts_draw(decisions, Wd, where)
+    frame_ = {"caption": ". ".join(verdict_labels(decisions))}
+    return svg("verdicts", "viz-1", w, h, b, frame_, desc)
 
 
 # ---------------------------------------------------------------- flow

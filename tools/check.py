@@ -54,6 +54,9 @@ Errors exit 1; warnings never fail. The rules, by id:
                               kind's shape, and is drawn by tools/viz.py; `ia` is a sitemap, `loop` a loop, and at
                               least one decision exists; a decision diagram is named in Strategy, `ia` in Product,
                               `loop` in Orchestration
+  diagram.chain               the brief's chain of diagrams/loop.json (tools/viz.py chain_draw, BRIEF_W = 288 units
+                              wide) is at most CHAIN_MAX_H (260) units tall: tools/verify.py's rule `diagram` fails
+                              the site on a taller one, so the folder fails here first (row R6)
   link.https                  every link in case.toml, case.md and diagrams/ is https
   encoding                    a text file (by extension: .md .toml .json .txt .svg ...) is UTF-8 without a BOM and
                               without a NUL byte; the finding names the byte offset and the line
@@ -124,7 +127,8 @@ RULES = ("toml.parse", "toml.required", "toml.type", "toml.unknown", "id.folder"
          "md.headings", "md.extras", "md.html", "md.words", "md.diagram", "image.exists", "image.format",
          "image.width", "image.size", "image.alt", "image.title", "image.mockup", "image.version", "image.phone",
          "diagram.parse", "diagram.kind", "diagram.caption", "diagram.source", "diagram.shape", "diagram.draw",
-         "diagram.ia", "diagram.loop", "diagram.decision", "diagram.place", "link.https", "encoding", "denylist")
+         "diagram.ia", "diagram.loop", "diagram.decision", "diagram.place", "diagram.chain", "link.https", "encoding",
+         "denylist")
 
 S, B, L, D = str, bool, list, dict
 DATE = "date"
@@ -1177,6 +1181,9 @@ def check_diagrams(folder, rep, named, viz):
                 viz.render(f.stem, json.loads(text))
             except ValueError as e:
                 rep.error(f, 1, "diagram.draw", f"tools/viz.py cannot draw it: {e}", folder)
+            else:
+                if f.stem == "loop" and kind == "loop":
+                    check_chain(f, data, rep, folder, viz)
     unread = {k for k, v in kinds.items() if v is None}
     if kinds.get("ia") != "sitemap" and "ia" not in unread:
         rep.error(d / "ia.json", 1, "diagram.ia", "every folder has a sitemap named ia (diagrams/ia.json)"
@@ -1187,6 +1194,19 @@ def check_diagrams(folder, rep, named, viz):
     if "decision" not in kinds.values():
         rep.error(d, 1, "diagram.decision", "every folder has at least one decision diagram", folder)
     return kinds
+
+
+def check_chain(f, data, rep, folder, viz):
+    """Row R6: the brief draws the loop as a chain (viz.chain_draw at viz.BRIEF_W units wide), and tools/verify.py's
+    rule `diagram` fails the whole site on a chain over viz.CHAIN_MAX_H units tall. The same height is measured here
+    against the folder, so a fetched folder whose roles are too long fails its own check (tools/gate.py keeps its
+    last snapshot) instead of the site's verify."""
+    names = [r["who"] for r in data["roles"]]
+    _, h, _ = viz.chain_draw(names, viz.BRIEF_W)
+    if h > viz.CHAIN_MAX_H + 0.05:
+        rep.error(f, jline(data, "roles"), "diagram.chain",
+                  f"the brief's chain of the loop's {len(names)} roles is {h:.1f} units tall at {viz.BRIEF_W} wide, "
+                  f"over {viz.CHAIN_MAX_H}: shorten the roles' who or draw fewer roles", folder)
 
 
 def check_place(folder, kinds, named, heads, rep):

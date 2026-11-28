@@ -324,7 +324,8 @@ class Pages(unittest.TestCase):
 
 # ---------------------------------------------------------------- in Chrome
 
-CHROME = "/usr/bin/google-chrome"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _browser import CHROME  # noqa: E402
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:   # pragma: no cover
@@ -332,7 +333,7 @@ except ImportError:   # pragma: no cover
 PHONE = (412, 915)      # the phone the brief is measured on: one screen and a half is 1.5 x 915 px
 
 
-@unittest.skipUnless(sync_playwright and os.path.exists(CHROME), "needs Playwright and Chrome")
+@unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Browser(unittest.TestCase):
     """The brief fits one phone screen and a half at 412 px (from the top of the page, bar included) in both themes;
     no page scrolls sideways at 360, 412, 768 or 1280 px."""

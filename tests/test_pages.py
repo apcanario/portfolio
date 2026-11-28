@@ -448,14 +448,15 @@ class Every(unittest.TestCase):
 
 # ---------------------------------------------------------------- print, in Chrome
 
-CHROME = "/usr/bin/google-chrome"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _browser import CHROME  # noqa: E402
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:   # pragma: no cover
     sync_playwright = None
 
 
-@unittest.skipUnless(sync_playwright and os.path.exists(CHROME), "needs Playwright and Chrome")
+@unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Print(unittest.TestCase):
     """The CV saves as one A4 page from Chrome, in either theme, with no clipped line; the bar is not printed."""
 

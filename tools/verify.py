@@ -29,7 +29,8 @@ The rules, by id:
              image fail)
   measure    reading text keeps a readable line: no line of a paragraph of reading text (p, li, dd, blockquote,
              figcaption, td set in a proportional face, not uppercase) holds more than MEASURE (80) characters,
-             counted word by word from where each word is drawn
+             counted word by word from where each word is drawn, its spaces collapsed to one, in the page's own web
+             fonts (a face that did not load fails: a fallback face differs from host to host)
   small      no text under MIN_PX (11 px) on screen: each element's own text at its computed size, an SVG text at its
              size times the drawing's scale (getScreenCTM), unless the site's theme.css names a minimum for it in a
              comment line `@min <px>px <selector>` (then that minimum holds for the elements the selector matches)
@@ -109,12 +110,17 @@ def pages_of(site):
     return out
 
 
+# the page's web fonts are waited for one by one (fonts.ready alone can settle before a face starts loading on a slow
+# host); a face that failed is returned, so a line is never counted in whatever fallback face the host has installed
 PREP = """async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.fonts].filter(f => f.status === 'loading').map(f => f.loaded.catch(() => null)));
   await document.fonts.ready;
   const imgs = [...document.images];
   for (const i of imgs) { i.loading = 'eager'; }
   await Promise.all(imgs.map(i => i.decode().catch(() => null)));
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return [...new Set([...document.fonts].filter(f => f.status === 'error').map(f => f.family.replace(/["']/g, '')))];
 }"""
 
 COMMON = r"""
@@ -235,7 +241,15 @@ for (const el of document.body.querySelectorAll('p, li, dd, blockquote, figcapti
   out.n.measure++;
   const fs = parseFloat(cs.fontSize);
   if (el.getBoundingClientRect().width < arg.measure * fs * 0.3) continue;   // cannot hold that many characters
-  const lines = new Map();
+  // a line is the drawn rects whose vertical middles fall within one another's box (not a rounded y, which can split
+  // or join a line on a sub-pixel shift between hosts); a word counts its characters with its spaces collapsed to one
+  const lines = [];
+  const add = (r, c) => {
+    const mid = (r.top + r.bottom) / 2;
+    const l = lines.find(l => mid >= l.top && mid <= l.bottom);
+    if (l) { l.c += c; l.top = Math.min(l.top, r.top); l.bottom = Math.max(l.bottom, r.bottom); }
+    else lines.push({top: r.top, bottom: r.bottom, c});
+  };
   for (const n of textNodes(el)) {
     // only the element's own lines: text in a block of its own inside it (a p in an li, a grid cell) is not
     // on them, and is measured as that block if it is reading text
@@ -244,16 +258,14 @@ for (const el of document.body.querySelectorAll('p, li, dd, blockquote, figcapti
     if (blk !== el) continue;
     const re = /\S+\s*/g; let m;
     while ((m = re.exec(n.nodeValue))) {
-      const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].trimEnd().length);
+      const word = m[0].trimEnd().length, chars = word + (word < m[0].length ? 1 : 0);
+      const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + word);
       const rs = [...rg.getClientRects()].filter(r => r.width > 0);
       const total = rs.reduce((s, r) => s + r.width, 0);
-      for (const r of rs) {   // a word broken at its hyphen counts on each line its share of characters
-        const key = Math.round((r.top + r.bottom) / 2 / 4);
-        lines.set(key, (lines.get(key) || 0) + m[0].length * r.width / total);
-      }
+      for (const r of rs) add(r, chars * r.width / total);   // a word broken at its hyphen: its share on each line
     }
   }
-  const most = Math.round(Math.max(0, ...[...lines.values()].map(v => v - 1)));
+  const most = Math.round(Math.max(0, ...lines.map(l => l.c - 1)));
   if (most > arg.measure)
     out.measure.push(`${sel(el)}: a line of ${most} characters ("${el.textContent.trim().slice(0, 40)}"), more than ${arg.measure}`);
 }
@@ -498,7 +510,10 @@ def check_page(browser, base, path, width, theme, switch, named=()):
                 b.click()
             if page.evaluate("() => document.documentElement.getAttribute('data-theme')") != theme:
                 found["contrast"].append(f"the theme switch did not reach {theme}")
-        page.evaluate(PREP)
+        for fam in page.evaluate(PREP):
+            # a face from another host is the hosts rule's failure (its request is blocked); one of the site's own failed
+            if not any(h.startswith("font request") for h in found["hosts"]):
+                found["measure"].append(f"the web font {fam} did not load: lines would be counted in a fallback face")
         mins, scroll = (named["min"], named["scroll"]) if isinstance(named, dict) else (named, [])
         lay = page.evaluate(LAYOUT, {"measure": MEASURE, "minPx": MIN_PX, "named": [list(x) for x in mins], "scroll": scroll,
                                      "shotMin": SHOT_MIN})

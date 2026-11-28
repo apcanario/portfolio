@@ -29,7 +29,8 @@ import viz  # noqa: E402
 
 SVG = "{http://www.w3.org/2000/svg}"
 REAL = sorted(ROOT.glob("content/*/diagrams/*.json"))
-CHROME = "/usr/bin/google-chrome"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _browser import CHROME  # noqa: E402
 LONG = "Supercalifragilisticexpialidociousandthensomemorewithoutanyspaceatall"
 
 
@@ -776,7 +777,7 @@ PROBE = r"""
 """
 
 
-@unittest.skipIf(sync_playwright is None or not os.path.exists(CHROME), "needs Playwright and Chrome")
+@unittest.skipIf(sync_playwright is None or not CHROME, "needs Playwright and Chrome")
 class Browser(unittest.TestCase):
     """All fifteen diagrams at 360 and 1280 px, light and dark, in Chrome with the theme's fonts: no text or shape
     outside its svg's viewBox, no text outside its box, no frame wider than the page, no page that scrolls sideways.

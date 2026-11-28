@@ -342,6 +342,8 @@ UI = (
     "Case", "Brief", "Me", "AI", "Stack", "State", "Key decisions", "Trade-off",
     # case: the brief's own bands and the tab bar (row R3)
     "Deep dive", "Shots", "of", "shots", "Mockup", "held", "need work", "needs work", "parts", "words", "Contents",
+    # case: the brief's diagram cell (row R4; its "Source" links the whole figure on the deep page)
+    "Process",
     # case: story
     "What it is", "Why", "Insight", "Role", "Model", "Checks", "Source",
     # case: review, outcome, what this shows
@@ -965,7 +967,87 @@ def tally(decisions):
             f'<span class="value">{work}</span> <span class="word">{"needs work" if work == 1 else "need work"}</span>')
 
 
-def brief_body(p, prev, nxt, site, deep_words):
+# The brief's one diagram (row R4, Pedro, 28 Nov 2026: "introduce a little more diagrams ... to showcase process
+# diagrammatically instead of text"): the project's own `loop` (PLAN §5: every project carries one; how its work runs).
+# If a project had none, or its phone drawing were wider than viz.NARROW (so no phone shows it whole), the brief would
+# show instead the first diagram in case.md's order whose kind draws a process and whose phone drawing fits:
+# BRIEF_KINDS, in that order of preference. No sitemap (screens, not a process), no compare or timeline.
+BRIEF_KINDS = ("loop", "flow", "states", "system", "decision")
+
+
+def first_sentence(text):
+    """The caption's first sentence (its title: "How one build chat runs."), the brief's one-line caption."""
+    m = re.match(r"\s*(.+?[.!?])(?=\s|$)", text, re.S)
+    return (m.group(1) if m else text).strip()
+
+
+# The brief's caption (row R4 fix: rlx's first sentence alone, "How one v1 build chat ran.", showed a retired process
+# without the sentence that says so): the caption's sentences from the first, as many as BRIEF_CAPTION_SENTENCES and
+# no more than BRIEF_CAPTION_CHARS characters in all; the first sentence always, whatever its length. Never a cut
+# sentence: the whole caption is on the deep page.
+BRIEF_CAPTION_SENTENCES = 2
+BRIEF_CAPTION_CHARS = 220
+
+
+def sentences(text):
+    """The sentences of a caption, in order, each ending in its . ! or ? (the last may have none)."""
+    return [m.group(0).strip() for m in re.finditer(r"\S.*?(?:[.!?](?=\s|$)|$)", text.strip(), re.S) if m.group(0).strip()]
+
+
+def brief_caption(text):
+    """The caption the brief's figure carries, by the rule above."""
+    parts = sentences(text) or [text.strip()]
+    out = parts[:1]
+    for s in parts[1:BRIEF_CAPTION_SENTENCES]:
+        if len(" ".join(out + [s])) > BRIEF_CAPTION_CHARS:
+            break
+        out.append(s)
+    return " ".join(out)
+
+
+def phone_width(svg):
+    """The width of a drawing's phone version (svg.viz-n, or the one drawing svg.viz-1), in units; None if neither."""
+    m = re.search(r'<svg class="viz [^"]*\bviz-[n1]\b[^"]*" viewBox="[^"]*" width="([\d.]+)"', svg)
+    return float(m.group(1)) if m else None
+
+
+def brief_diagram_name(p, drawn, viz):
+    """The name of the diagram the brief shows, by the rule above; None when the project has none that qualifies."""
+    order = [n for n in re.findall(r"```diagram\s*\n\s*([\w-]+)", p.get("md", "")) if n in drawn]
+    order += [n for n in sorted(drawn) if n not in order]
+
+    def fits(n):
+        w = phone_width(drawn[n][1]) if viz else None
+        return w is None or w <= viz.NARROW + 0.05
+
+    for kind in BRIEF_KINDS:
+        for n in (["loop"] if kind == "loop" and "loop" in drawn else []) + [m for m in order if m != "loop"]:
+            if drawn[n][0].get("kind") == kind and fits(n):
+                return n
+    return None
+
+
+def brief_figure(p, viz):
+    """The brief's diagram as its own cell (after the shots): its compact drawing (viz.render mode "brief": the step
+    names and the arrows, BRIEF_W units, so it fits the frame from a 320 px phone) and its caption by brief_caption,
+    after FIG. 01; the full drawing, the whole caption and its source are under the same figure on the deep page
+    (#fig-<name>), linked from the cell's head."""
+    drawn = check_diagrams(p, viz)
+    name = brief_diagram_name(p, drawn, viz)
+    if not name:
+        return ""
+    data, _ = drawn[name]
+    svg = viz.render(name, data, "brief")
+    tab = ' tabindex="0"' if scrolls(svg, viz) else ""
+    return (f'<section class="cell c-fig" id="process"><h2 class="sub">Process <span class="r">'
+            f'<a href="deep/#fig-{esc(name)}">Source</a></span></h2>'
+            f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{esc(data.get("kind", ""))}">'
+            f'<div class="frame" role="group"{tab} aria-label="FIG. 01">{svg}</div>'
+            f'<figcaption><span class="fig-n">FIG. 01</span> {esc(brief_caption(data["caption"]))}</figcaption>'
+            f'</figure></section>')
+
+
+def brief_body(p, prev, nxt, site, deep_words, viz=None):
     c = p["case"]
     decisions = c.get("decisions", [])
     stats = "".join(f'<li><span class="value">{inline(s.get("value", ""))}</span> '
@@ -1008,6 +1090,7 @@ def brief_body(p, prev, nxt, site, deep_words):
         "role": dl([("Me", inline(role.get("me", ""))), ("AI", inline(role.get("ai", ""))),
                     ("Stack", inline(role.get("stack", ""))), ("State", inline(role.get("state", "")))], "role"),
         "key_decisions": keys,
+        "figure": brief_figure(p, viz),
         "links": f'<ul class="links">{links}</ul>' if links else "",
         "shots": shots,
         "outcome": runin([("Result", inline(out.get("result", ""))), ("Evidence", inline(out.get("evidence", ""))),
@@ -1029,7 +1112,7 @@ def case_pages(p, prev, nxt, topo, viz, site=None):
     c = p["case"]
     deep = deep_body(p, prev, nxt, topo, viz, site)
     words = words_in(deep[deep.index("</nav>") + 6:])   # the reader's words, the tab bar left out
-    brief = brief_body(p, prev, nxt, site, words)
+    brief = brief_body(p, prev, nxt, site, words, viz)
     share = share_shot(p)
     name_kind = [x for x in (name_of(p), c.get("kind", "")) if x]
     title = " · ".join(name_kind + [x for x in (site.get("title", ""),) if x])

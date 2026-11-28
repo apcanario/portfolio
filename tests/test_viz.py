@@ -391,6 +391,74 @@ class Geometry(unittest.TestCase):
                 self.assertLessEqual(float(n.get("width")), 332)
 
 
+class BriefMode(unittest.TestCase):
+    """Row R4 fix: render(name, data, "brief"), the brief's compact drawing, declared by viz.BRIEF_FIELDS: per kind,
+    the one field of each item it draws. One svg.viz-brief.viz-1, BRIEF_W units (it fits the 292 px frame of a 320 px
+    phone), its names in order and nothing else of the data; its desc is those names. A kind without a compact
+    drawing draws its phone drawing alone, as viz-1."""
+
+    def brief(self, data, name="fixture"):
+        return viz.render(name, copy.deepcopy(data), "brief")
+
+    def test_declared_as_data(self):
+        self.assertEqual(viz.BRIEF_FIELDS, {"loop": ("roles", "who"), "flow": ("steps", "label")})
+        self.assertLessEqual(viz.BRIEF_W, 292 - 4)
+        with self.assertRaises(viz.VizError):
+            viz.render("x", copy.deepcopy(FIXTURES["loop"]), "tiny")
+
+    def test_names_only_in_order(self):
+        cases = [(n, d) for n, d in FIXTURES.items() if d["kind"] in viz.BRIEF_FIELDS]
+        cases += [(str(f), json.loads(f.read_text(encoding="utf-8"))) for f in REAL]
+        cases = [(n, d) for n, d in cases if d["kind"] in viz.BRIEF_FIELDS]
+        self.assertTrue(any(d["kind"] == "flow" for _, d in cases) and any(d["kind"] == "loop" for _, d in cases))
+        for name, data in cases:
+            with self.subTest(name):
+                out = drawings(self.brief(data, name))
+                self.assertEqual(len(out), 1)
+                cls, root = out[0]
+                self.assertEqual(cls, f"viz viz-{data['kind']} viz-brief viz-1")
+                self.assertLessEqual(float(root.get("width")), viz.BRIEF_W)
+                key, field = viz.BRIEF_FIELDS[data["kind"]]
+                names = [it[field] for it in data[key]]
+                labels = [t.text for t in root.iter(SVG + "text") if t.get("class") == "t-label"]
+                self.assertEqual(" ".join(labels).replace(" ", ""), "".join(names).replace(" ", ""))
+                nums = [t.text for t in root.iter(SVG + "text") if t.get("class") == "t-num"]
+                self.assertEqual(nums, list(viz.ORDINALS[:len(names)]))
+                self.assertEqual(root.find(SVG + "desc").text, ". ".join(names))
+                self.assertEqual(len(root.findall(f".//{SVG}path[@class='head']")),
+                                 len(names) - 1 + (1 if data["kind"] == "loop" and len(names) > 1 else 0))
+                for t in root.iter(SVG + "text"):   # inside the drawing, by viz's own measure
+                    x0, y0, x1, y1 = extent(t)
+                    self.assertTrue(x0 >= -0.5 and x1 <= float(root.get("width")) + 0.5, t.text)
+
+    def test_compact_is_short(self):
+        """The real loops: at most 22 units a row on average, the tallest (eight roles) under 360 units."""
+        for f in REAL:
+            data = json.loads(f.read_text(encoding="utf-8"))
+            if data["kind"] != "loop":
+                continue
+            (_, root), = drawings(self.brief(data, str(f)))
+            with self.subTest(str(f)):
+                self.assertLess(float(root.get("height")), 360)
+                self.assertLess(float(root.get("height")) / len(data["roles"]), 46)
+
+    def test_other_kinds_draw_their_phone_drawing_alone(self):
+        for kind in ("sitemap", "decision", "states", "system", "timeline", "compare"):
+            data = FIXTURES[kind]
+            full = drawings(render(data, kind))
+            out = drawings(self.brief(data, kind))
+            with self.subTest(kind):
+                self.assertEqual(len(out), 1)
+                self.assertTrue(out[0][0].endswith(" viz-1"))
+                self.assertEqual(out[0][1].get("width"), full[0][1].get("width"))
+
+    def test_brief_mode_checks_the_data_in_full(self):
+        bad = copy.deepcopy(FIXTURES["loop"])
+        bad["roles"][0]["extra"] = "x"
+        with self.assertRaises(viz.VizError):
+            self.brief(bad)
+
+
 class Page(unittest.TestCase):
     def test_figures_are_numbered_and_framed(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -138,8 +138,14 @@ class R3(unittest.TestCase):
             for t in keys:
                 self.assertIn(coverage.plain(t), pg.of("key-decisions"), pid)
             self.assertEqual(html.count('<span class="label">Trade-off</span>'), len(keys), pid)
+            # the evidence trail is the deep page's (row R4 fix: the brief's length); the brief links the deep page
+            deep = coverage.Page()
+            deep.feed((self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8"))
             for e in c["evidence"]:
-                self.assertIn(e["url"], pg.hrefs, pid)
+                self.assertNotIn(e["url"], pg.hrefs, f"{pid}: the evidence trail is the deep page's")
+                self.assertIn(e["url"], deep.hrefs, pid)
+            self.assertNotIn('id="trail"', html, pid)
+            self.assertIn('<a href="deep/">', html, pid)
             self.assertIn(c["links"]["live"], pg.hrefs, pid)
             self.assertNotIn('class="story', html, f"{pid}: the story is the deep page's")
             self.assertNotIn('class="terrain"', html, f"{pid}: the terrain is the deep page's")
@@ -211,12 +217,91 @@ class R3(unittest.TestCase):
             self.assertIn(f'<span class="value">{held}</span> <span class="word">held</span> '
                           f'<span class="value">{work}</span> <span class="word">{word}</span>', review, pid)
 
+    # ---------------------------------------------------------------- the brief's one diagram (row R4)
+
+    def test_brief_shows_one_process_diagram_after_the_shots(self):
+        """Each brief draws one diagram, its project's `loop` (build.brief_diagram_name), in a cell of its own between
+        the shots and the outcome, in its compact drawing (viz.render mode "brief": the step names and the arrows, no
+        job, BRIEF_W units, so it fits the frame from 320 px), under FIG. 01 and the caption by build.brief_caption,
+        nothing else from the page's own words. The deep page draws the full figure."""
+        import json
+        sys.path.insert(0, str(ROOT / "tools"))
+        import viz
+        for pid in CASES:
+            html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
+            deep = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(html.count('<figure class="diagram"'), 1, pid)
+            m = re.search(r'<figure class="diagram" id="fig-([\w-]+)" data-kind="(\w+)">(.*?)</figure>', html, re.S)
+            name, kind, inner = m.groups()
+            self.assertEqual(name, "loop", pid)
+            data = json.loads((ROOT / "content" / pid / "diagrams" / f"{name}.json").read_text(encoding="utf-8"))
+            self.assertEqual(kind, data["kind"])
+            svg = re.search(r'<div class="frame"[^>]*>(.*)</div><figcaption>', inner, re.S).group(1)
+            self.assertEqual(svg, viz.render(name, data, "brief"), pid)
+            self.assertEqual(svg.count("<svg"), 1, pid)
+            self.assertIn('class="viz viz-loop viz-brief viz-1"', svg, pid)
+            self.assertLessEqual(float(re.search(r' width="([\d.]+)"', svg).group(1)), viz.BRIEF_W, pid)
+            self.assertLessEqual(viz.BRIEF_W, 292 - 4, "the brief's frame is 292 px at 320 px")
+            drawn = " ".join(re.findall(r"<text[^>]*>([^<]*)</text>", svg))
+            for r in data["roles"]:
+                self.assertIn(r["who"].split()[0], drawn, pid)
+                self.assertNotIn(r["job"], svg, f"{pid}: a job is the deep page's full drawing")
+            self.assertIn(viz.render(name, data), deep, f"{pid}: the deep page draws the full figure")
+            cap = re.search(r"<figcaption>(.*?)</figcaption>", inner, re.S).group(1)
+            self.assertEqual(cap, f'<span class="fig-n">FIG. 01</span> {build.esc(build.brief_caption(data["caption"]))}')
+            self.assertTrue(data["caption"].startswith(build.brief_caption(data["caption"])), pid)
+            # its place: after the shots, before the outcome; its head links the whole figure on the deep page
+            self.assertLess(html.index('id="key-decisions"'), html.index('id="shots"'), pid)
+            self.assertLess(html.index('id="shots"'), html.index('id="process"'), pid)
+            self.assertLess(html.index('id="process"'), html.index('id="outcome"'), pid)
+            self.assertIn(f'<a href="deep/#fig-{name}">', html, pid)
+            self.assertIn(f'id="fig-{name}"', deep, pid)
+
+    def test_brief_diagram_rule_on_fixtures(self):
+        """The rule, as data: the loop; without one (or with one too wide for a phone), the first diagram in case.md's
+        order of the first kind in BRIEF_KINDS that has one; never a sitemap, compare or timeline; none when nothing
+        qualifies (and then no cell)."""
+        class V:
+            NARROW = 328
+        wide = '<svg class="viz viz-n" viewBox="0 0 400 10" width="400" height="10"></svg>'
+        ok = '<svg class="viz viz-n" viewBox="0 0 328 10" width="328" height="10"></svg>'
+        md = "```diagram\nia\n```\n```diagram\ngate\n```\n```diagram\nsteps\n```\n"
+        d = {"ia": ({"kind": "sitemap"}, ok), "gate": ({"kind": "decision"}, ok), "steps": ({"kind": "flow"}, ok),
+             "nums": ({"kind": "compare"}, ok)}
+        self.assertEqual(build.brief_diagram_name({"md": md}, {**d, "loop": ({"kind": "loop"}, ok)}, V), "loop")
+        self.assertEqual(build.brief_diagram_name({"md": md}, {**d, "loop": ({"kind": "loop"}, wide)}, V), "steps")
+        self.assertEqual(build.brief_diagram_name({"md": md}, d, V), "steps")
+        self.assertEqual(build.brief_diagram_name({"md": md}, {k: v for k, v in d.items() if k != "steps"}, V), "gate")
+        self.assertIsNone(build.brief_diagram_name({"md": md}, {"ia": d["ia"], "nums": d["nums"]}, V))
+        self.assertEqual(build.first_sentence("How one phase ran."), "How one phase ran.")
+        self.assertEqual(build.first_sentence("How one v1 build chat ran. v2 ran as one session."), "How one v1 build chat ran.")
+        self.assertEqual(build.first_sentence("No full stop"), "No full stop")
+
+    def test_brief_caption_rule(self):
+        """The brief's caption: up to BRIEF_CAPTION_SENTENCES (2) sentences and BRIEF_CAPTION_CHARS (220) characters,
+        the first sentence always, never a cut sentence (rlx: its second sentence says v1 is retired)."""
+        self.assertEqual((build.BRIEF_CAPTION_SENTENCES, build.BRIEF_CAPTION_CHARS), (2, 220))
+        self.assertEqual(build.brief_caption("How one phase ran."), "How one phase ran.")
+        self.assertEqual(build.brief_caption("How one v1 build chat ran. v2 ran as one session."),
+                         "How one v1 build chat ran. v2 ran as one session.")
+        self.assertEqual(build.brief_caption("One. Two. Three."), "One. Two.")
+        self.assertEqual(build.brief_caption("No full stop"), "No full stop")
+        long2 = "Short one. " + "y" * 215 + "."
+        self.assertEqual(build.brief_caption(long2), "Short one.")
+        self.assertEqual(build.brief_caption("x" * 230 + ". Two."), "x" * 230 + ".")
+        exact = "A" * 100 + ". " + "B" * 117 + "."        # 220 characters with the space
+        self.assertEqual(build.brief_caption(exact), exact)
+        self.assertEqual(build.brief_caption(exact[:-1] + "B."), "A" * 100 + ".")
+
     def test_every_deep_anchor_the_brief_links_exists(self):
         for pid in CASES:
             deep_ids = self.page(pid, True).ids
             links = [a["href"] for a in self.page(pid).a if a["href"].startswith("deep/")]
-            anchors = [h.partition("#")[2] for h in links if "#" in h]
+            anchors = [h.partition("#")[2] for h in links if "#" in h and not h.partition("#")[2].startswith("fig-")]
             self.assertEqual(len(anchors), len(self.cases[pid]["decisions"]), pid)
+            for h in links:
+                if "#fig-" in h:
+                    self.assertIn(h.partition("#")[2], deep_ids, f"{pid}: {h}")
             self.assertEqual(len(set(anchors)), len(anchors), f"{pid}: two decisions share an anchor")
             for a in anchors:
                 self.assertIn(a, deep_ids, f"{pid}: deep/#{a}")
@@ -323,6 +408,41 @@ class R3(unittest.TestCase):
             self.assertEqual(got, want)
             self.assertEqual({r["field"] for r in report if r["file"].endswith("case.md")}, {"shot 1 label"})
             self.assertTrue(all(r["on_brief"] is None for r in coverage.brief_report(pathlib.Path(tmp))))
+
+    def test_report_knows_the_review_words(self):
+        """Row R4 fix: the words the fresh review found on the briefs (a backlog, packets, the vault, a branch, a pull
+        request, a Notes line, a should-fix grade, a docs/*.md path) are each reported; docs/BACKLOG.md is one file
+        name, not the word backlog inside it."""
+        text = ("Reads the backlog, stages packets, files the vault, works on a branch, merges a pull request, "
+                "writes a Notes line, grades should-fix, see docs/BACKLOG.md and docs/CHANGELOG.md.")
+        got = [(k, w) for k, w, _ in coverage.hits(text)]
+        self.assertEqual(got, [("backlog word", "backlog"), ("backlog word", "packets"), ("backlog word", "vault"),
+                               ("backlog word", "branch"), ("backlog word", "pull request"),
+                               ("backlog word", "Notes line"), ("backlog word", "should-fix"),
+                               ("file name", "docs/BACKLOG.md"), ("file name", "docs/CHANGELOG.md")])
+
+    def test_report_covers_every_label_of_the_brief_diagram(self):
+        """The brief's diagram: its caption as the brief shows it and every label of its data, each with its file and
+        line; on_brief says whether the compact drawing shows it (a job is the deep page's)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp) / "content" / "x"
+            (d / "diagrams").mkdir(parents=True)
+            (d / "case.toml").write_text('kind = "App"\n', encoding="utf-8")
+            (d / "diagrams" / "loop.json").write_text(
+                '{"kind": "loop", "caption": "How it runs. Rows close in a bundle.", "source": "s",\n'   # 1
+                ' "roles": [{"who": "Me", "job": "Reads the backlog"},\n'                                  # 2
+                '           {"who": "Pull request", "job": "Merges the branch"}]}\n', encoding="utf-8")   # 3
+            site = pathlib.Path(tmp) / "site" / "work" / "x"
+            site.mkdir(parents=True)
+            (site / "index.html").write_text('<div id="brief"><p>How it runs. Rows close in a bundle. Me. Pull request</p>'
+                                             '</div>', encoding="utf-8")
+            report = coverage.brief_report(pathlib.Path(tmp), pathlib.Path(tmp) / "site")
+            got = {(r["line"], r["field"], r["words"], r["on_brief"]) for r in report}
+            self.assertEqual(got, {(1, "diagram loop: caption", "Rows", True),
+                                   (1, "diagram loop: caption", "bundle", True),
+                                   (2, "diagram loop: roles[0].job", "backlog", False),
+                                   (3, "diagram loop: roles[1].who", "Pull request", True),
+                                   (3, "diagram loop: roles[1].job", "branch", False)})
 
     def test_the_report_fails_nothing(self):
         """coverage.py exits 0 with offenders listed, and check.py --site does not read them."""

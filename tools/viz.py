@@ -49,6 +49,12 @@ import unicodedata
 
 WIDE = 700        # the wide drawing, in units (px); a tree that needs more widens and its frame scrolls
 NARROW = 328      # the phone drawing: the frame of a figure on a 360 px phone is 332 px (14 px gutters); 4 px spare
+BRIEF_W = 288     # the brief's compact drawing: the frame of the brief's figure on a 320 px phone is 292 px; 4 px spare
+# The brief's compact drawing (render(..., mode="brief"), row R4 fix): per kind, the one field of each item it draws
+# (the step's name); every other field (a job, a note) stays on the deep page's full drawing. A kind not named here
+# has no compact drawing: in brief mode it draws its phone drawing alone.
+BRIEF_FIELDS = {"loop": ("roles", "who"), "flow": ("steps", "label")}
+MODES = ("full", "brief")
 MONO = 0.62       # Space Mono advance in em (0.612), rounded up so a fallback mono face still fits
 BASE = 0.36       # a mono baseline below the middle of its line, in em (Academy's _BASE for Space Mono)
 
@@ -216,10 +222,10 @@ def num(label, x, top):
     return box(text([label], R_NUM, x + 3, top), rect("num-bg", x, top, w, R_NUM[3])), w
 
 
-def svg(kind, which, w, h, body, d):
+def svg(kind, which, w, h, body, d, desc=None):
     return (f'<svg class="viz viz-{kind} {which}" viewBox="0 0 {n(w)} {n(h)}" width="{n(w)}" height="{n(h)}" '
             f'xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{esc(d["caption"])}">'
-            f'<title>{esc(d["caption"])}</title><desc>{esc(said(d))}</desc>{body}</svg>')
+            f'<title>{esc(d["caption"])}</title><desc>{esc(said(d) if desc is None else desc)}</desc>{body}</svg>')
 
 
 def said(d):
@@ -623,6 +629,45 @@ def loop(d, where):
     nw, nh, nb = loop_draw(roles, NARROW, False)
     ww, wh, wb = loop_draw(roles, WIDE, True)
     return [("viz-n", nw, nh, nb), ("viz-w", ww, wh, wb)]
+
+
+# ---------------------------------------------------------------- the brief's compact drawing
+
+def compact_draw(names, Wd, loop_back):
+    """The brief's compact drawing: one box per item, its order number and its name (no other field), top to bottom,
+    an arrow from each to the next; with loop_back, a return on the right from the last to the first. Wd units wide
+    (BRIEF_W: it fits the brief's frame from a 320 px phone), so it never scrolls."""
+    RAIL = 26 if loop_back else 0
+    BW = Wd - 16 - RAIL
+    x = 8
+    nw = tw("00", R_NUM) + 6
+    rows, y, GAP, PADV = [], 8, 14, 5
+    for k, name in enumerate(names):
+        lab = ORDINALS[k] if k < len(ORDINALS) else str(k + 1)
+        lines = wrap(name, R_LABEL, BW - 8 - nw - 8 - 8)
+        h = 2 * PADV + max(len(lines) * R_LABEL[3], R_NUM[3])
+        rows.append((lab, lines, y, h))
+        y += h + GAP
+    body = []
+    for k, (lab, lines, top, h) in enumerate(rows):
+        plate_svg, _ = num(lab, x + 8, top + PADV + (R_LABEL[3] - R_NUM[3]) / 2)
+        body.append(box(plate_svg + text(lines, R_LABEL, x + 8 + nw + 8, top + PADV), rect("node", x, top, BW, h)))
+        if k + 1 < len(rows):
+            body.append(arrow([(x + BW / 2, top + h), (x + BW / 2, rows[k + 1][2])]))
+    if loop_back and len(rows) > 1:
+        lt, lh = rows[-1][2], rows[-1][3]
+        ft, fh = rows[0][2], rows[0][3]
+        rx = x + BW + RAIL - 8
+        body.append(arrow([(x + BW, lt + lh / 2), (rx, lt + lh / 2), (rx, ft + fh / 2), (x + BW, ft + fh / 2)]))
+    return Wd, y - GAP + 8, "".join(body)
+
+
+def brief(d, where):
+    """The compact drawing of a diagram whose kind is in BRIEF_FIELDS: its items' names, from the data, nothing else."""
+    key, field = BRIEF_FIELDS[d["kind"]]
+    names = [it[field] for it in d[key]]
+    w, h, b = compact_draw(names, BRIEF_W, d["kind"] == "loop")
+    return [("viz-brief viz-1", w, h, b)]
 
 
 # ---------------------------------------------------------------- flow
@@ -1505,11 +1550,22 @@ def check(name, data):
     only(data, FRAME_KEYS + TOP_KEYS[data["kind"]], f"{name} ({data['kind']})", "the diagram")
 
 
-def render(name, data):
-    """diagrams/<name>.json, parsed -> the inline SVG of its drawings (a phone one and a wide one)."""
+def render(name, data, mode="full"):
+    """diagrams/<name>.json, parsed -> the inline SVG of its drawings. mode "full" (the deep page, /method/): a phone
+    one and a wide one. mode "brief" (the brief's one diagram): the compact drawing of BRIEF_FIELDS, a single
+    svg.viz-brief.viz-1 BRIEF_W units wide whose desc is the names it draws; a kind without one draws its phone
+    drawing alone. The data is checked in full either way, so the brief never draws what the deep page would refuse."""
+    if mode not in MODES:
+        fail(name, f"unknown mode {mode!r}; the modes are {', '.join(MODES)}")
     check(name, data)
     where = f"{name} ({data['kind']})"
     drawings = KINDS[data["kind"]](data, where)
+    if mode == "brief":
+        if data["kind"] in BRIEF_FIELDS:
+            key, field = BRIEF_FIELDS[data["kind"]]
+            desc = ". ".join(it[field] for it in data[key])
+            return "".join(svg(data["kind"], which, w, h, body, data, desc) for which, w, h, body in brief(data, where))
+        drawings = [("viz-1",) + x[1:] for x in drawings if x[0] in ("viz-n", "viz-1")][:1]
     return "".join(svg(data["kind"], which, w, h, body, data) for which, w, h, body in drawings)
 
 

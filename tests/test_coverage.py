@@ -338,13 +338,24 @@ try:
     from playwright.sync_api import sync_playwright
 except ImportError:   # pragma: no cover
     sync_playwright = None
-PHONE = (412, 915)      # the phone the brief is measured on (row R3: at most three of its screens)
-LAPTOP = (1280, 800)    # the laptop screen (row R3: at most two of its heights)
-# The budgets keep a margin under the limits for a face that renders wider than ours (a fallback when the web fonts
-# fail, another engine's metrics): 60 px under three phone screens, 40 px under two laptop heights. Each brief is
-# measured in the web fonts and again in fallback faces, and must be within its budget in all of them.
-PHONE_BUDGET = 3 * PHONE[1] - 60      # 2685
-LAPTOP_BUDGET = 2 * LAPTOP[1] - 40    # 1560
+PHONE = (412, 915)      # the phone the brief is measured on
+TABLET_WIDE = (1024, 800)   # the laptop grid's narrowest width (row R4 fix: the diagram in its own column from here)
+LAPTOP = (1280, 800)    # the laptop screen
+# Row R4 fix (Pedro, 28 Nov 2026: the R4 brief was 4.8 phone screens, "too long"): the shots before the diagram, the
+# diagram in its compact drawing (the step names and the arrows), the evidence trail on the deep page only. The
+# targets were 3700 px at 412 and 2000 px at 1280 in the web fonts. Each budget below is the tallest brief measured
+# after the fix, in that face at that size, plus 40 (tests/test_coverage.py, 28 Nov 2026):
+#   web fonts        412: 3676 (rstr)   1024: 2206 (groovebox)   1280: 1916 (groovebox)
+#   system fallback  412: 3717 (rstr)   1024: 2232 (groovebox)   1280: 1988 (groovebox)
+#   Liberation Sans  412: 3727 (rstr)   1024: 2238 (groovebox)   1280: 1992 (groovebox)
+# so a brief that grows past its budget fails, and raising a budget is a decision made in this file. The ceilings
+# are the hard limit no budget may be raised past without a new row: 3800 px at 412, 2300 at 1024, 2050 at 1280.
+BUDGETS = {
+    "web fonts":       {412: 3716, 1024: 2246, 1280: 1956},
+    "system fallback": {412: 3757, 1024: 2272, 1280: 2028},
+    "Liberation Sans": {412: 3767, 1024: 2278, 1280: 2032},
+}
+CEILINGS = {412: 3800, 1024: 2300, 1280: 2050}
 # The faces a brief is measured in: the web fonts; the system's fallback for them (every .woff2 request fails, so
 # theme.css's stacks fall through to Arial Narrow, Arial, sans-serif and the system monospace); Liberation Sans and
 # Liberation Mono named outright (metric twins of Arial and Courier New, the common fallback on Linux).
@@ -358,9 +369,9 @@ FACES = {
 
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Browser(unittest.TestCase):
-    """Row R3: each brief, the whole page from the top of the bar to the end of the pager, is at most three phone
-    screens high at 412 px and two screen heights at 1280 px, in both themes, with a margin (PHONE_BUDGET,
-    LAPTOP_BUDGET) that holds in fallback faces too; no case page scrolls sideways at 360, 412, 768 or 1280 px."""
+    """Rows R3 and R4: each brief, the whole page from the top of the bar to the end of the pager, is within its
+    budget (BUDGETS: per face, at 412, 1024 and 1280 px) in both themes and in fallback faces too, and no budget is
+    past its ceiling; no case page scrolls sideways at 360, 412, 768 or 1280 px."""
 
     @classmethod
     def setUpClass(cls):
@@ -402,22 +413,123 @@ class Browser(unittest.TestCase):
                 b.close()
         return out
 
-    def within(self, size, budget, faces):
+    def within(self, size, faces):
         for face in faces:
+            budget = BUDGETS[face][size[0]]
             for scheme in ("light", "dark") if face == "web fonts" else ("light",):   # the scheme changes no metric
                 for pid, h in self.heights(*size, scheme, face).items():
                     self.assertLessEqual(h, budget, f"{pid} {scheme}, {face}: the brief is {h} px at {size[0]} px, "
                                                     f"over its budget of {budget}")
 
-    def test_brief_at_most_three_phone_screens(self):
-        self.within(PHONE, PHONE_BUDGET, ["web fonts"])
+    def test_budgets_under_their_ceilings(self):
+        """No budget is past its ceiling, and every face has one at every measured width."""
+        for face, sizes in BUDGETS.items():
+            self.assertEqual(set(sizes), set(CEILINGS), face)
+            for width, budget in sizes.items():
+                self.assertLessEqual(budget, CEILINGS[width], f"{face} at {width} px")
+        self.assertEqual(set(BUDGETS), set(FACES))
 
-    def test_brief_at_most_two_laptop_screens(self):
-        self.within(LAPTOP, LAPTOP_BUDGET, ["web fonts"])
+    def test_brief_within_budget_on_a_phone(self):
+        self.within(PHONE, ["web fonts"])
+
+    def test_brief_within_budget_at_1024(self):
+        self.within(TABLET_WIDE, ["web fonts"])
+
+    def test_brief_within_budget_on_a_laptop(self):
+        self.within(LAPTOP, ["web fonts"])
 
     def test_brief_within_budget_in_fallback_faces(self):
-        self.within(PHONE, PHONE_BUDGET, ["system fallback", "Liberation Sans"])
-        self.within(LAPTOP, LAPTOP_BUDGET, ["system fallback", "Liberation Sans"])
+        for size in (PHONE, TABLET_WIDE, LAPTOP):
+            self.within(size, ["system fallback", "Liberation Sans"])
+
+    # ---------------------------------------------------------------- the rhythm the brief's small parts keep (row R4 fix)
+
+    LH_LABEL = 1.6   # theme.css --lh-label, as the design states it: the small mono labels' line, 1.6 times their size
+    RHYTHM_JS = """() => {
+      const r = e => e.getBoundingClientRect(), cs = e => getComputedStyle(e);
+      const labels = [...document.querySelectorAll('.sheet :is(.stat-label, .runin .label, .c-head .kind, dl.role dt)')]
+        .map(e => ({what: e.tagName + '.' + e.className, lh: parseFloat(cs(e).lineHeight), fs: parseFloat(cs(e).fontSize)}));
+      const stats = [...document.querySelectorAll('.c-stats .stats li')].map(li =>
+        r(li.querySelector('.stat-label')).top - r(li.querySelector('.value')).bottom);
+      const tabs = document.querySelector('.band.tabs');
+      const kids = [...tabs.children].map(k => ({what: k.className, top: r(k).top, bottom: r(k).bottom, fs: parseFloat(cs(k).fontSize)}));
+      const pager = [...document.querySelectorAll('.sheet + .pager a')].map(a => ({pt: parseFloat(cs(a).paddingTop),
+        pb: parseFloat(cs(a).paddingBottom), h: r(a).height, inner: a.scrollHeight}));
+      const fr = document.querySelector('.c-fig .frame'), sv = fr && fr.querySelector('svg');
+      const fig = fr && {cw: fr.clientWidth, sw: fr.scrollWidth, fl: r(fr).left, fr: r(fr).right, sl: r(sv).left, sr: r(sv).right};
+      return {labels, stats, kids, tabsH: r(tabs).height, tabsSW: tabs.scrollWidth, tabsCW: tabs.clientWidth, pager, fig};
+    }"""
+
+    def rhythm(self, widths):
+        """{(width, pid): what RHYTHM_JS measures on the brief}, web fonts, light."""
+        out = {}
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for width in widths:
+                    ctx = b.new_context(viewport={"width": width, "height": 900})
+                    page = ctx.new_page()
+                    for pid in CASES:
+                        page.goto(f"{self.base}/work/{pid}/")
+                        page.evaluate("document.fonts.ready.then(() => true)")
+                        out[width, pid] = page.evaluate(self.RHYTHM_JS)
+                    ctx.close()
+            finally:
+                b.close()
+        return out
+
+    @classmethod
+    def measured(cls):
+        if not hasattr(cls, "_rhythm"):
+            cls._rhythm = cls.rhythm(cls, (320, 340, 359, 360, 412, 768, 1024, 1280, 1920))
+        return cls._rhythm
+
+    def test_small_labels_keep_the_label_line(self):
+        """--lh-label: every small mono label of the brief (the stat labels, the run-in labels, the kind, the role's
+        ME/AI/STACK/STATE) is set on a line 1.6 times its size, at every width."""
+        for (width, pid), m in self.measured().items():
+            for lab in m["labels"]:
+                self.assertAlmostEqual(lab["lh"], self.LH_LABEL * lab["fs"], delta=0.5,
+                                       msg=f"{pid} at {width} px: {lab['what']} line {lab['lh']} for {lab['fs']} px")
+
+    def test_stat_label_sits_a_step_under_its_value(self):
+        """Each stat's label is at least --s2 (8 px) under its number and no more than --rh-gap (16 px): apart, and
+        still read as the number's."""
+        for (width, pid), m in self.measured().items():
+            for gap in m["stats"]:
+                self.assertTrue(8 - 0.5 <= gap <= 16 + 0.5, f"{pid} at {width} px: the stat label is {gap:.1f} px "
+                                                             f"under its value")
+
+    def test_tab_bar_keeps_one_line(self):
+        """The tab bar never wraps, from 320 px: the case code and both tabs share one line, the bar is one tab tall,
+        nothing in it scrolls; its labels stay at 11 px or more."""
+        for (width, pid), m in self.measured().items():
+            tops = {round(k["top"]) for k in m["kids"]}
+            self.assertEqual(len(tops), 1, f"{pid} at {width} px: the tab bar wraps ({m['kids']})")
+            self.assertLessEqual(m["tabsH"], 44, f"{pid} at {width} px: the tab bar is {m['tabsH']} px")
+            self.assertLessEqual(m["tabsSW"], m["tabsCW"], f"{pid} at {width} px: the tab bar overflows")
+            for k in m["kids"]:
+                self.assertGreaterEqual(k["fs"], 11, f"{pid} at {width} px: {k['what']}")
+
+    def test_pager_keeps_its_padding(self):
+        """The pager under the brief: each link at least --s2 (8 px) above and below its words, the same on both
+        sides, and as tall as its words need."""
+        for (width, pid), m in self.measured().items():
+            for a in m["pager"]:
+                self.assertGreaterEqual(min(a["pt"], a["pb"]), 8, f"{pid} at {width} px: pager padding {a}")
+                self.assertEqual(a["pt"], a["pb"], f"{pid} at {width} px")
+                self.assertLessEqual(a["inner"], a["h"] + 0.5, f"{pid} at {width} px: the pager clips its words")
+
+    def test_brief_diagram_fits_its_frame(self):
+        """The brief's compact drawing fits its frame at every width from 320 px (nothing hidden, no scroll) and is
+        centred in it."""
+        for (width, pid), m in self.measured().items():
+            f = m["fig"]
+            self.assertIsNotNone(f, pid)
+            self.assertLessEqual(f["sw"], f["cw"], f"{pid} at {width} px: the frame scrolls ({f})")
+            self.assertTrue(f["sl"] >= f["fl"] - 0.5 and f["sr"] <= f["fr"] + 0.5, f"{pid} at {width} px: {f}")
+            self.assertAlmostEqual(f["sl"] - f["fl"], f["fr"] - f["sr"], delta=1.5,
+                                   msg=f"{pid} at {width} px: the drawing is not centred ({f})")
 
     def test_no_sideways_scroll(self):
         with sync_playwright() as p:

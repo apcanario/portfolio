@@ -249,7 +249,7 @@ class ContentIsData(TempDir):
         topo = types.SimpleNamespace(
             home_terrain=lambda projects: "<svg id=home>" + ",".join(p["id"] for p in projects) + "</svg>",
             case_terrain=lambda pid: f"<svg id=case-{pid}></svg>")
-        viz = types.SimpleNamespace(render=lambda name, data: f"<svg id=viz-{name}>{data['kind']}</svg>")
+        viz = types.SimpleNamespace(render=lambda name, data, mode="full": f"<svg id=viz-{name}>{data['kind']}</svg>")
         with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz}[name]):
             build.build(root=ROOT, out=self.tmp / "s")
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")

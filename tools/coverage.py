@@ -195,8 +195,8 @@ def check_field(path, value, case, pg, brief=None):
         return plain(str(value)) in pg.of("decisions-in-review"), "deep decisions-in-review"
     if re.fullmatch(r"links\.\w+", path):
         return value in brief.hrefs, "brief href"
-    if re.fullmatch(r"evidence\[\d+\]\.url", path):
-        return value in brief.hrefs and value in pg.hrefs, "brief and deep href"
+    if re.fullmatch(r"evidence\[\d+\]\.url", path):   # the trail is the deep page's (row R4 fix: the brief's length)
+        return value in pg.hrefs, "deep href"
     if isinstance(value, bool):
         return False, ""
     if hasattr(value, "isoformat"):
@@ -257,7 +257,12 @@ def rows_for(folder, site_dir):
         data = json.loads(f.read_text(encoding="utf-8"))
         fid = f"fig-{f.stem}"
         ok = fid in pg.ids and norm(data.get("caption", "")) in pg.of(fid) and norm(data.get("source", "")) in pg.of(fid)
-        add(f"diagrams/{f.name}", ok, fid)
+        where = fid
+        if fid in brief.ids:
+            # the brief's one diagram (row R4): drawn there too, compact, under its caption by build.brief_caption
+            ok = ok and norm(build.brief_caption(data.get("caption", ""))) in brief.of(fid)
+            where = f"{fid}, and on the brief"
+        add(f"diagrams/{f.name}", ok, where)
 
     for f in sorted((folder / "shots").iterdir()) if (folder / "shots").is_dir() else []:
         add(f"shots/{f.name}", f"../shots/{f.name}" in pg.srcs, "deep img")
@@ -298,13 +303,17 @@ CODES = re.compile(r"\b(?:(?-i:(?!v\d))[A-Z]{1,2}\d{1,2}|session \d+)\b", re.I) 
 PLAIN_TERMS = {"A3", "A4", "A5", "MP3", "MP4", "H264"}
 # House words: true in the data, but a hiring manager meets them without the deep page's account of the method: the
 # backlog's rows and bundles, its Done-when lines and phases, a session's number, the design model's name, a smoke test.
-HOUSE_WORDS = re.compile(r"\b(?:rows?|bundled|bundles?|done-when|fable|smoke(?: tests?)?|phase \d+|session \d+)\b", re.I)
+# Row R4 fix (the fresh review's list): a backlog, the packets a run chat stages, the vault, a branch and a pull
+# request, a Notes line and a should-fix grade.
+HOUSE_WORDS = re.compile(r"\b(?:rows?|bundled|bundles?|done-when|fable|smoke(?: tests?)?|phase \d+|session \d+|backlogs?|"
+                         r"packets?|vault|branch(?:es)?|pull requests?|notes line|should-fix)\b", re.I)
 # File names a stranger cannot open: a repo path (docs/BACKLOG.md) or a source or data file (case.toml, build.py).
 # Not .js: a library's name ends in it (Tone.js).
 FILES = re.compile(r"(?<![\w/.-])(?:[\w.-]+/)*[\w-]+\.(?:md|toml|py|json|ya?ml|css|html)\b|\bdocs/[\w./-]+", re.I)
 # A commit hash: 7 to 40 hex digits with at least one digit and one letter.
 HASHES = re.compile(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b", re.I)
-KINDS = (("pointer", POINTERS), ("code", CODES), ("backlog word", HOUSE_WORDS), ("file name", FILES), ("hash", HASHES))
+# a file name before a backlog word, so docs/BACKLOG.md is one file name, not the word backlog inside it
+KINDS = (("pointer", POINTERS), ("code", CODES), ("file name", FILES), ("backlog word", HOUSE_WORDS), ("hash", HASHES))
 
 
 def plain_term(word):
@@ -322,8 +331,7 @@ def brief_fields(case):
             out += [(f"decisions[{i}].what", d.get("what", "")), (f"decisions[{i}].tradeoff", d.get("tradeoff", ""))]
     out += [(f"outcome.{k}", case.get("outcome", {}).get(k, "")) for k in ("result", "evidence", "not_measured")]
     out += [(f"shows.{k}", v) for k, v in case.get("shows", {}).items()]
-    out += [(f"evidence[{i}].label", e.get("label", "")) for i, e in enumerate(case.get("evidence", []))]
-    return out
+    return out   # the evidence trail is the deep page's (row R4 fix)
 
 
 def hits(text):
@@ -357,8 +365,10 @@ def brief_report(root=ROOT, site_dir=None):
     """Every place the brief's data may not read alone: a pointer elsewhere, a code, a backlog word, a file name, a
     hash. Each a dict: id, file, line, field, kind, words, and on_brief (whether the built brief at site_dir shows
     those words; None when there is no built brief). The words are the folder's; this lists them for the folder to
-    fix, it changes nothing and fails nothing. The fields are the brief's data fields (brief_fields) and the labels of
-    the shots the brief shows (the first three image lines of case.md)."""
+    fix, it changes nothing and fails nothing. The fields are the brief's data fields (brief_fields), the labels of
+    the shots the brief shows (the first three image lines of case.md) and the brief's one diagram (row R4: its caption
+    as the brief shows it, build.brief_caption, and every label of its data: the names the brief's compact drawing
+    draws and the rest the deep page's full drawing draws, on_brief saying which)."""
     root = pathlib.Path(root)
     out = []
     for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
@@ -384,6 +394,31 @@ def brief_report(root=ROOT, site_dir=None):
                     found.append((f"content/{folder.name}/case.md", n, f"shot {n_shot} label", kind, words))
                 if n_shot == build.BRIEF_SHOTS:
                     break
+        # the brief's one diagram (row R4): its caption as the brief shows it and every label of its data
+        viz = build.hook("viz")
+        name = build.brief_diagram_name({"md": build.clean(md_file.read_text(encoding="utf-8")) if md_file.exists() else ""},
+                                        build.check_diagrams({"dir": folder}, viz), viz)
+        if name:
+            dfile = folder / "diagrams" / f"{name}.json"
+            draw = dfile.read_text(encoding="utf-8")
+            data = json.loads(draw)
+            texts = [("caption", build.brief_caption(data.get("caption", "")))]
+
+            def leaves(v, path):
+                if isinstance(v, dict):
+                    for k, x in v.items():
+                        if k not in ("kind", "caption", "source", "id"):
+                            yield from leaves(x, f"{path}.{k}" if path else k)
+                elif isinstance(v, list):
+                    for i, x in enumerate(v):
+                        yield from leaves(x, f"{path}[{i}]")
+                elif isinstance(v, str):
+                    yield path, v
+            texts += list(leaves(data, ""))
+            for field, text in texts:
+                for kind, words, start in hits(text):
+                    found.append((f"content/{folder.name}/diagrams/{name}.json", line_of(draw, text, words, start),
+                                  f"diagram {name}: {field}", kind, words))
         for file, line, field, kind, words in sorted(found, key=lambda h: (h[0], h[1])):
             out.append({"id": folder.name, "file": file, "line": line, "field": field, "kind": kind, "words": words,
                         "on_brief": None if brief_text is None else

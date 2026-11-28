@@ -42,6 +42,14 @@ The rules, by id:
   collide    the lines of a headline that wraps (h1 to h4, .display, .headline) keep clear of each other: no glyph of
              one line (its ink box: the font's own ascent and descent for that glyph, an accent included, from the
              canvas's measureText at the element's font) overlaps a glyph of the next line by more than 0 px
+  rhythm     no two text blocks touch (row R4): inside each box the site's theme.css names in a comment line
+             `@rhythm <selector>` (the whole <body> when it names none), every two lines of text of two different
+             blocks, one above the other (their boxes overlap sideways), are at least RHYTHM_MIN (16 px) apart, or
+             a rule between them (a border-top or border-bottom of an element that is not framed on its sides) has
+             at least RHYTHM_MIN on either side. A text block is the nearest ancestor of a text that is not inline
+             (a float that runs in, a dt set beside its dd, belongs to the block after it); a block inside another
+             is part of it (a stat's label under its number); a line is the drawn box of its text (the font's
+             ascent and descent), or the whole box of an inline-block that is framed or filled (a verdict tag)
   hosts      no request to any host but the local server (each is blocked and listed); and, read from the files
              without a browser, no other host in a resource that the page would load: src, srcset, poster, data,
              action and formaction attributes, href on anything but <a> and <area> (and on <link> only when its
@@ -86,7 +94,8 @@ MIN_PX = 11       # the smallest text on screen, unless theme.css names a minimu
 WORKERS = 4
 SHOT_MIN = {"portrait": 200, "landscape": 960}   # px: the least an image is drawn at (shots), the column allowing
 RULES = ("overflow", "clipped", "images", "contrast", "diagram", "measure", "small", "shots", "words", "collide",
-         "motion", "hosts")
+         "rhythm", "motion", "hosts")
+RHYTHM_MIN = 16   # px between two text blocks, or on either side of a rule between them (row R4)
 STILL_MS = 600  # between the two screenshots of the motion rule
 
 
@@ -155,11 +164,12 @@ function textNodes(root) {
 """
 
 LAYOUT = "(arg) => {" + COMMON + r"""
-const out = {overflow: [], clipped: [], images: [], diagram: [], measure: [], small: [], shots: [], words: [], collide: []};
+const out = {overflow: [], clipped: [], images: [], diagram: [], measure: [], small: [], shots: [], words: [], collide: [], rhythm: []};
 const de = document.documentElement;
 out.n = {overflow: document.body.querySelectorAll('*').length + 1, clipped: textNodes(document.body).length +
          document.querySelectorAll('svg text').length, images: document.images.length,
-         diagram: document.querySelectorAll('figure.diagram').length, measure: 0, small: 0, shots: 0, words: 0, collide: 0};
+         diagram: document.querySelectorAll('figure.diagram').length, measure: 0, small: 0, shots: 0, words: 0, collide: 0,
+         rhythm: 0};
 if (de.scrollWidth > de.clientWidth + 1) out.overflow.push(`the page is ${de.scrollWidth} px wide on a ${de.clientWidth} px screen`);
 // a box that scrolls sideways inside the page (a table in its .table, say): only a declared scroll frame may
 const frames = ['figure.diagram .frame', ...arg.scroll];
@@ -343,6 +353,76 @@ for (const h of document.body.querySelectorAll('h1, h2, h3, h4, .display, .headl
       if (a.l < b.rt && b.l < a.rt && a.b > b.t) { hit = [a, b, a.b - b.t]; break; } if (hit) break; }
   if (hit) out.collide.push(`${sel(h)}: "${hit[1].ch}" of one line meets "${hit[0].ch}" of the line above by ${hit[2].toFixed(1)} px`);
 }
+// rhythm: no two text blocks touch, inside each declared box (the body when none is declared)
+const clear = c => { const m = (c || '').match(/rgba?\(([^)]+)\)/); if (!m) return true;
+  const p = m[1].split(/[ ,\/]+/).filter(Boolean); return p.length > 3 && parseFloat(p[3]) === 0; };
+const ruled = (cs, side) => parseFloat(cs['border' + side + 'Width']) > 0 && cs['border' + side + 'Style'] !== 'none' &&
+  !clear(cs['border' + side + 'Color']);
+const framed = cs => (ruled(cs, 'Left') && ruled(cs, 'Right') && ruled(cs, 'Top') && ruled(cs, 'Bottom')) || !clear(cs.backgroundColor);
+let boxes = [];
+for (const s of (arg.rhythm.length ? arg.rhythm : ['body'])) { try { boxes.push(...document.querySelectorAll(s)); } catch (e) {} }
+boxes = [...new Set(boxes)].filter(b => !boxes.some(o => o !== b && o.contains(b)) && !hiddenish(b));
+for (const box of boxes) {
+  const blocks = new Map();
+  for (const n of textNodes(box)) {
+    const el = n.parentElement;
+    if (!el || el.closest('svg') || hiddenish(el) || ['SCRIPT', 'STYLE'].includes(el.tagName)) continue;
+    let blk = el, frame = null;
+    while (blk !== box && getComputedStyle(blk).display.startsWith('inline')) {
+      const cs = getComputedStyle(blk);
+      if (cs.display === 'inline-block' && framed(cs)) frame = blk;
+      blk = blk.parentElement;
+    }
+    if (blk !== box && getComputedStyle(blk).float !== 'none' && blk.nextElementSibling) blk = blk.nextElementSibling;
+    let rects;
+    if (frame) rects = [frame.getBoundingClientRect()];
+    else if (blk !== box && el === blk && framed(getComputedStyle(blk)) && blk.getBoundingClientRect().width < box.getBoundingClientRect().width / 2)
+      rects = [blk.getBoundingClientRect()];   // a small framed block of its own (a tag set as a grid cell)
+    else { const rg = document.createRange(); rg.selectNodeContents(n); rects = [...rg.getClientRects()]; }
+    rects = rects.filter(r => r.width > 0.5 && r.height > 0.5);
+    if (!rects.length) continue;
+    if (!blocks.has(blk)) blocks.set(blk, []);
+    blocks.get(blk).push(...rects);
+  }
+  out.n.rhythm += blocks.size;
+  // the rules inside the box: a border-top or border-bottom of an element not framed on its sides
+  const lines = [];
+  for (const e of [box, ...box.querySelectorAll('*')]) {
+    if (e.closest('svg') || hiddenish(e)) continue;
+    const cs = getComputedStyle(e);
+    if (ruled(cs, 'Left') && ruled(cs, 'Right')) continue;
+    const r = e.getBoundingClientRect(); if (!r.width) continue;
+    if (ruled(cs, 'Top')) lines.push({t: r.top, b: r.top + parseFloat(cs.borderTopWidth), l: r.left, r: r.right});
+    if (ruled(cs, 'Bottom')) lines.push({t: r.bottom - parseFloat(cs.borderBottomWidth), b: r.bottom, l: r.left, r: r.right});
+  }
+  const list = [...blocks.entries()];
+  const seen = new Set();
+  for (const [A, ra] of list) for (const [B, rb] of list) {
+    if (A === B || A.contains(B) || B.contains(A)) continue;
+    let worst = null;
+    for (const a of ra) for (const b of rb) {
+      const l = Math.max(a.left, b.left), r = Math.min(a.right, b.right);
+      if (r - l <= 1 || b.top < a.top - 0.5) continue;
+      if (b.top < a.top + 0.5 && A.compareDocumentPosition(B) & Node.DOCUMENT_POSITION_PRECEDING) continue;  // one order
+      const gap = b.top - a.bottom;
+      if (gap >= arg.rhythmMin - 0.5) continue;
+      const between = lines.filter(x => x.r - Math.max(x.l, l) > 1 && Math.min(x.r, r) - x.l > 1 && x.t >= a.bottom - 0.5 && x.b <= b.top + 0.5)
+        .sort((p, q) => p.t - q.t);
+      let ok = between.length > 0, at = a.bottom, least = Infinity;
+      for (const x of between) { least = Math.min(least, x.t - at); at = Math.max(at, x.b); }
+      least = Math.min(least, b.top - at);
+      if (ok && least >= arg.rhythmMin - 0.5) continue;
+      const why = between.length ? `a rule ${Math.max(0, least).toFixed(1)} px from a line of text` : `${gap.toFixed(1)} px apart`;
+      if (!worst || (between.length ? least : gap) < worst.v) worst = {v: between.length ? least : gap, why};
+    }
+    const key = [A, B].map(sel).join(' / ');
+    if (worst && !seen.has(key)) {
+      seen.add(key);
+      out.rhythm.push(`${sel(A)} "${A.textContent.trim().slice(0, 24)}" and ${sel(B)} "${B.textContent.trim().slice(0, 24)}": ` +
+                      `${worst.why}, under ${arg.rhythmMin} px`);
+    }
+  }
+}
 return out;
 }"""
 
@@ -462,6 +542,16 @@ def scroll_frames(site):
     return [s.strip() for s in NAMED_SCROLL.findall(css.read_text(encoding="utf-8"))] if css.exists() else []
 
 
+NAMED_RHYTHM = re.compile(r"@rhythm\s+([^*\n]+?)\s*(?:\*/|$)", re.M)
+
+
+def rhythm_boxes(site):
+    """[selector]: the boxes inside which no two text blocks may touch (rhythm rule), in theme.css comment lines
+    `@rhythm <selector>`; none named: the whole body."""
+    css = pathlib.Path(site) / "theme.css"
+    return [s.strip() for s in NAMED_RHYTHM.findall(css.read_text(encoding="utf-8"))] if css.exists() else []
+
+
 NAMED_MIN = re.compile(r"@min\s+([\d.]+)px\s+([^*\n]+?)\s*(?:\*/|$)", re.M)
 
 
@@ -515,8 +605,9 @@ def check_page(browser, base, path, width, theme, switch, named=()):
             if not any(h.startswith("font request") for h in found["hosts"]):
                 found["measure"].append(f"the web font {fam} did not load: lines would be counted in a fallback face")
         mins, scroll = (named["min"], named["scroll"]) if isinstance(named, dict) else (named, [])
+        rhythm = named.get("rhythm", []) if isinstance(named, dict) else []
         lay = page.evaluate(LAYOUT, {"measure": MEASURE, "minPx": MIN_PX, "named": [list(x) for x in mins], "scroll": scroll,
-                                     "shotMin": SHOT_MIN})
+                                     "shotMin": SHOT_MIN, "rhythm": rhythm, "rhythmMin": RHYTHM_MIN})
         for k, v in lay.pop("n").items():
             n[k] += v
         for k, v in lay.items():
@@ -658,7 +749,7 @@ def has_switch(browser, base, path):
 
 EMPTY = {"overflow": "element", "clipped": "text", "images": "<img>", "contrast": "text measured",
          "diagram": "figure.diagram", "measure": "paragraph of reading text", "small": "element with text",
-         "shots": "image drawn", "words": "headline", "collide": "headline",
+         "shots": "image drawn", "words": "headline", "collide": "headline", "rhythm": "text block",
          "motion": "element", "hosts": "request or resource attribute"}
 
 
@@ -698,7 +789,7 @@ def run(site, widths=WIDTHS, themes=THEMES, browser=None, pages=None, allow_empt
     for page, d in static:
         if pages is None or page in pages:
             fails.append({"page": page, "width": None, "theme": None, "via": "static", "rule": "hosts", "detail": d})
-    named = {"min": named_minimums(site), "scroll": scroll_frames(site)}
+    named = {"min": named_minimums(site), "scroll": scroll_frames(site), "rhythm": rhythm_boxes(site)}
     own = None
     try:
         if browser is None:

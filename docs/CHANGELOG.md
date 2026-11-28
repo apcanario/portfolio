@@ -8,7 +8,9 @@ Design chat, Fable 5.2, no agents, nothing built. Pedro: review the backlog and 
 - Backlog: R3 and R4 to Done as superseded (two pages, the tab bar and the 16 px rhythm stay). C1's brief clause replaced. The project-repo bundle (A1, A4) moves after this one. Pedro's look is split: home, method, about and CV now; case pages after the bundle. New: X20, X21, X22.
 - Counted from the folders, not measured on a page: words the brief shows today (rlx 476, rstr 650, groovebox 673, academy 495, wado-ryu 456) and after the rows (220, 299, 293, 260, 237).
 
-Not checked, and it matters: no page was seen. The live site was out of the chat's reach (the shell cannot reach github.io, and the page fetch waited on an approval nobody was there to give) and a local build was refused under "no builds". Every height in the spec is an estimate against the heights CHANGELOG records for R3 and R4; R7 measures first (X22).
+First cut pushed without a page in view (the live site was out of reach and a local build was held back by "no builds"). Pedro: no plans without seeing. Then, on his word: the live pages read as text, the site rendered locally (nothing committed), rlx, rstr and groovebox looked at, brief and deep, at 412 and 1280 px in dark, every cell measured. What seeing changed: the brief's ceiling at 412 is 2600, not 2745 (the cells add up to about 2150 to 2310); the shots' cell is already 250 px and only moves; a 1280 rule against the blank area under the figure; on the deep page, Decisions in review becomes a closed ledger and each insight shows once (the section is 3,425 to 5,214 px at 412 and repeats every insight); the Deep dive word count counts each figure once (both drawings are counted today); the home's budget from the measured 765 px. X22 closed, X23 new (groovebox's three commit figures).
+
+Not checked: light theme, academy and wado-ryu, any width but 412 and 1280, a real phone. The new heights are sums of measured cells and estimates for the two drawings that do not exist yet.
 
 ## 2026-11-28: R4 fix, the brief made shorter
 

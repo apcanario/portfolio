@@ -6,9 +6,14 @@ For every content/<id>/ with a case.toml it lists each field: every key of case.
 `## ` section of case.md (its heading and every piece of its text), each diagram (its figure, caption and source),
 each file of shots/, each key of facts.json, and notes.md. Each is `shown` (found on the page and in the place the
 contract puts it; the note says which page: brief or deep), `not shown` (listed in NOT_SHOWN with the reason), or
-`MISSING`. The brief's own fields (row R7: summary, the stats, `[role].me`, the key decisions, the outcome's result
-and not_measured) must be on the brief; the rest of `[role]` (at the head of Orchestration), the outcome's evidence
-and next, [shows], the story, the diagrams, every shot and the full decisions on the deep page. A field the folder files
+`MISSING`. Row R8: every field is on the deep page, which stands without the brief; the brief's own fields (row R7:
+summary, the stats, `[role].me`, the live link, the key decisions, the outcome's result and not_measured) are on the
+brief too. On the deep page: the head (summary, stats, links), `[role]` at the head of Orchestration, the outcome's
+four fields, [shows], the story, the diagrams (a folded one: its caption's sentences in its summary and figcaption),
+every shot, the ledger (each decision's fields in its entry, d-<slug>; Key marked) and each insight once, at the end
+of the section it names (aside#i-<id>, linked from the entry, and not in the ledger), or in the entry when the page
+has no such section. Text counts only where a reader can reach it (Page): inside a closed <details> with its own
+summary it does; under `hidden`, or in a <details> without a summary, it does not. A field the folder files
 in the wrong place (DEFECTS: the build reads it through a fallback) is also listed as a `data defect`, for the folder to
 fix. Prints the table, then the defects; exits 1 on any MISSING. tests/test_coverage.py runs it on a fresh build.
 
@@ -68,14 +73,21 @@ def defects(root=ROOT):
 # ---------------------------------------------------------------- the page
 
 class Page(HTMLParser):
-    """Text of the whole page and of every element with an id; every href and img src."""
+    """Text of the whole page and of every element with an id; every href and img src.
+
+    Row R8: only text a reader can reach counts. Text inside a closed <details> is reachable (its summary opens it),
+    but not inside a <details> whose first child is not its own <summary> (the browser's default one names nothing),
+    nor under a `hidden` attribute or in a <template>. Unreachable text is kept apart (`unreachable`), never in
+    all() or of()."""
     VOID = {"img", "br", "hr", "meta", "link", "input", "path", "rect", "circle", "line", "polyline", "polygon"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
+        # stack: [tag, id, hides] (hides: the element hides what is inside it from every reader)
         self.stack, self.text, self.by_id, self.hrefs, self.srcs, self.ids = [], [], {}, set(), set(), set()
         self.froms = set()   # data-from: the source path of a habit, kept in the link's attributes
         self.skip = 0
+        self.unreachable = []
         # the drawings (row R6): each svg.viz as {"cls", "texts": its <text> labels in order, "rects": rect classes}
         self.svgs, self._svg, self._in_text = [], 0, False
 
@@ -92,8 +104,16 @@ class Page(HTMLParser):
             self._in_text = True
             self.svgs[-1]["texts"].append("")
 
+    def _first_child(self, tag):
+        """A <details> whose first child element is not a <summary> hides its content (row R8)."""
+        if self.stack and self.stack[-1][0] == "details" and self.stack[-1][3] is None:
+            self.stack[-1][3] = tag == "summary"
+            if tag != "summary":
+                self.stack[-1][2] = True
+
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        self._first_child(tag)
         self._drawing(tag, a, False)
         if a.get("href"):
             self.hrefs.add(a["href"])
@@ -105,13 +125,14 @@ class Page(HTMLParser):
             return
         if tag in ("script", "style"):
             self.skip += 1
-        self.stack.append((tag, a.get("id")))
+        self.stack.append([tag, a.get("id"), "hidden" in a or tag == "template", None])
         if a.get("id"):
             self.ids.add(a["id"])
             self.by_id.setdefault(a["id"], [])
 
     def handle_startendtag(self, tag, attrs):
         a = dict(attrs)
+        self._first_child(tag)
         self._drawing(tag, a, True)
         if a.get("href"):
             self.hrefs.add(a["href"])
@@ -133,12 +154,16 @@ class Page(HTMLParser):
     def handle_data(self, data):
         if self.skip:
             return
+        if any(e[2] for e in self.stack):
+            if data.strip():
+                self.unreachable.append(data)
+            return
         if self._in_text and self._svg:
             self.svgs[-1]["texts"][-1] += data
         self.text.append(data)
-        for _, eid in self.stack:
-            if eid:
-                self.by_id[eid].append(data)
+        for e in self.stack:
+            if e[1]:
+                self.by_id[e[1]].append(data)
 
     def all(self):
         return norm(" ".join(self.text))
@@ -208,52 +233,70 @@ def reason(path):
 
 
 def check_field(path, value, case, pg, brief=None):
-    """(found, where) for one case.toml leaf. `pg` is the deep page, `brief` the brief (row R3)."""
+    """(found, where) for one case.toml leaf. `pg` is the deep page, `brief` the brief (row R3). Row R8: every field
+    is on the deep page (the brief's own fields on both), its text reachable (Page: a closed <details> counts)."""
     brief = brief or pg
-    whole = pg.all() + " " + brief.all()
     m = re.fullmatch(r"decisions\[(\d+)\]\.(\w+)", path)
     if m:
-        d = case["decisions"][int(m.group(1))]
+        n = int(m.group(1))
+        d = case["decisions"][n]
+        did = build.decision_id(case["decisions"], n)
         title = plain(d.get("title", ""))
-        if m.group(2) == "key":
+        entry = pg.of(did)
+        if m.group(2) == "key":   # the brief's three, and marked Key in the deep page's ledger
             in_key = title in brief.of("key-decisions")
-            return (in_key == bool(value)), "brief key-decisions" if value else "not in brief key-decisions"
+            marked = bool(re.match(r"(?:held|needs work) key\b", entry))
+            return (in_key == bool(value) and marked == bool(value)), \
+                "brief key-decisions, deep ledger (Key)" if value else "not in brief key-decisions"
         if m.group(2) == "verdict":   # the brief draws every verdict in its bar (drawing_rows), the deep page lists it
             where = "needs-work" if value == "needs work" else "held"
-            return title in pg.of(where), f"deep {where}"
+            return title in pg.of(where) and entry.startswith(norm(value)), f"deep {where}"
+        titles = {build.slug(t) for t in deep_sections(pg)}
+        sid = "s-" + build.slug(d.get("section", ""))
         if m.group(2) == "section":
-            sid = "s-" + build.slug(value)
             return plain(d.get("insight", "")) in pg.of(sid), sid
         if m.group(2) == "insight":
-            sid = "s-" + build.slug(d.get("section", ""))
-            return (plain(value) in pg.of(sid) and plain(value) in pg.of("decisions-in-review")), \
-                f"{sid}, decisions-in-review"
-        return plain(str(value)) in pg.of("decisions-in-review"), "deep decisions-in-review"
+            # row R8: shown once, at the end of the section it names (aside#i-<id>), the ledger's entry linking it;
+            # a decision whose section the page does not have keeps its insight in the entry
+            if build.slug(d.get("section", "")) in titles:
+                ok = (plain(value) in pg.of(f"i-{did}") and plain(value) in pg.of(sid)
+                      and plain(value) not in pg.of("decisions-in-review") and f"#i-{did}" in pg.hrefs)
+                return ok, f"{sid} (i-{did}), linked from {did}"
+            return plain(value) in entry, did
+        return plain(str(value)) in entry, f"deep {did}"
     if re.fullmatch(r"links\.\w+", path):
-        return value in brief.hrefs, "brief href"
+        return value in brief.hrefs and value in pg.hrefs, "brief and deep href"
     if re.fullmatch(r"evidence\[\d+\]\.url", path):   # the trail is the deep page's (row R4 fix: the brief's length)
         return value in pg.hrefs, "deep href"
     if isinstance(value, bool):
         return False, ""
     if hasattr(value, "isoformat"):
-        return value.isoformat()[:10] in whole, "page"
+        return value.isoformat()[:10] in pg.all(), "deep"
     if isinstance(value, list):
-        return all(plain(str(v)) in whole for v in value) and bool(value), "page"
-    if path in ("summary", "method.summary", "role.me") or re.fullmatch(r"stats\[\d+\]\.\w+", path):
-        return plain(str(value)) in brief.of("brief"), "brief"
+        return all(plain(str(v)) in pg.all() for v in value) and bool(value), "deep"
+    if path in ("summary", "method.summary") or re.fullmatch(r"stats\[\d+\]\.\w+", path):
+        return plain(str(value)) in brief.of("brief") and plain(str(value)) in pg.of("top"), "brief and deep head"
+    if path == "role.me":
+        return plain(str(value)) in brief.of("brief") and plain(str(value)) in pg.of("s-orchestration"), \
+            "brief and deep s-orchestration"
     if re.fullmatch(r"role\.\w+", path):   # row R7: the brief's chain draws who did what; [role] heads Orchestration
         return plain(str(value)) in pg.of("s-orchestration"), "deep s-orchestration"
     m = re.fullmatch(r"outcome\.(result|not_measured)", path)
     if m:
         return plain(str(value)) in brief.of("outcome") and plain(str(value)) in pg.of("outcome"), "brief and deep outcome"
-    if path == "outcome.evidence":
+    if re.fullmatch(r"outcome\.\w+", path):
         return plain(str(value)) in pg.of("outcome"), "deep outcome"
     if re.fullmatch(r"shows\.\w+", path):   # row R7: the deep page's alone
         return plain(str(value)) in pg.of("what-this-shows"), "deep what-this-shows"
-    if plain(str(value)) in whole:
-        return True, "page"
+    if plain(str(value)) in pg.all():
+        return True, "deep"
     drawn = compact(plain(str(value)))   # a field drawn only in a figure (row R6: the timeline from case.toml)
-    return bool(drawn) and (drawn in pg.drawn() or drawn in brief.drawn()), "page drawing"
+    return bool(drawn) and drawn in pg.drawn(), "deep drawing"
+
+
+def deep_sections(pg):
+    """The titles of the story's sections on a deep page, read from its ids (s-<slug>)."""
+    return [i[2:] for i in pg.ids if i.startswith("s-")]
 
 
 def brief_name(folder):
@@ -279,8 +322,11 @@ def drawing_rows(case, loop, pg, brief):
         ok = len(chains) == 1 and compact("".join(chains[0]["texts"])) == compact("".join(names))
         out.append(("drawing: the loop's chain", ok, "brief svg.viz-chain"))
     decisions = case.get("decisions", [])
-    if decisions and not brief.drawings("viz-verdicts"):   # row R7: the brief draws every verdict in its bar
-        out.append(("drawing: the verdict bar", False, "brief svg.viz-verdicts"))
+    for where, page in (("brief", brief), ("deep", pg)):   # rows R7, R8: both pages draw every verdict in the bar
+        if decisions and not page.drawings("viz-verdicts"):
+            out.append(("drawing: the verdict bar", False, f"{where} svg.viz-verdicts"))
+    if case.get("timeline") and not pg.drawings("viz-timeline"):   # row R8: Outcome draws the timeline
+        out.append(("drawing: the timeline", False, "deep svg.viz-timeline"))
     for where, page in (("brief", brief), ("deep", pg)):
         for d in page.drawings("viz-verdicts"):
             segs = [c for c in d["rects"] if c.startswith("seg-")]
@@ -342,7 +388,10 @@ def rows_for(folder, site_dir):
     for f in sorted((folder / "diagrams").glob("*.json")) if (folder / "diagrams").is_dir() else []:
         data = json.loads(f.read_text(encoding="utf-8"))
         fid = f"fig-{f.stem}"
-        ok = fid in pg.ids and norm(data.get("caption", "")) in pg.of(fid) and norm(data.get("source", "")) in pg.of(fid)
+        # row R8: a folded figure's summary holds its caption's first sentence, its figcaption the rest
+        caption = build.sentences(data.get("caption", "")) or [data.get("caption", "")]
+        ok = (fid in pg.ids and all(norm(c) in pg.of(fid) for c in caption)
+              and norm(data.get("source", "")) in pg.of(fid))
         where = fid
         if fid in brief.ids:
             # the brief's one diagram (row R4): drawn there too, compact, under its caption by build.brief_caption

@@ -131,12 +131,29 @@ class R3(unittest.TestCase):
     def test_tab_bar_marks_the_current_page_and_links_the_other(self):
         for pid in CASES:
             for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
+                # row R8: the deep page repeats the tab bar at its foot, above the pager
+                times = 2 if deep else 1
                 tabs = [a for a in self.page(pid, deep).a if a["class"] == "tab"]
-                self.assertEqual([a["text"] for a in tabs], ["Brief", "Deep dive"], path)
-                self.assertEqual([a["current"] for a in tabs], [None, "page"] if deep else ["page", None], path)
+                self.assertEqual([a["text"] for a in tabs], ["Brief", "Deep dive"] * times, path)
+                self.assertEqual([a["current"] for a in tabs], ([None, "page"] if deep else ["page", None]) * times, path)
                 targets = [self.resolve(path, a["href"])[0] for a in tabs]
                 self.assertEqual(targets, [self.out / "work" / pid / "index.html",
-                                           self.out / "work" / pid / "deep" / "index.html"], path)
+                                           self.out / "work" / pid / "deep" / "index.html"] * times, path)
+                if deep:
+                    text = (self.out / path / "index.html").read_text(encoding="utf-8")
+                    foot = text[text.rindex('<nav class="band tabs"'):]
+                    self.assertRegex(foot, r'^<nav class="band tabs".*?</nav>\s*<nav class="band pager">', path)
+
+    def test_no_two_landmarks_share_a_name(self):
+        # R8 review: the deep page's two tab bars were both nav "Case"; the foot one is "Case (end)"
+        landmark = re.compile(r'<(nav|aside|section|header|footer|main|form)\b[^>]*\baria-label="([^"]*)"')
+        for pid in CASES:
+            for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
+                text = (self.out / path / "index.html").read_text(encoding="utf-8")
+                names = [(m.group(1), m.group(2)) for m in landmark.finditer(text)]
+                self.assertEqual(len(names), len(set(names)), f"{path}: {names}")
+                if deep:
+                    self.assertEqual([n for t, n in names if n.startswith("Case")], ["Case", "Case (end)"], path)
 
     def test_each_page_has_its_own_title_description_and_canonical(self):
         seen = {"title": set(), "description": set(), "canonical": set()}
@@ -379,7 +396,12 @@ class R3(unittest.TestCase):
     def test_deep_contents_list_its_parts(self):
         for pid in CASES:
             p = self.page(pid, True)
-            parts = [a["href"][1:] for a in p.a if a["href"].startswith("#")]
+            text = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
+            contents = re.search(r'<nav class="band contents".*?</nav>', text, re.S).group(0)
+            parts = re.findall(r'href="#([^"]+)"', contents)
+            # row R8: the contents list still names every part, in order
+            self.assertEqual(parts, [a for a, _ in build.deep_parts({"md": build.clean(
+                (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8"))})], pid)
             self.assertGreaterEqual(len(parts), 9, pid)
             for anchor in parts:
                 self.assertIn(anchor, p.ids, f"{pid}: #{anchor}")
@@ -532,6 +554,298 @@ class R3(unittest.TestCase):
                 code = check.main(["--site", str(site), "--denylist", str(deny)])
             self.assertEqual(code, 0)
             self.assertTrue(coverage.brief_reading(ROOT) is not None)   # the scanner runs on the real folders
+
+
+class R8(unittest.TestCase):
+    """Row R8: the deep dive holds everything. A head that stands alone, one figure open per section and the others
+    folded, the ledger of closed decisions, each insight once, the timeline drawn, the tab bar at the foot, and the
+    brief's word count of the deep page with each figure counted once."""
+    # the folded figures per project and section, as the row names them
+    FOLDED = {"rstr": {"Orchestration": ["review-gate", "findings"]},
+              "groovebox": {"Product": ["fx-cap"], "Orchestration": ["review-gate", "smoke"]},
+              "academy": {"Quality": ["carry-forward"], "Orchestration": ["system"]},
+              "wado-ryu": {"Orchestration": ["edit-rule", "system"]}, "rlx": {}}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = pathlib.Path(cls.tmp.name) / "site"
+        build.build(root=ROOT, out=cls.out)
+        cls.cases = {pid: tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")) for pid in CASES}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def deep(self, pid):
+        return (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
+
+    def md(self, pid):
+        return build.clean((ROOT / "content" / pid / "case.md").read_text(encoding="utf-8"))
+
+    def test_the_rule_gives_the_rows_lists(self):
+        """First figure a section names open (Orchestration: the loop); the others folded, in case.md's order."""
+        for pid in CASES:
+            got = {}
+            for title, body in build.sections(self.md(pid)):
+                first, folded = build.section_figures(title, body)
+                if title == "Orchestration":
+                    self.assertEqual(first, "loop", pid)
+                if folded:
+                    got[title] = folded
+            self.assertEqual(got, self.FOLDED.get(pid, {}), pid)
+
+    def test_each_section_shows_one_figure_open_the_rest_folded(self):
+        for pid in CASES:
+            text = self.deep(pid)
+            for title, body in build.sections(self.md(pid)):
+                first, folded = build.section_figures(title, body)
+                sec = re.search(rf'<section class="band story" id="s-{build.slug(title)}">.*?</section>', text, re.S).group(0)
+                opened = re.findall(r'<figure class="diagram" id="fig-([\w-]+)"', sec)
+                self.assertEqual(opened, [first] if first else [], f"{pid} {title}")
+                fold = re.findall(r'<details class="fold" id="fig-([\w-]+)"[^>]*><summary><span class="fig-n">FIG\. '
+                                  r'(\d\d)</span> <span class="cap">([^<]*)</span></summary>', sec)
+                self.assertEqual([n for n, _, _ in fold], folded, f"{pid} {title}")
+                for name, _, cap in fold:   # the summary is its caption's first sentence
+                    data = __import__("json").loads((ROOT / "content" / pid / "diagrams" / f"{name}.json").read_text())
+                    self.assertEqual(__import__("html").unescape(cap), build.sentences(data["caption"])[0], name)
+                if first and folded:   # folded under it: right after the open figure, numbered after it
+                    self.assertLess(sec.index(f'id="fig-{first}"'), sec.index(f'id="fig-{folded[0]}"'))
+            nums = [int(n) for n in re.findall(r'class="fig-n">FIG\. (\d\d)<', text)]
+            self.assertEqual(nums, list(range(1, len(nums) + 1)), pid)
+            self.assertNotIn("<details open", text)
+
+    def test_head_stands_without_the_brief(self):
+        for pid in CASES:
+            text = self.deep(pid)
+            head = re.search(r'<section class="band deep-head" id="top">.*?</section>', text, re.S).group(0)
+            values = re.findall(r'<span class="value">', head)
+            self.assertEqual(len(values), 4, pid)
+            for url in self.cases[pid].get("links", {}).values():
+                self.assertIn(f'href="{url}"', head, pid)
+
+    def test_the_ledger(self):
+        """Opens with the verdict bar; each decision a closed <details> with its id; the summary is the tag, Key for
+        the brief's three, the title and the call; trade-off, evidence and the insight's link inside."""
+        for pid in CASES:
+            text = self.deep(pid)
+            band = re.search(r'<section class="band" id="decisions-in-review">.*?</section>', text, re.S).group(0)
+            self.assertLess(band.index("viz-verdicts"), band.index("<details"), pid)
+            decisions = self.cases[pid]["decisions"]
+            entries = re.findall(r'<details class="decision" id="([^"]+)"><summary>(.*?)</summary>(.*?)</details>', band, re.S)
+            self.assertEqual(len(entries), len(decisions), pid)
+            ids = {did: (summ, body) for did, summ, body in entries}
+            for n, d in enumerate(decisions):
+                did = build.decision_id(decisions, n)
+                summ, body = ids[did]
+                self.assertIn(build.inline(d["title"]), summ)
+                self.assertIn(build.inline(d["what"]), summ)
+                self.assertEqual("verdict-key" in summ, bool(d.get("key")), did)
+                self.assertIn(build.inline(d["tradeoff"]), body)
+                self.assertIn(build.inline(d["evidence"]), body)
+                self.assertNotIn(build.inline(d["insight"]), body, f"{did}: the insight is its section's")
+                self.assertIn(f'href="#i-{did}"', body)
+                self.assertEqual(text.count(build.inline(d["insight"])), 1, did)
+                self.assertIn(f'<aside class="insight" id="i-{did}">', text)
+
+    def test_a_decision_whose_section_is_missing_keeps_its_insight(self):
+        d = {"title": "T", "verdict": "held", "what": "W", "tradeoff": "C", "evidence": "E", "insight": "Carry this."}
+        self.assertIn("Carry this.", build.ledger_entry(d, "d-t"))
+        self.assertNotIn("Carry this.", build.ledger_entry(d, "d-t", "i-d-t"))
+
+    def test_the_brief_lands_on_an_entry_or_an_open_figure(self):
+        """A key decision's link lands on its <details> (its summary shows, closed); FIG. 01 on an open figure."""
+        for pid in CASES:
+            brief = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
+            text = self.deep(pid)
+            for frag in re.findall(r'href="deep/#([^"]+)"', brief):
+                tag = re.search(rf'<(\w+)[^>]*\bid="{re.escape(frag)}"', text)
+                self.assertIsNotNone(tag, frag)
+                if frag.startswith("d-"):
+                    self.assertEqual(tag.group(1), "details", frag)
+                if frag.startswith("fig-"):
+                    self.assertEqual(tag.group(1), "figure", frag)
+
+    def test_the_timeline_is_drawn(self):
+        for pid in CASES:
+            out = re.search(r'<section class="band" id="outcome">.*?</section>', self.deep(pid), re.S).group(0)
+            self.assertIn("viz-timeline", out, pid)
+            self.assertNotIn('<ol class="timeline">', out, pid)
+
+    def test_the_word_count_counts_each_figure_once(self):
+        """rstr showed 6,144 words, 2,184 of them in drawings drawn twice (phone and wide) with their title and desc;
+        the count now takes the phone drawing's labels alone."""
+        page = ('<nav class="band tabs"><a>Brief</a></nav><p>one two</p>'
+                '<svg class="viz viz-x viz-n"><title>t t</title><desc>d d d</desc><text>alpha beta</text></svg>'
+                '<svg class="viz viz-x viz-w"><title>t t</title><desc>d d d</desc><text>alpha beta</text></svg>'
+                '<svg class="viz viz-y viz-1"><text>gamma</text></svg>')
+        self.assertEqual(build.reader_words(page), 5)
+        for pid in CASES:
+            brief = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
+            shown = int(re.search(r'<span class="n">([\d,]+)</span> words', brief).group(1).replace(",", ""))
+            text = self.deep(pid)
+            body = text[text.index("<main>"):text.index("</main>")]
+            self.assertEqual(shown, build.reader_words(body), pid)
+            twice = build.words_in(build.TAB_BAR.sub(" ", body))
+            self.assertLess(shown, twice, pid)
+
+    def test_the_site_check_passes_the_folds(self):
+        import check
+        rep = check.Report()
+        check.check_folds(self.out, rep)
+        self.assertEqual([check.fmt(i) for i in rep.errors()], [])
+
+
+# ---------------------------------------------------------------- R8 review: links land below the sticky bar
+
+sys.path.insert(0, str(ROOT / "tests"))
+from _browser import CHROME  # noqa: E402
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:   # pragma: no cover
+    sync_playwright = None
+
+# Every in-site #fragment link of a case's two pages, followed: the target's top is at least the sticky bar's bottom
+# and inside the screen. The page loads with fonts and every shot decoded (as a reader who has scrolled has them); the
+# fragment is then set as a click on the link sets it, and the browser scrolls as it would.
+LAND = """async ({pages, strip}) => {
+  await document.fonts.ready;
+  for (const i of document.images) i.loading = 'eager';
+  await Promise.all([...document.images].map(i => i.decode().catch(() => null)));
+  if (strip) { const s = document.createElement('style'); s.textContent = 'html { scroll-padding-top: 0 !important; }';
+               document.head.append(s); }
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const out = [];
+  for (const frag of pages) {
+    location.hash = '';
+    window.scrollTo(0, 0);
+    await frame();
+    location.hash = frag;
+    await frame();
+    const t = document.getElementById(decodeURIComponent(frag));
+    const bar = document.querySelector('.bar').getBoundingClientRect();
+    if (!t) { out.push({frag, missing: true}); continue; }
+    const r = t.getBoundingClientRect();
+    out.push({frag, top: r.top, bar: bar.bottom, vh: innerHeight, y: scrollY,
+              maxy: document.documentElement.scrollHeight - innerHeight});
+  }
+  return out;
+}"""
+
+
+@unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
+class Landing(unittest.TestCase):
+    """R8 review: the bar is sticky (theme.css .bar), so a link to #anything landed with its target at y = 0, under the
+    bar. html's scroll-padding-top (--bar-h + --s4) holds every target below it. Every in-site #fragment link of each
+    case's brief and deep page (the key decisions, FIG. 01, Outcome, Decisions in review, the shots' count, the
+    contents list, the insights' links) is followed at 320, 412 and 1280 px; the bar's height is checked against the
+    padding at all twelve of verify.py's widths. A run with the padding stripped must fail, so the test can."""
+    WIDTHS = (320, 412, 1280)
+
+    @classmethod
+    def setUpClass(cls):
+        import functools
+        import http.server
+        import threading
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = pathlib.Path(cls.tmp.name) / "site"
+        build.build(root=ROOT, out=cls.out)
+
+        class Quiet(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+        class Server(http.server.ThreadingHTTPServer):
+            def handle_error(self, request, client_address):
+                pass   # a request the browser dropped as it moved on (a shot still loading): not a finding
+        cls.srv = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(cls.out)))
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+        cls.targets = cls.collect()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        cls.tmp.cleanup()
+
+    @classmethod
+    def collect(cls):
+        """{page path: [fragment, ...]}: every #fragment an in-site link points at, from a case's brief or deep page, the
+        home, the method, about and CV pages, grouped by the page it lands on (a link of the brief to deep/#outcome,
+        or of the method page to a deep page's #needs-work, is followed on that deep page)."""
+        out = {}
+        pages = [f"/work/{pid}/{deep}" for pid in CASES for deep in ("", "deep/")] + ["/", "/method/", "/about/", "/cv/"]
+        for path in pages:
+            links = Links()
+            links.feed((cls.out / path.lstrip("/") / "index.html").read_text(encoding="utf-8"))
+            for a in links.a:
+                u = urllib.parse.urlsplit(urllib.parse.urljoin("http://x" + path, a["href"] or ""))
+                if u.netloc == "x" and u.fragment and u.path.endswith("/"):
+                    frags = out.setdefault(u.path, [])
+                    if u.fragment not in frags:
+                        frags.append(u.fragment)
+        return out
+
+    def land(self, width, strip=False):
+        """[(page, width, finding)] for every target that lands under the bar or off the screen."""
+        bad = []
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                page = b.new_page(viewport={"width": width, "height": 800 if width > 800 else 915})
+                for path, frags in self.targets.items():
+                    page.goto(self.base + path)
+                    for r in page.evaluate(LAND, {"pages": frags, "strip": strip}):
+                        if r.get("missing"):
+                            bad.append((path, width, f"#{r['frag']} not on the page"))
+                        elif r["top"] < r["bar"] - 0.5 or r["top"] >= r["vh"]:
+                            bad.append((path, width, f"#{r['frag']} top at {r['top']:.1f}, the bar ends at "
+                                                     f"{r['bar']:.1f}, the screen at {r['vh']}"))
+            finally:
+                b.close()
+        return bad
+
+    def test_the_links_followed(self):
+        # the brief's own anchors lead to the deep page; the deep page's contents and insight links stay on it
+        for pid in CASES:
+            deep = self.targets.get(f"/work/{pid}/deep/", [])
+            for frag in ("outcome", "decisions-in-review", "s-product"):
+                self.assertIn(frag, deep, pid)
+            self.assertTrue(any(f.startswith("d-") for f in deep), pid)
+            self.assertTrue(any(f.startswith("i-") for f in deep), pid)
+        self.assertGreater(sum(map(len, self.targets.values())), 100)
+
+    def test_every_target_lands_below_the_bar(self):
+        for w in self.WIDTHS:
+            with self.subTest(width=w):
+                self.assertEqual(self.land(w), [])
+
+    def test_without_the_padding_the_targets_land_under_the_bar(self):
+        """The proof the test can fail: the same run with html's scroll-padding-top stripped finds targets under the
+        bar at every width (the state before the R8 fix)."""
+        for w in self.WIDTHS:
+            with self.subTest(width=w):
+                bad = self.land(w, strip=True)
+                self.assertGreater(len(bad), 20, bad[:3])
+
+    def test_the_padding_clears_the_bar_at_every_width(self):
+        """At each of verify.py's twelve widths the bar is --bar-h tall on every page with a bar (one line of words),
+        and html's scroll padding is that plus --s4 (16 px)."""
+        import verify
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for w in verify.WIDTHS:
+                    page = b.new_page(viewport={"width": w, "height": 900})
+                    for path in ("/", "/method/", "/about/", "/cv/", "/work/rstr/", "/work/groovebox/deep/"):
+                        page.goto(self.base + path)
+                        bar, pad = page.evaluate("""async () => { await document.fonts.ready;
+                            return [document.querySelector('.bar').getBoundingClientRect().height,
+                                    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)]; }""")
+                        self.assertAlmostEqual(pad, bar + 16, delta=0.5, msg=f"{path} at {w}: bar {bar}, padding {pad}")
+                    page.close()
+            finally:
+                b.close()
 
 
 if __name__ == "__main__":

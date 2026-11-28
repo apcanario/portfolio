@@ -661,16 +661,28 @@ class Page(unittest.TestCase):
             build.build(root=ROOT, out=pathlib.Path(tmp) / "s")
             for p in ("academy", "rlx", "wado-ryu"):
                 text = (pathlib.Path(tmp) / "s" / "work" / p / "deep" / "index.html").read_text(encoding="utf-8")
-                md = (ROOT / "content" / p / "case.md").read_text(encoding="utf-8")
-                names = re.findall(r"```diagram\n(.*?)\n```", md)
+                md = build.clean((ROOT / "content" / p / "case.md").read_text(encoding="utf-8"))
+                # row R8: in page order, each section's open figure, then the ones folded under it
+                names = []
+                for title, body in build.sections(md):
+                    first, folded = build.section_figures(title, body)
+                    names += ([first] if first else []) + folded
                 figs = re.findall(r'<figure class="diagram" id="fig-([\w-]+)" data-kind="(\w+)">'
                                   r'<div class="frame" role="group" aria-label="FIG\. (\d\d)"><svg class="viz viz-\2 viz-n".*?</svg>'
                                   r'<svg class="viz viz-\2 viz-w".*?</svg></div><figcaption><span class="fig-n">FIG\. \3</span> (.*?)'
                                   r' <span class="source">Source: (.*?)</span></figcaption></figure>', text, re.S)
+                folds = re.findall(r'<details class="fold" id="fig-([\w-]+)" data-kind="(\w+)"><summary><span class="fig-n">'
+                                   r'FIG\. (\d\d)</span> <span class="cap">(.*?)</span></summary><figure class="diagram" '
+                                   r'data-kind="\2"><div class="frame" role="group" aria-label="FIG\. \3"><svg class="viz '
+                                   r'viz-\2 viz-n".*?</svg><svg class="viz viz-\2 viz-w".*?</svg></div><figcaption>(.*?)'
+                                   r'<span class="source">Source: (.*?)</span></figcaption></figure></details>', text, re.S)
+                every = sorted([(int(n), name, kind, cap, src) for name, kind, n, cap, src in figs]
+                               + [(int(n), name, kind, (first + " " + rest).strip(), src)
+                                  for name, kind, n, first, rest, src in folds])
                 with self.subTest(p):
-                    self.assertEqual([f[0] for f in figs], names)
-                    self.assertEqual([f[2] for f in figs], [f"{k:02d}" for k in range(1, len(names) + 1)])
-                    for name, kind, _, caption, source in figs:
+                    self.assertEqual([f[1] for f in every], names)
+                    self.assertEqual([f[0] for f in every], list(range(1, len(names) + 1)))
+                    for _, name, kind, caption, source in every:
                         data = json.loads((ROOT / "content" / p / "diagrams" / f"{name}.json").read_text(encoding="utf-8"))
                         self.assertEqual(html.unescape(caption), data["caption"])
                         self.assertEqual(html.unescape(source), data["source"])
@@ -1013,7 +1025,7 @@ PROBE = r"""
   const out = {pageOverflow: document.documentElement.scrollWidth > window.innerWidth, figs: []};
   for (const fig of document.querySelectorAll('figure.diagram')) {
     const fr = fig.querySelector('.frame'), b = fr.getBoundingClientRect();
-    const f = {id: fig.id, frameOut: b.left < -0.5 || b.right > window.innerWidth + 0.5, frameW: fr.clientWidth,
+    const f = {id: fig.id || (fig.closest('details') || {}).id || '', frameOut: b.left < -0.5 || b.right > window.innerWidth + 0.5, frameW: fr.clientWidth,
                scrollW: fr.scrollWidth, svgs: []};
     for (const s of fig.querySelectorAll('svg.viz')) {
       if (!s.getClientRects().length) continue;
@@ -1089,11 +1101,14 @@ class Browser(unittest.TestCase):
                         for proj in ("academy", "rlx", "wado-ryu"):
                             page.goto(f"{base}/work/{proj}/deep/")   # the diagrams are on the deep page (row R3)
                             page.evaluate("document.fonts.ready.then(() => true)")
+                            # row R8: the folded figures are measured opened
+                            page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
                             r = page.evaluate(PROBE)
                             where = f"{proj} {width}px {scheme}"
                             self.assertFalse(r["pageOverflow"], where)
                             for f in r["figs"]:
-                                seen.add((proj, f["id"]))
+                                if f["id"].startswith("fig-"):   # the timeline (row R8) is drawn too, not a file
+                                    seen.add((proj, f["id"]))
                                 self.assertFalse(f["frameOut"], f"{where} {f['id']}")
                                 self.assertEqual(len(f["svgs"]), 1, f"{where} {f['id']}: one drawing shown")
                                 for s in f["svgs"]:

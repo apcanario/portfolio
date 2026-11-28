@@ -137,6 +137,23 @@ class Verify(unittest.TestCase):
             self.assertEqual({x["rule"] for x in fails}, {"diagram", "small"}, fails)
             self.assertTrue(any('the label "Me"' in x["detail"] for x in fails if x["rule"] == "diagram"), fails)
 
+    def test_folded_content_is_measured_open(self):
+        """Row R8: a drawing folded in a closed <details> is passed over as it loads (not drawn) and measured once every
+        <details> is opened: too wide for a frame that does not scroll, it fails diagram, saying "(details open)"; the
+        same fold with a frame that scrolls passes."""
+        fails = self.run_on(FIX / "fail" / "diagram-folded", widths=(360,))
+        self.assertTrue(fails and all(f["detail"].endswith("(details open)") for f in fails), fails)
+        self.assertEqual({f["rule"] for f in fails}, {"diagram"})
+        self.assertEqual(self.run_on(FIX / "pass" / "diagram-folded", widths=(360, 1280)), [])
+
+    def test_a_closed_details_box_is_measured_closed(self):
+        """R8 review: folded() began its search at the element itself, so a closed <details> passed over its own box
+        in the first pass (overflow, rhythm). The box of a closed <details> is drawn: a closed one that scrolls
+        sideways fails overflow as it loads, not only once opened."""
+        fails = self.run_on(FIX / "fail" / "overflow-details-closed", widths=(360,))
+        self.assertEqual({f["rule"] for f in fails}, {"overflow"}, fails)
+        self.assertTrue(any(not f["detail"].endswith("(details open)") for f in fails), fails)
+
     def test_parallel_workers_agree(self):
         """Without a browser of the caller's, run() deals the pages and widths to workers of their own; the result is
         the one the single browser gives."""

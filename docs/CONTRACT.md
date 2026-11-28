@@ -17,18 +17,18 @@ Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/w
 
 **The deep dive**, in ten parts:
 
-1. **Head**: kind, name, `summary`, and the list of the parts below (the brief's other fields are one tab away).
+1. **Head**: kind, status, name, `summary`, the four `[[stats]]` in one row and the `[links]`, so the page stands without the brief (row R8); then the list of the parts below.
 2. **Problem** (`case.md`)
 3. **Strategy**: the bet and its trade-offs. Holds at least one `decision` diagram.
 4. **Product**: shots and the `sitemap`.
 5. **Leadership**: what changed because of my calls.
 6. **Orchestration**: who did what. `[role]` (Me, AI, Stack, State) opens it, above the text. The page adds the `[[orchestration]]` table and the `[[checks]]` after the text, and the `loop` diagram sits here.
 7. **Where it went wrong**
-8. **Decisions in review** (from `[[decisions]]`): held, and needs work, each with evidence, trade-off and insight.
-9. **Outcome** (from `[outcome]`) and the timeline.
+8. **Decisions in review** (from `[[decisions]]`): the verdict bar, then a ledger, held and needs work. Each decision is a native `<details>`, closed (row R8): its summary is the verdict tag, KEY for the three `key = true`, the title and `what`; opened, the trade-off, the evidence, and a link to its insight where it is shown (a decision whose section the page does not have keeps its insight there). A link to a decision (the brief's key decisions) lands on its `<details>`, whose summary shows.
+9. **Outcome** (from `[outcome]`, all four fields) and the timeline, drawn from `[[timeline]]` by `tools/viz.py`.
 10. **What this shows** (from `[shows]`) and the evidence trail (`[[evidence]]`).
 
-Inside sections 2 to 7, each decision's `insight` is shown as a note at the end of the section it names, so the insights run through the story.
+Inside sections 2 to 7, each decision's `insight` is shown as a note at the end of the section it names, so the insights run through the story; it is shown once on the page (row R8). Each section shows one diagram open: in Orchestration the `loop` (the brief's FIG. 01 links it), elsewhere the first its `case.md` names; the section's other diagrams fold under it, each a native `<details>` whose summary is its figure number and its caption's first sentence. No script. The tab bar is repeated at the foot, above the pager.
 
 ## case.toml
 

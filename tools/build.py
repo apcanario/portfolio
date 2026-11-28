@@ -156,10 +156,15 @@ FIGURE_IMG = re.compile(r'<figure><img src="([^"]+)"')
 
 
 def mark_landscape(html_text, base):
-    """A shot wider than tall gets figure.landscape (theme.css draws it across the column, so its screen reads)."""
+    """A shot wider than tall gets figure.landscape (theme.css draws it across the column, so its screen reads). Every
+    shot whose size its header gives carries it as width and height (R8 review): the browser holds its box before the
+    lazy image loads, so the page's height, and where a link into it lands, do not move as the shots load."""
     def one(m):
         wh = image_size(pathlib.Path(base) / html.unescape(m.group(1)))
-        return f'<figure class="landscape"><img src="{m.group(1)}"' if wh and wh[0] > wh[1] else m.group(0)
+        if not wh:
+            return m.group(0)
+        cls = ' class="landscape"' if wh[0] > wh[1] else ""
+        return f'<figure{cls}><img src="{m.group(1)}" width="{wh[0]}" height="{wh[1]}"'
     return FIGURE_IMG.sub(one, html_text)
 
 
@@ -339,7 +344,7 @@ UI = (
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "decisions held",
     "decisions need work", "decision needs work", "Method", "About", "Location", "Education",
     # case: brief
-    "Case", "Brief", "Me", "AI", "Stack", "State", "Key decisions", "Trade-off",
+    "Case", "Case (end)", "Brief", "Me", "AI", "Stack", "State", "Key decisions", "Trade-off",
     # case: the brief's second cut (row R7): the role and its figure, a key decision's call and its cost
     "Who did what", "Call", "Cost",
     # case: the brief's own bands and the tab bar (row R3)
@@ -352,6 +357,8 @@ UI = (
     "First commit", "Last commit", "Head", "Previous",
     # aria-labels (not text nodes, kept here so every fixed word is in one list)
     "Gallery", "no commit count",
+    # the deep page's ledger (row R8): the mark of the brief's three key decisions
+    "Key",
     # the cue over a sideways strip (case pages, theme.css .gallery-cue)
     "Scroll",
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
@@ -709,11 +716,14 @@ def scrolls(svg, viz):
 def diagram_html(p, viz):
     """The ```diagram blocks of one case page, numbered FIG. 01, 02 ... in the order the page shows them. Every file
     of diagrams/ was checked and drawn by check_diagrams before this (CONTRACT.md: every diagram has a caption and a
-    source). The frame is a labelled group; it takes the keyboard only when its drawing is wider than it."""
+    source). The frame is a labelled group; it takes the keyboard only when its drawing is wider than it.
+    `render_one(name, folded=False)`: a folded figure (row R8) is a native <details class="fold"> whose summary is
+    its figure number and its caption's first sentence; opening it shows the drawing, the rest of the caption and the
+    source. Its id (fig-<name>) is on the <details>, so nothing inside a closed one is an anchor."""
     count = [0]
     drawn = check_diagrams(p, viz)
 
-    def render_one(name):
+    def render_one(name, folded=False):
         f = p["dir"] / "diagrams" / f"{name}.json"
         if name not in drawn:
             raise FileNotFoundError(f"{p['id']}: case.md names diagram {name!r}, {f} does not exist")
@@ -721,11 +731,62 @@ def diagram_html(p, viz):
         count[0] += 1
         fig = f"FIG. {count[0]:02d}"
         tab = ' tabindex="0"' if scrolls(svg, viz) else ""
-        return (f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{esc(data.get("kind", ""))}">'
-                f'<div class="frame" role="group"{tab} aria-label="{fig}">{svg}</div>'
+        kind = esc(data.get("kind", ""))
+        frame = f'<div class="frame" role="group"{tab} aria-label="{fig}">{svg}</div>'
+        source = f'<span class="source">Source: {esc(data["source"])}</span>'
+        if folded:
+            first, rest = fold_caption(data["caption"])
+            return (f'<details class="fold" id="fig-{esc(name)}" data-kind="{kind}">'
+                    f'<summary><span class="fig-n">{fig}</span> <span class="cap">{esc(first)}</span></summary>'
+                    f'<figure class="diagram" data-kind="{kind}">{frame}'
+                    f'<figcaption>{esc(rest) + " " if rest else ""}{source}</figcaption></figure></details>')
+        return (f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{kind}">{frame}'
                 f'<figcaption><span class="fig-n">{fig}</span> {esc(data["caption"])}'
-                f' <span class="source">Source: {esc(data["source"])}</span></figcaption></figure>')
+                f' {source}</figcaption></figure>')
     return render_one
+
+
+def fold_caption(caption):
+    """(first sentence, the rest) of a caption: the summary of a folded figure is the first, its figcaption the rest,
+    so no sentence of the caption is shown twice."""
+    parts = sentences(caption) or [caption.strip()]
+    return parts[0], " ".join(parts[1:])
+
+
+def diagram_names(body):
+    """The names of a markdown text's ```diagram blocks in order, each once, its fences read as render() reads them."""
+    names, inside, kind = [], False, ""
+    for line in clean(body).split("\n"):
+        fence = FENCE.match(line.strip())
+        if fence:
+            inside, kind = (False, "") if inside else (True, fence.group(1))
+            continue
+        if inside and kind == "diagram" and line.strip() and line.strip() not in names:
+            names.append(line.strip())
+    return names
+
+
+def section_figures(title, body):
+    """(open, folded) of one section of case.md (row R8, PLAN §7): the names of its ```diagram blocks in order; one
+    figure shows open, in Orchestration the `loop` (the brief links to it), elsewhere the first the section names;
+    the others fold under it. (None, []) when the section names none."""
+    names = diagram_names(body)
+    if not names:
+        return None, []
+    first = "loop" if title == "Orchestration" and "loop" in names else names[0]
+    return first, [n for n in names if n != first]
+
+
+def deep_figures(p):
+    """{name: (section title, open)} for every diagram the deep page draws, by section_figures."""
+    out = {}
+    for title, body in sections(p["md"]):
+        first, folded = section_figures(title, body)
+        if first:
+            out.setdefault(first, (title, True))
+            for n in folded:
+                out.setdefault(n, (title, False))
+    return out
 
 
 def dl(pairs, cls=""):
@@ -773,6 +834,27 @@ def decision_html(d, full, level=4, did=""):
         parts.append(f'<p class="insight"><span class="label">Insight</span> {inline(d.get("insight", ""))}</p>')
     anchor = f' id="{esc(did)}"' if did else ""
     return f'<article class="decision"{anchor}>' + "".join(parts) + "</article>"
+
+
+def ledger_entry(d, did, insight_at=""):
+    """A decision in the deep page's ledger (row R8): a native <details>, closed, with its id (`did`, the anchor the
+    brief's key decisions link) on the <details> itself, so a link lands on its summary, which a closed entry shows:
+    the verdict tag, Key for the brief's three, the title and the call (`what`). Opening it shows the trade-off and
+    the evidence; then the insight: a link to where it is shown, at the end of the section it names (`insight_at`,
+    the aside's id), or, when the page has no such section, the insight itself. No script."""
+    key = ' <span class="verdict-key">Key</span>' if d.get("key") else ""
+    if insight_at:
+        section = inline(d.get("section", ""))
+        insight = (f'<p class="insight"><span class="label">Insight</span> '
+                   f'<a class="to" href="#{esc(insight_at)}">{section}</a></p>')
+    else:
+        insight = f'<p class="insight"><span class="label">Insight</span> {inline(d.get("insight", ""))}</p>'
+    return (f'<details class="decision" id="{esc(did)}"><summary><h4>{verdict_tag(d)}{key} '
+            f'<span class="title">{inline(d.get("title", ""))}</span></h4> '
+            f'<span class="call">{inline(d.get("what", ""))}</span></summary>'
+            f'<p class="tradeoff"><span class="label">Trade-off</span> {inline(d.get("tradeoff", ""))}</p>'
+            f'<p class="evidence"><span class="label">Evidence</span> {inline(d.get("evidence", ""))}</p>'
+            f'{insight}</details>')
 
 
 def key_decision_html(d, did):
@@ -837,16 +919,30 @@ def words_in(fragment):
     return len(re.findall(r"[^\W_]+(?:['’.-][^\W_]+)*", text))
 
 
+WIDE_DRAWING = re.compile(r'<svg class="[^"]*\b(?:viz-w|topo-w)\b[^"]*".*?</svg>', re.S)
+SVG_SAID = re.compile(r"<(title|desc)>.*?</\1>", re.S)   # what a screen reader is told of a drawing, not drawn
+TAB_BAR = re.compile(r'<nav class="band tabs".*?</nav>', re.S)
+
+
+def reader_words(page_html):
+    """The words of a deep page as the brief's Deep dive cell counts them (row R8): every figure once. Each drawing
+    is drawn twice, for a phone (viz-n, topo-n) and for a wide screen (viz-w, topo-w), with the same labels: the wide
+    one is left out, and so are a drawing's title and desc (said to a screen reader, not drawn) and the tab bars."""
+    return words_in(SVG_SAID.sub(" ", WIDE_DRAWING.sub(" ", TAB_BAR.sub(" ", page_html))))
+
+
 def thousands(n):
     return f"{n:,}"
 
 
-def case_tabs(p, current, root_brief):
+def case_tabs(p, current, root_brief, label="Case"):
     """The tab bar on both pages of a case (row R3): the case code on the left, BRIEF and DEEP DIVE on the right, two
-    real links; the page the reader is on is marked aria-current. `root_brief` is the brief's address from this page."""
+    real links; the page the reader is on is marked aria-current. `root_brief` is the brief's address from this page.
+    `label` names the landmark: the deep page repeats the bar at its foot as "Case (end)", so no two landmarks of a
+    page share a name."""
     cur = ' aria-current="page"'
     deep = root_brief + "deep/"
-    return ('<nav class="band tabs" aria-label="Case">'
+    return (f'<nav class="band tabs" aria-label="{esc(label)}">'
             f'<p class="case-code"><span>Case</span> {code(p)}</p>'
             f'<a class="tab" href="{root_brief or "./"}"{cur if current == "brief" else ""}>Brief</a>'
             f'<a class="tab" href="{deep if current == "brief" else "./"}"{cur if current == "deep" else ""}>Deep dive</a>'
@@ -891,21 +987,35 @@ def deep_parts(p):
 
 
 def deep_body(p, prev, nxt, topo, viz, site):
+    """The deep dive (row R8, PLAN §7): the head (kind, status, name, summary, the four stats, the links), the
+    contents, the terrain, the story with one figure open per section and the others folded, each insight once at
+    the end of the section it names (aside#i-<decision id>), `[role]` opening Orchestration, Decisions in review (the
+    verdict bar, then the ledger: each decision a closed <details>), Outcome (four fields, the dates, the timeline
+    drawn by viz from [[timeline]]), What this shows and the evidence trail; then the tab bar again and the pager."""
     c = p["case"]
     decisions = c.get("decisions", [])
+    ids = [decision_id(decisions, n) for n in range(len(decisions))]
     story = []
     draw = diagram_html(p, viz)
     source = f"content/{p['id']}/case.md"
     parts = sections(p["md"], source=source)
-    check_sections(p, {t for t, _ in parts if t})
+    titles = {t for t, _ in parts if t}
+    check_sections(p, titles)
     check_https(p)
     lead_at = next((t for t, _ in parts if t == "Problem"), parts[0][0] if parts else "")
     for title, body in parts:
-        inner = mark_landscape(render(body, diagram=draw, source=source), p["dir"])
+        first, folded = section_figures(title, body)
+
+        def one(name, first=first, folded=folded):
+            if name == first:   # the open figure, then the section's others folded under it
+                return draw(name) + "".join(draw(n, folded=True) for n in folded)
+            return "" if name in folded else draw(name)
+        inner = mark_landscape(render(body, diagram=one, source=source), p["dir"])
         inner = inner.replace('<img src="shots/', '<img src="../shots/')   # the shots sit beside the brief
-        notes = "".join(f'<aside class="insight"><span class="label">Insight</span> '
-                        f'<span class="title">{inline(d.get("title", ""))}</span> {inline(d.get("insight", ""))}</aside>'
-                        for d in decisions if title and d.get("section") == title and d.get("insight"))
+        notes = "".join(f'<aside class="insight" id="i-{esc(ids[n])}"><span class="label">Insight</span> '
+                        f'<span class="title">{inline(d.get("title", ""))}</span> '
+                        f'<span class="text">{inline(d.get("insight", ""))}</span></aside>'
+                        for n, d in enumerate(decisions) if title and d.get("section") == title and d.get("insight"))
         lead = ""
         if title == lead_at:
             lead = dl([("What it is", inline(c.get("line", ""))), ("Why", inline(c.get("why", "")))], "lead")
@@ -928,13 +1038,22 @@ def deep_body(p, prev, nxt, topo, viz, site):
         notes = f'<div class="insights">{notes}</div>' if notes else ""   # theme.css sets them side by side when wide
         story.append(f'<section class="band story" id="s-{slug(title)}">{head}{lead}{inner}{extra}{notes}</section>')
 
-    held = "".join(decision_html(d, True, did=decision_id(decisions, n)) for n, d in enumerate(decisions)
-                   if d.get("verdict") == "held")
-    work = "".join(decision_html(d, True, did=decision_id(decisions, n)) for n, d in enumerate(decisions)
-                   if d.get("verdict") == "needs work")
+    def entry(n, d):   # the insight is the section's when the page has it (the aside above), else the entry's
+        shown_at = d.get("section") in titles and d.get("insight")
+        return ledger_entry(d, ids[n], f"i-{ids[n]}" if shown_at else "")
+    held = "".join(entry(n, d) for n, d in enumerate(decisions) if d.get("verdict") == "held")
+    work = "".join(entry(n, d) for n, d in enumerate(decisions) if d.get("verdict") == "needs work")
     out = c.get("outcome", {})
-    timeline = "".join(f"<li><span class=\"at\">{inline(t.get('at', ''))}</span> <span>{inline(t.get('text', ''))}</span></li>"
-                       for t in c.get("timeline", []))
+    timeline = timeline_svg(p, viz)
+    if timeline:
+        tab = ' tabindex="0"' if scrolls(timeline, viz) else ""
+        timeline = (f'<figure class="diagram" id="timeline" data-kind="timeline">'
+                    f'<div class="frame" role="group"{tab} aria-label="Timeline">{timeline}</div></figure>')
+        # no source line: as the verdict bar, it is drawn from the page's own case.toml, not from a file of diagrams/
+    elif c.get("timeline"):   # no viz: the entries as a list
+        timeline = '<ol class="timeline">' + "".join(
+            f"<li><span class=\"at\">{inline(t.get('at', ''))}</span> <span>{inline(t.get('text', ''))}</span></li>"
+            for t in c.get("timeline", [])) + "</ol>"
     f = p["facts"]
     repo = f.get("repo", "")
     repo_link = (f'<a href="https://github.com/{esc(repo)}">{esc(repo)}</a>'
@@ -945,14 +1064,19 @@ def deep_body(p, prev, nxt, topo, viz, site):
                  ("Head", esc(str(f.get("head", ""))[:7]))])
     prev_a, next_a = pager(prev, nxt, "../../")
     plist = deep_parts(p)
+    links = links_html(c.get("links", {}))
     return fill(template("deep.html"), {
         **case_common(p, site),
         "tabs": case_tabs(p, "deep", "../"),
+        "tabs_foot": case_tabs(p, "deep", "../", "Case (end)"),
+        "stats": stats_html(c),
+        "links": f'<ul class="links">{links}</ul>' if links else "",
         "part_count": f"{len(plist):02d}",
         "parts": "".join(f'<li><a href="#{a}"><span class="n">{n:02d}</span> {esc(t)}</a></li>'
                          for n, (a, t) in enumerate(plist, 1)),
         "terrain": topo.case_terrain(p["id"]) if topo else "",
         "story": "".join(story),
+        "bar": verdict_bar(p, viz),
         "held": held,
         "needs_work": work,
         "outcome": dl([("Result", inline(out.get("result", ""))), ("Evidence", inline(out.get("evidence", ""))),
@@ -964,6 +1088,12 @@ def deep_body(p, prev, nxt, topo, viz, site):
         "prev": prev_a,
         "next": next_a,
     })
+
+
+def stats_html(c):
+    """The four [[stats]], value and label, as both pages show them."""
+    return "".join(f'<li><span class="value">{inline(s.get("value", ""))}</span> '
+                   f'<span class="stat-label">{inline(s.get("label", ""))}</span></li>' for s in c.get("stats", []))
 
 
 def runin(pairs):
@@ -1080,9 +1210,13 @@ def brief_figure(p, viz):
         return ""
     data, _ = drawn[name]
     svg = viz.render(name, data, "brief")
+    # FIG. 01 links the full figure, open on the deep page (row R8: no link targets a folded one); were it folded,
+    # the link goes to its section
+    where, shown_open = deep_figures(p).get(name, ("", True))
+    target = f"fig-{esc(name)}" if shown_open or not where else f"s-{slug(where)}"
     tab = ' tabindex="0"' if scrolls(svg, viz) else ""
     return (f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{esc(data.get("kind", ""))}">'
-            f'<figcaption><a class="fig-n to" href="deep/#fig-{esc(name)}">FIG. 01</a> '
+            f'<figcaption><a class="fig-n to" href="deep/#{target}">FIG. 01</a> '
             f'{esc(brief_caption(data["caption"]))}</figcaption>'
             f'<div class="frame" role="group"{tab} aria-label="FIG. 01">{svg}</div>'
             f'</figure>')
@@ -1097,8 +1231,7 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
     and next, every decision's title, `[shows]`, the evidence trail."""
     c = p["case"]
     decisions = c.get("decisions", [])
-    stats = "".join(f'<li><span class="value">{inline(s.get("value", ""))}</span> '
-                    f'<span class="stat-label">{inline(s.get("label", ""))}</span></li>' for s in c.get("stats", []))
+    stats = stats_html(c)
     role = c.get("role", {})
     keys = "".join(key_decision_html(d, decision_id(decisions, n)) for n, d in enumerate(decisions) if d.get("key"))
     figs = brief_shots(p)
@@ -1157,7 +1290,7 @@ def case_pages(p, prev, nxt, topo, viz, site=None):
     site = site or {}
     c = p["case"]
     deep = deep_body(p, prev, nxt, topo, viz, site)
-    words = words_in(deep[deep.index("</nav>") + 6:])   # the reader's words, the tab bar left out
+    words = reader_words(deep)
     brief = brief_body(p, prev, nxt, site, words, viz)
     share = share_shot(p)
     name_kind = [x for x in (name_of(p), c.get("kind", "")) if x]

@@ -75,6 +75,17 @@ denylist.txt: one term per line; blank lines and lines starting with # are ignor
 written `employer: Name` is an employer entry (PLAN §7): it applies everywhere except the CV page, site/cv/, which
 names employers by design. Content folders are never exempt.
 
+--site also checks every page's folds (row R8), each finding with the page and line:
+  site.figures                a section (<section>) shows at most one figure.diagram open; its others fold under it,
+                              each a <details class="fold"> whose first child is its <summary>, "FIG. NN" and the
+                              caption's first sentence
+  site.insight                no insight is shown twice on a page: the text of each .insight element (its label,
+                              title and links left out) occurs once in the page's <main>
+  site.target                 every link inside the site whose address has a #fragment lands on an element that
+                              exists and that a reader sees: not a folded figure (details.fold), nothing inside a
+                              closed <details> but its summary (a <details> itself is fine: its summary shows), nothing
+                              under `hidden`
+
 --site also fails on `site.employer`: site.toml [about] name_employer = true while denylist.txt holds an employer
 entry. /about/ would then name the employer, which the entry forbids outside /cv/, so the deploy would always stop;
 the finding says so in one line. Set name_employer = false, or drop the entry.
@@ -86,6 +97,7 @@ Standard library only. No network.
 """
 import argparse
 import html
+import html.parser
 import importlib
 import json
 import pathlib
@@ -95,6 +107,7 @@ import sys
 import tomllib
 import datetime
 import unicodedata
+import urllib.parse
 from collections import namedtuple
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -1351,7 +1364,8 @@ SITE_TEXT = {".html", ".htm", ".css", ".js", ".json", ".svg", ".txt", ".xml", ".
 
 
 def check_site(site, rep=None, denylist=None, root=ROOT, site_toml=None):
-    """Every file of the built site: no denylisted term. Employer entries are not applied under site/cv/."""
+    """Every file of the built site: no denylisted term. Employer entries are not applied under site/cv/. Every page:
+    the folds of row R8 (check_folds: site.figures, site.insight, site.target)."""
     site = pathlib.Path(site)
     terms = load_denylist(denylist or (pathlib.Path(root) / "denylist.txt"))
     rep = rep or Report(terms)
@@ -1370,7 +1384,162 @@ def check_site(site, rep=None, denylist=None, root=ROOT, site_toml=None):
             continue  # font files: glyph names, not published text
         scan_file(p, use, rep, site, html_too=p.suffix.lower() in (".html", ".htm", ".svg", ".xml"), strict=False)
     scan_names(site, terms, rep, site, exempt=cv)
+    check_folds(site, rep)
     return rep
+
+
+# ---------------------------------------------------------------- the built pages' folds (row R8)
+
+class Node:
+    __slots__ = ("tag", "attrs", "line", "parent", "kids", "text")
+
+    def __init__(self, tag, attrs, line, parent):
+        self.tag, self.attrs, self.line, self.parent, self.kids, self.text = tag, attrs, line, parent, [], []
+
+    def classes(self):
+        return (self.attrs.get("class") or "").split()
+
+    def ancestors(self):
+        a = self.parent
+        while a is not None:
+            yield a
+            a = a.parent
+
+    def walk(self):
+        yield self
+        for k in self.kids:
+            if isinstance(k, Node):
+                yield from k.walk()
+
+    def texts(self, skip=lambda n: False):
+        """The text nodes under this node, in order, leaving out script, style, an SVG's title and desc, and every
+        node `skip` names (with what is under it)."""
+        out = []
+        for k in self.kids:
+            if isinstance(k, str):
+                out.append(k)
+            elif k.tag not in ("script", "style", "title", "desc") and not skip(k):
+                out += k.texts(skip)
+        return out
+
+
+class Tree(html.parser.HTMLParser):
+    """A built page as a tree of Nodes, each with the line it starts on."""
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr",
+            "path", "rect", "circle", "line", "polyline", "polygon", "stop", "use"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("#root", {}, 1, None)
+        self.cur = self.root
+
+    def handle_starttag(self, tag, attrs):
+        n = Node(tag, dict(attrs), self.getpos()[0], self.cur)
+        self.cur.kids.append(n)
+        if tag not in self.VOID:
+            self.cur = n
+
+    def handle_startendtag(self, tag, attrs):
+        self.cur.kids.append(Node(tag, dict(attrs), self.getpos()[0], self.cur))
+
+    def handle_endtag(self, tag):
+        for a in [self.cur, *self.cur.ancestors()]:
+            if a.tag == tag:
+                self.cur = a.parent or self.root
+                return
+
+    def handle_data(self, data):
+        self.cur.kids.append(data)
+
+
+def tree_of(path):
+    t = Tree()
+    t.feed(read_text(path))
+    return t.root
+
+
+def folded(n):
+    """The closed <details> that hides `n`, or None: a <details> without `open` above it, `n` not in its summary."""
+    child = n
+    for a in n.ancestors():
+        if a.tag == "details" and "open" not in a.attrs:
+            first = next((k for k in a.kids if isinstance(k, Node)), None)
+            if not (first is not None and first.tag == "summary" and (child is first)):
+                return a
+        child = a
+    return None
+
+
+def norm_text(parts):
+    return " ".join(html.unescape(" ".join(parts)).split()).casefold()
+
+
+def page_url(site, path):
+    rel = path.relative_to(site).as_posix()
+    return "/" + (rel[:-len("index.html")] if rel.endswith("index.html") else rel)
+
+
+def check_folds(site, rep, pages=None):
+    """site.figures, site.insight, site.target on every page of a built site (row R8)."""
+    site = pathlib.Path(site)
+    files = sorted(site.rglob("*.html"))
+    trees = {page_url(site, f): (f, tree_of(f)) for f in files}
+    for url, (f, root) in trees.items():
+        nodes = list(root.walk())
+        # site.figures: a section shows one figure open; the others fold, each summary its figure number
+        for sec in (n for n in nodes if n.tag == "section"):
+            open_figs = [n for n in sec.walk() if n.tag == "figure" and "diagram" in n.classes() and not folded(n)
+                         and not any(a.tag == "svg" for a in n.ancestors())]
+            if len(open_figs) > 1:
+                names = ", ".join("#" + (x.attrs.get("id") or "?") for x in open_figs)
+                rep.error(f, open_figs[1].line, "site.figures", f"section #{sec.attrs.get('id') or '?'} shows "
+                          f"{len(open_figs)} figures open ({names}): one shows, the others fold under it in a "
+                          "<details> (row R8)", site)
+        for d in (n for n in nodes if n.tag == "details" and "fold" in n.classes()):
+            first = next((k for k in d.kids if isinstance(k, Node)), None)
+            said = norm_text(first.texts()) if first is not None and first.tag == "summary" else ""
+            if not re.match(r"fig\. \d+ \S", said):
+                rep.error(f, d.line, "site.figures", "a folded figure's summary is its figure number and its "
+                          "caption's first sentence (row R8)", site)
+        # site.insight: no insight shown twice on a page
+        main = next((n for n in nodes if n.tag == "main"), root)
+        page_text = norm_text(main.texts())
+        skip = lambda n: bool({"label", "title"} & set(n.classes())) or n.tag == "a"
+        seen = set()
+        for n in nodes:
+            if "insight" not in n.classes():
+                continue
+            said = norm_text(n.texts(skip))
+            if len(said) < 12 or said in seen:
+                continue
+            seen.add(said)
+            times = page_text.count(said)
+            if times > 1:
+                rep.error(f, n.line, "site.insight", f"the insight \"{said[:50]}\" is shown {times} times on the "
+                          "page: once, at the end of the section it names (row R8)", site)
+        # site.target: every link inside the site lands on something a reader sees
+        for a in (n for n in nodes if n.tag == "a" and n.attrs.get("href")):
+            href = a.attrs["href"]
+            u = urllib.parse.urlsplit(href)
+            if u.scheme or u.netloc:
+                continue
+            target_url = urllib.parse.urljoin(url, u.path) if u.path else url
+            if not u.fragment:
+                continue
+            if target_url not in trees:
+                rep.error(f, a.line, "site.target", f"{href} links a page the site does not have", site)
+                continue
+            tf, troot = trees[target_url]
+            hit = next((n for n in troot.walk() if n.attrs.get("id") == u.fragment), None)
+            if hit is None:
+                rep.error(f, a.line, "site.target", f"{href}: no element has the id {u.fragment!r}", site)
+            elif hit.tag == "details" and "fold" in hit.classes():
+                rep.error(f, a.line, "site.target", f"{href} targets a folded figure (row R8: a link lands on an "
+                          "open figure, or on its section)", site)
+            elif folded(hit) is not None or any("hidden" in x.attrs for x in [hit, *hit.ancestors()]):
+                why = "a folded figure" if "fold" in (folded(hit) or hit).classes() else "a closed <details>"
+                rep.error(f, a.line, "site.target", f"{href} targets {u.fragment!r}, hidden inside {why}: a link "
+                          "lands on what a reader sees (row R8)", site)
 
 
 def employer_conflict(site_toml, terms, rep, site):

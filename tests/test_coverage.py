@@ -66,7 +66,8 @@ class Coverage(unittest.TestCase):
                 self.assertIn(note, coverage.NOT_SHOWN.values(), field)
 
     def test_a_dropped_field_is_caught(self):
-        """The check itself: a page that loses its role, a story paragraph or a diagram fails."""
+        """The check itself: a page that loses its role, a story paragraph or a diagram fails; row R8: an insight's
+        aside, a ledger entry's summary (what it holds is then out of reach) and a folded figure's summary too."""
         site = pathlib.Path(self.tmp.name) / "broken"
         shutil.copytree(self.out, site)
         brief = site / "work" / "rlx" / "index.html"
@@ -79,7 +80,14 @@ class Coverage(unittest.TestCase):
         text = re.sub(r'(<h2>What this shows</h2>\s*)<dl>.*?</dl>', r"\1", text, flags=re.S)
         text = re.sub(r'<dl class="role">.*?</dl>', "", text, flags=re.S)
         text = re.sub(r'<figure class="diagram" id="fig-ia".*?</figure>', "", text, flags=re.S)
-        text = re.sub(r'<div class="decisions" id="needs-work">.*?</div>\s*</section>', "</section>", text, flags=re.S)
+        text = re.sub(r'<div class="decisions ledger" id="needs-work">.*?</div>\s*</section>', "</section>", text, flags=re.S)
+        # row R8: an insight's aside taken away; a folded figure gone; a held decision whose <details> lost its summary
+        # (its trade-off is then in the page but no reader can reach it)
+        text = re.sub(r'<aside class="insight" id="i-d-one-shared-value-for-thumb-travel".*?</aside>', "",
+                      text, flags=re.S)
+        held = re.search(r'<div class="decisions ledger" id="held"><details class="decision" id="([^"]+)"><summary>.*?</summary>',
+                         text, re.S)
+        text = text.replace(held.group(0), held.group(0).split("<summary>")[0], 1)
         deep.write_text(text, encoding="utf-8")
         missing = {r[1] for r in coverage.coverage(ROOT, site) if r[0] == "rlx" and r[2] == "MISSING"}
         self.assertIn("role.me", missing)
@@ -88,6 +96,19 @@ class Coverage(unittest.TestCase):
         self.assertIn("drawing: the verdict bar", missing)   # row R7: the brief draws every verdict
         self.assertIn("diagrams/ia.json", missing)
         self.assertTrue(any(m.startswith("decisions[") and m.endswith(".verdict") for m in missing))
+        import tomllib
+        case = tomllib.loads((ROOT / "content" / "rlx" / "case.toml").read_text(encoding="utf-8"))
+        ids = [build.decision_id(case["decisions"], n) for n in range(len(case["decisions"]))]
+        first_held = ids.index(held.group(1))
+        self.assertIn(f"decisions[{first_held}].tradeoff", missing)   # in a <details> with no summary: unreachable
+        self.assertIn(f"decisions[{ids.index('d-one-shared-value-for-thumb-travel')}].insight", missing)
+        # a folded figure whose summary is gone: its caption's first sentence is nowhere, so the figure is missing
+        gb = site / "work" / "groovebox" / "deep" / "index.html"
+        g = gb.read_text(encoding="utf-8")
+        g = re.sub(r'(<details class="fold" id="fig-fx-cap"[^>]*>)<summary>.*?</summary>', r"\1", g, flags=re.S)
+        gb.write_text(g, encoding="utf-8")
+        missing = {r[1] for r in coverage.coverage(ROOT, site) if r[0] == "groovebox" and r[2] == "MISSING"}
+        self.assertEqual(missing, {"diagrams/fx-cap.json"})
 
 
     def test_the_three_drawings_are_counted(self):
@@ -100,9 +121,9 @@ class Coverage(unittest.TestCase):
         shutil.copytree(self.out, site)
         p = {"id": "rstr", "case": tomllib.loads((ROOT / "content" / "rstr" / "case.toml").read_text(encoding="utf-8"))}
         deep = site / "work" / "rstr" / "deep" / "index.html"
-        text = deep.read_text(encoding="utf-8")
-        text = re.sub(r'<ol class="timeline">.*?</ol>', lambda m: build.timeline_svg(p, viz), text, flags=re.S)
-        deep.write_text(text + build.verdict_bar(p, viz), encoding="utf-8")
+        text = deep.read_text(encoding="utf-8")   # row R8: the deep page draws the bar and the timeline itself
+        self.assertIn(build.timeline_svg(p, viz), text)
+        self.assertIn(build.verdict_bar(p, viz), text)
         rows = {(r[1], r[3]): r[2] for r in coverage.coverage(ROOT, site) if r[0] == "rstr"}
         self.assertEqual(rows[("drawing: the loop's chain", "brief svg.viz-chain")], "shown")
         self.assertEqual(rows[("drawing: the verdict bar", "deep svg.viz-verdicts")], "shown")
@@ -150,11 +171,11 @@ class Coverage(unittest.TestCase):
 
     def test_a_field_drawn_in_pieces_is_found_in_the_drawing(self):
         """A label broken between characters over two <text> lines is not in the page's text as written; check_field
-        finds it in the drawings' labels ("page drawing"), and not when no drawing carries it."""
+        finds it in the drawings' labels ("deep drawing", row R8: the deep page's), and not when no drawing carries it."""
         pg = coverage.Page()
         pg.feed('<svg class="viz viz-timeline viz-n"><text>Supercalifragil</text><text>isticexpialidocious</text></svg>')
         self.assertEqual(coverage.check_field("timeline[0].text", "Supercalifragilisticexpialidocious", {}, pg),
-                         (True, "page drawing"))
+                         (True, "deep drawing"))
         self.assertFalse(coverage.check_field("timeline[0].text", "Antidisestablishment", {}, pg)[0])
 
 
@@ -607,6 +628,40 @@ class Browser(unittest.TestCase):
             self.assertTrue(f["sl"] >= f["fl"] - 0.5 and f["sr"] <= f["fr"] + 0.5, f"{pid} at {width} px: {f}")
             self.assertAlmostEqual(f["sl"] - f["fl"], f["fr"] - f["sr"], delta=1.5,
                                    msg=f"{pid} at {width} px: the drawing is not centred ({f})")
+
+    LEDGER_MAX = 1500   # row R8: Decisions in review, every entry closed, at most this tall at 412 px
+
+    def test_the_ledger_closed_within_its_height(self):
+        """Row R8: Decisions in review, closed (3,425 to 5,214 px at 412 before), is at most 1,500 px tall at 412 px in
+        both themes, web fonts; opened, every entry still shows the trade-off and the evidence. The margin to the
+        ceiling of each project is written to stderr (R8: groovebox the closest, 1,476, 24 px under; a call for
+        Pedro, docs/CHANGELOG.md), and a failure says by how much."""
+        heights = {}
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for scheme in ("light", "dark"):
+                    ctx = b.new_context(viewport={"width": 412, "height": 915}, color_scheme=scheme)
+                    page = ctx.new_page()
+                    for pid in CASES:
+                        page.goto(f"{self.base}/work/{pid}/deep/")
+                        page.evaluate("document.fonts.ready.then(() => true)")
+                        h = page.evaluate("document.querySelector('#decisions-in-review').getBoundingClientRect().height")
+                        heights[(pid, scheme)] = h
+                        self.assertLessEqual(h, self.LEDGER_MAX, f"{pid} {scheme}: Decisions in review is {h:.0f} px, "
+                                                                 f"{h - self.LEDGER_MAX:.0f} over {self.LEDGER_MAX}")
+                        self.assertEqual(page.evaluate("document.querySelectorAll('#decisions-in-review details[open]').length"), 0)
+                        page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+                        seen = page.evaluate("[...document.querySelectorAll('#decisions-in-review details .evidence')]"
+                                             ".every(e => e.getBoundingClientRect().height > 0)")
+                        self.assertTrue(seen, pid)
+                    ctx.close()
+            finally:
+                b.close()
+        tight = min(heights, key=lambda k: self.LEDGER_MAX - heights[k])
+        sys.stderr.write("\nDecisions in review, closed, at 412 (ceiling %d): %s; closest %s %s, %.0f px under\n" % (
+            self.LEDGER_MAX, ", ".join(f"{pid} {scheme} {h:.0f}" for (pid, scheme), h in sorted(heights.items())),
+            tight[0], tight[1], self.LEDGER_MAX - heights[tight]))
 
     def test_no_sideways_scroll(self):
         with sync_playwright() as p:

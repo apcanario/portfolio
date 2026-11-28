@@ -32,7 +32,7 @@ The rules, by id:
              STILL_MS apart are identical (a requestAnimationFrame loop on a canvas, a ticking script, an animated
              image fail)
   measure    reading text keeps a readable line: no line of a paragraph of reading text (p, li, dd, blockquote,
-             figcaption, td set in a proportional face, not uppercase) holds more than MEASURE (80) characters,
+             figcaption, td, summary set in a proportional face, not uppercase) holds more than MEASURE (80) characters,
              counted word by word from where each word is drawn, its spaces collapsed to one, in the page's own web
              fonts (a face that did not load fails: a fallback face differs from host to host)
   small      no text under MIN_PX (11 px) on screen: each element's own text at its computed size, an SVG text at its
@@ -61,6 +61,12 @@ The rules, by id:
              manifest), and url() or @import in <style>, style attributes and every .css file. A plain
              <a href="https://other"> that is only followed when clicked is allowed, as are <link rel=canonical>
              and <meta> content.
+
+Row R8: what folds is measured open too. After the rules above have run on the page as it loads (every <details>
+closed), every <details> is opened (a folded figure, a decision of the deep page's ledger) and the layout rules
+(overflow to rhythm) and contrast run again on the page as it then stands, so a drawing, a line or a label inside a
+fold is held to the same rules; such a finding ends "(details open)". In the first pass what a closed <details>
+hides (all but its summary) is not drawn, so every rule passes over it, as over anything else hidden.
 
 No rule passes vacuously: each counts what it examined (elements, text nodes, images, diagrams, requests), the
 counts are printed (and in --json under "examined"), and a run in which a rule examined nothing fails that rule,
@@ -148,7 +154,18 @@ function sel(e) {
   const p = e.parentElement;
   return (p && p !== document.body && p !== document.documentElement ? sel(p) + ' > ' : '') + s;
 }
+function folded(e) {
+  // inside a closed <details> and not in its own summary (row R8): not drawn until it is opened. The search starts
+  // at the parent: a closed <details> is itself drawn (its box and its summary), so it is measured like any box
+  const up = (n) => n.parentElement && n.parentElement.closest('details:not([open])');
+  for (let d = up(e); d; d = up(d)) {
+    const s = d.querySelector(':scope > summary');
+    if (!(s && s.contains(e))) return true;
+  }
+  return false;
+}
 function hiddenish(e) {
+  if (e && e.nodeType === 1 && folded(e)) return true;
   for (let a = e; a && a.nodeType === 1; a = a.parentElement) {
     const cs = getComputedStyle(a);
     if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return true;
@@ -260,7 +277,7 @@ for (const f of document.querySelectorAll('figure.diagram')) {
   }
 }
 // measure: the longest line of each paragraph of reading text, counted word by word from where each word is drawn
-for (const el of document.body.querySelectorAll('p, li, dd, blockquote, figcaption, td')) {
+for (const el of document.body.querySelectorAll('p, li, dd, blockquote, figcaption, td, summary')) {
   if (el.closest('svg') || hiddenish(el) || !el.textContent.trim()) continue;
   const cs = getComputedStyle(el);
   if (/mono/i.test(cs.fontFamily.split(',')[0]) || cs.textTransform === 'uppercase') continue;
@@ -622,9 +639,9 @@ def check_page(browser, base, path, width, theme, switch, named=()):
                 found["measure"].append(f"the web font {fam} did not load: lines would be counted in a fallback face")
         mins, scroll = (named["min"], named["scroll"]) if isinstance(named, dict) else (named, [])
         rhythm = named.get("rhythm", []) if isinstance(named, dict) else []
-        lay = page.evaluate(LAYOUT, {"measure": MEASURE, "minPx": MIN_PX, "named": [list(x) for x in mins], "scroll": scroll,
-                                     "shotMin": SHOT_MIN, "rhythm": rhythm, "rhythmMin": RHYTHM_MIN,
-                                     "chainMax": CHAIN_MAX_H})
+        args = {"measure": MEASURE, "minPx": MIN_PX, "named": [list(x) for x in mins], "scroll": scroll,
+                "shotMin": SHOT_MIN, "rhythm": rhythm, "rhythmMin": RHYTHM_MIN, "chainMax": CHAIN_MAX_H}
+        lay = page.evaluate(LAYOUT, args)
         for k, v in lay.pop("n").items():
             n[k] += v
         for k, v in lay.items():
@@ -636,6 +653,22 @@ def check_page(browser, base, path, width, theme, switch, named=()):
         n["contrast"] += len(items) - len(skipped)
         found["contrast"] += bad
         found["_skipped"] = skipped
+        # row R8: what folds (a <details>: a folded figure, a decision of the ledger) is measured opened too. Every
+        # <details> is opened and the layout rules (diagram, overflow, clipped, small, measure, rhythm ...) and the
+        # contrast run again on the page as it then stands; a finding there says so
+        if page.evaluate("() => { const d = [...document.querySelectorAll('details')]; d.forEach(x => x.open = true);"
+                         " return d.length; }"):
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            lay = page.evaluate(LAYOUT, args)
+            for k, v in lay.pop("n").items():
+                n[k] += v
+            for k, v in lay.items():
+                found[k] += [f"{d} (details open)" for d in v]
+            items = page.evaluate(COLOURS)
+            bad, skipped = measure(items)
+            n["contrast"] += len(items) - len(skipped)
+            found["contrast"] += [f"{d} (details open)" for d in bad]
+            found["_skipped"] += [x for x in skipped if x not in found["_skipped"]]
     finally:
         ctx.close()
     return found

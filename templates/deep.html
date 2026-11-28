@@ -3,6 +3,8 @@
   <p class="kind"><span>{{kind}}</span> <span class="status">{{status}}</span></p>
   <h1 class="display">{{name}}</h1>
   <p class="summary">{{summary}}</p>
+  <ul class="stats">{{stats}}</ul>
+  {{links}}
 </section>
 <nav class="band contents" id="contents" aria-label="Contents">
   <h2>Contents <span class="r">{{part_count}}</span></h2>
@@ -14,17 +16,18 @@
 {{story}}
 <section class="band" id="decisions-in-review">
   <h2>Decisions in review</h2>
+  <div class="bar-row">{{bar}}</div>
   <h3>Held</h3>
-  <div class="decisions" id="held">{{held}}</div>
+  <div class="decisions ledger" id="held">{{held}}</div>
   <h3>Needs work</h3>
-  <div class="decisions" id="needs-work">{{needs_work}}</div>
+  <div class="decisions ledger" id="needs-work">{{needs_work}}</div>
 </section>
 <section class="band" id="outcome">
   <h2>Outcome</h2>
   {{outcome}}
   {{dates}}
   <h3>Timeline</h3>
-  <ol class="timeline">{{timeline}}</ol>
+  {{timeline}}
 </section>
 <section class="band" id="what-this-shows">
   <h2>What this shows</h2>
@@ -33,4 +36,5 @@
   <ul class="evidence">{{evidence}}</ul>
   {{record}}
 </section>
+{{tabs_foot}}
 <nav class="band pager">{{prev}} {{next}}</nav>

@@ -42,6 +42,7 @@ P1 to P7: PLAN §11.
 
 ## Done
 
+- X3 rlx `summary` placement (2026-11-28): fixed upstream in `apcanario/4rk4d3` (commit e81b881) on Pedro's word; its `quote` that echoes a barred slogan is still for rlx's design chat.
 - C3 grv and RSTR (2026-11-28): `content/groovebox/` and `content/rstr/` written to the contract, fresh-reviewed, fixed, passing `check.py`; `reference/` deleted. Claims the repos do not hold were removed and are listed in each folder's `notes.md` for Pedro (X17).
 - F3 Checks (2026-11-27): `tools/check.py` (48 rules, failing and passing fixture each, file and line), `tools/gate.py`, `tools/verify.py` (7 rules, 5 widths, both themes), the workflow wired (X4), `tools/fetch.py` reviewed and hardened. A first run on GitHub is still to come (X19).
 - F1 Builder and one workflow (2026-11-27): `tools/build.py`, `.github/workflows/site.yml` (replaces `fetch.yml`). Live line (pages on the Pages URL, an rlx change live after one run) is checked after the push; see CHANGELOG.
@@ -55,7 +56,6 @@ P1 to P7: PLAN §11.
 
 - A2a Connect the five repos (2026-11-27): `tools/fetch.py`, `.github/workflows/fetch.yml`, `sources.toml` without kinds. Git facts for all five on every run; a repo's `portfolio/` folder is fetched as soon as it exists.
 - H1 Pages source set to GitHub Actions by Pedro (2026-11-27).
-- X3 Upstream `4rk4d3/portfolio/case.toml`: `summary` sits under `[method]`; the build falls back and warns. Fix there. `check.py` rejects it; the local snapshot was fixed in bundle 2 (summary moved to the top level) and the gate keeps it if the upstream file is fetched bad. Also its quote "Just do it right." echoes the slogan of the brand PLAN §6 bars: reword in rlx's design chat.
 - X5 Look, for Pedro's call: in light, orange numbers and words become orange blocks (contrast 2.64:1 forbids orange text); the reference shows orange type. The bar has no coordinates and the hero no eyebrow line; the case headline is the project name, not the one-line claim; home peak labels are about 7 px at 1280 px.
 - X6 Home shows one stat per project; CONTRACT says the first three show on the home: reconcile.
 - X7 Site-wide mono-label rule uppercases some data text (gallery `.source`, `.label` captions): decide whether data text is ever transformed.
@@ -68,5 +68,5 @@ P1 to P7: PLAN §11.
 - X16 The CV's three role notes and its summary are not traceable to `docs/reference/profile.md`; the LinkedIn PDF is not in the repo. Pedro to confirm (H3).
 - X17 rstr and groovebox: `case.md` stated what the record does not hold, removed pending Pedro: the font download failing on his phone, the AI's wrong diagnosis, the promised fix never written down (listed in `content/rstr/notes.md` and `content/groovebox/notes.md`; groovebox: the Android latency sentence, the "AI music generator" first plan, the Suno and "broad strokes" quotes, the AI interview, the rounded-corners remark, "I noticed and asked", "on my phone"). Also: "Session N" as the public word for "bundle"; the "lessons from Groovebox" line; the Grunge poster shown as the rejected finish.
 - X18 The case brief on phones (under 560 px) was tightened (role and key-decision text 14 to 13.5 px, summary 17 to 16 px) so rstr's brief fits 1.5 screens. Visible on all four briefs: Pedro's look.
-- X19 The workflow has not run on GitHub: Playwright install, the gate, `check.py --site`, `verify.py` and the live Pages URL are unverified until the first run after this push.
+- X19 First GitHub runs (28 Nov): deploy works; the gate kept rlx's fixed snapshot while upstream was bad; `verify.py` and the tests passed on the runner after four fixes (see CHANGELOG). The first Bundle 2 run failed once at Deploy with "no artifact found" half a second after a successful upload (a GitHub timing flake, not repeated). Open: whether a daily run stays green.
 - X8 `*word*` in `site.toml`'s thesis marks the orange word; unmarked, the last word is orange. Mark it.

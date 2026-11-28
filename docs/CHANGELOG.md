@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-11-28: first GitHub runs, rlx upstream fix
+
+Thin main chat Sonnet 5.5; fresh Opus 5.5 fixer for the CI findings.
+
+- The first Actions runs of the new workflow found what local runs had not: `.gitignore` had an unanchored `site/` rule that also ignored `tests/fixtures/check/site/`, so six tests failed on the runner (now `/site/`, fixtures committed); `verify.py` found an 81-character line in Academy's Problem section at 1280 px and wider that never showed locally (reading measure 32em to 30em, tables 38em to 35em, worst line 79 to 74 on the machine; the verify rule now also fails when a site font does not load and counts lines by overlapping boxes); three tests hard-coded `/usr/bin/google-chrome` (now Playwright's own Chromium); the print test needed pypdf, pypdfium2 and Pillow (installed by the workflow). One run failed at Deploy ("no artifact found" right after a successful upload; not repeated).
+- Pedro: "fix rlx upstream". `apcanario/4rk4d3` `portfolio/case.toml`: `summary` moved above `[method]` (commit e81b881); the portfolio check passes it, rlx's own `tests/check.py` has 0 failures. X3 closed.
+
+Checked: `verify.py` and the full suite pass on the runner (run 46130346373: only the rlx fetch failed). Not checked until the next run: the fetch of the fixed rlx folder, a run with no failure at all.
+
 ## 2026-11-28: R2 fully responsive
 
 Pedro: the site is fully responsive, not phone-first with wider bands. Fresh Opus 5.5 builder, reviewer and fixer.

@@ -1,0 +1,147 @@
+id = "good"
+name = "good"
+kind = "Fixture"
+accent = "teal"
+line = "A fixture folder that meets every rule of the contract."
+why = "The checker needs one folder that passes."
+summary = "I wrote one folder that passes every rule, so each failing fixture changes exactly one thing."
+status = "building"
+started = 2026-11-01
+updated = 2026-11-27
+
+[links]
+live = "https://example.org/good/"
+
+[role]
+me = "word word word word word word word word word word word word word word word word word word word word word word word word word"
+ai = "Wrote nothing."
+stack = "TOML and markdown."
+state = "Kept in tests/fixtures/check."
+
+[outcome]
+result = "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+evidence = "tests/test_check.py runs it."
+not_measured = "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+next = "Nothing."
+
+[[stats]]
+value = "1"
+label = "folder"
+source = "this file"
+
+[[stats]]
+value = "6"
+label = "decisions"
+source = "this file"
+
+[[stats]]
+value = "8"
+label = "diagram kinds"
+source = "diagrams/"
+
+[[stats]]
+value = "2"
+label = "shots"
+source = "shots/"
+
+[[timeline]]
+at = "27 Nov"
+text = "Written."
+
+[[orchestration]]
+role = "Design"
+model = "None"
+why = "A fixture."
+
+[[orchestration]]
+role = "Build"
+model = "None"
+why = "A fixture."
+
+[[checks]]
+name = "check.py"
+what = "Runs every rule."
+
+[[decisions]]
+title = "One"
+key = true
+verdict = "held"
+section = "Strategy"
+what = "word word word word word word word word word word word word word word word word word word word word word word word word word"
+tradeoff = "word word word word word word word word word word word word word word word word word word word word"
+evidence = "C."
+insight = "D."
+
+[[decisions]]
+title = "Two"
+key = true
+verdict = "held"
+section = "Product"
+what = "word word word word word word word word word word word word word word word word word word word word word word word word word"
+tradeoff = "word word word word word word word word word word word word word word word word word word word word"
+evidence = "C."
+insight = "D."
+
+[[decisions]]
+title = "Three"
+key = true
+verdict = "needs work"
+section = "Leadership"
+what = "word word word word word word word word word word word word word word word word word word word word word word word word word"
+tradeoff = "word word word word word word word word word word word word word word word word word word word word"
+evidence = "C."
+insight = "D."
+
+[[decisions]]
+title = "Four"
+key = false
+verdict = "needs work"
+section = "Orchestration"
+what = "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+tradeoff = "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+evidence = "C."
+insight = "D."
+
+[[decisions]]
+title = "Five"
+key = false
+verdict = "held"
+section = "Evidence"
+what = "A."
+tradeoff = "B."
+evidence = "C."
+insight = "D."
+
+[[decisions]]
+title = "Six"
+key = false
+verdict = "held"
+section = "Where it went wrong"
+what = "A."
+tradeoff = "B."
+evidence = "C."
+insight = "D."
+
+[[evidence]]
+label = "Plan"
+url = "https://example.org/plan"
+
+[shows]
+strategy = "S."
+product = "P."
+design = "D."
+ai = "A."
+planning = "P."
+delivery = "D."
+
+[method]
+started_as = "A fixture"
+first_working = "At once"
+biggest_cut = "Everything else"
+memory = "This file"
+review = "tests/test_check.py"
+judge = "check.py"
+my_test = "None"
+
+[cleared]
+people = ["Ana Example"]

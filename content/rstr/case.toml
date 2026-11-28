@@ -110,7 +110,7 @@ my_test = "By eye"
 [outcome]
 result = "A poster generator on my phone: four styles, my own words, one photo, and export from a story to an A3 print."
 evidence = "The live web app, deployed on every task's push, and 16 tasks closed after review. One user: me. My looks at it are on record twice: the Grunge verdict of 24 Nov and the lower-case wordmark of 26 Nov."
-not_measured = "Whether I post what it makes. Nothing counts exports or the time to a finished poster. Nobody has yet tried the A3 export on a phone, and no check has yet seen a font load from Google."
+not_measured = "Whether I post what it makes: nothing counts exports. Nobody has tried the A3 export on a phone, and no check has seen a font load from Google."
 next = "Session 7: Grunge as a real photocopy, stronger Grain and VHS, real font files in the workspace. Then Swiss and Brutalist as the prime styles."
 
 [[orchestration]]

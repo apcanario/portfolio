@@ -1,5 +1,16 @@
 # Portfolio: changelog
 
+## 2026-11-28: R5 field lengths
+
+Bundle 3, row R5. Thin main chat Sonnet 5.5; fresh Opus 5.5 builder.
+
+- Built: `docs/CONTRACT.md` gives six fields the brief shows a limit in words (`summary` 40 as before, `[role].me` 25, a key decision's `what` 25 and `tradeoff` 20, `[outcome].result` 30 and `not_measured` 30), in the brief paragraph and as comments in the `case.toml` block. `tools/check.py` has three new warning rules, `role.words`, `decisions.words` (key decisions only) and `outcome.words`, counted with the summary's `words()`; `summary.words` still fails. Each has a failing fixture (`fail/role-words`, `decisions-words-what`, `decisions-words-tradeoff`, `outcome-words-result`, `outcome-words-not-measured`) and the passing fixture `pass/fields-at-limits` (every field at its limit, a non-key decision of 40 words). New tests: a folder over every limit has no error and stays in the build through `tools/gate.py`; none of the five folders has a length warning.
+- Three fields shortened to the wording agreed by Pedro on 28 Nov: groovebox key decision "Twenty-six tasks before my ears caught up" `what` (33 to 24 words), groovebox `not_measured` (33 to 27), rstr `not_measured` (37 to 28). A dated line in each `notes.md` lists the words removed. No other field of any folder changed (the two `case.toml` files compared field by field before and after).
+- `docs/CASE-PROMPT.md`, step 2: the limits and Pedro's rule of 28 Nov (short phrases; do not state what a reader assumes; say a thing only where it is the exception).
+- Findings and fixes: fresh Opus 5.5 reviewer, no majors, three minors; fresh Opus 5.5 fixer. (1) `words()` counts a number with a comma or point as two words ("1,500", "3.5") and a spaced hyphen as a word; pre-existing, and no field today has such a case, so the pattern is pinned, not changed: a test of `check.words` (end-to-end 1, A3 1, "24 vibes" 2, 1,500 2, 3.5 2, "foo - bar" 3, e.g. 2, it’s 1), and the way of counting named in `check.py`'s docstring and in `docs/CONTRACT.md` where the limits are. (2) One line of `RULES` in `check.py` ran to 164 characters; the tuple rewrapped to the file's 115, same ids in the same order. (3) This entry's findings, filled in.
+
+Checked: `check.py` (0 errors; no length warning on any of the five folders; the 30 other warnings as before), `build.py`, the full suite, 273 tests at build and 274 after the fix, all pass (run module by module: one `unittest discover` outran a 10-minute shell limit). Not checked: `verify.py` (no page layout changed), the pages by eye; the rest of each folder's text against Pedro's rule (X24, each project's design chat).
+
 ## 2026-11-28: the case study, second cut (spec)
 
 Design chat, Fable 5.2, no agents, nothing built. Pedro: review the backlog and specify how a case study is shown; the brief at four phone screens is still too long and still a wall of text.

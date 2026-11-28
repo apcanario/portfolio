@@ -1,0 +1,4 @@
+rule = "role.words"
+file = "case.toml"
+line = 16
+level = "warning"

@@ -101,6 +101,17 @@ def expect_name(case):
     return tomllib.loads((case / "expect.toml").read_text()).get("folder", "good")
 
 
+class Words(unittest.TestCase):
+    def test_how_a_word_is_counted(self):
+        # Pinned, not endorsed: a word is a run of letters, digits, apostrophes and hyphens (docs/CONTRACT.md), so a
+        # number with a comma or point counts as two. Changing the pattern moves every field's count.
+        cases = {"end-to-end": 1, "A3": 1, "24 vibes": 2, "1,500": 2, "3.5": 2, "foo - bar": 3, "e.g.": 2,
+                 "it’s": 1}
+        for s, n in cases.items():
+            with self.subTest(s=s):
+                self.assertEqual(len(check.words(s)), n)
+
+
 class Site(unittest.TestCase):
     """A denylisted term in a built site fails --site; employer entries are exempt under cv/ only."""
 
@@ -269,6 +280,36 @@ class Gate(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_a_folder_over_a_length_limit_still_publishes(self):
+        """R5: the field limits warn; a fetched folder over every one of them stays in the build."""
+        import gate
+        with tempfile.TemporaryDirectory() as tmp:
+            content = pathlib.Path(tmp) / "content"
+            content.mkdir()
+            folder = build(FIX / "pass" / "base", content)[0]
+            text = (folder / "case.toml").read_text(encoding="utf-8")
+            long = lambda n: '"' + " ".join(["word"] * n) + '"'
+            for old, new in (('me = "Owner of the fixture."', f"me = {long(26)}"),
+                             ('result = "The checker has a passing folder."', f"result = {long(31)}"),
+                             ('not_measured = "Whether a real folder ever looks like this one."',
+                              f"not_measured = {long(31)}"),
+                             ('what = "A."\ntradeoff = "B."', f"what = {long(26)}\ntradeoff = {long(21)}")):
+                self.assertIn(old, text)
+                text = text.replace(old, new)
+            (folder / "case.toml").write_text(text, encoding="utf-8")
+            rep = check.check_folder(folder, denylist=FIX / "denylist.txt",
+                                     sources=check.source_ids(FIX / "sources.toml"))
+            self.assertEqual(rep.errors(), [])
+            self.assertEqual({"role.words", "decisions.words", "outcome.words"},
+                             {i["rule"] for i in rep.items if i["level"] == "warning"})
+            srcs = pathlib.Path(tmp) / "sources.toml"
+            srcs.write_text('[[source]]\nid = "good"\nrepo = "x/good"\n')
+            r = subprocess.run([sys.executable, str(ROOT / "tools" / "gate.py"), "--content", str(content),
+                                "--to", str(pathlib.Path(tmp) / "out"), "--denylist", str(FIX / "denylist.txt"),
+                                "--sources", str(srcs)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual([p.name for p in content.iterdir()], ["good"])
+
 
 class Content(unittest.TestCase):
     """The folders of content/ that hold a case study pass (C3's folders are skipped while they are being written)."""
@@ -280,6 +321,16 @@ class Content(unittest.TestCase):
             with self.subTest(fid=fid):
                 rep = check.check_folder(ROOT / "content" / fid, sources=check.source_ids(ROOT / "sources.toml"))
                 self.assertEqual([check.fmt(i) for i in rep.errors()], [])
+
+    def test_no_folder_over_a_length_limit(self):
+        """R5: no field the brief shows is over its limit in words, in any of the five folders."""
+        rules = {"summary.words", "role.words", "decisions.words", "outcome.words"}
+        for fid in ("rlx", "academy", "wado-ryu", "rstr", "groovebox"):
+            if not (ROOT / "content" / fid).is_dir():
+                continue
+            with self.subTest(fid=fid):
+                rep = check.check_folder(ROOT / "content" / fid, sources=check.source_ids(ROOT / "sources.toml"))
+                self.assertEqual([check.fmt(i) for i in rep.items if i["rule"] in rules], [])
 
 
 if __name__ == "__main__":

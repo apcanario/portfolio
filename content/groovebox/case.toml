@@ -102,7 +102,7 @@ my_test = "By ear"
 [outcome]
 result = "An instrument on my phone that plays a full groove from one tap: 24 vibes, the Drop, Morph, record to MP3, and a desk on a tablet."
 evidence = "The live web app, deployed on every push, and 26 tasks closed, 25 after review (the first, the sound spike, had none). One user: me. My ears are on record a few times: the spike on 22 Nov, the first build on 23 Nov, the drop's wind-down and the play button on 25 Nov."
-not_measured = "Whether I jam instead of scrolling: nothing counts jams, takes or minutes played. The listen list open since 22 Nov, the load on a real phone, and the Android app on any device."
+not_measured = "Whether I jam instead of scrolling: nothing counts jams, takes or minutes played. The listen list open since 22 Nov, and the Android app on any device."
 next = "The bass fix first, then the next phase: straight in with a random top vibe, the new kick, leads that hold together, the harmony pad."
 
 [[orchestration]]
@@ -228,7 +228,7 @@ title = "Twenty-six tasks before my ears caught up"
 key = true
 verdict = "needs work"
 section = "Product"
-what = "Every judgement of sound is mine, and the build went on without waiting for it: 24 vibes, twelve effects, the Drop, Morph, tablet layouts, punch pads and the Android app in five days."
+what = "Every judgement of sound is mine, and the build went on without waiting: 24 vibes, twelve effects and the Android app in five days."
 tradeoff = "Speed bought with sounds nobody has judged."
 evidence = "H8, the listen list, holds every sound question since 22 Nov: whether the first night's treble crackle is gone (C1), whether each vibe sounds like its name (C19), whether each drop lands (C20), whether Morph is good to coast on (C22) (docs/BACKLOG.md). Phase 4 reworks the fourteen top vibes before the list is answered."
 insight = "The agents cannot hear, and I was the only test. Next: a Notes line after every bundle, before the next one starts."

@@ -15,6 +15,12 @@ Errors exit 1; warnings never fail. The rules, by id:
   status accent kind          status is live|building|closed; accent one of the accents; kind one word (warning:
                               content/academy's kind is two words today)
   summary.words summary.under-method    the summary has at most 40 words and sits at the top level (X3)
+  role.words decisions.words outcome.words
+                              the other fields the brief shows within their limits in words (docs/CONTRACT.md, row
+                              R5), counted as summary.words counts: [role].me 25; a key decision's what 25 and
+                              tradeoff 20; [outcome].result 30 and not_measured 30 (warning: a fetched folder over a
+                              limit still publishes; the brief's height budget is what stops a page). A word is a run
+                              of letters, digits, apostrophes and hyphens (`words()`), so "1,500" and "3.5" are two
   stats.count stats.source    exactly four stats, each with a source
   decisions.count decisions.needs-work decisions.key decisions.verdict decisions.section
                               6 to 12; at least two "needs work"; exactly three key = true; verdict held|needs work;
@@ -95,6 +101,9 @@ FIXED = ["Problem", "Strategy", "Product", "Leadership", "Orchestration", "Where
 MAX_EXTRAS = 2
 MAX_WORDS, WARN_WORDS = 1500, 1200
 SUMMARY_WORDS = 40
+# docs/CONTRACT.md: the limit in words of each other field the brief shows (row R5); above one is a warning.
+FIELD_WORDS = {"role.me": 25, "outcome.result": 30, "outcome.not_measured": 30}
+KEY_WORDS = {"what": 25, "tradeoff": 20}  # of each [[decisions]] entry with key = true
 MAX_WIDTH, MAX_BYTES = 1440, 300 * 1024
 PHONE_WIDTH = 720
 STATUSES = ("live", "building", "closed")
@@ -108,14 +117,14 @@ BARE = {"nothing", "none", "n/a", "na", "-", "nil"}
 PEDRO = {"pedro", "pedro canário", "pedro canario", "me", "i", "myself"}
 
 RULES = ("toml.parse", "toml.required", "toml.type", "toml.unknown", "id.folder", "id.source", "status", "accent",
-         "kind", "summary.words", "summary.under-method", "stats.count", "stats.source", "decisions.count",
-         "decisions.needs-work", "decisions.key", "decisions.verdict", "decisions.section", "orchestration.count",
-         "checks.count", "outcome.not-measured", "shows.sentence", "cleared.type", "cleared.quote",
-         "cleared.unused", "cleared.cited", "md.missing", "md.headings", "md.extras", "md.html", "md.words",
-         "md.diagram", "image.exists", "image.format", "image.width", "image.size", "image.alt", "image.title",
-         "image.mockup", "image.version", "image.phone", "diagram.parse", "diagram.kind", "diagram.caption",
-         "diagram.source", "diagram.shape", "diagram.draw", "diagram.ia", "diagram.loop", "diagram.decision",
-         "diagram.place", "link.https", "encoding", "denylist")
+         "kind", "summary.words", "summary.under-method", "role.words", "decisions.words", "outcome.words",
+         "stats.count", "stats.source", "decisions.count", "decisions.needs-work", "decisions.key",
+         "decisions.verdict", "decisions.section", "orchestration.count", "checks.count", "outcome.not-measured",
+         "shows.sentence", "cleared.type", "cleared.quote", "cleared.unused", "cleared.cited", "md.missing",
+         "md.headings", "md.extras", "md.html", "md.words", "md.diagram", "image.exists", "image.format",
+         "image.width", "image.size", "image.alt", "image.title", "image.mockup", "image.version", "image.phone",
+         "diagram.parse", "diagram.kind", "diagram.caption", "diagram.source", "diagram.shape", "diagram.draw",
+         "diagram.ia", "diagram.loop", "diagram.decision", "diagram.place", "link.https", "encoding", "denylist")
 
 S, B, L, D = str, bool, list, dict
 DATE = "date"
@@ -727,6 +736,19 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
           and len(words(case["method"]["summary"])) > SUMMARY_WORDS):
         E("method.summary", "summary.words", f"summary has {len(words(case['method']['summary']))} words; "
           f"at most {SUMMARY_WORDS}")
+
+    for path, most in FIELD_WORDS.items():
+        v = get(case, path)
+        if isinstance(v, str) and len(words(v)) > most:
+            W(path, path.split(".")[0] + ".words", f"{path} has {len(words(v))} words; at most {most} "
+              "(docs/CONTRACT.md)")
+    for n, d in enumerate(case.get("decisions") if isinstance(case.get("decisions"), list) else []):
+        if not (isinstance(d, dict) and d.get("key") is True):
+            continue
+        for k, most in KEY_WORDS.items():
+            if isinstance(d.get(k), str) and len(words(d[k])) > most:
+                W(f"decisions[{n}].{k}", "decisions.words", f"decisions[{n}].{k} (key) has {len(words(d[k]))} words; "
+                  f"at most {most} (docs/CONTRACT.md)")
 
     stats = case.get("stats")
     if isinstance(stats, list) and len(stats) != 4:

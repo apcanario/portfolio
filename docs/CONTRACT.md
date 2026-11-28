@@ -13,7 +13,7 @@ What a project repo provides. `tools/check.py` enforces it. The reasons for the 
 
 Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/work/<id>/deep/`, joined by a tab bar.
 
-**The brief** (readable alone in a minute; within the budgets of `tests/test_coverage.py`, never past 3800 px at 412 px, 2300 at 1024, 2050 at 1280): kind, name, `summary`, the four `[[stats]]`, `[role]` and `[links]`, the three `[[decisions]]` with `key = true` (title, what, trade-off), the first three shots of `case.md`, one diagram of `diagrams/` (row R4: `loop.json`, in its compact drawing, each role's `who` and the arrows, its `job` only on the deep page; under FIG. 01 and its `caption` to at most two sentences and 220 characters, so the first two sentences are the diagram's title and should read alone), `[outcome]` (result, evidence, not_measured), every decision's title and verdict with the counts (each linking to it on the deep page), `[shows]`, and the way into the deep dive. The `[[evidence]]` links are the deep page's. Every field it shows must read without the deep page: no "see below", no backlog codes (R3, G0) or house words a stranger cannot place; `tools/coverage.py` lists any it finds.
+**The brief** (readable alone in a minute; within the budgets of `tests/test_coverage.py`, never past 3800 px at 412 px, 2300 at 1024, 2050 at 1280): kind, name, `summary`, the four `[[stats]]`, `[role]` and `[links]`, the three `[[decisions]]` with `key = true` (title, what, trade-off), the first three shots of `case.md`, one diagram of `diagrams/` (row R4: `loop.json`, in its compact drawing, each role's `who` and the arrows, its `job` only on the deep page; under FIG. 01 and its `caption` to at most two sentences and 220 characters, so the first two sentences are the diagram's title and should read alone), `[outcome]` (result, evidence, not_measured), every decision's title and verdict with the counts (each linking to it on the deep page), `[shows]`, and the way into the deep dive. The `[[evidence]]` links are the deep page's. Every field it shows must read without the deep page: no "see below", no backlog codes (R3, G0) or house words a stranger cannot place; `tools/coverage.py` lists any it finds. Six fields the brief shows have a limit in words (row R5), counted as `tools/check.py` counts them (runs of letters, digits, apostrophes and hyphens, so a number with a comma or point counts as two): `summary` 40, `[role].me` 25, a key decision's `what` 25 and `tradeoff` 20, `[outcome].result` 30 and `not_measured` 30. Above the summary's limit `tools/check.py` fails; above any other it warns, and a fetched folder over a limit still publishes (the brief's height budget is what stops a page).
 
 **The deep dive**, in ten parts:
 
@@ -47,15 +47,15 @@ Inside sections 2 to 7, each decision's `insight` is shown as a note at the end 
     live = "https://..."
 
     [role]
-    me = "..."                  # what I owned
+    me = "..."                  # what I owned; at most 25 words
     ai = "..."                  # what the models did
     stack = "..."
     state = "..."
 
     [outcome]
-    result = "What changed for the user."
+    result = "What changed for the user."     # at most 30 words
     evidence = "How that is known, and for how many users."
-    not_measured = "What is not known."      # required; "nothing" is not an answer
+    not_measured = "What is not known."      # required; "nothing" is not an answer; at most 30 words
     next = "..."
 
     [[stats]]                   # exactly four; the first three show on the home
@@ -81,8 +81,8 @@ Inside sections 2 to 7, each decision's `insight` is shown as a note at the end 
     key = true
     verdict = "held"            # held, needs work
     section = "Strategy"        # a heading of case.md
-    what = "The call that was made."
-    tradeoff = "What was given up."
+    what = "The call that was made."            # at most 25 words when key = true
+    tradeoff = "What was given up."             # at most 20 words when key = true
     evidence = "What the record shows, with where it is recorded."
     insight = "What to carry to the next project, one or two sentences."
 

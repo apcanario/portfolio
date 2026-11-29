@@ -56,7 +56,8 @@ Rows X28 to X31 are visual: BUILT, every checkable line passes, awaiting Pedro's
 2. Look now at the pages this bundle does not rebuild: home, method, about, CV, on the phone. One line per page, "ok" or what is wrong. Closes F2, M1 and C1.
 3. The case pages (brief and deep, rlx, rstr and groovebox first) are looked at once, after Bundle 3, from the screenshots it sends. Closes R2 and R5 to R9. Looking at today's briefs again closes nothing: R3 and R4 are superseded.
 4. H4: paste the four referee texts into `site.toml` with `confirmed = true`. H2 / X9: decide the denylist (public, empty). X17: decide the removed claims in the rstr and groovebox `notes.md`.
-5. Bundle 4 (A1, A4) pushes to rstr and groovebox. Start only on your word, after Bundle 3 and after their sessions end (about 29 Nov 04:00 Lisbon).
+5. Look at the Bundle 5 screenshots (home, method, the briefs and deep pages, light and dark): X28 to X31 close on your word. X28 is a look call: one block in `theme.css` reverts it. X33 to X38 are what the last visual pass found beyond them.
+6. Bundle 4 (A1, A4) pushes to rstr and groovebox. Start only on your word, after Bundle 3 and after their sessions end (about 29 Nov 04:00 Lisbon).
 
 - **H2** `denylist.txt`: the private terms that must never be published (employer and product names, people, anything else).
 - **H3** `site.toml` and `cv.toml`: the drafted headline, bio and CV (from LinkedIn), the contact address, and whether the about page names your employer. The CV does.
@@ -77,6 +78,12 @@ P1 to P7: PLAN §11.
 - X23 groovebox states three commit figures on its deep page: 296 in the record (`facts.json`), 256 "in five days" and 110 "in under two days" in `[shows]`. Each may be true for its span; a reader sees three numbers. For groovebox's design chat.
 - X25 rstr's deep page, Orchestration: `[role].me` ("Product owner and designer. Named it, chose the styles, cut and added scope, judged every look by eye. Wrote no code and no spec.") opens the section, and the "Me" row of `case.md`'s Who and Role table just below says nearly the same words; `[role].ai` and the table's chat and agent rows overlap the same way. Found by R8's reviewer. For rstr's design chat: trim one of each pair, by deletion only (with X21).
 - X27 groovebox's run starter (the two lines every build chat starts from) is set as a body paragraph in Orchestration (`case.md`), so it reads as prose. Found by the Bundle 3 end-of-bundle visual agent. For groovebox's design chat: a quoted block.
+- X33 Home terrain, 1280: wado-ryu (29 commits) shows more rings than rlx (46), so the map can read it as the taller peak. Heights are the log of the commit count; the ring count also depends on neighbouring peaks. Found by the Bundle 5 reviewer. A look call (PLAN §6).
+- X34 Method page, Limits at 1024 px and up: the first row sets each term over its text, the last row of two sets term beside text (container query). Found by the Bundle 5 reviewer and visual agent. Pedro's call, or one rule for both.
+- X35 Light theme, still orange-heavy after X28 (Bundle 5 visual agent): the HELD stamp on the brief is a solid orange disc in light and an outline in dark; "FIND." on the home is an orange block in light and orange text in dark; with the DEEP DIVE block and the home's count band and arrows, orange is close to dominant above the fold. Ties to X5 and X28; for Pedro's look.
+- X36 Brief at 412: the Shots strip boxes are about 150 px tall, so tall phone screens and posters show only their top; rstr's "23" poster is cut mid-figure. Found by the Bundle 5 visual agent; read against R7's rule that the first picture is on the first screen.
+- X37 Small text: diagram descriptions at 1280 (rstr-deep FIG. 02 and 03, rlx-deep FIG. 04, decision-tree boxes) are about 7 to 8 px grey mono, and the deep pages' timelines about 9 px; verify.py's 11 px floor does not catch them (SVG scaled by viewBox). Found by the Bundle 5 visual agent.
+- X38 Minor, same agent: a stray vertical dark rule at the right edge of scroll strips (rlx-deep, rstr-deep, brief Shots at 412); deep head at 1280 with a near-empty band holding only "LIVE"; one empty pager cell on wado-ryu's brief and academy's deep page; about at 1280 with the Repos list on half the width; orphan words in decision titles on briefs at 412 ("with", "never run").
 
 ## Done
 

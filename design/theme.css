@@ -1280,6 +1280,11 @@ cite + .role { display: block; }
 .project .code, .fig-n { padding: 0 4px; margin-left: -2px; margin-right: -2px; }
 figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--s1) - 2px); }
 .project > a::after { padding: 0 4px; margin-right: -1px; }
+/* review fix (X28): a diagram's order number (rect.num-bg + text.t-num, viz.num: 3 units round its figures) is a small
+   orange block too; a 2-unit stroke in --hi-bg grows the plate by 1 unit on each side (4 px at 1 unit to 1 px) without
+   moving anything: getBBox, which the box checks read, leaves the stroke out, and every neighbour is 8 units away. Not
+   the timeline's, whose plate is the bar above. --hi-bg is transparent in dark, so dark draws what it drew */
+.viz:not(.viz-timeline) .num-bg { stroke: var(--hi-bg); stroke-width: 2px; }
 /* ---------------------------------------------------------------- end of X28 */
 
 /* ---------------------------------------------------------------- print (the CV, PLAN §7)

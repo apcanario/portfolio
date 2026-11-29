@@ -1,5 +1,16 @@
 # Portfolio: changelog
 
+## 2026-11-29: R10 specified (the home, second cut)
+
+Design chat, Fable 5.2, no agents, no build. Same chat as S3.
+
+Pedro, on a 1440 px screenshot of the home: the project list adds scroll needlessly; a brutalist grid of squares; the hero inside the fold; the orange block inside the terrain as one composition. Then, on the mock: the phone keeps the vertical sequence, with the new orange numbers.
+
+- A local mock, CSS over the built home, nothing committed: 1440 by 900 (page 2332 px, was 3153; projects one row of 316 px) and 412 (list kept, 1193 px).
+- `docs/BACKLOG.md`: Bundle 9, row R10, with the measured figures; a note on X51. `docs/PLAN.md` §7: the home's second cut.
+
+Not checked: light theme, tablet, 1920 and wider. In the mock the terrain was stretched, not redrawn, so one peak was clipped at the left edge; R10 has `topo.py` choose a layout that clears the orange square.
+
 ## 2026-11-29: S3 the voice, rows N1 to N3 specified
 
 Design chat, Fable 5.2, no agents, no build.

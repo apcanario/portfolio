@@ -1,0 +1,5 @@
+rule = "why.opening"
+file = "three/case.toml"
+line = 2
+level = "warning"
+names = "one"

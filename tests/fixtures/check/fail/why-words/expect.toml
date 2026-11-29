@@ -1,0 +1,4 @@
+rule = "why.words"
+file = "case.toml"
+line = 6
+level = "warning"

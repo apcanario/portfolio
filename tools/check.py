@@ -14,7 +14,10 @@ Errors exit 1; warnings never fail. The rules, by id:
   id.folder id.source         id equals the folder name, and the folder is a source of sources.toml
   status accent kind          status is live|building|closed; accent one of the accents; kind one word (warning:
                               content/academy's kind is two words today)
-  summary.words summary.under-method    the summary has at most 40 words and sits at the top level (X3)
+  summary.words summary.under-method    the summary sits at the top level (X3) and has at most 25 words, the result
+                              only (row N1): a warning above 25, an error above 40, so a fetched folder whose N3
+                              row has not landed keeps publishing
+  why.words                   `why`, the opening passage (docs/NARRATIVE.md), has at most 60 words (warning)
   role.words decisions.words outcome.words
                               the other fields the brief shows within their limits in words (docs/CONTRACT.md, row
                               R5), counted as summary.words counts: [role].me 25; a key decision's what 25 and
@@ -67,6 +70,11 @@ Errors exit 1; warnings never fail. The rules, by id:
                               Cyrillic and Greek look-alikes of Latin letters folded, and case folded; `_` is a
                               word boundary.
 
+Across the folders checked (two or more; the default run checks every folder of content/):
+  why.opening                 no two projects' `why` begin with the same two words, case and the apostrophe's form
+                              ignored (warning, on the later folder's `why`, naming the earlier one: NARRATIVE.md
+                              rule 5, no two passages open the same way)
+
 A denylist finding names the file, the line and the line of denylist.txt that matched, never the term: the repo and
 its Actions logs are public. A message or path that would quote a term is withheld or masked, in the printed lines,
 in --json and in tools/gate.py's annotations and step summary alike.
@@ -116,7 +124,8 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 FIXED = ["Problem", "Strategy", "Product", "Leadership", "Orchestration", "Where it went wrong"]
 MAX_EXTRAS = 2
 MAX_WORDS, WARN_WORDS = 1500, 1200
-SUMMARY_WORDS = 40
+SUMMARY_WORDS, SUMMARY_FAIL_WORDS = 25, 40   # row N1: a warning above 25, an error above 40 until every N3 lands
+WHY_WORDS = 60   # docs/CONTRACT.md: the opening passage; above it is a warning
 # docs/CONTRACT.md: the limit in words of each other field the brief shows (row R5); above one is a warning.
 FIELD_WORDS = {"role.me": 25, "outcome.result": 30, "outcome.not_measured": 30}
 KEY_WORDS = {"what": 25, "tradeoff": 20}  # of each [[decisions]] entry with key = true
@@ -133,8 +142,8 @@ BARE = {"nothing", "none", "n/a", "na", "-", "nil"}
 PEDRO = {"pedro", "pedro canário", "pedro canario", "me", "i", "myself"}
 
 RULES = ("toml.parse", "toml.required", "toml.type", "toml.unknown", "id.folder", "id.source", "status", "accent",
-         "kind", "summary.words", "summary.under-method", "role.words", "decisions.words", "outcome.words",
-         "stats.count", "stats.source", "decisions.count", "decisions.needs-work", "decisions.key",
+         "kind", "summary.words", "summary.under-method", "why.words", "role.words", "decisions.words",
+         "outcome.words", "stats.count", "stats.source", "decisions.count", "decisions.needs-work", "decisions.key",
          "decisions.verdict", "decisions.section", "orchestration.count", "checks.count", "outcome.not-measured",
          "shows.sentence", "cleared.type", "cleared.quote", "cleared.unused", "cleared.cited", "md.missing",
          "md.headings", "md.extras", "md.html", "md.words", "md.diagram", "image.exists", "image.format",
@@ -747,12 +756,22 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
         E("accent", "accent", f"accent {case['accent']!r} is not one of the accents: {', '.join(accent_names)}")
     if isinstance(case.get("kind"), str) and len(case["kind"].split()) > 1:
         W("kind", "kind", f"kind {case['kind']!r} is more than one word (docs/CONTRACT.md: one word)")
-    if isinstance(case.get("summary"), str) and len(words(case["summary"])) > SUMMARY_WORDS:
-        E("summary", "summary.words", f"summary has {len(words(case['summary']))} words; at most {SUMMARY_WORDS}")
-    elif (isinstance(case.get("method"), dict) and isinstance(case["method"].get("summary"), str)
-          and len(words(case["method"]["summary"])) > SUMMARY_WORDS):
-        E("method.summary", "summary.words", f"summary has {len(words(case['method']['summary']))} words; "
-          f"at most {SUMMARY_WORDS}")
+    if isinstance(case.get("summary"), str):
+        at, said = "summary", case["summary"]
+    elif isinstance(case.get("method"), dict) and isinstance(case["method"].get("summary"), str):
+        at, said = "method.summary", case["method"]["summary"]
+    else:
+        at = said = None
+    n = len(words(said)) if said is not None else 0
+    if n > SUMMARY_FAIL_WORDS:
+        E(at, "summary.words", f"summary has {n} words; at most {SUMMARY_WORDS}, the result only, and above "
+          f"{SUMMARY_FAIL_WORDS} it fails (docs/CONTRACT.md)")
+    elif n > SUMMARY_WORDS:
+        W(at, "summary.words", f"summary has {n} words; at most {SUMMARY_WORDS}, the result only "
+          "(docs/CONTRACT.md, row N1)")
+    if isinstance(case.get("why"), str) and len(words(case["why"])) > WHY_WORDS:
+        W("why", "why.words", f"why has {len(words(case['why']))} words; the opening passage has at most "
+          f"{WHY_WORDS} (docs/CONTRACT.md)")
 
     for path, most in FIELD_WORDS.items():
         v = get(case, path)
@@ -1353,6 +1372,43 @@ def _check_folder(folder, rep, terms, sources, root, viz, fid):
     return rep
 
 
+def opening(s):
+    """The first two words of s, case folded and the apostrophe's form ignored ("I’ve" is "i've"); NFC first, so a
+    composed and a decomposed accent are the same letter (before the split too: a lone combining mark is no word
+    character, so "Cafe\u0301" would split in two)."""
+    s = unicodedata.normalize("NFC", s)
+    return tuple(unicodedata.normalize("NFC", w).replace("’", "'").casefold() for w in words(s)[:2])
+
+
+def check_openings(folders, rep):
+    """why.opening: across the folders, no two `why` begin with the same two words. The finding is a warning on the
+    later folder's `why` line (folders in the order given), naming the earlier folder. A folder with no readable
+    case.toml or no `why` is skipped: its own check reports that. A folder named twice is compared once, never
+    with itself."""
+    first, seen = {}, set()
+    for folder in folders:
+        folder = pathlib.Path(folder)
+        if folder.resolve() in seen:
+            continue
+        seen.add(folder.resolve())
+        f = folder / "case.toml"
+        try:
+            text = read_text(f)
+            why = tomllib.loads(text).get("why")
+        except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError):
+            continue
+        if not isinstance(why, str) or len(words(why)) < 2:
+            continue
+        key = opening(why)
+        if key in first:
+            rep.warn(f, line_of(toml_lines(text), "why"), "why.opening",
+                     f"why begins with {' '.join(words(why)[:2])!r}, as {folder_id(first[key])}'s does: no two "
+                     "passages open the same way (docs/NARRATIVE.md, rule 5)", folder)
+        else:
+            first[key] = folder
+    return rep
+
+
 def source_ids(path):
     path = pathlib.Path(path)
     if not path.exists():
@@ -1586,6 +1642,8 @@ def main(argv=None):
             else:
                 check_folder(folder, rep, args.denylist, sources, fid=args.id if len(folders) == 1 else None)
             checked.append(folder)
+        if len(folders) > 1:
+            check_openings([f for f in folders if f.is_dir()], rep)
     errs = rep.errors()
     if args.json:
         summary = {}

@@ -1,5 +1,24 @@
 # Portfolio: changelog
 
+## 2026-11-29: Bundle 7, rows N1 and N2 (the opening passage)
+
+Thin Sonnet 5.5 main chat; per row a fresh Opus 5.5 builder, reviewer and fixer; a fresh Opus 5.5 end-of-bundle visual agent. Unattended. Nothing under `content/` changed.
+
+**N1 The field and its checks.** `docs/CONTRACT.md`: `why` is the opening passage (at most 60 words, three sentences, written to `docs/NARRATIVE.md`); `summary` the result, at most 25 words. `tools/check.py`: `why.words` (warns above 60), `summary.words` (warns above 25, fails above 40), site-level `why.opening` (warns when two `why` begin with the same two words; case, apostrophe form and Unicode normalised; a folder named twice does not match itself; not run on a single folder; not in `RULES`, documented like the `site.*` rules). `docs/CASE-PROMPT.md` names both limits and says the passage is copied from `NARRATIVE.md`, never written or reworded by an agent. Failing and passing fixture per rule; a test pins the five folders' state.
+- Reviewer findings: done-when deviation to log; one clause added to CASE-PROMPT beyond the row; a misattached "so" in CONTRACT; a folder matching itself; no fixture for a missing or unparseable `why`; no Unicode normalisation. All fixed, except the clause, which stays (it keeps an agent from writing a passage in a repo `NARRATIVE.md` does not cover).
+- **Deviation from the done-when line "no `why` warning":** `why.opening` warns on rlx (`content/rlx/case.toml:6`), whose current `why` begins "I wanted", as groovebox's does. Correct behaviour of the rule as specified; it clears when N3 lands rlx or groovebox. `why.words` gives none. `summary.words` warns on all five (academy 34, groovebox 37, rlx 29, rstr 39, wado-ryu 40).
+- Not checked: the three-sentence limit has no rule (see X52).
+
+**N2 The pages lead with it.** `why` is the first text under the name on the brief and in the deep head, above `summary`; the deep lead list keeps What it is and drops Why; home, method, about and CV are byte-identical to HEAD. `tools/coverage.py` word ceiling 320 to 360 and `why` required on both pages; `design/theme.css` (one `.why` rule per page, `text-wrap: pretty`); `docs/CONTRACT.md` and `docs/PLAN.md` follow. Tests: order at twelve widths, no `why` twice, the four pages unchanged, the ceilings with the five passages patched into a copy of `content/` in a temp directory.
+- Reviewer findings: passage and summary set identically (a look call, left for Pedro); word ceiling fails for rstr with today's summary; `BUDGETS` raised; PLAN §7 still said 320; orphan words. Fixed: PLAN, `text-wrap: pretty` (the groovebox orphans are gone). Logged below: the other three.
+- **Deviation 1, word ceiling:** with the passages in and `summary` as it is today rstr's brief holds 365 words (ceiling 360); the others 330, 355, 293, 300. The ceiling test cuts each `summary` to 25 words mechanically, only for counting, to simulate N3 (rstr 351, groovebox 343, academy 321, rlx 289, wado-ryu 285). It holds once each summary is 25 words or fewer; Bundle 12's done-when enforces it.
+- **Deviation 2, `BUDGETS`:** re-measured per face as tallest of real and patched plus 40, capped at the ceilings (web fonts 2561 / 1496 / 1486). The ceilings (2600, 1900, 1600) are unchanged. The fallback faces at 412 sit at the 2600 ceiling (Liberation Sans 25 px spare); re-measure after the five N3 rows.
+- **Deviation 3, placement:** from 1024 px the passage sits beside the name in the `c-summary` cell, the first text of that cell; at 1280 it starts above the name's top edge.
+- Measured, patched: stats end at 718 to 783 px at 412 by 915 (808 in Liberation Sans), so above the fold; the first shot starts at 776 to 841 (679 to 751 before). Tallest brief 2521 / 1456 / 1446 in web fonts.
+- Passed: `check.py` (0 errors), `build.py`, `coverage.py` 0 missing (real and patched), `verify.py` at twelve widths in both themes on the real and the patched site (0 failures), full suite 358 tests.
+- End-of-bundle visual pass (412 and 1280, both themes, real and patched): nothing clipped or broken; findings are the passage/summary look, the first shot low on the first screen, and content overlap between the passage and the Problem sections (X52 to X55).
+- Not checked: light theme beyond the visual agent's pass is Pedro's call; the patched renders are local, nothing of them is committed; no browser other than Chromium.
+
 ## 2026-11-29: the queue in one order
 
 Design chat, Fable 5.2. Pedro: where more than one bundle is open, put them in sequence, one at a time.

@@ -112,6 +112,88 @@ class Words(unittest.TestCase):
                 self.assertEqual(len(check.words(s)), n)
 
 
+class Openings(unittest.TestCase):
+    """Row N1, why.opening: across the folders checked, no two `why` begin with the same two words (case and the
+    apostrophe's form ignored); a warning on the later folder's `why` line, naming the earlier folder."""
+
+    def openings(self, case):
+        folders = sorted(p for p in (FIX / "opening" / case).iterdir() if p.is_dir())
+        return folders, check.check_openings(folders, check.Report())
+
+    def test_fail(self):
+        for case in ("fail", "fail-apostrophe"):
+            with self.subTest(case=case):
+                folders, rep = self.openings(case)
+                expect = tomllib.loads((FIX / "opening" / case / "expect.toml").read_text(encoding="utf-8"))
+                got = [(i["file"], i["line"], i["rule"], i["level"]) for i in rep.items]
+                self.assertEqual(got, [(str(FIX / "opening" / case / expect["file"]), expect["line"], expect["rule"],
+                                        expect["level"])], [check.fmt(i) for i in rep.items])
+                self.assertIn(f"as {expect['names']}'s does", rep.items[0]["message"])
+                self.assertEqual(rep.errors(), [])
+
+    def test_pass(self):
+        # "I wanted", "I needed", "I’ve been": the same first word is not the same opening
+        _, rep = self.openings("pass")
+        self.assertEqual([check.fmt(i) for i in rep.items], [])
+
+    def test_pass_missing(self):
+        # three has no `why`, four's case.toml does not parse (its `why` would repeat one's): both skipped, beside
+        # two distinct passages; no finding, no crash
+        _, rep = self.openings("pass-missing")
+        self.assertEqual([check.fmt(i) for i in rep.items], [])
+
+    def test_a_folder_named_twice_is_not_its_own_twin(self):
+        one = FIX / "opening" / "pass" / "one"
+        for folders in ([one, one], [one, pathlib.Path(str(one) + "/.")], [one, one / ".." / "one"]):
+            with self.subTest(folders=folders):
+                self.assertEqual([check.fmt(i) for i in check.check_openings(folders, check.Report()).items], [])
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "check.py"), str(one), str(one), "--json"],
+                           capture_output=True, text=True)
+        self.assertNotIn("why.opening", r.stdout)
+
+    def test_a_composed_and_a_decomposed_accent_are_the_same_opening(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folders = []
+            for name, why in (("one", "É assim que começa."), ("two", "É assim, de novo.")):
+                d = pathlib.Path(tmp) / name
+                d.mkdir()
+                (d / "case.toml").write_text(f'id = "{name}"\nwhy = {json.dumps(why)}\n', encoding="utf-8")
+                folders.append(d)
+            rep = check.check_openings(folders, check.Report())
+            self.assertEqual([(pathlib.Path(i["file"]).parent.name, i["rule"], i["level"]) for i in rep.items],
+                             [("two", "why.opening", "warning")])
+
+    def test_documented(self):
+        self.assertIn("why.opening", check.__doc__)
+
+    def test_the_cli_runs_it_across_the_folders_it_checks(self):
+        folders = sorted(str(p) for p in (FIX / "opening" / "fail").iterdir() if p.is_dir())
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "check.py"), *folders, "--json"],
+                           capture_output=True, text=True)
+        found = [i for i in json.loads(r.stdout)["findings"] if i["rule"] == "why.opening"]
+        self.assertEqual([(pathlib.Path(i["file"]).parent.name, i["level"]) for i in found], [("three", "warning")])
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "check.py"), folders[0], "--json"],
+                           capture_output=True, text=True)
+        self.assertNotIn("why.opening", r.stdout, "one folder named: nothing to compare it with")
+
+    def test_the_five_passages_of_narrative_md(self):
+        """The passages agreed on 29 Nov 2026 pass why.words and why.opening, and have at most three sentences."""
+        import re
+        text = (ROOT / "docs" / "NARRATIVE.md").read_text(encoding="utf-8")
+        passages = re.findall(r"^> (.+)$", text, re.M)
+        self.assertEqual(len(passages), 5)
+        with tempfile.TemporaryDirectory() as tmp:
+            folders = []
+            for n, why in enumerate(passages):
+                d = pathlib.Path(tmp) / f"p{n}"
+                d.mkdir()
+                (d / "case.toml").write_text(f"why = {json.dumps(why, ensure_ascii=False)}\n", encoding="utf-8")
+                folders.append(d)
+                self.assertLessEqual(len(check.words(why)), check.WHY_WORDS, why)
+                self.assertLessEqual(len(check.sentences(why)), 3, why)
+            self.assertEqual([check.fmt(i) for i in check.check_openings(folders, check.Report()).items], [])
+
+
 class Site(unittest.TestCase):
     """A denylisted term in a built site fails --site; employer entries are exempt under cv/ only."""
 
@@ -301,7 +383,8 @@ class Gate(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_a_folder_over_a_length_limit_still_publishes(self):
-        """R5: the field limits warn; a fetched folder over every one of them stays in the build."""
+        """R5: the field limits warn; a fetched folder over every one of them stays in the build. N1: so does one
+        whose summary is over 25 words but not over 40, and whose why is over 60."""
         import gate
         with tempfile.TemporaryDirectory() as tmp:
             content = pathlib.Path(tmp) / "content"
@@ -313,14 +396,17 @@ class Gate(unittest.TestCase):
                              ('result = "The checker has a passing folder."', f"result = {long(31)}"),
                              ('not_measured = "Whether a real folder ever looks like this one."',
                               f"not_measured = {long(31)}"),
-                             ('what = "A."\ntradeoff = "B."', f"what = {long(26)}\ntradeoff = {long(21)}")):
+                             ('what = "A."\ntradeoff = "B."', f"what = {long(26)}\ntradeoff = {long(21)}"),
+                             ('summary = "I wrote one folder that passes every rule, so each failing fixture changes '
+                              'exactly one thing."', f"summary = {long(40)}"),
+                             ('why = "The checker needs one folder that passes."', f"why = {long(61)}")):
                 self.assertIn(old, text)
                 text = text.replace(old, new)
             (folder / "case.toml").write_text(text, encoding="utf-8")
             rep = check.check_folder(folder, denylist=FIX / "denylist.txt",
                                      sources=check.source_ids(FIX / "sources.toml"))
             self.assertEqual(rep.errors(), [])
-            self.assertEqual({"role.words", "decisions.words", "outcome.words"},
+            self.assertEqual({"role.words", "decisions.words", "outcome.words", "summary.words", "why.words"},
                              {i["rule"] for i in rep.items if i["level"] == "warning"})
             srcs = pathlib.Path(tmp) / "sources.toml"
             srcs.write_text('[[source]]\nid = "good"\nrepo = "x/good"\n')
@@ -343,14 +429,33 @@ class Content(unittest.TestCase):
                 self.assertEqual([check.fmt(i) for i in rep.errors()], [])
 
     def test_no_folder_over_a_length_limit(self):
-        """R5: no field the brief shows is over its limit in words, in any of the five folders."""
-        rules = {"summary.words", "role.words", "decisions.words", "outcome.words"}
+        """R5: no field the brief shows is over its limit in words, in any of the five folders. Row N1: `summary`
+        narrowed to 25 words; until each folder's N3 row lands its summary is over 25 and warns, never fails, and
+        no folder's `why` is over its 60."""
+        rules = {"role.words", "decisions.words", "outcome.words", "why.words"}
         for fid in ("rlx", "academy", "wado-ryu", "rstr", "groovebox"):
             if not (ROOT / "content" / fid).is_dir():
                 continue
             with self.subTest(fid=fid):
                 rep = check.check_folder(ROOT / "content" / fid, sources=check.source_ids(ROOT / "sources.toml"))
                 self.assertEqual([check.fmt(i) for i in rep.items if i["rule"] in rules], [])
+                self.assertEqual({i["level"] for i in rep.items if i["rule"] == "summary.words"} - {"warning"}, set())
+
+    def test_the_only_why_finding_on_the_five_folders(self):
+        """Row N1: across today's five folders the only `why` finding is why.opening on rlx, naming groovebox (both
+        open "I wanted"); none is why.words. Expected until N3 lands rlx or groovebox: this test clears (change the
+        expected list to []) when it does."""
+        folders = [ROOT / "content" / fid for fid in sorted(("rlx", "academy", "wado-ryu", "rstr", "groovebox"))]
+        if not all(f.is_dir() for f in folders):
+            self.skipTest("a folder is left out of this build by tools/gate.py")
+        rep = check.Report()
+        for f in folders:
+            check.check_folder(f, rep, sources=check.source_ids(ROOT / "sources.toml"))
+        check.check_openings(folders, rep)
+        got = [(pathlib.Path(i["file"]).parent.name, i["rule"], i["level"]) for i in rep.items
+               if i["rule"].startswith("why.")]
+        self.assertEqual(got, [("rlx", "why.opening", "warning")])
+        self.assertIn("as groovebox's does", [i for i in rep.items if i["rule"] == "why.opening"][0]["message"])
 
     def test_every_chain_within_its_ceiling(self):
         """Row R6 fix: diagram.chain passes on the five folders, each loop's chain measured at its height, and the

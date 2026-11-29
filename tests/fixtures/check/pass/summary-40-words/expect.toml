@@ -1,1 +1,1 @@
-warn = []
+warn = ["summary.words"]   # 40 words: a warning above 25 (row N1), no error until above 40

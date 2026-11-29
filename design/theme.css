@@ -41,7 +41,8 @@
      case        nav.tabs (p.case-code, a.tab: BRIEF and DEEP DIVE, the current one aria-current)  .sheet > .cell (the
                  brief: .c-head .c-summary .c-stats .c-shots .c-who .c-key .c-outcome .c-bar, nav.deep-link; a.to:
                  a link into the deep page; see "brief and deep dive" below)  .deep-head  nav.contents > ol.parts  dl.lead (what it
-                 is, why: top of Problem)  dl.meta
+                 is: top of Problem)  dl.meta  p.why (row N2: the opening passage, the first text under the name on both
+                 case pages, above .summary)
      about       #about .headline
      decisions   .decisions > .decision (h4, h3 in the brief, > .verdict + title; .tradeoff .evidence .insight with .label)  .verdict.held
                  .verdict.needs-work  .insights > aside.insight (.label .title .text): a section's insights, side by side
@@ -506,7 +507,8 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
    reader is on carries aria-current and is set in ink.
 
    The brief (row R7) is one .sheet of cells (section.cell, each headed by an h2.sub), in this order at every width:
-   .c-head (kind, status, the live link, the name), .c-summary (the stamp, the summary), .c-stats, .c-shots (.strip:
+   .c-head (kind, status, the live link, the name), .c-summary (the stamp, p.why: the opening passage, row N2; then
+   the summary), .c-stats, .c-shots (.strip:
    the first three shots, the product's before the mockups (figure.mock, a dashed frame and .mock-tag), each cut from
    its top (4:3 on a phone, 3:4 from 1024 px) and labelled; the whole shot and its caption are on the deep page; the
    heading counts them, the count links the Product section, and where the strip is wider than the screen it cues
@@ -582,6 +584,8 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .c-head .display { font-size: clamp(44px, 13vw, max(112px, 7.5vw)); margin: 0 0 calc(var(--s2) + .1em); padding-top: .1em; }
 .c-summary svg.stamp { float: right; width: 120px; height: 120px; margin: 0 0 var(--s2) var(--s3); }
 .c-summary .summary { font-size: 17px; line-height: 1.42; margin: 0; max-width: var(--measure); }
+/* row N2: the opening passage leads the cell, set as the summary under it, one step of the rhythm between them */
+.c-summary .why { font-size: 17px; line-height: 1.42; margin: 0 0 var(--rh-gap); max-width: var(--measure); }
 .c-stats { padding: 0 var(--gut); }
 .c-stats .stats { margin: 0; border: 0; }
 .c-stats .stats li { padding: var(--rh-row) var(--s3); }
@@ -684,7 +688,9 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .decisions.key h3 { font-size: 15px; }
   .deep-link .go { font-size: 40px; }
 }
-@media (min-width: 560px) { .c-summary .summary { font-size: var(--t-body); } }
+/* no last line of one word under the name: `pretty` where the browser has it; elsewhere the plain wrap (no script) */
+.c-summary :is(.why, .summary), .deep-head .why { text-wrap: pretty; }
+@media (min-width: 560px) { .c-summary :is(.why, .summary) { font-size: var(--t-body); } }
 /* a phone: each shot of the strip is cut from its top, 4:3 (200 x 150 px: the top of a phone screen, the head of a
    poster; the whole shot is on the deep page), so the first picture is on the first screen at 412 x 915 */
 @media (max-width: 559px) { .strip img { aspect-ratio: 4 / 3; } }
@@ -737,7 +743,7 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-outcome { grid-area: outcome; padding-left: var(--pad); }
   .c-bar { grid-area: bar; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }
   .deep-link { grid-area: deep; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }
-  .c-summary .summary { font-size: clamp(19px, 14px + .5vw, 24px); line-height: 1.32; }
+  .c-summary :is(.why, .summary) { font-size: clamp(19px, 14px + .5vw, 24px); line-height: 1.32; }
   /* the name fits its cell: nine condensed capitals are about 5.5 em */
   .c-head { container-type: inline-size; }
   .c-head .display { font-size: min(112px, 18cqi); }
@@ -784,6 +790,8 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .deep-head .kind { margin: 0 0 var(--rh-head); font-weight: 700; }
 /* as the brief's name: the display face's box runs about .2 em past its .84 line at this size */
 .deep-head .display { font-size: clamp(44px, 13vw, max(128px, 9vw)); padding-top: .2em; margin-bottom: calc(var(--rh-gap) + .2em); }
+/* row N2: the opening passage under the name, set as the summary under it */
+.deep-head .why { font-size: var(--t-body); line-height: 1.4; margin: 0 0 var(--rh-gap); max-width: var(--measure); }
 
 /* the deep page's rhythm (row R4): the same steps as the brief's, so no two blocks of its text touch either */
 main:has(> .tabs) .band > h3 { margin-bottom: var(--rh-gap); }

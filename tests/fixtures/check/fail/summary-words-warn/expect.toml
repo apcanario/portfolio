@@ -1,0 +1,4 @@
+rule = "summary.words"
+file = "case.toml"
+line = 7
+level = "warning"

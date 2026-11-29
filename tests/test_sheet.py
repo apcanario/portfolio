@@ -3,7 +3,8 @@
 every rule at the twelve widths of tools/verify.py: the cells in their order, the stats and the first shot above the
 fold at 412 x 915, no cell over 640 px at 412 and Who did what at most 420, no blank area over 160 px at 1280 (the
 tallest uncovered stretch of a cell's content box, at its top, in its middle or at its foot, and of each column set
-beside another), no reading text under 14 px. The words read from the folder (at most 320) are counted by tools/coverage.py.
+beside another), no reading text under 14 px. The words read from the folder (at most 360; 320 before row N2) are counted
+by tools/coverage.py.
 Row X31: the rule band, on its fixtures (fail-band, fail-band-grid, pass-band) and on the built /method/ at 1024 to
 2560 px in both themes: no content band holds a blank area over 160 px tall and a quarter of its width wide.
 
@@ -36,7 +37,7 @@ def rules(measured, width):
 
 
 class Words(unittest.TestCase):
-    """At most 320 words read from the folder on each brief (PLAN §7), counted by coverage.sheet_words: every word of
+    """At most 360 words (row N2; 320 before) read from the folder on each brief (PLAN §7), counted by coverage.sheet_words: every word of
     the sheet but the fixed ones of the page (build.UI, viz.UI_WORDS) and the numbers round them, and a drawing's
     title and desc (not drawn)."""
 

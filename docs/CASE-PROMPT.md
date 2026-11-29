@@ -13,10 +13,13 @@ One prompt creates or refreshes a project's `portfolio/` folder, so every projec
     2. Write or refresh portfolio/ to the contract: case.toml, case.md, diagrams, shots.
        - Every number, date, name and quote comes from the record, and every stat names where it is recorded.
          What the record does not hold is left out. Nothing is rounded up.
-       - The fields the brief shows keep to their limits in words: summary 40, [role].me 25, a key decision's
-         what 25 and tradeoff 20, [outcome].result 30 and not_measured 30 (check.py warns above one). Pedro's
-         rule, 28 Nov 2026: short phrases. Do not state what a reader assumes (that a phone app was tried on a
-         phone); say a thing only where it is the exception.
+       - why is the opening passage, at most 60 words and three sentences. It is copied from
+         portfolio/docs/NARRATIVE.md, byte for byte, and never written or reworded by an agent. A project with no
+         passage there keeps its why as it is, and the reply says so.
+       - The fields the brief shows keep to their limits in words: summary 25, the result only, [role].me 25, a
+         key decision's what 25 and tradeoff 20, [outcome].result 30 and not_measured 30 (check.py warns above
+         one, and fails a summary above 40). Pedro's rule, 28 Nov 2026: short phrases. Do not state what a
+         reader assumes (that a phone app was tried on a phone); say a thing only where it is the exception.
        - Screens are captured from the app as it is today, with the repo's own screenshot script if it has one.
        - ia: every screen that exists, read from the code, with cut and planned ones marked.
        - At least one decision tree: a rule the project really applies, in the order it applies it.

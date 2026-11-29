@@ -15,7 +15,7 @@ across the terrain peaks, on each case page and in previous and next (see displa
 Home (PLAN §7): the thesis (its one orange word is the one it marks with *...*, else its last word), the terrain,
 the count with the stance, the featured rows (number, name, kind, the first stat), the totals computed from every
 folder, the method in six tiles from [shows], the about band from site.toml. Case (docs/CONTRACT.md, row R3): two
-pages, each with a tab bar (Brief | Deep dive). The brief, readable alone in a minute: kind, name, summary, the four
+pages, each with a tab bar (Brief | Deep dive). The brief, readable alone in a minute: kind, name, why (row N2), summary, the four
 stats, the role, the three key decisions, the first three shots, the outcome, every decision's verdict linked to it on
 the deep page, what this shows, the links and the way into the deep dive. The deep dive, the ten parts: the head and
 its contents, the story with each decision's insight at the end of its section, Decisions in review, Outcome and
@@ -979,6 +979,9 @@ def case_common(p, site):
     return {
         "kind": esc(c.get("kind", "")), "status": esc(c.get("status", "")), "name": esc(name_of(p)),
         "summary": inline(c.get("summary", "")),
+        # row N2: `why`, the opening passage (docs/NARRATIVE.md), the first text under the name on both pages, above
+        # `summary`; a folder whose `why` is still the old one sentence shows that sentence in the same place
+        "why": f'<p class="why">{inline(c["why"])}</p>' if str(c.get("why", "")).strip() else "",
         "shows": dl([(label_of(k), inline(shows[k])) for k in ordered]),
         "evidence": evidence,
     }
@@ -992,7 +995,8 @@ def deep_parts(p):
 
 
 def deep_body(p, prev, nxt, topo, viz, site):
-    """The deep dive (row R8, PLAN §7): the head (kind, status, name, summary, the four stats, the links), the
+    """The deep dive (row R8, PLAN §7): the head (kind, status, name, `why` (row N2), summary, the four stats, the
+    links), the
     contents, the terrain, the story with one figure open per section and the others folded, each insight once at
     the end of the section it names (aside#i-<decision id>), `[role]` opening Orchestration, Decisions in review (the
     verdict bar, then the ledger: each decision a closed <details>), Outcome (four fields, the dates, the timeline
@@ -1023,7 +1027,8 @@ def deep_body(p, prev, nxt, topo, viz, site):
                         for n, d in enumerate(decisions) if title and d.get("section") == title and d.get("insight"))
         lead = ""
         if title == lead_at:
-            lead = dl([("What it is", inline(c.get("line", ""))), ("Why", inline(c.get("why", "")))], "lead")
+            # row N2: What it is only; `why` leads the head, so the passage shows once on the page
+            lead = dl([("What it is", inline(c.get("line", "")))], "lead")
         extra = ""
         if title == "Orchestration":
             orch = "".join(f'<tr><td data-label="Role">{inline(o.get("role", ""))}</td>'
@@ -1228,7 +1233,8 @@ def brief_figure(p, viz):
 
 
 def brief_body(p, prev, nxt, site, deep_words, viz=None):
-    """The brief (row R7, PLAN §7), its cells in this order: the head (kind, status, live link, name), the summary,
+    """The brief (row R7, PLAN §7), its cells in this order: the head (kind, status, live link, name), the summary
+    (row N2: `why`, the opening passage, above `summary`),
     the four stats, the shots, Who did what (`[role].me`, then FIG. 01), the three key decisions (tag, title, Call,
     Cost), Outcome (result, not measured), the verdict bar, the way into the deep dive; then the pager. Every cell
     links its part of the deep page: the shots' count the Product section, FIG. 01 the full figure, each key decision

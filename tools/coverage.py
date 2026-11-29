@@ -274,7 +274,7 @@ def check_field(path, value, case, pg, brief=None):
         return value.isoformat()[:10] in pg.all(), "deep"
     if isinstance(value, list):
         return all(plain(str(v)) in pg.all() for v in value) and bool(value), "deep"
-    if path in ("summary", "method.summary") or re.fullmatch(r"stats\[\d+\]\.\w+", path):
+    if path in ("why", "summary", "method.summary") or re.fullmatch(r"stats\[\d+\]\.\w+", path):
         return plain(str(value)) in brief.of("brief") and plain(str(value)) in pg.of("top"), "brief and deep head"
     if path == "role.me":
         return plain(str(value)) in brief.of("brief") and plain(str(value)) in pg.of("s-orchestration"), \
@@ -463,7 +463,7 @@ def plain_term(word):
 
 def brief_fields(case):
     """(field, text) for every data field the brief shows (CONTRACT, The pages it makes: the brief)."""
-    out = [("kind", case.get("kind", "")), ("summary", case.get("summary", ""))]
+    out = [("kind", case.get("kind", "")), ("why", case.get("why", "")), ("summary", case.get("summary", ""))]
     out += [(f"stats[{i}].{k}", s.get(k, "")) for i, s in enumerate(case.get("stats", [])) for k in ("value", "label")]
     out += [("role.me", case.get("role", {}).get("me", ""))]
     for i, d in enumerate(case.get("decisions", [])):
@@ -570,7 +570,8 @@ def brief_reading(root=ROOT):
 
 # ---------------------------------------------------------------- the brief's words (row R7)
 
-SHEET_MAX_WORDS = 320   # PLAN §7: the brief's sheet holds at most this many words read from the folder
+SHEET_MAX_WORDS = 360   # PLAN §7: the brief's sheet holds at most this many words read from the folder (row N2: 320
+#                         before; the opening passage in, fifteen words of `summary` out)
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
 COMPUTED_TEXT = re.compile(r"^[\d\W_]+$")   # counts, code numbers and the punctuation between them
 

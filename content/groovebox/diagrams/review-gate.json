@@ -1,7 +1,7 @@
 {
   "kind": "decision",
-  "caption": "What a review verdict does to a row. In 25 row reviews the verdict was fix 23 times and pass twice. No rebuild.",
-  "source": "docs/RUN.md §3; verdict lines of docs/reviews/*.md and the review counts in docs/CHANGELOG.md, at 059fc3b",
+  "caption": "What a review verdict does to a row. In 30 row reviews the verdict was fix 28 times and pass twice. No rebuild.",
+  "source": "docs/RUN.md §3; verdict lines of docs/reviews/*.md and the review counts in docs/CHANGELOG.md, at 5df76e7",
   "tree": {
     "ask": "Is the verdict pass, with no findings?",
     "yes": {"end": "Skip the fixer", "note": "once: P10c"},

@@ -1,9 +1,9 @@
 {
   "repo": "apcanario/groovebox",
   "ref": "main",
-  "head": "5df76e70b735fdfd821c85235b0437ff1cc6a7b8",
-  "commits": 331,
+  "head": "96e890d5b68328b0b3a2e88dc1eee45a701c40fb",
+  "commits": 333,
   "first_commit": "2026-11-22T22:31:26Z",
-  "last_commit": "2026-11-29T09:58:01Z",
-  "folder": false
+  "last_commit": "2026-11-29T15:39:40Z",
+  "folder": true
 }

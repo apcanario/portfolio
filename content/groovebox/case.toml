@@ -7,7 +7,7 @@ why = "I wanted something to do with my phone that was not a feed, and no groove
 summary = "I designed touch latency out of the problem, played the first build that night and rewrote the plan from it, and directed reviewed agents to a 24-vibe instrument in five days. My ears have not caught up."
 status = "building"
 started = 2026-11-22
-updated = 2026-11-28
+updated = 2026-11-29
 
 [links]
 live = "https://apcanario.github.io/groovebox/"
@@ -16,7 +16,7 @@ live = "https://apcanario.github.io/groovebox/"
 me = "Product owner and designer. Every scope decision, every judgement of taste, and the only test that matters: listening on headphones."
 ai = "The most capable model for the spec, the plans and the mockups. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and play each one."
 stack = "TypeScript, Vite, Preact and Tone.js. Vitest, and Python with Playwright, for the checks. GitHub Pages on every push; a Capacitor shell for Android."
-state = "Live as a web app with 24 vibes, the Drop, Morph, effects, record to MP3 and tablet layouts. A debug Android app file (APK) is built on every push; no device has run it yet. The next phase is planned: straight in with a random top vibe, a new kick, leads that hold together, a harmony pad."
+state = "Live as a web app with 24 vibes, the Drop, Morph, effects, record to MP3 and tablet layouts. A debug Android app file (APK) is built on every push; no device has run it yet. Part of the next phase is built: straight in with a random top vibe, a new kick, leads planned in the fourteen top vibes."
 
 [[stats]]
 value = "16"
@@ -24,14 +24,14 @@ label = "features built and deployed in under two days"
 source = "docs/BACKLOG.md, Done: G0 to G5, P1 to P9 and P1b (16 rows); first commit 27910c0 Sun 22 Nov 22:31, P8 closed e6338bd Tue 24 Nov 18:08 (git log)"
 
 [[stats]]
-value = "972"
+value = "1524"
 label = "automated tests passing when the latest task closed"
-source = "docs/CHANGELOG.md, G6 row, 27 Nov 2026: check pass (972 tests); rerun at 059fc3b in a scratch copy on 28 Nov: 40 files, 972 passed"
+source = "docs/CHANGELOG.md, F4 row and Bundle 11 player pass, 29 Nov 2026: check passed (58 files, 1524 tests); the Melody spec row after them records no count; rerun at 5df76e7 on 29 Nov: 58 files, 1524 passed"
 
 [[stats]]
-value = "324"
-label = "findings from 31 reviews by agents that never saw the build. 31 errors"
-source = "verdict lines of docs/reviews/G1.md to T3.md and bundle-4.md to bundle-9.md, and the review counts in docs/CHANGELOG.md (P10's counts are only there), at 059fc3b"
+value = "383"
+label = "findings from 38 reviews by agents that never saw the build. 36 errors"
+source = "verdict lines of docs/reviews/G1.md to T3.md, F0.md to F4.md and bundle-4.md to bundle-11.md, and the review counts in docs/CHANGELOG.md (P10's counts are only there), at 5df76e7: 30 row reviews, 330 findings, 35 errors; 8 player reviews, 53 findings, 1 error"
 
 [[stats]]
 value = "0"
@@ -82,11 +82,19 @@ text = "Tablet layouts, punch pads, and the Android APK, built in CI. No device 
 at = "18:46"
 text = "Phase 4 planned: straight in, the kick, leads that hold together, the harmony pad."
 
+[[timeline]]
+at = "Sat 28 Nov"
+text = "The bass fix. The app opens straight into a top vibe. The new kick."
+
+[[timeline]]
+at = "Sun 29 Nov"
+text = "Leads planned from rhythm cells in all fourteen top vibes, one line unmet. I judge the new lead not melodic; a spec for a motif-driven lead."
+
 [shows]
 strategy = "Designed touch latency out of the problem, and cut the three hardest features before a line was written."
 product = "Shipped a rough build in under four hours, used it, and rewrote the roadmap from my own feedback."
 design = "Four passes on one screen until the music was visible, and rules a script can check: nothing scrolls, text always fits."
-ai = "Three tiers of model by cost and skill, with reviewers that never saw the build finding 31 errors."
+ai = "Three tiers of model by cost and skill, with reviewers that never saw the build finding 36 errors."
 planning = "Two development phases designed in one night, split into work packages a chat runs unattended from two lines."
 delivery = "110 commits and about 24,000 lines of TypeScript, tests included, in under two days; 256 commits in five."
 
@@ -95,15 +103,15 @@ started_as = "A question on a Sunday night"
 first_working = "A sound spike, heard on Pages the first night"
 biggest_cut = "Finger drumming, samples, screen-off play"
 memory = "Spec, backlog, changelog, run model"
-review = "324 findings in 31 reviews, 31 errors"
-judge = "972 tests, a smoke in twelve parts, a screen walk"
+review = "383 findings in 38 reviews, 36 errors"
+judge = "1524 tests, a smoke in thirteen parts, a screen walk"
 my_test = "By ear"
 
 [outcome]
 result = "An instrument on my phone that plays a full groove from one tap: 24 vibes, the Drop, Morph, record to MP3, and a desk on a tablet."
-evidence = "The live web app, deployed on every push, and 26 tasks closed, 25 after review (the first, the sound spike, had none). One user: me. My ears are on record a few times: the spike on 22 Nov, the first build on 23 Nov, the drop's wind-down and the play button on 25 Nov."
+evidence = "The live web app, deployed on every push, and 31 tasks closed, 30 after review (the first, the sound spike, had none). One user: me. My ears are on record a few times: the spike on 22 Nov, the first build on 23 Nov, the drop's wind-down and the play button on 25 Nov, and the lead after bundle 11, with the lab's first round, on 29 Nov."
 not_measured = "Whether I jam instead of scrolling: nothing counts jams, takes or minutes played. The listen list open since 22 Nov, and the Android app on any device."
-next = "The bass fix first, then the next phase: straight in with a random top vibe, the new kick, leads that hold together, the harmony pad."
+next = "A housekeeping pass that ends in one list of decisions for me, then a motif-driven lead heard only on a test page until I judge it, then the harmony pad."
 
 [[orchestration]]
 role = "Design"
@@ -122,7 +130,7 @@ why = "The reviewer has not seen the build, so no model marks its own work. A pl
 
 [[checks]]
 name = "The smoke"
-what = "Plays the built app in headless Chrome in twelve resumable parts: every layer makes sound, switches land on one bar line, knob turns do not click, every vibe's drop is wider at the same level, ten minutes of Morph stay in key."
+what = "Plays the built app in headless Chrome in thirteen resumable parts: every layer makes sound, switches land on one bar line, knob turns do not click, every vibe's drop is wider at the same level, ten minutes of Morph stay in key."
 
 [[checks]]
 name = "The screen walk"
@@ -200,7 +208,7 @@ verdict = "held"
 section = "Leadership"
 what = "One app-wide switch. It changes what is shown, never what is heard, and every Simple move shows in Advanced."
 tradeoff = "Every screen designed twice, and every control needs a plain-word form for Simple."
-evidence = "It came from my first play test (docs/CHANGELOG.md, Phase 2 design, 23 Nov). Review caught two breaks of it in P2, a Simple dial with no Advanced dial and numbers in Simple Chords, both fixed. It survived the tablet rows, both modes on the desk and the dock (T1, T2), and phase 4 keeps it (spec 10.4)."
+evidence = "It came from my first play test (docs/CHANGELOG.md, Phase 2 design, 23 Nov). Review caught two breaks of it in P2, a Simple dial with no Advanced dial and numbers in Simple Chords, both fixed. It survived the tablet rows, both modes on the desk and the dock (T1, T2), and phase 4 keeps it: the new kick's quadrant sits on Drums in both modes (spec 10.5; docs/CHANGELOG.md, F2, 28 Nov)."
 insight = "Depth on a switch kept the first minute simple without a second app."
 
 [[decisions]]
@@ -220,7 +228,7 @@ verdict = "held"
 section = "Orchestration"
 what = "When server restarts kept killing the 35 to 45 minute single run, the smoke was split into parts, each recorded against a fingerprint of the files it plays, so a restart loses one part and a change reruns only what it touched."
 tradeoff = "The full run still grew, from about 19 minutes to 71.2, and the main chat has to wait inside its turn."
-evidence = "Six parts in P10, twelve in R1. T1 to T3 and G6 each closed with all twelve parts green, and in T1, T2 and T3 agents stopped by restarts were resumed (docs/CHANGELOG.md). Two full runs were killed when the main chat's turn ended; it now polls inside the turn (R1)."
+evidence = "Six parts in P10, twelve in R1, thirteen from F2 (the kick). T1 to T3 and G6 each closed with all twelve parts green, and in T1, T2 and T3 agents stopped by restarts were resumed (docs/CHANGELOG.md). Two full runs were killed when the main chat's turn ended; it now polls inside the turn (R1)."
 insight = "When the environment is unreliable, make the check resumable before making it faster."
 
 [[decisions]]
@@ -230,7 +238,7 @@ verdict = "needs work"
 section = "Product"
 what = "Every judgement of sound is mine, and the build went on without waiting: 24 vibes, twelve effects and the Android app in five days."
 tradeoff = "Speed bought with sounds nobody has judged."
-evidence = "H8, the listen list, holds every sound question since 22 Nov: whether the first night's treble crackle is gone (C1), whether each vibe sounds like its name (C19), whether each drop lands (C20), whether Morph is good to coast on (C22) (docs/BACKLOG.md). Phase 4 reworks the fourteen top vibes before the list is answered."
+evidence = "H8, the listen list, holds every sound question since 22 Nov: whether the first night's treble crackle is gone (C1), whether each vibe sounds like its name (C19), whether each drop lands (C20), whether Morph is good to coast on (C22) (docs/BACKLOG.md). Phase 4 reworked the fourteen top vibes' leads before the list was answered (F3, F4, 29 Nov). The same day I judged the new lead \"inoffensive and not melodic\"; the lab's blind first round: \"new 105 kept, 7 killed; old 101 kept, 11 killed\" (docs/MELODY-SPEC.md §1). The listen list (H8) is still open."
 insight = "The agents cannot hear, and I was the only test. Next: a Notes line after every bundle, before the next one starts."
 
 [[decisions]]
@@ -240,8 +248,8 @@ verdict = "needs work"
 section = "Where it went wrong"
 what = "The drop's wind-down row was pushed with two smoke parts failing on a bass level jump, and the fix was put after the APK."
 tradeoff = "The rule \"never push with smoke failing\", for a day, and a smoke that fails now and then for a reason already known."
-evidence = "Pushed red on my decision (docs/CHANGELOG.md, P10b, 26 Nov); my decision at 00:44 that day to fix it after the MVP and the APK (C24). Since then drop-5 and drop-6 \"can fail now and then\" and each chat reruns them (C35). The fix is row F0, first in bundle 10."
-insight = "A rule set aside once stays aside until a row restores it. A known failure needs a date, not a later."
+evidence = "Pushed red on my decision (docs/CHANGELOG.md, P10b, 26 Nov); my decision at 00:44 that day to fix it after the MVP and the APK (C24). Row F0 fixed it on 28 Nov, two days later: 0 of 24 probe runs failed a level line, against 8 of 24 before, and drop-5 and drop-6 passed three times in a row each (docs/CHANGELOG.md, F0; docs/BACKLOG.md, C35)."
+insight = "A known failure needs a date, not a later."
 
 [[decisions]]
 title = "A click check loosened to pass"

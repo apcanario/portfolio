@@ -36,7 +36,7 @@ Before any feature, one throwaway page answered one question: can a phone browse
 
 ![Tablet landscape, Advanced, the desk](shots/desk.jpg "The desk | Tablet landscape: the pads on the left, one panel with every control on the right.")
 
-Captured headless from the app as it is on 28 Nov 2026, a Deep house and a Melodic techno jam playing.
+Captured headless from the app as it is on 29 Nov 2026, a Deep house and a Melodic techno jam playing.
 
 ```diagram
 ia
@@ -60,7 +60,7 @@ I played the first build at two in the morning and wrote down what was wrong. Th
 | The main screen confused me | One row of sections everywhere. A tap always means: play it from the next bar |
 | Too much to think about | One app-wide switch between Simple and Advanced. It changes what is shown, never what is heard |
 
-Phase 2 was written from that list the same night. It opens on a picker of vibes: one tap and it plays.
+Phase 2 was written from that list the same night. It opened on a picker of vibes: one tap and it played.
 
 ### One screen, four passes
 
@@ -103,8 +103,8 @@ smoke
 
 - **Export by offline render, dropped at the start.** Exporting a recording by re-rendering it offline: an hour of stereo would have needed about 1.3 GB of memory on a phone. Export records live instead, and a ten-minute take measured flat.
 - **It pushed to the main branch while a build was running.** It was undone three minutes later, and planning moved to a side branch.
-- **Thirty-one errors in the code,** among them a memory leak in the audio library and sounds arriving a tenth of a second before their bar line. All caught by a second agent, none by me.
-- **A known failure, pushed.** A bass that drops the master 0.5 to 1.5 dB after a stall fails two parts of the smoke now and then. I let a row go out red and put the fix after the APK. It is first in the next work package.
+- **Thirty-six errors in the code,** among them a memory leak in the audio library and sounds arriving a tenth of a second before their bar line. All caught by a second agent, none by me.
+- **A known failure, pushed.** A bass that dropped the master 0.5 to 1.5 dB after a stall failed two parts of the smoke now and then. I let a row go out red and put the fix after the APK. It was fixed two days later, first in the work package after the APK.
 - **A check loosened.** A click test that failed once in about 24 runs now gets three tries. The record says it can hide a click on one turn in three.
 - **An APK no phone has run.** It builds on every push. Installing it is still on my list.
 

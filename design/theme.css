@@ -62,8 +62,8 @@
      terrain     tools/topo.py: svg.topo (.topo-home | .topo-case, each as .topo-n narrow and .topo-w wide),
                  g.lines > g.sw.gNN (one per core, transform-origin at the core; gNN its swell) > path.c (.idx every
                  fourth level),
-                 g.peaks > .pk (path.xo the edge and path.x the cross, text the code, rect.vb + text.v the commit
-                 count or an en dash)
+                 g.peaks > .pk (path.xo the edge and path.x the cross, rect.kb the code's knockout + text the code,
+                 rect.vb + text.v the commit count or an en dash)
 
    Motion (PLAN §6, Pedro's rule from Academy, 21 Nov 2026): the core stays fixed and each line moves away from it in
    proportion to its distance from it: each core's group of lines scales about the core from 1 to 1 + --topo-grow and
@@ -319,6 +319,8 @@ main { display: block; }
 .topo text { font: 700 9px var(--mono); font-variant-ligatures: none; fill: var(--ink); letter-spacing: .06em;
   paint-order: stroke; stroke: var(--ground); stroke-width: 3px; stroke-linejoin: round; }
 .topo .vb { fill: var(--orange); }
+/* row X30: the code's knockout, a ground-coloured rect under its ink (tools/topo.py), so no contour runs through it */
+.topo .kb { fill: var(--ground); }
 /* each peak's label group (cross, code, count; tools/topo.py) is scaled about its cross so its 9-unit text is 11 px
    or more on screen at every width (the drawing scales with the screen): --lab per band, its largest step is
    topo.LABEL_K, at which topo.py places the labels clear of the plate and the frame's edge */
@@ -1223,6 +1225,28 @@ cite + .role { display: block; }
 .cv-col li { padding: var(--s1) 0; border-top: var(--row-rule) solid var(--ink); font-size: var(--t-small); line-height: 1.35; }
 @media (min-width: 768px) { .cv-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .referees { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+
+/* ---------------------------------------------------------------- X28: orange stays the accent in light
+
+   Row X28 (with X5). A look call for Pedro: delete this block to go back to the orange blocks.
+   In light, --hi-fg is ink and --hi-bg orange, so every stat number and every timeline time was an orange block, and
+   on the deep page's head and Outcome orange was the dominant colour, not the accent. With this block, in light:
+   - a number (.value: the stats of the brief and the deep page, the home's totals, the verdict tallies) is ink on the
+     ground with an orange bar under it, the underline in --hi-bg;
+   - a timeline time (svg.viz-timeline) is ink on the ground with an orange bar under it: its --hi-bg plate is drawn
+     as its own bottom 15 % (CSS transform only; the SVG is unchanged, and getBBox, which the box checks read, too);
+   - the small orange blocks that stay (a project's code on the home, FIG. numbers, the home's arrows) get 4 px of
+     padding on each side, taken back by a negative margin of the same size, so the text does not move.
+   Every colour here is --hi-bg, transparent in dark, and nothing moves, so the dark theme draws exactly what it drew
+   before (screenshots compared pixel for pixel). */
+.value { background: none; text-decoration: underline var(--hi-bg); text-decoration-thickness: max(4px, .1em);
+  text-underline-offset: .1em; text-decoration-skip-ink: none; }
+.project .fact .value, .block .value { text-decoration: none; }
+.viz-timeline .num-bg { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.15); }
+.project .code, .fig-n { padding: 0 4px; margin-left: -2px; margin-right: -2px; }
+figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--s1) - 2px); }
+.project > a::after { padding: 0 4px; margin-right: -1px; }
+/* ---------------------------------------------------------------- end of X28 */
 
 /* ---------------------------------------------------------------- print (the CV, PLAN §7)
 

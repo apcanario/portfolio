@@ -672,6 +672,74 @@ class LabelSize(unittest.TestCase):
             self.assertGreaterEqual(size * lab(cls, vw) * scale, 11 - 1e-6, (vw, cls))
 
 
+def crosses(svg):
+    """The (x, y) of each peak cross of one drawing."""
+    return [(float(x0) + float(dx) / 2, float(y)) for x0, y, dx in
+            re.findall(r'<path class="x" d="M(-?[\d.]+) (-?[\d.]+)h(-?[\d.]+)', svg)]
+
+
+def rings_of(svg):
+    """The closed contour lines of one drawing (paths that end in z), as the SVG draws them."""
+    return [pl for d in re.findall(r'<path class="c[^"]*" d="([^"]+z)"', svg) for pl in _polylines(d)]
+
+
+class Ringed(unittest.TestCase):
+    """Row X30: every peak of the home stands inside a closed contour that every frame shows whole; no two peaks'
+    labels meet; each code sits on its knockout."""
+
+    def home_sets(self):
+        site = build.load_toml(ROOT / "site.toml")
+        real = build.terrain_input(build.load_projects(ROOT / "content", site))
+        self.assertEqual(len(real), 5)
+        return {"drawn": (real, drawn_home()), "fixture": (FIXTURE, topo.home_terrain(FIXTURE))}
+
+    def test_every_peak_inside_a_closed_contour(self):
+        for name, (projects, svg) in self.home_sets().items():
+            for one, (w, h), frames in zip(drawings_of(svg), (topo.NARROW, topo.WIDE),
+                                           (topo.NARROW_FRAMES, topo.WIDE_FRAMES)):
+                rings, vis = rings_of(one), topo.visible(w, h, frames)
+                xs = crosses(one)
+                self.assertEqual(len(xs), len(projects))
+                for p, (x, y) in zip(projects, xs):
+                    with self.subTest(home=name, drawing=w, peak=p["id"]):
+                        self.assertTrue(topo.ringed(x, y, rings, vis), f"{p['id']}: no closed contour round its cross")
+
+    def test_ringed_sees_an_open_peak(self):
+        """The failing proof: a ring beside the point, a ring round it cut by the frame, and a ring round it inside."""
+        square = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        self.assertFalse(topo.ringed(20, 5, [square], (0, 0, 100, 100)))
+        self.assertFalse(topo.ringed(5, 5, [square], (2, 0, 100, 100)))
+        self.assertTrue(topo.ringed(5, 5, [square], (0, 0, 100, 100)))
+
+    def test_no_two_labels_meet(self):
+        """Each peak's label box at the largest step theme.css scales it to (so at every step: a smaller step is inside
+        it, and every box holds its cross) keeps clear of every other peak's box, in both drawings."""
+        for name, (projects, svg) in self.home_sets().items():
+            for one, cls in zip(drawings_of(svg), ("topo-n", "topo-w")):
+                k = topo.LABEL_K[cls]
+                boxes = [topo._at(topo.label_box(p, k), xy, 0) for p, xy in zip(projects, crosses(one))]
+                for i in range(len(boxes)):
+                    for j in range(i + 1, len(boxes)):
+                        self.assertFalse(topo._hits(boxes[i], boxes[j]), (name, cls, projects[i]["id"], projects[j]["id"]))
+
+    def test_each_code_on_its_knockout(self):
+        """The code's knockout (rect.kb, drawn just before it) covers its advance and the face's cap height with room to
+        spare; the count's plate keeps PLATE_PAD (3.5 units, 4.3 px or more on screen) round its figures."""
+        svg = narrow(topo.home_terrain(FIXTURE))
+        for p in FIXTURE:
+            m = re.search(r'<rect class="kb" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/>'
+                          rf'<text x="([\d.]+)" y="([\d.]+)">{p["code"]}</text>', svg)
+            self.assertIsNotNone(m, p["id"])
+            kx, ky, kw, kh, tx, ty = map(float, m.groups())
+            self.assertLessEqual(kx, tx - topo.KNOCK + .05)
+            self.assertGreaterEqual(kx + kw, tx + len(p["code"]) * 9 * .612 + .05)
+            self.assertLessEqual(ky, ty - .722 * 9 - 1.5)
+            self.assertGreaterEqual(ky + kh, ty + 1.5)
+        self.assertGreaterEqual(topo.PLATE_PAD * 11 / 9, 4)
+        css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)
+        self.assertRegex(css, r"\.topo \.kb \{ fill: var\(--ground\); \}")
+
+
 class LocalResource(HTMLParser):
     """Collects every resource URL a page would load (not plain <a> links)."""
     def __init__(self):

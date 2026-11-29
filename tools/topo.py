@@ -17,6 +17,9 @@ The home returns two drawings, `topo-n` (narrow, phones) and `topo-w` (wide); th
 are drawing units, so one drawing cropped to both frames would set them at two sizes and cut peaks off the phone.
 A project with no commit count is labelled with an en dash; no peak goes without its number. Every peak mark and
 label is placed inside the part of its drawing that every frame shows (visible: 320 px phones up).
+Row X30: the code sits on a ground-coloured knockout (rect.kb) and the count on its orange plate with PLATE_PAD round its
+figures, so no contour runs through a label; of the seeded layouts, one where every peak stands inside a closed contour
+that every frame shows whole (ringed) and no two label boxes meet is taken first. Heights keep the log scale.
 
 Weight: each contour is simplified (Ramer-Douglas-Peucker, EPS drawing units at the phone scale), rounded to
 tenths and written as relative steps; a page carries at most 40 KB of terrain (tests).
@@ -63,6 +66,20 @@ NO_COUNT = "\u2013"    # the label of a peak whose project has no commit count
 LEVELS = [0.06 + 0.072 * k for k in range(13)]   # even heights, as the reference
 MONO_ADVANCE = 0.62    # Space Mono's advance width, in em (612/1000)
 LABEL_SIZE = 9
+# Row X30: a peak's label, drawing units at LABEL_SIZE (theme.css scales the group so 9 units are 11 px or more). The code
+# sits on a ground-coloured knockout, KNOCK clear of its ink; the count on its orange plate, PLATE_PAD clear of its ink
+# on every side (3.5 units: 4.3 px or more on screen, X5's padding). CAP: Space Mono Bold's cap and figure height
+# (.722 em, measured in Chromium), TRACK its letter-spacing in theme.css (.06 em).
+CAP = 6.5
+TRACK = 0.06
+KNOCK = 2
+PLATE_PAD = 3.5
+LABEL_X = 10                  # the label's left edge, right of the cross (its arm 4, its edge about 2)
+CODE_BASE = -6                # the code's baseline, from the cross
+PLATE_TOP = -2.5              # the count plate's top, from the cross
+PLATE_HT = 2 * PLATE_PAD + CAP + 0.5
+LABEL_GAP = 4                 # clear space between two peaks' label boxes, drawing units
+LAYOUTS_MAX = 64              # seeded layouts tried at most per home drawing, until one fits (home_terrain)
 
 
 def _n(v, places=1):
@@ -251,9 +268,10 @@ def _lines(peaks, w, h, rng, step, eps, cores=None):
     """The contour paths of a field, grouped by core: one <g class="sw" transform-origin="core"> per core,
     one <path> per line inside it. A line's core is the peak that dominates its centre, or, with `cores`
     given, the nearest of those points (a case page has one core: its project's peak).
-    Each group carries a class gNN, the swell it can take without crossing a neighbour's lines (safe_grow)."""
+    Each group carries a class gNN, the swell it can take without crossing a neighbour's lines (safe_grow).
+    Returns (grows, rings, svg): rings are the closed lines drawn, as the points written (row X30: ringed)."""
     F, nx, ny = _field(peaks, w, h, rng, step)
-    groups, geo = {}, {}
+    groups, geo, rings = {}, {}, []
     for n, level in enumerate(LEVELS):
         for points, closed in _march(F, nx, ny, level, step):
             if len(points) < 3:
@@ -274,8 +292,10 @@ def _lines(peaks, w, h, rng, step, eps, cores=None):
             key = (_n(core[0]), _n(core[1]))
             groups.setdefault(key, []).append(f'<path class="c{" idx" if n % 4 == 0 else ""}" d="{d}"/>')
             geo.setdefault(key, []).append(pts)
+            if closed:
+                rings.append(pts)
     grows = safe_grow(geo)
-    return grows, "".join(f'<g class="sw {grow_class(g)}" transform-origin="{x} {y}">{"".join(ps)}</g>'
+    return grows, rings, "".join(f'<g class="sw {grow_class(g)}" transform-origin="{x} {y}">{"".join(ps)}</g>'
                    for ((x, y), ps), g in zip(groups.items(), grows))
 
 
@@ -386,14 +406,46 @@ def _place(n, w, h, rng, margin, boxes=None, keep_out=None, safe=None):
     return placed
 
 
+def _text_w(text, track):
+    """The drawn width of a label in Space Mono at LABEL_SIZE, drawing units: its advances and the tracking between
+    its letters (MONO_ADVANCE is a little over the face's .612 em, so the width is never short)."""
+    n = len(text)
+    return n * LABEL_SIZE * MONO_ADVANCE + max(n - 1, 0) * track * LABEL_SIZE
+
+
 def label_box(p, k=1.0):
-    """A peak's label box relative to its cross, drawing units: the cross, the code above, the count plate below;
-    k: the scale theme.css sets the label group to (LABEL_K, its largest step for the drawing)."""
+    """A peak's label box relative to its cross, drawing units: the cross and its edge, the code's knockout above, the
+    count plate below; k: the scale theme.css sets the label group to (LABEL_K, its largest step for the drawing)."""
     commits = p.get("commits")
     txt = str(commits) if isinstance(commits, int) and not isinstance(commits, bool) else NO_COUNT
-    code = str(p.get("code") or p["id"])
-    width = max(len(code) * LABEL_SIZE * MONO_ADVANCE * 1.1, len(txt) * LABEL_SIZE * MONO_ADVANCE + 4)
-    return (-5 * k, -15 * k, (7 + width + 2) * k, 12 * k)
+    code = str(p.get("code") or p["id"]).upper()
+    right = LABEL_X + max(_text_w(code, TRACK) + KNOCK, _text_w(txt, 0) + PLATE_PAD)
+    return (-6 * k, (CODE_BASE - CAP - KNOCK) * k, right * k, (PLATE_TOP + PLATE_HT) * k)
+
+
+def _at(box, peak, gap):
+    """A label box placed at its peak's cross, grown by gap on each side."""
+    x, y = peak[0], peak[1]
+    return (x + box[0] - gap, y + box[1] - gap, x + box[2] + gap, y + box[3] + gap)
+
+
+def _inside(px, py, ring):
+    """Point in polygon (even-odd), ring: [(x, y)], closed or not."""
+    hit = False
+    for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+        if (ay > py) != (by > py) and px < ax + (py - ay) * (bx - ax) / (by - ay):
+            hit = not hit
+    return hit
+
+
+def ringed(x, y, rings, rect):
+    """Row X30: a closed contour drawn round (x, y) that lies whole inside rect (the part of the drawing every frame
+    shows), so the peak reads as a summit at every width."""
+    for ring in rings:
+        xs, ys = [q[0] for q in ring], [q[1] for q in ring]
+        if min(xs) >= rect[0] and max(xs) <= rect[2] and min(ys) >= rect[1] and max(ys) <= rect[3] and _inside(x, y, ring):
+            return True
+    return False
 
 
 # The Fig. 01 caption plate (theme.css .fig) sits on the terrain's bottom left: up to 74% of the frame wide and, on
@@ -478,28 +530,39 @@ def _home_one(projects, w, h, base, cls, seed, label, frames):
         # the emptiest ground, seeded, so every part of every frame from 768 to 2560 px carries lines
         peaks += _fill(peaks, w, h, rng, s)
         eps = EPS_W * s
-    grows, lines = _lines(peaks, w, h, rng, STEP * s, eps)
+    grows, rings, lines = _lines(peaks, w, h, rng, STEP * s, eps)
+    vis = visible(w, h, frames)
+    boxes = [label_box(p, k) for p in projects]
+    # row X30: every peak inside a closed contour that every frame shows whole, and no two label boxes (at the largest
+    # step theme.css scales them to, so at every step: each box holds its cross, and a smaller step is inside it) meet
+    fit = (all(ringed(x, y, rings, vis) for x, y, *_ in peaks[:len(projects)])
+           and not any(_hits(_at(boxes[i], peaks[i], LABEL_GAP), _at(boxes[j], peaks[j], 0))
+                       for i in range(len(projects)) for j in range(i + 1, len(projects))))
     marks = []
     for p, (x, y, *_ ) in zip(projects, peaks):
         code = str(p.get("code") or p["id"]).upper()
         href = f'{base}work/{p["id"]}/'
         commits = p.get("commits")
-        tx, ty = x + 7, y - 5
+        tx, ty = x + LABEL_X, y + CODE_BASE
         # every peak carries its number; a project with no count says so with an en dash, never a bare peak
         txt = str(commits) if isinstance(commits, int) and not isinstance(commits, bool) else NO_COUNT
-        bw = len(txt) * LABEL_SIZE * MONO_ADVANCE + 4
-        value = (f'<rect class="vb" x="{_c(tx - 2)}" y="{_c(y)}" width="{_c(bw)}" height="11"/>'
-                 f'<text class="v" x="{_c(tx)}" y="{_c(y + 8.5)}">{txt}</text>')
+        bw = _text_w(txt, 0) + 2 * PLATE_PAD
+        value = (f'<rect class="vb" x="{_c(tx - PLATE_PAD)}" y="{_c(y + PLATE_TOP)}" width="{_c(bw)}" height="{_c(PLATE_HT)}"/>'
+                 f'<text class="v" x="{_c(tx)}" y="{_c(y + PLATE_TOP + PLATE_PAD + CAP)}">{txt}</text>')
+        # the code's knockout: a ground-coloured rect under the code's ink with KNOCK clear round it, so no line runs
+        # through the text (theme.css .topo .kb)
+        knock = (f'<rect class="kb" x="{_c(tx - KNOCK)}" y="{_c(ty - CAP - KNOCK)}" width="{_c(_text_w(code, TRACK) + 2 * KNOCK)}"'
+                 f' height="{_c(CAP + 2 * KNOCK)}"/>')
         name = html.escape(code)
         # the label group, scaled about the cross by theme.css: moved to the cross, scaled there, moved back
         inner = (f'<g transform="translate({_c(x)} {_c(y)})"><g class="lab" transform="translate({_c(-x)} {_c(-y)})">'
-                 f'{_cross(x, y, 4)}<text x="{_c(tx)}" y="{_c(ty)}">{name}</text>{value}</g></g>')
+                 f'{_cross(x, y, 4)}{knock}<text x="{_c(tx)}" y="{_c(ty)}">{name}</text>{value}</g></g>')
         aria = f' aria-label="{_peak_name(p)}"'
         if p.get("page", True):
             marks.append(f'<a class="pk" href="{html.escape(href, quote=True)}"{aria}>{inner}</a>')
         else:   # no case study yet: the peak, its code and its count, linking nowhere
             marks.append(f'<g class="pk" role="img"{aria}>{inner}</g>')
-    return (min(grows), sum(grows) / len(grows)), _svg(
+    return (fit, min(grows), sum(grows) / len(grows)), _svg(
         cls, w, h, f'<g class="lines" aria-hidden="true">{lines}</g><g class="peaks">{"".join(marks)}</g>', label,
         role="group")
 
@@ -517,9 +580,13 @@ def home_terrain(projects, base=""):
     seed = _seed("home:" + ",".join(str(p["id"]) for p in projects))
     out = ""
     for (w, h), cls, frames in ((NARROW, "topo-home topo-n", NARROW_FRAMES), (WIDE, "topo-home topo-w", WIDE_FRAMES)):
-        # LAYOUTS seeded candidates; the one whose lines can swell most (its slowest core first, then the mean)
+        # LAYOUTS seeded candidates; one that fits (every peak ringed, no two labels meeting: row X30) first, then the
+        # one whose lines can swell most (its slowest core first, then the mean). Past LAYOUTS, more are tried, in
+        # seed order, until one fits or LAYOUTS_MAX
         best = None
-        for k in range(LAYOUTS):
+        for k in range(LAYOUTS_MAX):
+            if k >= LAYOUTS and best[0][0]:
+                break
             score, svg = _home_one(projects, w, h, base, cls, (seed + k) & 0xFFFFFFFF, HOME_LABEL, frames)
             if best is None or score > best[0]:
                 best = (score, svg)
@@ -539,7 +606,7 @@ def _case_one(pid, w, h, cls):
         lo, hi = k / round(1.3 * w / h), (k + 1) / round(1.3 * w / h)
         peaks.append((w * rng.uniform(lo, hi), h * rng.uniform(0.1, 0.9), rng.uniform(0.25, 0.45),
                       rng.uniform(24, 36) * s, rng.uniform(0, 6.283), rng.uniform(0, 6.283)))
-    _, lines = _lines(peaks, w, h, rng, STEP * s, EPS * s, cores=[(x, y)])
+    _, _, lines = _lines(peaks, w, h, rng, STEP * s, EPS * s, cores=[(x, y)])
     return _svg(f"topo-case {cls}", w, h,
                 f'<g class="lines">{lines}</g><g class="peaks"><g class="pk">{_cross(x, y, 7)}</g></g>')
 

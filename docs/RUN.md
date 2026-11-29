@@ -1,6 +1,6 @@
 # How a chat runs
 
-- A thin Sonnet 5.5 main chat works one bundle of `docs/BACKLOG.md`. It reads this file, the bundle's rows and `docs/PLAN.md`, launches agents and lets scripts judge.
+- A thin Sonnet 5.5 main chat works one bundle of `docs/BACKLOG.md`. Which one: the **Next** line at the top of the Queue. Its last act is to move that line to the following bundle. It reads this file, the bundle's rows and `docs/PLAN.md`, launches agents and lets scripts judge.
 - Per row: a fresh Opus 5.5 builder, then a fresh Opus 5.5 reviewer that did not see the build and checks the row's done-when line and the hard rules, then a fixer. Every finding is fixed before the row closes.
 - At the end of a bundle a fourth fresh agent looks at screenshots of every page at 412 and 1280 px, in light and in dark, against `docs/style-reference.jpg` and PLAN §6.
 - The bundle's reply sends Pedro phone screenshots of every new page in both themes. A checker verifies the spec; whether a page looks right is his call, and a visual row is not closed against his word.

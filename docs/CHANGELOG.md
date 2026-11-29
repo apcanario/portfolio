@@ -1,5 +1,12 @@
 # Portfolio: changelog
 
+## 2026-11-29: the queue in one order
+
+Design chat, Fable 5.2. Pedro: where more than one bundle is open, put them in sequence, one at a time.
+
+- `docs/BACKLOG.md`: a **Next** line at the top of the Queue names the one bundle to run. Order now: 7 (N1, N2), 8 (R10, the home; was 9), then one project repo per bundle: 9 wado-ryu, 10 rlx, 11 academy, 12 rstr, 13 groovebox (were rows N3a to N3e of one Bundle 8). Earlier entries below use the old numbers.
+- `docs/RUN.md`: a chat reads the Next line and moves it on when it closes its bundle.
+
 ## 2026-11-29: R10 specified (the home, second cut)
 
 Design chat, Fable 5.2, no agents, no build. Same chat as S3.

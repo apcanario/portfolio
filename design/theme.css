@@ -624,12 +624,18 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .strip figcaption { margin-top: var(--s2); font-size: 13px; line-height: 1.3; }
 .strip figcaption .label { margin-bottom: 0; }
 /* a mockup (build.py: shots/m-*), set after the product's shots: a dashed frame and the word MOCKUP, ink on the
-   ground in a box, set on the shot's top left corner (so it adds no line to the caption) */
-.strip figure { position: relative; }
+   ground in a box */
 .strip figure.mock img { border-style: dashed; }
-.mock-tag { position: absolute; top: var(--s2); left: var(--s2); padding: 1px 5px; background: var(--ground);
-  color: var(--ink); border: var(--row-rule) solid var(--ink); font: 700 var(--t-label)/1.3 var(--mono);
-  letter-spacing: .08em; text-transform: uppercase; }
+/* X29: the tag sits in the caption, on the label's line, before it, and never on the shot: set on the shot's top left
+   corner it covered rlx's own BRICKS title, and no corner is safe on every shot (tools/verify.py, rule cover: no
+   .mock-tag box meets an image box). An inline box: its border and padding add nothing to the line's height, so the
+   caption keeps its one line (MOCKUP FIRST SCREEN is about 170 px in the 200 px figure) */
+.mock-tag { padding: 0 4px; background: var(--ground); color: var(--ink); border: var(--row-rule) solid var(--ink);
+  font-family: var(--mono); font-size: var(--t-label); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.strip figcaption .mock-tag { margin-right: var(--s1); }
+.strip figcaption .mock-tag + .label { display: inline; }
+/* end X29 */
 /* the count and the cue on the heading's line. The cue, and a hard rule at the screen's edge, as over a gallery,
    show only where the strip is wider than the screen: three 200 px shots and two 12 px gaps (624 px) and both edges
    fit from 672 px; two from 440 px; a landscape shot is drawn across the column, so it never fits beside another */
@@ -989,7 +995,8 @@ th, td { overflow-wrap: break-word; }
 
    A diagram is figure.diagram > .frame (the scroll frame: a drawing wider than it scrolls inside it, the frame never
    wider than its band) > svg.viz, then figcaption > .fig-n (FIG. 01) + the caption + .source. viz.py draws two
-   drawings: svg.viz-n (the phone one, 328 units, shown below 768 px) and svg.viz-w (shown from 768 px).
+   drawings: svg.viz-n (the phone one, 328 units, shown below 768 px) and svg.viz-w (shown from 768 px); the
+   method page's loop a third, svg.viz-r, the ring (row X31, shown from 1024 px in its place).
    1 unit is 1 px: text keeps its size. Hard edges; one ink, one quiet tone; orange only as the
    accent: arrowheads (with the --x-edge under them, as the peak cross, so the mark keeps 3:1 on light), the peak bar,
    and numbers on their --hi plate (rect.num-bg + text.t-num). Every label is Space Mono, at 11 px or more, and is
@@ -1131,6 +1138,19 @@ svg.stamp { width: 120px; height: 120px; transform: rotate(-12deg); flex: 0 0 au
   .habits li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 1024px) { .band > .habits { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .band > h2 + figure.diagram .frame { border-top: 0; padding-top: 0; }
+/* X31: the method page's loop from 1024 px is the ring (svg.viz-r, viz.ring_draw: the roles in two columns, the order
+   running round), drawn for the band's width: the column drawing (700 units) left a blank about 500 px wide beside it
+   at 1280 (tools/sheet.py, rule band). Scaled to its band, from 1 (944 px at 1024) up to 1.35 times as drawn, the same
+   cap as the wide drawings' zoom at 1920, and centred. Below 1024 the phone and the column drawings, as before */
+svg.viz-r { display: none; }
+@media (min-width: 1024px) {
+  #loop figure.diagram svg.viz-w { display: none; }
+  #loop figure.diagram svg.viz-r { display: block; width: 100%; max-width: calc(920px * 1.35); margin: 0 auto; }
+  /* the band's own padding closes it under the caption, as under every other band's last line (with the figure's
+     margin as well, the room beside the caption was 154 px tall at 2560) */
+  #loop > figure.diagram:last-child { margin-bottom: 0; }
+}
+/* end X31 */
 
 .table.side table { min-width: 48rem; table-layout: fixed; }
 .table.side thead th .code { display: block; }
@@ -1170,17 +1190,31 @@ td.gap[data-gap]::after { color: var(--quiet); }   /* its words on a phone (belo
 .limits dl { margin: var(--s2) 0 0; max-width: var(--measure); }
 .limits dd a { text-decoration: none; }
 .limits .value { font-size: clamp(26px, 20px + .6vw, 36px); }
-/* the limits from 1024 px: one cell per project, two across, three from 1440 px */
+/* X31: the limits from 1024 px, one cell per project, three across on six tracks (each cell two), so no row ends in
+   an empty cell: two cells left over share the last row (three tracks each), and one left over takes the last four
+   cells two by two (three tracks each). Two across with five projects left the sixth cell blank, 300 to 350 px tall
+   and half the band wide (tools/sheet.py, rule band). A cell is about 280 px wide at 1024, too narrow for the term
+   beside its text: each term sits over its description, the row's rule over the term */
 @media (min-width: 1024px) {
-  .band > .limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s7); }
-  .limits > li, .limits > li:first-child { padding: var(--s4) 0; border-top: var(--row-rule) solid var(--ink); }
-  .limits > li:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+  .band > .limits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--s7); }
+  .limits > li, .limits > li:first-child { grid-column: span 2; padding: var(--s4) 0;
+    border-top: var(--row-rule) solid var(--ink); }
+  .limits > li:nth-child(3n+1):nth-last-child(2), .limits > li:nth-child(3n+1):nth-last-child(2) + li,
+  .limits > li:nth-child(3n+1):nth-last-child(4), .limits > li:nth-child(3n+1):nth-last-child(4) ~ li { grid-column: span 3; }
+  .limits > li:only-child { grid-column: 1 / -1; }
+  .limits > li:nth-child(-n+3) { border-top: 0; padding-top: 0; }
+  .limits > li:nth-child(3):nth-last-child(2) { padding-top: var(--s4); border-top: var(--row-rule) solid var(--ink); }
+  .limits > li { container-type: inline-size; }
+  .limits dl { grid-template-columns: minmax(0, 1fr); }
+  .limits dd { border-top: 0; padding-top: 0; }
+}
+/* a cell 440 px wide or more (the last row's, and every cell from 1920 px) sets each term beside its description, as
+   before, so a short limit leaves no tall blank beside the cell next to it */
+@container (min-width: 440px) {
   .limits dl { grid-template-columns: 9rem minmax(0, 1fr); }
+  .limits dd { border-top: var(--row-rule) solid var(--ink); padding-top: var(--s3); }
 }
-@media (min-width: 1440px) {
-  .band > .limits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .limits > li:nth-child(3) { border-top: 0; padding-top: 0; }
-}
+/* end X31 */
 
 .reference { padding: var(--s3) 0; border-top: var(--row-rule) solid var(--ink); }
 .reference:first-of-type { border-top: 0; padding-top: 0; }

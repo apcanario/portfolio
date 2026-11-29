@@ -41,6 +41,10 @@ The rules, by id:
   shots      every image is drawn at a readable size: at least the smallest of its own width, the width of the
              column it sits in (its section's content box) and SHOT_MIN (200 px wide for a portrait image,
              960 px for a landscape one, whose screen is wider than the phone's)
+  cover      no tag set on a shot covers it (row X29): the box of a .mock-tag (the word MOCKUP a mockup's shot
+             carries) and the box of any image of the page do not intersect, by any area at all; every image drawn
+             is counted as examined, so a page with images and no tag passes, and a site with no image fails it as
+             it fails images
   words      a headline (h1 to h4) breaks between words, never inside one: no word (the letters between spaces,
              hyphens and slashes) is drawn on two lines
   collide    the lines of a headline that wraps (h1 to h4, .display, .headline) keep clear of each other: no glyph of
@@ -104,8 +108,8 @@ MEASURE = 80      # characters on a line of reading text, at most
 MIN_PX = 11       # the smallest text on screen, unless theme.css names a minimum (@min)
 WORKERS = 4
 SHOT_MIN = {"portrait": 200, "landscape": 960}   # px: the least an image is drawn at (shots), the column allowing
-RULES = ("overflow", "clipped", "images", "contrast", "diagram", "measure", "small", "shots", "words", "collide",
-         "rhythm", "motion", "hosts")
+RULES = ("overflow", "clipped", "images", "contrast", "diagram", "measure", "small", "shots", "cover", "words",
+         "collide", "rhythm", "motion", "hosts")
 RHYTHM_MIN = 16   # px between two text blocks, or on either side of a rule between them (row R4)
 CHAIN_MAX_H = viz.CHAIN_MAX_H   # units: the brief's chain at most this tall at viz.BRIEF_W wide (row R6)
 STILL_MS = 600  # between the two screenshots of the motion rule
@@ -187,12 +191,12 @@ function textNodes(root) {
 """
 
 LAYOUT = "(arg) => {" + COMMON + r"""
-const out = {overflow: [], clipped: [], images: [], diagram: [], measure: [], small: [], shots: [], words: [], collide: [], rhythm: []};
+const out = {overflow: [], clipped: [], images: [], diagram: [], measure: [], small: [], shots: [], cover: [], words: [], collide: [], rhythm: []};
 const de = document.documentElement;
 out.n = {overflow: document.body.querySelectorAll('*').length + 1, clipped: textNodes(document.body).length +
          document.querySelectorAll('svg text').length, images: document.images.length,
-         diagram: document.querySelectorAll('figure.diagram').length, measure: 0, small: 0, shots: 0, words: 0, collide: 0,
-         rhythm: 0};
+         diagram: document.querySelectorAll('figure.diagram').length, measure: 0, small: 0, shots: 0, cover: 0, words: 0,
+         collide: 0, rhythm: 0};
 if (de.scrollWidth > de.clientWidth + 1) out.overflow.push(`the page is ${de.scrollWidth} px wide on a ${de.clientWidth} px screen`);
 // a box that scrolls sideways inside the page (a table in its .table, say): only a declared scroll frame may
 const frames = ['figure.diagram .frame', ...arg.scroll];
@@ -339,6 +343,22 @@ for (const i of document.images) {
   if (w < need - 1)
     out.shots.push(`${i.getAttribute('src')}: a ${shape} image ${i.naturalWidth} px wide drawn at ${Math.round(w)} px; ` +
                    `at least ${Math.round(need)} px reads`);
+}
+// cover (row X29): no .mock-tag lies over an image: the tag's boxes (one per line it is drawn on) and the image's
+// box share no area
+{
+  const tags = [...document.querySelectorAll('.mock-tag')].filter(t => !hiddenish(t));
+  for (const i of document.images) {
+    if (hiddenish(i)) continue;
+    const a = i.getBoundingClientRect();
+    if (!a.width || !a.height) continue;
+    out.n.cover++;
+    for (const t of tags) for (const b of t.getClientRects()) {
+      const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (w > 0 && h > 0)
+        out.cover.push(`${sel(t)} "${t.textContent.trim()}" covers ${w.toFixed(0)} x ${h.toFixed(0)} px of the image ${i.getAttribute('src')}`);
+    }
+  }
 }
 // words: no word of a headline drawn on two lines
 for (const h of document.body.querySelectorAll('h1, h2, h3, h4')) {
@@ -799,7 +819,7 @@ def has_switch(browser, base, path):
 
 EMPTY = {"overflow": "element", "clipped": "text", "images": "<img>", "contrast": "text measured",
          "diagram": "figure.diagram", "measure": "paragraph of reading text", "small": "element with text",
-         "shots": "image drawn", "words": "headline", "collide": "headline", "rhythm": "text block",
+         "shots": "image drawn", "cover": "image drawn", "words": "headline", "collide": "headline", "rhythm": "text block",
          "motion": "element", "hosts": "request or resource attribute"}
 
 

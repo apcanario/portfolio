@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fixture</title><style>
+:root { --fg: #161614; --bg: #EFECE3; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --fg: #ECE8DE; --bg: #131311; color-scheme: dark; } }
+body { margin: 0; padding: 14px; color: var(--fg); background: var(--bg); font: 16px/1.4 sans-serif; }
+figure { margin: 0; width: 200px; position: relative; }
+img { display: block; width: 200px; height: auto; }
+figcaption { margin-top: 8px; font: 700 12px/1.4 monospace; text-transform: uppercase; }
+.mock-tag { padding: 0 4px; background: var(--bg); color: var(--fg); border: 1.5px solid var(--fg); }
+
+</style></head><body>
+<h1>Fixture</h1>
+<p>A mockup whose tag sits in its caption, under the image.</p>
+<figure class="mock"><img src="m-shot.png" alt="A mockup" width="200" height="260"><figcaption><span class="mock-tag">Mockup</span> <span class="label">First screen</span></figcaption></figure>
+</body></html>

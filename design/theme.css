@@ -1270,7 +1270,8 @@ cite + .role { display: block; }
    - a timeline time (svg.viz-timeline) is ink on the ground with an orange bar under it: its --hi-bg plate is drawn
      as its own bottom 15 % (CSS transform only; the SVG is unchanged, and getBBox, which the box checks read, too);
    - the small orange blocks that stay (a project's code on the home, FIG. numbers, the home's arrows) get 4 px of
-     padding on each side, taken back by a negative margin of the same size, so the text does not move.
+     padding on each side (2 or 3 px before), the added 1 or 2 px taken back by a negative margin, so the text does
+     not move. A diagram's order-number plate keeps its 3 units and gains 1 by a stroke (review fix, below).
    Every colour here is --hi-bg, transparent in dark, and nothing moves, so the dark theme draws exactly what it drew
    before (screenshots compared pixel for pixel). */
 .value { background: none; text-decoration: underline var(--hi-bg); text-decoration-thickness: max(4px, .1em);

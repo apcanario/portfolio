@@ -1,5 +1,12 @@
 # Portfolio: changelog
 
+## 2026-11-29 · Bundle 9, N3d wado-ryu
+
+- Models: Sonnet 5.5 main chat, no agents (the bundle specifies none; the change is a copy and a deletion).
+- Built: in `apcanario/wado-ryu` (015ad34), `portfolio/case.toml` `why` is the wado-ryu passage of `docs/NARRATIVE.md`, byte for byte; `summary` cut from 40 to 25 words by deletion. Removed: "set out to build an AI session generator,", "under it", ", two days after the idea" (the final comma became a full stop). `portfolio/notes.md` has the dated line with the old `why`. Fetched into `content/wado-ryu/`.
+- Findings: none; each clause of the passage read against `case.md`, none contradicted.
+- Not checked: the rendered brief by eye (Pedro's call); X55's Problem opener and summary credential cuts are not in this row and were not made; `verify.py` was not rerun (suite and `check.py` pass).
+
 ## 2026-11-29: Bundle 8, row R10 (the home, second cut)
 
 Thin Sonnet 5.5 main chat; a fresh Opus 5.5 builder, reviewer and fixer; a fresh Opus 5.5 end-of-bundle visual agent. Unattended. Nothing under `content/` changed.

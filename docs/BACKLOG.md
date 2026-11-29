@@ -6,7 +6,7 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 
 Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`docs/style-reference.jpg`, approved by Pedro: "that's the style") and three real project folders (`content/rlx/`, `content/academy/`, `content/wado-ryu/`) are in place. One chat per bundle, from the starter in `docs/RUN.md`. Each bundle ends with something Pedro can open on his phone.
 
-**Next: Bundle 9.** Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.
+**Next: Bundle 10.** Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.
 
 ### Bundle 1 · a live site with three case studies
 
@@ -77,7 +77,7 @@ Each runs in the project's own repo, in a Fable design chat with no agents, and 
 
 **What every one of them does (rows N3a to N3e).** In `portfolio/case.toml`: `why` is the project's passage from `docs/NARRATIVE.md`, byte for byte; `summary` is cut to the result within 25 words, by deletion where it can be. `portfolio/notes.md` gets a dated line with the old `why`, the words removed from `summary`, and "Pedro, 29 Nov 2026" as the source of a year count. Each clause of the passage is read against the record; one the record contradicts is not reworded but reported to Pedro. Nothing else in the folder changes. Academy lands through `kit/land.py`. Then the fetch here. Done when, per repo: the fetched `why` equals the passage in `docs/NARRATIVE.md`; `check.py` gives no `why` or `summary` warning on that folder; its brief is inside N2's ceilings; the reply lists every word removed.
 
-- **Bundle 9 · N3d wado-ryu** (`apcanario/wado-ryu`).
+- **Bundle 9 · N3d wado-ryu** (`apcanario/wado-ryu`). BUILT 29 Nov, pushed as 015ad34, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed with the brief ceilings). Awaiting Pedro's look at the wado-ryu brief.
 - **Bundle 10 · N3e rlx** (`apcanario/4rk4d3`).
 - **Bundle 11 · N3c academy** (`apcanario/learning`, through `kit/land.py`).
 - **Bundle 12 · N3a rstr** (`apcanario/rstr`).

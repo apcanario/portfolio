@@ -1,0 +1,52 @@
+# The voice
+
+Decided by Pedro on 29 Nov 2026 in a design chat (Fable 5.2). It binds every first-person text the site publishes. The rows that build it are N1 to N3 in `docs/BACKLOG.md`.
+
+## The rule
+
+The work leads. No page, band or paragraph of the site is about who Pedro is, beyond the plain facts of `/about/` and `/cv/`. His experience appears once per project, in passing, in the opening passage (`why` in `case.toml`), at the point where it explains how he could ask for the thing.
+
+1. **Once per project.** The opening passage carries it. Elsewhere on a case page, experience is named only beside a decision it explains, in a clause.
+2. **What he has been doing, and for how long.** Not the field, not the school, not the title. "All those years when I was writing and producing music", "practicing traditional and competitive karate for almost 30 years". Degrees and titles are on `/cv/`.
+3. **Experience to draw from, not answers.** It let him know what to ask for and where to look. A passage does not run on "I knew" and "I did".
+4. **No adjectives about himself.** Nothing about how he thinks or learns, no traits, no labels. Only what he has done.
+5. **No shared skeleton.** Fluent sentences. No two passages open the same way or have the same shape. Read the five in a row: if a template shows, one is rewritten.
+6. **It says what the AI's part was.**
+7. **His words.** A passage is written by Pedro or agreed by him word for word. A build agent never writes or rewords one; it copies it from this file.
+
+Year counts are Pedro's own: karate "almost 30 years", interface design "over 15 years".
+
+## The five passages
+
+As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as `why`, verbatim (rows N3a to N3e).
+
+**rstr** (Pedro's words)
+
+> I wanted to create a tool to generate posters easily without looking like AI slop, so I leaned on my experience as a graphic and type designer to specify the requirements of the tool I needed, and used AI to build the tool, not the result.
+
+**groovebox** (the middle clause is Pedro's words; the rest a draft he agreed)
+
+> There's no good way to jam on an Android phone, and I was tired of scrolling, so I asked for the tool I wish I had during all those years when I was writing and producing music. AI wrote every line of the code.
+
+**wado-ryu** (opening from Pedro's words; the rest a draft he agreed)
+
+> I've been practicing traditional and competitive karate for almost 30 years, which gave me a fair idea of what a student and a coach look for in a reference, and where to check the parts I wasn't sure of. AI built the site.
+
+**rlx** (a draft he agreed)
+
+> My phone had nothing on it that wasn't a feed. Over 15 years of designing interfaces gave me a place to start, and the research on what helps a busy head wind down shaped the rest. Out went scores, saves and anything to chase.
+
+**academy** (a draft he agreed)
+
+> Most of what I want to learn isn't sold as a course in the shape I need. I don't know these subjects yet, which is the point, so I set the questions and the sourcing rules, and AI drafts and checks each unit.
+
+## What it changes
+
+- `why` was one sentence, the problem, shown on the deep page. It becomes the opening passage and leads both case pages (rows N1, N2).
+- `summary` said what Pedro did and what came of it. The passage now says the first half, so `summary` narrows to the result (row N1).
+- `/about/` and `/cv/` stay plain: roles, dates, degrees. No paragraph about how he works.
+- The home keeps its thesis, "I build the tools I can't find.", and its stance. Whether a project's row also shows its passage is Pedro's call (X51).
+
+## Not done here
+
+No page was rendered for this: it was specified as text, at Pedro's request. No passage has been checked against its project's record; row N3 does that in each repo.

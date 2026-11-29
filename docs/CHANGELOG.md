@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-11-29: S3 the voice, rows N1 to N3 specified
+
+Design chat, Fable 5.2, no agents, no build.
+
+Pedro: the portfolio should carry the experience he brings to each project, without his story being the narrative. It is peppered in where it matters, once per project, in fluent sentences that do not read as a template; it says what he has been doing and for how long, not the field; and its tone is of experience to draw from, not of having the answers. He gave the rstr passage and the core of the groovebox and wado-ryu ones, set the year counts, and agreed the other drafts.
+
+- `docs/NARRATIVE.md` (new): the rule in seven points and the five passages, each marked with whose words it holds.
+- `docs/PLAN.md`: §1 names the voice; §7 specifies the opening passage on the brief and the deep page; §10 gains the Voice pick.
+- `docs/BACKLOG.md`: Bundle 7 (N1 the field and its checks, N2 the pages), Bundle 8 (N3a to N3e, one project repo per chat, on Pedro's word); Only Pedro step 7; Proposed X50 and X51; Done S3.
+- `README.md`: a line for the new file.
+- A pick of this chat, for Pedro's veto: `summary` narrows from 40 words to the result in 25, because the passage now says what he did. The brief's word ceiling goes to 360 and its heights stay.
+
+Not checked: no page was rendered (text only, at Pedro's request, to save tokens), so the ceilings in N2 are arithmetic, not measured. No passage was read against its project's record (N3). `CONTRACT.md`, the case prompt, the tools and `content/` are unchanged; N1 changes the first three.
+
 ## 2026-11-29: Bundle 5, A1 (grv) and A4 (grv) (groovebox feeds itself)
 
 Started on Pedro's word ("Groovebox is ready to go", 13:46) in the same chat as Bundle 4; the push to `apcanario/groovebox` was cleared by that word. Thin main chat Sonnet 5.5. Four fresh agents, each started with model alias `opus` (Opus 5.5 was asked for; the version was not read back): builder (about 1 h 42 min), reviewer (about 6 min), fixer (about 4 min), visual agent after the fetch. Only groovebox and portfolio were touched; rstr was not.

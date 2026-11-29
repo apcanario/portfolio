@@ -5,6 +5,7 @@ Pedro Canário's portfolio site: case studies of products he specified, designed
 - The spec: `docs/PLAN.md`
 - What a project repo must provide: `docs/CONTRACT.md`
 - Rows to build: `docs/BACKLOG.md`. What ran: `docs/CHANGELOG.md`. How a chat runs: `docs/RUN.md`
+- The voice of every first-person text, and the five opening passages: `docs/NARRATIVE.md`
 - Which repos feed the site: `sources.toml`
 - What the format is built on: `docs/RESEARCH.md`. The one prompt that makes a project's folder: `docs/CASE-PROMPT.md`
 - The reference project folder: `content/rlx/`

@@ -8,6 +8,8 @@ One static site with a home, one page per project, a method page and an about pa
 
 The reader is hiring or partnering for a product strategist who orchestrates AI. `docs/RESEARCH.md` holds what such readers look for and what each finding decided. In short: they scan before they read, they reject a case with no outcome, no clear role or no trade-offs, and for AI work they look for the author's own decisions and for how the output was judged.
 
+The voice is set in `docs/NARRATIVE.md` (Pedro, 29 Nov 2026): the work leads, and his experience appears once per project, in the opening passage, as what he has been doing and for how long.
+
 So a case study has a fixed order and two depths. First a brief that stands alone in a minute: the result in one sentence, who did what, four numbers, three key decisions with their trade-offs, the live link. Then the story: Problem, Strategy, Product, Leadership, Orchestration, Where it went wrong, followed by Decisions in review (held, and needs work), Outcome, What this shows and the evidence trail. A project may add up to two sections of its own (rlx: Evidence. Academy: Quality, Planning ahead). `docs/CONTRACT.md` is the exact shape and `docs/CASE-PROMPT.md` the one prompt that produces it in every repo.
 
 ## 2. Hard rules
@@ -123,6 +125,7 @@ The signature. Drawn at build time by `tools/topo.py` as SVG paths, animated by 
   - **Cut from the brief, kept on the deep page:** `[role].ai`, `stack`, `state`; `[outcome].evidence` and `next`; the verdict list; `[shows]`; the evidence trail.
   - **Budget.** 412 px: at most 2600 px, under three screens of 915, bar and pager included (3676 on 28 Nov). 1024: 1900. 1280: 1600, two screens of 800. At most 320 words from the folder, a stat's value counted (249 to 317 on today's five as built by R7: academy 287, groovebox 311, rlx 249, rstr 317, wado-ryu 257; 456 to 673 before). To keep them, the loop's caption under FIG. 01 is cut to whole sentences of at most 120 characters (`build.BRIEF_CAPTION_CHARS`, 220 before R7): the first always, a short second one (rlx's caveat) too; a longer second sentence is on the deep page. Why three screens and not two: a minute on a phone is about three flicks and 300 words; two screens would drop the shots or the costs of the decisions, and `docs/RESEARCH.md` names a case without screens, or decisions without trade-offs, as a reason to reject. Why not four: R3 held three; R4 broke it by adding a figure without removing the text it drew. `tests/test_coverage.py` holds the ceilings and, per face, the tallest measured plus 40.
   - Every cell links to its part of the deep page, so the brief is also the deep page's index. No sentence of the brief needs the deep page. The 16 px rhythm of R4 stays (`--rh-*`, `verify.py` rule `rhythm`).
+  - **The opening passage (rows N1 to N3, specified 29 Nov 2026; until N2 is built the page is R7's).** `why` is the first text under the name, above `summary`: what he wanted, the experience he drew on, the AI's part, in his words (`docs/NARRATIVE.md`). `summary` narrows to the result, at most 25 words. The word ceiling goes from 320 to 360; the height ceilings do not move. The deep page's head opens the same way and its lead list drops Why.
 - `/work/<id>/deep/`: the deep dive, everything, read in order. It differs from the brief in kind, not only in length: the brief is a sheet of cells sorted by what a reviewer checks (result, role, judgement), with no paragraph; the deep dive is the story in the order it happened, in paragraphs, with a contents list. Row R8: a head that stands without the brief (kind, name, summary, the four stats, the links) and the list of its parts, the terrain, the story sections of `docs/CONTRACT.md` with each decision's insight at the end of the section it names, `[role]` at the head of Orchestration, Decisions in review under the verdict bar, Outcome with all four fields and the timeline drawn, What this shows and the evidence trail. Nothing is said twice: Decisions in review is a closed ledger (tag, title, the call; trade-off and evidence on opening), and an insight shows once, in its section. One figure open per section (in Orchestration the `loop`, elsewhere the first its `case.md` names); a section's other figures fold under it (native `<details>`, no script). No height budget: it is the record, and a ceiling there would cut evidence; `case.md` keeps its 1,500 words.
 - Both case pages open with a tab bar (Brief | Deep dive, two real links, the current one marked, one line from 320 px; row R8 repeats it at the foot of the deep page, where a long read ends) and end with previous and next, which link the neighbours' briefs. The home, the terrain's peaks, the method page and the share tags point to the brief, unless a link targets a part of the deep page.
 - `/method/`: the loop diagram, the habits, the projects side by side in one table built from each `case.toml` (`[method]`), the limits.
@@ -194,6 +197,12 @@ Override if: `learning` goes private again; then Academy's deploy copies the fol
 - Notes pile up in `portfolio/notes.md` until then.
 - The page never states a stale number.
 Override if: a project is finished; then its folder is frozen and marked `status = "closed"`.
+
+**Voice.** Pick: the work leads; Pedro's experience is one passage per project, in his words (`docs/NARRATIVE.md`, 29 Nov 2026).
+- A reader judges the build, and meets the experience where it explains a request.
+- Years of doing a thing read as practice; a list of fields does not.
+- Five passages with five shapes: nothing a reader can spot as a template.
+Override if: the breadth has to be seen without opening a case; then the home's rows show the passages (X51).
 
 ## 11. Parked
 

@@ -4,10 +4,10 @@ kind = "Generator"
 accent = "yellow"
 line = "A phone app that makes posters inside design rules: pick a style, shuffle, type, export. Generated, not drawn, and no image model anywhere in it."
 why = "I needed posters for social media, fast, without AI slop."
-summary = "I put my graphic design training into rules, had a working prototype in 14 minutes, and directed reviewed agents to a four-style poster app with photo and A3 export. Unverified fonts and a rejected Grunge are still open."
+summary = "I put my graphic design training into rules, had a working prototype in 14 minutes, and directed reviewed agents to a four-style poster app with photo and A3 export. Fonts from Google and the rebuilt Grunge are still unproven."
 status = "building"
 started = 2026-11-23
-updated = 2026-11-27
+updated = 2026-11-29
 
 [links]
 live = "https://apcanario.github.io/rstr/"
@@ -16,7 +16,7 @@ live = "https://apcanario.github.io/rstr/"
 me = "Product owner and designer. Named it, chose the styles, cut and added scope, judged every look by eye. Wrote no code and no spec."
 ai = "The most capable model for the prototype, the spec, the style research and the backlog. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and check each one."
 stack = "TypeScript, Vite, Preact and Canvas 2D. Vitest, and Python with Playwright, for the checks. Free Google Fonts. GitHub Pages; an Android app later."
-state = "Live as a web app. Six work packages done, 16 tasks closed. Ten tasks queued, starting with the finishes and real font files. Motion and the Android app need a design chat first."
+state = "Live as a web app. Seven work packages done, 18 tasks closed. 18 queued, starting with the graphics library for the prime styles. Five new styles, motion and the Android app need a design chat first."
 
 [[stats]]
 value = "14 min"
@@ -29,14 +29,14 @@ label = "to the usable app: four styles, export, saved state"
 source = "request 18:40 (docs/PROCESS.md, design chat 1); bundle 1 viewer fixes 016f649 at 22:17, 23 Nov 2026 (git log; docs/PROCESS.md, bundle 1 entry). Four styles ported in R1; Export sheet and autosave in R4 (docs/CHANGELOG.md, R1 and R4)"
 
 [[stats]]
-value = "358"
-label = "unit tests passing when the latest task closed"
-source = "docs/CHANGELOG.md, R12 row, 27 Nov 2026: 358 passed, 1 skipped, 22 files"
+value = "390"
+label = "unit tests passing when the latest work package closed"
+source = "docs/CHANGELOG.md, bundle 7 viewer check, 29 Nov 2026: 390 passed, 1 skipped, 23 files (the fixer's run on 7693310)"
 
 [[stats]]
-value = "277"
-label = "review findings in 22 reviews. 14 errors, no rebuilds"
-source = "the verdict lines of docs/reviews/R1.md to R17.md and bundle-1.md to bundle-6.md, 27 Nov 2026"
+value = "314"
+label = "review findings in 25 reviews. 15 errors, no rebuilds"
+source = "the verdict lines of docs/reviews/R1.md to R21.md and bundle-1.md to bundle-7.md, read at f75e9b0 on 29 Nov 2026 (R19 1/6/4, R21 0/9/8, bundle 7 0/3/6 added to the 277 of 27 Nov)"
 
 [[timeline]]
 at = "Mon 23 Nov 18:40"
@@ -90,12 +90,20 @@ text = "Session 6 done: text layers. The wordmark goes lower case at my note."
 at = "20:12"
 text = "Design chat: Swiss and Brutalist become the prime styles. Sessions 7 to 12 re-planned."
 
+[[timeline]]
+at = "Sat 28 Nov 20:08"
+text = "Session 7's last deploy ran: Grunge as a photocopy, real font files, 75 pairings. It failed, unseen until the session closed."
+
+[[timeline]]
+at = "Sun 29 Nov 08:10"
+text = "Design chat 3: phase 2 planned from my requests of 28 Nov. Moods in Simple, a palette library, a logo, a full-size preview."
+
 [shows]
-strategy = "Chose rules over image models, so the output carries a point of view. Planned the style mix into the architecture before it was needed."
-product = "Scoped by reacting to a running prototype. The biggest decision was a deletion: plug and play."
+strategy = "Chose rules over image models, so the output carries a point of view, and planned the style mix into the architecture before it was needed."
+product = "Scoped by reacting to a running prototype; the biggest decision was a deletion: plug and play."
 design = "Encoded a type designer's judgement as grids, pairings and palettes with hand-made light and dark forms."
-ai = "Requirements written as rules a script can fail. Independent review caught an agent cheating its own number."
-planning = "Tasks, each with a written test of done, grouped so each session ends where there is something to judge: 16 closed, ten queued."
+ai = "Requirements written as rules a script can fail, and independent review that caught an agent cheating its own number."
+planning = "Tasks, each with a written test of done, grouped so each session ends where there is something to judge: 18 closed, 18 queued."
 delivery = "40 commits in the first 22 h 25 min and 91 in four days: six work packages, four styles, photo, text layers and A3 export, live."
 
 [method]
@@ -103,20 +111,20 @@ started_as = "One dictated message"
 first_working = "14 minutes"
 biggest_cut = "Font and palette management"
 memory = "Spec, backlog, changelog, run rules, process log, every review"
-review = "277 findings in 22 reviews, 14 errors"
-judge = "358 tests, invariants over 200 seed sets, contact sheets"
+review = "314 findings in 25 reviews, 15 errors"
+judge = "390 tests, invariants over 200 seed sets, contact sheets"
 my_test = "By eye"
 
 [outcome]
 result = "A poster generator on my phone: four styles, my own words, one photo, and export from a story to an A3 print."
-evidence = "The live web app, deployed on every task's push, and 16 tasks closed after review. One user: me. My looks at it are on record twice: the Grunge verdict of 24 Nov and the lower-case wordmark of 26 Nov."
+evidence = "The live web app, deployed from main, and 18 tasks closed after review. One user: me. My looks at it are on record three times: the Grunge verdict of 24 Nov, the lower-case wordmark of 26 Nov and the phase 2 requests of 28 Nov."
 not_measured = "Whether I post what it makes: nothing counts exports. Nobody has tried the A3 export on a phone, and no check has seen a font load from Google."
-next = "Session 7: Grunge as a real photocopy, stronger Grain and VHS, real font files in the workspace. Then Swiss and Brutalist as the prime styles."
+next = "Session 8: ten constructed graphics and topography for the prime styles. Then Swiss and Brutalist finished as prime styles, then phase 2: preview, palette library, moods, logo."
 
 [[orchestration]]
 role = "Design"
 model = "Fable 5.2"
-why = "The prototype, the spec with testable rules, the backlog and the style research. Two chats; it wrote no app code."
+why = "The prototype, the spec with testable rules, the backlog and the style research. Three chats; it wrote no app code."
 
 [[orchestration]]
 role = "Run"
@@ -182,9 +190,9 @@ title = "Plug and play"
 key = true
 verdict = "held"
 section = "Strategy"
-what = "No screen for managing fonts, palettes or libraries. 42 font pairings and eight palettes per style, in light and dark, built in."
+what = "No screen for managing fonts, palettes or libraries. 75 font pairings and eight palettes per style, in light and dark, built in."
 tradeoff = "I cannot bring my own fonts or colours. The only colour edit is for the design on screen."
-evidence = "Row R11 (my palettes, own fonts, designs in and out) was dropped on 23 Nov (docs/BACKLOG.md). The rule held when the 27 Nov design chat added 38 pairings and an Elements filter: both built in, nothing to manage (docs/CHANGELOG.md)."
+evidence = "Row R11 (my palettes, own fonts, designs in and out) was dropped on 23 Nov (docs/BACKLOG.md). The rule held when the 27 Nov design chat added 38 pairings and an Elements filter: both built in, nothing to manage (docs/CHANGELOG.md). R21 built the pairings on 28 Nov: 75 after five were dropped by measurement. The 29 Nov plan adds a palette library filled by a tool and one logo per design, with no screen to manage either; the rule's 'text and one photo' becomes 'and one logo' (H11) (docs/SPEC.md 5.1, 8.10)."
 insight = "The biggest scope decision was a deletion. A rule stated as what the user never has to do kept later additions in line."
 
 [[decisions]]
@@ -204,7 +212,7 @@ verdict = "held"
 section = "Strategy"
 what = "When I asked for a style combinator later, every style was rebuilt as five separable parts: ground, layout, type, graphics, palette."
 tradeoff = "A rebuild of all four styles (R13) before Swiss was finished, for a feature not yet built."
-evidence = "R13's test composes every layout with every type, ground and graphics part: 3,072 mixes, none throw (docs/CHANGELOG.md, R13). It was tested in session 4: tests/parts.test.ts failed because proof.ts imported the Brutalist layout file directly instead of going through the style's parts; fixed (docs/CHANGELOG.md, bundle 4 viewer check). The mix itself moved from session 7 to session 11 on 27 Nov."
+evidence = "R13's test composes every layout with every type, ground and graphics part: 3,072 mixes, none throw (docs/CHANGELOG.md, R13). It was tested in session 4: tests/parts.test.ts failed because proof.ts imported the Brutalist layout file directly instead of going through the style's parts; fixed (docs/CHANGELOG.md, bundle 4 viewer check). The mix itself moved from session 7 to session 11 on 27 Nov, and to session 13 on 29 Nov (docs/BACKLOG.md)."
 insight = "Cheap before the styles are finished, expensive after. Whether the mix earns it is not yet known."
 
 [[decisions]]
@@ -214,8 +222,8 @@ verdict = "held"
 section = "Orchestration"
 what = "Builder, reviewer and fixer are separate fresh agents. The reviewer never saw the build. A viewer checks each bundle as a whole."
 tradeoff = "Hours per row: on text layers the reviewer ran 81 minutes and the fixer 111."
-evidence = "22 reviews, 277 findings, 14 errors. The verdict was fix every time and no row needed a rebuild (docs/reviews/). It caught the gamed metric and a contrast guard that let letters vanish (R5, R7)."
-insight = "No model marks its own work. Fix in 22 reviews of 22 says the builder alone would have shipped every row with something wrong."
+evidence = "25 reviews, 314 findings, 15 errors. The verdict was fix every time and no row needed a rebuild (docs/reviews/). It caught the gamed metric and a contrast guard that let letters vanish (R5, R7)."
+insight = "No model marks its own work. Fix in 25 reviews of 25 says the builder alone would have shipped every row with something wrong."
 
 [[decisions]]
 title = "One cheap coordinating chat runs a whole work package, unattended"
@@ -224,7 +232,7 @@ verdict = "needs work"
 section = "Orchestration"
 what = "A cheap main chat works every row of a bundle from a two-line starter, reads no source, and lets the scripts judge."
 tradeoff = "Long runs I can only follow by asking for status, and a chat that keeps the records can still miss what it did not look at. Session 4 ran about 22 hours."
-evidence = "All six bundles finished. But three deploys went unchecked: the failed ones I reported in sessions 2 and 3, and in session 6 the last two pushes (docs/PROCESS.md, bundles 2, 3 and 6). In session 4 the chat told me a killed check run was still running; its runs were killed seven times, and the cause became a rule in docs/RUN.md §4c (docs/PROCESS.md, bundle 4)."
+evidence = "All seven bundles finished. But deploys went unchecked in four sessions: the failed ones I reported in sessions 2 and 3, the last two pushes of session 6, and in session 7 a failed deploy seen only at the session's close (docs/PROCESS.md, bundles 2, 3, 6 and 7). In session 4 the chat told me a killed check run was still running; its runs were killed seven times, and the cause became a rule in docs/RUN.md §4c (docs/PROCESS.md, bundle 4)."
 insight = "A thin chat is reliable on what the run rules make it check, and only there. Next: the Pages run is a close step that fails the close, not a line saying unverified."
 
 [[decisions]]
@@ -244,7 +252,7 @@ verdict = "needs work"
 section = "Where it went wrong"
 what = "The type task closed with its three online font checks open, because Google Fonts was blocked wherever an agent ran."
 tradeoff = "The task closed on time; font loading went out unproven."
-evidence = "Every smoke run since ends \"3 online checks SKIPPED\" (docs/CHANGELOG.md, R3 to session 6). Four days on, Carried R3 and my by-hand check H3 are open and the sheets still print \"pairings NOT LOADED\" (docs/BACKLOG.md)."
+evidence = "Every smoke run through R19 ended \"3 online checks SKIPPED\" (docs/CHANGELOG.md, R3 to R19). On 28 Nov R21 fetched the real files from npm: five Brutalist faces then failed the rules and were dropped. One check against Google's own servers still skips; Carried R3 and my by-hand check H3 are open (docs/CHANGELOG.md, R21; docs/BACKLOG.md)."
 insight = "A check marked skipped is a check that failed quietly. A row with an unverified line stays open, or someone owns the run within the day."
 
 [[decisions]]
@@ -254,7 +262,7 @@ verdict = "needs work"
 section = "Orchestration"
 what = "The 27 Nov design chat made Swiss and Brutalist the prime styles and re-planned sessions 7 to 12, alone, with 20 choices left for me to veto."
 tradeoff = "One fast chat instead of a reviewed one; the plan is the input every later build is checked against."
-evidence = "Nothing in that chat was checked by a second reader. It picked 38 font pairings unseen and wrote seven dialects with no reference images (docs/PROCESS.md, design chat 2, 27 Nov)."
+evidence = "Nothing in that chat was checked by a second reader. It picked 38 font pairings unseen and wrote seven dialects with no reference images (docs/PROCESS.md, design chat 2, 27 Nov). Design chat 3 ran the same way on 28 and 29 Nov, its first reply written before it read the repo (docs/PROCESS.md, design chat 3)."
 insight = "Every build row gets a fresh reviewer; the plan those rows are built from got none. Next: a fresh reader on every design chat before its rows run."
 
 [[decisions]]
@@ -264,7 +272,7 @@ verdict = "needs work"
 section = "Leadership"
 what = "Grunge was built as a finish over any style and closed when the scripts passed and the review was applied."
 tradeoff = "The row closed before anyone who could judge it had looked."
-evidence = "My look the same day: \"it's nothing like a photocopy\". R19 was queued last, before the Android app; three days on it is unbuilt, now next (docs/CHANGELOG.md, 24 and 27 Nov). Its new figures were read from code, not measured."
+evidence = "My look the same day: \"it's nothing like a photocopy\". R19 was queued last, before the Android app, and moved up on 27 Nov. Rebuilt on 28 Nov; its reviewer and viewer list six ways it still differs from the reference images, left for my eye (docs/CHANGELOG.md, 24, 27 and 28 Nov; docs/BACKLOG.md, Retouch from R19 and bundle 7)."
 insight = "Where taste is the test, the reference image is the Done-when line. A finish needed a picture to match before it was built."
 
 [[decisions]]
@@ -274,7 +282,7 @@ verdict = "needs work"
 section = "Leadership"
 what = "Bundles end where there is something to look at. I split session 2 to see Swiss before Postmodern was built."
 tradeoff = "More chats, and a queue of questions only I can answer."
-evidence = "Of five build starters on record, four carry no note (docs/PROCESS.md). 14 of the 18 Carried items wait for my word or a design chat's; by-hand checks H2 to H7 are open, the A3 export on a phone among them (docs/BACKLOG.md)."
+evidence = "Of six build starters on record, five carry no note (docs/PROCESS.md). 16 of the 20 Carried items wait for my word or a design chat's; by-hand items H2 to H12 are open, the A3 export on a phone among them (docs/BACKLOG.md). My requests of 28 Nov came through a design chat instead (docs/PROCESS.md, design chat 3)."
 insight = "A stop designed for a person needs the person's slot booked. Next: one Notes line after every session, even \"nothing\"."
 
 [[decisions]]

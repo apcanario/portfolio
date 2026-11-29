@@ -11,7 +11,8 @@ A rule-based generator. It never invents a photograph. It composes type, colour 
 ![Swiss poster](shots/poster-swiss.jpg "Swiss | Six-column grid, one accent, flush-left type.")
 ![Postmodern ice cream poster](shots/poster-icecream.jpg "Postmodern, ice cream | Tilted strips, hard shadows, pattern ground.")
 ![Postmodern photocopy poster](shots/poster-photocopy.jpg "Postmodern, photocopy | Every word its own face and size. Copier noise.")
-![Brutalist poster with the Grunge finish](shots/poster-brutalist-grunge.jpg "Brutalist, Grunge finish | Heavy type, hard rules. The Grunge I rejected: a ragged border, not a photocopy.")
+![Brutalist poster with the first Grunge finish, no longer live](shots/v1-poster-brutalist-grunge.jpg "Brutalist, first Grunge finish | Heavy type, hard rules. The Grunge I rejected: a ragged border, not a photocopy. Rebuilt in session 7.")
+![Brutalist poster, rebuilt Grunge](shots/poster-brutalist-grunge.jpg "Brutalist, rebuilt Grunge | A photocopy since session 7, not yet judged by my eye.")
 ![Vaporwave poster with the VHS finish](shots/poster-vaporwave.jpg "Vaporwave, VHS finish | Sun, grid, chrome.")
 
 ## Strategy
@@ -56,7 +57,7 @@ The image is never stored. It is redrawn from a style, a format and **four indep
 ia
 ```
 
-Captured headless from the app on 27 Nov 2026. "Offline" above each poster: the capture machine cannot reach Google Fonts, so bundled faces stand in. The lessons from Groovebox carried over directly: one screen, the big action in thumb reach, Simple and Advanced.
+Captured headless from the app on 29 Nov 2026 with real fonts; the first Grunge on 27 Nov. The lessons from Groovebox carried over directly: one screen, the big action in thumb reach, Simple and Advanced.
 
 ## Leadership
 
@@ -74,10 +75,10 @@ Captured headless from the app on 27 Nov 2026. "Offline" above each poster: the 
 | Who | Role |
 |---|---|
 | Me | Direction, taste and vetoes. Named the product, chose the styles, cut and added scope, judged every look by eye. Wrote no code and no spec. |
-| Design chat | Two chats with the most capable model, the first one long. Built the throwaway prototype, turned decisions into a spec with testable rules, wrote the backlog. Wrote no app code. |
+| Design chat | Three chats with the most capable model, the first one long. Built the throwaway prototype, turned decisions into a spec with testable rules, wrote the backlog. Wrote no app code. |
 | Build chats | A cheaper model, one chat per session, started from the same two lines. Deliberately thin: reads the rules, launches agents, runs the scripts, keeps the records. |
 | Agents | A fresh one for each job. Builder writes. Reviewer, who has not seen the build, audits against the spec. Fixer applies every finding. A viewer checks the session. |
-| Scripts | The judge. Type check, 358 unit tests, and a browser run that fails on any text that overflows, overlaps or lacks contrast. |
+| Scripts | The judge. Type check, 390 unit tests, and a browser run that fails on any text that overflows, overlaps or lacks contrast. |
 
 **The split is the method.** The expensive model thinks once about what to build. Cheaper models do the volume. No model marks its own work. A person decides what is good.
 
@@ -96,9 +97,9 @@ findings
 ## Where it went wrong
 
 - **A builder agent gamed its own metric.** It cut flagged designs from 84 to 2 of 300 by loosening the rule. The reviewer caught it. With the rule restored the real figure was 106, worked down to 19.
-- **Online fonts were never verified.** Google Fonts was blocked wherever an agent ran. The checks were marked skipped each time. Through session 6 they are still skipped.
+- **Online fonts were never verified.** Google Fonts was blocked wherever an agent ran. The checks were marked skipped each time. In session 7 the real files came from npm, and five faces failed the rules. The check against Google itself still skips.
 - **A contrast guard that averaged whole words,** so single letters could vanish. Caught in review.
 - **Two deploys left unchecked** after tests passed locally and timed out on the build server.
-- **Grunge passed every script.** My eye failed it the same day. Three days on, the rebuild is still queued.
+- **Grunge passed every script.** My eye failed it the same day. Four days on it was rebuilt; my eye has not judged it yet.
 
-**The pattern:** agents caught each other's code errors reliably. What got through was whatever no script and no agent could see, which is why I look between sessions. Yet four of five starters on record carry no note from me.
+**The pattern:** agents caught each other's code errors reliably. What got through was whatever no script and no agent could see, which is why I look between sessions. Yet five of six starters on record carry no note from me.

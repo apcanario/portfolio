@@ -40,6 +40,15 @@ After Bundle 3, so the folders go to rstr and groovebox with R5's fields and the
 - **A1 The case prompt in each repo.** rlx, Academy and the handbook are done. For grv and RSTR when their sessions end: run `docs/CASE-PROMPT.md` in the repo, starting from the folder C3 wrote here. Done when: the fetched snapshot replaces the local folder and the page is unchanged apart from what the prompt's reply lists.
 - **A4 The run-rule line** in each project's process file, by the same chat. Done when: the line is there and the repo's next build chat's changelog entry shows it was followed.
 
+### Bundle 5 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
+
+Rows X28 to X31 are visual: BUILT, every checkable line passes, awaiting Pedro's look at the screenshots; not closed against his word.
+
+- **X28 Light theme: orange as an accent (with X5).** BUILT 29 Nov. Look call for Pedro (PLAN §6). In light, a number is ink on the ground with an orange bar under it (brief and deep stats, home totals, verdict tallies, timeline times); the small orange blocks that remain have 4 px padding. One block in `design/theme.css` marked "X28": delete it to revert. Dark is pixel-identical. Orange share of a page in light over dark: at most 1.30x (1.95x before). Original finding: the timeline's times and the stats' numbers are orange blocks (the light theme's orange for text, X5), so on the deep page's Outcome and head orange becomes the dominant colour, not the accent.
+- **X29 MOCKUP tag.** BUILT 29 Nov. The tag sits in the shot's caption, never on the image; `verify.py` rule `cover`, with fixtures. Original finding: The brief's MOCKUP tag (`.mock-tag`, top left of a mockup shot) covers rlx's shots' own "BRICKS" title.
+- **X30 Home terrain labels (with X5).** BUILT 29 Nov. Each code on a ground-coloured knockout, count plates padded, every peak inside a closed contour (wado-ryu's included, by choosing the first seeded layout that fits); `verify.py` rule `small` checks the knockout. Labels were already 11 px or more (the row's 9 px did not hold). The count plates changed in dark too. Original finding: Home terrain: the peak labels are about 9 px with contour lines running through them and no knockout behind them, and wado-ryu's peak has no closed contour around it.
+- **X31 Method page blank.** BUILT 29 Nov. From 1024 px the loop is a ring, the limits sit three across; `sheet.py` rule `band` measures blanks on `/method/` at five widths. Original finding: The method page at 1280 px leaves a blank of about 540 x 500 px beside the loop figure.
+
 ## Only Pedro
 
 **Next steps, in order (28 Nov 2026, after the design chat):**
@@ -68,14 +77,10 @@ P1 to P7: PLAN §11.
 - X23 groovebox states three commit figures on its deep page: 296 in the record (`facts.json`), 256 "in five days" and 110 "in under two days" in `[shows]`. Each may be true for its span; a reader sees three numbers. For groovebox's design chat.
 - X25 rstr's deep page, Orchestration: `[role].me` ("Product owner and designer. Named it, chose the styles, cut and added scope, judged every look by eye. Wrote no code and no spec.") opens the section, and the "Me" row of `case.md`'s Who and Role table just below says nearly the same words; `[role].ai` and the table's chat and agent rows overlap the same way. Found by R8's reviewer. For rstr's design chat: trim one of each pair, by deletion only (with X21).
 - X27 groovebox's run starter (the two lines every build chat starts from) is set as a body paragraph in Orchestration (`case.md`), so it reads as prose. Found by the Bundle 3 end-of-bundle visual agent. For groovebox's design chat: a quoted block.
-- X28 Light theme: the timeline's times and the stats' numbers are orange blocks (the light theme's orange for text, X5), so on the deep page's Outcome and head orange becomes the dominant colour, not the accent. Found by the Bundle 3 end-of-bundle visual agent. A look call for Pedro (PLAN §6); ties to X5.
-- X29 The brief's MOCKUP tag (`.mock-tag`, top left of a mockup shot) covers rlx's shots' own "BRICKS" title. Found by the Bundle 3 end-of-bundle visual agent. For the next layout row: place the tag where it covers no part of the shot's own title (another corner, or under the shot).
-- X30 Home terrain: the peak labels are about 9 px with contour lines running through them and no knockout behind them, and wado-ryu's peak has no closed contour around it. Found by the Bundle 3 end-of-bundle visual agent. Ties to X5 (label size); for the next terrain row.
-- X31 The method page at 1280 px leaves a blank of about 540 x 500 px beside the loop figure. Found by the Bundle 3 end-of-bundle visual agent. For the next layout row: fill or close the column beside the figure.
-- X32 The brief has no terrain behind its hero, as PLAN §6 says ("full width behind the hero"); the case terrain is a band of the deep page. Found by the Bundle 3 end-of-bundle visual agent; the same gap as X11, which proposes changing PLAN §6.
 
 ## Done
 
+- X32 Case terrain in PLAN §6 (2026-11-29): PLAN §6 now says what is built, a band of the deep page between the contents and the story, none on the brief; closes X11 with it.
 - X26 Contents grid empty cells (2026-11-29): each part draws its own rule, no ink ground behind the grid; checked by pixels on all five deep pages at 12 widths in both themes (Bundle 3 end-of-bundle pass).
 - R4 Room to breathe and a process diagram on the brief (2026-11-28): built and fixed; the 16 px rhythm stays (Pedro: layout fixed). Its figure and its budgets (3800, 2300, 2050) are superseded by R6 and R7: Pedro, the brief is still a wall of text and four phone screens is too long.
 - R3 Brief and deep dive (2026-11-28): built; two real pages per project and the tab bar stay (Pedro: content size right). What each page shows is superseded by R7 and R8.

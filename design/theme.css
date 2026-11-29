@@ -568,8 +568,10 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 /* a link into the deep page (row R7: every cell links its part there): the words and an arrow, underlined on hover */
 .sheet a.to { text-decoration: none; }
 .sheet a.to:hover, .sheet a.to:hover .title { text-decoration: underline; }
+/* the arrow is joined to the last word by a no-break space, so a title that wraps never leaves it alone on a line
+   (Bundle 3 end pass: academy's key decision at 1280) */
 .sheet h2.sub a.to::after, .c-shots h2.sub .r a.to::after, .sheet .fig-n.to::after,
-.decisions.key h3 a.to::after { content: " \2192"; font-family: var(--mono); }
+.decisions.key h3 a.to::after { content: "\00a0\2192"; font-family: var(--mono); }
 .c-head { padding-top: var(--rh-cell); padding-bottom: var(--rh-cell); }
 .c-head .kind { margin: 0 0 var(--s1); font-weight: 700; }
 .c-head .status, .deep-head .status { margin-left: var(--s1); padding-left: var(--s2); border-left: var(--row-rule) solid currentColor; }
@@ -597,6 +599,8 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .c-who figure.diagram { margin: var(--rh-gap) 0 0; }
 .c-who figure.diagram figcaption { margin: 0 0 var(--rh-gap); font-size: 14px; line-height: 1.35; }
 .c-who figure.diagram .frame { border: 0; padding: 0; }
+/* the chain is drawn at its size (288 units) and centred in its frame, its rows centred in the drawing (viz.py). Bundle
+   3 end pass: scaled to the frame (384 px at 412) it took Who did what to 451 px on rstr and groovebox, over R7's 420 */
 .c-who svg.viz-brief { margin: 0 auto; }
 
 /* the key decisions: a ledger, each its tag and title (a link to its entry), Call and Cost */
@@ -645,8 +649,10 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .runin li + li { margin-top: var(--rh-gap); }
 
 /* the verdict bar: every decision a segment, the counts its labels; it and its heading link Decisions in review */
-.c-bar .bar-link { display: block; width: max-content; max-width: 100%; }
-.c-bar svg.viz-verdicts { display: block; max-width: 100%; height: auto; }
+/* the bar spans its cell (Bundle 3 end pass: drawn 288 units, it left about 100 px blank at 412), up to 432 px, one and
+   a half times as drawn; the same drawing, scaled */
+.c-bar .bar-link { display: block; width: 100%; max-width: 432px; }
+.c-bar svg.viz-verdicts, .bar-row svg.viz-verdicts { display: block; width: 100%; max-width: 432px; height: auto; }
 
 .deep-link { border-top-color: var(--ink); }
 .deep-link a { display: flex; flex-direction: column; gap: var(--s5); text-decoration: none; }
@@ -789,10 +795,19 @@ main:has(> .tabs) .band > h3 + p.gallery-cue { margin-top: var(--rh-head); }
 .band.story > h2 + dl.role > :is(dt:first-child, dd:nth-child(2)) { border-top: 0; padding-top: 0; }
 @media (min-width: 600px) { .story > dl.role { grid-template-columns: 9rem minmax(0, 1fr); } .story > dl.role > dd { padding-left: 0; } }
 @media (min-width: 1024px) { .story > dl.role { grid-template-columns: var(--rail) minmax(0, 1fr); } }
+/* the contents grid (X26, Bundle 3 end pass): each part draws its own rules into the grid's gap, a bar of --row-rule
+   to its right (::after) and one below it (::before, past the corner); no ink ground behind the grid, so the cells a
+   short last row leaves empty are the ground, closed by the rule above them and the last part's rule beside them
+   (tests/test_brief.ContentsGrid). The grid clips what passes its content box: the outer parts' rules at the screen's
+   edge (past --wrap, in the gutter) and under the last row, where the band's own rule is */
 .band > ol.parts { list-style: none; padding: 0; margin: calc(var(--s5) * -1) calc(var(--edge) * -1) calc(var(--s5) * -1);
   max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--row-rule);
-  background: var(--ink); border-inline: var(--gut) solid var(--ground); }
-.parts li { background: var(--ground); max-width: none; }
+  border-inline: var(--gut) solid var(--ground); overflow: clip; }
+.parts li { position: relative; background: var(--ground); max-width: none; }
+.parts li::after, .parts li::before { content: ""; position: absolute; background: var(--ink); }
+.parts li::after { left: 100%; top: 0; bottom: calc(var(--row-rule) * -1); width: var(--row-rule); }
+.parts li::before { left: 0; top: 100%; right: calc(var(--row-rule) * -1); height: var(--row-rule); }
+.parts a:focus-visible { outline-offset: -3px; }
 .parts a { display: flex; gap: var(--s2); align-items: baseline; padding: var(--s2) var(--pad); text-decoration: none;
   font-weight: 800; font-size: var(--t-small); line-height: 1.3; }
 .parts a:hover { text-decoration: underline; }
@@ -820,9 +835,12 @@ aside.insight .title { display: block; font-weight: 800; margin-bottom: var(--s1
    says it opens. Opening it shows the trade-off, the evidence and the insight (a link to the section that shows it).
    No script: a link to an entry (the brief's key decisions) lands on its summary, which is never hidden. */
 .bar-row { margin: 0 0 var(--rh-gap); }
-@media (min-width: 768px) { .bar-row svg.viz-verdicts { width: 100%; max-width: 432px; height: auto; } }
 #decisions-in-review > h3 { margin: var(--rh-gap) 0 var(--rh-gap); font-size: clamp(22px, 18px + .6vw, 32px); }
 .ledger { margin-bottom: var(--rh-gap); }
+/* the last entry of the last ledger ends the band: its own padding, then the band's rule (no rule of its own and no
+   room under it: Bundle 3 end pass) */
+#decisions-in-review > .ledger:last-child { margin-bottom: calc(var(--s5) * -1); }
+#decisions-in-review > .ledger:last-child > details:last-child { border-bottom: 0; }
 .ledger > details.decision { padding: var(--rh-row) var(--edge); }
 .ledger summary { display: block; cursor: pointer; list-style: none; font-size: 15px; line-height: 1.38;
   max-width: calc(var(--measure) + 2em); }
@@ -850,11 +868,15 @@ summary:hover h4 .title, details.fold > summary:hover { text-decoration: underli
   main:has(> .tabs) .ledger summary h4 { display: block; margin: 0; }
   .ledger details > p { margin-left: calc((100% - 3 * var(--s5)) * 2 / 5 + var(--s5)); max-width: var(--measure); }
 }
+/* from 1024 px the title keeps 22 em and the call its reading line beside it, the + after the call: one reading
+   line across the entry, not a title at the left edge and its call at the right (Bundle 3 end pass: 350 px apart at
+   1280); the opened lines start under the call */
 @media (min-width: 1024px) {
-  .ledger summary { grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) var(--s5); }
-  .ledger details > p { margin-left: calc(100% - var(--measure) - 2 * var(--s5)); }
+  .ledger summary { grid-template-columns: minmax(0, 22em) minmax(0, var(--measure)) var(--s5);
+    max-width: calc(52em + 2 * var(--s5)); }
+  .ledger details > p { margin-left: calc(22em + var(--s5)); }
 }
-.ledger a.to::after { content: " \2192"; font-family: var(--mono); }
+.ledger a.to::after { content: "\00a0\2192"; font-family: var(--mono); }
 /* a section's other figures (row R8): each folded under the open one, a native <details> whose summary is its
    figure number and its caption's first sentence; opening it shows the drawing, the rest of the caption and the
    source */
@@ -869,12 +891,12 @@ details.fold > summary::-webkit-details-marker { display: none; }
 details.fold > summary .fig-n { font: 700 var(--t-label)/1.4 var(--mono); letter-spacing: .08em; margin-right: var(--s1); }
 details.fold > figure.diagram { margin-bottom: var(--rh-row); }
 details.fold > figure.diagram .frame { border-top: 0; padding-top: 0; }
-/* the deep page's head (row R8): the four stats in one row, then the links. Under 400 px a column of a quarter of the
-   screen cannot hold a label's longest word (SYNTHESIZED, INSTALLED) without breaking it, so there they keep the
-   brief's two by two */
+/* the deep page's head (row R8): the four stats, then the links. Two by two below 768 px, in one row from 768
+   (Bundle 3 end pass, a call for Pedro: in one row from 400 px a label wrapped to 6 to 9 lines at 412; measured on
+   the five, one row keeps every label to 3 lines from 768 px, two by two to 3 lines at 412 and 4 to 5 at 320) */
 .deep-head .stats { margin-bottom: var(--rh-gap); }
 .deep-head .stats .value { font-size: clamp(20px, 13px + 2vw, 56px); }
-@media (min-width: 400px) {
+@media (min-width: 768px) {
   .deep-head .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .deep-head .stats li { padding: var(--rh-row) var(--s2); border-right: var(--row-rule) solid var(--ink); border-top: 0; }
   .deep-head .stats li:first-child { padding-left: var(--pad); }
@@ -988,6 +1010,9 @@ svg.viz-w { display: none; }
 }
 /* the drawing grows with the type on wide screens (its text with it: 11 units are 13 px at 1440, 14 at 1920); a
    drawing then wider than its frame scrolls inside it */
+/* the timeline's phone drawing (viz.TIMELINE_N, 288 units, each time over its line) spans its frame, up to 1.4
+   times as drawn (Bundle 3 end pass: drawn 328 units with a time column, its lines had about 150 px at 412) */
+#timeline svg.viz-n { width: 100%; max-width: 403px; }
 @media (min-width: 1440px) { figure.diagram svg.viz-w { zoom: 1.2; } }
 @media (min-width: 1920px) { figure.diagram svg.viz-w { zoom: 1.35; } }
 .viz text { font-family: var(--mono); font-variant-ligatures: none; fill: var(--ink); }
@@ -1039,7 +1064,11 @@ svg.stamp { width: 120px; height: 120px; transform: rotate(-12deg); flex: 0 0 au
 @media (min-width: 1024px) { .pager a, .pager a.next { padding-top: var(--s6); padding-bottom: var(--s6); }
   .sheet + .pager a, .sheet + .pager a.next { padding-top: var(--s3); padding-bottom: var(--s3); font-size: clamp(22px, 10px + 1.2vw, 36px); }
   .sheet + .pager .code { display: inline; margin: 0 var(--s3) 0 0; vertical-align: .3em; } }
-.pager .next { text-align: right; grid-column: 2; border-left: var(--row-rule) solid var(--ink); }
+/* the rule between the halves is the grid's own (a pseudo-element in the second column), so the first project's
+   empty Previous and the last one's empty Next are drawn alike: an empty half beside the rule (Bundle 3 end pass) */
+.pager .prev { grid-column: 1; grid-row: 1; }
+.pager .next { text-align: right; grid-column: 2; grid-row: 1; }
+.pager::before { content: ""; grid-column: 2; grid-row: 1; border-left: var(--row-rule) solid var(--ink); }
 .pager .code { display: block; margin-bottom: var(--s1); font-weight: 700; }
 /* its number keeps one line (at 320 px "Previous · 01 / 05" breaks after the dot, never inside the number) */
 .pager .code .n { white-space: nowrap; }

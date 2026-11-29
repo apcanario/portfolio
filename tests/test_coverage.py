@@ -467,11 +467,16 @@ LAPTOP = (1280, 800)    # the laptop screen
 #   web fonts        412: 2366 (rstr)   1024: 1332 (groovebox)   1280: 1381 (wado-ryu)
 #   system fallback  412: 2383 (rstr)   1024: 1357 (groovebox)   1280: 1434 (wado-ryu)
 #   Liberation Sans  412: 2395 (rstr)   1024: 1362 (groovebox)   1280: 1439 (wado-ryu)
+# Re-measured 29 Nov 2026 after the Bundle 3 end-of-bundle pass (the verdict bar spans its cell, up to 432 px: about
+# 15 to 19 px taller at 412 and 1280), the same rule, tallest plus 40:
+#   web fonts        412: 2385   1024: 1334   1280: 1397
+#   system fallback  412: 2402   1024: 1360   1280: 1450
+#   Liberation Sans  412: 2414   1024: 1364   1280: 1455
 # so a brief that grows past its budget fails, and raising a budget is a decision made in this file.
 BUDGETS = {
-    "web fonts":       {412: 2406, 1024: 1372, 1280: 1421},
-    "system fallback": {412: 2423, 1024: 1397, 1280: 1474},
-    "Liberation Sans": {412: 2435, 1024: 1402, 1280: 1479},
+    "web fonts":       {412: 2425, 1024: 1374, 1280: 1437},
+    "system fallback": {412: 2442, 1024: 1400, 1280: 1490},
+    "Liberation Sans": {412: 2454, 1024: 1404, 1280: 1495},
 }
 CEILINGS = {412: 2600, 1024: 1900, 1280: 1600}
 # The faces a brief is measured in: the web fonts; the system's fallback for them (every .woff2 request fails, so

@@ -55,6 +55,7 @@ import unicodedata
 WIDE = 700        # the wide drawing, in units (px); a tree that needs more widens and its frame scrolls
 NARROW = 328      # the phone drawing: the frame of a figure on a 360 px phone is 332 px (14 px gutters); 4 px spare
 BRIEF_W = 288     # the brief's compact drawing: the frame of the brief's figure on a 320 px phone is 292 px; 4 px spare
+TIMELINE_N = 288  # the timeline's phone drawing: whole in the frame from 320 px; theme.css scales it up to its frame
 # The brief's compact drawing (render(..., mode="brief"), row R4 fix): per kind, the one field of each item it draws
 # (the step's name); every other field (a job, a note) stays on the deep page's full drawing. A kind not named here
 # has no compact drawing: in brief mode it draws its phone drawing alone.
@@ -760,7 +761,14 @@ def chain_draw(names, Wd=BRIEF_W):
         low = top + h + CHAIN_FOOT
         body.append(arrow([(x + w / 2, top + h), (x + w / 2, low), (CHAIN_RAIL, low), (CHAIN_RAIL, ftop + fh / 2),
                            (fx, ftop + fh / 2)]))
-    return Wd, _chain_height(rows, back), "".join(body)
+    # centred in its width (Bundle 3 end pass: the rows end where they end, so the drawing sat left with up to about
+    # 30 units blank on its right): the rail to the widest row's end, moved to the middle
+    right = max(x + w for _, x, _, w, _ in boxes)
+    dx = round(max(0.0, (Wd - right - (CHAIN_RAIL if back else CHAIN_X0)) / 2), 1)
+    out = "".join(body)
+    if dx >= 1:
+        out = f'<g transform="translate({n(dx)} 0)">{out}</g>'
+    return Wd, _chain_height(rows, back), out
 
 
 def brief(d, where):
@@ -1561,21 +1569,34 @@ def states(d, where):
 
 def timeline_draw(events, Wd):
     """Events down a spine in the order given, each with its time on its --hi plate and its line beside it (Academy's
-    timeline reads a numeric scale; these times are text as the project writes them, so they are spaced evenly)."""
-    TW = min(130 if Wd < WIDE else 170, max(tw(e["at"], R_NUM) for e in events) + 6)
+    timeline reads a numeric scale; these times are text as the project writes them, so they are spaced evenly).
+    The phone drawing (Wd < WIDE; TIMELINE_N units, theme.css scales it to its frame) sets each time over its line,
+    the line as wide as the drawing (Bundle 3 end pass: beside a time column the line had about 150 units and a long
+    time wrapped)."""
+    stacked = Wd < WIDE
     sx = 8 + 6
     ax = sx + 14
-    tx = ax + TW + 12
-    TXW = min(Wd - 8 - tx, 520)
+    if stacked:
+        TW = Wd - 8 - ax
+        tx, TXW = ax, Wd - 8 - ax
+    else:
+        TW = min(170, max(tw(e["at"], R_NUM) for e in events) + 6)
+        tx = ax + TW + 12
+        TXW = min(Wd - 8 - tx, 520)
     body, y = [], 8
     marks = []
     for e in events:
         at = wrap(e["at"], R_NUM, TW - 6)
         line = wrap(e["text"], R_BODY, TXW)
-        h = max(len(at) * R_NUM[3], len(line) * R_BODY[3])
+        ah = len(at) * R_NUM[3]
         aw = width(at, R_NUM) + 6
-        body.append(box(text(at, R_NUM, ax + 3, y), rect("num-bg", ax, y, aw, len(at) * R_NUM[3])))
-        body.append(text(line, R_BODY, tx, y))
+        body.append(box(text(at, R_NUM, ax + 3, y), rect("num-bg", ax, y, aw, ah)))
+        if stacked:
+            body.append(text(line, R_BODY, tx, y + ah + 4))
+            h = ah + 4 + len(line) * R_BODY[3]
+        else:
+            body.append(text(line, R_BODY, tx, y))
+            h = max(ah, len(line) * R_BODY[3])
         marks.append(y + R_NUM[3] / 2)
         y += h + 14
     spine = wire([(sx, marks[0]), (sx, marks[-1])]) if len(marks) > 1 else ""
@@ -1590,7 +1611,7 @@ def timeline(d, where):
     for e in events:
         only(e, ("at", "text"), where, "an event")
         need(e, "at", where), need(e, "text", where)
-    nw, nh, nb = timeline_draw(events, NARROW)
+    nw, nh, nb = timeline_draw(events, TIMELINE_N)
     ww, wh, wb = timeline_draw(events, WIDE)
     return [("viz-n", nw, nh, nb), ("viz-w", ww, wh, wb)]
 

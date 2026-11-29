@@ -848,5 +848,95 @@ class Landing(unittest.TestCase):
                 b.close()
 
 
+# The deep page's contents grid (X26, Bundle 3 end-of-bundle pass): where its last row has fewer parts than columns, the
+# area right of the last part is the page's ground, never a block of ink. The rules between the parts are drawn by each
+# part (a bar as wide as the gap to its right and below it), not by an ink ground showing through the gaps. The area right of the last
+# part, 4 px in from every edge (the rules around it), is drawn and every pixel compared with the body's ground.
+EMPTY = """() => {
+  const ol = document.querySelector('.band > ol.parts'), lis = [...ol.children];
+  const o = ol.getBoundingClientRect(), cs = getComputedStyle(ol);
+  const right = o.right - parseFloat(cs.borderRightWidth), last = lis[lis.length - 1].getBoundingClientRect();
+  const cols = new Set(lis.map(l => Math.round(l.getBoundingClientRect().left))).size;
+  const g = getComputedStyle(document.body).backgroundColor.match(/[\\d.]+/g).map(Number).slice(0, 3);
+  if (right - last.right < 12) return {cols, ground: g, box: null};
+  window.scrollTo(0, scrollY + last.top - 100);
+  const l2 = lis[lis.length - 1].getBoundingClientRect();
+  return {cols, ground: g, box: {x: l2.right + 4, y: l2.top + 4, width: right - l2.right - 8, height: l2.height - 8}};
+}"""
+
+
+@unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
+class ContentsGrid(unittest.TestCase):
+    """X26: no empty cell of the deep page's contents grid shows as an ink block, on every case's deep page at
+    verify.py's twelve widths in both themes; the same run with the ink ground behind the grid put back finds blocks
+    (the state before the fix), so the test can fail."""
+    OLD = (".band > ol.parts { background: var(--ink) !important; } "
+           ".band > ol.parts > li::before, .band > ol.parts > li::after { display: none !important; }")
+
+    @classmethod
+    def setUpClass(cls):
+        import functools
+        import http.server
+        import threading
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = pathlib.Path(cls.tmp.name) / "site"
+        build.build(root=ROOT, out=cls.out)
+
+        class Quiet(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+        cls.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(cls.out)))
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        cls.tmp.cleanup()
+
+    def blocks(self, widths, old=False):
+        """([(page, width, theme, pixels not the ground)], how many empty areas were drawn)."""
+        import io
+        from PIL import Image
+        bad, seen = [], 0
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for theme in ("light", "dark"):
+                    for w in widths:
+                        pg = b.new_page(viewport={"width": w, "height": 900}, color_scheme=theme)
+                        for pid in CASES:
+                            pg.goto(f"{self.base}/work/{pid}/deep/")
+                            pg.evaluate("document.fonts.ready")
+                            if old:
+                                pg.add_style_tag(content=self.OLD)
+                            r = pg.evaluate(EMPTY)
+                            if not r["box"]:
+                                continue
+                            seen += 1
+                            img = Image.open(io.BytesIO(pg.screenshot(clip=r["box"]))).convert("RGB")
+                            raw = img.tobytes()
+                            off = sum(1 for k in range(0, len(raw), 3)
+                                      if max(abs(raw[k + j] - r["ground"][j]) for j in range(3)) > 8)
+                            if off:
+                                bad.append((pid, w, theme, off))
+                        pg.close()
+            finally:
+                b.close()
+        return bad, seen
+
+    def test_no_empty_cell_is_an_ink_block(self):
+        import verify
+        bad, seen = self.blocks(verify.WIDTHS)
+        self.assertGreater(seen, 20)   # 9 and 11 parts leave a last row short at most widths
+        self.assertEqual(bad, [])
+
+    def test_with_the_ink_ground_back_the_blocks_are_found(self):
+        bad, seen = self.blocks((412, 1280), old=True)
+        self.assertGreater(seen, 0)
+        self.assertGreaterEqual(len(bad), seen, bad)
+
+
 if __name__ == "__main__":
     unittest.main()

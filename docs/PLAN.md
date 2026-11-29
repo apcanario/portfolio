@@ -110,7 +110,7 @@ The signature. Drawn at build time by `tools/topo.py` as SVG paths, animated by 
 
 - A terrain is a seeded height field: a few peaks, contour lines at even heights. The same seed always gives the same lines, so a build is repeatable.
 - Home: one terrain with one peak per project, marked with an orange cross, its code and its commit count; height from the commit count on a log scale (`facts.json`), so the map is true. Every fourth contour is drawn heavier, as on a printed map. A peak links to its case study.
-- Case study: the project's own peak, full width behind the hero, seeded by its id.
+- Case study: the project's own peak, seeded by its id, as a full-width band of the deep page, set between the contents and the story (as built since R3; rows X11 and X32 changed this line on 29 Nov 2026). It is not behind the hero: the hero carries the name, the summary and the stats, and lines never sit under text. The brief has no terrain: it is a measured sheet with a height budget (§7), and a band would take a cell's height from the result and the role. The home terrain is the one that carries the peaks and their labels.
 - Motion, Pedro's rule from Academy (21 Nov 2026): the core stays fixed and each line moves away from the core in proportion to its distance from it, slowly, there and back. The whole drawing never pulses or zooms.
 - Academy's `kit/viz.py` already draws seeded contours (`contours` in `HOME_KINDS`); `tools/topo.py` starts from that code.
 - Lines sit behind text at low contrast and never under body text. With reduced motion the terrain is still. No canvas, no script, no WebGL.

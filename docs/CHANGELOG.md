@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-11-29: Bundle 5, X28 to X32 (look and layout fixes)
+
+Thin main chat Sonnet 5.5; two fresh Opus 5.5 builders in parallel worktrees (X28 and X30; X29 and X31), one fresh Opus 5.5 reviewer of the merge, one fresh Opus 5.5 visual agent at the end. The next bundle of the Queue is Bundle 4 (A1, A4), which pushes to rstr and groovebox: not worked, Pedro ruled the project repos out of this chat. X25 and X27 are for those projects' design chats and were not edited.
+
+- **X28 (with X5), look call for Pedro.** In light, a number is ink with an orange bar under it (brief and deep stats, home totals, verdict tallies, timeline times); remaining small orange blocks have 4 px padding (project codes, FIG. numbers, arrows, and, after review, the diagrams' order-number plates). One block in `design/theme.css` marked "X28": delete it to revert. Orange share of a page, light over dark, 1.05 to 1.25x (up to 1.99x before); dark pixel-identical. Remaining block sits 2 px outside the text column's left edge (negative margins keep the text still).
+- **X30 (with X5).** Home peak labels sit on a ground-coloured knockout, count plates padded; every peak, wado-ryu's included, is inside a closed contour (first seeded layout that fits, up to 64 tried; heights and log scale unchanged; byte-identical output). Labels were already 11.0 to 15.4 px, so the row's "about 9 px" did not hold; the contour lines through the letters did. The count plates changed in dark too. `verify.py` rule `small` checks the knockout; four fixtures; `Ringed` tests.
+- **X29.** The MOCKUP tag is in the shot's caption, never on the image (no corner is safe on every shot). `verify.py` rule `cover`, two fixtures. Budgets not raised.
+- **X31.** `sheet.py` rule `band` found three blank bands on `/method/` (the loop, and the limits' empty sixth cell, which the row did not name). From 1024 px the loop is a ring (`viz.ring_draw`, loop data only) and the limits sit three across. Page 255 to 440 px shorter from 1024 px up; phone widths unchanged to the pixel.
+- **X32 with X11.** PLAN §6 now says what is built: the case terrain is a band of the deep page between the contents and the story; the brief has none. Doc change only.
+
+Review findings, fixed: order-number plates in diagrams still tight orange blocks in light; a wrong comment on the negative margins. Not fixed, not rows of this bundle: (a) at 1280 wado-ryu (29 commits) shows more rings than rlx (46), so the map can read it as the taller peak; (b) the limits band's last row sets term beside text and the first row term over text (a container-query effect), Pedro's call.
+
+Checked: `check.py` 0 errors, `check.py --site` 0, `contrast.py`, `sheet.py`, `coverage.py` (1187 fields, 0 missing), `verify.py` 14 pages x 12 widths x 2 themes 0 failures, 339 tests passed (329 before). Not checked: Safari and Firefox; motion by eye; widths other than 412 and 1280 by eye. X28 to X31 stay open until Pedro has looked.
+
 ## 2026-11-28: Bundle 3 end-of-bundle pass
 
 Bundle 3, the end-of-bundle look (docs/RUN.md). Thin main chat Sonnet 5.5; fresh Opus 5.5 visual agent (all 14 pages at 412 and 1280 px, both themes, against `docs/style-reference.jpg` and PLAN §6); fresh Opus 5.5 fixer.

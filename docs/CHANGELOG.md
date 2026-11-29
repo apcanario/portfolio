@@ -1,8 +1,8 @@
 # Portfolio: changelog
 
-## 2026-11-29: Bundle 5, X28 to X32 (look and layout fixes)
+## 2026-11-29: Bundle 6, X28 to X32 (was Bundle 5 until the groovebox split) (look and layout fixes)
 
-Thin main chat Sonnet 5.5; two fresh Opus 5.5 builders in parallel worktrees (X28 and X30; X29 and X31), one fresh Opus 5.5 reviewer of the merge, one fresh Opus 5.5 visual agent at the end. The next bundle of the Queue is Bundle 4 (A1, A4), which pushes to rstr and groovebox: not worked, Pedro ruled the project repos out of this chat. X25 and X27 are for those projects' design chats and were not edited.
+Thin main chat Sonnet 5.5; two fresh Opus 5.5 builders in parallel worktrees (X28 and X30; X29 and X31), one fresh Opus 5.5 reviewer of the merge, one fresh Opus 5.5 visual agent at the end. Bundle 4 (A1, A4), which pushes to rstr and groovebox, was not worked: Pedro ruled the project repos out of this chat. It has since been split: Bundle 4 is rstr only and open, groovebox is the parked Bundle 5. X25 and X27 are for those projects' design chats and were not edited.
 
 - **X28 (with X5), look call for Pedro.** In light, a number is ink with an orange bar under it (brief and deep stats, home totals, verdict tallies, timeline times); remaining small orange blocks have 4 px padding (project codes, FIG. numbers, arrows, and, after review, the diagrams' order-number plates). One block in `design/theme.css` marked "X28": delete it to revert. Orange share of a page, light over dark, 1.05 to 1.25x (up to 1.99x before); dark pixel-identical. Remaining block sits 2 px outside the text column's left edge (negative margins keep the text still).
 - **X30 (with X5).** Home peak labels sit on a ground-coloured knockout, count plates padded; every peak, wado-ryu's included, is inside a closed contour (first seeded layout that fits, up to 64 tried; heights and log scale unchanged; byte-identical output). Labels were already 11.0 to 15.4 px, so the row's "about 9 px" did not hold; the contour lines through the letters did. The count plates changed in dark too. `verify.py` rule `small` checks the knockout; four fixtures; `Ringed` tests.

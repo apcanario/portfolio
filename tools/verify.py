@@ -37,7 +37,10 @@ The rules, by id:
              fonts (a face that did not load fails: a fallback face differs from host to host)
   small      no text under MIN_PX (11 px) on screen: each element's own text at its computed size, an SVG text at its
              size times the drawing's scale (getScreenCTM), unless the site's theme.css names a minimum for it in a
-             comment line `@min <px>px <selector>` (then that minimum holds for the elements the selector matches)
+             comment line `@min <px>px <selector>` (then that minimum holds for the elements the selector matches).
+             Row X30: a terrain's peak label (svg.topo text) also sits on its knockout, the rect drawn just before it:
+             opaque, covering the label's ink (the face's ascent and descent, the text's advance), and for the code
+             (all but the count on its orange plate, text.v) in the page's ground colour, so no contour runs through it
   shots      every image is drawn at a readable size: at least the smallest of its own width, the width of the
              column it sits in (its section's content box) and SHOT_MIN (200 px wide for a portrait image,
              960 px for a landscape one, whose screen is wider than the phone's)
@@ -324,6 +327,29 @@ for (const el of document.body.querySelectorAll('*')) {
     for (const [min, s] of arg.named) { try { if (el.matches(s)) floor = Math.min(floor, min); } catch (e) {} }
     if (px < floor - 0.05)
       out.small.push(`${sel(el)}: "${el.textContent.trim().slice(0, 30)}" is ${px.toFixed(1)} px, under ${floor} px`);
+  }
+}
+// small, row X30: a terrain's peak label (svg.topo text) sits on its knockout, the rect drawn just before it: opaque,
+// covering the label's ink (the face's own ascent and descent from the canvas, its advance from the drawing), and, for
+// the code (every label but the count on its plate, text.v), in the page's ground colour
+{
+  const ink = document.createElement('canvas').getContext('2d');
+  const ground = getComputedStyle(document.body).backgroundColor;
+  for (const t of document.querySelectorAll('svg.topo text')) {
+    if (!t.getClientRects().length || hiddenish(t)) continue;
+    const what = `${sel(t.ownerSVGElement)}: the peak label "${t.textContent.trim().slice(0, 20)}"`;
+    const r = t.previousElementSibling;
+    if (!r || r.tagName.toLowerCase() !== 'rect') { out.small.push(`${what} has no knockout (a rect drawn just under it)`); continue; }
+    const cs = getComputedStyle(t), rc = getComputedStyle(r);
+    const op = parseFloat(rc.fillOpacity) * parseFloat(rc.opacity);
+    if (!/^rgb\(/.test(rc.fill) || op < 1) { out.small.push(`${what}: its knockout is not opaque (${rc.fill} at ${op})`); continue; }
+    if (!t.classList.contains('v') && rc.fill !== ground) {
+      out.small.push(`${what}: its knockout is ${rc.fill}, not the ground ${ground}`); continue; }
+    ink.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = ink.measureText(t.textContent), x = t.x.baseVal[0].value, y = t.y.baseVal[0].value, b = r.getBBox();
+    const box = [x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, x + t.getComputedTextLength(), y + m.actualBoundingBoxDescent];
+    if (box[0] < b.x - .05 || box[1] < b.y - .05 || box[2] > b.x + b.width + .05 || box[3] > b.y + b.height + .05)
+      out.small.push(`${what} runs out of its knockout (ink ${box.map(v => v.toFixed(1)).join(' ')}; knockout ${[b.x, b.y, b.x + b.width, b.y + b.height].map(v => v.toFixed(1)).join(' ')})`);
   }
 }
 // shots: each image drawn at least min(its own width, its column, SHOT_MIN for its shape)

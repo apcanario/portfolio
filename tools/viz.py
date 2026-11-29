@@ -56,11 +56,13 @@ WIDE = 700        # the wide drawing, in units (px); a tree that needs more wide
 NARROW = 328      # the phone drawing: the frame of a figure on a 360 px phone is 332 px (14 px gutters); 4 px spare
 BRIEF_W = 288     # the brief's compact drawing: the frame of the brief's figure on a 320 px phone is 292 px; 4 px spare
 TIMELINE_N = 288  # the timeline's phone drawing: whole in the frame from 320 px; theme.css scales it up to its frame
+RING_W = 920      # row X31: the method page's loop as a ring of two columns; the frame of /method/'s figure is 944 px
+                  # at 1024, so 1 unit is at least 1 px wherever it shows (theme.css: from 1024 px, scaled to its band)
 # The brief's compact drawing (render(..., mode="brief"), row R4 fix): per kind, the one field of each item it draws
 # (the step's name); every other field (a job, a note) stays on the deep page's full drawing. A kind not named here
 # has no compact drawing: in brief mode it draws its phone drawing alone.
 BRIEF_FIELDS = {"loop": ("roles", "who"), "flow": ("steps", "label")}
-MODES = ("full", "brief")
+MODES = ("full", "brief", "method")
 MONO = 0.62       # Space Mono advance in em (0.612), rounded up so a fallback mono face still fits
 BASE = 0.36       # a mono baseline below the middle of its line, in em (Academy's _BASE for Space Mono)
 
@@ -640,6 +642,66 @@ def loop(d, where):
     nw, nh, nb = loop_draw(roles, NARROW, False)
     ww, wh, wb = loop_draw(roles, WIDE, True)
     return [("viz-n", nw, nh, nb), ("viz-w", ww, wh, wb)]
+
+
+def ring_draw(roles, Wd=RING_W):
+    """Row X31: the loop as a ring, for the method page's band, which is wider than the column of loop_draw. The roles
+    in two columns of boxes: the first half down the left, the rest up the right, so the order runs round: an arrow
+    down from each left box to the next, across from the left foot to the right foot, up the right column, and the
+    return across the top from the last role to the first (with an odd count the right column is a box short at the
+    top, and the return climbs to the first row before it turns). Each box: order number and who, the job under them.
+    Every box of a row is as tall as the row's tallest. None for fewer than two roles (no ring to draw)."""
+    if len(roles) < 2:
+        return None
+    G, GAP = 56, 24
+    BW = (Wd - 16 - G) / 2
+    xs = (8, 8 + BW + G)
+    nw = tw("00", R_NUM) + 6
+    rows = (len(roles) + 1) // 2
+    place = []                                   # (column, row) of each role, in order
+    for k in range(len(roles)):
+        place.append((0, k) if k < rows else (1, rows - 1 - (k - rows)))
+    lines = []
+    for r in roles:
+        who = wrap(r["who"], R_LABEL, BW - 8 - nw - 8 - 8)
+        job = wrap(r["job"], R_BODY, BW - 16)
+        lines.append((who, job, 16 + max(len(who) * R_LABEL[3], R_NUM[3]) + 4 + len(job) * R_BODY[3]))
+    heights = [max(lines[k][2] for k in range(len(roles)) if place[k][1] == row) for row in range(rows)]
+    tops, y = [], 8
+    for h in heights:
+        tops.append(y)
+        y += h + GAP
+    body = []
+    for k, r in enumerate(roles):
+        col, row = place[k]
+        x, top, h = xs[col], tops[row], heights[row]
+        who, job, _ = lines[k]
+        lab = ORDINALS[k] if k < len(ORDINALS) else str(k + 1)
+        plate_svg, _ = num(lab, x + 8, top + 8)
+        inner = (plate_svg + text(who, R_LABEL, x + 8 + nw + 8, top + 8) +
+                 text(job, R_BODY, x + 8, top + 8 + max(len(who) * R_LABEL[3], R_NUM[3]) + 4))
+        body.append(box(inner, rect("node", x, top, BW, h)))
+    mid = lambda row, f=0.5: tops[row] + heights[row] * f
+    one = rows == 1                              # two roles side by side: out and back on two levels of the row
+    for k in range(len(roles) - 1):
+        (c1, r1), (c2, r2) = place[k], place[k + 1]
+        if c1 == c2 == 0:
+            cx = xs[0] + BW / 2
+            body.append(arrow([(cx, tops[r1] + heights[r1]), (cx, tops[r2])]))
+        elif c1 == c2 == 1:
+            cx = xs[1] + BW / 2
+            body.append(arrow([(cx, tops[r1]), (cx, tops[r2] + heights[r2])]))
+        else:
+            yy = mid(r1, 1 / 3 if one else 0.5)
+            body.append(arrow([(xs[0] + BW, yy), (xs[1], yy)]))
+    c, r = place[-1]
+    if r == 0:
+        yy = mid(0, 2 / 3 if one else 0.5)
+        body.append(arrow([(xs[1], yy), (xs[0] + BW, yy)]))
+    else:
+        cx = xs[1] + BW / 2
+        body.append(arrow([(cx, tops[r]), (cx, mid(0)), (xs[0] + BW, mid(0))]))
+    return Wd, y - GAP + 8, "".join(body)
 
 
 # ---------------------------------------------------------------- the brief's compact drawing
@@ -1737,7 +1799,8 @@ def check(name, data):
 
 def render(name, data, mode="full"):
     """diagrams/<name>.json, parsed -> the inline SVG of its drawings. mode "full" (the deep page, /method/): a phone
-    one and a wide one. mode "brief" (the brief's one diagram): the compact drawing of BRIEF_FIELDS, a single
+    one and a wide one. mode "method" (the method page's loop, row X31): those two and the ring, svg.viz-r, RING_W
+    units wide (ring_draw). mode "brief" (the brief's one diagram): the compact drawing of BRIEF_FIELDS, a single
     svg.viz-brief.viz-1 BRIEF_W units wide whose desc is the names it draws; a kind without one draws its phone
     drawing alone. The data is checked in full either way, so the brief never draws what the deep page would refuse."""
     if mode not in MODES:
@@ -1745,6 +1808,10 @@ def render(name, data, mode="full"):
     check(name, data)
     where = f"{name} ({data['kind']})"
     drawings = KINDS[data["kind"]](data, where)
+    if mode == "method" and data["kind"] == "loop":
+        ring = ring_draw(data["roles"])
+        if ring:
+            drawings = drawings + [("viz-r",) + ring]
     if mode == "brief":
         if data["kind"] in BRIEF_FIELDS:
             key, field = BRIEF_FIELDS[data["kind"]]

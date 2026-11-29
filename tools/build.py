@@ -1419,6 +1419,8 @@ def method_page(site, projects, viz):
     loop, loop_from = "", ""
     if lp:
         data, svg = check_diagrams(lp, viz)["loop"]
+        # row X31: with the ring (svg.viz-r, viz.ring_draw) that fills the band from 1024 px
+        svg = viz.render("loop", data, "method") if viz else svg
         tab = ' tabindex="0"' if scrolls(svg, viz) else ""
         loop = (f'<figure class="diagram" id="fig-loop" data-kind="loop" data-project="{esc(lp["id"])}">'
                 f'<div class="frame" role="group"{tab} aria-label="FIG. 01">{svg}</div>'

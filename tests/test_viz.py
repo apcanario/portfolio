@@ -534,6 +534,85 @@ class Chain(unittest.TestCase):
         self.assertEqual(len(self.boxes(root)), 20)
 
 
+class Ring(unittest.TestCase):
+    """Row X31: the method page's loop as a ring (mode "method", svg.viz-r, viz.ring_draw), RING_W units wide: the
+    roles in two columns, the first half down the left and the rest up the right; one box per role, one arrow per role
+    (each to the next, and the return from the last to the first); no box over another, every text inside its box;
+    the same bytes twice; one role draws no ring, and every other kind draws in mode "method" what it draws in full."""
+
+    CASES = None
+
+    def setUp(self):
+        two = frame("loop", roles=[{"who": "Me", "job": "Asks"}, {"who": "Agent", "job": "Answers"}])
+        three = frame("loop", roles=[{"who": f"Role {k}", "job": f"Job {k}"} for k in range(3)])
+        self.cases = [(str(f), json.loads(f.read_text(encoding="utf-8"))) for f in REAL if f.name == "loop.json"]
+        self.cases += [("loop", FIXTURES["loop"]), ("loop-twelve", FIXTURES["loop-twelve"]), ("two", two),
+                       ("three", three)]
+
+    def ring(self, data):
+        got = [(c, r) for c, r in drawings(viz.render("loop", copy.deepcopy(data), "method")) if "viz-r" in c]
+        return got[0][1] if got else None
+
+    def test_every_role_a_box_and_an_arrow(self):
+        for name, data in self.cases:
+            root = self.ring(data)
+            n = len(data["roles"])
+            with self.subTest(name):
+                self.assertEqual(float(root.get("width")), viz.RING_W)
+                boxes = [_rect(g[0]) for g in root.iter(SVG + "g") if g.get("class") == "box" and
+                         g[0].get("class") == "node"]
+                self.assertEqual(len(boxes), n)
+                self.assertEqual(len(root.findall(f".//{SVG}path[@class='head']")), n)
+                for i, a in enumerate(boxes):
+                    for b in boxes[i + 1:]:
+                        self.assertFalse(_hits(a, b), (a, b))
+                rows = (n + 1) // 2
+                left, right = boxes[:rows], boxes[rows:]
+                for a, b in zip(left, left[1:]):        # down the left column
+                    self.assertGreater(b[1], a[3])
+                    self.assertAlmostEqual(a[0], b[0])
+                for a, b in zip(right, right[1:]):      # up the right column
+                    self.assertLess(b[3], a[1])
+                for b in right:
+                    self.assertGreater(b[0], left[0][2])
+                if right:                               # the turn is at the foot: the first right box on the last row
+                    self.assertAlmostEqual(right[0][1], left[-1][1])
+                W, H = float(root.get("width")), float(root.get("height"))
+                for g in root.iter(SVG + "g"):
+                    if g.get("class") != "box" or g[0].get("class") != "node":
+                        continue
+                    x, y, x1, y1 = _rect(g[0])
+                    self.assertTrue(0 <= x and x1 <= W and 0 <= y and y1 <= H)
+                    for t in g.iter(SVG + "text"):
+                        a0, b0, a1, b1 = extent(t)
+                        self.assertTrue(x - 0.5 <= a0 and a1 <= x1 + 0.5 and y - 0.5 <= b0 and b1 <= y1 + 0.5, t.text)
+
+    def test_every_word_of_the_data_is_drawn(self):
+        for name, data in self.cases:
+            root = self.ring(data)
+            drawn = " ".join(t.text for t in root.iter(SVG + "text"))
+            for r in data["roles"]:
+                for w in (r["who"] + " " + r["job"]).split():
+                    with self.subTest(name=name, word=w):
+                        self.assertIn(w[:6], drawn.replace(" ", "") if len(w) > 20 else drawn)
+
+    def test_same_data_same_bytes(self):
+        for name, data in self.cases:
+            self.assertEqual(viz.render("loop", copy.deepcopy(data), "method"),
+                             viz.render("loop", copy.deepcopy(data), "method"), name)
+
+    def test_one_role_no_ring_and_other_kinds_unchanged(self):
+        self.assertIsNone(self.ring(FIXTURES["loop-one"]))
+        self.assertIsNone(viz.ring_draw([{"who": "Me", "job": "All"}]))
+        for name, data in FIXTURES.items():
+            if data["kind"] == "loop":
+                continue
+            self.assertEqual(viz.render(name, copy.deepcopy(data), "method"), viz.render(name, copy.deepcopy(data)),
+                             name)
+        full = viz.render("loop", copy.deepcopy(FIXTURES["loop"]))
+        self.assertTrue(viz.render("loop", copy.deepcopy(FIXTURES["loop"]), "method").startswith(full))
+
+
 def _decisions(held, work):
     return ([{"title": f"Held {k}", "verdict": "held"} for k in range(held)]
             + [{"title": f"Work {k}", "verdict": "needs work"} for k in range(work)])

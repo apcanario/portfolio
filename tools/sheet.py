@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure the brief's sheet in headless Chromium (row R7, PLAN §7): the order of its cells, the first screen, the
-height of each cell, the blank areas a grid leaves in its cells, and the size of its reading text.
+height of each cell, the blank areas a grid leaves in its cells, and the size of its reading text; and the blank
+areas of the method page's bands (row X31).
 
     python3 tools/sheet.py [site/] [--widths 412,1024,1280] [--blank-widths 1280] [--json]
 
@@ -26,6 +27,15 @@ Exit 1 on any finding; 2 when Playwright or its Chromium is not installed. The s
   small   no reading text of the sheet is under READ_MIN (14) px: a text set in the proportional face and not in
           capitals (the labels, the tags and the drawings' labels are Space Mono or capitals, and keep their 11 px)
 
+Row X31, the bands of the pages of BAND_PAGES (/method/), at the widths of BAND_WIDTHS (1024 to 2560), light and dark:
+
+  band    no content band (main > .band; not the page's head, .hero, its title in one line of display type) holds
+          a blank area taller than BLANK_MAX (160) px and at least BAND_SHARE (a quarter) of its content box wide: a
+          rectangle of its content box (its padding left out) that no line of text, image or drawing covers (a
+          drawing is its svg's own box). Measured in two dimensions on a raster of BAND_STEP (4) px: the room beside
+          a figure narrower than its band, under a short column, or in the empty cell of a grid's last row is blank;
+          a band's rules and grounds are not content and cover nothing
+
 Standard library plus Playwright.
 """
 import argparse
@@ -46,6 +56,10 @@ BLANK_MAX = 160     # px: the tallest blank area a cell may hold
 BLANK_WIDTHS = (1280,)
 READ_MIN = 14       # px: the least size of the brief's reading text
 WIDTHS = (412, 1024, 1280)
+BAND_PAGES = ("method/",)                    # row X31: the pages whose bands the rule band measures
+BAND_WIDTHS = (1024, 1280, 1440, 1920, 2560)
+BAND_SHARE = 0.25   # a blank area of a band counts when it is at least this share of the band's content box wide
+BAND_STEP = 4       # px: the raster the bands' blank areas are measured on
 
 MEASURE = r"""() => {
   const R = e => e.getBoundingClientRect(), Y = scrollY;
@@ -136,6 +150,111 @@ MEASURE = r"""() => {
   return {height: document.documentElement.scrollHeight, cells, decisions,
           firstShot: first ? R(first).top + Y : null, small};
 }""".replace("%READ_MIN%", str(READ_MIN))
+
+
+BANDS = r"""(arg) => {
+  // row X31: each band's content box, rastered at arg.step px; a cell is covered when a line of text, an image or a
+  // drawing (an svg's own box) meets it. The tallest uncovered rectangle at least arg.share of the box wide.
+  const R = e => e.getBoundingClientRect(), Y = scrollY;
+  const shown = e => { for (let a = e; a; a = a.parentElement) { const cs = getComputedStyle(a);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false; } return true; };
+  const out = [];
+  for (const band of document.querySelectorAll('main > .band:not(.hero)')) {
+    const r = R(band), cs = getComputedStyle(band);
+    const left = r.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+    const right = r.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+    const top = r.top + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth);
+    const bottom = r.bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth);
+    const W = right - left, H = bottom - top;
+    if (W <= 0 || H <= 0) continue;
+    const s = arg.step, nc = Math.ceil(W / s), nr = Math.ceil(H / s);
+    const grid = new Uint8Array(nc * nr);
+    const cover = (a, b, t, u) => {
+      const c0 = Math.max(0, Math.floor((a - left) / s)), c1 = Math.min(nc, Math.ceil((b - left) / s));
+      const r0 = Math.max(0, Math.floor((t - top) / s)), r1 = Math.min(nr, Math.ceil((u - top) / s));
+      for (let y = r0; y < r1; y++) grid.fill(1, y * nc + c0, y * nc + Math.max(c0, c1));
+    };
+    const w = document.createTreeWalker(band, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.data.trim() || n.parentElement.closest('svg') || !shown(n.parentElement)) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const q of rg.getClientRects()) if (q.width > 0 && q.height > 0) cover(q.left, q.right, q.top, q.bottom);
+    }
+    for (const m of band.querySelectorAll('img, svg')) {
+      if (m.parentElement.closest('svg') || !shown(m)) continue;
+      const q = R(m); if (q.width > 0 && q.height > 0) cover(q.left, q.right, q.top, q.bottom);
+    }
+    // the tallest empty rectangle at least k cells wide: per row, how many empty cells run up from it in each column,
+    // and the least of those over every run of k columns (a sliding minimum)
+    const k = Math.max(1, Math.ceil(W * arg.share / s));
+    const up = new Int32Array(nc);
+    let most = 0, at = null;
+    for (let y = 0; y < nr; y++) {
+      for (let x = 0; x < nc; x++) up[x] = grid[y * nc + x] ? 0 : up[x] + 1;
+      if (k > nc) continue;
+      const dq = [];
+      for (let x = 0; x < nc; x++) {
+        while (dq.length && up[dq[dq.length - 1]] >= up[x]) dq.pop();
+        dq.push(x);
+        if (dq[0] <= x - k) dq.shift();
+        if (x >= k - 1 && up[dq[0]] > most) {
+          most = up[dq[0]];
+          // how wide the blank of that height runs, from the window to either side
+          let a = x - k + 1, b = x;
+          while (a > 0 && up[a - 1] >= most) a--;
+          while (b < nc - 1 && up[b + 1] >= most) b++;
+          at = {x: Math.round(left + a * s), y: Math.round(top + (y - most + 1) * s + Y), w: (b - a + 1) * s};
+        }
+      }
+    }
+    out.push({id: band.id || [...band.classList].join('.'), width: Math.round(W), height: Math.round(H),
+              blank: most * s, at});
+  }
+  return out;
+}"""
+
+
+def band_findings(bands, width):
+    """The rule band's findings for one page's bands (what BANDS returns) at one width: [("band", detail)]."""
+    out = []
+    if width not in BAND_WIDTHS:
+        return out
+    if not bands:
+        return [("band", "no content band (main > .band:not(.hero)) on the page")]
+    for b in bands:
+        if b["blank"] > BLANK_MAX + 0.5:
+            a = b["at"]
+            out.append(("band", f"#{b['id']} holds a blank area {b['blank']} px tall and {a['w']} px wide at "
+                                f"({a['x']}, {a['y']}), over {BLANK_MAX} px tall and at least {BAND_SHARE:.0%} of "
+                                f"its {b['width']} px"))
+    return out
+
+
+def measure_bands(site, paths=BAND_PAGES, widths=BAND_WIDTHS, schemes=("light", "dark"), browser=None):
+    """{(path, width, scheme): what BANDS returns} for each page path (under site/, ending in /)."""
+    from playwright.sync_api import sync_playwright
+    srv, base = serve(site)
+    out = {}
+    try:
+        with (sync_playwright() if browser is None else _Nothing()) as p:
+            b = browser or p.chromium.launch()
+            try:
+                for scheme in schemes:
+                    for width in widths:
+                        ctx = b.new_context(viewport={"width": width, "height": viewport(width)}, color_scheme=scheme)
+                        page = ctx.new_page()
+                        for path in paths:
+                            page.goto(f"{base}/{path}")
+                            page.evaluate(LOAD)
+                            out[path, width, scheme] = page.evaluate(BANDS, {"step": BAND_STEP, "share": BAND_SHARE})
+                        ctx.close()
+            finally:
+                if browser is None:
+                    b.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    return out
 
 
 def findings(m, width, viewport_h, blank_widths=BLANK_WIDTHS):
@@ -257,8 +376,13 @@ def main(argv=None):
     widths = [int(w) for w in a.widths.split(",")]
     blank_widths = tuple(int(w) for w in a.blank_widths.split(",") if w)
     got = measure(pathlib.Path(a.site), briefs(a.site), widths)
+    bands = measure_bands(pathlib.Path(a.site), [p for p in BAND_PAGES if (pathlib.Path(a.site) / p / "index.html").exists()])
     bad = []
     rows = []
+    band_rows = []
+    for (path, width, scheme), m in sorted(bands.items(), key=lambda kv: (kv[0][1], kv[0][2])):
+        bad += [(f"{path} {scheme}", width, r, d) for r, d in band_findings(m, width)]
+        band_rows.append({"page": path, "width": width, "scheme": scheme, "bands": m})
     for (path, width), m in sorted(got.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         f = findings(m, width, viewport(width), blank_widths)
         bad += [(path, width, r, d) for r, d in f]
@@ -266,16 +390,19 @@ def main(argv=None):
                      "cells": m and [{k: round(c[k]) if isinstance(c[k], float) else c[k]
                                       for k in ("cls", "top", "height", "blank", "where")} for c in m["cells"]]})
     if a.json:
-        print(json.dumps({"briefs": rows, "findings": [dict(zip(("page", "width", "rule", "detail"), x)) for x in bad]},
+        print(json.dumps({"briefs": rows, "bands": band_rows, "findings": [dict(zip(("page", "width", "rule", "detail"), x)) for x in bad]},
                          indent=1))
     else:
         for r in rows:
             print(f"{r['width']:5} {r['page']:22} {r['height']:5} px  " +
                   "  ".join(f"{c['cls']} {c['height']}" + (f" (blank {c['blank']})" if c['blank'] > 0 else "")
                             for c in r["cells"] or []))
+        for r in band_rows:
+            print(f"{r['width']:5} {r['page']:22} {r['scheme']:5}  " +
+                  "  ".join(f"#{b['id']} {b['height']} (blank {b['blank']})" for b in r["bands"]))
         for path, width, rule, detail in bad:
             print(f"FAIL {rule:6} {path} {width} px: {detail}")
-        print(f"{len(rows)} briefs measured, {len(bad)} finding{'' if len(bad) == 1 else 's'}")
+        print(f"{len(rows)} briefs and {len(band_rows)} band pages measured, {len(bad)} finding{'' if len(bad) == 1 else 's'}")
     return 1 if bad else 0
 
 

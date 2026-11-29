@@ -4,6 +4,8 @@ every rule at the twelve widths of tools/verify.py: the cells in their order, th
 fold at 412 x 915, no cell over 640 px at 412 and Who did what at most 420, no blank area over 160 px at 1280 (the
 tallest uncovered stretch of a cell's content box, at its top, in its middle or at its foot, and of each column set
 beside another), no reading text under 14 px. The words read from the folder (at most 320) are counted by tools/coverage.py.
+Row X31: the rule band, on its fixtures (fail-band, fail-band-grid, pass-band) and on the built /method/ at 1024 to
+2560 px in both themes: no content band holds a blank area over 160 px tall and a quarter of its width wide.
 
 Skips, saying why, when Playwright or its Chromium is not installed.
 """
@@ -142,6 +144,27 @@ class Fixtures(unittest.TestCase):
         shots = next(c for c in got["cells"] if c["cls"] == "c-shots")
         self.assertLess(shots["blank"], sheet.BLANK_MAX)
 
+    def test_band_fixtures(self):
+        """Row X31: a drawing at its size in a wider band (fail-band) and a grid's empty last cell (fail-band-grid)
+        each fail the rule band at every width of BAND_WIDTHS, only in the band that holds them; the drawing spanning
+        its band over a full grid (pass-band) passes. The page's head (.hero), its title beside nothing, is not
+        measured."""
+        got = sheet.measure_bands(FIX, ["fail-band/", "fail-band-grid/", "pass-band/"], schemes=("light", "dark"),
+                                  browser=self.browser)
+        for (path, w, scheme), bands in got.items():
+            with self.subTest(path=path, width=w, scheme=scheme):
+                self.assertEqual([b["id"] for b in bands], ["loop", "limits"])
+                found = sheet.band_findings(bands, w)
+                want = {"fail-band/": ["#loop"], "fail-band-grid/": ["#limits"], "pass-band/": []}[path]
+                self.assertEqual([d.split()[0] for _, d in found], want, found)
+        self.assertEqual({w for _, w, _ in got}, set(sheet.BAND_WIDTHS))
+        # the blank beside the drawing is the band's width less the drawing's 700 px, as tall as the drawing
+        loop = got["fail-band/", 1280, "light"][0]
+        self.assertAlmostEqual(loop["at"]["w"], 1200 - 700, delta=2 * sheet.BAND_STEP)
+        self.assertGreater(loop["blank"], 500 - 2 * sheet.BAND_STEP)
+        self.assertEqual(sheet.band_findings([], 1280), [("band", "no content band (main > .band:not(.hero)) on the page")])
+        self.assertEqual(sheet.band_findings(got["fail-band/", 1280, "light"], 412), [])
+
     def test_a_shorter_column_beside_a_taller_one_is_blank(self):
         """R7 fix: a block beside another (a flex row, a grid's items) holds the room of the row they share: in
         fail-blank-column the outcome's line beside a drawing 250 px tall leaves its column blank under it, though the
@@ -170,6 +193,16 @@ class Site(unittest.TestCase):
     def test_every_brief_keeps_every_rule(self):
         bad = [(path, w, f) for (path, w), m in self.got.items() for f in sheet.findings(m, w, sheet.viewport(w))]
         self.assertEqual(bad, [])
+
+    def test_the_method_page_has_no_blank_band(self):
+        """Row X31: /method/ at 1024, 1280, 1440, 1920 and 2560 px, light and dark: no content band holds a blank
+        area over BLANK_MAX tall and BAND_SHARE of its width wide (the loop's ring spans its band, the limits fill
+        their rows)."""
+        got = sheet.measure_bands(self.out)
+        self.assertEqual(len(got), len(sheet.BAND_WIDTHS) * 2)
+        for (path, w, scheme), bands in got.items():
+            self.assertEqual([b["id"] for b in bands], ["loop", "habits", "side-by-side", "limits"], (w, scheme))
+            self.assertEqual(sheet.band_findings(bands, w), [], (w, scheme))
 
     def test_every_rule_measured_something(self):
         """No rule passes on nothing: every brief has its nine cells, a first shot, three key decisions."""

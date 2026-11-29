@@ -36,7 +36,7 @@ Inside sections 2 to 7, each decision's `insight` is shown as a note at the end 
     name = "rlx"
     kind = "Arcade"             # one word
     accent = "pink"             # coral orange teal blue violet yellow pink
-    line = "What it is, one sentence."   # on the home's row (row R9); on the deep page as What it is
+    line = "What it is, one sentence."   # on the home's row (row R9; in a square from 768 px cut to two lines, row R10); on the deep page as What it is
     why = "The opening passage, first person."   # at most 60 words and three sentences; written to docs/NARRATIVE.md
     summary = "The result, in one sentence."   # at most 25 words (warning; above 40 fails)
     status = "building"         # live, building, closed
@@ -58,7 +58,7 @@ Inside sections 2 to 7, each decision's `insight` is shown as a note at the end 
     not_measured = "What is not known."      # required; "nothing" is not an answer; at most 30 words
     next = "..."
 
-    [[stats]]                   # exactly four; the first shows on the home (row R9)
+    [[stats]]                   # exactly four; the first shows on the home (row R9), its value as a large number (row R10)
     value = "13 min"
     label = "from the idea to the first screen"
     source = "where the number is recorded"   # required; not shown

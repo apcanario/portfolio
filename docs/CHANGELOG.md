@@ -1,5 +1,15 @@
 # Portfolio: changelog
 
+## 2026-11-29: Bundle 8, row R10 (the home, second cut)
+
+Thin Sonnet 5.5 main chat; a fresh Opus 5.5 builder, reviewer and fixer; a fresh Opus 5.5 end-of-bundle visual agent. Unattended. Nothing under `content/` changed.
+
+**R10 Home: squares on a wide screen, the hero inside the fold.** From 1024 px one row of five squares (code, arrow, first stat as a large number over its label, `line` cut to two lines, kind, name; one link to the brief; no Work heading); 768 to 1023 three across with the orange square as the sixth; the phone list keeps R9's rows with the first stat a large number beside its label. From 768 px the stance band is gone and its content is the orange square at the terrain's top left, one project column wide; `tools/topo.py` (`stance_box()`) rejects layouts that put a peak, label or count plate under it, and the wide drawing is now 1200 x 560 with its frame held between 1.8 and 2.6. The hero and terrain fill the first screen by CSS only. Also: `tools/verify.py` `clamp_boxes()` (rule `clipped` allows a line clamp declared under `@clamp` in `theme.css`), `tools/contrast.py` (home number), `tools/build.py` slot `stance_sq`, PLAN §7 and CONTRACT, tests (370, from 358), fixtures `fail/clipped-clamp-undeclared` and `pass/clipped-clamp-declared`.
+- Measured by the reviewer and the visual agent, both themes: terrain bottom 797/800, 897/900, 1077/1080; headline one line; squares exact (204.8, 256, 288, 336, 336 at 1024, 1280, 1440, 1920, 2560); home 2304 px at 1440 (ceiling 2400); phone list 1102 to 1170 px at 412 (ceiling 1250, `BUDGETS`/test raised from 1150); terrain ends at 730 at 412. Contrast: light number is ink (15.34:1) with X28's bar; dark orange text 5.97:1.
+- Reviewer findings (4), all handled: (1) "`line` whole on the brief" is not met, since no brief shows `line`; **spec deviation**, the text is whole on the phone list, the deep page and in the markup, PLAN says so, adding it would break the brief's word ceiling, logged as X57. (2) The 16 px rhythm was lost inside a square; fixed with `--sq-top` and `--sq-gap` by container query. At 1024 a square has 180 px inside, so rstr's three-line label cannot hold 16 px gaps: **declared exemption** of 8 px under 248 px inside, 16 px from 276, in `theme.css` and PLAN. (3) `.stat-label` clamped to three lines (`@clamp`). (4) Every `line` is cut today: left for Pedro's look.
+- End-of-bundle visual pass (412 to 2560, both themes, rstr brief and deep page, method, about at 412 and 1280): no regression; findings logged as X58 to X62.
+- Not checked: browsers other than Chromium, real phones; whether the composition is the one Pedro meant is his call.
+
 ## 2026-11-29: Bundle 7, rows N1 and N2 (the opening passage)
 
 Thin Sonnet 5.5 main chat; per row a fresh Opus 5.5 builder, reviewer and fixer; a fresh Opus 5.5 end-of-bundle visual agent. Unattended. Nothing under `content/` changed.

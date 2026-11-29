@@ -108,6 +108,8 @@ USES = [
     ("the orange word or number (.hi)", (".hi, h1 em, .display em", "color"),
      [(".hi, h1 em, .display em", "background"), GROUND], 4.5),
     (".value", (".value", "color"), [(".value", "background"), GROUND], 4.5),
+    ("home row number (.project .fact .value, row R10)", (".project .fact .value", "color"),
+     [(".project .fact .value", "background"), GROUND], 4.5),
     ("project code", (".project .code", "color"), [(".project .code", "background"), GROUND], 4.5),
     ("project arrow", (".project > a::after", "color"), [(".project > a::after", "background"), GROUND], 4.5),
     ("orange band text (.block)", (".block", "color"), [(".block", "background")], 4.5),

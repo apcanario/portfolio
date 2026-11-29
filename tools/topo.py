@@ -20,6 +20,9 @@ label is placed inside the part of its drawing that every frame shows (visible: 
 Row X30: the code sits on a ground-coloured knockout (rect.kb) and the count on its orange plate with PLATE_PAD round its
 figures, so no contour runs through a label; of the seeded layouts, one where every peak stands inside a closed contour
 that every frame shows whole (ringed) and no two label boxes meet is taken first. Heights keep the log scale.
+Row R10: in the wide drawing (from 1024 px) no label box meets the orange stance square in the top left corner
+(stance_box, the union of its place at every frame it is shown in) or the Fig. 01 plate: a layout that leaves either
+covered does not fit.
 
 Weight: each contour is simplified (Ramer-Douglas-Peucker, EPS drawing units at the phone scale), rounded to
 tenths and written as relative steps; a page carries at most 40 KB of terrain (tests).
@@ -42,20 +45,30 @@ import random
 import zlib
 
 NARROW = (412, 300)    # home, phone: the reference drawing's frame
-WIDE = (1200, 420)     # home, from 768 px
+WIDE = (1200, 560)     # home, from 768 px (row R10: 1200 x 420 before, when the frame was 35vw tall)
 CASE_N = (412, 180)    # case band, phone: theme.css gives the band this proportion, so nothing is cropped
 CASE_W = (1200, 300)   # case band, from 768 px: the same
 # The home frames as theme.css sizes them at the extremes they are served at (css px, width x height): the phone
-# frame is max(300px, 100vw x 300/412) tall, so at 320 px the drawing is cropped left and right; the wide frame is
-# clamp(300px, 35vw, 720px) tall, so at 768 px it is cropped left and right and at 2560 px top and bottom. No peak
-# mark or label is placed in a crop.
+# frame is max(300px, 100vw x 300/412) tall, so at 320 px the drawing is cropped left and right. Row R10: the wide
+# frame is 100vw / 2.4 tall from 768 to 1023 px; from 1024 px it takes the rest of the first screen, held between
+# 100vw / RATIO_MAX and 100vw / RATIO_MIN tall, so its proportion (width over height) is never outside RATIO_MIN to
+# RATIO_MAX: a frame of RATIO_MIN crops the drawing left and right, one of RATIO_MAX top and bottom. Only the
+# proportion of a frame counts here (visible). No peak mark or label is placed in a crop.
+RATIO_MIN, RATIO_MAX = 1.8, 2.6
 NARROW_FRAMES = ((320, 300),)
-WIDE_FRAMES = ((768, 300), (2560, 720))
+WIDE_FRAMES = ((RATIO_MIN * 1000, 1000), (RATIO_MAX * 1000, 1000))
+# Row R10: from 1024 px an orange square (the count and the stance) sits in the wide frame's top left corner, one
+# column of the five-column grid of project squares under it wide: left at the page's gutter (--gut: (100vw - --wrap)
+# / 2, at least 0), its side (100vw - 2 x --gut) / 5. No peak, label or count plate is placed under
+# it at any frame it is shown in: STANCE_WIDTHS (the ends of each --wrap step of theme.css, as (from, to, wrap)) at
+# RATIO_MIN, the drawing's own proportion and RATIO_MAX (the square's place in drawing units is monotone in the
+# proportion on each side of the drawing's own, and in the width inside each --wrap step, so the ends bound it).
+STANCE_WIDTHS = ((1024, 1919.99, 1440), (1920, 2560, 1680))
 # A drawing scales with the width of the screen, so its labels would shrink with it (a 1200-unit drawing on a 768 px
 # screen sets 9-unit text at 6.4 px). Each peak's label group (cross, code, count) is scaled about its cross by
 # theme.css (`.topo .lab { scale: var(--lab) }`, a step per width band) so the text is never under 11 px. Its label box
 # is placed at the largest step theme.css gives that drawing, so no step meets the plate or the frame's edge.
-LABEL_K = {"topo-n": 1.25, "topo-w": 1.75}
+LABEL_K = {"topo-n": 1.25, "topo-w": 1.95}
 EDGE = 6               # clear space between a label box and the visible edge, drawing units
 # The swell steps a core group can take (theme.css .topo .gNN sets --topo-grow to NN thousandths); safe_grow picks
 # each group's at build time from the drawing's own lines.
@@ -379,8 +392,8 @@ def _hits(box, rect):
 
 def _place(n, w, h, rng, margin, boxes=None, keep_out=None, safe=None):
     """n peak positions spread over the frame: best-candidate sampling (each new peak the farthest of 40
-    seeded candidates from those already placed), inside the margins. With `keep_out` (a rect) and `boxes` (each
-    peak's label box relative to its cross), a candidate whose label box meets the rect is never picked. With
+    seeded candidates from those already placed), inside the margins. With `keep_out` (a list of rects) and `boxes`
+    (each peak's label box relative to its cross), a candidate whose label box meets a rect is never picked. With
     `safe` (a rect) and `boxes`, every label box lies inside it: the part of the drawing every frame shows."""
     left, top, right, bottom = margin
     placed = []
@@ -396,9 +409,10 @@ def _place(n, w, h, rng, margin, boxes=None, keep_out=None, safe=None):
         for _ in range(40):
             x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
             dmin = min((math.hypot((x - a) / w, (y - b) / h) for a, b in placed), default=1.0)
-            if keep_out and boxes and _hits((x + boxes[i][0], y + boxes[i][1], x + boxes[i][2], y + boxes[i][3]),
-                                            keep_out):
-                fallback = fallback or (x, min(y, keep_out[1] - boxes[i][3]))
+            hit = [r for r in (keep_out or ()) if boxes and _hits(
+                (x + boxes[i][0], y + boxes[i][1], x + boxes[i][2], y + boxes[i][3]), r)]
+            if hit:
+                fallback = fallback or (x, min(y, hit[0][1] - boxes[i][3]))
                 continue
             if dmin > best:
                 best, pick = dmin, (x, y)
@@ -451,6 +465,29 @@ def ringed(x, y, rings, rect):
 # The Fig. 01 caption plate (theme.css .fig) sits on the terrain's bottom left: up to 74% of the frame wide and, on
 # a phone, two lines tall. No peak label is placed under it: a fraction of the width, a height in phone units.
 PLATE_W, PLATE_H = 0.8, 56
+
+
+def _grow(rect, gap):
+    return (rect[0] - gap, rect[1] - gap, rect[2] + gap, rect[3] + gap)
+
+
+def stance_box(w, h):
+    """Row R10: the part of a w x h wide home drawing the orange stance square can cover, drawing units: the union of its
+    place at every frame it is shown in (STANCE_WIDTHS at RATIO_MIN, w / h and RATIO_MAX; preserveAspectRatio xMidYMid
+    slice). No peak's label box meets it (home_terrain's fit, with LABEL_GAP round it)."""
+    box = None
+    for lo, hi, wrap in STANCE_WIDTHS:
+        for fw in (lo, hi):
+            gut = max(0.0, (fw - wrap) / 2)
+            side = (fw - 2 * gut) / 5
+            for r in (RATIO_MIN, w / h, RATIO_MAX):
+                fh = fw / r
+                k = max(fw / w, fh / h)
+                cx, cy = (w - fw / k) / 2, (h - fh / k) / 2
+                one = (cx + gut / k, cy, cx + (gut + side) / k, cy + side / k)
+                box = one if box is None else (min(box[0], one[0]), min(box[1], one[1]),
+                                               max(box[2], one[2]), max(box[3], one[3]))
+    return box
 
 
 def _heights(projects):
@@ -520,7 +557,8 @@ def _home_one(projects, w, h, base, cls, seed, label, frames):
     s = h / NARROW[1]
     hs = _heights(projects)
     plate = (0, h - PLATE_H * s, PLATE_W * w, h)
-    pos = _place(len(projects), w, h, rng, (36 * s, 46 * s, 36 * s, 64 * s), [label_box(p, k) for p in projects], plate,
+    keep_out = [plate] + ([_grow(stance_box(w, h), LABEL_GAP)] if cls.endswith("topo-w") else [])
+    pos = _place(len(projects), w, h, rng, (36 * s, 46 * s, 36 * s, 64 * s), [label_box(p, k) for p in projects], keep_out,
                  visible(w, h, frames))
     peaks = [(x, y, hh, (20 + hh * 30) * s, rng.uniform(0, 6.283), rng.uniform(0, 6.283))
              for (x, y), hh in zip(pos, hs)]
@@ -536,6 +574,7 @@ def _home_one(projects, w, h, base, cls, seed, label, frames):
     # row X30: every peak inside a closed contour that every frame shows whole, and no two label boxes (at the largest
     # step theme.css scales them to, so at every step: each box holds its cross, and a smaller step is inside it) meet
     fit = (all(ringed(x, y, rings, vis) for x, y, *_ in peaks[:len(projects)])
+           and not any(_hits(_at(boxes[i], peaks[i], 0), r) for i in range(len(projects)) for r in keep_out)
            and not any(_hits(_at(boxes[i], peaks[i], LABEL_GAP), _at(boxes[j], peaks[j], 0))
                        for i in range(len(projects)) for j in range(i + 1, len(projects))))
     marks = []
@@ -580,7 +619,8 @@ def home_terrain(projects, base=""):
     seed = _seed("home:" + ",".join(str(p["id"]) for p in projects))
     out = ""
     for (w, h), cls, frames in ((NARROW, "topo-home topo-n", NARROW_FRAMES), (WIDE, "topo-home topo-w", WIDE_FRAMES)):
-        # LAYOUTS seeded candidates; one that fits (every peak ringed, no two labels meeting: row X30) first, then the
+        # LAYOUTS seeded candidates; one that fits (every peak ringed, no two labels meeting: row X30; no label under
+        # the stance square or the plate: row R10) first, then the
         # one whose lines can swell most (its slowest core first, then the mean). Past LAYOUTS, more are tried, in
         # seed order, until one fits or LAYOUTS_MAX
         best = None

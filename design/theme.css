@@ -23,6 +23,11 @@
    @scroll .gallery
    @scroll .strip
    @scroll pre
+   A line clamp cuts its text by design only on the elements named here (verify.py, rule clipped; row R10: the line
+   in a home square, whose whole text is in the page; the first stat's label in a home square, cut at three lines so
+   a long label never pushes the kind and the name out of the square; its whole text is on the brief):
+   @clamp .project .line
+   @clamp .project .stat-label
    Inside the boxes named here no two text blocks touch: at least --rh-gap (16 px) between them, or on either side
    of a rule between them (verify.py, rule rhythm):
    @rhythm .sheet
@@ -32,10 +37,12 @@
    Class hooks (for C1 and the templates):
      layout      .bar .bar-home (.initials .bar-sub: the words after the initials, dropped under 340 px) .theme-switch  main  .band (edge to edge, 3 px rule under it)  .band > h2 (the band's
                  head bar)  .block (orange band)  .hero  .terrain-band (.case-terrain on a case page)  .fig .fig-n
+                 .first (the home's hero and terrain band: the first screen from 1024 px, row R10)  .stance-sq (.in-terrain
+                 .in-grid: the count and the stance as an orange square, row R10)
                  No text sits on a terrain: the hero is a band of its own; the .fig caption is a solid plate.
      type        .display (condensed black uppercase headline)  .hi (one orange word or number)  .big (block numeral)
                  .code .kind .label .at .source .count .unit (mono labels)  .line .summary .stance
-     lists       .projects > .project (row: a > .code .kind h3 p.line p.fact; .pending: div.row, no link, a.repo)  .more >
+     lists       .projects > .project (row: a > .code .kind h3 p.line p.fact; a square from 768 px, row R10; .pending: div.row, no link, a.repo)  .more >
                  .project-short  .stats (ruled cells: .value .stat-label; 2 across on a phone, 4 from 768 px)  .totals
                  .tiles (the method: li > .label p .code)  .links  .evidence  .checks  .timeline (.at)  .pager (.prev .next)
      case        nav.tabs (p.case-code, a.tab: BRIEF and DEEP DIVE, the current one aria-current)  .sheet > .cell (the
@@ -290,6 +297,22 @@ main { display: block; }
 .stance { margin: 0; padding-bottom: var(--s1); font: 700 clamp(12px, 8px + .55vw, 20px)/1.4 var(--mono); letter-spacing: .06em;
   text-transform: uppercase; max-width: 26em; }
 .stance .unit { font-size: inherit; }
+/* row R10: the count and the stance as one orange square (.block: its colours and its orange-on-orange guard). Two
+   copies, one shown at a time: from 1024 px .in-terrain, in the terrain's top left corner, one column of the project
+   squares under it wide (its left at --gut, as the grid's); from 768 to 1023 px .in-grid, the sixth square of the
+   grid. Below 768 px neither: the stance band above holds them, full width. Sized in its own width (cqi) */
+.stance-sq { display: none; container-type: inline-size; }
+.stance-sq .big { font-size: 50cqi; }
+.stance-sq .stance { max-width: none; padding: 0; font-size: max(11px, 5.4cqi); line-height: 1.35; }
+@media (min-width: 768px) {
+  .stance-band { display: none; }
+  .stance-sq { flex-direction: column; justify-content: space-between; aspect-ratio: 1; padding: clamp(12px, 1.2vw, 24px); }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .stance-sq.in-grid { display: flex; } }
+@media (min-width: 1024px) {
+  .stance-sq.in-terrain { display: flex; position: absolute; z-index: 1; top: 0; left: var(--gut);
+    width: calc((100% - 2 * var(--gut)) / 5); border: var(--band-rule) solid var(--ink); border-top: 0; }
+}
 
 /* ---------------------------------------------------------------- terrain */
 
@@ -306,8 +329,27 @@ main { display: block; }
 @media (min-width: 768px) {
   .topo-n { display: none !important; }
   .topo-w { display: block !important; }
-  .terrain-band .terrain { height: clamp(300px, 35vw, 720px); }
+  /* row R10: 100vw / 2.4 tall to 1023 px; from 1024 px the first screen sets it (.first, below). The drawing's
+     proportion bounds: tools/topo.py RATIO_MIN and RATIO_MAX */
+  .terrain-band .terrain { height: calc(100vw / 2.4); }
   .terrain-band.case-terrain .terrain { height: auto; aspect-ratio: 1200 / 300; }
+}
+/* row R10, the first screen from 1024 px: the headline on one line and the terrain taking the rest of the screen, so
+   the terrain ends at the fold and the project squares begin under it. CSS only: .first (the hero and the terrain
+   band) is at least the screen less the bar; the terrain band takes the room the hero leaves, held between
+   100vw / 2.6 and 100vw / 1.8 (plus its rule) so the drawing's proportion stays inside tools/topo.py's RATIO_MIN to
+   RATIO_MAX; on a screen taller than that, the hero takes the rest and its headline sits on the terrain. The
+   headline is set in the hero's width (cqi): the thesis is about 11.8 em wide in its face, so 100cqi / 12.6 keeps
+   it on one line with room to spare */
+@media (min-width: 1024px) {
+  .first { display: flex; flex-direction: column; min-height: calc(100vh - var(--bar-h));
+    min-height: calc(100svh - var(--bar-h)); }
+  .first > .hero { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end;
+    container-type: inline-size; }
+  .first > .hero > .display { font-size: calc(100cqi / 12.6); white-space: nowrap; }
+  .first > .terrain-band { flex: 100000 0 auto; display: flex; flex-direction: column;
+    min-height: calc(100vw / 2.6 + var(--band-rule)); max-height: calc(100vw / 1.8 + var(--band-rule)); }
+  .first > .terrain-band > .terrain { flex: 1 1 auto; height: auto; min-height: 0; }
 }
 /* the case band from 1920 px: the drawing keeps the width, its height stops at 480 px (the peak stays centred and in
    view; only lesser rises at the top and bottom are cut) */
@@ -327,7 +369,7 @@ main { display: block; }
    topo.LABEL_K, at which topo.py places the labels clear of the plate and the frame's edge */
 .topo .lab { scale: var(--lab); }
 .topo-n { --lab: 1.25; }
-.topo-w { --lab: 1.75; }
+.topo-w { --lab: 1.95; }
 @media (min-width: 460px) { .topo-n { --lab: 1.1; } }
 @media (min-width: 560px) { .topo-n { --lab: .9; } }
 @media (min-width: 1024px) { .topo-w { --lab: 1.45; } }
@@ -381,9 +423,16 @@ main { display: block; }
   font-stretch: 100%; text-transform: none; letter-spacing: 0; }
 .project .fact { margin: var(--s1) 0 0; font: 400 var(--t-label)/1.4 var(--mono); }
 .project .line + .fact { margin-top: var(--rh-gap); }
-.project .fact .value { font: inherit; font-weight: 700; color: inherit; background: none; display: inline; padding: 0;
-  text-transform: uppercase; }
+/* row R10: the first stat's value is a large orange number (the light theme: ink with X28's orange bar under it),
+   beside its label on a phone, over it in a square */
+.project .fact .value { font-family: var(--sans); font-weight: 900; font-stretch: 70%; font-size: clamp(32px, 26px + 1vw, 40px);
+  line-height: .9; color: var(--hi-fg); background: none; padding: 0; text-transform: uppercase; }
 .project .fact .stat-label { display: inline; margin: 0; font-size: inherit; text-transform: none; letter-spacing: 0; color: var(--quiet); }
+@media (max-width: 767px) {
+  .project .fact { display: flex; align-items: baseline; gap: var(--s3); }
+  .project .fact .value { flex: none; }
+  .project .fact .stat-label { min-width: 0; }
+}
 .project.pending > .row { padding-right: 0; }
 .project .repo { margin-top: var(--s2); font: 700 var(--t-label)/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .project .repo::after { content: " \2197"; }
@@ -405,23 +454,56 @@ main { display: block; }
   text-decoration: none; }
 .project-short h3 { margin: 0; font-size: 22px; font-stretch: 75%; }
 .project-short .line { flex-basis: 100%; margin: 0; max-width: var(--measure); }
+/* row R10: from 768 px the projects are squares, one link each to the brief: three across to 1023 px with the stance
+   square as the sixth (.stance-sq.in-grid), five across from 1024 px, the grid inside the page's gutter (--gut), no
+   Work heading. In a square, top to bottom: the code and the arrow, the first stat's value over its label, the line
+   cut to two lines with an ellipsis (its whole text is in the page, read by a screen reader and on the phone's list;
+   named for the clipped rule at the top of this file), then the kind and the name at the foot. Set in the square's own width (cqi), so every
+   square holds the same at every width; the source order stays the phone's (code, kind, name, line, stat) */
 @media (min-width: 768px) {
-  .project > a, .project > .row { display: grid; grid-template-columns: 4.5em minmax(0, 1.6fr) minmax(0, 1fr);
-    grid-template-areas: "code name kind" "code name line" "code name fact" "code name repo"; align-items: start; column-gap: var(--s5);
-    padding-right: 72px; }
-  .project.pending > .row { padding-right: 72px; }
-  .project .code { grid-area: code; justify-self: start; margin-top: .4em; }
-  .project h3 { grid-area: name; align-self: start; }
-  .project .kind { grid-area: kind; margin-top: .4em; }
-  .project .line { grid-area: line; }
-  .project .fact { grid-area: fact; }
-  .project .repo { grid-area: repo; justify-self: start; }
-  .project, .project-short { padding-top: var(--s4); padding-bottom: var(--s4); }
+  #work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 var(--gut); }
+  #work > h2 { display: none; }
+  #work > .projects { display: contents; }
+  #work > .more { grid-column: 1 / -1; margin: 0; }
+  .project { aspect-ratio: 1; min-width: 0; padding: 0; container-type: inline-size; border-bottom: 0;
+    border-right: var(--row-rule) solid var(--ink); }
+  .project:nth-child(3n) { border-right-color: transparent; }   /* kept, unseen: every square the same inner width */
+  .project:nth-child(-n+3) { border-bottom: var(--row-rule) solid var(--ink); }
+  .project > a, .project > .row { display: grid; height: 100%; padding: max(12px, 6cqi); column-gap: var(--s2);
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "code arrow" "fact fact" "line line" ". ." "kind kind" "name name"; align-items: start; }
+  /* the arrow sits in the square's top right corner, out of the grid's rows, so the first row is the code's height
+     and the room under it goes to the rhythm (below) */
+  .project > a::after { position: absolute; top: max(12px, 6cqi); right: max(12px, 6cqi); transform: none; font-size: 11cqi; }
+  .project .code { grid-area: code; justify-self: start; margin: 0; }
+  .project .fact { grid-area: fact; margin: var(--sq-top) 0 0; }
+  .project .fact .value { display: block; font-size: 15cqi; line-height: .8; }
+  .project .fact .stat-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+    margin-top: 1.5cqi; font-size: max(11px, 5.4cqi); line-height: 1.25; }
+  .project .line { grid-area: line; margin: var(--sq-gap) 0 0; min-height: min-content; max-width: none; font-size: max(14px, 6.4cqi); line-height: 1.25;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .project .line + .fact { margin-top: var(--sq-top); }
+  .project .kind { grid-area: kind; margin: var(--sq-gap) 0 0; }
+  .project h3 { grid-area: name; margin: 1cqi 0 0; font-size: 8cqi; line-height: .95; }
+  /* the rhythm in a square (row R10): the code to the number (--sq-top), the stat's label to the line and the line to
+     the kind (--sq-gap) are at least --rh-gap (16 px); the line to the kind takes the room left over on top of it. The
+     number over its label and the kind over the name are one unit each, set tight by design. Declared exemption,
+     measured: a three-line stat label (rstr's today; the label is cut at three, @clamp above) with the number, two
+     lines of `line`, the kind and the name leaves a square 205 px wide (1024 px screens) about 27 px for the three
+     gaps together, one 256 px wide (1280) about 44, one 288 px wide (1440) about 53. So, by the square's inner width:
+     under 248 px all three are --s2 (8 px, half the rhythm); from 248 to 275 px the code to the number is 8 and the
+     other two 16; from 276 px all three are 16 */
+  .project { --sq-top: var(--s2); --sq-gap: var(--s2); }
+  .project .repo { grid-column: 1 / -1; justify-self: start; }
+  .project.pending > .row { display: flex; flex-direction: column; padding: max(12px, 6cqi); }
+  .project-short { padding-top: var(--s4); padding-bottom: var(--s4); }
 }
-/* 768 to 1023 px: the third column would hold the line at about 30 characters, so the code, name and kind keep one
-   line and the line and the stat run under the name and the kind, held to the measure */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .project > a { grid-template-areas: "code name kind" ". line line" ". fact fact"; }
+@container (min-width: 248px) { .project > a, .project > .row { --sq-gap: var(--rh-gap); } }
+@container (min-width: 276px) { .project > a, .project > .row { --sq-top: var(--rh-gap); } }
+@media (min-width: 1024px) {
+  #work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .project:nth-child(n) { border-right: var(--row-rule) solid var(--ink); border-bottom: 0; }
+  .project:last-child { border-right-color: transparent; }
 }
 
 /* ---------------------------------------------------------------- stats and totals */
@@ -1284,7 +1366,7 @@ cite + .role { display: block; }
    before (screenshots compared pixel for pixel). */
 .value { background: none; text-decoration: underline var(--hi-bg); text-decoration-thickness: max(4px, .1em);
   text-underline-offset: .1em; text-decoration-skip-ink: none; }
-.project .fact .value, .block .value { text-decoration: none; }
+.block .value { text-decoration: none; }   /* row R10: a home row's number takes the bar too (it was mono text before) */
 .viz-timeline .num-bg { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.15); }
 .project .code, .fig-n { padding: 0 4px; margin-left: -2px; margin-right: -2px; }
 figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--s1) - 2px); }

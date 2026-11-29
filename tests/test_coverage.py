@@ -23,6 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 import coverage  # noqa: E402
+import verify  # noqa: E402
 import viz  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
@@ -864,7 +865,9 @@ class Browser(unittest.TestCase):
 
     # ---------------------------------------------------------------- the home's rows (row R9)
 
-    HOME_ROWS_MAX = 1150   # row R9: the Work band, its head bar and the five rows, at most this tall at 412 px
+    # row R9: the Work band, its head bar and the five rows, at most this tall at 412 px (1150 under R9; row R10 makes
+    # each first stat a large number beside its label and sets the phone list's ceiling at 1250)
+    HOME_ROWS_MAX = 1250
     HOME_JS = """() => {
       const r = e => e.getBoundingClientRect(), band = document.querySelector('#work');
       const rows = [...band.querySelectorAll('ul.projects > li')];
@@ -912,8 +915,8 @@ class Browser(unittest.TestCase):
                 f"{self.HOME_ROWS_MAX}" for (w, s), m in measured.items() if m["band"] > self.HOME_ROWS_MAX]
 
     def test_the_home_rows_within_their_height(self):
-        """Row R9: at 412 px the Work band (its head bar and the five rows, as R9's 765 px before was measured) is at
-        most 1150 px in both themes and in the fallback faces; the heights are written to stderr. The five rows
+        """Rows R9 and R10: at 412 px the Work band (its head bar and the five rows, as R9's 765 px before was measured)
+        is at most 1250 px (R10; 1150 under R9) in both themes and in the fallback faces; the heights are written to stderr. The five rows
         themselves are less (the band less its head bar)."""
         seen = {}
         for face in FACES:
@@ -928,7 +931,7 @@ class Browser(unittest.TestCase):
 
     def test_the_home_ceiling_catches_a_taller_row(self):
         """The failing proof of the ceiling: each row's line said three times (as a longer `line` would be) takes the
-        band past 1150 px at 412, and the same check reports it."""
+        band past 1250 px at 412, and the same check reports it."""
         spoil = "document.querySelectorAll('ul.projects .line').forEach(p => p.textContent = (p.textContent + ' ').repeat(3))"
         found = self.over_ceiling(self.home([412], spoil=spoil))
         self.assertEqual(len(found), 1, found)
@@ -942,6 +945,262 @@ class Browser(unittest.TestCase):
             for ln in m["lines"]:
                 self.assertGreaterEqual(ln["fs"], 14, f"{width} px: the line is {ln['fs']} px")
                 self.assertLessEqual(ln["most"], 75, f"{width} px: a line of {ln['most']} characters")
+
+    # ---------------------------------------------------------------- the home, second cut (row R10)
+
+    FOLD_SIZES = ((1280, 800), (1440, 900), (1920, 1080))   # the hero ends at the fold at these screens
+    SQUARE_WIDTHS = (1024, 1280, 1440, 1920, 2560)           # the projects are one row of square links
+    FOLD_SLACK = 8        # px: the terrain's bottom edge within this of the fold
+    SQUARE_SLACK = 1      # px: a square's width and height differ by at most this
+    PAGE_MAX_1440 = 2400  # px: the home at 1440 by 900 (3153 on 29 Nov 2026, before R10)
+    R10_JS = """() => {
+      const R = e => e.getBoundingClientRect(), shown = e => e && getComputedStyle(e).display !== 'none';
+      const hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
+      const h1 = document.querySelector('.hero h1'), fs = parseFloat(getComputedStyle(h1).fontSize);
+      const terrain = R(document.querySelector('.terrain')), work = R(document.querySelector('#work'));
+      const sq = document.querySelector('.stance-sq.in-terrain'), fig = document.querySelector('.terrain-band .fig');
+      const svg = [...document.querySelectorAll('.terrain svg.topo')].find(shown);
+      const covers = [shown(sq) ? R(sq) : null, R(fig)].filter(Boolean);
+      const peaks = [...svg.querySelectorAll('.pk')].map(a => {
+        const r = R(a);
+        return {name: a.getAttribute('aria-label'), inside: r.left >= terrain.left - .5 && r.right <= terrain.right + .5 &&
+                r.top >= terrain.top - .5 && r.bottom <= terrain.bottom + .5, covered: covers.some(c => hit(r, c))};
+      });
+      const squares = [...document.querySelectorAll('#work > .projects > .project')].map(li => {
+        const r = R(li), a = li.querySelector(':scope > a, :scope > .row'), cs = getComputedStyle(a);
+        const box = {left: r.left + parseFloat(cs.paddingLeft) - 1, right: r.right - parseFloat(cs.paddingRight) + 1,
+                     top: r.top + parseFloat(cs.paddingTop) - 1, bottom: r.bottom - parseFloat(cs.paddingBottom) + 1};
+        // each text block of the square (the code, the kind, the name, the line, the stat's value and label) and the
+        // arrow: inside the square's padding box (the code's orange block may reach 2 px past it, X28), none on another
+        const parts = [...a.querySelectorAll('.code, .kind, h3, .line, .value, .stat-label')].map(e => ({c: e.className || e.tagName, r: R(e)}));
+        const arrow = getComputedStyle(a, '::after');
+        const out = parts.filter(p => p.r.left < box.left - 2 || p.r.right > box.right + 2 || p.r.top < box.top - 2 ||
+                                      p.r.bottom > box.bottom + 2).map(p => p.c);
+        const over = [];
+        for (let i = 0; i < parts.length; i++)
+          for (let j = i + 1; j < parts.length; j++)
+            if (parts[i].r.width && parts[j].r.width && hit(parts[i].r, parts[j].r)) over.push(parts[i].c + ' / ' + parts[j].c);
+        const line = li.querySelector('.line'), lcs = getComputedStyle(line);
+        const lab = li.querySelector('.stat-label'), scs = getComputedStyle(lab);
+        const top = e => R(li.querySelector(e)).top, bot = e => R(li.querySelector(e)).bottom;
+        return {w: r.width, h: r.height, out, over, arrow: arrow.content, line: line.textContent,
+                lines: Math.round(line.clientHeight / parseFloat(lcs.lineHeight)), cut: line.scrollHeight > line.clientHeight + 1,
+                clamp: parseInt(lcs.webkitLineClamp) || 0,
+                inner: li.clientWidth, gaps: {code_value: top('.value') - bot('.code'), label_line: top('.line') - bot('.stat-label'),
+                                              line_kind: top('.kind') - bot('.line')},
+                label: {clamp: parseInt(scs.webkitLineClamp) || 0, lines: Math.round(lab.clientHeight / parseFloat(scs.lineHeight)),
+                        cut: lab.scrollHeight > lab.clientHeight + 1}};
+      });
+      return {fold: innerHeight, page: document.documentElement.scrollHeight, h1: R(h1).height / fs,
+              terrainBottom: terrain.bottom, workTop: work.top, heading: shown(document.querySelector('#work > h2')),
+              band: shown(document.querySelector('.stance-band')), square: shown(sq) ? [R(sq).left, R(sq).top, R(sq).width, R(sq).height] : null,
+              first: squares.length ? R(document.querySelector('#work .project')).left : null, peaks, squares};
+    }"""
+
+    def r10(self, sizes, schemes=("light", "dark"), spoil=""):
+        """{(width, height, scheme): what R10_JS measures on the home, from the top}; `spoil` a script run first."""
+        out = {}
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for scheme in schemes:
+                    for width, height in sizes:
+                        ctx = b.new_context(viewport={"width": width, "height": height}, color_scheme=scheme)
+                        page = ctx.new_page()
+                        page.goto(f"{self.base}/")
+                        page.evaluate("document.fonts.ready.then(() => true)")
+                        if spoil:
+                            page.evaluate(spoil)
+                        out[width, height, scheme] = page.evaluate(self.R10_JS)
+                        ctx.close()
+            finally:
+                b.close()
+        return out
+
+    def fold_faults(self, measured):
+        bad = []
+        for (w, h, s), m in measured.items():
+            at = f"{w} x {h} {s}"
+            if abs(m["fold"] - m["terrainBottom"]) > self.FOLD_SLACK:
+                bad.append(f"{at}: the terrain ends at {m['terrainBottom']:.1f} px, the fold is {m['fold']}")
+            if m["workTop"] < m["terrainBottom"] - .5:
+                bad.append(f"{at}: the squares begin at {m['workTop']:.1f} px, above the terrain's end")
+            if m["h1"] > 1.5:
+                bad.append(f"{at}: the headline is {m['h1']:.2f} of its size tall, more than one line")
+            bad += [f"{at}: the peak {k['name']} is " + ("covered" if k["covered"] else "clipped")
+                    for k in m["peaks"] if k["covered"] or not k["inside"]]
+        return bad
+
+    def square_faults(self, measured):
+        bad = []
+        for (w, h, s), m in measured.items():
+            for n, q in enumerate(m["squares"], 1):
+                at = f"{w} px {s}, square {n}"
+                if abs(q["w"] - q["h"]) > self.SQUARE_SLACK:
+                    bad.append(f"{at}: {q['w']:.1f} x {q['h']:.1f}, not square")
+                bad += [f"{at}: {c} runs out of the square" for c in q["out"]]
+                bad += [f"{at}: {c} overlap" for c in q["over"]]
+        return bad
+
+    def test_the_hero_ends_at_the_fold(self):
+        """Row R10: at 1280 x 800, 1440 x 900 and 1920 x 1080, in both themes, the headline is one line, the terrain's
+        bottom edge is within 8 px of the fold, the squares begin under it, and every peak (cross, code, count plate) is
+        inside the terrain and under neither the orange stance square nor the Fig. 01 plate; the stance square sits on
+        the first square's column, at the terrain's top, as wide as a square. No script: the page's only scripts are the
+        theme's (templates/base.html), and the home's layout reads none."""
+        m = self.r10(self.FOLD_SIZES)
+        self.assertEqual(self.fold_faults(m), [])
+        for (w, h, s), v in m.items():
+            self.assertFalse(v["band"], (w, s))
+            left, top, side, tall = v["square"]
+            self.assertAlmostEqual(left, v["first"], delta=.5)
+            self.assertAlmostEqual(side, v["squares"][0]["w"], delta=1)
+            self.assertAlmostEqual(side, tall, delta=1)
+            self.assertEqual(len(v["peaks"]), len(build.load_toml(ROOT / "site.toml")["featured"]))
+        sys.stderr.write("\nHome first screen (terrain end vs fold): %s\n" % ", ".join(
+            f"{w}x{h} {s} {v['terrainBottom']:.1f}/{v['fold']}" for (w, h, s), v in sorted(m.items())))
+
+    def test_the_fold_check_catches_a_short_terrain(self):
+        """The failing proof: without the first screen's height the terrain stops short of the fold, a wider headline
+        breaks onto two lines, and a peak under the stance square is reported."""
+        spoil = ("document.querySelector('.first').style.minHeight = '0';"
+                 "document.querySelector('.hero h1').style.fontSize = '200px';"
+                 "document.querySelector('.hero h1').style.whiteSpace = 'normal';"
+                 "const sq = document.querySelector('.stance-sq.in-terrain'); sq.style.width = '100%';")
+        found = self.fold_faults(self.r10([(1440, 900)], ("dark",), spoil))
+        self.assertTrue(any("the fold is 900" in f for f in found), found)
+        self.assertTrue(any("more than one line" in f for f in found), found)
+        self.assertTrue(any("is covered" in f for f in found), found)
+
+    def test_the_squares_are_square(self):
+        """Row R10: at 1024, 1280, 1440, 1920 and 2560 px, in both themes, the five projects are one row of squares
+        (width and height within 1 px), each one link to the brief, with no text running out of a square or over
+        another text of it; no Work heading; the arrow is drawn; a `line` longer than two lines is cut to two by a line
+        clamp (an ellipsis) and its whole text is in the page. At 1440 x 900 the page is at most 2400 px tall."""
+        m = self.r10([(w, 900) for w in self.SQUARE_WIDTHS])
+        self.assertEqual(self.square_faults(m), [])
+        lines = {pid: tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))["line"] for pid in CASES}
+        for (w, h, s), v in m.items():
+            self.assertFalse(v["heading"], (w, s))
+            tops = {round(q["w"]) for q in v["squares"]}
+            self.assertEqual(len(tops), 1, (w, s, tops))
+            for q in v["squares"]:
+                self.assertEqual(q["arrow"], '"↗"')
+                self.assertEqual(q["clamp"], 2)
+                self.assertLessEqual(q["lines"], 2)
+                self.assertIn(coverage.norm(q["line"]), [coverage.norm(coverage.plain(t)) for t in lines.values()])
+        heights = {s: v["page"] for (w, h, s), v in m.items() if w == 1440}
+        for s, height in heights.items():
+            self.assertLessEqual(height, self.PAGE_MAX_1440, s)
+        sys.stderr.write("\nHome squares: %s; page at 1440 x 900: %s\n" % (
+            ", ".join(f"{w} {s} {v['squares'][0]['w']:.1f}x{v['squares'][0]['h']:.1f}" for (w, h, s), v in sorted(m.items())),
+            ", ".join(f"{s} {x}" for s, x in sorted(heights.items()))))
+
+    def test_the_square_check_catches_a_long_name(self):
+        """The failing proof: a name many times as long, which no square holds, runs into the text above it; a square
+        stretched taller than wide is reported."""
+        spoil = "const h = document.querySelector('#work .project h3'); h.textContent = (h.textContent + ' ').repeat(8);"
+        found = self.square_faults(self.r10([(1280, 800)], ("light",), spoil))
+        self.assertTrue(any("square 1: H3 / line overlap" in f for f in found), found)
+        spoil = "document.querySelector('#work .project').style.aspectRatio = '1 / 1.2';"
+        found = self.square_faults(self.r10([(1280, 800)], ("light",), spoil))
+        self.assertTrue(any("square 1: 256.0 x 307.2, not square" in f for f in found), found)
+
+    # the rhythm in a square (design/theme.css, --sq-top and --sq-gap): by the square's inner width, the least gap
+    # between the code and the number, the stat's label and the line, the line and the kind; under 248 px and from 248
+    # to 275 px the declared exemption (half the rhythm, 8 px), from 276 px the rhythm (16 px)
+    def square_rhythm(self, inner):
+        half, full = 8, 16
+        if inner >= 276:
+            return {"code_value": full, "label_line": full, "line_kind": full}
+        if inner >= 248:
+            return {"code_value": half, "label_line": full, "line_kind": full}
+        return {"code_value": half, "label_line": half, "line_kind": half}
+
+    def rhythm_faults(self, measured):
+        bad = []
+        for (w, h, s), m in measured.items():
+            for n, q in enumerate(m["squares"], 1):
+                for k, least in self.square_rhythm(q["inner"]).items():
+                    if q["gaps"][k] < least - .5:
+                        bad.append(f"{w} px {s}, square {n}: {k} {q['gaps'][k]:.1f} px, under {least}")
+        return bad
+
+    def test_the_square_keeps_the_rhythm(self):
+        """Row R10 (fix): in every square at 1024, 1280, 1440, 1920 and 2560 px, in both themes, the stat's label to the
+        line and the line to the kind are at least 16 px apart from a square 248 px wide inside (8 px under it, the
+        declared exemption: a three-line label leaves no more at 1024), the code to the number 16 px from 276 px (8 under
+        it); the gaps are written to stderr."""
+        m = self.r10([(w, 900) for w in self.SQUARE_WIDTHS])
+        self.assertEqual(self.rhythm_faults(m), [])
+        self.assertTrue(all(q["inner"] >= 276 for (w, h, s), v in m.items() if w >= 1440 for q in v["squares"]))
+        sys.stderr.write("\nSquare gaps (code-value / label-line / line-kind, least of five): %s\n" % ", ".join(
+            f"{w} {s} " + " / ".join(f"{min(q['gaps'][k] for q in v['squares']):.1f}" for k in ("code_value", "label_line", "line_kind"))
+            for (w, h, s), v in sorted(m.items())))
+
+    def test_the_rhythm_check_catches_a_tight_square(self):
+        """The failing proof: the line and the kind set with no margin, at 1440 (where 16 px is due) and at 1024 (where
+        8 px is), are reported."""
+        spoil = ("document.querySelectorAll('#work .project .line, #work .project .kind')"
+                 ".forEach(e => e.style.marginTop = '0');")
+        found = self.rhythm_faults(self.r10([(1440, 900), (1024, 900)], ("dark",), spoil))
+        self.assertTrue(any(f.startswith("1440 px dark, square 1: label_line") and "under 16" in f for f in found), found)
+        self.assertTrue(any(f.startswith("1024 px dark, square 1: label_line") and "under 8" in f for f in found), found)
+
+    def test_the_stat_label_is_cut_at_three_lines(self):
+        """Row R10 (fix): in a square the first stat's label is cut at three lines by a declared line clamp (@clamp
+        .project .stat-label), so a label four times as long leaves the kind and the name inside the square at 1024 px,
+        the narrowest square, and the rhythm held; without the clamp the same label pushes them out (the failing proof)."""
+        self.assertIn(".project .stat-label", verify.clamp_boxes(self.site))
+        long = "document.querySelectorAll('#work .project .stat-label').forEach(e => e.textContent = (e.textContent + ' ').repeat(4));"
+        m = self.r10([(1024, 900)], ("light",), long)
+        self.assertEqual(self.square_faults(m) + self.rhythm_faults(m), [])
+        for q in m[1024, 900, "light"]["squares"]:
+            self.assertEqual(q["label"]["clamp"], 3)
+            self.assertEqual(q["label"]["lines"], 3)
+            self.assertTrue(q["label"]["cut"])
+        unclamped = long + "document.querySelectorAll('#work .project .stat-label').forEach(e => e.style.webkitLineClamp = 'none');"
+        found = self.square_faults(self.r10([(1024, 900)], ("light",), unclamped))
+        self.assertTrue(any("runs out of the square" in f or "overlap" in f for f in found), found)
+
+    def test_the_phone_keeps_the_list(self):
+        """Row R10: below 768 px the R9 list stays (one row each, the Work heading, the stance band full width), with
+        each first stat a large number beside its label; at 412 x 915 the headline and the terrain end above the fold.
+        From 768 to 1023 px the squares are three across and the stance square is the sixth."""
+        m = self.r10([(412, 915)], ("light", "dark"))
+        for k, v in m.items():
+            self.assertLessEqual(v["terrainBottom"], 915, k)
+            self.assertTrue(v["heading"] and v["band"], k)
+            self.assertIsNone(v["square"], k)
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                ctx = b.new_context(viewport={"width": 412, "height": 915})
+                page = ctx.new_page()
+                page.goto(f"{self.base}/")
+                page.evaluate("document.fonts.ready.then(() => true)")
+                side = page.evaluate("""() => [...document.querySelectorAll('#work .project .fact')].map(f => {
+                  const v = f.querySelector('.value').getBoundingClientRect(), l = f.querySelector('.stat-label').getBoundingClientRect();
+                  return [parseFloat(getComputedStyle(f.querySelector('.value')).fontSize), l.left >= v.right, l.top < v.bottom];
+                })""")
+                self.assertTrue(side)
+                for fs, beside, level in side:
+                    self.assertGreaterEqual(fs, 30)
+                    self.assertTrue(beside and level, side)
+                page.set_viewport_size({"width": 820, "height": 1180})
+                grid = page.evaluate("""() => {
+                  const R = e => e.getBoundingClientRect();
+                  const items = [...document.querySelectorAll('#work .project'), document.querySelector('.stance-sq.in-grid')];
+                  return items.map(e => [Math.round(R(e).left), Math.round(R(e).top), R(e).width, R(e).height]);
+                }""")
+                ctx.close()
+            finally:
+                b.close()
+        self.assertEqual(len({t for _, t, _, _ in grid}), 2)
+        self.assertEqual(sum(1 for _, t, _, _ in grid if t == grid[0][1]), 3)
+        self.assertEqual(grid[-1][1], grid[3][1])      # the stance square closes the second row
+        for _, _, w, h in grid:
+            self.assertAlmostEqual(w, h, delta=1)
 
     def test_no_sideways_scroll(self):
         with sync_playwright() as p:

@@ -13,7 +13,10 @@ The rules, by id:
              page (a table in a box that scrolls included) unless it is a declared scroll frame: a diagram's
              figure.diagram .frame, or a selector the site's theme.css names in a comment line `@scroll <selector>`
   clipped    no clipped text: no text runs out of an ancestor that clips it (overflow hidden or clip, an ellipsis,
-             a line clamp), and no SVG <text> runs out of its <svg>
+             a line clamp), and no SVG <text> runs out of its <svg>. Row R10: a line clamp (-webkit-line-clamp, which
+             ends the last line it shows in an ellipsis) on an element the site's theme.css names in a comment line
+             `@clamp <selector>` is cut by design, its whole text in the page: the text inside it is not measured
+             against it (nor against its own overflow, which the clamp needs), only against the ancestors above it
   images     every <img> loads (lazy ones are made eager and decoded) and no image request fails
   contrast   text on its ground at least 4.5:1, measured from the computed colours: the text colour at the
              element's opacity over the stack of its ancestors' background colours, in tools/contrast.py's WCAG 2
@@ -233,6 +236,8 @@ for (const n of textNodes(document.body)) {
   for (let a = el; a && a !== de; a = a.parentElement) {
     const cs = getComputedStyle(a);
     const hx = ['hidden', 'clip'].includes(cs.overflowX), hy = ['hidden', 'clip'].includes(cs.overflowY);
+    const declared = parseInt(cs.webkitLineClamp) > 0 && arg.clamp.some(s => { try { return a.matches(s); } catch (x) { return false; } });
+    if (declared) continue;
     if (cs.textOverflow === 'ellipsis' && a.scrollWidth > a.clientWidth + 1 && hx) {
       out.clipped.push(`${sel(a)}: "${a.textContent.trim().slice(0, 40)}" is cut with an ellipsis`); break; }
     if (parseInt(cs.webkitLineClamp) > 0 && a.scrollHeight > a.clientHeight + 1) {
@@ -621,6 +626,16 @@ def scroll_frames(site):
     return [s.strip() for s in NAMED_SCROLL.findall(css.read_text(encoding="utf-8"))] if css.exists() else []
 
 
+NAMED_CLAMP = re.compile(r"@clamp\s+([^*\n]+?)\s*(?:\*/|$)", re.M)
+
+
+def clamp_boxes(site):
+    """[selector]: the elements whose line clamp cuts their text by design (clipped rule, row R10), in theme.css comment
+    lines `@clamp <selector>`."""
+    css = pathlib.Path(site) / "theme.css"
+    return [s.strip() for s in NAMED_CLAMP.findall(css.read_text(encoding="utf-8"))] if css.exists() else []
+
+
 NAMED_RHYTHM = re.compile(r"@rhythm\s+([^*\n]+?)\s*(?:\*/|$)", re.M)
 
 
@@ -685,7 +700,8 @@ def check_page(browser, base, path, width, theme, switch, named=()):
                 found["measure"].append(f"the web font {fam} did not load: lines would be counted in a fallback face")
         mins, scroll = (named["min"], named["scroll"]) if isinstance(named, dict) else (named, [])
         rhythm = named.get("rhythm", []) if isinstance(named, dict) else []
-        args = {"measure": MEASURE, "minPx": MIN_PX, "named": [list(x) for x in mins], "scroll": scroll,
+        clamp = named.get("clamp", []) if isinstance(named, dict) else []
+        args = {"measure": MEASURE, "minPx": MIN_PX, "named": [list(x) for x in mins], "scroll": scroll, "clamp": clamp,
                 "shotMin": SHOT_MIN, "rhythm": rhythm, "rhythmMin": RHYTHM_MIN, "chainMax": CHAIN_MAX_H}
         lay = page.evaluate(LAYOUT, args)
         for k, v in lay.pop("n").items():
@@ -885,7 +901,8 @@ def run(site, widths=WIDTHS, themes=THEMES, browser=None, pages=None, allow_empt
     for page, d in static:
         if pages is None or page in pages:
             fails.append({"page": page, "width": None, "theme": None, "via": "static", "rule": "hosts", "detail": d})
-    named = {"min": named_minimums(site), "scroll": scroll_frames(site), "rhythm": rhythm_boxes(site)}
+    named = {"min": named_minimums(site), "scroll": scroll_frames(site), "rhythm": rhythm_boxes(site),
+             "clamp": clamp_boxes(site)}
     own = None
     try:
         if browser is None:

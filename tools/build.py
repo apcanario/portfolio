@@ -648,6 +648,10 @@ def home(site, projects, topo):
         "thesis": thesis_html(site.get("thesis", "")),
         "stance": inline(site.get("stance", "")),
         "count": f"{len(projects):02d}",
+        # row R10: the count and the stance as one orange square: in the terrain's top left corner from 1024 px, the
+        # sixth square of the grid from 768 to 1023 (theme.css shows one at a time; below 768 the band above shows)
+        "stance_sq": (f'<span class="big count">{len(projects):02d}</span>'
+                      f'<p class="stance"><span class="unit">projects.</span> {inline(site.get("stance", ""))}</p>'),
         "shown": f"{len(featured):02d} / {len(projects):02d}",
         "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
         "projects": "".join(project_row(p, site) for p in featured),

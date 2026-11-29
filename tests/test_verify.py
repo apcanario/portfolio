@@ -119,6 +119,15 @@ class Verify(unittest.TestCase):
                         [f["detail"] for f in fails])
         self.assertEqual(self.run_on(FIX / "pass" / "collide-clear"), [])
 
+    def test_declared_line_clamp(self):
+        """Row R10, rule clipped: a paragraph cut to two lines by a line clamp fails, naming the clamp; the same paragraph
+        named in theme.css (`@clamp .cut`) passes, and only a selector named there is read."""
+        fails = self.run_on(FIX / "fail" / "clipped-clamp-undeclared")
+        self.assertTrue(fails and all("is cut by a line clamp" in f["detail"] for f in fails), fails)
+        self.assertEqual(verify.clamp_boxes(FIX / "pass" / "clipped-clamp-declared"), [".cut"])
+        self.assertEqual(verify.clamp_boxes(FIX / "pass" / "all"), [])
+        self.assertEqual(self.run_on(FIX / "pass" / "clipped-clamp-declared"), [])
+
     def test_chain_height_and_labels(self):
         """Row R6, rule diagram: a chain past viz.CHAIN_MAX_H units fails, naming its height; the eight-role chain of
         groovebox's length passes at 320 px; the same chain drawn smaller than its units (labels under 11 px) fails

@@ -483,6 +483,8 @@ class Uses(unittest.TestCase):
             for band in re.findall(r'<section class="band terrain-band[^"]*">(.*?)</section>', text, re.S):
                 rest = re.sub(r'<div class="terrain"><svg class="topo.*?</svg>(?:<svg class="topo.*?</svg>)?</div>', "", band, flags=re.S)
                 rest = re.sub(r'<p class="fig">.*?</p>', "", rest, flags=re.S)
+                # row R10: the orange stance square, a solid plate like the caption's (topo.py keeps every peak clear)
+                rest = re.sub(r'<div class="block stance-sq in-terrain">.*?</div>', "", rest, flags=re.S)
                 self.assertEqual(rest.strip(), "", f"{name}: something besides the drawing in a terrain band")
             for hero in re.findall(r'<section class="band hero[^"]*">(.*?)</section>', text, re.S):
                 self.assertNotIn("topo", hero, name)
@@ -618,10 +620,11 @@ class LabelsInView(unittest.TestCase):
     def test_every_peak_mark_and_label_inside_the_frame(self):
         """The drawn home and the fixture: every peak's label box (cross, code, count plate) lies inside the part of
         its drawing that the frame shows at 320, 360 and 412 px (phone; theme.css: max(300px, 100vw x 300/412) tall,
-        slice) and at 768 to 2560 px (wide: clamp(300px, 35vw, 720px)), with EDGE to spare, at the largest scale
-        theme.css sets the label group to (topo.LABEL_K)."""
+        slice) and at 768 to 2560 px (wide, row R10: 100vw / 2.4 tall to 1023 px, then between 100vw / 2.6 and
+        100vw / 1.8), with EDGE to spare, at the largest scale theme.css sets the label group to (topo.LABEL_K)."""
         frames = {topo.NARROW: [(320, 300), (360, 300), (412, 300)],
-                  topo.WIDE: [(768, 300), (1200, 420), (1920, 672), (2560, 720)]}
+                  topo.WIDE: [(768, 320), (1023, 426.25), (1024, 1024 / 2.6), (1024, 1024 / 1.8), (1440, 1440 / 2.6),
+                              (1440, 1440 / 1.8), (2560, 2560 / 2.6), (2560, 2560 / 1.8)]}
         ks = {topo.NARROW: topo.LABEL_K["topo-n"], topo.WIDE: topo.LABEL_K["topo-w"]}
         site = build.load_toml(ROOT / "site.toml")
         real = build.terrain_input(build.load_projects(ROOT / "content", site))
@@ -641,6 +644,47 @@ class LabelsInView(unittest.TestCase):
                         self.assertLessEqual(box[2], w - cx - topo.EDGE + 1e-6, (p["id"], fw))
                         self.assertGreaterEqual(box[1], cy + topo.EDGE - 1e-6, (p["id"], fw))
                         self.assertLessEqual(box[3], h - cy - topo.EDGE + 1e-6, (p["id"], fw))
+
+
+class StanceClear(unittest.TestCase):
+    """Row R10: from 1024 px the orange stance square covers the wide drawing's top left corner; no peak's label box
+    (cross, code, count plate, at the largest label step) meets the part of the drawing it covers at any frame it is
+    shown in, on the drawn home and the fixture; theme.css holds the frame to topo's proportions."""
+
+    def test_no_peak_under_the_stance_square(self):
+        site = build.load_toml(ROOT / "site.toml")
+        real = build.terrain_input(build.load_projects(ROOT / "content", site))
+        rect = topo.stance_box(*topo.WIDE)
+        for projects in (real, FIXTURE):
+            wide = drawings_of(topo.home_terrain(projects))[1]
+            k = topo.LABEL_K["topo-w"]
+            xs = crosses(wide)
+            self.assertEqual(len(xs), len(projects))
+            for p, xy in zip(projects, xs):
+                self.assertFalse(topo._hits(topo._at(topo.label_box(p, k), xy, 0), rect), p["id"])
+
+    def test_the_square_box_bounds_every_frame(self):
+        """The failing proof and the geometry: a peak at the drawing's top left is under the square's box; the box holds
+        the square at 1024, 1440 and 1920 px at the drawing's own proportion (square side a fifth of the width less the
+        gutters, at --gut)."""
+        w, h = topo.WIDE
+        rect = topo.stance_box(w, h)
+        self.assertTrue(topo._hits(topo._at(topo.label_box(FIXTURE[0], 1), (60, 60), 0), rect))
+        for fw, gut in ((1024, 0), (1440, 0), (1920, 120), (2560, 440)):
+            fh = fw * h / w
+            k = fw / w
+            side = (fw - 2 * gut) / 5
+            self.assertLessEqual(rect[0], gut / k + 1e-6)
+            self.assertGreaterEqual(rect[2], (gut + side) / k - 1e-6)
+            self.assertGreaterEqual(rect[3], side / k - 1e-6)
+
+    def test_theme_holds_the_wide_frame_to_topo(self):
+        css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)
+        self.assertIn(f"min-height: calc(100vw / {topo.RATIO_MAX} + var(--band-rule))", css)
+        self.assertIn(f"max-height: calc(100vw / {topo.RATIO_MIN} + var(--band-rule))", css)
+        self.assertIn(".terrain-band .terrain { height: calc(100vw / 2.4); }", css)
+        self.assertTrue(topo.RATIO_MIN <= 2.4 <= topo.RATIO_MAX)
+        self.assertIn("width: calc((100% - 2 * var(--gut)) / 5)", css)
 
 
 class LabelSize(unittest.TestCase):
@@ -666,7 +710,7 @@ class LabelSize(unittest.TestCase):
                 cls = "topo-n"
             else:
                 w, h = topo.WIDE
-                fh = min(max(300, 0.35 * vw), 720)
+                fh = vw / 2.4 if vw < 1024 else vw / 2.6   # row R10: the shortest frame (the smallest scale)
                 cls = "topo-w"
             scale = max(vw / w, fh / h)
             self.assertGreaterEqual(size * lab(cls, vw) * scale, 11 - 1e-6, (vw, cls))

@@ -1,5 +1,15 @@
 # Portfolio: changelog
 
+## 2026-11-30 · Bundle 10, N3e rlx
+
+- Models: Sonnet 5.5 main chat; one fresh Opus 5.5 reviewer and one fresh Opus 5.5 visual agent. The bundle specifies a design chat with no agents (the change is a copy and a deletion); the starter asked for agents, so the reviewer checked the copy against the record, and no agent wrote a word.
+- Built: in `apcanario/4rk4d3` (a546921), `portfolio/case.toml` `why` is the rlx passage of `docs/NARRATIVE.md`, byte for byte (44 words, 3 sentences); `summary` cut from 29 to 19 words by deletion. Removed: "I defined a game by what it refuses to have," (the first letter of the rest is capitalised). `portfolio/notes.md` has the dated line with the old `why`; rlx's own `docs/CHANGELOG.md` and `docs/BACKLOG.md` (row PF2) record it. Its tests pass (0 failures). Fetched here: `content/rlx/` at head a546921.
+- Reviewer findings: all done-when lines pass. Notes for Pedro, nothing reworded: "Over 15 years" is his own count and cannot be checked; "Out went scores, saves and anything to chase" can be read as the research leading to the cuts, while `case.md` has Pedro making them himself; X55 asks each N3 row to cut the Problem opener (`case.md` line 3, which repeats the passage), but this row's rule is that nothing else changes, so it was not cut. Fixed: two lines of rlx's own docs.
+- Here: `tests/test_check.py::test_the_only_why_finding_on_the_five_folders` expected `why.opening` on rlx; its own docstring said to clear it when N3 landed rlx, so the expected list is now empty and no `why` finding remains on any folder. N1's deviation (`why.opening` on rlx) is closed.
+- Passed: `check.py` on rlx (0 errors, 7 warnings, none `why` or `summary`: shows.sentence x3, md.words 1237, image.phone x2, cleared.cited), `check.py --site` 0, `coverage.py` 0 missing (rlx brief 283 words, ceiling 360), full suite 370 tests, `verify.py` 14 pages x 12 widths x 2 themes, 0 failures.
+- Visual agent (rlx brief, deep page and home at 412 and 1280, both themes): no clipping or overlap; stats end at 693 px at 412, first shot top 751, brief 2248 px (ceiling 2600); findings logged as X63 to X66.
+- Not checked: whether the brief reads right by eye (Pedro's call; screenshots in the reply); `summary` now reads "Built five in two days..." with no noun for "five" (the stat "5 → 2 games" beside it names them): Pedro or rlx's design chat to reword.
+
 ## 2026-11-29 · Bundle 9, N3d wado-ryu
 
 - Models: Sonnet 5.5 main chat, no agents (the bundle specifies none; the change is a copy and a deletion).

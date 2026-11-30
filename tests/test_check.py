@@ -442,9 +442,8 @@ class Content(unittest.TestCase):
                 self.assertEqual({i["level"] for i in rep.items if i["rule"] == "summary.words"} - {"warning"}, set())
 
     def test_the_only_why_finding_on_the_five_folders(self):
-        """Row N1: across today's five folders the only `why` finding is why.opening on rlx, naming groovebox (both
-        open "I wanted"); none is why.words. Expected until N3 lands rlx or groovebox: this test clears (change the
-        expected list to []) when it does."""
+        """Row N1: across today's five folders there is no `why` finding. It was why.opening on rlx, naming
+        groovebox (both opened "I wanted"), until Bundle 10 (N3e) landed rlx's passage, 30 Nov 2026."""
         folders = [ROOT / "content" / fid for fid in sorted(("rlx", "academy", "wado-ryu", "rstr", "groovebox"))]
         if not all(f.is_dir() for f in folders):
             self.skipTest("a folder is left out of this build by tools/gate.py")
@@ -454,8 +453,7 @@ class Content(unittest.TestCase):
         check.check_openings(folders, rep)
         got = [(pathlib.Path(i["file"]).parent.name, i["rule"], i["level"]) for i in rep.items
                if i["rule"].startswith("why.")]
-        self.assertEqual(got, [("rlx", "why.opening", "warning")])
-        self.assertIn("as groovebox's does", [i for i in rep.items if i["rule"] == "why.opening"][0]["message"])
+        self.assertEqual(got, [])
 
     def test_every_chain_within_its_ceiling(self):
         """Row R6 fix: diagram.chain passes on the five folders, each loop's chain measured at its height, and the

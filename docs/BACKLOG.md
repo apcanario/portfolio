@@ -6,7 +6,7 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 
 Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`docs/style-reference.jpg`, approved by Pedro: "that's the style") and three real project folders (`content/rlx/`, `content/academy/`, `content/wado-ryu/`) are in place. One chat per bundle, from the starter in `docs/RUN.md`. Each bundle ends with something Pedro can open on his phone.
 
-**Next: Bundle 10.** Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.
+**Next: Bundle 11.** Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.
 
 ### Bundle 1 · a live site with three case studies
 
@@ -78,7 +78,7 @@ Each runs in the project's own repo, in a Fable design chat with no agents, and 
 **What every one of them does (rows N3a to N3e).** In `portfolio/case.toml`: `why` is the project's passage from `docs/NARRATIVE.md`, byte for byte; `summary` is cut to the result within 25 words, by deletion where it can be. `portfolio/notes.md` gets a dated line with the old `why`, the words removed from `summary`, and "Pedro, 29 Nov 2026" as the source of a year count. Each clause of the passage is read against the record; one the record contradicts is not reworded but reported to Pedro. Nothing else in the folder changes. Academy lands through `kit/land.py`. Then the fetch here. Done when, per repo: the fetched `why` equals the passage in `docs/NARRATIVE.md`; `check.py` gives no `why` or `summary` warning on that folder; its brief is inside N2's ceilings; the reply lists every word removed.
 
 - **Bundle 9 · N3d wado-ryu** (`apcanario/wado-ryu`). BUILT 29 Nov, pushed as 015ad34, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed with the brief ceilings). Awaiting Pedro's look at the wado-ryu brief.
-- **Bundle 10 · N3e rlx** (`apcanario/4rk4d3`).
+- **Bundle 10 · N3e rlx** (`apcanario/4rk4d3`). BUILT 30 Nov, pushed as a546921, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; rlx brief 283 words). Awaiting Pedro's look at the rlx brief.
 - **Bundle 11 · N3c academy** (`apcanario/learning`, through `kit/land.py`).
 - **Bundle 12 · N3a rstr** (`apcanario/rstr`).
 - **Bundle 13 · N3b groovebox** (`apcanario/groovebox`).
@@ -148,6 +148,11 @@ P1 to P7: PLAN §11.
 - X60 Home squares: the ellipsis lands badly ("rules:..." on rstr, mid-word "bas..." on groovebox, "instructo..." on wado-ryu). A `line` cut at a word, or a shorter `line` per project (X24's rule). R10 visual agent.
 - X61 Home at 768: the four-line headline takes about 650 px and the terrain is a 320 px strip at the fold, so no squares are on the first screen; R10 specifies the fold only from 1024. At 412 the terrain leaves its bottom right empty beside the FIG. caption. R10 visual agent.
 - X62 Look calls from R10's visual agent, for Pedro: orange in light on the 1440 first screen (the FIND. block, the 05 square, five peak plates, FIG. 01) and below it (five codes, five arrow blocks, ten bars) is heavier than the reference (ties to X28, X35); a square leads with the number and the name is about 20 px at its foot, where the reference list led with the name; the orange square has a large empty middle and sits flush to the page edge while the headline is indented 40 to 56 px. Older, not from R10: the rstr brief's passage at 412 wraps around the HELD stamp with line lengths jumping from about 25 to 45 characters.
+
+- X63 rlx `summary` after the N3e cut reads "Built five in two days with AI agents, then cut to two when I saw I was overthinking it." with no noun for "five"; "it" is vague. Deletion-only left it so; Pedro or rlx's design chat to reword ("five games"). N3e visual agent.
+- X64 rlx's counts disagree on the deep page: the summary and the 5 → 2 stat say five cut to two; `case.md` says "removed three of my own five games", "all four were archived", and that Pool is new. Existed before N3e; the new summary puts it in the lead. For rlx's design chat.
+- X65 rlx deep page, Problem opener ("I wanted something on my phone that was not a feed", `case.md` line 3) repeats the passage's first sentence, as X55 predicted; the row's "nothing else changes" kept it. For rlx's design chat, by deletion.
+- X66 Brief at 1280: the passage sits in the right column above the name's top (R7 two-column head), while the deep page stacks it under the name; at 412 the passage is narrowed by the HELD stamp for six lines (joins X62). N3e visual agent. Adds to X54: passage and summary are set identically.
 
 ## Done
 

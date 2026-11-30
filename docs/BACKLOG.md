@@ -6,7 +6,7 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 
 Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`docs/style-reference.jpg`, approved by Pedro: "that's the style") and three real project folders (`content/rlx/`, `content/academy/`, `content/wado-ryu/`) are in place. One chat per bundle, from the starter in `docs/RUN.md`. Each bundle ends with something Pedro can open on his phone.
 
-**Next: Bundle 11.** Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.
+**Next: Bundle 12.** Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.
 
 ### Bundle 1 · a live site with three case studies
 
@@ -79,7 +79,7 @@ Each runs in the project's own repo, in a Fable design chat with no agents, and 
 
 - **Bundle 9 · N3d wado-ryu** (`apcanario/wado-ryu`). BUILT 29 Nov, pushed as 015ad34, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed with the brief ceilings). Awaiting Pedro's look at the wado-ryu brief.
 - **Bundle 10 · N3e rlx** (`apcanario/4rk4d3`). BUILT 30 Nov, pushed as a546921, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; rlx brief 283 words). Awaiting Pedro's look at the rlx brief.
-- **Bundle 11 · N3c academy** (`apcanario/learning`, through `kit/land.py`).
+- **Bundle 11 · N3c academy** (`apcanario/learning`, through `kit/land.py`). BUILT 30 Nov, landed as a50b230 (row S-PF2), fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; academy brief 316 words). Awaiting Pedro's look at the academy brief and at two passage clauses the record only partly supports (X67).
 - **Bundle 12 · N3a rstr** (`apcanario/rstr`).
 - **Bundle 13 · N3b groovebox** (`apcanario/groovebox`).
 
@@ -153,6 +153,12 @@ P1 to P7: PLAN §11.
 - X64 rlx's counts disagree on the deep page: the summary and the 5 → 2 stat say five cut to two; `case.md` says "removed three of my own five games", "all four were archived", and that Pool is new. Existed before N3e; the new summary puts it in the lead. For rlx's design chat.
 - X65 rlx deep page, Problem opener ("I wanted something on my phone that was not a feed", `case.md` line 3) repeats the passage's first sentence, as X55 predicted; the row's "nothing else changes" kept it. For rlx's design chat, by deletion.
 - X66 Brief at 1280: the passage sits in the right column above the name's top (R7 two-column head), while the deep page stacks it under the name; at 412 the passage is narrowed by the HELD stamp for six lines (joins X62). N3e visual agent. Adds to X54: passage and summary are set identically.
+
+- X67 academy passage vs the record (Bundle 11 reviewer): "I don't know these subjects yet" is only partly supported (the courses repeat what he knows; supply chain execution was chosen because he designs software for it; the public courses are for audiences he knows); "I set the questions" is partly supported (he picks subjects, approves syllabi, sets the sourcing rules; a Fable chat drafts syllabi and briefs). Not reworded: Pedro's call, then a one-field change in `apcanario/learning`.
+- X68 academy `summary` after the cut: "Merged two diverging course projects into one platform and used it to write 239 sourced units in six subject areas." Its first half is what he did, not a result; deletion could not cut it further. Pedro or Academy's design chat to reword.
+- X69 `tools/topo.py`: the home terrain depends on every project's commit count, and the daily fetch changes it; the swell floor was caught by the suite only because a fetch happened (Bundle 11). Bundle 11 added `SWELL_FLOOR` to the layout search; no fixture pins it. A fixture with academy at 2238 would.
+
+- X70 Home terrain after Bundle 11's layout (visual agent, by eye): at 412 wado-ryu and rlx look to have no closed contour of their own and academy's inner ring looks open where the knockout cuts it; at 1440 rlx sits on academy's shoulder; groovebox's heavy contour touches the FIG. 01 caption (y 865 against 866). `topo.py`'s `ringed` test (X30) passes on the layout, so the agent's reading of "of their own" and the code's differ; Pedro's look at the home decides, and a different seed or a stricter `ringed` is the fix. Also the passage and summary look identical (X54) and the HELD stamp squeezes the academy passage to seven lines at 412 (X62).
 
 ## Done
 

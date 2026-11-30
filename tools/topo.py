@@ -606,6 +606,7 @@ def _home_one(projects, w, h, base, cls, seed, label, frames):
         role="group")
 
 
+SWELL_FLOOR = .03   # the least swell a core group may have in a drawn terrain (tests/test_theme.py); a layout below it is kept only if no later one reaches it
 LAYOUTS = 8   # seeded layouts tried per home drawing (home_terrain)
 HOME_LABEL = "Terrain. One peak per project. Height from commits, log scale."   # build.UI, the Fig. 01 caption
 
@@ -622,10 +623,11 @@ def home_terrain(projects, base=""):
         # LAYOUTS seeded candidates; one that fits (every peak ringed, no two labels meeting: row X30; no label under
         # the stance square or the plate: row R10) first, then the
         # one whose lines can swell most (its slowest core first, then the mean). Past LAYOUTS, more are tried, in
-        # seed order, until one fits or LAYOUTS_MAX
+        # seed order, until one fits with every core swelling at least SWELL_FLOOR, or LAYOUTS_MAX (a count that
+        # drifts with the daily fetch can leave the first eight under the floor)
         best = None
         for k in range(LAYOUTS_MAX):
-            if k >= LAYOUTS and best[0][0]:
+            if k >= LAYOUTS and best[0][0] and best[0][1] >= SWELL_FLOOR:
                 break
             score, svg = _home_one(projects, w, h, base, cls, (seed + k) & 0xFFFFFFFF, HOME_LABEL, frames)
             if best is None or score > best[0]:

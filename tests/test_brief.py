@@ -564,7 +564,8 @@ class R8(unittest.TestCase):
     FOLDED = {"rstr": {"Orchestration": ["review-gate", "findings"]},
               "groovebox": {"Product": ["fx-cap"], "Orchestration": ["review-gate", "smoke"]},
               "academy": {"Quality": ["carry-forward"], "Orchestration": ["system"]},
-              "wado-ryu": {"Orchestration": ["edit-rule", "system"]}, "rlx": {}}
+              "wado-ryu": {"Orchestration": ["edit-rule", "system"]}, "rlx": {},
+              "ram": {"Product": ["task-states"]}}   # row A5
 
     @classmethod
     def setUpClass(cls):

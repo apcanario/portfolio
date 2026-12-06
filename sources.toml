@@ -32,3 +32,9 @@ id = "rlx"
 repo = "apcanario/4rk4d3"
 ref = "main"
 path = "portfolio"
+
+[[source]]
+id = "ram"
+repo = "apcanario/ram"          # public; added 6 Dec 2026 on Pedro's word
+ref = "main"
+path = "portfolio"

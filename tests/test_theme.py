@@ -381,6 +381,7 @@ class Swell(unittest.TestCase):
 
 class Weight(unittest.TestCase):
     LIMIT = 40_000
+    PER_PEAK = 8_000   # row G1
 
     def test_terrain_at_most_40_kb_per_page(self):
         pages = built_site()
@@ -389,7 +390,11 @@ class Weight(unittest.TestCase):
         for name, text in terrain_pages(pages).items():
             terrain = sum(len(m.encode("utf-8")) for m in re.findall(r'<svg class="topo.*?</svg>', text, re.S))
             self.assertGreater(terrain, 0, name)
-            self.assertLessEqual(terrain, self.LIMIT, f"{name}: {terrain} bytes of terrain")
+            # row G1: the home draws one peak per featured project, so its budget is 8 kB a peak (40 kB at five)
+            limit = self.LIMIT
+            if name == "index.html":
+                limit = max(self.LIMIT, self.PER_PEAK * len(build.load_toml(ROOT / "site.toml")["featured"]))
+            self.assertLessEqual(terrain, limit, f"{name}: {terrain} bytes of terrain")
 
     def test_two_drawings_on_a_case_page_each_uncropped(self):
         """A narrow and a wide drawing; theme.css gives the case band each one's proportion, so none is cropped."""
@@ -734,7 +739,7 @@ class Ringed(unittest.TestCase):
     def home_sets(self):
         site = build.load_toml(ROOT / "site.toml")
         real = build.terrain_input(build.load_projects(ROOT / "content", site))
-        self.assertEqual(len(real), 5)
+        self.assertEqual(len(real), len(site["featured"]))   # row G1: one peak per project, however many
         return {"drawn": (real, drawn_home()), "fixture": (FIXTURE, topo.home_terrain(FIXTURE))}
 
     def test_every_peak_inside_a_closed_contour(self):

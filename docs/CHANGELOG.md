@@ -1,5 +1,13 @@
 # Portfolio: changelog
 
+## 2026-12-06 · Rows A5 and G1, ram on the site and a grid for any number
+
+- Models: Claude Opus 5.5 main chat in the Learning Project (claude.ai mobile), no agents; no fresh reviewer ran, against RUN.md. Pedro: "Fix the layout to allow the grid to expand. Projects will come"; then "It is, go" (the ram session had ended), so `apcanario/ram` got one commit, aab2983.
+- G1, `design/theme.css`: squares wrap to any number of rows from 768 px; a rule along every square's foot (overlapping the band's rule by its own width, so the last row is not thickened); the fifth of every row at 1024 and up drops its right rule. Looked at by eye at 820 (dark) and 1440 (light) with six projects. Tests scaled from five to the featured count: `HOME_ROWS_MAX` 250 a project, `PAGE_MAX_1440` plus 300 a further row, the 820 grid's rows, the stance square after the last project, one peak per project (`test_theme.py`). Passage tests run on the folders with a written passage (`WHY_CASES`).
+- A5: ram in `sources.toml`, `order` and `featured`; snapshot fetched at aab2983. In ram, `portfolio/case.md` places its eleven shots that no page showed (three S7 screens, eight mockups), captions one line each, written by Claude for Pedro's review at ram's H4; ram changelog and notes updated in the same commit.
+- Found by the suite with six: ram's Product section folds `task-states` under `ia`, as the R8 rule says (`tests/test_brief.py` FOLDED gains ram); the home terrain is 41,520 bytes with six peaks over a flat 40 kB, so the home's budget is now 8 kB a featured peak (40 kB at five, `tests/test_theme.py` PER_PEAK); case pages keep 40 kB.
+- Passed: `check.py` 0 errors (ram's one warning is `why.pending`), `check.py --site` 0, `coverage.py` 0 missing, suite 369 of 371 then the two fixes above re-run and passing, `verify.py` 16 pages x 12 widths x 2 themes, 0 failures. Not checked: every page by eye; ram's brief and deep page at 412 (Pedro's call).
+
 ## 2026-12-06 · Row A5, ram as the sixth source (part built)
 
 - Models: Claude Opus 5.5 main chat in the Learning Project (claude.ai mobile), no agents; not the thin Sonnet chat RUN.md names, and no fresh reviewer ran. Pedro: "Let's add ram to the portfolio", which reverses the Record rule entry's "left until the build ends"; then, mid-chat: a ram session is running, so nothing was pushed to `apcanario/ram`.

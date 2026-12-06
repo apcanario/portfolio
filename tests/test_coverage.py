@@ -27,6 +27,8 @@ import verify  # noqa: E402
 import viz  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
+# row A5: the folders with a written passage; a new folder's placeholder `why` is shown on no page
+WHY_CASES = [c for c in CASES if not build.why_pending(tomllib.loads((ROOT / "content" / c / "case.toml").read_text(encoding="utf-8")).get("why"))]
 
 
 def built(root=ROOT):
@@ -113,7 +115,7 @@ class Passage(unittest.TestCase):
 
     def test_the_passages_are_read_as_written(self):
         got = passages()
-        self.assertEqual(sorted(got), CASES)
+        self.assertEqual(sorted(got), WHY_CASES)
         for pid, text in got.items():
             case = tomllib.loads((self.proot / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             self.assertEqual(case["why"], text, pid)
@@ -122,7 +124,7 @@ class Passage(unittest.TestCase):
 
     def test_why_leads_both_pages(self):
         for label, root, out in self.sites():
-            for pid in CASES:
+            for pid in WHY_CASES:
                 case = tomllib.loads((root / "content" / pid / "case.toml").read_text(encoding="utf-8"))
                 why = f'<p class="why">{build.inline(case["why"])}</p>'
                 summary = f'<p class="summary">{build.inline(case["summary"])}</p>'
@@ -147,7 +149,7 @@ class Passage(unittest.TestCase):
         for label, root, out in self.sites():
             others = {name: text_of((out / name / "index.html").read_text(encoding="utf-8"))
                       for name in ("", "method", "about", "cv")}
-            for pid in CASES:
+            for pid in WHY_CASES:
                 case = tomllib.loads((root / "content" / pid / "case.toml").read_text(encoding="utf-8"))
                 w = coverage.plain(case["why"])
                 for rel in ("index.html", "deep/index.html"):
@@ -171,7 +173,7 @@ class Passage(unittest.TestCase):
         for label, root, out in self.sites():
             rows = [r for r in coverage.coverage(root, out)]
             self.assertEqual([r for r in rows if r[2] == "MISSING"], [], label)
-            for pid in CASES:
+            for pid in WHY_CASES:
                 self.assertIn((pid, "why", "shown", "brief and deep head"), rows, f"{label} {pid}")
         # spoiled: the passage dropped from the brief, then from the deep head
         site = pathlib.Path(self.ptmp.name) / "spoiled"
@@ -198,7 +200,7 @@ class Passage(unittest.TestCase):
         today = coverage.brief_words(self.proot, self.pout)
         sys.stderr.write("\nBrief words with the passages in (ceiling %d): summary at 25 words %s; summary as it is %s\n" % (
             coverage.SHEET_MAX_WORDS, counts, today))
-        for pid in CASES:   # cutting `summary` only takes words away
+        for pid in WHY_CASES:   # cutting `summary` only takes words away
             self.assertLessEqual(counts[pid], today[pid])
 
 
@@ -867,7 +869,9 @@ class Browser(unittest.TestCase):
 
     # row R9: the Work band, its head bar and the five rows, at most this tall at 412 px (1150 under R9; row R10 makes
     # each first stat a large number beside its label and sets the phone list's ceiling at 1250)
-    HOME_ROWS_MAX = 1250
+    # row G1 (Pedro, 6 Dec 2026: "projects will come"): the ceiling is per project, 250 px a row, so it was 1250 at five
+    HOME_ROW_MAX = 250
+    HOME_ROWS_MAX = HOME_ROW_MAX * len(build.load_toml(ROOT / "site.toml")["featured"])
     HOME_JS = """() => {
       const r = e => e.getBoundingClientRect(), band = document.querySelector('#work');
       const rows = [...band.querySelectorAll('ul.projects > li')];
@@ -952,7 +956,9 @@ class Browser(unittest.TestCase):
     SQUARE_WIDTHS = (1024, 1280, 1440, 1920, 2560)           # the projects are one row of square links
     FOLD_SLACK = 8        # px: the terrain's bottom edge within this of the fold
     SQUARE_SLACK = 1      # px: a square's width and height differ by at most this
-    PAGE_MAX_1440 = 2400  # px: the home at 1440 by 900 (3153 on 29 Nov 2026, before R10)
+    PAGE_MAX_1440 = 2400  # px: the home at 1440 by 900 with one row of squares (3153 on 29 Nov 2026, before R10)
+    # row G1: each further row of five squares adds at most 300 px (a square is about 260 px wide at 1440)
+    PAGE_MAX_1440 += 300 * (-(-len(build.load_toml(ROOT / "site.toml")["featured"]) // 5) - 1)
     R10_JS = """() => {
       const R = e => e.getBoundingClientRect(), shown = e => e && getComputedStyle(e).display !== 'none';
       const hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
@@ -1196,9 +1202,10 @@ class Browser(unittest.TestCase):
                 ctx.close()
             finally:
                 b.close()
-        self.assertEqual(len({t for _, t, _, _ in grid}), 2)
-        self.assertEqual(sum(1 for _, t, _, _ in grid if t == grid[0][1]), 3)
-        self.assertEqual(grid[-1][1], grid[3][1])      # the stance square closes the second row
+        # row G1: three across, as many rows as the projects and the stance square need
+        self.assertEqual(len({t for _, t, _, _ in grid}), -(-len(grid) // 3))
+        self.assertEqual(sum(1 for _, t, _, _ in grid if t == grid[0][1]), min(3, len(grid)))
+        self.assertEqual(grid[-1][1], max(t for _, t, _, _ in grid))   # the stance square follows the last project
         for _, _, w, h in grid:
             self.assertAlmostEqual(w, h, delta=1)
 
@@ -1275,7 +1282,7 @@ class PassageBrowser(unittest.TestCase):
                         page = ctx.new_page()
                         if block:
                             page.route("**/*.woff2", lambda r: r.abort())
-                        for pid in CASES:
+                        for pid in WHY_CASES:
                             page.goto(f"{self.bases[label]}/work/{pid}/")
                             if css:
                                 page.add_style_tag(content=css)

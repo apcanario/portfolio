@@ -1,5 +1,12 @@
 # Portfolio: changelog
 
+## 2026-12-06 · Deploy order (no row; Pedro: "Website still shows 5 projects")
+
+- Models: Claude Opus 5.5 main chat, no agents.
+- Found: no run of `.github/workflows/site.yml` has deployed since 4 Dec. Each was cancelled at the job's 20-minute limit inside "Test the builder", which ran before the build; the suite alone now takes about 25 minutes. So the live site still showed five projects after A5 and G1.
+- Changed: the build, the denylist check and the deploy now come first; `verify.py` and the suite run after the deploy, still marking the run failed on a failure (the workflow's rule was already that neither stops a deploy). `timeout-minutes` 20 to 60.
+- Not checked: the run itself until it is pushed; see the next entry or the Actions tab.
+
 ## 2026-12-06 · Rows A5 and G1, ram on the site and a grid for any number
 
 - Models: Claude Opus 5.5 main chat in the Learning Project (claude.ai mobile), no agents; no fresh reviewer ran, against RUN.md. Pedro: "Fix the layout to allow the grid to expand. Projects will come"; then "It is, go" (the ram session had ended), so `apcanario/ram` got one commit, aab2983.

@@ -32,7 +32,7 @@ concurrency:
 jobs:
   site:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60   # the suite alone takes about 25 minutes with six projects (6 Dec 2026)
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -106,25 +106,12 @@ jobs:
           python3 -m pip install --quiet playwright==1.63.0 pypdf pypdfium2 pillow
           python3 -m playwright install --with-deps chromium
 
-      - name: Test the builder
-        id: tests
-        # after the gate on purpose, so the tests see the content that is built. No test failure stops the
-        # deploy (README hard rule 5: a failing folder is only left out): one content change that breaks a test
-        # must not stop every deploy. The site is built and deployed, and the run is marked failed at the end.
-        continue-on-error: true
-        run: python3 -m unittest discover -s tests
-
       - name: Build
         run: python3 tools/build.py
 
       - name: No denylisted term in the built site
         # no continue-on-error: a private term in site/ stops the run before the deploy
         run: python3 tools/check.py --site site
-
-      - name: Verify the built site in Chromium
-        id: verify
-        continue-on-error: true
-        run: python3 tools/verify.py site
 
       - uses: actions/configure-pages@v5
 
@@ -135,6 +122,21 @@ jobs:
       - name: Deploy
         id: deploy
         uses: actions/deploy-pages@v4
+
+      - name: Verify the built site in Chromium
+        # after the deploy (6 Dec 2026): the suite and verify.py take over 20 minutes together, and before it
+        # the job ran out of time before deploying (every run from 4 Dec). A failure still marks the run.
+        id: verify
+        continue-on-error: true
+        run: python3 tools/verify.py site
+
+      - name: Test the builder
+        id: tests
+        # after the gate on purpose, so the tests see the content that is built. No test failure stops the
+        # deploy (README hard rule 5: a failing folder is only left out): one content change that breaks a test
+        # must not stop every deploy. The site is built and deployed, and the run is marked failed at the end.
+        continue-on-error: true
+        run: python3 -m unittest discover -s tests
 
       - name: Mark the run if a source failed to fetch or a check, or the snapshots were not pushed
         if: steps.fetch.outcome == 'failure' || steps.commit.outcome == 'failure' || steps.gate.outcome == 'failure' || steps.playwright.outcome == 'failure' || steps.tests.outcome == 'failure' || steps.verify.outcome == 'failure'

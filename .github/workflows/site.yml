@@ -118,6 +118,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+          include-hidden-files: true   # site/.nojekyll
 
       - name: Deploy
         id: deploy

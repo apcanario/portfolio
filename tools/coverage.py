@@ -46,6 +46,8 @@ NOT_SHOWN = {
     "facts.ref": "fetch input: the branch that was read",
     "facts.folder": "fetch flag: whether the repo has a portfolio/ folder",
     "notes.md": "CONTRACT: dated notes for the design chat, not published",
+    # row A5: not a path pattern (it matches no field); rows_for uses it for a `why` that is still the placeholder
+    "why (pending)": "a new folder's placeholder: the passage is not written yet (row A5)",
 }
 
 
@@ -372,6 +374,9 @@ def rows_for(folder, site_dir):
         if reason(path):
             rows.append((pid, path, "not shown", reason(path)))
             continue
+        if path == "why" and build.why_pending(value):   # row A5: the placeholder is not published
+            rows.append((pid, path, "not shown", NOT_SHOWN["why (pending)"]))
+            continue
         found, where = check_field(path, value, case, pg, brief)
         add(path, found, where)
 
@@ -463,7 +468,8 @@ def plain_term(word):
 
 def brief_fields(case):
     """(field, text) for every data field the brief shows (CONTRACT, The pages it makes: the brief)."""
-    out = [("kind", case.get("kind", "")), ("why", case.get("why", "")), ("summary", case.get("summary", ""))]
+    why = "" if build.why_pending(case.get("why")) else case.get("why", "")   # row A5
+    out = [("kind", case.get("kind", "")), ("why", why), ("summary", case.get("summary", ""))]
     out += [(f"stats[{i}].{k}", s.get(k, "")) for i, s in enumerate(case.get("stats", [])) for k in ("value", "label")]
     out += [("role.me", case.get("role", {}).get("me", ""))]
     for i, d in enumerate(case.get("decisions", [])):

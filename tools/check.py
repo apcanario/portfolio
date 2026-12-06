@@ -18,6 +18,8 @@ Errors exit 1; warnings never fail. The rules, by id:
                               only (row N1): a warning above 25, an error above 40, so a fetched folder whose N3
                               row has not landed keeps publishing
   why.words                   `why`, the opening passage (docs/NARRATIVE.md), has at most 60 words (warning)
+  why.pending                 `why` is a new folder's placeholder (starts "Not written yet"): no page shows it
+                              until the passage is written (warning; row A5)
   role.words decisions.words outcome.words
                               the other fields the brief shows within their limits in words (docs/CONTRACT.md, row
                               R5), counted as summary.words counts: [role].me 25; a key decision's what 25 and
@@ -126,6 +128,12 @@ MAX_EXTRAS = 2
 MAX_WORDS, WARN_WORDS = 1500, 1200
 SUMMARY_WORDS, SUMMARY_FAIL_WORDS = 25, 40   # row N1: a warning above 25, an error above 40 until every N3 lands
 WHY_WORDS = 60   # docs/CONTRACT.md: the opening passage; above it is a warning
+WHY_PENDING = "Not written yet"   # row A5: a `why` that starts so is a placeholder; no page shows it
+
+
+def why_pending(why):
+    """Row A5: True when `why` is the placeholder a new folder carries until Pedro's passage is in NARRATIVE.md."""
+    return isinstance(why, str) and why.strip().startswith(WHY_PENDING)
 # docs/CONTRACT.md: the limit in words of each other field the brief shows (row R5); above one is a warning.
 FIELD_WORDS = {"role.me": 25, "outcome.result": 30, "outcome.not_measured": 30}
 KEY_WORDS = {"what": 25, "tradeoff": 20}  # of each [[decisions]] entry with key = true
@@ -769,7 +777,10 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
     elif n > SUMMARY_WORDS:
         W(at, "summary.words", f"summary has {n} words; at most {SUMMARY_WORDS}, the result only "
           "(docs/CONTRACT.md, row N1)")
-    if isinstance(case.get("why"), str) and len(words(case["why"])) > WHY_WORDS:
+    if why_pending(case.get("why")):
+        W("why", "why.pending", "the opening passage is not written yet; the pages show none until it is "
+          "(docs/CONTRACT.md, row A5)")
+    elif isinstance(case.get("why"), str) and len(words(case["why"])) > WHY_WORDS:
         W("why", "why.words", f"why has {len(words(case['why']))} words; the opening passage has at most "
           f"{WHY_WORDS} (docs/CONTRACT.md)")
 
@@ -1397,7 +1408,7 @@ def check_openings(folders, rep):
             why = tomllib.loads(text).get("why")
         except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError):
             continue
-        if not isinstance(why, str) or len(words(why)) < 2:
+        if not isinstance(why, str) or len(words(why)) < 2 or why_pending(why):
             continue
         key = opening(why)
         if key in first:

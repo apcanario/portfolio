@@ -18,6 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures" / "check"
 sys.path.insert(0, str(ROOT / "tools"))
 import check  # noqa: E402
+import build as builder  # noqa: E402
 
 
 def build(overlay, tmp, name="good"):
@@ -440,6 +441,29 @@ class Content(unittest.TestCase):
                 rep = check.check_folder(ROOT / "content" / fid, sources=check.source_ids(ROOT / "sources.toml"))
                 self.assertEqual([check.fmt(i) for i in rep.items if i["rule"] in rules], [])
                 self.assertEqual({i["level"] for i in rep.items if i["rule"] == "summary.words"} - {"warning"}, set())
+
+    def test_a_pending_why_warns_and_is_skipped_by_openings(self):
+        """Row A5: a new folder's placeholder `why` gives one why.pending warning, no why.words, and is not compared
+        by why.opening (two placeholders do not "open the same way")."""
+        with tempfile.TemporaryDirectory() as tmp:
+            folders = []
+            for name in ("one", "two"):
+                d = pathlib.Path(tmp) / name
+                d.mkdir()
+                (d / "case.toml").write_text('why = "Not written yet: Pedro writes this passage."\n', encoding="utf-8")
+                folders.append(d)
+            self.assertEqual([i["rule"] for i in check.check_openings(folders, check.Report()).items], [])
+        self.assertEqual(check.WHY_PENDING, builder.WHY_PENDING)   # the builder hides what the check names
+        self.assertTrue(check.why_pending("  Not written yet."))
+        self.assertFalse(check.why_pending("I wanted a planner. Not written yet."))
+        self.assertFalse(check.why_pending(None))
+        if not (ROOT / "content" / "ram").is_dir():
+            return   # ram is not a source yet (row A5)
+        rep = check.Report()
+        check.check_folder(ROOT / "content" / "ram", rep, sources=check.source_ids(ROOT / "sources.toml"))
+        got = [i["rule"] for i in rep.items if i["rule"].startswith("why.")]
+        if check.why_pending(tomllib.loads((ROOT / "content" / "ram" / "case.toml").read_text())["why"]):
+            self.assertEqual(got, ["why.pending"])
 
     def test_the_only_why_finding_on_the_five_folders(self):
         """Row N1: across today's five folders there is no `why` finding. It was why.opening on rlx, naming

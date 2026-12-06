@@ -319,6 +319,16 @@ def sections(md, source="<markdown>"):
     return out
 
 
+# ---------------------------------------------------------------- the pending passage (row A5)
+
+WHY_PENDING = "Not written yet"   # the same words as check.WHY_PENDING; tests/test_check.py holds them equal
+
+
+def why_pending(why):
+    """Row A5: True when `why` is a new folder's placeholder, which no page shows."""
+    return isinstance(why, str) and why.strip().startswith(WHY_PENDING)
+
+
 # ---------------------------------------------------------------- hooks
 
 def hook(name):
@@ -985,7 +995,9 @@ def case_common(p, site):
         "summary": inline(c.get("summary", "")),
         # row N2: `why`, the opening passage (docs/NARRATIVE.md), the first text under the name on both pages, above
         # `summary`; a folder whose `why` is still the old one sentence shows that sentence in the same place
-        "why": f'<p class="why">{inline(c["why"])}</p>' if str(c.get("why", "")).strip() else "",
+        # row A5: a new folder's placeholder `why` (check.WHY_PENDING) is not a passage, and no page shows it
+        "why": f'<p class="why">{inline(c["why"])}</p>'
+               if str(c.get("why", "")).strip() and not why_pending(c.get("why")) else "",
         "shows": dl([(label_of(k), inline(shows[k])) for k in ordered]),
         "evidence": evidence,
     }

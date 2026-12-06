@@ -38,6 +38,8 @@ Inside sections 2 to 7, each decision's `insight` is shown as a note at the end 
     accent = "pink"             # coral orange teal blue violet yellow pink
     line = "What it is, one sentence."   # on the home's row (row R9; in a square from 768 px cut to two lines, row R10); on the deep page as What it is
     why = "The opening passage, first person."   # at most 60 words and three sentences; written to docs/NARRATIVE.md
+                                                  # a new folder with no passage yet starts it "Not written yet": no
+                                                  # page shows it, check.py warns why.pending (row A5)
     summary = "The result, in one sentence."   # at most 25 words (warning; above 40 fails)
     status = "building"         # live, building, closed
     started = 2026-11-25

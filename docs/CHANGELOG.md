@@ -1,5 +1,13 @@
 # Portfolio: changelog
 
+## 2026-12-06 · Row A5, ram as the sixth source (part built)
+
+- Models: Claude Opus 5.5 main chat in the Learning Project (claude.ai mobile), no agents; not the thin Sonnet chat RUN.md names, and no fresh reviewer ran. Pedro: "Let's add ram to the portfolio", which reverses the Record rule entry's "left until the build ends"; then, mid-chat: a ram session is running, so nothing was pushed to `apcanario/ram`.
+- Tried: ram added to `sources.toml`, `order` and `featured`; `fetch.py` took ram's folder (24 commits, head a997484). `check.py`: ram 0 errors, 0 warnings, though its `why` is the line "Not written yet: Pedro writes this passage...", which the build put on both case pages as the opening passage.
+- Built: the placeholder rule (closes the first half of X53). `build.py` shows no `why` that starts "Not written yet"; `check.py` warns `why.pending` and leaves such a `why` out of `why.words` and `why.opening`; `coverage.py` lists it as not shown, its reason in `NOT_SHOWN`; `docs/CONTRACT.md` names the convention; `tests/test_check.py` one test.
+- Held, and why: with ram in, the suite fails. Nine ram shots are not placed by its `case.md` (coverage 9 missing, X72), and the home was measured for five: six squares put the 820 px grid on three rows; ram in the short list instead still takes the Work band to 1308 px at 412 (ceiling 1250) and the 1440 page over 2400 (X71). Ceilings were not raised: they are R9 and R10's spec. The `sources.toml` and `site.toml` lines are kept as `docs/archive/2026-12-06-A5-ram-site-entries.patch`; ram's fetched snapshot was not committed. Rejected: committing the source line alone, since the daily workflow would fetch and publish ram on a failing suite.
+- Passed (ram out): full suite 369 of 371 then the two failures fixed (`test_hooks_are_used_when_present`: the builder had reached the rule through a mocked hook, so `build.py` now holds its own copy, pinned equal to `check.py`'s by the new test; the new test itself, which ran unguarded with ram set aside); `test_check.py` and `test_build.py` re-run, 73 passed; `check.py` 0 errors; `check.py --site` 0; `coverage.py` 0 missing. The built site is byte-identical to the one before the change (no folder has a pending `why` until ram lands), so `verify.py` was not re-run. With ram in, the placeholder appeared on no page. Not checked: the ram pages by eye.
+
 ## 2026-12-06 · Record rule
 
 - Models: Claude Opus 5.5, the ram design chat in the Learning Project; no agents.

@@ -1,0 +1,29 @@
+diff --git a/site.toml b/site.toml
+index f48edd5..16b85cf 100644
+--- a/site.toml
++++ b/site.toml
+@@ -3,8 +3,8 @@ url = "https://apcanario.github.io/portfolio/"   # the Pages URL: og:url and og:
+ thesis = "I build the tools I can't find."
+ # The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
+ stance = "Built for me. Shared with the world for free."   # Pedro, 27 Nov 2026: true of all five
+-order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx"]
+-featured = ["academy", "groovebox", "rstr", "rlx", "wado-ryu"]   # all five on the home, one click away (Pedro, 27 Nov 2026)
++order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx", "ram"]
++featured = ["academy", "groovebox", "rstr", "rlx", "wado-ryu"]   # the five squares, one click away (Pedro, 27 Nov 2026). ram (6 Dec 2026) sits in the list under them until the home is laid out for six (row A5, X71)
+ method_loop = "rstr"   # the project whose diagrams/loop.json /method/ draws: rstr, whose loop (thin main chat; builder, reviewer, fixer, viewer) is the current method of docs/RUN.md. rlx's is v1's. Any id with a loop.json.
+ 
+ [about]
+diff --git a/sources.toml b/sources.toml
+index 180672f..36210c7 100644
+--- a/sources.toml
++++ b/sources.toml
+@@ -32,3 +32,9 @@ id = "rlx"
+ repo = "apcanario/4rk4d3"
+ ref = "main"
+ path = "portfolio"
++
++[[source]]
++id = "ram"
++repo = "apcanario/ram"          # public; added 6 Dec 2026 on Pedro's word
++ref = "main"
++path = "portfolio"

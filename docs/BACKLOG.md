@@ -83,6 +83,10 @@ Each runs in the project's own repo, in a Fable design chat with no agents, and 
 - **Bundle 12 · N3a rstr** (`apcanario/rstr`).
 - **Bundle 13 · N3b groovebox** (`apcanario/groovebox`).
 
+### Row A5 · ram joins the site (6 Dec 2026, on Pedro's word, out of sequence; Bundle 12 stays next)
+
+- **A5 ram as the sixth source.** PART BUILT 6 Dec. Built: the placeholder rule a new folder needs (closes the first half of X53). A `why` that starts "Not written yet" is shown on no page (`build.py`), `check.py` warns `why.pending` instead of counting its words or comparing its opening, and `coverage.py` lists it as not shown with its reason; `docs/CONTRACT.md` says so; one test. Held: the `sources.toml` and `site.toml` lines for ram, saved as `docs/archive/2026-12-06-A5-ram-site-entries.patch`. With them in, ram's folder passes `check.py` (0 errors, the one `why.pending` warning) and the case pages build, but the suite fails on two things this repo cannot fix alone: X71 and X72. Done when: both are closed, the patch is applied (ram in `order`; in `featured` only if X71 lays the home out for six), the daily fetch takes ram's snapshot, and `check.py`, `coverage.py` (0 missing), `verify.py` and the suite pass. Not a push to `apcanario/ram` while a session runs there (Pedro, 6 Dec 2026: one is running).
+
 ## Only Pedro
 
 **Next steps, in order (28 Nov 2026, after the design chat):**
@@ -157,6 +161,9 @@ P1 to P7: PLAN §11.
 - X67 academy passage vs the record (Bundle 11 reviewer): "I don't know these subjects yet" is only partly supported (the courses repeat what he knows; supply chain execution was chosen because he designs software for it; the public courses are for audiences he knows); "I set the questions" is partly supported (he picks subjects, approves syllabi, sets the sourcing rules; a Fable chat drafts syllabi and briefs). Not reworded: Pedro's call, then a one-field change in `apcanario/learning`.
 - X68 academy `summary` after the cut: "Merged two diverging course projects into one platform and used it to write 239 sourced units in six subject areas." Its first half is what he did, not a result; deletion could not cut it further. Pedro or Academy's design chat to reword.
 - X69 `tools/topo.py`: the home terrain depends on every project's commit count, and the daily fetch changes it; the swell floor was caught by the suite only because a fetch happened (Bundle 11). Bundle 11 added `SWELL_FLOOR` to the layout search; no fixture pins it. A fixture with academy at 2238 would.
+
+- X71 The home holds five projects, not six (row A5). With ram in: as a sixth square the 820 px grid takes three rows (five squares and the stance square were two rows of three); outside `featured`, in the short list under the squares that PLAN §7 provides, the Work band at 412 is 1308 px (ceiling 1250, R10) and the page at 1440 is over its 2400. A layout call for a Fable design chat with the page in view, then Pedro's look: six squares and where the stance square goes, or the short list with new ceilings.
+- X72 ram's `portfolio/` keeps nine shots its `case.md` never places (`m-baked-in`, `m-crossed`, `m-focus`, `m-parked-open`, `m-picker`, `m-plan`, `m-slot`, `m-today`, `settings`), so `coverage.py` reports nine missing. For ram's next chat, in `apcanario/ram`: place each in `case.md` or delete it. Also there: `why` stays the placeholder until Pedro's passage is in `docs/NARRATIVE.md` (ram task H4; his raw words of 14:32 are in ram's `portfolio/notes.md`).
 
 - X70 Home terrain after Bundle 11's layout (visual agent, by eye): at 412 wado-ryu and rlx look to have no closed contour of their own and academy's inner ring looks open where the knockout cuts it; at 1440 rlx sits on academy's shoulder; groovebox's heavy contour touches the FIG. 01 caption (y 865 against 866). `topo.py`'s `ringed` test (X30) passes on the layout, so the agent's reading of "of their own" and the code's differ; Pedro's look at the home decides, and a different seed or a stricter `ringed` is the fix. Also the passage and summary look identical (X54) and the HELD stamp squeezes the academy passage to seven lines at 412 (X62).
 

@@ -5,7 +5,7 @@
 - Models: Claude Opus 5.5 main chat, no agents.
 - Found: no run of `.github/workflows/site.yml` has deployed since 4 Dec. Each was cancelled at the job's 20-minute limit inside "Test the builder", which ran before the build; the suite alone now takes about 25 minutes. So the live site still showed five projects after A5 and G1.
 - Changed: the build, the denylist check and the deploy now come first; `verify.py` and the suite run after the deploy, still marking the run failed on a failure (the workflow's rule was already that neither stops a deploy). `timeout-minutes` 20 to 60.
-- Not checked: the run itself until it is pushed; see the next entry or the Actions tab.
+- First run with the new order (47711998136): fetch, gate, build, denylist and upload passed in about a minute; GitHub Pages refused the deployment ("Deployment failed, try again later"), its side, not the site's. The rerun API is not open to this chat, so this changelog line's push starts the next run.
 
 ## 2026-12-06 · Rows A5 and G1, ram on the site and a grid for any number
 

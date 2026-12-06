@@ -1,5 +1,11 @@
 # Portfolio: changelog
 
+## 2026-12-06 · Pages actions to their current majors (no row)
+
+- Models: Claude Opus 5.5 main chat, no agents.
+- Found: the second run in the new order (47712708796) uploaded the 6 MB site, then the deploy reported "Fetching artifact metadata failed" and "No artifacts named github-pages". No GitHub incident was seen (status page, stored copy). The workflow pinned the Node 20 majors (checkout v4, setup-python v5, configure-pages v5, upload-pages-artifact v3, deploy-pages v4), forced onto Node 24 by the runner.
+- Changed: checkout v7, setup-python v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5, the newest major tags on 6 Dec 2026. v5 of upload-pages-artifact excludes hidden files by default; the site has none.
+
 ## 2026-12-06 · Deploy order (no row; Pedro: "Website still shows 5 projects")
 
 - Models: Claude Opus 5.5 main chat, no agents.

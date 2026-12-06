@@ -1,5 +1,11 @@
 # Portfolio: changelog
 
+## 2026-12-06 · Record rule
+
+- Models: Claude Opus 5.5, the ram design chat in the Learning Project; no agents.
+- Pedro, 6 Dec 2026, standing for every project in the Learning Project: record everything. `docs/RUN.md` gets the rule (a changelog entry for every session and change in the same commit; every chat artifact saved dated under `docs/archive/`, never edited or deleted; nothing lives only in a chat), and the starter block carries it as a RULE line after the clone line. Docs only; no session was running here.
+- Not done here: ram (`apcanario/ram`) is not added to `sources.toml` or `site.toml`; Pedro wants the portfolio page left until the build ends.
+
 ## 2026-11-30 · Bundle 11, N3c academy
 
 - Models: Sonnet 5.5 main chat; one fresh Opus 5.5 reviewer and one fresh Opus 5.5 visual agent; no agent wrote a word. As in Bundle 10, the bundle specifies a design chat with no agents, and the starter asked for agents.

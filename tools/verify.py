@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the built site in headless Chromium (PLAN §4, row R2): every page at twelve widths from 320 to 2560 px, light and dark.
+"""Check the built site in headless Chromium (PLAN §4, row R2): every page at five widths (WIDTHS, 320 to 1440 px), light and dark.
 
     python3 tools/verify.py [site/] [--widths 360,412] [--themes light,dark] [--workers N] [--json]
 
@@ -82,7 +82,7 @@ No rule passes vacuously: each counts what it examined (elements, text nodes, im
 counts are printed (and in --json under "examined"), and a run in which a rule examined nothing fails that rule,
 unless --allow-empty names it (a site with no image at all, say).
 
-Pages and widths run in parallel (--workers, default 4: each worker its own Chromium), so the twelve widths in both
+Pages and widths run in parallel (--workers, default 4: each worker its own Chromium), so the widths in both
 themes stay within a few minutes. Exit 1 on any failure; 2 when Playwright or its Chromium is not installed.
 Standard library plus Playwright.
 """
@@ -104,9 +104,9 @@ sys.path.insert(0, str(TOOLS))
 import contrast  # noqa: E402
 import viz  # noqa: E402
 
-# row R2: phone (320, 360, 412), small tablet (560, 600), tablet (768, 820), laptop (1024, 1280), desktop (1440),
-# wide (1920, 2560)
-WIDTHS = (320, 360, 412, 560, 600, 768, 820, 1024, 1280, 1440, 1920, 2560)
+# Lean (Pedro, 6 Dec 2026): five widths, one per layout the theme has, not twelve: the narrowest phone, a phone, the
+# tablet grid of three, the narrowest desktop of five, a wide desktop. The rest are in between and add time, not cases.
+WIDTHS = (320, 412, 820, 1024, 1440)
 THEMES = ("light", "dark")
 HEIGHT = 800
 MIN = 4.5

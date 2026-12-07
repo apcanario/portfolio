@@ -22,4 +22,7 @@ def _find():
     return SYSTEM if os.path.exists(SYSTEM) else None
 
 
-CHROME = _find()
+# The lean default (Pedro, 6 Dec 2026: "change the process to be lean"): the browser tests run only when asked,
+# BROWSER_TESTS=1, which the workflow sets when a push changes the code, the design or the templates. Otherwise
+# CHROME is None and they are skipped like on a machine with no Chromium.
+CHROME = _find() if os.environ.get("BROWSER_TESTS") == "1" else None

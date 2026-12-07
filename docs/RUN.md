@@ -1,14 +1,17 @@
 # How a chat runs
 
-- A thin Sonnet 5.5 main chat works one bundle of `docs/BACKLOG.md`. Which one: the **Next** line at the top of the Queue. Its last act is to move that line to the following bundle. It reads this file, the bundle's rows and `docs/PLAN.md`, launches agents and lets scripts judge.
-- Per row: a fresh Opus 5.5 builder, then a fresh Opus 5.5 reviewer that did not see the build and checks the row's done-when line and the hard rules, then a fixer. Every finding is fixed before the row closes.
-- At the end of a bundle a fourth fresh agent looks at screenshots of every page at 412 and 1280 px, in light and in dark, against `docs/style-reference.jpg` and PLAN §6.
-- The bundle's reply sends Pedro phone screenshots of every new page in both themes. A checker verifies the spec; whether a page looks right is his call, and a visual row is not closed against his word.
-- Whatever of `python3 tools/check.py`, `python3 tools/build.py` and `python3 tools/verify.py` exists passes before any push. Fetch and rebase before every push: the workflow commits to `main` too.
+Lean since 6 Dec 2026 (Pedro: "change the process to be lean. If it piled up, depile it now"). The version before is `docs/archive/2026-12-06-RUN-before-lean.md`.
+
+- A thin Sonnet 5.5 main chat works one bundle of `docs/BACKLOG.md`: the **Next** line at the top of the Queue. Its last act is to move that line on. It reads this file, the bundle's rows and the parts of `docs/PLAN.md` they name.
+- **Two agents per bundle, not per row.** One fresh Opus 5.5 builder builds every row of the bundle. One fresh Opus 5.5 reviewer, which did not see the build, checks each row's done-when and the hard rules; the builder, resumed, fixes what it finds. No separate fixer, no end-of-bundle visual agent: when the bundle changes how a page looks, the reviewer also looks at it at 412 and 1280 px in dark.
+- **Checks before a push:** `python3 tools/check.py`, `python3 tools/build.py`, `python3 tools/check.py --site site` and the fast suite (`python3 -m unittest discover -s tests`, about a minute with the terrain cache warm). Only when the bundle changes `tools/`, `design/` or `templates/`: also the browser tests (`BROWSER_TESTS=1`) and `python3 tools/verify.py` (five widths, both themes). The workflow follows the same rule.
+- **Tests stay lean.** A new test goes to the fast suite unless only a browser can see the fault. No test pins a figure that moves with content (a project count, a commit count, a page height at a fixed number of projects): it scales with the data, or it is not written.
+- **Screenshots** go to Pedro only for pages whose look changed, at 412 px, in the theme the change is about (dark when both). Whether a page looks right is his call; a visual row is not closed against his word.
+- Fetch and rebase before every push: the workflow commits to `main` too.
 - **Record everything** (Pedro, 6 Dec 2026, standing for every project in the Learning Project): Record everything: every session and every change to this repo gets a docs/CHANGELOG.md entry (what was done, decided, rejected and why, models that ran), and every artifact a chat produces (spec pages, mockups, plans, reviews, prompts) is saved dated under docs/archive/. Nothing lives only in a chat. Design and review chats included; the entry goes in the same commit as the work; archive files are named `YYYY-MM-DD-<what>.<ext>` and never edited or deleted. Every prompt or starter written for this repo carries this rule as a RULE line right after its clone line.
-- `docs/CHANGELOG.md` gets one entry per row: date, row, the models that ran, what was built, the findings and fixes, what was not checked.
-- Anything deferred or new is a Proposed row. Proposals are listed in the reply and worked in the next chat unless Pedro removes one.
-- A chat never pushes to a project repo while one of Pedro's sessions is running there. Rows A1 to A4 touch project repos: one repo per chat, on Pedro's word.
+- `docs/CHANGELOG.md` gets one entry per chat: date, rows, the models that ran, what was built, what the reviewer found and what was fixed, what was not checked.
+- **Proposed rows** are for faults a reader would notice and decisions only Pedro can make. Nits are fixed in passing or dropped, not logged.
+- A chat never pushes to a project repo while one of Pedro's sessions is running there; one project repo per chat, on Pedro's word.
 - The one reply ends with what only Pedro can do, then the starter in a code block:
 
       Clone apcanario/portfolio (shallow, push access).

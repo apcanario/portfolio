@@ -5,6 +5,7 @@ theme switch, an image, a scrolling diagram frame and a terrain that is still un
 Skips, saying why, when Playwright or its Chromium is not installed.
 """
 import pathlib
+import os
 import sys
 import unittest
 
@@ -18,6 +19,8 @@ try:
     from playwright.sync_api import sync_playwright
 except ImportError:
     WHY = "Playwright is not installed: pip install playwright; python3 -m playwright install --with-deps chromium"
+if not WHY and os.environ.get("BROWSER_TESTS") != "1":   # lean: browser tests on request only (tests/_browser.py)
+    WHY = "browser tests run with BROWSER_TESTS=1"
 
 
 @unittest.skipIf(WHY, WHY or "")

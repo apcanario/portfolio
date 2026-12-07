@@ -1,5 +1,17 @@
 # Portfolio: changelog
 
+## 2026-12-06 · Lean (no row; Pedro: "Yeah change the process to be lean. If it piled up, depile it now")
+
+- Models: Claude Opus 5.5 main chat, no agents.
+- Why: one push took 26 minutes to check, more than the job allowed, so nothing deployed from 4 Dec to tonight. Profiled: 85% of a build is the home terrain's search over seeded layouts (24 of 28 s), the tests rebuild the site dozens of times, and the browser checks ran every page at twelve widths in both themes, on every daily fetch.
+- `tools/topo.py`: each drawing cached in the process and in `.cache/topo/` (git-ignored), keyed by the file's source and the call's arguments; `TOPO_NO_CACHE=1` turns it off. A build: 9.2 s cold, 0.8 s warm, the site byte-identical.
+- Browser tests run only with `BROWSER_TESTS=1` (`tests/_browser.py`, `test_verify.py`, `test_sheet.py`); the fast suite: 312 passed, 59 skipped, in 60 s (from over 20 minutes).
+- `tools/verify.py`: five widths, one per layout (320, 412, 820, 1024, 1440), not twelve. PLAN §4 says so.
+- Workflow: fetch, gate, build, denylist, deploy; then the fast suite every run; Chromium, the browser tests and `verify.py` only on a push that changes `tools/`, `design/`, `templates/`, `tests/` or `.github/`. Job limit 45 minutes. `tests/test_gate.py` holds the new order.
+- Measured here: the fast suite 60 s; the browser tier (`BROWSER_TESTS=1`) 371 tests in 11.5 min, one failure fixed (`test_sheet.py` asked for 1280 among verify's widths; now 1440) and re-run; `verify.py` 16 pages x 5 widths x 2 themes, 0 failures, in 3 min (it was the larger part of 20). So a content day deploys in about 3 minutes; a code push deploys as fast and checks for about 15 after.
+- `docs/RUN.md` rewritten (the old one is `docs/archive/2026-12-06-RUN-before-lean.md`): two agents per bundle (one builder, one reviewer who did not see the build) instead of builder, reviewer and fixer per row plus a visual agent; one changelog entry per chat; screenshots only of pages whose look changed; no test pins a figure that moves with content; nits fixed or dropped, not logged. The record rule is unchanged.
+- `docs/BACKLOG.md` Proposed: 46 rows folded into six groups; the rows verbatim are `docs/archive/2026-12-06-proposed-before-lean.md`; pure nits dropped.
+
 ## 2026-12-06 · Pages actions to their current majors (no row)
 
 - Models: Claude Opus 5.5 main chat, no agents.

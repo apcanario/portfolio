@@ -660,6 +660,53 @@ def case_terrain(pid):
     return _case_one(pid, *CASE_N, "topo-n") + _case_one(pid, *CASE_W, "topo-w")
 
 
+# ---------------------------------------------------------------- cache (Pedro, 6 Dec 2026: "lean")
+# A drawing is a pure function of its inputs and of this file, and the home's search over seeded layouts is most of a
+# build's time (24 of 28 s profiled with six projects). So each drawing is kept, in this process and in .cache/topo/
+# (git-ignored), under a hash of this file's source and the call's arguments: an edit here or a new commit count
+# draws again; nothing else does. TOPO_NO_CACHE=1 turns it off.
+
+import functools as _ft
+import hashlib as _hl
+import json as _json
+import os as _os
+import pathlib as _pl
+
+_SRC = _hl.sha256(_pl.Path(__file__).read_bytes()).hexdigest()[:16]
+_DIR = _pl.Path(__file__).resolve().parent.parent / ".cache" / "topo"
+_MEM = {}
+
+
+def _cached(fn):
+    @_ft.wraps(fn)
+    def wrapper(*args, **kw):
+        if _os.environ.get("TOPO_NO_CACHE") == "1":
+            return fn(*args, **kw)
+        key = _hl.sha256(_json.dumps([fn.__name__, _SRC, args, kw], sort_keys=True, default=str).encode()).hexdigest()
+        if key in _MEM:
+            return _MEM[key]
+        f = _DIR / f"{key}.svg"
+        try:
+            out = f.read_text(encoding="utf-8")
+        except OSError:
+            out = fn(*args, **kw)
+            try:
+                _DIR.mkdir(parents=True, exist_ok=True)
+                tmp = f.with_suffix(".tmp")
+                tmp.write_text(out, encoding="utf-8")
+                tmp.replace(f)
+            except OSError:
+                pass
+        _MEM[key] = out
+        return out
+    wrapper.uncached = fn
+    return wrapper
+
+
+home_terrain = _cached(home_terrain)
+case_terrain = _cached(case_terrain)
+
+
 if __name__ == "__main__":
     import sys
     print(home_terrain([{"id": "a", "code": "A", "commits": 1987}, {"id": "b", "code": "B", "commits": 45}]) if len(sys.argv) < 2

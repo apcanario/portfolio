@@ -10,9 +10,10 @@ name: site
 # content/<id>/, so a fetched folder that fails keeps its last snapshot. tools/gate.py then
 # leaves out of the build any committed snapshot that itself fails. After the build,
 # `check.py --site` stops the run before the deploy if a denylisted term is in site/, and
-# tools/verify.py checks the pages in Chromium; a verify failure marks the run failed after
-# the deploy, like a fetch failure. So does a failing test of the builder: only the
-# denylist check of site/ (and a build that cannot run at all) stops the deploy.
+# the site is deployed. Then the tests run, and when a push changed the code, design or
+# templates, Chromium and tools/verify.py too; a failure there marks the run failed after the
+# deploy, like a fetch failure. Only the denylist check of site/ (and a build that cannot
+# run at all) stops the deploy.
 on:
   schedule:
     - cron: "23 4 * * *"
@@ -32,7 +33,7 @@ concurrency:
 jobs:
   site:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60   # the suite alone takes about 25 minutes with six projects (6 Dec 2026)
+    timeout-minutes: 45   # a code push runs the browser tier after the deploy: about 15 minutes (6 Dec 2026)
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -98,14 +99,6 @@ jobs:
         continue-on-error: true
         run: python3 tools/gate.py --to "$RUNNER_TEMP/left-out"
 
-      - name: Install Playwright and Chromium (for verify.py and its tests)
-        id: playwright
-        # a failed install never stops the deploy: verify.py then exits 2 and the run is marked failed
-        continue-on-error: true
-        run: |
-          python3 -m pip install --quiet playwright==1.63.0 pypdf pypdfium2 pillow
-          python3 -m playwright install --with-deps chromium
-
       - name: Build
         run: python3 tools/build.py
 
@@ -124,19 +117,42 @@ jobs:
         id: deploy
         uses: actions/deploy-pages@v5
 
+      # Lean (Pedro, 6 Dec 2026: "change the process to be lean"). Everything below runs after the deploy and only
+      # marks the run. The fast tests run every time. Chromium, its tests and verify.py run only when a push
+      # changes what draws the pages (tools/, design/, templates/, tests/ or this workflow); the daily fetch and a
+      # project's own text changes are covered by check.py, gate.py and the denylist check above.
+      - name: Did this push change the code?
+        id: scope
+        run: |
+          full=false
+          if [ "${{ github.event_name }}" = "push" ]; then
+            if git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null \
+                 | grep -qE '^(tools|design|templates|tests|\.github)/'; then full=true; fi
+            if ! git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then full=true; fi
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "browser checks: $full"
+
+      - name: Install Playwright and Chromium (for verify.py and its tests)
+        id: playwright
+        if: steps.scope.outputs.full == 'true'
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet playwright==1.63.0 pypdf pypdfium2 pillow
+          python3 -m playwright install --with-deps chromium
+
       - name: Verify the built site in Chromium
-        # after the deploy (6 Dec 2026): the suite and verify.py take over 20 minutes together, and before it
-        # the job ran out of time before deploying (every run from 4 Dec). A failure still marks the run.
         id: verify
+        if: steps.scope.outputs.full == 'true'
         continue-on-error: true
         run: python3 tools/verify.py site
 
       - name: Test the builder
         id: tests
-        # after the gate on purpose, so the tests see the content that is built. No test failure stops the
-        # deploy (README hard rule 5: a failing folder is only left out): one content change that breaks a test
-        # must not stop every deploy. The site is built and deployed, and the run is marked failed at the end.
+        # the content that was built: after the gate. BROWSER_TESTS=1 adds the Chromium tests (tests/_browser.py)
         continue-on-error: true
+        env:
+          BROWSER_TESTS: ${{ steps.scope.outputs.full == 'true' && '1' || '0' }}
         run: python3 -m unittest discover -s tests
 
       - name: Mark the run if a source failed to fetch or a check, or the snapshots were not pushed

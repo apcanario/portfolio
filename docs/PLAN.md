@@ -68,7 +68,7 @@ No token and no secret is needed: every fetched repo is public. A push trigger f
 - No line contains a term from `denylist.txt` (private terms: Pedro's list, case-insensitive, whole word).
 - `[cleared]` in `case.toml` names every person quoted or named other than Pedro, or is empty when there is none.
 
-`tools/verify.py` (the built site, headless Chromium) at 360, 412, 768, 1280 and 1440 px: no sideways overflow, no clipped text, every image loads, contrast of text on its ground at least 4.5:1, every diagram inside its frame, no two text blocks of a case page touching (row R4: 16 px between them or on either side of a rule), reduced motion gives a still page, no request to any other host.
+`tools/verify.py` (the built site, headless Chromium) at 320, 412, 820, 1024 and 1440 px (lean, 6 Dec 2026; one width per layout): no sideways overflow, no clipped text, every image loads, contrast of text on its ground at least 4.5:1, every diagram inside its frame, no two text blocks of a case page touching (row R4: 16 px between them or on either side of a rule), reduced motion gives a still page, no request to any other host.
 
 ## 5. Diagrams
 

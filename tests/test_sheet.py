@@ -11,6 +11,7 @@ Row X31: the rule band, on its fixtures (fail-band, fail-band-grid, pass-band) a
 Skips, saying why, when Playwright or its Chromium is not installed.
 """
 import pathlib
+import os
 import sys
 import tempfile
 import tomllib
@@ -30,6 +31,8 @@ try:
     WHY = None
 except ImportError:
     sync_playwright, WHY = None, "Playwright is not installed"
+if not WHY and os.environ.get("BROWSER_TESTS") != "1":   # lean: browser tests on request only (tests/_browser.py)
+    WHY = "browser tests run with BROWSER_TESTS=1"
 
 
 def rules(measured, width):
@@ -212,7 +215,7 @@ class Site(unittest.TestCase):
             self.assertIsNotNone(m["firstShot"], f"{path} {w}")
             self.assertEqual(len(m["decisions"]), 3, f"{path} {w}")
         self.assertIn(412, {w for _, w in self.got})
-        self.assertIn(1280, {w for _, w in self.got})
+        self.assertIn(1440, {w for _, w in self.got})   # lean: verify.WIDTHS ends at 1440
 
     def test_the_cells_link_their_parts_of_the_deep_page(self):
         """Each key decision its entry, FIG. 01 the loop, the shots' count the Product section, Outcome and the bar

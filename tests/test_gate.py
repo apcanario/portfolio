@@ -102,13 +102,16 @@ class Workflow(unittest.TestCase):
         return next(n for n in self.names if n.startswith(start))
 
     def test_order(self):
+        # lean (6 Dec 2026): the gate, the build and the denylist check, then the deploy; the checks that only mark
+        # the run (verify.py, the tests) come after it, so they can never keep the site from going out
         at = {k: self.names.index(self.find(k)) for k in ("Leave out", "Test the builder", "Build", "No denylisted",
                                                          "Verify", "Deploy", "Mark the run")}
-        self.assertLess(at["Leave out"], at["Test the builder"])
-        self.assertLess(at["Test the builder"], at["Build"])
+        self.assertLess(at["Leave out"], at["Build"])
         self.assertLess(at["Build"], at["No denylisted"])
         self.assertLess(at["No denylisted"], at["Deploy"])
-        self.assertLess(at["Deploy"], at["Mark the run"])
+        self.assertLess(at["Deploy"], at["Verify"])
+        self.assertLess(at["Deploy"], at["Test the builder"])
+        self.assertLess(at["Test the builder"], at["Mark the run"])
 
     def test_only_the_denylist_check_stops_the_deploy(self):
         for start in ("Fetch sources", "Commit what", "Leave out", "Install Playwright", "Test the builder", "Verify"):

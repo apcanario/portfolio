@@ -1,0 +1,22 @@
+{
+  "kind": "sitemap",
+  "caption": "Every screen of rdr. One screen: the radar stays fixed at the top and five tabs of controls scroll beneath it.",
+  "source": "index.html and docs/SPEC.md §7, v12, 8 Dec 2026",
+  "root": {
+    "label": "Player",
+    "note": "the one screen",
+    "state": "live",
+    "children": [
+      {"label": "Radar", "note": "rings, dots, eight trigger bars switched on the rim, hit trails", "state": "live"},
+      {"label": "Pad strip", "note": "a pitch ruler: chord notes as tall ticks, each pad voice a square", "state": "live"},
+      {"label": "Play, Dice, Reset", "note": "Dice deals a new pattern; Reset replays the bloom", "state": "live"},
+      {"label": "Melody", "note": "rings, dots, spread, grid, drift, probability, range", "state": "live"},
+      {"label": "Harmony", "note": "root, scale, progression, chord length, glide, range", "state": "live"},
+      {"label": "Sound", "note": "loop length, note length, pad level", "state": "live"},
+      {"label": "FX", "note": "tone, drive, chorus, phaser, echo, reverb, noise that can swell like waves", "state": "live"},
+      {"label": "Drum", "note": "a soft thump; tempo synced or free, effects the song's or its own", "state": "live"},
+      {"label": "Saved pieces", "note": "proposed row R4; settings reset on every start", "state": "planned"},
+      {"label": "Shape picker", "note": "v02 polygons, deleted at v04", "state": "cut"}
+    ]
+  }
+}

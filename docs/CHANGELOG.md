@@ -1,5 +1,13 @@
 # Portfolio: changelog
 
+## 2026-12-08 · Row A6, rdr as the seventh project (Pedro: "Add rdr as a new project to the Portfolio")
+
+- Models: Claude Opus 5.5 main chat in the Learning Project (claude.ai mobile), no agents; not the thin Sonnet chat and fresh reviewer RUN.md names. The case folder was written by `docs/CASE-PROMPT.md` in the same chat, not in a Fable chat as it names.
+- In `apcanario/rdr` (commits 8f7f637, 1e6c842; the rdr design session had ended at 01:58): `portfolio/` from the record (README, SPEC, HISTORY, CHANGELOG, BACKLOG, RUN, the archive README): four stats, nine decisions (six held, three need work), five diagrams, eight shots. `why` is pending: no rdr passage in `docs/NARRATIVE.md` yet. The record's "about 100 minutes" (00:19 to 01:36) is 77; HISTORY corrected there.
+- Here: rdr in `sources.toml`, `order` and `featured`; snapshot fetched at 1e6c842. `tests/test_brief.py` FOLDED gains rdr (Strategy folds `lean-gate`, Product `chord-switch`), as A5 did for ram.
+- Found by the suite with seven: rdr's first system diagram sent and received on one box side (redrawn forward-only, in rdr) and its loop role "Workflows" broke on the brief (renamed Deploy). `/method/` Limits at seven: the four half-width cells, each term beside its description, left a blank 350 px wide and 170 tall beside the short count (`tests/test_sheet.py`, rule band, 1440 to 2560). `design/theme.css`: a limits cell 440 px or wider now sets its two limits side by side, the text two thirds and the count one third, each term over its description. This also changes the 3-across cells from 1920 px. Rejected: wider text in the cell (the blank stayed at 168 px); a higher threshold for the beside layout (the blank grew to 270 px).
+- Passed: `check.py` 0 errors (rdr's one warning is `why.pending`), `check.py --site` 0, `coverage.py` 0 missing, fast suite 371 (59 skipped), `verify.py` 18 pages x 5 widths x 2 themes 0 failures, browser tier (`BROWSER_TESTS=1`) 371 passed in 11 min. Not checked: rdr's brief and deep page by eye; the Limits change is Pedro's call (screenshots sent at 1280 and 1920, dark).
+
 ## 2026-12-06 · Lean (no row; Pedro: "Yeah change the process to be lean. If it piled up, depile it now")
 
 - Models: Claude Opus 5.5 main chat, no agents.

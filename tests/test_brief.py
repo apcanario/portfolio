@@ -565,7 +565,8 @@ class R8(unittest.TestCase):
               "groovebox": {"Product": ["fx-cap"], "Orchestration": ["review-gate", "smoke"]},
               "academy": {"Quality": ["carry-forward"], "Orchestration": ["system"]},
               "wado-ryu": {"Orchestration": ["edit-rule", "system"]}, "rlx": {},
-              "ram": {"Product": ["task-states"]}}   # row A5
+              "ram": {"Product": ["task-states"]},   # row A5
+              "rdr": {"Strategy": ["lean-gate"], "Product": ["chord-switch"]}}   # row A6
 
     @classmethod
     def setUpClass(cls):

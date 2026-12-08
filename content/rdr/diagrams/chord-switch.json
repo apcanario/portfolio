@@ -1,0 +1,14 @@
+{
+  "kind": "decision",
+  "caption": "Which chord a ring plays during a change. Low rings switch first, the top ring last, for a moment of dissonance.",
+  "source": "docs/SPEC.md §4 (Staggered switch) and harmony.js, 8 Dec 2026",
+  "tree": {
+    "ask": "Is the pad gliding to a new chord?",
+    "no": {"end": "The current chord"},
+    "yes": {
+      "ask": "Has the glide passed this ring's share (ring i of N: i/N)?",
+      "yes": {"end": "The new chord"},
+      "no": {"end": "The old chord", "note": "the same holds for a change made by hand"}
+    }
+  }
+}

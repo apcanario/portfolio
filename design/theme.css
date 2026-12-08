@@ -1304,11 +1304,12 @@ td.gap[data-gap]::after { color: var(--quiet); }   /* its words on a phone (belo
   .limits dl { grid-template-columns: minmax(0, 1fr); }
   .limits dd { border-top: 0; padding-top: 0; }
 }
-/* a cell 440 px wide or more (the last row's, and every cell from 1920 px) sets each term beside its description, as
-   before, so a short limit leaves no tall blank beside the cell next to it */
+/* a cell 440 px wide or more (the last row's, and every cell from 1920 px) sets its two limits side by side, each term
+   over its description: the limit two thirds, the count one third. Row A6, seven projects: with each term beside its
+   description, the four half-width cells left a blank about 350 px wide and 170 px tall beside the short count */
 @container (min-width: 440px) {
-  .limits dl { grid-template-columns: 9rem minmax(0, 1fr); }
-  .limits dd { border-top: var(--row-rule) solid var(--ink); padding-top: var(--s3); }
+  .limits dl { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto auto; grid-auto-flow: column;
+    column-gap: var(--s5); max-width: none; }
 }
 /* end X31 */
 

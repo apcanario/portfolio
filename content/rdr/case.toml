@@ -29,9 +29,9 @@ label = "versions before the repo, each still runnable"
 source = "docs/archive/README.md: v00 to v11"
 
 [[stats]]
-value = "231"
+value = "239"
 label = "lines of engine code, in three files"
-source = "README.md, How it is built: engine.js 119, harmony.js 72, pulse.js 40"
+source = "README.md, How it is built: engine.js 119, harmony.js 80, pulse.js 40"
 
 [[stats]]
 value = "0"

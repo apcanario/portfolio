@@ -7,7 +7,7 @@
     "note": "the one screen",
     "state": "live",
     "children": [
-      {"label": "Radar", "note": "rings, dots, eight trigger bars switched on the rim, hit trails", "state": "live"},
+      {"label": "Radar", "note": "rings, dots, eight trigger bars switched on the rim, comet tails, chord nebula, scope grid", "state": "live"},
       {"label": "Pad strip", "note": "a pitch ruler: chord notes as tall ticks, each pad voice a square", "state": "live"},
       {"label": "Play, Dice, Reset", "note": "Dice deals a new pattern; Reset replays the bloom", "state": "live"},
       {"label": "Melody", "note": "rings, dots, spread, grid, drift, probability, range", "state": "live"},

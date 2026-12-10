@@ -566,7 +566,8 @@ class R8(unittest.TestCase):
               "academy": {"Quality": ["carry-forward"], "Orchestration": ["system"]},
               "wado-ryu": {"Orchestration": ["edit-rule", "system"]}, "rlx": {},
               "ram": {"Product": ["task-states"]},   # row A5
-              "rdr": {"Strategy": ["lean-gate"], "Product": ["chord-switch"]}}   # row A6
+              "rdr": {"Strategy": ["lean-gate"], "Product": ["chord-switch"],
+                      "Orchestration": ["bloom-run"]}}   # row A6; bloom-run 10 Dec 2026
 
     @classmethod
     def setUpClass(cls):

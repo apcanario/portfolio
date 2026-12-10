@@ -4,19 +4,19 @@ kind = "Instrument"
 accent = "blue"
 line = "Rings that play themselves: slow, blooming melodies over chords that glide into each other."
 why = "Not written yet: Pedro writes this passage in docs/NARRATIVE.md of apcanario/portfolio."
-summary = "A self-playing phone instrument, from a question to working music in 77 minutes: three pure maths engines, no runtime dependencies."
+summary = "A self-playing phone instrument: working music 77 minutes after the first question, then a second side for written chords. No runtime dependencies."
 status = "live"
 started = 2026-12-08
-updated = 2026-12-08
+updated = 2026-12-10
 
 [links]
 live = "https://apcanario.github.io/rdr/"
 
 [role]
 me = "Direction and judgement: the model, the controls, the look, what was cut. Every sound judged by my ears, on my phone."
-ai = "Claude Fable 5.2 in one claude.ai chat: research, the formulas, the code, the tests, the repo. No other model or agent."
+ai = "Claude Fable 5.2 for the first version, the research and the bloom side's design; Claude Sonnet 5.5 and Opus 5.5 chats and agents for later rows, the bloom side built by six Opus agents in sequence."
 stack = "Plain JavaScript modules and the Web Audio API. No framework, no runtime dependency, no build step. Capacitor wraps it as an Android APK; GitHub Pages serves the same page."
-state = "First version, v12, on 8 Dec 2026: it plays on the site and as a debug APK. The sounds are plain test tones, tuned only by my listening that night. Next: my listening notes from the phone, then the player split into clock, sound and screen."
+state = "v25 on 10 Dec 2026: two sides, radar and bloom, on the site and in one debug APK. The sounds are plain test tones and an optional saw layer, judged only by my listening. The backlog is empty."
 
 [[stats]]
 value = "77 min"
@@ -29,9 +29,9 @@ label = "versions before the repo, each still runnable"
 source = "docs/archive/README.md: v00 to v11"
 
 [[stats]]
-value = "239"
-label = "lines of engine code, in three files"
-source = "README.md, How it is built: engine.js 119, harmony.js 80, pulse.js 40"
+value = "357"
+label = "lines of engine code, in four files"
+source = "README.md, How it is built, 10 Dec 2026: engine.js 119, harmony.js 80, pulse.js 40, bloom.js 118"
 
 [[stats]]
 value = "0"
@@ -82,10 +82,23 @@ text = "The restyle: Space Mono, square corners, 1px lines, hit trails."
 at = "01:53"
 text = "The repo: history, archive, icon, store kit, APK."
 
+[[timeline]]
+at = "Thu 10 Dec"
+text = "Sound engine measured and fixed; bpmcalc Bloom studied; a flip side proposed and mocked up."
+
+[[timeline]]
+at = "10 Dec, evening"
+text = "The bloom side: six rows, six Opus agents in sequence, one push, one APK."
+
 [[orchestration]]
 role = "Research, maths, code"
 model = "Fable 5.2"
 why = "One chat for the teardown, the formulas, every version and the repo. A thin run chat and fresh agents were not used: it was one sitting, and I was listening between versions."
+
+[[orchestration]]
+role = "Bloom side: build"
+model = "Opus 5.5"
+why = "Six rows, one fresh agent each, one after another under a thin main chat that read no code. Each agent kept to its row, its checks and one changelog entry."
 
 [[orchestration]]
 role = "Judging the sound"
@@ -95,6 +108,10 @@ why = "Claude cannot hear. Every sound, effect and balance was judged by me, on 
 [[checks]]
 name = "The engines' tests"
 what = "npm test checks note timing and order, chord membership of every melody note, glide continuity at a thousand points a lap, and that many small time slices give the same notes as one long one."
+
+[[checks]]
+name = "Measured before shipping"
+what = "The saw layer was measured on and off with the repo's scripts: audio thread cost, output peak, and clicks while the switch flips."
 
 [[checks]]
 name = "A provable archive"
@@ -133,15 +150,15 @@ started_as = "A question about how a music plugin works"
 first_working = "27 minutes, a bench around the first engine"
 biggest_cut = "Shapes, and four controls replaced by one"
 memory = "Spec, history, changelog, an archive of every version"
-review = "None by a second model; tests for the maths"
+review = "None by a second model; tests for the maths, measurements for the sound engine"
 judge = "npm test, a byte-identical archive replay"
 my_test = "Listening on my phone, with headphones"
 
 [outcome]
-result = "An instrument I can play with and listen to on the phone, built in one night and installable as an APK."
-evidence = "The site and the first APK build deployed on 8 Dec 2026 (changelog, after R0). One user: me, listening during the design chat."
-not_measured = "How it sounds after that night. No listening on the phone since, and none of the sounds tuned beyond the test tones."
-next = "My listening notes on v12 (backlog P1), then the player split into modules (R1)."
+result = "An instrument I can play with and listen to on the phone, built in one night, then given a second side for chords I write."
+evidence = "The site and the first APK build deployed on 8 Dec 2026 (changelog, after R0); the bloom side shipped in one APK on 10 Dec (changelog, B6). One user: me."
+not_measured = "How the bloom side and the saw sound. Whether the phone's crackle is gone: every fix so far was made without hearing the phone."
+next = "My listening, on the phone."
 
 [cleared]
 people = []
@@ -235,5 +252,35 @@ verdict = "needs work"
 section = "Orchestration"
 what = "The engines are modular; clock, sounds, effects and screen all live in index.html."
 tradeoff = "Sounds and screen cannot be worked on separately yet."
-evidence = "The spec's two-message sound interface is not built; splitting the player into clock, sound and screen is proposed row R1 (docs/BACKLOG.md)."
-insight = "Modular where it was designed, monolithic where it grew. The lean rule was applied to the maths first and the page last."
+evidence = "The first version shipped with one script for the player. Row R1 split it into clock.js, sound.js and screen.js at v20, with no change in behaviour (docs/CHANGELOG.md, R1). That split is what let the bloom side add bloom.js and saw.js beside them."
+insight = "Modular where it was designed, monolithic where it grew. The lean rule was applied to the maths first and the page last, and the page caught up a day later."
+
+[[decisions]]
+title = "A flip side, not a replacement"
+key = false
+verdict = "held"
+section = "Product"
+what = "The bloom side is a second view on the same screen and the same sound engine, one button from the radar, which stays as it was."
+tradeoff = "A cleaner app with one idea; the Harmony tab now changes with the side."
+evidence = "My ask: not a replacement, a flip side. B1 to B6 added bloom.js beside the engines and left the radar side as it was; smoke.py on the build still counts 12 pitches and no error on the radar and the pad (docs/CHANGELOG.md, B6)."
+insight = "A new idea can arrive as a view, not a rewrite. The old one keeps working while the new one is tried."
+
+[[decisions]]
+title = "A sound that does not exist when off"
+key = false
+verdict = "held"
+section = "Product"
+what = "The saw layer is its own module, off by default; with it off no oscillator or node exists, and sound.js got only a small hook."
+tradeoff = "One more file and a switch, for a sound I have not heard yet."
+evidence = "Measured on and off: audio thread +0.8 points on the radar side and +1.3 on the bloom side against a 3-point limit; peak 0.74 against 0.9 (docs/CHANGELOG.md, B5; docs/archive/2026-12-10-b5-saw-measurements/)."
+insight = "Try a new sound behind a switch that costs nothing when off. Then the experiment cannot hurt what already works."
+
+[[decisions]]
+title = "Six agents in sequence, one thin chat"
+key = false
+verdict = "held"
+section = "Orchestration"
+what = "The bloom side was six rows, each run by a fresh agent on a branch, one after another; the main chat read no code and kept one line per row."
+tradeoff = "Speed from running rows at once, and a main chat that could catch a mistake by reading."
+evidence = "All six rows returned on the first try; one push to main fast-forwarded the branch and built one APK (docs/CHANGELOG.md, B1 to B6). How it sounds was not checked by any of them."
+insight = "A plan cut into rows small enough for one agent each can run unattended. The rows were the design work; the run was mechanical."

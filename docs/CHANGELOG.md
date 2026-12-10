@@ -1,5 +1,12 @@
 # Portfolio: changelog
 
+## 2026-12-10 · rdr, the bloom side (no row; Pedro: "Update the portfolio documentation to document these changes and then update the portfolio case study in the portfolio")
+
+- Models: Claude Opus 5.5 main chat in the Learning Project, no agents; not the thin Sonnet chat and fresh reviewer RUN.md names. The rdr folder was refreshed by `docs/CASE-PROMPT.md`'s steps in the same chat, not in Fable.
+- In `apcanario/rdr` (commit a2ea551): `portfolio/` refreshed for the bloom side shipped that day (rows B1 to B6): Product with three views and a Bloom side card, Orchestration with the six Opus agents in sequence, the sound and the unsettled saw click in Where it went wrong; summary, role, state, the engine-lines stat (357 in four files), timeline, outcome; three new decisions (12: nine held, three need work); `ia` with the Pad and Bloom views; a new `bloom-run` flow; shots `bloom.jpg` and `m-bloom-edit.jpg`. The case prompt's run-rule line was not added to rdr's RUN.md: rdr takes no process from outside its repo. `why` is still pending.
+- Here: the rdr snapshot fetched at a2ea551 by `tools/fetch.py`. `tests/test_brief.py` FOLDED: rdr's Orchestration now folds `bloom-run`. The workflow could not be started by hand from this session (dispatch refused), so this push starts it.
+- Passed: `check.py` 0 errors (rdr: `why.pending` only), `build.py`, `check.py --site` 0. Fast suite: 371, one failure not from this change: rstr's key decision 2 `what` has 29 words, over 25 (`test_check`, already in rstr's committed snapshot). Not checked: the rdr pages by eye, the browser tier.
+
 ## 2026-12-08 · Row A6, rdr as the seventh project (Pedro: "Add rdr as a new project to the Portfolio")
 
 - Models: Claude Opus 5.5 main chat in the Learning Project (claude.ai mobile), no agents; not the thin Sonnet chat and fresh reviewer RUN.md names. The case folder was written by `docs/CASE-PROMPT.md` in the same chat, not in a Fable chat as it names.

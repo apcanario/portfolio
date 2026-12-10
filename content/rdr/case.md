@@ -33,17 +33,23 @@ The first engine followed the original closely: one dot per ring, a spiral. I as
 ## Product
 
 ![Melody](shots/melody.jpg "Melody | The app today. The radar on top, a pitch ruler of the pad below, then the tab.")
+![Bloom](shots/bloom.jpg "Bloom | The flip side: written chords, one line per voice, gliding stage to stage past the playhead.")
 ![Harmony](shots/harmony.jpg "Harmony | Root, scale and progression. Changing them by hand glides, never jumps.")
 ![FX](shots/fx.jpg "FX | Every effect is one slider, from off to full.")
 ![Drum](shots/drum.jpg "Drum | A soft thump, at the melody's tempo or its own, through the song's effects or its own.")
+![Bloom editor, mockup](shots/m-bloom-edit.jpg "Bloom editor | Mockup drawn on the real page before the build: a stage and a voice selected, the edit buttons lit.")
 ![v01 spiral](shots/v01-spiral.jpg "v01 | The first engine: one dot per ring, a spiral line through them.")
 ![v02 shapes](shots/v02-shapes.jpg "v02 | Shapes per ring. Better to look at, more chaotic to hear.")
 ![v04 one model](shots/v04-one-model.jpg "v04 | The model that stuck: dots on rings, Spread and Grid, a ring glows when it plays.")
 ![v09 before restyle](shots/v09-before-restyle.jpg "v09 | Every layer in place, before the restyle: rounded cards, a filled button, another font.")
 
-Everything is on one screen. The radar stays fixed at the top; five tabs of controls, one colour each, scroll beneath it. Eight pad voices bloom from a single note into the first chord, then glide from chord to chord, moving as little as possible.
+Everything is on one screen. The view on top cycles Radar, Pad and Bloom; five tabs of controls, one colour each, sit beneath it. Eight pad voices bloom from a single note into the first chord, then glide from chord to chord, moving as little as possible.
 
 At a chord change the rings do not switch together. Low rings take the new chord first and the top ring last, so the melody blurs for a moment and resolves as the pad lands. I asked for that dissonance. Changing the root or the progression by hand glides the same way: "otherwise that kills modulation."
+
+### The bloom side
+
+Two days later I wanted the chord glides of bpmcalc's Bloom page as the radar's flip side, one button away. There I write the chords, a note per pad voice, and each voice glides to the next in an order I choose. The one new sound came last: a saw layer that does not exist until switched on, measured on and off before it shipped.
 
 ```diagram
 ia
@@ -64,12 +70,18 @@ Most of my calls were removals, made by ear and eye between versions:
 
 ## Orchestration
 
-One claude.ai chat, on my phone, on Claude Fable 5.2. It did the research, wrote the formulas and the code, tested the maths, and proposed options when I asked. No other model or agent took part. I listened after each version and decided what came next.
+The first version was one claude.ai chat, on my phone, on Claude Fable 5.2. It did the research, wrote the formulas and the code, tested the maths, and proposed options when I asked. I listened after each version and decided what came next.
+
+The bloom side ran differently. Fable studied the reference and drew the mockups; I approved. One session then ran six rows in order, each by a fresh Claude Opus 5.5 agent, under a thin main chat that read no code. One push, one APK, no retries.
 
 Rows after the first version follow the repo's process: one chat, one row, the current version archived before any change, `npm test` before the push, and a push that deploys the site and builds the APK.
 
 ```diagram
 loop
+```
+
+```diagram
+bloom-run
 ```
 
 ## Where it went wrong
@@ -78,4 +90,5 @@ loop
 - **A wrong choice offered.** Claude asked whether ring notes should change at once or wait until the ring next fires. A ring's note is only decided when it fires, so they were the same thing. It said so in the next reply.
 - **Notes collapsing.** With evenly spaced rings, every ring landed on the same one or two note names. A test printing `G2 G3 G4 G5 G6` made it obvious; each ring now skips the note names of the two rings inside it.
 - **No saved versions.** Each version overwrote the last. The archive was rebuilt afterwards by replaying the edit scripts; the later versions are proven byte for byte, the first ones only retyped.
-- **The sound.** Claude cannot hear. Every sound is still a plain test tone, judged only by my listening that night.
+- **The sound.** Claude cannot hear. Every sound is still a plain test tone, and four crackle fixes were made without hearing the phone. Only my listening closes them.
+- **One click left open.** Flipping the saw on and off ten times gave no click in seven of nine runs and one in two. Whether that is the switch or a dropout in the test machine was not settled.

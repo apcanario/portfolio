@@ -1,21 +1,25 @@
 {
   "kind": "sitemap",
-  "caption": "Every screen of rdr. One screen: the radar stays fixed at the top and five tabs of controls scroll beneath it.",
-  "source": "index.html and docs/SPEC.md §7, v12, 8 Dec 2026",
+  "caption": "Every screen of rdr. One screen with three views, Radar, Pad and Bloom, and five tabs of controls beneath.",
+  "source": "index.html, README.md and docs/SPEC.md, v25, 10 Dec 2026",
   "root": {
     "label": "Player",
     "note": "the one screen",
     "state": "live",
     "children": [
       {"label": "Radar", "note": "rings, dots, eight trigger bars switched on the rim, comet tails, chord nebula, scope grid", "state": "live"},
+      {"label": "Pad", "note": "up to four fingers, notes snapped to the scale; the rings fall silent", "state": "live"},
+      {"label": "Bloom", "note": "written chords: one line per voice, time left to right, a playhead; tap a stage or a line to edit", "state": "live"},
       {"label": "Pad strip", "note": "a pitch ruler: chord notes as tall ticks, each pad voice a square", "state": "live"},
       {"label": "Play, Dice, Reset", "note": "Dice deals a new pattern; Reset replays the bloom", "state": "live"},
       {"label": "Melody", "note": "rings, dots, spread, grid, drift, probability, range", "state": "live"},
-      {"label": "Harmony", "note": "root, scale, progression, chord length, glide, range", "state": "live"},
+      {"label": "Harmony", "note": "root, scale, progression, chord length, glide, range; named Bloom on the bloom side", "state": "live", "children": [
+        {"label": "Bloom", "note": "six progressions and Mine, stage length, glide, stagger, order, unison start, Rings over it, Saw", "state": "live"},
+        {"label": "Editor", "note": "half step down and up, Copy, Add, Delete, Fine in cents; at most 12 stages", "state": "live"}
+      ]},
       {"label": "Sound", "note": "loop length, note length, pad level", "state": "live"},
       {"label": "FX", "note": "tone, drive, chorus, phaser, echo, reverb, noise that can swell like waves", "state": "live"},
       {"label": "Drum", "note": "a soft thump; tempo synced or free, effects the song's or its own", "state": "live"},
-      {"label": "Saved pieces", "note": "proposed row R4; settings reset on every start", "state": "planned"},
       {"label": "Shape picker", "note": "v02 polygons, deleted at v04", "state": "cut"}
     ]
   }

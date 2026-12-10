@@ -1,0 +1,17 @@
+{
+  "kind": "flow",
+  "caption": "How the bloom side was built. Six rows in one session, one fresh agent each, one after another, under a thin main chat.",
+  "source": "docs/archive/2026-12-10-bloom-side-build-prompt.md and docs/CHANGELOG.md, B1 to B6, 10 Dec 2026",
+  "steps": [
+    {"label": "Study and proposal", "note": "bpmcalc Bloom and Chord Glide studied; a flip side proposed; nothing built until I approved"},
+    {"label": "Mockups", "note": "the radar today and two bloom screens, drawn on the real page"},
+    {"label": "B1 engine", "note": "bloom.js, pure, six progressions, tests"},
+    {"label": "B2 play", "note": "the flip, the canvas, the Bloom tab"},
+    {"label": "B3 make", "note": "the editor and Mine"},
+    {"label": "B4 colour", "note": "rings over the stages, cents per voice"},
+    {"label": "B5 saw", "note": "an optional saw layer, measured on and off"},
+    {"label": "B6 ship", "note": "docs, archive, one merge, one push, one APK", "branches": [
+      {"label": "Retry", "when": "a row fails", "note": "one fresh agent, once; then stop and tell me. Not needed."}
+    ]}
+  ]
+}

@@ -1,5 +1,11 @@
 # Portfolio: changelog
 
+## 2026-12-10 · Bundle 14 follow-up, Pedro's picks (asked one by one in the same chat)
+
+- Models: thin Claude Sonnet 5.5 main chat, no agents, no build.
+- Decided by Pedro: P-brief-calls = title plus short text on the brief (not titles only); P-deep-words = trim the loop figure's role texts and `[role]` (not raise the limit, not cut his text); P-diagrams = the loop only. Rows P-brief-calls, P-deep-words and P-diagrams leave Proposed; row T2e builds the three picks and is Next. His line on use for groovebox is in Bundle 15's row, verbatim; lines for the other projects are still to come and each T3 row runs without one.
+- Not built: T2e. Pedro said "Looks good" to the pilot screenshots; that closes no row (his look on the new pages is a call he makes per project).
+
 ## 2026-12-10 · Bundle 14, the format follows the tone (rows T2a to T2d; Pedro: "work the next open bundle in full, unattended")
 
 - Models: thin Claude Sonnet 5.5 main chat; one fresh Claude Opus 5.5 builder (resumed once for the fixes); one fresh Claude Opus 5.5 reviewer that did not see the build. Prompts: `docs/archive/2026-12-10-bundle14-agent-prompts.md`.

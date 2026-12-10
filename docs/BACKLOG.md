@@ -99,7 +99,7 @@ Specified in a Fable design chat on Pedro's word: the case studies read as an au
 Fable design chat, no agents, by the new `docs/CASE-PROMPT.md`, to `docs/TONE.md` and its length table. Each also sets `why` from `docs/NARRATIVE.md` where a passage exists (this closes N3a and N3b). A chat does not start while Pedro has a session open in that repo. Each needs one thing from Pedro first: his line on use for that project (`[outcome].use`); without it the row runs and leaves `use` out.
 
 - **Bundle 15 · T3a groovebox** (`apcanario/groovebox`): from the pilot, with Pedro's corrections to it. His line on use, `[outcome].use`, given 10 Dec 2026 and copied byte for byte, not reworded: "I just pick it up when i have time and start messing around with it instead of going on Instagram, sometimes I'll be there for 20 minutes jamming over the same beat and get drawn into the soundscapes that i build from the random foundations"
-- **Bundle 16 · T3b rstr** (`apcanario/rstr`).
+- **Bundle 16 · T3b rstr** (`apcanario/rstr`). His line on use, `[outcome].use`, given 10 Dec 2026 and copied byte for byte, not reworded: "Rstr is a great visual jamming tool. Sometimes i take a photo and start messing around with it. Like i will take a picture of my cat and start formatting it as if it were a poster of her self promoting herself. Other times I'm just vibing with colors and text. Mostly it's just a way to create things fast, to get into a headspace of creativity."
 - **Bundle 17 · T3c rlx** (`apcanario/4rk4d3`).
 - **Bundle 18 · T3d academy** (`apcanario/learning`, through `kit/land.py`).
 - **Bundle 19 · T3e wado-ryu** (`apcanario/wado-ryu`).

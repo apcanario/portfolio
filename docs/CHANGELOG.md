@@ -1,5 +1,10 @@
 # Portfolio: changelog
 
+## 2026-12-10 · Bundle 16, rstr's line on use (Pedro: "do what we did for 15 for the rstr bundle")
+
+- Models: thin Claude Sonnet 5.5 main chat, no agents, no build.
+- Done: Pedro's line on use for rstr is in Bundle 16's row in `docs/BACKLOG.md` and in `docs/archive/2026-12-10-rstr-use-line.md`, byte for byte. Nothing else changed. Row T2e is still unbuilt and still Next; Bundle 16 reads the new format that T2e finishes.
+
 ## 2026-12-10 · Bundle 14 follow-up, Pedro's picks (asked one by one in the same chat)
 
 - Models: thin Claude Sonnet 5.5 main chat, no agents, no build.

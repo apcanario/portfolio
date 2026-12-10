@@ -1,5 +1,16 @@
 # Portfolio: changelog
 
+## 2026-12-10 · T1, the tone and the length (Pedro: "the case studies … read too hard. Not verified. Decisions held. That's not true."; then "Yes proceed")
+
+- Models: Claude Fable 5.2 design chat in the Learning Project (claude.ai mobile), no agents, no build.
+- Found: the hard tone comes from the format, not the wording: `verdict` on every decision ("held" 60 times in `content/`), a mandatory `not_measured`, "Where it went wrong", and CASE-PROMPT step 3 ("go looking for the ones that did not"). Deep pages are 21 to 27 phone screens.
+- Read: five practitioner sources on case study tone (listed in `docs/archive/2026-12-10-tone-plan.md`); none is a study.
+- Decided by Pedro: more positive, outcome and knowledge first, natural and slightly informal, steady. Changes of course stay ("Changes of course are ok"); the labels go ("'Needs work, not verified, etc' reads like negligence and poor planning"). Shorter ("Aren't they fucking huge and boring?").
+- Decided in the chat, his to veto: structure before words; the deep dive cut to about a third (450 words, four calls, six shots, five sections); process lessons move to `/method/`; two or three changes of course stay in each case.
+- Rejected: rewording the seven folders now (the next refresh by the case prompt would write the audit tone back, and `check.py` requires the old fields); removing every setback (RESEARCH.md: obvious AI polish is a red flag).
+- Written: `docs/TONE.md`; `docs/archive/2026-12-10-tone-plan.md`; `docs/archive/2026-12-10-groovebox-pilot.md` (about 430 words against about 2,900 today). `docs/BACKLOG.md`: Bundle 14 (T2a to T2d, the format) and Bundles 15 to 21 (T3a to T3g, one repo each); Bundles 12 and 13 folded into 16 and 15; Next is Bundle 14.
+- Not done: no page rendered or changed, no project repo touched, no test run beyond `check.py` (docs only). The pilot is unread by Pedro. A line on real use for each project is his to give; none was invented.
+
 ## 2026-12-10 · rdr, the bloom side (no row; Pedro: "Update the portfolio documentation to document these changes and then update the portfolio case study in the portfolio")
 
 - Models: Claude Opus 5.5 main chat in the Learning Project, no agents; not the thin Sonnet chat and fresh reviewer RUN.md names. The rdr folder was refreshed by `docs/CASE-PROMPT.md`'s steps in the same chat, not in Fable.

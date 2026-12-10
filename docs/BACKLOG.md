@@ -6,7 +6,7 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 
 Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`docs/style-reference.jpg`, approved by Pedro: "that's the style") and three real project folders (`content/rlx/`, `content/academy/`, `content/wado-ryu/`) are in place. One chat per bundle, from the starter in `docs/RUN.md`. Each bundle ends with something Pedro can open on his phone.
 
-**Next: Bundle 12.** Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.
+**Next: Bundle 14.** Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundles 12 and 13 are folded into Bundles 15 and 16 (10 Dec 2026), so there is one sequence. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.
 
 ### Bundle 1 · a live site with three case studies
 
@@ -80,8 +80,29 @@ Each runs in the project's own repo, in a Fable design chat with no agents, and 
 - **Bundle 9 · N3d wado-ryu** (`apcanario/wado-ryu`). BUILT 29 Nov, pushed as 015ad34, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed with the brief ceilings). Awaiting Pedro's look at the wado-ryu brief.
 - **Bundle 10 · N3e rlx** (`apcanario/4rk4d3`). BUILT 30 Nov, pushed as a546921, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; rlx brief 283 words). Awaiting Pedro's look at the rlx brief.
 - **Bundle 11 · N3c academy** (`apcanario/learning`, through `kit/land.py`). BUILT 30 Nov, landed as a50b230 (row S-PF2), fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; academy brief 316 words). Awaiting Pedro's look at the academy brief and at two passage clauses the record only partly supports (X67).
-- **Bundle 12 · N3a rstr** (`apcanario/rstr`).
-- **Bundle 13 · N3b groovebox** (`apcanario/groovebox`).
+- **Bundle 12 · N3a rstr** (`apcanario/rstr`). FOLDED 10 Dec into Bundle 16 (T3b): one chat in rstr does the passage and the tone.
+- **Bundle 13 · N3b groovebox** (`apcanario/groovebox`). FOLDED 10 Dec into Bundle 15 (T3a).
+
+### Bundle 14 · the format follows the tone (specified 10 Dec 2026; one build chat; this repo only)
+
+Specified in a Fable design chat on Pedro's word: the case studies read as an audit ("held", "needs work", "not measured") and are too long. The rule is `docs/TONE.md`; the plan and sources `docs/archive/2026-12-10-tone-plan.md`; the target, worked on one case, `docs/archive/2026-12-10-groovebox-pilot.md`. **Not seen:** specified as text, no page rendered. Old folders keep publishing until their T3 row lands: every change below reads both shapes, and nothing fails on a folder still in the old one.
+
+- **T2a The fields.** `docs/CONTRACT.md` and `tools/check.py`. `[[decisions]]` loses `verdict` and `evidence` from the page; a case shows at most four calls (`key = true` marks the three on the brief), each a title and one `text` of at most 45 words (old folders: `what`, the rest not shown). New `[[changes]]`, two or three: `title`, `text` of at most 50 words, ending in what changed. `[outcome]`: `result`, new `learned` (at most 40 words), new `use` (Pedro's own line on use; absent, nothing is shown), `next`; `not_measured` is read and shown on no page. `case.md` has at most 250 words and at most six shots; above either `check.py` warns. `check.py` warns on any word of TONE.md's list in a field or in `case.md`. Done when: each rule has a passing and a failing fixture; the seven folders as fetched today build with warnings only.
+- **T2b The pages.** `templates/`, `tools/build.py`, `tools/viz.py`, `tests/`. Deep page in five parts: What I got (result, use, shots), The calls that shaped it, How it was built (`[role]`, the loop, the `case.md` text), What changed along the way, What I took from it (`learned`). No verdict tag, no verdict bar, no Held and Needs work ledger, no "Not measured", no "Where it went wrong" heading (an old `case.md` section of that name is shown as "What changed along the way"), no evidence trail on the page. Brief: result, stats, three shots, the three key calls, learned; 200 words at most once a folder is in the new shape. Budgets in `tests/test_coverage.py` follow: a new-shape deep page is at most 9 phone screens at 412 px. Done when: the groovebox pilot, put into a fixture folder, renders within the budgets in both themes at 412 and 1280; an old folder still renders, with none of the removed labels.
+- **T2c The case prompt.** `docs/CASE-PROMPT.md` rewritten to TONE.md: step 3 asks for the four calls and the two or three changes of course, step 4 for what he got and what he learned; "go looking for the ones that did not" and "held only if" are gone; it names `docs/TONE.md` as required reading and keeps the sourcing rule (every fact from the record). `docs/RESEARCH.md` gets a dated note that its "gap this exposed" paragraph is superseded.
+- **T2d Method.** `/method/` opens on one sentence of the argument (one way of building, one common tool, N products in different fields, N computed) and "Limits" becomes "What the process learned": the process lessons that leave the case pages (`[[lessons]]` in `site.toml`, moved there by each T3 row). No per-project "not measured" list.
+
+### Bundles 15 to 21 · each project is rewritten in its own repo (after Bundle 14; one repo per chat)
+
+Fable design chat, no agents, by the new `docs/CASE-PROMPT.md`, to `docs/TONE.md` and its length table. Each also sets `why` from `docs/NARRATIVE.md` where a passage exists (this closes N3a and N3b). A chat does not start while Pedro has a session open in that repo. Each needs one thing from Pedro first: his line on use for that project (`[outcome].use`); without it the row runs and leaves `use` out.
+
+- **Bundle 15 · T3a groovebox** (`apcanario/groovebox`): from the pilot, with Pedro's corrections to it.
+- **Bundle 16 · T3b rstr** (`apcanario/rstr`).
+- **Bundle 17 · T3c rlx** (`apcanario/4rk4d3`).
+- **Bundle 18 · T3d academy** (`apcanario/learning`, through `kit/land.py`).
+- **Bundle 19 · T3e wado-ryu** (`apcanario/wado-ryu`).
+- **Bundle 20 · T3f ram** (`apcanario/ram`): its outcome is out of date ("Nothing for the user yet"); needs Pedro's passage.
+- **Bundle 21 · T3g rdr** (`apcanario/rdr`): rdr takes no process; the rewrite only. Needs Pedro's passage.
 
 ### Row A5 · ram joins the site (6 Dec 2026, on Pedro's word, out of sequence; Bundle 12 stays next)
 
@@ -121,6 +142,7 @@ Folded on 6 Dec 2026 (Pedro: "depile it now") from 46 rows into the groups below
 
 ## Done
 
+- T1 Tone (2026-12-10): Pedro's rule for every case study text and the length table, `docs/TONE.md`; the plan and its sources and the groovebox pilot in `docs/archive/`. Rows T2 and T3 build it.
 - S3 Voice (2026-11-29): Pedro's rule for first-person text and the five opening passages, `docs/NARRATIVE.md`; PLAN §1, §7 and §10 follow it. Rows N1 to N3 build it.
 - X32 Case terrain in PLAN §6 (2026-11-29): PLAN §6 now says what is built, a band of the deep page between the contents and the story, none on the brief; closes X11 with it.
 - X26 Contents grid empty cells (2026-11-29): each part draws its own rule, no ink ground behind the grid; checked by pixels on all five deep pages at 12 widths in both themes (Bundle 3 end-of-bundle pass).

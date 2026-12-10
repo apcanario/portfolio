@@ -122,8 +122,6 @@ USES = [
     ("peak label (.topo text) on its knockout (rect.kb, row X30)", (".topo text", "fill"), [(".topo .kb", "fill")], 4.5),
     ("commit count (.topo text.v) on its plate (rect.vb)", (".topo text.v", "fill"), [(".topo .vb", "fill")], 4.5),
     ("theme switch", (".theme-switch", "color"), [(".theme-switch", "background")], 4.5),
-    ("verdict HELD", (".verdict.held", "color"), [(".verdict.held", "background")], 4.5),
-    ("verdict NEEDS WORK", (".verdict.needs-work", "color"), [(".verdict.needs-work", "background")], 4.5),
     ("stamp round text", (".stamp text", "fill"), [(".stamp .disc", "fill"), GROUND], 4.5),
     ("stamp middle word", (".stamp text.m", "fill", ".stamp text"), [(".stamp .disc", "fill"), GROUND], 4.5),
     # diagrams (row C2, tools/viz.py): every text role on the box or plate it sits in
@@ -152,8 +150,6 @@ MARKS = [
     ("diagram bar (.viz .bar)", (".viz .bar", "fill"), None),
     ("diagram peak bar (.viz .bar.peak)", (".viz .bar.peak", "fill"), (".viz .bar.peak", "stroke")),
     ("diagram orange block (.viz .lead)", (".viz .lead", "fill"), (".viz .lead", "stroke")),
-    ("verdict bar, held segment (.viz .seg-held)", (".viz .seg-held", "fill"), None),
-    ("verdict bar, needs-work segment (.viz .seg-work)", (".viz .seg-work", "fill"), (".viz .seg-work", "stroke")),
 ]
 # pairs no page can produce: (what, fg, ground, why it cannot occur, its guard[, the only theme it applies to])
 CANNOT_OCCUR = [

@@ -1,0 +1,4 @@
+rule = "decisions.count"
+file = "case.toml"
+line = 64
+level = "warning"

@@ -517,11 +517,11 @@ class Uses(unittest.TestCase):
 
 
 class Stamp(unittest.TestCase):
-    """The stamp (placed by row C1 on each case page with a held key decision) is rendered here and measured from
+    """The stamp (placed by row C1 on an old-shape brief, its first key call, row T2b) is rendered here and measured from
     the rules that draw it, in both themes."""
 
     def test_rendered_stamp_is_legible(self):
-        svg = build.stamp("One chat per unit", "Held", "t1")
+        svg = build.stamp("One chat per unit", "Key", "t1")
         p = _Classes()
         p.feed(svg)
         tags = [(t, c) for t, c, _ in p.seen]
@@ -551,7 +551,7 @@ class StampSize(unittest.TestCase):
         size = float(re.search(r"\.stamp text \{[^}]*font:\s*\d+\s+([\d.]+)px", css).group(1))
         widths = [float(w) for w in re.findall(r"svg\.stamp \{[^}]*width:\s*([\d.]+)px", css)]
         self.assertTrue(widths)
-        self.assertIn('viewBox="0 0 100 100"', build.stamp("x", "held", "t"))
+        self.assertIn('viewBox="0 0 100 100"', build.stamp("x", "Key", "t"))
         for w in widths:
             self.assertGreaterEqual(size * w / 100, 11, f"ring text {size} units on a {w} px stamp")
         self.assertEqual(size, build.STAMP_TEXT)
@@ -560,8 +560,8 @@ class StampSize(unittest.TestCase):
         for d in sorted((ROOT / "content").iterdir()):
             if (d / "case.toml").exists():
                 case = build.load_toml(d / "case.toml")
-                held = [x for x in case.get("decisions", []) if x.get("key") and x.get("verdict") == "held"]
-                if held:
+                key = [x for x in case.get("decisions", []) if x.get("key")]   # row T2b: the first key call
+                if key and len(key[0]["title"]) + 3 <= build.STAMP_RING:
                     self.assertTrue(build.case_stamp({"id": d.name, "case": case}), d.name)
 
 

@@ -14,17 +14,21 @@ across the terrain peaks, on each case page and in previous and next (see displa
 
 Home (PLAN §7): the thesis (its one orange word is the one it marks with *...*, else its last word), the terrain,
 the count with the stance, the featured rows (number, name, kind, the first stat), the totals computed from every
-folder, the method in six tiles from [shows], the about band from site.toml. Case (docs/CONTRACT.md, row R3): two
-pages, each with a tab bar (Brief | Deep dive). The brief, readable alone in a minute: kind, name, why (row N2), summary, the four
-stats, the role, the three key decisions, the first three shots, the outcome, every decision's verdict linked to it on
-the deep page, what this shows, the links and the way into the deep dive. The deep dive, the ten parts: the head and
-its contents, the story with each decision's insight at the end of its section, Decisions in review, Outcome and
-timeline, What this shows and the evidence trail. Previous and next on both link the neighbours' briefs. Method: the loop (one project's loop.json,
-site.toml `method_loop`), the habits (site.toml [[habits]], each checked against the field it quotes), the projects
-side by side from each [method] (a gap where a project states nothing), the limits (each [outcome] not_measured and
-the count of decisions that need work). About: site.toml [about], the repos, the references. CV: cv.toml. A
-reference ([[references]]) reaches a page only with confirmed = true (H4). Fixed words are build.UI; what each folder's
-fields become is tools/coverage.py.
+folder (projects, case studies, commits; row T2b: no count of verdicts), the method in six tiles from [shows], the
+about band from site.toml. Case (docs/CONTRACT.md, rows R3 and T2b): two pages, each with a tab bar (Brief | Deep
+dive), and two shapes (new_shape: a folder with [[changes]] or [outcome].learned is in the new one, docs/TONE.md).
+The brief, readable alone in a minute: kind, name, why, the result (an old folder: its summary), the four stats, the
+first three shots, an old folder's Who did what, the three key calls (titles; an old folder's with `what`), What I
+took from it (an old folder: What I got), the way into the deep dive. The deep dive: the head and its contents, the
+terrain, then five parts, What I got, The calls that shaped it, How it was built, What changed along the way, What I
+took from it (an old folder's sections placed in them: OLD_GOT, OLD_CHANGED). No verdict, bar, ledger, "Not
+measured", evidence trail or timeline on any page. Previous and next on both link the neighbours' briefs. Method: the
+argument it opens on (row T2d, the count of case studies computed), the loop (one project's loop.json, site.toml
+`method_loop`), the habits (site.toml [[habits]], each checked against the field it quotes), the projects side by
+side from each [method] (a gap where a project states nothing), What the process learned (site.toml [[lessons]];
+no band while there is none). About: site.toml [about], the repos, the references. CV: cv.toml. A reference
+([[references]]) reaches a page only with confirmed = true (H4). Fixed words are build.UI; what each folder's fields
+become is tools/coverage.py.
 
 Optional hooks, used when the file exists in tools/ and skipped when it does not:
   topo.home_terrain(projects, base='') -> svg string   projects: list of dicts (see terrain_input);
@@ -329,6 +333,40 @@ def why_pending(why):
     return isinstance(why, str) and why.strip().startswith(WHY_PENDING)
 
 
+# ---------------------------------------------------------------- the two shapes (row T2a, docs/TONE.md)
+
+def new_shape(case):
+    """Row T2a: a folder is in the new shape once its case.toml has `[[changes]]` or `[outcome].learned`, else it is
+    read in the old shape. The same test as check.new_shape (tests/test_check.py holds them equal)."""
+    if not isinstance(case, dict):
+        return False
+    out = case.get("outcome")
+    return "changes" in case or (isinstance(out, dict) and "learned" in out)
+
+
+MAX_CALLS = 4   # row T2a: a case shows at most four calls: the three key ones and the first other one
+
+
+def calls(case):
+    """[(n, decision)] of the calls a case shows (row T2a), in the folder's order: the key ones, then the first
+    others until there are MAX_CALLS. Either shape: an old folder's nine to twelve decisions show four the same way."""
+    ds = [(n, d) for n, d in enumerate(case.get("decisions", [])) if isinstance(d, dict)]
+    chosen = {n for n, _ in ([x for x in ds if x[1].get("key")] + [x for x in ds if not x[1].get("key")])[:MAX_CALLS]}
+    return [x for x in ds if x[0] in chosen]
+
+
+def call_text(d):
+    """A call's one text (row T2a): `text` in the new shape, the old shape's `what` (the rest of an old decision,
+    its trade-off, evidence, insight and verdict, is shown on no page)."""
+    return d.get("text") or d.get("what") or ""
+
+
+# An old case.md's sections, placed in the five parts of the deep page (row T2b): Product under What I got, "Where it
+# went wrong" as What changed along the way (its heading is not shown), the rest under How it was built.
+OLD_GOT = ("Product",)
+OLD_CHANGED = "Where it went wrong"
+
+
 # ---------------------------------------------------------------- hooks
 
 def hook(name):
@@ -351,29 +389,25 @@ UI = (
     "/ Portfolio", "Theme",   # the initials before it are computed from site.toml's title (initials())
     # home
     "Fig.", "Terrain. One peak per project. Height from commits, log scale.", "projects.", "Work",
-    "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "decisions held",
-    "decisions need work", "decision needs work", "Method", "About", "Location", "Education",
-    # case: brief
-    "Case", "Case (end)", "Brief", "Me", "AI", "Stack", "State", "Key decisions", "Trade-off",
-    # case: the brief's second cut (row R7): the role and its figure, a key decision's call and its cost
-    "Who did what", "Call", "Cost",
-    # case: the brief's own bands and the tab bar (row R3)
-    "Deep dive", "Shots", "of", "shots", "Mockup", "held", "need work", "needs work", "parts", "words", "Contents",
-    # case: story
-    "What it is", "Why", "Insight", "Role", "Model", "Checks", "Source",
-    # case: review, outcome, what this shows
-    "Decisions in review", "Evidence", "Held", "Needs work", "Outcome", "Result", "Not measured", "Next",
-    "Status", "Started", "Updated", "Timeline", "What this shows", "Evidence trail", "Repository", "Commits",
-    "First commit", "Last commit", "Head", "Previous",
+    "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "Method", "About", "Location",
+    "Education",
+    # case: brief (rows R3, R7) and the tab bar
+    "Case", "Case (end)", "Brief", "Me", "AI", "Stack", "State", "Who did what",
+    "Deep dive", "Shots", "of", "shots", "Mockup", "parts", "words", "Contents",
+    # case: the five parts of the deep page (row T2b, docs/TONE.md) and their labels; the stamp's middle word
+    "What I got", "The calls that shaped it", "How it was built", "What changed along the way",
+    "What I took from it", "What it is", "Next", "Key",
+    "Role", "Model", "Why", "Checks", "Status", "Started", "Updated", "Repository", "Commits", "First commit",
+    "Last commit", "Head", "Previous",
     # aria-labels (not text nodes, kept here so every fixed word is in one list)
     "Gallery", "no commit count",
-    # the deep page's ledger (row R8): the mark of the brief's three key decisions
-    "Key",
     # the cue over a sideways strip (case pages, theme.css .gallery-cue)
     "Scroll",
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
-    "CV", "Pages", "The loop", "Habits", "Side by side", "Limits", "From", "Lesson learnt", "Contact", "Employer",
+    "CV", "Pages", "The loop", "Habits", "Side by side", "From", "Lesson learnt", "Contact", "Employer",
     "Repos", "References", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
+    # /method/ (row T2d): the argument it opens on, around the computed count, and the band of site.toml [[lessons]]
+    "One way of building, one common tool,", "products in different fields.", "What the process learned",
 )
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
 
@@ -536,17 +570,17 @@ RING_FIT = ' textLength="238" lengthAdjust="spacing"'   # 2 pi 38: the ring path
 
 
 def case_stamp(p):
-    """The stamp on a case page: the project's first key decision that the record holds (verdict `held`), its
-    title round the ring (repeated to close it) and its verdict in the middle. A verdict is the folder's own; the
-    stamp claims nothing that is not in [[decisions]]. No held key decision, or a title too long: no stamp."""
-    d = next((d for d in p["case"].get("decisions", []) if d.get("key") and d.get("verdict") == "held"), None)
+    """The stamp on a case page: the project's first key call, its title round the ring (repeated to close it) and
+    the word Key in the middle (row T2b: no verdict on a page; before it, the first held key decision and its
+    verdict). The stamp claims nothing that is not in [[decisions]]. No key call, or a title too long: no stamp."""
+    d = next((d for d in p["case"].get("decisions", []) if isinstance(d, dict) and d.get("key")), None)
     if not d or not d.get("title") or len(d["title"]) + 3 > STAMP_RING:
         return ""
     unit = d["title"].rstrip(".") + " · "
     times = max(1, -(-STAMP_MIN // len(unit)))
     while times > 1 and len(unit) * times > STAMP_RING:
         times -= 1
-    return stamp(unit * times, d["verdict"], p["id"], fit=True)
+    return stamp(unit * times, "Key", p["id"], fit=True)
 
 
 # ---------------------------------------------------------------- home
@@ -644,15 +678,12 @@ def home(site, projects, topo):
     featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
     others = [p for p in projects if p not in featured]
     cases = [p for p in projects if p["page"]]
-    decisions = [d for p in cases for d in p["case"].get("decisions", [])]
     commits = [n for n in map(commits_of, projects) if n is not None]
 
+    # row T2b: no verdict on any page (docs/TONE.md), so the totals no longer count decisions held and needing work
     totals = [(len(projects), "projects"), (len(cases), "case studies")]
     if commits:
         totals.append((sum(commits), "commits"))
-    if decisions:
-        totals += [(sum(d.get("verdict") == "held" for d in decisions), "decisions held"),
-                   (sum(d.get("verdict") == "needs work" for d in decisions), "decisions need work")]
 
     body = fill(template("home.html"), {
         "thesis": thesis_html(site.get("thesis", "")),
@@ -732,7 +763,7 @@ def scrolls(svg, viz):
     return False
 
 
-def diagram_html(p, viz):
+def diagram_html(p, viz, sources=True):
     """The ```diagram blocks of one case page, numbered FIG. 01, 02 ... in the order the page shows them. Every file
     of diagrams/ was checked and drawn by check_diagrams before this (CONTRACT.md: every diagram has a caption and a
     source). The frame is a labelled group; it takes the keyboard only when its drawing is wider than it.
@@ -752,16 +783,17 @@ def diagram_html(p, viz):
         tab = ' tabindex="0"' if scrolls(svg, viz) else ""
         kind = esc(data.get("kind", ""))
         frame = f'<div class="frame" role="group"{tab} aria-label="{fig}">{svg}</div>'
-        source = f'<span class="source">Source: {esc(data["source"])}</span>'
+        # row T2b review: a new-shape page prints no source line (file names and commits, docs/TONE.md rule 7)
+        source = f'<span class="source">Source: {esc(data["source"])}</span>' if sources else ""
         if folded:
             first, rest = fold_caption(data["caption"])
             return (f'<details class="fold" id="fig-{esc(name)}" data-kind="{kind}">'
                     f'<summary><span class="fig-n">{fig}</span> <span class="cap">{esc(first)}</span></summary>'
                     f'<figure class="diagram" data-kind="{kind}">{frame}'
-                    f'<figcaption>{esc(rest) + " " if rest else ""}{source}</figcaption></figure></details>')
+                    f'<figcaption>{(esc(rest) + " ") if rest and source else esc(rest)}{source}</figcaption></figure></details>')
         return (f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{kind}">{frame}'
                 f'<figcaption><span class="fig-n">{fig}</span> {esc(data["caption"])}'
-                f' {source}</figcaption></figure>')
+                f'{" " + source if source else ""}</figcaption></figure>')
     return render_one
 
 
@@ -824,65 +856,21 @@ def check_https(p):
             raise ValueError(f"{f}: evidence[{n}].url is http://; PLAN §4: every link is https")
 
 
-def check_sections(p, titles):
-    """Every decision's `section` names a `## ` heading of case.md, or its insight would have nowhere to go."""
-    for n, d in enumerate(p["case"].get("decisions", [])):
-        if d.get("section") and d["section"] not in titles:
-            raise ValueError(f"{p['dir'] / 'case.toml'}: decisions[{n}] ({d.get('title', '')!r}) names section "
-                             f"{d['section']!r}, which is no ## heading of {p['dir'] / 'case.md'}")
-
-
 def links_html(links):
     return "".join(f'<li><a href="{esc(url)}">{esc(label_of(k))}</a></li>' for k, url in links.items()
                    if isinstance(url, str) and url.startswith("https://"))
 
 
-def verdict_tag(d):
-    verdict = d.get("verdict", "")
-    return f'<span class="verdict {"needs-work" if verdict == "needs work" else "held"}">{esc(verdict)}</span>'
-
-
-def decision_html(d, full, level=4, did=""):
-    """`level`: the heading under its band's h2 (h4 under Held, Needs work on the deep page).
-    `did`: its anchor on the deep page, which the brief's key decisions link (key_decision_html)."""
-    parts = [f"<h{level}>{verdict_tag(d)} {inline(d.get('title', ''))}</h{level}>"]
-    parts.append(f"<p>{inline(d.get('what', ''))}</p>")
-    parts.append(f'<p class="tradeoff"><span class="label">Trade-off</span> {inline(d.get("tradeoff", ""))}</p>')
-    if full:
-        parts.append(f'<p class="evidence"><span class="label">Evidence</span> {inline(d.get("evidence", ""))}</p>')
-        parts.append(f'<p class="insight"><span class="label">Insight</span> {inline(d.get("insight", ""))}</p>')
-    anchor = f' id="{esc(did)}"' if did else ""
-    return f'<article class="decision"{anchor}>' + "".join(parts) + "</article>"
-
-
-def ledger_entry(d, did, insight_at=""):
-    """A decision in the deep page's ledger (row R8): a native <details>, closed, with its id (`did`, the anchor the
-    brief's key decisions link) on the <details> itself, so a link lands on its summary, which a closed entry shows:
-    the verdict tag, Key for the brief's three, the title and the call (`what`). Opening it shows the trade-off and
-    the evidence; then the insight: a link to where it is shown, at the end of the section it names (`insight_at`,
-    the aside's id), or, when the page has no such section, the insight itself. No script."""
-    key = ' <span class="verdict-key">Key</span>' if d.get("key") else ""
-    if insight_at:
-        section = inline(d.get("section", ""))
-        insight = (f'<p class="insight"><span class="label">Insight</span> '
-                   f'<a class="to" href="#{esc(insight_at)}">{section}</a></p>')
-    else:
-        insight = f'<p class="insight"><span class="label">Insight</span> {inline(d.get("insight", ""))}</p>'
-    return (f'<details class="decision" id="{esc(did)}"><summary><h4>{verdict_tag(d)}{key} '
-            f'<span class="title">{inline(d.get("title", ""))}</span></h4> '
-            f'<span class="call">{inline(d.get("what", ""))}</span></summary>'
-            f'<p class="tradeoff"><span class="label">Trade-off</span> {inline(d.get("tradeoff", ""))}</p>'
-            f'<p class="evidence"><span class="label">Evidence</span> {inline(d.get("evidence", ""))}</p>'
-            f'{insight}</details>')
-
-
-def key_decision_html(d, did):
-    """A key decision on the brief (row R7), a line of the ledger: its verdict tag and title, a link to its entry on
-    the deep page (`did`), then Call (`what`) and Cost (`tradeoff`), each its label run in."""
-    return (f'<article class="decision"><h3><a class="to" href="deep/#{esc(did)}">{verdict_tag(d)} '
-            f'<span class="title">{inline(d.get("title", ""))}</span></a></h3>'
-            f'<p class="call"><span class="label">Call</span> {inline(d.get("what", ""))}</p>'
-            f'<p class="cost"><span class="label">Cost</span> {inline(d.get("tradeoff", ""))}</p></article>')
+def call_html(d, did, level=3, link="", text=True):
+    """A call (row T2a): its title and its one text, no verdict, no trade-off. `did` is its anchor on the deep page;
+    on the brief, `link` is the way there (deep/#<did>) and the title is that link. `text` False: the title alone (the
+    new-shape brief, row T2b: its 200 words hold the three titles, not the three texts)."""
+    title = f'<span class="title">{inline(d.get("title", ""))}</span>'
+    if link:
+        title = f'<a class="to" href="{esc(link)}">{title}</a>'
+    anchor = f' id="{esc(did)}"' if did and not link else ""
+    body = f'<p>{inline(call_text(d))}</p>' if text else ""
+    return f'<article class="decision call"{anchor}><h{level}>{title}</h{level}>{body}</article>'
 
 
 def day(v):
@@ -986,108 +974,199 @@ def shows_order(shows):
 def case_common(p, site):
     """What both pages of a case read from its folder."""
     c = p["case"]
-    shows = c.get("shows", {})
-    ordered = shows_order(shows)
-    evidence = "".join(f'<li><a href="{esc(e.get("url", ""))}">{inline(e.get("label", ""))}</a></li>'
-                       for e in c.get("evidence", []) if str(e.get("url", "")).startswith("https://"))
+    new = new_shape(c)
     return {
         "kind": esc(c.get("kind", "")), "status": esc(c.get("status", "")), "name": esc(name_of(p)),
-        "summary": inline(c.get("summary", "")),
+        # row T2b: the new shape opens on the result (What I got), so its pages show no `summary`; an old folder's
+        # summary stays where row N2 put it, under `why`
+        "summary": "" if new or not str(c.get("summary", "")).strip()
+                   else f'<p class="summary">{inline(c["summary"])}</p>',
         # row N2: `why`, the opening passage (docs/NARRATIVE.md), the first text under the name on both pages, above
         # `summary`; a folder whose `why` is still the old one sentence shows that sentence in the same place
         # row A5: a new folder's placeholder `why` (check.WHY_PENDING) is not a passage, and no page shows it
         "why": f'<p class="why">{inline(c["why"])}</p>'
                if str(c.get("why", "")).strip() and not why_pending(c.get("why")) else "",
-        "shows": dl([(label_of(k), inline(shows[k])) for k in ordered]),
-        "evidence": evidence,
     }
 
 
+# The five parts of the deep page (row T2b, docs/TONE.md): (anchor, title), in order.
+PARTS = (("what-i-got", "What I got"), ("calls", "The calls that shaped it"), ("how-it-was-built", "How it was built"),
+         ("what-changed", "What changed along the way"), ("what-i-took", "What I took from it"))
+
+
+def old_sections(p):
+    """An old folder's case.md as {part anchor: [(title, body)]}, by OLD_GOT and OLD_CHANGED (row T2b)."""
+    out = {a: [] for a, _ in PARTS}
+    for title, body in sections(p["md"]):
+        if title in OLD_GOT:
+            out["what-i-got"].append((title, body))
+        elif title == OLD_CHANGED:
+            out["what-changed"].append((title, body))
+        else:
+            out["how-it-was-built"].append((title, body))
+    return out
+
+
+def part_has(p):
+    """{part anchor: whether the case has anything for it}: a part with nothing is left off the page and its contents."""
+    c = p["case"]
+    out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
+    if new_shape(c):
+        return {"what-i-got": True, "calls": bool(calls(c)), "how-it-was-built": True,
+                "what-changed": bool(c.get("changes")), "what-i-took": bool(out.get("learned") or out.get("next"))}
+    old = old_sections(p)
+    # row T2b review: an old folder has no `learned`, and its `next` alone is a plan, not what was learned: the part
+    # is left off (its `next` is shown on no page until the folder's T3 row writes `learned`)
+    return {"what-i-got": True, "calls": bool(calls(c)), "how-it-was-built": True,
+            "what-changed": bool(old["what-changed"]), "what-i-took": bool(out.get("learned"))}
+
+
 def deep_parts(p):
-    """The parts of the deep page in order, as (anchor, title): the story's sections, then the three of the data."""
-    titled = [t for t, _ in sections(p["md"]) if t]
-    return ([("s-" + slug(t), plain(t)) for t in titled]
-            + [("decisions-in-review", "Decisions in review"), ("outcome", "Outcome"), ("what-this-shows", "What this shows")])
+    """The parts of the deep page in order, as (anchor, title): the five of row T2b that the case has."""
+    has = part_has(p)
+    return [(a, t) for a, t in PARTS if has[a]]
+
+
+def split_shots(md):
+    """(the image lines of a new-shape case.md, in order, as one block; the rest of its text). Row T2b: its shots are
+    What I got's, its text How it was built's. A `## ` heading of the text is set as a `### ` (a part has the h2)."""
+    shots, rest, fenced = [], [], False
+    for line in clean(md).split("\n"):
+        if FENCE.match(line.strip()):
+            fenced = not fenced
+        if not fenced and IMAGE.match(line.strip()):
+            shots.append(line.strip())
+            continue
+        rest.append("#" + line if not fenced and line.startswith("## ") else line)
+    return "\n".join(shots), "\n".join(rest)
+
+
+def shot_lines(p):
+    """The image lines of case.md, in order, read as the pages read them."""
+    return [m for m in (IMAGE.match(line.strip()) for line in p["md"].split("\n")) if m]
 
 
 def deep_body(p, prev, nxt, topo, viz, site):
-    """The deep dive (row R8, PLAN §7): the head (kind, status, name, `why` (row N2), summary, the four stats, the
-    links), the
-    contents, the terrain, the story with one figure open per section and the others folded, each insight once at
-    the end of the section it names (aside#i-<decision id>), `[role]` opening Orchestration, Decisions in review (the
-    verdict bar, then the ledger: each decision a closed <details>), Outcome (four fields, the dates, the timeline
-    drawn by viz from [[timeline]]), What this shows and the evidence trail; then the tab bar again and the pager."""
+    """The deep dive (row T2b, PLAN §7, docs/TONE.md): the head (kind, status, name, `why`, an old folder's summary,
+    the four stats, the links), the contents, the terrain, then the five parts: What I got (What it is, the result,
+    Pedro's line on use when there is one, the shots), The calls that shaped it (at most four, each title and text),
+    How it was built (`[role]`, the loop, the case.md text, the dates and the repo's record), What changed along the
+    way (the [[changes]]), What I took from it (learned, next); then the tab bar again and the pager.
+    An old folder fills the same parts from its old fields: its case.md's Product under What I got, its "Where it went
+    wrong" as What changed along the way (under that heading), its other sections under How it was built, each its
+    own band with its title as an h3 and its figures as row R8 placed them; its orchestration table and checks stay
+    with its Orchestration section. No verdict, no ledger, no "Not measured", no evidence trail, no timeline."""
     c = p["case"]
+    new = new_shape(c)
+    out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
     decisions = c.get("decisions", [])
-    ids = [decision_id(decisions, n) for n in range(len(decisions))]
-    story = []
-    draw = diagram_html(p, viz)
+    draw = diagram_html(p, viz, sources=not new)
     source = f"content/{p['id']}/case.md"
     parts = sections(p["md"], source=source)
-    titles = {t for t, _ in parts if t}
-    check_sections(p, titles)
     check_https(p)
-    lead_at = next((t for t, _ in parts if t == "Problem"), parts[0][0] if parts else "")
-    for title, body in parts:
+    has = part_has(p)
+
+    def shots_from(fragment):
+        html_ = mark_landscape(fragment, p["dir"])
+        return html_.replace('<img src="shots/', '<img src="../shots/')   # the shots sit beside the brief
+
+    def band(anchor, title, inner, level=2):
+        hid = f' id="{slug(title)}"' if level == 3 else ""   # a part's id is its band's
+        head = f'<h{level}{hid}>{inline(title)}</h{level}>' if title else ""
+        return f'<section class="band story" id="{anchor}">{head}{inner}</section>'
+
+    def old_band(title, body, extra=""):
+        """An old section as its own band (row R8's figures: one open, the rest folded), its title an h3."""
         first, folded = section_figures(title, body)
 
         def one(name, first=first, folded=folded):
-            if name == first:   # the open figure, then the section's others folded under it
+            if name == first:
                 return draw(name) + "".join(draw(n, folded=True) for n in folded)
             return "" if name in folded else draw(name)
-        inner = mark_landscape(render(body, diagram=one, source=source), p["dir"])
-        inner = inner.replace('<img src="shots/', '<img src="../shots/')   # the shots sit beside the brief
-        notes = "".join(f'<aside class="insight" id="i-{esc(ids[n])}"><span class="label">Insight</span> '
-                        f'<span class="title">{inline(d.get("title", ""))}</span> '
-                        f'<span class="text">{inline(d.get("insight", ""))}</span></aside>'
-                        for n, d in enumerate(decisions) if title and d.get("section") == title and d.get("insight"))
-        lead = ""
-        if title == lead_at:
-            # row N2: What it is only; `why` leads the head, so the passage shows once on the page
-            lead = dl([("What it is", inline(c.get("line", "")))], "lead")
-        extra = ""
-        if title == "Orchestration":
-            orch = "".join(f'<tr><td data-label="Role">{inline(o.get("role", ""))}</td>'
-                           f'<td data-label="Model">{inline(o.get("model", ""))}</td>'
-                           f'<td data-label="Why">{inline(o.get("why", ""))}</td></tr>' for o in c.get("orchestration", []))
-            checks = "".join(f"<li><strong>{inline(k.get('name', ''))}</strong> {inline(k.get('what', ''))}</li>"
-                             for k in c.get("checks", []))
-            if orch:
-                extra += ('<div class="table"><table><thead><tr><th>Role</th><th>Model</th><th>Why</th></tr>'
-                          f"</thead><tbody>{orch}</tbody></table></div>")
-            if checks:
-                extra += f'<h3 id="checks">Checks</h3><ul class="checks">{checks}</ul>'
-        if title == "Orchestration":   # `[role]` opens the section (row R7 moves it off the brief; PLAN §7)
-            role = c.get("role", {})
-            lead = dl([(label_of(k), inline(role.get(k, ""))) for k in ("me", "ai", "stack", "state")], "role") + lead
-        head = f'<h2 id="{slug(title)}">{inline(title)}</h2>' if title else ""
-        notes = f'<div class="insights">{notes}</div>' if notes else ""   # theme.css sets them side by side when wide
-        story.append(f'<section class="band story" id="s-{slug(title)}">{head}{lead}{inner}{extra}{notes}</section>')
+        inner = shots_from(render(body, diagram=one, source=source))
+        return band("s-" + slug(title), title, inner + extra, level=3)
 
-    def entry(n, d):   # the insight is the section's when the page has it (the aside above), else the entry's
-        shown_at = d.get("section") in titles and d.get("insight")
-        return ledger_entry(d, ids[n], f"i-{ids[n]}" if shown_at else "")
-    held = "".join(entry(n, d) for n, d in enumerate(decisions) if d.get("verdict") == "held")
-    work = "".join(entry(n, d) for n, d in enumerate(decisions) if d.get("verdict") == "needs work")
-    out = c.get("outcome", {})
-    timeline = timeline_svg(p, viz)
-    if timeline:
-        tab = ' tabindex="0"' if scrolls(timeline, viz) else ""
-        timeline = (f'<figure class="diagram" id="timeline" data-kind="timeline">'
-                    f'<div class="frame" role="group"{tab} aria-label="Timeline">{timeline}</div></figure>')
-        # no source line: as the verdict bar, it is drawn from the page's own case.toml, not from a file of diagrams/
-    elif c.get("timeline"):   # no viz: the entries as a list
-        timeline = '<ol class="timeline">' + "".join(
-            f"<li><span class=\"at\">{inline(t.get('at', ''))}</span> <span>{inline(t.get('text', ''))}</span></li>"
-            for t in c.get("timeline", [])) + "</ol>"
+    story = []
+    lead = dl([("What it is", inline(c.get("line", "")))], "lead")
+    got = f'<p class="result">{inline(out.get("result", ""))}</p>' if out.get("result") else ""
+    if out.get("use"):   # Pedro's own line on use; absent, nothing is shown (row T2a)
+        got += f'<p class="use">{inline(out["use"])}</p>'
+    old = None if new else old_sections(p)
+    if new:
+        shot_md, text_md = split_shots(p["md"])
+        gallery = shots_from(render(shot_md, source=source)) if shot_md else ""
+        story.append(band("what-i-got", "What I got", lead + got + gallery))
+    else:
+        story.append(band("what-i-got", "What I got", lead + got))
+        story += [old_band(t, b) for t, b in old["what-i-got"]]
+
+    if has["calls"]:
+        story.append(band("calls", "The calls that shaped it", '<div class="decisions calls">' + "".join(
+            call_html(d, decision_id(decisions, n)) for n, d in calls(c)) + "</div>"))
+
+    role = c.get("role", {}) if isinstance(c.get("role"), dict) else {}
+    role_dl = dl([(label_of(k), inline(role.get(k, ""))) for k in ("me", "ai", "stack", "state")], "role")
     f = p["facts"]
     repo = f.get("repo", "")
     repo_link = (f'<a href="https://github.com/{esc(repo)}">{esc(repo)}</a>'
                  if site.get("about", {}).get("link_repos") and re.fullmatch(r"[\w.-]+/[\w.-]+", repo or "")
                  else esc(repo))
-    record = dl([("Repository", repo_link), ("Commits", esc(str(commits_of(p) or ""))),
-                 ("First commit", day(f.get("first_commit"))), ("Last commit", day(f.get("last_commit"))),
-                 ("Head", esc(str(f.get("head", ""))[:7]))])
+    record = dl([("Status", esc(c.get("status", ""))), ("Started", day(c.get("started"))),
+                 ("Updated", day(c.get("updated"))), ("Repository", repo_link),
+                 ("Commits", esc(str(commits_of(p) or ""))), ("First commit", day(f.get("first_commit"))),
+                 ("Last commit", day(f.get("last_commit"))),
+                 # row T2b review: no commit hash on a new-shape page (docs/TONE.md rule 7)
+                 ("Head", "" if new else esc(str(f.get("head", ""))[:7]))], "meta")
+    if new:
+        # the loop open after [role] (the brief's FIG. 01 of an old folder links #fig-loop; so does a new one's
+        # case.md if it names it); any other figure its text names folds under it (one open figure a part)
+        loop = draw("loop") if (p["dir"] / "diagrams" / "loop.json").exists() else ""
+        text = shots_from(render(text_md, diagram=lambda n: "" if n == "loop" else draw(n, folded=True),
+                                 source=source))
+        story.append(band("how-it-was-built", "How it was built", role_dl + loop + text + record))
+    else:
+        story.append(band("how-it-was-built", "How it was built", role_dl + record))
+        for title, body in old["how-it-was-built"]:
+            extra = ""
+            if title == "Orchestration":
+                orch = "".join(f'<tr><td data-label="Role">{inline(o.get("role", ""))}</td>'
+                               f'<td data-label="Model">{inline(o.get("model", ""))}</td>'
+                               f'<td data-label="Why">{inline(o.get("why", ""))}</td></tr>'
+                               for o in c.get("orchestration", []))
+                checks = "".join(f"<li><strong>{inline(k.get('name', ''))}</strong> {inline(k.get('what', ''))}</li>"
+                                 for k in c.get("checks", []))
+                if orch:
+                    extra += ('<div class="table"><table><thead><tr><th>Role</th><th>Model</th><th>Why</th></tr>'
+                              f"</thead><tbody>{orch}</tbody></table></div>")
+                if checks:
+                    extra += f'<h4 id="checks">Checks</h4><ul class="checks">{checks}</ul>'
+            if title:
+                story.append(old_band(title, body, extra))
+            else:   # text before the first heading: How it was built's own
+                story.append(band("s-", "", shots_from(render(body, source=source)) + extra))
+
+    if has["what-changed"]:
+        if new:
+            inner = '<div class="decisions changes">' + "".join(
+                f'<article class="decision change"><h3>{inline(x.get("title", ""))}</h3><p>{inline(x.get("text", ""))}</p>'
+                '</article>' for x in c.get("changes", []) if isinstance(x, dict)) + "</div>"
+            story.append(band("what-changed", "What changed along the way", inner))
+        else:   # the old "Where it went wrong", under the new heading (row T2b)
+            _, body = old["what-changed"][0]
+            first, folded = section_figures(OLD_CHANGED, body)
+
+            def one(name, first=first, folded=folded):
+                if name == first:
+                    return draw(name) + "".join(draw(n, folded=True) for n in folded)
+                return "" if name in folded else draw(name)
+            story.append(band("what-changed", "What changed along the way",
+                              shots_from(render(body, diagram=one, source=source))))
+
+    if has["what-i-took"]:
+        took = f'<p class="learned">{inline(out["learned"])}</p>' if out.get("learned") else ""
+        took += dl([("Next", inline(out.get("next", "")))], "next")
+        story.append(band("what-i-took", "What I took from it", took))
+
     prev_a, next_a = pager(prev, nxt, "../../")
     plist = deep_parts(p)
     links = links_html(c.get("links", {}))
@@ -1102,15 +1181,6 @@ def deep_body(p, prev, nxt, topo, viz, site):
                          for n, (a, t) in enumerate(plist, 1)),
         "terrain": topo.case_terrain(p["id"]) if topo else "",
         "story": "".join(story),
-        "bar": verdict_bar(p, viz),
-        "held": held,
-        "needs_work": work,
-        "outcome": dl([("Result", inline(out.get("result", ""))), ("Evidence", inline(out.get("evidence", ""))),
-                       ("Not measured", inline(out.get("not_measured", ""))), ("Next", inline(out.get("next", "")))]),
-        "dates": dl([("Status", esc(c.get("status", ""))), ("Started", day(c.get("started"))),
-                     ("Updated", day(c.get("updated")))], "meta"),
-        "timeline": timeline,
-        "record": record,
         "prev": prev_a,
         "next": next_a,
     })
@@ -1125,42 +1195,6 @@ def stats_html(c):
 def runin(pairs):
     """The brief's labelled lines: each an <li>, its label run in before its text (a dl would set it on a line of its own)."""
     return "".join(f'<li><span class="label">{k}</span> {v}</li>' for k, v in pairs if v)
-
-
-def tally(decisions):
-    """`6 held · 6 need work`: the counts of the verdicts, each number its own element."""
-    held = sum(d.get("verdict") == "held" for d in decisions)
-    work = sum(d.get("verdict") == "needs work" for d in decisions)
-    return (f'<span class="value">{held}</span> <span class="word">held</span> '
-            f'<span class="value">{work}</span> <span class="word">{"needs work" if work == 1 else "need work"}</span>')
-
-
-def verdict_bar(p, viz):
-    """The verdict bar (row R6, PLAN §5): drawn from case.toml's [[decisions]] by viz.render_verdicts, one segment per
-    decision, held first; its two counts are tally's. No file of diagrams/ holds it. "" without viz or decisions.
-    Placed by rows R7 (the brief) and R8 (Decisions in review)."""
-    decisions = p["case"].get("decisions", [])
-    if not viz or not decisions:
-        return ""
-    return viz.render_verdicts(decisions, f"content/{p['id']}/case.toml [[decisions]]")
-
-
-def timeline_diagram(p):
-    """case.toml's [[timeline]] as the data of viz's `timeline` kind (row R6: the deep page's timeline is drawn from
-    case.toml, not from a copy in diagrams/): each entry's `at` and `text` as written, in order. Its caption is the
-    UI word the deep page heads it with; its source names the file it is read from. None when there is no timeline.
-    Drawn by viz.render("timeline", data); placed by row R8."""
-    events = p["case"].get("timeline", [])
-    if not events:
-        return None
-    return {"kind": "timeline", "caption": "Timeline", "source": f"content/{p['id']}/case.toml",
-            "events": [{"at": str(e.get("at", "")), "text": str(e.get("text", ""))} for e in events]}
-
-
-def timeline_svg(p, viz):
-    """The drawn timeline of timeline_diagram: its phone and wide drawings. "" without viz or a timeline."""
-    data = timeline_diagram(p)
-    return viz.render(f"content/{p['id']}/case.toml [[timeline]]", data) if viz and data else ""
 
 
 # The brief's one diagram (row R4, Pedro, 28 Nov 2026: "introduce a little more diagrams ... to showcase process
@@ -1249,62 +1283,77 @@ def brief_figure(p, viz):
 
 
 def brief_body(p, prev, nxt, site, deep_words, viz=None):
-    """The brief (row R7, PLAN §7), its cells in this order: the head (kind, status, live link, name), the summary
-    (row N2: `why`, the opening passage, above `summary`),
-    the four stats, the shots, Who did what (`[role].me`, then FIG. 01), the three key decisions (tag, title, Call,
-    Cost), Outcome (result, not measured), the verdict bar, the way into the deep dive; then the pager. Every cell
-    links its part of the deep page: the shots' count the Product section, FIG. 01 the full figure, each key decision
-    its entry, Outcome and the bar their bands. On the deep page only: `[role]`'s other fields, the outcome's evidence
-    and next, every decision's title, `[shows]`, the evidence trail."""
+    """The brief (rows R7, T2b; PLAN §7), its cells in this order: the head (kind, status, live link, name); the
+    opening (the stamp, `why`, then the result in the new shape or an old folder's `summary`); the four stats; the
+    first three shots; an old folder's Who did what (`[role].me`, then FIG. 01); The calls that shaped it (the three
+    key calls, each its title, a link to it on the deep page, and its text: `text`, or an old folder's `what`); an old
+    folder's What I got (its result); the new shape's What I took from it (`learned`); the way into the deep dive; then
+    the pager. Row T2b: no verdict tag, no verdict bar, no "Not measured", no cost. Every cell links its part of the
+    deep page."""
     c = p["case"]
+    new = new_shape(c)
     decisions = c.get("decisions", [])
+    out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
     stats = stats_html(c)
-    role = c.get("role", {})
-    keys = "".join(key_decision_html(d, decision_id(decisions, n)) for n, d in enumerate(decisions) if d.get("key"))
+    role = c.get("role", {}) if isinstance(c.get("role"), dict) else {}
+    # row T2b: the key calls, each its title, a link to it on the deep page; an old folder's with its `what` too.
+    # The new brief holds 200 words (docs/TONE.md): the opening passage, the result, the stats, the three titles and
+    # what he learned fit them at their limits (about 185); the three texts as well would not (the pilot: 301)
+    keys = "".join(call_html(d, did, link=f"deep/#{did}", text=not new) for n, d in calls(c) if d.get("key")
+                   for did in (decision_id(decisions, n),))
     figs = brief_shots(p)
     shots = ""
     if figs:
-        total = len(set(re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)', p["md"])))
+        total = len({m.group(2) for m in shot_lines(p) if m.group(2).startswith("shots/")})
         strip = "".join(mark_landscape(f, p["dir"]).replace("<figure", '<figure data-mock', 1) if mock
                         else mark_landscape(f, p["dir"]) for f, mock in figs)
         strip = re.sub(r'<figure data-mock(?: class="([^"]*)")?>',
                        lambda m: f'<figure class="{(m.group(1) + " ") if m.group(1) else ""}mock">', strip)
-        product = next((a for a, t in deep_parts(p) if t == "Product"), "")
+        # the count links where the deep page shows the shots: What I got, or an old folder's Product
+        where = "what-i-got" if new else next((f"s-{slug(t)}" for t, _ in sections(p["md"]) if t == "Product"), "")
         count = (f'<span class="n">{len(figs)}</span> of <span class="n">{total}</span> shots')
-        if product:
-            count = f'<a class="to" href="deep/#{product}">{count}</a>'
+        if where:
+            count = f'<a class="to" href="deep/#{where}">{count}</a>'
         # the count, then the cue that the strip scrolls (theme.css shows it only where the strip is wider than the
         # screen, as over the deep page's galleries)
         shots = (f'<section class="cell c-shots" id="shots"><h2 class="sub">Shots <span class="r">{count}'
                  f'<span class="cue" aria-hidden="true">Scroll</span></span></h2>'
                  f'<div class="strip" role="group" aria-label="Shots">{strip}</div></section>')
-    out = c.get("outcome", {})
-    links = links_html(c.get("links", {}))
     plist = deep_parts(p)
     deep_link = ('<nav class="cell block deep-link" aria-label="Deep dive"><a href="deep/">'
                  f'<span class="go">Deep dive</span>'
                  f'<span class="code"><span class="n">{len(plist):02d}</span> parts · '
                  f'<span class="n">{thousands(deep_words)}</span> words</span></a></nav>')
-    bar = verdict_bar(p, viz)
-    if bar:
-        # out of the tab order (the heading's link goes to the same place, so one tab stop), but not hidden: the link's
-        # name is the bar's aria-label, its two counts, read out by a screen reader (R7 fix)
-        bar = (f'<a class="bar-link" href="deep/#decisions-in-review" tabindex="-1">{bar}</a>')
+    links = links_html(c.get("links", {}))
     prev_a, next_a = pager(prev, nxt, "../")
     me = inline(role.get("me", ""))
+    who = ""
+    if not new:   # row T2b: the new brief is the result, stats, shots, calls and what he learned; an old one keeps it
+        who = ('<section class="cell c-who" id="who"><h2 class="sub">Who did what</h2>'
+               + (f'<p class="me"><span class="label">Me</span> {me}</p>' if me else "")
+               + brief_figure(p, viz) + "</section>")
+    result = f'<p class="result">{inline(out["result"])}</p>' if new and out.get("result") else ""
+    ending = ""
+    if new and out.get("learned"):
+        ending = ('<section class="cell c-learned" id="learned"><h2 class="sub">'
+                  '<a class="to" href="deep/#what-i-took">What I took from it</a></h2>'
+                  f'<p class="learned">{inline(out["learned"])}</p></section>')
+    elif not new and out.get("result"):
+        ending = ('<section class="cell c-outcome" id="outcome"><h2 class="sub">'
+                  '<a class="to" href="deep/#what-i-got">What I got</a></h2>'
+                  f'<p class="result">{inline(out["result"])}</p></section>')
     return fill(template("case.html"), {
         **case_common(p, site),
         "tabs": case_tabs(p, "brief", ""),
-        "stamp": case_stamp(p),
+        # row T2b: the new brief has no stamp: its ring repeats the first call's title, which the calls cell shows
+        "stamp": "" if new else case_stamp(p),
+        "result": result,
         "stats": stats,
-        "me": f'<p class="me"><span class="label">Me</span> {me}</p>' if me else "",
+        "who": who,
         "key_decisions": keys,
-        "figure": brief_figure(p, viz),
         "links": f'<ul class="links">{links}</ul>' if links else "",
         "shots": shots,
-        "outcome": runin([("Result", inline(out.get("result", ""))),
-                          ("Not measured", inline(out.get("not_measured", "")))]),
-        "bar": bar,
+        "ending": ending,
         "deep_link": deep_link,
         "prev": prev_a,
         "next": next_a,
@@ -1425,6 +1474,23 @@ def check_habits(site, projects):
                 raise ValueError(f"{where}: {h['from']} is a needs-work decision; mark it kind = \"lesson\"")
 
 
+def check_lessons(site, projects):
+    """Row T2d: every [[lessons]] row of site.toml has a title, a text and `from`, the id of a project with a case
+    study (the project whose case page the lesson left). A row without one stops the build."""
+    by_id = {p["id"]: p for p in projects}
+    lessons = site.get("lessons", [])
+    if not isinstance(lessons, list):
+        raise ValueError("site.toml: lessons is a list ([[lessons]])")
+    for n, x in enumerate(lessons):
+        where = f"site.toml: lessons[{n}]"
+        for key in ("title", "text", "from"):
+            if not isinstance(x, dict) or not isinstance(x.get(key), str) or not x[key].strip():
+                raise ValueError(f"{where} has no {key}")
+        pid = x["from"].strip()
+        if pid not in by_id or not by_id[pid]["page"]:
+            raise ValueError(f"{where}: from names {pid!r}, which is no project with a case.toml")
+
+
 def method_loop(site, projects):
     """The project whose diagrams/loop.json the method page draws: site.toml's `method_loop`, else the first project
     in display order that has one. None if no project has one."""
@@ -1482,25 +1548,31 @@ def method_page(site, projects, viz):
     table = ('<div class="table side"><table><thead><tr><th scope="col"><span class="code">Method</span></th>'
              f'{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
-    limits = []
-    for p in projects:
-        c = p["case"]
-        top = f'<span class="code">{number(p)}</span> <strong>{esc(name_of(p))}</strong>'
-        if not p["page"]:
-            limits.append(f'<li>{top} <span class="kind">No case study yet</span></li>')
-            continue
-        nm = c.get("outcome", {}).get("not_measured", "")
-        work = sum(d.get("verdict") == "needs work" for d in c.get("decisions", []))
-        limits.append(f'<li>{top}<dl><dt>Not measured</dt><dd>{inline(nm)}</dd>'
-                      f'<dt>Needs work</dt><dd><a href="{root}work/{esc(p["id"])}/deep/#needs-work">'
-                      f'<span class="value">{work}</span> '
-                      f'{"decision needs work" if work == 1 else "decisions need work"}</a></dd></dl></li>')
+    # row T2d: the page opens on the argument, its count computed (the projects with a case study), and "Limits"
+    # (each project's not_measured and needs-work count) becomes What the process learned: site.toml [[lessons]],
+    # the lessons about the process that leave the case pages, each moved there by its project's T3 row. No list,
+    # no band. No per-project "not measured" list.
+    cases = [p for p in projects if p["page"]]
+    argument = (f'<p class="argument">One way of building, one common tool, <span class="n">{len(cases)}</span> '
+                'products in different fields.</p>') if cases else ""
+    check_lessons(site, projects)
+
+    def lesson(n, x):
+        pid = x["from"].strip()
+        return (f'<li><span class="letter value">{n:02d}</span><div><h3>{inline(x["title"])}</h3><p>{inline(x["text"])}</p>'
+                f'<p class="from"><span class="label">From</span> <a href="{root}work/{esc(pid)}/" '
+                f'data-from="{esc(pid)}">{esc(name_of(by_id[pid]))}</a></p></div></li>')
+    lessons = site.get("lessons", [])
+    lessons_band = ('<section class="band" id="lessons"><h2>What the process learned <span class="r">'
+                    f'{len(lessons):02d}</span></h2><ol class="habits lessons">'
+                    + "".join(lesson(n, x) for n, x in enumerate(lessons, 1)) + "</ol></section>") if lessons else ""
 
     body = fill(template("method.html"), {
+        "argument": argument,
         "loop": loop, "loop_from": loop_from,
         "habits": habits, "habit_count": f'{len(site.get("habits", [])):02d}',
         "table": table, "project_count": f"{len(projects):02d}",
-        "limits": "".join(limits),
+        "lessons": lessons_band,
     })
     title = " · ".join(x for x in ("Method", site.get("title", "")) if x)
     return page(site, title, site.get("thesis", ""), root, body, path="method/", share=site_share(site, projects))

@@ -323,21 +323,40 @@ class Method(unittest.TestCase):
                 tds = re.findall(r'<td( class="gap")? data-label="[^"]+"( data-gap="[^"]+")?>(.*?)</td>', cells)
                 self.assertEqual(tds[n], (' class="gap"', "", ""))
 
-    def test_limits_are_computed(self):
-        lim = self.html[self.html.index('id="limits"'):]
-        for p in self.projects:
-            if not p["page"]:
-                self.assertRegex(lim, rf"{re.escape(build.esc(build.name_of(p)))}</strong> <span class=\"kind\">No case study yet")
-                continue
-            self.assertIn(build.inline(p["case"]["outcome"]["not_measured"]), lim)
-            work = sum(d["verdict"] == "needs work" for d in p["case"]["decisions"])
-            said = "decision needs work" if work == 1 else "decisions need work"
-            self.assertIn(f'href="../work/{p["id"]}/deep/#needs-work"><span class="value">{work}</span> {said}</a>', lim)
-            # the anchor is the deep page's list of needs-work decisions, and no closed <details> folds it (R7 fix)
-            deep = read(self.out, f'work/{p["id"]}/deep/')
-            at = deep.index('id="needs-work"')
-            self.assertEqual(deep[:at].count("<details") - deep[:at].count("</details>"), 0, p["id"])
-            self.assertIn(said, build.UI)
+    def test_the_argument_and_no_limits(self):
+        """Row T2d: the page opens on the argument, its count the projects with a case study; no "Limits", no
+        not_measured and no needs-work count of any project."""
+        cases = [p for p in self.projects if p["page"]]
+        head = re.search(r'<section class="band hero page-head">.*?</section>', self.html, re.S).group(0)
+        self.assertIn('<p class="argument">One way of building, one common tool, <span class="n">'
+                      f'{len(cases)}</span> products in different fields.</p>', head)
+        self.assertNotIn('id="limits"', self.html)
+        for gone in ("Limits", "Not measured", "Needs work", "need work"):
+            self.assertNotIn(f">{gone}<", self.html)
+        for p in cases:
+            nm = p["case"].get("outcome", {}).get("not_measured")
+            if nm:
+                self.assertNotIn(build.inline(nm), self.html, p["id"])
+
+    def test_what_the_process_learned(self):
+        """Row T2d: site.toml [[lessons]] as What the process learned, each its title, text and a link to the project
+        it left; none, no band; a lesson without a project stops the build."""
+        if not SITE.get("lessons"):
+            self.assertNotIn('id="lessons"', self.html)
+        pid = next(p["id"] for p in self.projects if p["page"])
+        add = ('lessons = [{title = "A lesson title", text = "The lesson, said once.", from = "%s"}]\n' % pid)
+        with tempfile.TemporaryDirectory() as tmp:
+            _, out = build_in(tmp, site_edit=lambda t: re.sub(r"(?m)^lessons = \[\]\n", add, t))
+            html = read(out, "method/")
+            band = re.search(r'<section class="band" id="lessons">.*?</section>', html, re.S).group(0)
+            self.assertIn("<h2>What the process learned", band)
+            self.assertIn("<h3>A lesson title</h3><p>The lesson, said once.</p>", band)
+            self.assertIn(f'href="../work/{pid}/" data-from="{pid}"', band)
+            self.assertLess(html.index('id="side-by-side"'), html.index('id="lessons"'))
+        for bad, msg in (('{title = "T", text = "X", from = "nope"}', "no project"), ('{title = "T", from = "%s"}' % pid,
+                                                                                       "has no text")):
+            with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, msg):
+                build_in(tmp, site_edit=lambda t, b=bad: re.sub(r"(?m)^lessons = \[\]\n", f"lessons = [{b}]\n", t))
 
 
 class CVPage(unittest.TestCase):

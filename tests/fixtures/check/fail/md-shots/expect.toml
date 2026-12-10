@@ -1,0 +1,4 @@
+rule = "md.shots"
+file = "case.md"
+line = 7
+level = "warning"

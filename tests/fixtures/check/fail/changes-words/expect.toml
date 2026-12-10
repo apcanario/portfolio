@@ -1,0 +1,4 @@
+rule = "changes.words"
+file = "case.toml"
+line = 70
+level = "warning"

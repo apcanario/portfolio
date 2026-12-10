@@ -10,13 +10,14 @@ at each width (a screen 915 px tall at 412 and under 600 px, 800 px from 600), i
 cell's top, height and blank area (and where it is: the cell or a column), then every finding of the rules below.
 Exit 1 on any finding; 2 when Playwright or its Chromium is not installed. The same rules run in tests/test_sheet.py, on fixtures and on the built site.
 
-  order   the cells (.sheet > .cell) are ORDER, in the page's order and on the screen: each starts below the one
-          before it, or on the same line and to its right
+  order   the cells (.sheet > .cell) are those of ORDER, each once, every one of NEEDED among them (row T2b: Who did
+          what, What I got and What I took from it are a shape's), in ORDER's order in the page and on the screen:
+          each starts below the one before it, or on the same line and to its right
   fold    at 412 x 915 the four stats end above the fold and the shots begin above it: the bottom of .c-stats and
           the top of the strip's first image are at most FOLD (915) px from the top of the page
   tall    at 412 no cell is taller than CELL_MAX (640) px, and the Who did what cell (.c-who) is at most WHO_MAX
           (420) px
-  blank   at the widths of BLANK_WIDTHS (1280) no cell, and no decision of the key decisions' ledger, holds a blank
+  blank   at the widths of BLANK_WIDTHS (1280) no cell, and no call of the key calls' row, holds a blank
           area taller than BLANK_MAX (160) px: the tallest stretch of its content box (its padding left out) that no
           line of text, image or drawing covers, at its top, between two of them or under the last (an empty box is
           all blank); and inside it, each column: a block set beside a sibling block (a grid's or a flex row's items,
@@ -24,6 +25,10 @@ Exit 1 on any finding; 2 when Playwright or its Chromium is not installed. The s
           the lowest (its own padding left out), and the tallest stretch of that row its own content leaves uncovered
           is blank too, so a short column beside a tall one fails though the cell's lowest line is at its foot.
           Measured on the y axis (a blank to the side of a block is not); `--blank-widths` reports it at other widths
+  beside  at the widths of BLANK_WIDTHS (1280) no cell leaves a blank wider than BESIDE_MAX (160) px beside its
+          images and drawings: from the right edge of the rightmost of them (or of a line of text level with them,
+          if it runs further) to the right of the cell's content box (row T2b: the new brief's three shots left the
+          right third of their row empty at 1280, which blank, measured on the y axis only, did not see)
   small   no reading text of the sheet is under READ_MIN (14) px: a text set in the proportional face and not in
           capitals (the labels, the tags and the drawings' labels are Space Mono or capitals, and keep their 11 px)
 
@@ -47,13 +52,17 @@ import sys
 import threading
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ORDER = ("c-head", "c-summary", "c-stats", "c-shots", "c-who", "c-key", "c-outcome", "c-bar", "deep-link")
+# row T2b: the brief's cells in order. A new-shape brief has no Who did what and ends on What I took from it
+# (c-learned); an old one keeps Who did what and ends on What I got (c-outcome). No verdict bar.
+ORDER = ("c-head", "c-summary", "c-stats", "c-shots", "c-who", "c-key", "c-outcome", "c-learned", "deep-link")
+NEEDED = ("c-head", "c-summary", "c-stats", "c-shots", "c-key", "deep-link")   # the cells every brief has
 FOLD = 915          # px: the phone's screen at 412 px wide
 PHONE = 412
 CELL_MAX = 640      # px: no cell of the brief taller at 412
 WHO_MAX = 420       # px: the Who did what cell at 412
 BLANK_MAX = 160     # px: the tallest blank area a cell may hold
 BLANK_WIDTHS = (1280,)
+BESIDE_MAX = 160    # px: row T2b, the widest blank a cell may leave beside its images and drawings (at BLANK_WIDTHS)
 READ_MIN = 14       # px: the least size of the brief's reading text
 WIDTHS = (412, 1024, 1280)
 BAND_PAGES = ("method/",)                    # row X31: the pages whose bands the rule band measures
@@ -128,10 +137,28 @@ MEASURE = r"""() => {
     }
     return {blank: Math.max(0, most), where};
   };
+  // row T2b: the blank beside a cell's images and drawings: from the right edge of the rightmost of them (or of a
+  // line of text level with them, further right) to the right of the cell's content box, over the rows they span
+  const beside = el => {
+    const r = R(el), cs = getComputedStyle(el);
+    const right = r.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+    const media = [...el.querySelectorAll('img, svg')].filter(m => !m.parentElement.closest('svg') && shown(m))
+      .map(R).filter(q => q.width > 0 && q.height > 0);
+    if (!media.length) return 0;
+    const top = Math.min(...media.map(q => q.top)), bot = Math.max(...media.map(q => q.bottom));
+    let edge = Math.max(...media.map(q => q.right));
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.data.trim() || n.parentElement.closest('svg') || !shown(n.parentElement)) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const q of rg.getClientRects()) if (q.width > 0 && Math.min(q.bottom, bot) - Math.max(q.top, top) > 1) edge = Math.max(edge, q.right);
+    }
+    return Math.max(0, right - edge);
+  };
   const cells = [...sheet.children].filter(c => c.classList.contains('cell')).map(c => {
     const r = R(c);
     return {cls: [...c.classList].filter(k => k !== 'cell' && k !== 'block').join(' '), top: r.top + Y, left: r.left,
-            bottom: r.bottom + Y, height: r.height, ...blank(c)};
+            bottom: r.bottom + Y, height: r.height, beside: beside(c), ...blank(c)};
   });
   const decisions = [...sheet.querySelectorAll('.c-key .decision')].map((d, i) => ({n: i + 1, ...blank(d), height: R(d).height}));
   const first = sheet.querySelector('.c-shots .strip img');
@@ -264,8 +291,9 @@ def findings(m, width, viewport_h, blank_widths=BLANK_WIDTHS):
         return [("order", "no .sheet on the page")]
     cells = m["cells"]
     names = [c["cls"].split()[0] if c["cls"] else "" for c in cells]
-    if tuple(names) != ORDER:
-        out.append(("order", f"cells {names}, not {list(ORDER)}"))
+    if (names != sorted(names, key=lambda n: ORDER.index(n) if n in ORDER else -1) or len(set(names)) != len(names)
+            or not set(NEEDED) <= set(names) <= set(ORDER)):
+        out.append(("order", f"cells {names}, not in the order of {list(ORDER)} with each of {list(NEEDED)}"))
     for a, b in zip(cells, cells[1:]):
         if not (b["top"] > a["top"] + 0.5 or (abs(b["top"] - a["top"]) <= 0.5 and b["left"] > a["left"] + 0.5)):
             out.append(("order", f"{b['cls']} (top {b['top']:.0f}, left {b['left']:.0f}) is not below or right of "
@@ -290,6 +318,10 @@ def findings(m, width, viewport_h, blank_widths=BLANK_WIDTHS):
             if c["blank"] > BLANK_MAX + 0.5:
                 out.append(("blank", f"{c['cls']} holds a blank area {c['blank']:.0f} px tall in {c['where']}, over "
                                      f"{BLANK_MAX}"))
+        for c in cells:
+            if c.get("beside", 0) > BESIDE_MAX + 0.5:
+                out.append(("beside", f"{c['cls']} leaves a blank {c['beside']:.0f} px wide beside its images and "
+                                      f"drawings, over {BESIDE_MAX}"))
         for d in m["decisions"]:
             if d["blank"] > BLANK_MAX + 0.5:
                 out.append(("blank", f"key decision {d['n']} holds a blank area {d['blank']:.0f} px tall, over "

@@ -1,0 +1,3 @@
+# Row T2a: a new-shape folder may keep its old fields (verdict, evidence, not_measured "Nothing."): read, shown on
+# no page, and nothing fails or warns on them.
+warn = []

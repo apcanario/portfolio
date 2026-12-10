@@ -7,6 +7,7 @@ fixtures/check/site/ holds small built sites for `check.py --site`.
 """
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -418,29 +419,67 @@ class Gate(unittest.TestCase):
             self.assertEqual([p.name for p in content.iterdir()], ["good"])
 
 
+class Shape(unittest.TestCase):
+    """Row T2a: the two shapes, and docs/TONE.md's list of words."""
+
+    def test_the_tone_list_is_tone_md(self):
+        md = (ROOT / "docs" / "TONE.md").read_text(encoding="utf-8")
+        listed = md.split("## Words that do not appear on a page", 1)[1].split("\n\n", 2)[1]
+        said = [w.strip() for w in listed.split(".")[0].split(",")]
+        said = [re.sub(r"\s*\(.*?\)", "", w) for w in said if w and "in general" not in w]
+        self.assertEqual(sorted(said), sorted(check.TONE_WORDS))
+
+    def test_the_tone_words_match_whole_words(self):
+        for text, hit in (("Every call held.", True), ("Not measured yet", True), ("the recording", False),
+                          ("throw a row of squares", True), ("a holder", False), ("upheld", False),
+                          ("Needs work", True), ("verdicts", True), ("arrows", False)):
+            with self.subTest(text=text):
+                self.assertEqual(bool(check.TONE.search(text)), hit)
+
+    def test_the_builder_reads_the_shape_as_the_check_does(self):
+        for case in ({}, {"changes": []}, {"outcome": {"learned": "x"}}, {"outcome": {"result": "x"}},
+                     {"outcome": "x"}, None):
+            with self.subTest(case=case):
+                self.assertEqual(check.new_shape(case), builder.new_shape(case))
+        self.assertTrue(check.new_shape({"changes": []}))
+        self.assertFalse(check.new_shape({"outcome": {"result": "x", "not_measured": "y"}}))
+
+    def test_old_fields_never_fail_an_old_folder(self):
+        """An old-shape folder that already uses a new key (use, learned is the switch) stays old and passes."""
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, _ = build(FIX / "pass" / "base", tmp)
+            text = (folder / "case.toml").read_text(encoding="utf-8")
+            text = text.replace('next = "Nothing."', 'next = "Nothing."\nuse = "I use it."')
+            (folder / "case.toml").write_text(text, encoding="utf-8")
+            rep = run(folder, {})
+            self.assertEqual([check.fmt(i) for i in rep.items], [])
+
+
 class Content(unittest.TestCase):
     """The folders of content/ that hold a case study pass (C3's folders are skipped while they are being written)."""
 
     def test_existing_folders(self):
-        for fid in ("rlx", "academy", "wado-ryu"):
+        for fid in sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists()):
             if not (ROOT / "content" / fid).is_dir():
                 continue  # left out of this build by tools/gate.py, which already said why
             with self.subTest(fid=fid):
                 rep = check.check_folder(ROOT / "content" / fid, sources=check.source_ids(ROOT / "sources.toml"))
                 self.assertEqual([check.fmt(i) for i in rep.errors()], [])
 
-    def test_no_folder_over_a_length_limit(self):
-        """R5: no field the brief shows is over its limit in words, in any of the five folders. Row N1: `summary`
-        narrowed to 25 words; until each folder's N3 row lands its summary is over 25 and warns, never fails, and
-        no folder's `why` is over its 60."""
-        rules = {"role.words", "decisions.words", "outcome.words", "why.words"}
-        for fid in ("rlx", "academy", "wado-ryu", "rstr", "groovebox"):
-            if not (ROOT / "content" / fid).is_dir():
-                continue
-            with self.subTest(fid=fid):
-                rep = check.check_folder(ROOT / "content" / fid, sources=check.source_ids(ROOT / "sources.toml"))
-                self.assertEqual([check.fmt(i) for i in rep.items if i["rule"] in rules], [])
-                self.assertEqual({i["level"] for i in rep.items if i["rule"] == "summary.words"} - {"warning"}, set())
+    def test_every_folder_builds_with_warnings_only(self):
+        """Row T2a: every folder of content/, in whichever shape it is today, passes with warnings only: the length,
+        tone and count rules the new shape brings warn and never fail. (R5's "no folder over a limit" pinned the
+        folders' words, which move with content; RUN.md: no test pins a figure that moves with content. Bundle 14
+        replaced it with this.)"""
+        soft = {"role.words", "decisions.words", "outcome.words", "why.words", "summary.words", "md.words",
+                "md.shots", "tone.words", "changes.count", "changes.words"}
+        folders = sorted(d for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
+        self.assertTrue(folders)
+        for folder in folders:
+            with self.subTest(fid=folder.name):
+                rep = check.check_folder(folder, sources=check.source_ids(ROOT / "sources.toml"))
+                self.assertEqual([check.fmt(i) for i in rep.errors()], [])
+                self.assertEqual({i["level"] for i in rep.items if i["rule"] in soft} - {"warning"}, set())
 
     def test_a_pending_why_warns_and_is_skipped_by_openings(self):
         """Row A5: a new folder's placeholder `why` gives one why.pending warning, no why.words, and is not compared

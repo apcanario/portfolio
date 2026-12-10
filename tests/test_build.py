@@ -249,8 +249,7 @@ class ContentIsData(TempDir):
         topo = types.SimpleNamespace(
             home_terrain=lambda projects: "<svg id=home>" + ",".join(p["id"] for p in projects) + "</svg>",
             case_terrain=lambda pid: f"<svg id=case-{pid}></svg>")
-        viz = types.SimpleNamespace(render=lambda name, data, mode="full": f"<svg id=viz-{name}>{data['kind']}</svg>",
-                                    render_verdicts=lambda decisions, where="": f"<svg id=bar>{len(decisions)}</svg>")
+        viz = types.SimpleNamespace(render=lambda name, data, mode="full": f"<svg id=viz-{name}>{data['kind']}</svg>")
         with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz}[name]):
             build.build(root=ROOT, out=self.tmp / "s")
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
@@ -261,7 +260,7 @@ class ContentIsData(TempDir):
         self.assertIn("<svg id=viz-ia>sitemap</svg>", case)
         brief = (self.tmp / "s" / "work" / "rlx" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("<svg id=case-rlx>", brief)
-        self.assertIn("<svg id=bar>", brief)   # row R7: the verdict bar, drawn by the viz hook
+        self.assertIn("<svg id=viz-loop>loop</svg>", brief)   # row R7: the brief's FIG. 01, drawn by the viz hook
 
 
 # ---------------------------------------------------------------- share tags
@@ -317,17 +316,14 @@ def headings(page):
 
 
 class C1Fixes(TempDir):
-    def test_a_decision_naming_no_heading_stops_the_build(self):
+    def test_a_decision_naming_no_heading_still_builds(self):
+        """Row T2b: a decision's `section` placed its insight; no page shows an insight now, so a section that names
+        no heading no longer stops the build (check.py still reports it on an old folder, decisions.section)."""
         root = self.make_root()
         f = root / "content" / "rlx" / "case.toml"
         f.write_text(f.read_text(encoding="utf-8").replace('section = "Product"', 'section = "Nowhere"', 1),
                      encoding="utf-8")
-        with self.assertRaises(ValueError) as e:
-            build.build(root=root, out=self.tmp / "s")
-        msg = str(e.exception).replace("\\", "/")
-        self.assertIn("rlx/case.toml", msg)
-        self.assertIn("'Nowhere'", msg)
-        self.assertRegex(msg, r"decisions\[\d+\] \('[^']+'\)")
+        self.assertTrue(build.build(root=root, out=self.tmp / "s"))
 
     def test_http_link_or_evidence_stops_the_build(self):
         root = self.make_root()

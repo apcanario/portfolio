@@ -1,0 +1,89 @@
+# Row T2b: the groovebox pilot of docs/archive/2026-12-10-groovebox-pilot.md, put into the new shape (docs/TONE.md,
+# docs/CONTRACT.md) as a test fixture. Not published: content/groovebox/ is the live folder, rewritten by row T3a.
+# Every text is the pilot's, word for word, or content/groovebox/ at snapshot 47e684f; notes.md says which and what
+# was left out (the pilot's square-bracket lines are Pedro's to write, so `use` is absent).
+id = "groovebox"
+name = "Groovebox"
+kind = "Instrument"
+accent = "coral"
+line = "A phone groovebox for deep house, techno, drum and bass and their neighbours, with every sound synthesized in the browser. Pick a vibe, switch sections, bring layers in and out, turn knobs while it plays."
+why = "There's no good way to jam on an Android phone, and I was tired of scrolling, so I asked for the tool I wish I had during all those years when I was writing and producing music. AI wrote every line of the code."
+status = "building"
+started = 2026-11-22
+updated = 2026-12-10
+
+[links]
+live = "https://apcanario.github.io/groovebox/"
+
+[role]
+me = "Product owner and designer. Every scope decision, every judgement of taste, and the only test that matters: listening on headphones."
+ai = "The most capable model for the spec, the plans and the mockups. A cheaper Sonnet 5.5 chat to run each work package. Fresh Opus 5.5 agents to build, review, fix and play each one."
+stack = "TypeScript, Vite, Preact and Tone.js. Vitest, and Python with Playwright, for the checks. GitHub Pages on every push; a Capacitor shell for Android."
+
+[outcome]
+result = "A groovebox in my pocket. One tap starts a full groove. From there I switch sections, bring layers in and out, and turn knobs while it plays. 24 vibes across deep house, techno and drum and bass, a Drop, six punch effects, record to MP3, and a proper desk when it's on the tablet."
+learned = "A weakness you can't fix can be designed out of the problem. AI finds its own mistakes when the process makes it look, and asking for that process was my part. The one thing no script does is listen, so listening sets the pace."
+
+[[stats]]
+value = "16"
+label = "features built and deployed in under two days"
+source = "content/groovebox/case.toml stats[0], at snapshot 47e684f; the pilot: Sixteen features were live in under two days"
+
+[[stats]]
+value = "36"
+label = "errors the reviewers caught before they reached me"
+source = "the pilot: The reviewers caught 36 errors before they reached me; content/groovebox/case.toml stats[2] (36 errors)"
+
+[[stats]]
+value = "24"
+label = "vibes across deep house, techno and drum and bass"
+source = "the pilot, What I got; content/groovebox/case.toml outcome.result (24 vibes)"
+
+[[stats]]
+value = "0"
+label = "samples. Every sound is synthesized in the app"
+source = "content/groovebox/case.toml stats[3], at snapshot 47e684f"
+
+[[decisions]]
+title = "I steer, it plays."
+key = true
+text = "Android is slow to answer a finger, so I stopped asking it to. The sequencer plays every note and my hands shape what it plays. Latency stopped mattering, and everything I added afterwards was easier for it."
+
+[[decisions]]
+title = "Changes land on the bar."
+key = true
+text = "Queue three changes and they arrive together, in time. I wrote that rule the first night, right after hearing the first sound come out of the phone, and the whole engine is built on it."
+
+[[decisions]]
+title = "No samples."
+key = true
+text = "Every sound is made in the app. Nothing to license, nothing to load, and every sound stays mine to shape. The install is about 4 MB."
+
+[[decisions]]
+title = "One switch between Simple and Advanced."
+key = false
+text = "It changes what you see, never what you hear. The first minute stays easy and the depth is a tap away."
+
+[[changes]]
+title = "I played it, then rewrote the plan."
+text = "Four hours in there was a rough build. I played it at two in the morning and wrote down what annoyed me. Samey melodies became five lead styles. Chords that assumed music theory became chords by feel: Bright, Warm, Dark, Tense, 172 progressions and no note names. That list replaced the roadmap."
+
+[[changes]]
+title = "Export records live."
+text = "The first idea, re-rendering a take offline, would have needed about 1.3 GB of memory for an hour of audio. Recording live costs nothing extra, and a ten-minute take stays flat."
+
+[[changes]]
+title = "The build ran ahead of my ears."
+text = "Agents can't hear, and in five days they made more sound than I could judge."
+
+[method]
+started_as = "A question on a Sunday night"
+first_working = "A sound spike, heard on Pages the first night"
+biggest_cut = "Finger drumming, samples, screen-off play"
+memory = "Spec, backlog, changelog, run model"
+review = "383 findings in 38 reviews, 36 errors"
+judge = "1524 tests, a smoke in thirteen parts, a screen walk"
+my_test = "By ear"
+
+[cleared]
+people = []

@@ -28,8 +28,8 @@ Every diagram also carries "caption" and "source"; a diagram without either stop
 
 Row R6 adds two drawings that no file of diagrams/ holds: render(name, loop, "brief") draws the loop as a chain
 (svg.viz-chain: the roles' who left to right, wrapping, the first an orange block, the return to the first), at most
-CHAIN_MAX_H units tall on the five folders; render_verdicts(decisions) draws case.toml's [[decisions]] as one bar
-(svg.viz-verdicts). build.timeline_diagram feeds case.toml's [[timeline]] to the timeline kind.
+CHAIN_MAX_H units tall on the five folders. (Row R6's verdict bar, render_verdicts, and the timeline fed from
+case.toml left with row T2b: no page shows a verdict or the timeline.)
 
 Every word a diagram draws is read from its data: a label, a note, a value as written, a state, or one of UI_WORDS
 (the yes and no of a decision branch, which are the data's own keys; the order number of a role or a step). Text is
@@ -81,12 +81,11 @@ R_NUM = ("t-num", 11, 0.04, 14)
 R_LINK = ("t-link", 11, 0.0, 13.5)
 R_ON = ("t-on", 12, 0.0, 15)
 R_ONNOTE = ("t-onnote", 11, 0.0, 14)
-R_LEAD = ("t-lead", 12, 0.0, 15)     # a name on its orange block (the chain's first role, the needs-work count)
+R_LEAD = ("t-lead", 12, 0.0, 15)     # a name on its orange block (the chain's first role)
 ROLES = (R_LABEL, R_NOTE, R_BODY, R_TAG, R_NUM, R_LINK, R_ON, R_ONNOTE, R_LEAD)
 # Row R6 (PLAN §5): the brief's loop is a chain at most CHAIN_MAX_H units tall at BRIEF_W wide (tests, verify.py rule
-# diagram); the verdict bar is drawn from case.toml's [[decisions]], one segment per decision, held first.
+# diagram).
 CHAIN_MAX_H = 260
-VERDICTS = ("held", "needs work")
 WIDE_EM = 1.1     # a wide (East Asian W/F) or emoji character, drawn by a fallback face: about 1 em, with a margin
 
 
@@ -843,65 +842,6 @@ def brief(d, where):
         return [("viz-brief viz-chain viz-1", w, h, b)]
     w, h, b = compact_draw(names, BRIEF_W, False)
     return [("viz-brief viz-1", w, h, b)]
-
-
-# ---------------------------------------------------------------- the verdict bar (row R6, from case.toml)
-
-def verdict_counts(decisions):
-    """(held, needs work): the two counts the bar draws, as build.tally counts them."""
-    return (sum(d.get("verdict") == "held" for d in decisions), sum(d.get("verdict") == "needs work" for d in decisions))
-
-
-def verdict_labels(decisions):
-    """The bar's two labels, worded as build.tally words them: `6 held`, `1 needs work`, `6 need work`."""
-    held, work = verdict_counts(decisions)
-    return f"{held} held", f"{work} {'needs work' if work == 1 else 'need work'}"
-
-
-SEG_MIN = 1       # units: the narrowest segment of the verdict bar; more decisions than fit stop the drawing
-
-
-def verdicts_draw(decisions, Wd, where="case.toml [[decisions]]"):
-    held, work = verdict_counts(decisions)
-    count = held + work
-    GAP, BH, X = 2, 16, 8
-    sw = (Wd - 2 * X - GAP * (count - 1)) / count
-    if sw < SEG_MIN:
-        most = int((Wd - 2 * X + GAP) // (SEG_MIN + GAP))
-        fail(where, f"{count} decisions do not fit one bar {n(Wd)} units wide: a segment would be {n(sw)} units, "
-             f"under {SEG_MIN}; at most {most} fit")
-    body = []
-    for k in range(count):
-        cls = "seg-held" if k < held else "seg-work"
-        body.append(rect(cls, X + k * (sw + GAP), 8, sw, BH))
-    top = 8 + BH + 6
-    labels = []
-    for s, cls, trole, anchor in zip(verdict_labels(decisions), ("solid", "lead"), (R_ON, R_LEAD), ("start", "end")):
-        w = tw(s, trole) + 12
-        x = X if anchor == "start" else Wd - X - w
-        labels.append(box(text([s], trole, x + 6, top + 2), rect(cls, x, top, w, trole[3] + 4)))
-    return Wd, top + R_LEAD[3] + 4 + 8, "".join(body) + "".join(labels)
-
-
-def render_verdicts(decisions, where="case.toml [[decisions]]", Wd=BRIEF_W):
-    """case.toml's [[decisions]] -> one svg.viz.viz-verdicts.viz-1, Wd units wide: one segment per decision, the held
-    first in ink, then the needs-work in orange, and the two counts as its labels (`6 held`, `6 need work`, worded
-    as build.tally words them: `1 needs work`), the held one under the bar's start on an ink block, the needs-work
-    one under its end on an orange block. Its title and aria-label are those labels; its desc each decision's verdict
-    and title in the order drawn. No file of diagrams/ holds it (a copy of the decisions would drift)."""
-    if not isinstance(decisions, list) or not decisions:
-        fail(where, "a verdict bar needs decisions")
-    for d in decisions:
-        if not isinstance(d, dict):
-            fail(where, f"a decision must be a table: {d!r:.90}")
-        if d.get("verdict") not in VERDICTS:
-            fail(where, f'a decision\'s verdict is {d.get("verdict")!r}; it is one of {", ".join(VERDICTS)}')
-    order = [d for d in decisions if d["verdict"] == "held"] + [d for d in decisions if d["verdict"] == "needs work"]
-    desc = ". ".join(f'{d["verdict"]}: {d["title"]}' if isinstance(d.get("title"), str) and d["title"].strip()
-                     else d["verdict"] for d in order)
-    w, h, b = verdicts_draw(decisions, Wd, where)
-    frame_ = {"caption": ". ".join(verdict_labels(decisions))}
-    return svg("verdicts", "viz-1", w, h, b, frame_, desc)
 
 
 # ---------------------------------------------------------------- flow

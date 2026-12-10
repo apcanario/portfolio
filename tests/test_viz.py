@@ -613,127 +613,6 @@ class Ring(unittest.TestCase):
         self.assertTrue(viz.render("loop", copy.deepcopy(FIXTURES["loop"]), "method").startswith(full))
 
 
-def _decisions(held, work):
-    return ([{"title": f"Held {k}", "verdict": "held"} for k in range(held)]
-            + [{"title": f"Work {k}", "verdict": "needs work"} for k in range(work)])
-
-
-class Verdicts(unittest.TestCase):
-    """Row R6: the verdict bar from case.toml's [[decisions]]: one segment per decision, held first in ink, then
-    needs work in orange, the two counts (build.tally's) as its labels. Passing fixtures: each folder's decisions, a
-    mixed order, lopsided counts; failing: an unknown or missing verdict, no decisions."""
-
-    def parts(self, out):
-        (cls, root), = drawings(out)
-        segs = [r.get("class") for r in root.iter(SVG + "rect") if r.get("class", "").startswith("seg-")]
-        labels = [t.text for t in root.iter(SVG + "text")]
-        return cls, root, segs, labels
-
-    def test_each_folder(self):
-        import tomllib
-        for d in sorted((ROOT / "content").iterdir()):
-            if not (d / "case.toml").exists():
-                continue
-            decisions = tomllib.loads((d / "case.toml").read_text(encoding="utf-8"))["decisions"]
-            p = {"id": d.name, "case": {"decisions": decisions}}
-            cls, root, segs, labels = self.parts(build.verdict_bar(p, viz))
-            nums = re.findall(r'<span class="value">(\d+)</span>', build.tally(decisions))
-            words = re.findall(r'<span class="word">([^<]+)</span>', build.tally(decisions))
-            with self.subTest(d.name):
-                self.assertEqual(cls, "viz viz-verdicts viz-1")
-                self.assertEqual(len(segs), len(decisions))
-                held = sum(x["verdict"] == "held" for x in decisions)
-                self.assertEqual(segs, ["seg-held"] * held + ["seg-work"] * (len(decisions) - held))
-                self.assertEqual(labels, [f"{nums[0]} {words[0]}", f"{nums[1]} {words[1]}"])
-                self.assertEqual(float(root.get("width")), viz.BRIEF_W)
-
-    def test_held_first_whatever_the_order(self):
-        mixed = [{"title": "b", "verdict": "needs work"}, {"title": "a", "verdict": "held"},
-                 {"title": "c", "verdict": "needs work"}, {"title": "d", "verdict": "held"}]
-        _, root, segs, labels = self.parts(viz.render_verdicts(mixed))
-        self.assertEqual(segs, ["seg-held", "seg-held", "seg-work", "seg-work"])
-        self.assertEqual(labels, ["2 held", "2 need work"])
-        self.assertEqual(root.find(SVG + "title").text, "2 held. 2 need work")
-        self.assertEqual(root.find(SVG + "desc").text, "held: a. held: d. needs work: b. needs work: c")
-        xs = [float(r.get("x")) for r in root.iter(SVG + "rect") if r.get("class", "").startswith("seg-")]
-        self.assertEqual(xs, sorted(xs))
-
-    def test_labels_inside_and_apart(self):
-        for held, work in ((1, 11), (11, 1), (6, 6), (0, 2), (12, 12)):
-            _, root, _, _ = self.parts(viz.render_verdicts(_decisions(held, work)))
-            W = float(root.get("width"))
-            boxes = [_rect(g[0]) for g in root.iter(SVG + "g") if g.get("class") == "box"]
-            with self.subTest((held, work)):
-                self.assertEqual(len(boxes), 2)
-                self.assertFalse(_hits(boxes[0], boxes[1]))
-                for b in boxes:
-                    self.assertTrue(b[0] >= 0 and b[2] <= W)
-                for t in root.iter(SVG + "text"):
-                    x0, _, x1, _ = extent(t)
-                    self.assertTrue(x0 >= -0.5 and x1 <= W + 0.5)
-
-    def test_worded_as_tally(self):
-        """The labels agree with build.tally: `1 needs work`, `N need work` (0 and 2 or more), `N held` always."""
-        for held, work in ((1, 1), (3, 0), (0, 2), (6, 6), (11, 1)):
-            ds = _decisions(held, work)
-            _, _, _, labels = self.parts(viz.render_verdicts(ds))
-            t = build.tally(ds)
-            with self.subTest((held, work)):
-                self.assertEqual(labels, [f"{a} {b}" for a, b in zip(
-                    re.findall(r'<span class="value">(\d+)</span>', t), re.findall(r'<span class="word">([^<]+)</span>', t))])
-
-    def test_too_many_to_draw(self):
-        """A segment never goes under viz.SEG_MIN units: 91 decisions fit the 288-unit bar, 92 stop it (and 136,
-        where the width went negative before the fix)."""
-        _, root, segs, _ = self.parts(viz.render_verdicts(_decisions(50, 41)))
-        self.assertEqual(len(segs), 91)
-        widths = [float(r.get("width")) for r in root.iter(SVG + "rect") if r.get("class", "").startswith("seg-")]
-        self.assertGreaterEqual(min(widths), viz.SEG_MIN - 0.05)
-        for n in (92, 136, 400):
-            with self.subTest(n), self.assertRaisesRegex(viz.VizError, "do not fit"):
-                viz.render_verdicts(_decisions(n // 2, n - n // 2))
-
-    def test_same_data_same_bytes(self):
-        self.assertEqual(viz.render_verdicts(_decisions(5, 4)), viz.render_verdicts(_decisions(5, 4)))
-
-    def test_failing_fixtures(self):
-        for bad in ([], [{"title": "x", "verdict": "maybe"}], [{"title": "x"}], "held"):
-            with self.subTest(bad), self.assertRaises(viz.VizError):
-                viz.render_verdicts(bad)
-
-
-class CaseTimeline(unittest.TestCase):
-    """Row R6: the existing timeline kind fed case.toml's [[timeline]] by build.timeline_diagram. Passing: every
-    folder (every `at` and `text` drawn, nothing else); failing: an entry without its text, which viz refuses."""
-
-    def test_each_folder(self):
-        import tomllib
-        for d in sorted((ROOT / "content").iterdir()):
-            if not (d / "case.toml").exists():
-                continue
-            case = tomllib.loads((d / "case.toml").read_text(encoding="utf-8"))
-            p = {"id": d.name, "case": case}
-            data = build.timeline_diagram(p)
-            with self.subTest(d.name):
-                self.assertEqual(data["events"], [{"at": e["at"], "text": e["text"]} for e in case["timeline"]])
-                out = build.timeline_svg(p, viz)
-                self.assertEqual(out, build.timeline_svg(p, viz))
-                vals = strings(data["events"])
-                for cls, root in drawings(out):
-                    drawn = "".join(t.text for t in root.iter(SVG + "text")).replace(" ", "")
-                    for v in vals:
-                        self.assertIn(v.replace(" ", ""), drawn)
-                    for _, t in texts(root):
-                        self.assertTrue(any(t in v for v in vals), t)
-        self.assertIsNone(build.timeline_diagram({"id": "x", "case": {}}))
-        self.assertEqual(build.timeline_svg({"id": "x", "case": {}}, viz), "")
-
-    def test_failing_fixture(self):
-        p = {"id": "x", "case": {"timeline": [{"at": "1 Dec", "text": ""}]}}
-        with self.assertRaises(viz.VizError):
-            build.timeline_svg(p, viz)
-
-
 class Page(unittest.TestCase):
     def test_figures_are_numbered_and_framed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -743,7 +622,11 @@ class Page(unittest.TestCase):
                 md = build.clean((ROOT / "content" / p / "case.md").read_text(encoding="utf-8"))
                 # row R8: in page order, each section's open figure, then the ones folded under it
                 names = []
-                for title, body in build.sections(md):
+                # row T2b: the page's order is What I got (with the Product section), How it was built (the other
+                # sections), then What changed along the way (the old "Where it went wrong")
+                secs = build.sections(md)
+                order = {t: (0 if t in build.OLD_GOT else 2 if t == build.OLD_CHANGED else 1) for t, _ in secs}
+                for title, body in sorted(secs, key=lambda x: order[x[0]]):
                     first, folded = build.section_figures(title, body)
                     names += ([first] if first else []) + folded
                 figs = re.findall(r'<figure class="diagram" id="fig-([\w-]+)" data-kind="(\w+)">'

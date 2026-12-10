@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 import coverage  # noqa: E402
 import sheet  # noqa: E402
+SITE_LESSONS = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8")).get("lessons", [])
 import verify  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
@@ -58,12 +59,13 @@ class Words(unittest.TestCase):
         counts = coverage.brief_words(ROOT, self.out)
         self.assertEqual(set(counts), set(CASES))
         for pid, n in counts.items():
-            self.assertLessEqual(n, coverage.SHEET_MAX_WORDS, f"{pid}: {n} words read from the folder")
+            most = coverage.sheet_max_words(tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")))
+            self.assertLessEqual(n, most, f"{pid}: {n} words read from the folder")
             self.assertGreater(n, 150, pid)   # the count reads the folder's words, not nothing
 
     def test_the_count_on_fixtures(self):
-        page = ('<div class="sheet" id="brief"><h2 class="sub">Key decisions</h2><p>Four words of data.</p>'
-                '<span class="value">6</span> <span class="word">held</span><svg class="viz"><title>Title words '
+        page = ('<div class="sheet" id="brief"><h2 class="sub">The calls that shaped it</h2><p>Four words of data.</p>'
+                '<span class="value">6</span> <span class="word">parts</span><svg class="viz"><title>Title words '
                 'hidden</title><desc>A long desc</desc><text>Me</text><text>Builder</text></svg>'
                 '<span class="code"><span class="n">09</span> parts · <span class="n">6,256</span> words</span>'
                 '<p>14 min</p></div><p>Outside the sheet entirely</p>')
@@ -118,7 +120,8 @@ class Fixtures(unittest.TestCase):
 
     def test_each_failing_fixture_breaks_its_rule(self):
         want = {"fail-blank": {1280: {"blank"}}, "fail-blank-mid": {1280: {"blank"}},
-                "fail-blank-column": {1280: {"blank"}}, "fail-fold": {412: {"fold"}}, "fail-order": {412: {"order"},
+                "fail-blank-column": {1280: {"blank"}}, "fail-beside": {1280: {"beside"}},
+                "fail-fold": {412: {"fold"}}, "fail-order": {412: {"order"},
                 1280: {"order"}}, "fail-small": {412: {"small"}, 1280: {"small"}}, "fail-tall": {412: {"tall"}}}
         for case, by_width in want.items():
             with self.subTest(case=case):
@@ -205,13 +208,17 @@ class Site(unittest.TestCase):
         got = sheet.measure_bands(self.out)
         self.assertEqual(len(got), len(sheet.BAND_WIDTHS) * 2)
         for (path, w, scheme), bands in got.items():
-            self.assertEqual([b["id"] for b in bands], ["loop", "habits", "side-by-side", "limits"], (w, scheme))
+            # row T2d: Limits is gone; What the process learned is a band once site.toml has a lesson
+            want = ["loop", "habits", "side-by-side"] + (["lessons"] if SITE_LESSONS else [])
+            self.assertEqual([b["id"] for b in bands], want, (w, scheme))
             self.assertEqual(sheet.band_findings(bands, w), [], (w, scheme))
 
     def test_every_rule_measured_something(self):
         """No rule passes on nothing: every brief has its nine cells, a first shot, three key decisions."""
         for (path, w), m in self.got.items():
-            self.assertEqual(len(m["cells"]), len(sheet.ORDER), f"{path} {w}")
+            names = {c["cls"].split()[0] for c in m["cells"]}
+            self.assertTrue(set(sheet.NEEDED) <= names, f"{path} {w}")
+            self.assertTrue(names & {"c-outcome", "c-learned"}, f"{path} {w}")
             self.assertIsNotNone(m["firstShot"], f"{path} {w}")
             self.assertEqual(len(m["decisions"]), 3, f"{path} {w}")
         self.assertIn(412, {w for _, w in self.got})
@@ -228,7 +235,7 @@ class Site(unittest.TestCase):
             hrefs = re.findall(r'href="deep/#([^"]+)"', brief)
             case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             keys = [build.decision_id(case["decisions"], n) for n, d in enumerate(case["decisions"]) if d.get("key")]
-            want = set(keys) | {"fig-loop", "s-product", "outcome", "decisions-in-review"}
+            want = set(keys) | {"fig-loop", "s-product", "calls", "what-i-got"}   # row T2b
             self.assertEqual(set(hrefs), want, pid)
             for h in hrefs:
                 self.assertIn(h, ids, f"{pid}: deep/#{h} is dead")

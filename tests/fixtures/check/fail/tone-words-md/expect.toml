@@ -1,0 +1,4 @@
+rule = "tone.words"
+file = "case.md"
+line = 4
+level = "warning"

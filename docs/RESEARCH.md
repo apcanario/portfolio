@@ -19,6 +19,8 @@ Read on 27 Nov 2026, to decide the page structure for a product strategist and o
 
 Outcome is the weakest part of all five projects. They are tools for one user, and none measures use. The format makes that visible instead of hiding it: `[outcome]` has a `not_measured` line, and "no outcome measure" is recorded as a decision that needs work wherever it is true.
 
+**Superseded, 10 Dec 2026 (row T2c).** The paragraph above no longer binds the format. Pedro, 10 Dec 2026: "'Needs work, not verified, etc' reads like negligence and poor planning." `docs/TONE.md` replaces it: a case says how a thing is known ("I use it" is evidence for a tool built for one person), not what is unmeasured; `not_measured` is read and shown on no page, and no decision carries a verdict. The plan and its sources: `docs/archive/2026-12-10-tone-plan.md`. The paragraph is kept as it was written.
+
 ## Sources
 
 - https://www.nngroup.com/articles/ux-design-portfolios/ (survey of 204 people who hire)

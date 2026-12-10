@@ -10,29 +10,19 @@
   <section class="cell c-summary">
     {{stamp}}
     {{why}}
-    <p class="summary">{{summary}}</p>
+    {{result}}
+    {{summary}}
   </section>
   <section class="cell c-stats">
     <ul class="stats">{{stats}}</ul>
   </section>
   {{shots}}
-  <section class="cell c-who" id="who">
-    <h2 class="sub">Who did what</h2>
-    {{me}}
-    {{figure}}
-  </section>
+  {{who}}
   <section class="cell c-key" id="key-decisions">
-    <h2 class="sub">Key decisions</h2>
+    <h2 class="sub"><a class="to" href="deep/#calls">The calls that shaped it</a></h2>
     <div class="decisions key">{{key_decisions}}</div>
   </section>
-  <section class="cell c-outcome" id="outcome">
-    <h2 class="sub"><a class="to" href="deep/#outcome">Outcome</a></h2>
-    <ul class="runin">{{outcome}}</ul>
-  </section>
-  <section class="cell c-bar" id="review">
-    <h2 class="sub"><a class="to" href="deep/#decisions-in-review">Decisions in review</a></h2>
-    {{bar}}
-  </section>
+  {{ending}}
   {{deep_link}}
 </div>
 <nav class="band pager">{{prev}} {{next}}</nav>

@@ -1,0 +1,83 @@
+# Row T2a: the good folder in the new shape (docs/TONE.md): four calls, two changes of course, what I got and learned.
+id = "good"
+name = "good"
+kind = "Fixture"
+accent = "teal"
+line = "A fixture folder that meets every rule of the contract."
+why = "The checker needs one folder that passes."
+status = "building"
+started = 2026-11-01
+updated = 2026-12-10
+
+[links]
+live = "https://example.org/good/"
+
+[role]
+me = "Owner of the fixture."
+ai = "Wrote nothing."
+stack = "TOML and markdown."
+
+[outcome]
+result = "The checker has a passing folder in the new shape."
+use = "I open it every day."
+learned = "A fixture that changes one thing at a time shows each rule on its own."
+
+[[stats]]
+value = "1"
+label = "folder"
+source = "this file"
+
+[[stats]]
+value = "4"
+label = "calls"
+source = "this file"
+
+[[stats]]
+value = "2"
+label = "changes of course"
+source = "this file"
+
+[[stats]]
+value = "2"
+label = "shots"
+source = "shots/"
+
+[[decisions]]
+title = "One"
+key = true
+text = "A call, said in one or two sentences."
+
+[[decisions]]
+title = "Two"
+key = true
+text = "A second call."
+
+[[decisions]]
+title = "Three"
+key = true
+text = "A third call."
+
+[[decisions]]
+title = "Four"
+key = false
+text = "A fourth call, on the deep page only."
+
+[[changes]]
+title = "First change"
+text = "The first plan did not fit, so I changed it."
+
+[[changes]]
+title = "Second change"
+text = "A second turn, and what it changed."
+
+[method]
+started_as = "A fixture"
+first_working = "At once"
+biggest_cut = "Everything else"
+memory = "This file"
+review = "tests/test_check.py"
+judge = "check.py"
+my_test = "None"
+
+[cleared]
+people = ["Ana Example"]

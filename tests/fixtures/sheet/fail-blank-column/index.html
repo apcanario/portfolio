@@ -7,12 +7,13 @@ p { margin: 0; }
 .strip img { width: 200px; height: 150px; display: block; }
 .c-who .tall { display: block; height: 200px; }
 @media (min-width: 1024px) {
+  /* row T2b: beside */ .strip img { width: 100%; } .cell svg { width: 100%; }
   .sheet { display: grid; grid-template-columns: 1fr 1fr 1fr;
     grid-template-areas: "head summary summary" "stats stats stats" "shots shots who" "key key key"
                          "outcome outcome bar" "outcome outcome deep"; }
   .c-head { grid-area: head; } .c-summary { grid-area: summary; } .c-stats { grid-area: stats; }
   .c-shots { grid-area: shots; } .c-who { grid-area: who; } .c-key { grid-area: key; }
-  .c-outcome { grid-area: outcome; } .c-bar { grid-area: bar; } .deep-link { grid-area: deep; }
+  .c-outcome { grid-area: outcome; } .c-learned { grid-area: bar; } .deep-link { grid-area: deep; }
   .decisions { display: grid; grid-template-columns: 1fr 1fr 1fr; }
 }
 @media (min-width: 1024px) { .c-outcome .cols { display: flex; gap: 16px; align-items: flex-start; } .c-outcome .cols > * { flex: 1; } }
@@ -26,7 +27,7 @@ p { margin: 0; }
 <section class="cell c-who"><h2>Who did what</h2><p class="me">What I owned, in a sentence.</p><svg class="tall" width="200" height="200" aria-hidden="true"><rect width="200" height="200"/></svg></section>
 <section class="cell c-key"><h2>Key decisions</h2><div class="decisions"><article class="decision"><p>Call one.</p></article><article class="decision"><p>Call two.</p></article><article class="decision"><p>Call three.</p></article></div></section>
 <section class="cell c-outcome"><h2>Outcome</h2><div class="cols"><p>The result in a line.</p><div><svg width="200" height="250" aria-hidden="true"><rect width="200" height="250"/></svg></div></div></section>
-<section class="cell c-bar"><h2>Decisions in review</h2><svg width="200" height="40"><rect width="200" height="20"/></svg></section>
+<section class="cell c-learned"><h2>What I took from it</h2><svg width="200" height="40"><rect width="200" height="20"/></svg></section>
 <nav class="cell block deep-link"><a href="deep/">Deep dive</a></nav>
 </div>
 </body></html>

@@ -25,7 +25,7 @@ The rules, by id:
   diagram    every figure.diagram's drawing sits inside its .frame, and the frame inside the screen; a drawing
              wider than the frame is fine only when the frame scrolls sideways (overflow-x auto or scroll). Row R6:
              the brief's chain (svg.viz-chain) is at most CHAIN_MAX_H units tall (its viewBox, tools/viz.py), and
-             every label of a chain, a verdict bar (svg.viz-verdicts) or a timeline (svg.viz-timeline) is drawn at
+             every label of a chain or a timeline (svg.viz-timeline) is drawn at
              MIN_PX (11 px) or more on screen (its size times the drawing's scale); the rule small measures every
              SVG text too, so a label under 11 px fails both
   motion     the page, loaded in a fresh context that prefers reduced motion from the start (not switched after
@@ -63,7 +63,7 @@ The rules, by id:
              at least RHYTHM_MIN on either side. A text block is the nearest ancestor of a text that is not inline
              (a float that runs in, a dt set beside its dd, belongs to the block after it); a block inside another
              is part of it (a stat's label under its number); a line is the drawn box of its text (the font's
-             ascent and descent), or the whole box of an inline-block that is framed or filled (a verdict tag)
+             ascent and descent), or the whole box of an inline-block that is framed or filled (a mock tag)
   hosts      no request to any host but the local server (each is blocked and listed); and, read from the files
              without a browser, no other host in a resource that the page would load: src, srcset, poster, data,
              action and formaction attributes, href on anything but <a> and <area> (and on <link> only when its
@@ -73,7 +73,7 @@ The rules, by id:
              and <meta> content.
 
 Row R8: what folds is measured open too. After the rules above have run on the page as it loads (every <details>
-closed), every <details> is opened (a folded figure, a decision of the deep page's ledger) and the layout rules
+closed), every <details> is opened (a folded figure) and the layout rules
 (overflow to rhythm) and contrast run again on the page as it then stands, so a drawing, a line or a label inside a
 fold is held to the same rules; such a finding ends "(details open)". In the first pass what a closed <details>
 hides (all but its summary) is not drawn, so every rule passes over it, as over anything else hidden.
@@ -276,10 +276,10 @@ for (const f of document.querySelectorAll('figure.diagram')) {
       out.diagram.push(`${sel(f)}: the drawing is ${Math.round(r.width)} px wide in a ${fr.clientWidth} px frame that does not scroll`);
     if (!['auto', 'scroll'].includes(cs.overflowY) && (r.top < T - 1 || r.bottom > B + 1))
       out.diagram.push(`${sel(f)}: the drawing runs out of the bottom or top of its frame`);
-    // row R6: the chain's height, and the labels of the three drawings read from case.toml or drawn for the brief
+    // row R6: the chain's height, and the labels of the chain and of a timeline (row T2b: no verdict bar)
     if (s.classList.contains('viz-chain') && s.viewBox.baseVal && s.viewBox.baseVal.height > arg.chainMax + 0.05)
       out.diagram.push(`${sel(f)}: the chain is ${s.viewBox.baseVal.height} units tall, over ${arg.chainMax}`);
-    if (['viz-chain', 'viz-verdicts', 'viz-timeline'].some(c => s.classList.contains(c))) {
+    if (['viz-chain', 'viz-timeline'].some(c => s.classList.contains(c))) {
       for (const t of s.querySelectorAll('text')) {
         const m = t.getScreenCTM(), px = parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.a, m.b) : 1);
         if (px < arg.minPx - 0.05)

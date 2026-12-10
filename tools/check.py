@@ -8,7 +8,14 @@
     one folder named, when its name is not the id; content/.<id>.new, fetch.py's staging name, is read as <id>)
 
 Every finding is printed as `file:line: rule: message` (a warning as `file:line: warning: rule: message`).
-Errors exit 1; warnings never fail. The rules, by id:
+Errors exit 1; warnings never fail.
+
+Two shapes (row T2a, docs/TONE.md). A folder is in the new shape once case.toml has `[[changes]]` or
+`[outcome].learned` (new_shape); until then it is read in the old shape, and nothing the new shape adds fails it. The
+new shape: at most four calls (`[[decisions]]`, each title, key and `text`; verdict and evidence leave the page), two
+or three `[[changes]]`, `[outcome]` result, learned (required), use and next; no fixed headings in case.md (it is the
+text of How it was built, and its shots); the loop is its one required diagram. Where a rule reads only one shape it
+says so. The rules, by id:
 
   toml.parse toml.required toml.type toml.unknown   case.toml parses; every required key with its type
   id.folder id.source         id equals the folder name, and the folder is a source of sources.toml
@@ -28,22 +35,31 @@ Errors exit 1; warnings never fail. The rules, by id:
                               of letters, digits, apostrophes and hyphens (`words()`), so "1,500" and "3.5" are two
   stats.count stats.source    exactly four stats, each with a source
   decisions.count decisions.needs-work decisions.key decisions.verdict decisions.section
-                              6 to 12; at least two "needs work"; exactly three key = true; verdict held|needs work;
-                              section a `## ` heading of case.md
+                              old shape: 6 to 12; at least two "needs work"; section a `## ` heading of case.md.
+                              new shape: more than four is a warning (the page shows the three key calls and the first
+                              other one), and each call's `text` at most 45 words (decisions.words, warning). Both:
+                              exactly three key = true; a verdict, where there is one, is held|needs work
+  changes.count changes.words new shape: two or three [[changes]], each `text` at most 50 words, ending in what changed
+                              (warnings)
+  tone.words                  no word of docs/TONE.md's list (TONE_WORDS: held, verdict, verified, not measured, needs
+                              work, the record, row, bundle, evidence trail, failure ...) in a field a page shows or in
+                              case.md (warning; a pointer: "held the phone" is fine, the folder decides)
   orchestration.count checks.count      at least two, at least one
-  outcome.not-measured        non-empty, and does not start with "nothing", "none", "n/a" (an answer that says
-                              nothing: "Nothing at all." fails)
+  outcome.not-measured        old shape: non-empty, and does not start with "nothing", "none", "n/a" (an answer that
+                              says nothing: "Nothing at all." fails). The new shape reads it and shows it on no page.
+                              outcome.words also holds [outcome].learned to 40 words
   shows.sentence              each [shows] value is one sentence (warning: most real folders have two or more)
   cleared.type cleared.quote cleared.unused cleared.cited
                               [cleared].people a list of names; every quote attribution (`-- who`) other than
                               Pedro's is in it; a cleared name that appears nowhere (warning); a cited author
                               ("X and colleagues", "X et al.") not in it (warning: names in running text cannot be
                               found by a script, so this is a pointer, not the rule)
-  md.missing md.headings md.extras md.html md.words md.diagram
-                              the six fixed headings once each, in order; at most two extra `## ` sections, after
-                              Strategy; no HTML (a tag left open at the end of a line, `<img` then `src=x>` on the
-                              next, is HTML too); at most 1500 words (warning above 1200); a ```diagram block names
-                              a file of diagrams/
+  md.missing md.headings md.extras md.html md.words md.shots md.diagram
+                              old shape: the six fixed headings once each, in order; at most two extra `## `
+                              sections, after Strategy. Both: no HTML (a tag left open at the end of a line, `<img`
+                              then `src=x>` on the next, is HTML too); at most 1500 words, a warning above 250 (row
+                              T2a); at most six shots, each file counted once (warning, row T2a); a ```diagram block
+                              names a file of diagrams/
   image.exists image.format image.width image.size image.alt image.title
                               every image referenced exists in the folder, is PNG or JPG, at most 1440 px wide and
                               300 KB, has alt text and a `label | caption` title; every file of shots/ meets the
@@ -58,7 +74,8 @@ Errors exit 1; warnings never fail. The rules, by id:
                               every diagrams/*.json parses, is a CONTRACT kind with a caption and a source and the
                               kind's shape, and is drawn by tools/viz.py; `ia` is a sitemap, `loop` a loop, and at
                               least one decision exists; a decision diagram is named in Strategy, `ia` in Product,
-                              `loop` in Orchestration
+                              `loop` in Orchestration. The new shape requires the loop only (and `ia`, if there is
+                              one, is a sitemap); diagram.place is the old shape's
   diagram.chain               the brief's chain of diagrams/loop.json (tools/viz.py chain_draw, BRIEF_W = 288 units
                               wide) is at most CHAIN_MAX_H (260) units tall: tools/verify.py's rule `diagram` fails
                               the site on a taller one, so the folder fails here first (row R6)
@@ -125,7 +142,10 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 
 FIXED = ["Problem", "Strategy", "Product", "Leadership", "Orchestration", "Where it went wrong"]
 MAX_EXTRAS = 2
-MAX_WORDS, WARN_WORDS = 1500, 1200
+# row T2a (docs/TONE.md, its length table): case.md has at most 250 words and six shots, above either a warning; above
+# 1,500 words it still fails, in either shape
+MAX_WORDS, WARN_WORDS = 1500, 250
+MAX_SHOTS = 6
 SUMMARY_WORDS, SUMMARY_FAIL_WORDS = 25, 40   # row N1: a warning above 25, an error above 40 until every N3 lands
 WHY_WORDS = 60   # docs/CONTRACT.md: the opening passage; above it is a warning
 WHY_PENDING = "Not written yet"   # row A5: a `why` that starts so is a placeholder; no page shows it
@@ -135,8 +155,37 @@ def why_pending(why):
     """Row A5: True when `why` is the placeholder a new folder carries until Pedro's passage is in NARRATIVE.md."""
     return isinstance(why, str) and why.strip().startswith(WHY_PENDING)
 # docs/CONTRACT.md: the limit in words of each other field the brief shows (row R5); above one is a warning.
-FIELD_WORDS = {"role.me": 25, "outcome.result": 30, "outcome.not_measured": 30}
-KEY_WORDS = {"what": 25, "tradeoff": 20}  # of each [[decisions]] entry with key = true
+FIELD_WORDS = {"role.me": 25, "outcome.result": 30, "outcome.not_measured": 30, "outcome.learned": 40}
+KEY_WORDS = {"what": 25, "tradeoff": 20}  # of each [[decisions]] entry with key = true (the old shape)
+CALL_WORDS = 45      # row T2a: a call's `text` (the new shape)
+CHANGE_WORDS = 50    # row T2a: a change of course's `text`
+MAX_CALLS = 4        # row T2a: a case shows at most four calls
+CHANGES = (2, 3)     # row T2a: two or three changes of course
+
+
+def new_shape(case):
+    """Row T2a: a folder is in the new shape (docs/TONE.md) once its case.toml has `[[changes]]` or
+    `[outcome].learned`; until then it is read in the old shape, and nothing the new shape adds fails it.
+    build.new_shape is the same test (tests/test_check.py holds them equal)."""
+    if not isinstance(case, dict):
+        return False
+    out = case.get("outcome")
+    return "changes" in case or (isinstance(out, dict) and "learned" in out)
+
+
+# docs/TONE.md, "Words that do not appear on a page" (row T2a: tone.words). "failure" is listed there "as a label"
+# and "negligence words in general" is no word: the first is warned on wherever it stands (a pointer, as cleared.cited
+# is), the second cannot be matched. tests/test_check.py holds this list to TONE.md's.
+TONE_WORDS = ("held", "verdict", "verified", "unverified", "not verified", "not measured", "needs work", "the record",
+              "row", "bundle", "evidence trail", "failure")
+TONE = re.compile(r"(?<![\w'’-])(?:" + "|".join(re.escape(w).replace(r"\ ", r"\s+") + r"s?" for w in
+                                                 sorted(TONE_WORDS, key=len, reverse=True)) + r")(?![\w'’-])", re.I)
+# fields no page shows, so a word of the list in them is not published (tone.words skips them): the schema value
+# `verdict`, sources, the cleared names, and what row T2a takes off the pages (an old folder's evidence, trade-offs,
+# insights and not_measured, the evidence trail)
+TONE_SKIP = re.compile(r"^(?:id|accent|status|cleared\..*|stats\[\d+\]\.source|decisions\[\d+\]\."
+                       r"(?:verdict|evidence|section|tradeoff|insight)|outcome\.(?:evidence|not_measured)|"
+                       r"evidence\[\d+\]\..*)$")
 MAX_WIDTH, MAX_BYTES = 1440, 300 * 1024
 PHONE_WIDTH = 720
 STATUSES = ("live", "building", "closed")
@@ -158,7 +207,7 @@ RULES = ("toml.parse", "toml.required", "toml.type", "toml.unknown", "id.folder"
          "image.width", "image.size", "image.alt", "image.title", "image.mockup", "image.version", "image.phone",
          "diagram.parse", "diagram.kind", "diagram.caption", "diagram.source", "diagram.shape", "diagram.draw",
          "diagram.ia", "diagram.loop", "diagram.decision", "diagram.place", "diagram.chain", "link.https", "encoding",
-         "denylist")
+         "denylist", "changes.count", "changes.words", "md.shots", "tone.words")
 
 S, B, L, D = str, bool, list, dict
 DATE = "date"
@@ -183,7 +232,21 @@ ITEMS = {  # array of tables: required keys of each item
     "decisions": {"title": S, "key": B, "verdict": S, "section": S, "what": S, "tradeoff": S, "evidence": S,
                   "insight": S},
     "evidence": {"label": S, "url": S},
+    "changes": {"title": S, "text": S},
 }
+# Row T2a: keys either shape may carry; the new shape's own, read when present (a typed key, never unknown).
+OPTIONAL = {"outcome.learned": S, "outcome.use": S, "changes": L}
+# Row T2a: what the new shape no longer requires (the pages no longer show it, or show it only when present): the
+# summary (the result says it), [role].state (status says it), the outcome's evidence, not_measured and next, the
+# timeline, the orchestration table and the checks, the evidence trail and [shows] (the home's tiles read it when
+# present). The new shape requires [outcome].learned instead.
+OLD_ONLY = {"summary", "role.state", "outcome.evidence", "outcome.not_measured", "outcome.next", "timeline",
+            "orchestration", "checks", "evidence", "shows", "shows.strategy", "shows.product", "shows.design",
+            "shows.ai", "shows.planning", "shows.delivery"}
+NEW_REQUIRED = {**{k: v for k, v in REQUIRED.items() if k not in OLD_ONLY}, "outcome.learned": S}
+# a call in the new shape: a title, key, and one text; the old fields it may still carry are read, shown on no page
+NEW_CALL = {"title": S, "key": B, "text": S}
+CALL_OLD_KEYS = {"verdict", "section", "what", "tradeoff", "evidence", "insight"}
 
 IMAGE = re.compile(r'!\[([^\]]*)\]\(\s*([^\s)"]+)(?:\s+"((?:[^"\\]|\\.)*)")?\s*\)')
 LINK = re.compile(r"(?<!!)\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+\"[^\"]*\")?\)")
@@ -707,7 +770,9 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
           "`summary` is under [method] (TOML files every key after a [table] header in that table); move it above "
           "the first [table] of case.toml")
 
-    for path, t in REQUIRED.items():
+    new = new_shape(case)
+    required = NEW_REQUIRED if new else REQUIRED
+    for path, t in required.items():
         parent = path.rsplit(".", 1)[0] if "." in path else None
         if parent and not isinstance(get(case, parent), dict):
             continue  # reported on the table
@@ -716,8 +781,13 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
             E(path if not parent else parent, "toml.required", f"required key `{path}` is missing")
         elif not type_ok(v, t):
             E(path, "toml.type", f"`{path}` must be {TYPE_NAME[t]}, not {type(v).__name__} {v!r:.60}")
+    for path, t in {**OPTIONAL, **{k: v for k, v in REQUIRED.items() if k not in required}}.items():
+        v = get(case, path)   # row T2a: a key this shape does not require is still typed when it is there
+        if v is not KeyError and not type_ok(v, t):
+            E(path, "toml.type", f"`{path}` must be {TYPE_NAME[t]}, not {type(v).__name__} {v!r:.60}")
 
-    known_top = {p.split(".")[0] for p in REQUIRED}
+    known = set(REQUIRED) | set(OPTIONAL)
+    known_top = {p.split(".")[0] for p in known}
     for k in case:
         if k not in known_top:
             W(k, "toml.unknown", f"key `{k}` is not in docs/CONTRACT.md; the page does not read it")
@@ -726,18 +796,25 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
         if not isinstance(t, dict) or table == "links":
             continue
         for k in t:
-            if f"{table}.{k}" not in REQUIRED and not (table == "method" and k == "summary"):
+            if f"{table}.{k}" not in known and not (table == "method" and k == "summary"):
                 W(f"{table}.{k}", "toml.unknown", f"key `{table}.{k}` is not in docs/CONTRACT.md")
 
     for name, keys in ITEMS.items():
         items = case.get(name)
         if not isinstance(items, list):
             continue
+        allowed = set(keys)
+        if name == "decisions":   # row T2a: the new shape's call is a title, key and text; either shape may hold both
+            keys = NEW_CALL if new else keys
+            allowed = set(NEW_CALL) | CALL_OLD_KEYS
         for n, it in enumerate(items):
             where = f"{name}[{n}]"
             if not isinstance(it, dict):
                 E(where, "toml.type", f"each item of `{name}` must be a table ([[{name}]])")
                 continue
+            for k in allowed - set(keys):
+                if k in it and not type_ok(it[k], ITEMS["decisions"].get(k, NEW_CALL.get(k, S))):
+                    E(f"{where}.{k}", "toml.type", f"{where}.{k} must be {TYPE_NAME[S]}")
             for k, t in keys.items():
                 if k not in it:
                     if name == "stats" and k == "source":
@@ -748,7 +825,7 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
                     rule = "stats.source" if (name == "stats" and k == "source") else "toml.type"
                     E(f"{where}.{k}", rule, f"{where}.{k} must be {TYPE_NAME[t]}")
             for k in it:
-                if k not in keys:
+                if k not in allowed:
                     W(f"{where}.{k}", "toml.unknown", f"key `{where}.{k}` is not in docs/CONTRACT.md")
 
     # identity
@@ -785,17 +862,37 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
           f"{WHY_WORDS} (docs/CONTRACT.md)")
 
     for path, most in FIELD_WORDS.items():
+        if new and path == "outcome.not_measured":
+            continue   # row T2a: read, shown on no page
         v = get(case, path)
         if isinstance(v, str) and len(words(v)) > most:
             W(path, path.split(".")[0] + ".words", f"{path} has {len(words(v))} words; at most {most} "
               "(docs/CONTRACT.md)")
     for n, d in enumerate(case.get("decisions") if isinstance(case.get("decisions"), list) else []):
-        if not (isinstance(d, dict) and d.get("key") is True):
+        if not isinstance(d, dict):
+            continue
+        if new:   # row T2a: every call's text, at most 45 words
+            if isinstance(d.get("text"), str) and len(words(d["text"])) > CALL_WORDS:
+                W(f"decisions[{n}].text", "decisions.words", f"decisions[{n}].text has {len(words(d['text']))} "
+                  f"words; a call is at most {CALL_WORDS} (docs/CONTRACT.md)")
+            continue
+        if d.get("key") is not True:
             continue
         for k, most in KEY_WORDS.items():
             if isinstance(d.get(k), str) and len(words(d[k])) > most:
                 W(f"decisions[{n}].{k}", "decisions.words", f"decisions[{n}].{k} (key) has {len(words(d[k]))} words; "
                   f"at most {most} (docs/CONTRACT.md)")
+
+    ch = case.get("changes")
+    if new and (ch is None or isinstance(ch, list)):
+        items = ch or []
+        if not CHANGES[0] <= len(items) <= CHANGES[1]:
+            W(f"changes[{len(items) - 1}]" if items else "outcome.learned", "changes.count",
+              f"{len(items)} [[changes]]; two or three changes of course (docs/TONE.md)")
+        for n, c in enumerate(items):
+            if isinstance(c, dict) and isinstance(c.get("text"), str) and len(words(c["text"])) > CHANGE_WORDS:
+                W(f"changes[{n}].text", "changes.words", f"changes[{n}].text has {len(words(c['text']))} words; at "
+                  f"most {CHANGE_WORDS}, ending in what changed (docs/CONTRACT.md)")
 
     stats = case.get("stats")
     if isinstance(stats, list) and len(stats) != 4:
@@ -803,7 +900,12 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
           f"{len(stats)} [[stats]]; exactly four")
 
     ds = case.get("decisions")
-    if isinstance(ds, list):
+    if isinstance(ds, list) and new:
+        at = f"decisions[{len(ds) - 1}]" if ds else "decisions"
+        if len(ds) > MAX_CALLS:   # row T2a: the page shows the three key calls and the first other one
+            W(at, "decisions.count", f"{len(ds)} [[decisions]]; a case shows at most {MAX_CALLS} calls, the three "
+              "key ones and the first other one")
+    elif isinstance(ds, list):
         at = f"decisions[{len(ds) - 1}]" if ds else "decisions"
         if not 6 <= len(ds) <= 12:
             E(at, "decisions.count", f"{len(ds)} [[decisions]]; 6 to 12")
@@ -811,6 +913,8 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
         nw = sum(1 for d in dicts if d.get("verdict") == "needs work")
         if nw < 2:
             E(at, "decisions.needs-work", f"{nw} decision(s) with verdict \"needs work\"; at least two")
+    if isinstance(ds, list):
+        at = f"decisions[{len(ds) - 1}]" if ds else "decisions"
         keys = [n for n, d in enumerate(ds) if isinstance(d, dict) and d.get("key") is True]
         if len(keys) != 3:
             E(f"decisions[{keys[3]}].key" if len(keys) > 3 else at, "decisions.key",
@@ -826,7 +930,7 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
             E(name if not v else f"{name}[0]", f"{name}.count", f"{len(v)} [[{name}]]; at least {least}")
 
     nm = case.get("outcome", {}).get("not_measured") if isinstance(case.get("outcome"), dict) else None
-    if isinstance(nm, str):
+    if isinstance(nm, str) and not new:   # row T2a: the new shape reads it and shows it on no page
         first = (re.split(r"[\s.!,;:]+", nm.strip().lower(), maxsplit=1) or [""])[0]
         if not nm.strip() or first in BARE or re.sub(r"[\s.!,;:]+", " ", nm).strip().lower() in BARE:
             E("outcome.not_measured", "outcome.not-measured",
@@ -838,6 +942,15 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
         if isinstance(v, str) and len(sentences(v)) > 1:
             W(f"shows.{k}", "shows.sentence", f"shows.{k} has {len(sentences(v))} sentences; one each "
               "(docs/CONTRACT.md)")
+
+    # row T2a: docs/TONE.md's words, in any field a page shows (TONE_SKIP: those no page shows)
+    for path, v in all_strings(case):
+        if TONE_SKIP.match(path):
+            continue
+        found = [m.group(0) for m in TONE.finditer(v)]
+        if found:
+            W(path, "tone.words", f"`{path}` says {', '.join(repr(w) for w in dict.fromkeys(found))}: a word "
+              "docs/TONE.md keeps off the pages")
 
 
 def all_strings(o, path=""):
@@ -895,13 +1008,15 @@ def check_md(folder, case, rep):
 
     heads = [(n, line[3:].strip()) for n, line, fenced, _ in lines if not fenced and line.startswith("## ")]
     titles = [t for _, t in heads]
-    fixed_at = [(n, t) for n, t in heads if t in FIXED]
+    new = new_shape(case)
+    # row T2a: the new shape's case.md is the text of How it was built and its shots: no fixed headings
+    fixed_at = [] if new else [(n, t) for n, t in heads if t in FIXED]
     seen = {}
     for n, t in fixed_at:
         if t in seen:
             E(n, "md.headings", f"`## {t}` appears twice (first on line {seen[t]})")
         seen.setdefault(t, n)
-    for t in FIXED:
+    for t in ([] if new else FIXED):
         if t not in seen:
             E(1, "md.missing", f"the fixed heading `## {t}` is missing")
     order = [t for _, t in fixed_at if t in seen]
@@ -915,7 +1030,7 @@ def check_md(folder, case, rep):
                   + ", ".join(FIXED))
                 break
             prev = i
-    extras = [(n, t) for n, t in heads if t not in FIXED]
+    extras = [] if new else [(n, t) for n, t in heads if t not in FIXED]
     strategy = seen.get("Strategy")
     for k, (n, t) in enumerate(extras):
         if strategy is None or n < strategy:
@@ -952,7 +1067,25 @@ def check_md(folder, case, rep):
     if count > MAX_WORDS:
         E(1, "md.words", f"case.md has {count} words; at most {MAX_WORDS}")
     elif count > WARN_WORDS:
-        rep.warn(f, 1, "md.words", f"case.md has {count} words; the contract warns above {WARN_WORDS}", folder)
+        rep.warn(f, 1, "md.words", f"case.md has {count} words; at most {WARN_WORDS} (docs/TONE.md)", folder)
+
+    # row T2a: at most six shots (each file once, however often case.md shows it), and docs/TONE.md's words
+    shots_at = {}
+    for n, line, fenced, _ in lines:
+        if not fenced:
+            for m in IMAGE.finditer(line):
+                shots_at.setdefault(m.group(2), n)
+    if len(shots_at) > MAX_SHOTS:
+        rep.warn(f, sorted(shots_at.values())[MAX_SHOTS], "md.shots", f"case.md shows {len(shots_at)} shots; at most "
+                 f"{MAX_SHOTS} (docs/TONE.md)", folder)
+    for n, line, fenced, _ in lines:
+        if fenced:
+            continue
+        s = IMAGE.sub(lambda m: " ".join(p for p in (m.group(1), m.group(3) or "")), line)
+        found = [m.group(0) for m in TONE.finditer(LINK.sub(lambda m: m.group(1), s))]
+        if found:
+            rep.warn(f, n, "tone.words", f"case.md says {', '.join(repr(w) for w in dict.fromkeys(found))}: a word "
+                     "docs/TONE.md keeps off the pages", folder)
 
     # diagram blocks
     named = []
@@ -1183,7 +1316,7 @@ def viz_module():
         return None
 
 
-def check_diagrams(folder, rep, named, viz):
+def check_diagrams(folder, rep, named, viz, new=False):
     d = folder / "diagrams"
     files = sorted(d.glob("*.json")) if d.is_dir() else []
     kinds = {}
@@ -1228,6 +1361,15 @@ def check_diagrams(folder, rep, named, viz):
                 if f.stem == "loop" and kind == "loop":
                     check_chain(f, data, rep, folder, viz)
     unread = {k for k, v in kinds.items() if v is None}
+    if new:   # row T2a: the new shape needs the loop only (How it was built, and the brief's chain)
+        if kinds.get("loop") != "loop" and "loop" not in unread:
+            rep.error(d / "loop.json", 1, "diagram.loop", "every folder has a loop named loop (diagrams/loop.json)"
+                      if "loop" not in kinds else f"diagrams/loop.json is a {kinds['loop']!r}; it must be a loop",
+                      folder)
+        if "ia" in kinds and kinds["ia"] not in ("sitemap", None):
+            rep.error(d / "ia.json", 1, "diagram.ia", f"diagrams/ia.json is a {kinds['ia']!r}; it must be a sitemap",
+                      folder)
+        return kinds
     if kinds.get("ia") != "sitemap" and "ia" not in unread:
         rep.error(d / "ia.json", 1, "diagram.ia", "every folder has a sitemap named ia (diagrams/ia.json)"
                   if "ia" not in kinds else f"diagrams/ia.json is a {kinds['ia']!r}; it must be a sitemap", folder)
@@ -1363,7 +1505,8 @@ def _check_folder(folder, rep, terms, sources, root, viz, fid):
         titles, md, named = check_md(folder, case, rep)
     else:
         rep.error(md_f, 1, "md.missing", "case.md is missing", folder)
-    if md_f.exists() and isinstance(case.get("decisions"), list):
+    new = new_shape(case)
+    if md_f.exists() and isinstance(case.get("decisions"), list) and not new:   # row T2a: the old shape's sections
         for n, d in enumerate(case["decisions"]):
             if isinstance(d, dict) and isinstance(d.get("section"), str) and d["section"] not in titles:
                 rep.error(toml_f, line_of(lines, f"decisions[{n}].section"), "decisions.section",
@@ -1375,8 +1518,8 @@ def _check_folder(folder, rep, terms, sources, root, viz, fid):
             for m in IMAGE.finditer(line):
                 referenced.add((folder / m.group(2)).resolve())
     check_shots(folder, rep, referenced)
-    kinds = check_diagrams(folder, rep, named, viz)
-    if md_f.exists():
+    kinds = check_diagrams(folder, rep, named, viz, new)
+    if md_f.exists() and not new:
         heads = [(n, line[3:].strip()) for n, line, fenced, _ in md_lines(md) if not fenced and line.startswith("## ")]
         check_place(folder, kinds, named, heads, rep)
     check_cleared(folder, case, lines, md, rep)

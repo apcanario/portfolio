@@ -1,6 +1,6 @@
 # The case prompt
 
-One prompt creates or refreshes a project's `portfolio/` folder, so every project is built and updated the same way. Run it in the project's own repo. Replace nothing but the first line. Rewritten to `docs/TONE.md` by row T2c (10 Dec 2026); the version before is in git history at commit 2885436.
+One prompt creates or refreshes a project's `portfolio/` folder, so every project is built and updated the same way. Run it in the project's own repo. Replace nothing but the first line. Rewritten to `docs/TONE.md` by row T2c (10 Dec 2026); the version before is in git history at commit 2885436. Row T2e (10 Dec 2026, Pedro's picks): the loop is the one required diagram and is drawn with names only; `[role]` shows `me` alone; the brief shows the key calls' texts.
 
     Clone apcanario/<repo> (shallow, push access). Also clone apcanario/portfolio (shallow, read only).
     RULE: Record everything: every session and every change to this repo gets a docs/CHANGELOG.md entry (what was done, decided, rejected and why, models that ran), and every artifact a chat produces (spec pages, mockups, plans, reviews, prompts) is saved dated under docs/archive/. Nothing lives only in a chat.
@@ -26,9 +26,14 @@ One prompt creates or refreshes a project's `portfolio/` folder, so every projec
        - case.md is How it was built, at most 250 words, and at most six shots, captured from the app as it is
          today (with the repo's own screenshot script if it has one); mockups only where the before and after is
          the point.
-       - loop: how a build chat runs here, from the process file, not from memory.
+       - loop: how a build chat runs here, from the process file, not from memory. It is the one diagram the
+         contract requires; any other is optional. The page draws the roles' names only: write each name so it
+         reads alone; each job stays in the file.
+       - [role]: me, what I owned, at most 25 words, is the one field the page shows. ai and stack are optional
+         and stay in the folder.
     3. The calls and the changes of course. Four calls at most, three marked key: each a title and two or three
-       sentences, at most 45 words, the call and why it mattered, no label on it. Then two or three changes of
+       sentences, at most 45 words, the call and why it mattered, no label on it. The brief shows the three key
+       calls with their text, inside about 300 words for the whole brief: keep them short. Then two or three changes of
        course, chosen because they changed the product: each a title and one or two sentences, at most 50 words,
        that end in what changed. A lesson about the build process itself (a loosened test, a late merge, a branch
        rule) is not a change of course: list it in the reply for /method/'s What the process learned.

@@ -33,11 +33,13 @@ Measured on 10 Dec 2026: deep pages of 21 to 27 phone screens, 850 to 1,330 word
 
 | | Now | Target |
 |---|---|---|
-| Brief | up to 360 words | 200 at most |
-| Deep dive, all text | 2,000 to 3,000 words | about 450, 600 at most |
+| Brief | up to 360 words | about 300 at most (200 until row T2e, 10 Dec 2026: Pedro picked the three key calls with their text on the brief) |
+| Deep dive, all text | 2,000 to 3,000 words | about 450, 600 at most for the story; about 700 for the whole page with its head, contents, loop and record (row T2e: the loop draws role names only, `[role]` shows `me` alone) |
 | Calls shown | 9 to 12, each four fields | 4 at most, each two or three sentences |
 | Changes of course | 3 to 7 "needs work" | 2 or 3 |
 | Shots | up to 18 | 6 at most; mockups only where the before and after is the point |
 | Sections | 8 | 5: What I got, The calls that shaped it, How it was built, What changed along the way, What I took from it |
+
+Diagrams: every project carries one `loop`; every other diagram is optional (row T2e, Pedro's pick of 10 Dec 2026). On a new-shape deep page the loop shows role names only.
 
 What leaves the page stays in the project's repo (`portfolio/notes.md` and its own docs). The page does not link to it as proof.

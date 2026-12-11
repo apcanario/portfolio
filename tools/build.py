@@ -18,7 +18,7 @@ folder (projects, case studies, commits; row T2b: no count of verdicts), the met
 about band from site.toml. Case (docs/CONTRACT.md, rows R3 and T2b): two pages, each with a tab bar (Brief | Deep
 dive), and two shapes (new_shape: a folder with [[changes]] or [outcome].learned is in the new one, docs/TONE.md).
 The brief, readable alone in a minute: kind, name, why, the result (an old folder: its summary), the four stats, the
-first three shots, an old folder's Who did what, the three key calls (titles; an old folder's with `what`), What I
+first three shots, an old folder's Who did what, the three key calls (title and text: `text`, an old folder's `what`), What I
 took from it (an old folder: What I got), the way into the deep dive. The deep dive: the head and its contents, the
 terrain, then five parts, What I got, The calls that shaped it, How it was built, What changed along the way, What I
 took from it (an old folder's sections placed in them: OLD_GOT, OLD_CHANGED). No verdict, bar, ledger, "Not
@@ -343,6 +343,11 @@ def new_shape(case):
     out = case.get("outcome")
     return "changes" in case or (isinstance(out, dict) and "learned" in out)
 
+
+# `[role]` as How it was built shows it: an old folder all four fields; the new shape (row T2e, Pedro's pick of
+# 10 Dec 2026, P-deep-words) `me` alone, beside the loop drawn with the roles' names only
+ROLE_OLD = ("me", "ai", "stack", "state")
+ROLE_NEW = ("me",)
 
 MAX_CALLS = 4   # row T2a: a case shows at most four calls: the three key ones and the first other one
 
@@ -763,15 +768,18 @@ def scrolls(svg, viz):
     return False
 
 
-def diagram_html(p, viz, sources=True):
+def diagram_html(p, viz, sources=True, names=False):
     """The ```diagram blocks of one case page, numbered FIG. 01, 02 ... in the order the page shows them. Every file
     of diagrams/ was checked and drawn by check_diagrams before this (CONTRACT.md: every diagram has a caption and a
     source). The frame is a labelled group; it takes the keyboard only when its drawing is wider than it.
     `render_one(name, folded=False)`: a folded figure (row R8) is a native <details class="fold"> whose summary is
     its figure number and its caption's first sentence; opening it shows the drawing, the rest of the caption and the
-    source. Its id (fig-<name>) is on the <details>, so nothing inside a closed one is an anchor."""
+    source. Its id (fig-<name>) is on the <details>, so nothing inside a closed one is an anchor.
+    `names` (row T2e, a new-shape page): a loop is drawn with its roles' names only (viz mode "names"), no job."""
     count = [0]
     drawn = check_diagrams(p, viz)
+    if names and viz:
+        drawn = {k: (d, viz.render(k, d, "names") if d.get("kind") == "loop" else svg) for k, (d, svg) in drawn.items()}
 
     def render_one(name, folded=False):
         f = p["dir"] / "diagrams" / f"{name}.json"
@@ -863,8 +871,8 @@ def links_html(links):
 
 def call_html(d, did, level=3, link="", text=True):
     """A call (row T2a): its title and its one text, no verdict, no trade-off. `did` is its anchor on the deep page;
-    on the brief, `link` is the way there (deep/#<did>) and the title is that link. `text` False: the title alone (the
-    new-shape brief, row T2b: its 200 words hold the three titles, not the three texts)."""
+    on the brief, `link` is the way there (deep/#<did>) and the title is that link. `text` False: the title alone
+    (no page asks for it since row T2e: both briefs show each key call's text)."""
     title = f'<span class="title">{inline(d.get("title", ""))}</span>'
     if link:
         title = f'<a class="to" href="{esc(link)}">{title}</a>'
@@ -1060,7 +1068,7 @@ def deep_body(p, prev, nxt, topo, viz, site):
     new = new_shape(c)
     out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
     decisions = c.get("decisions", [])
-    draw = diagram_html(p, viz, sources=not new)
+    draw = diagram_html(p, viz, sources=not new, names=new)
     source = f"content/{p['id']}/case.md"
     parts = sections(p["md"], source=source)
     check_https(p)
@@ -1105,7 +1113,9 @@ def deep_body(p, prev, nxt, topo, viz, site):
             call_html(d, decision_id(decisions, n)) for n, d in calls(c)) + "</div>"))
 
     role = c.get("role", {}) if isinstance(c.get("role"), dict) else {}
-    role_dl = dl([(label_of(k), inline(role.get(k, ""))) for k in ("me", "ai", "stack", "state")], "role")
+    # row T2e (P-deep-words): a new-shape page shows `[role].me` alone; the loop's names say who else did what, and
+    # `ai`, `stack` and `state` stay in the folder (ROLE_NEW). An old folder keeps all four.
+    role_dl = dl([(label_of(k), inline(role.get(k, ""))) for k in (ROLE_NEW if new else ROLE_OLD)], "role")
     f = p["facts"]
     repo = f.get("repo", "")
     repo_link = (f'<a href="https://github.com/{esc(repo)}">{esc(repo)}</a>'
@@ -1296,10 +1306,10 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
     out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
     stats = stats_html(c)
     role = c.get("role", {}) if isinstance(c.get("role"), dict) else {}
-    # row T2b: the key calls, each its title, a link to it on the deep page; an old folder's with its `what` too.
-    # The new brief holds 200 words (docs/TONE.md): the opening passage, the result, the stats, the three titles and
-    # what he learned fit them at their limits (about 185); the three texts as well would not (the pilot: 301)
-    keys = "".join(call_html(d, did, link=f"deep/#{did}", text=not new) for n, d in calls(c) if d.get("key")
+    # row T2b: the key calls, each its title, a link to it on the deep page, and its text (`text`, or an old
+    # folder's `what`). Row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: "Titles plus short text"): the new brief
+    # shows the texts too, and its ceiling is about 300 words (coverage.SHEET_NEW_MAX_WORDS, docs/TONE.md)
+    keys = "".join(call_html(d, did, link=f"deep/#{did}") for n, d in calls(c) if d.get("key")
                    for did in (decision_id(decisions, n),))
     figs = brief_shots(p)
     shots = ""

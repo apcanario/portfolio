@@ -17,13 +17,13 @@ A folder is in the **new shape** once its `case.toml` has `[[changes]]` or `[out
 
 Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/work/<id>/deep/`, joined by a tab bar. Row T2b. No page shows a verdict, a verdict bar, a ledger of held and needs-work decisions, "Not measured", a "Where it went wrong" heading, an evidence trail or a timeline.
 
-**The brief** (readable alone in a minute; at most 200 words read from the folder in the new shape, 360 in the old; height within the budgets of `tests/test_coverage.py`, never past 2600 px at 412, 1900 at 1024, 1600 at 1280), its cells in this order: kind, `status`, the live link and the name; `why`, the opening passage, then `[outcome].result`; the four `[[stats]]`; the first three shots of `case.md`; The calls that shaped it, the three calls with `key = true`, each its title, a link to it on the deep page; What I took from it, `[outcome].learned`; the way into the deep dive. The three calls show their titles only, a builder's choice waiting on Pedro (`docs/BACKLOG.md`, Proposed row P-brief-calls): at their limits the passage, the result, the stats, three titles and `learned` come to about 185 words, and the three texts as well would not fit the 200 (the pilot holds 198 with titles, 301 with texts). Every field it shows must read without the deep page: no "see below", no backlog codes or house words a stranger cannot place; `tools/coverage.py` lists any it finds.
+**The brief** (readable alone in a minute; at most about 300 words read from the folder in the new shape (`tools/coverage.py`, `SHEET_NEW_MAX_WORDS`, 300), 360 in the old; height within the budgets of `tests/test_coverage.py`, never past 2600 px at 412, 1900 at 1024, 1600 at 1280), its cells in this order: kind, `status`, the live link and the name; `why`, the opening passage, then `[outcome].result`; the four `[[stats]]`; the first three shots of `case.md`; The calls that shaped it, the three calls with `key = true`, each its title, a link to it on the deep page, and its `text`; What I took from it, `[outcome].learned`; the way into the deep dive. Row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: titles plus short text): the pilot's brief is 296 words. At every field's limit a brief would come to about 320, so the key calls' texts are kept short (`docs/CASE-PROMPT.md`). Every field it shows must read without the deep page: no "see below", no backlog codes or house words a stranger cannot place; `tools/coverage.py` lists any it finds.
 
 **The deep dive**, at most nine phone screens at 412 px in the new shape (`tests/test_coverage.py`, `NEW_DEEP_SCREENS`): the head (kind, status, name, `why`, the four stats, the links), the contents, the project's terrain, then five parts:
 
 1. **What I got**: What it is (`line`), `[outcome].result`, `[outcome].use` (Pedro's own line on use; absent, nothing is shown), and every shot of `case.md`, as one strip.
 2. **The calls that shaped it**: at most four `[[decisions]]`, the three key ones and the first other one, in the folder's order, each its title and its `text`.
-3. **How it was built**: `[role]` (Me, AI, Stack; State when there is one), the `loop` from `diagrams/loop.json`, the text of `case.md` (any other diagram it names folds under the loop), then the dates and the repo's record (status, started, updated, repository, commits, first and last commit). No diagram's `source` line and no commit hash on a new-shape page (`docs/TONE.md` rule 7); they stay in the folder.
+3. **How it was built**: `[role].me` (row T2e: the one field of `[role]` a new-shape page shows), the `loop` from `diagrams/loop.json` drawn with its roles' names only (row T2e: each `job` stays in the file), the text of `case.md` (any other diagram it names folds under the loop), then the dates and the repo's record (status, started, updated, repository, commits, first and last commit). No diagram's `source` line and no commit hash on a new-shape page (`docs/TONE.md` rule 7); they stay in the folder.
 4. **What changed along the way**: the two or three `[[changes]]`, each its title and its `text`.
 5. **What I took from it**: `[outcome].learned`, then `[outcome].next` under its own label, Next.
 
@@ -51,9 +51,9 @@ Fields above a limit make `tools/check.py` warn and never fail: a fetched folder
     live = "https://..."
 
     [role]
-    me = "..."                  # what I owned; at most 25 words
-    ai = "..."                  # what the models did
-    stack = "..."
+    me = "..."                  # what I owned; at most 25 words; the one [role] field a new-shape page shows
+    ai = "..."                  # optional in the new shape (row T2e: the loop's names say what the models did)
+    stack = "..."               # optional in the new shape (row T2e), shown on no new-shape page
     state = "..."               # optional in the new shape (status says it)
 
     [outcome]
@@ -112,7 +112,7 @@ Markdown, no HTML, at most 250 words and at most six shots (each file counted on
 
 ## diagrams/<name>.json
 
-Every diagram has `kind`, `caption` and `source` (what it was read from, and when). The new shape requires one `loop` named `loop` (How it was built, and an old brief's chain); `ia`, if there is one, is a `sitemap`.
+Every diagram has `kind`, `caption` and `source` (what it was read from, and when). The new shape requires one `loop` named `loop` (How it was built, and an old brief's chain); every other diagram is optional (row T2e, Pedro's pick of 10 Dec 2026, P-diagrams: the loop only), and `ia`, if there is one, is a `sitemap`. On a new-shape page the loop is drawn with its roles' `who` only, as a chain; each `job` stays in the file. Write each `who` so it reads alone.
 
     sitemap    {"root": {"label", "note"?, "state"?: live|planned|cut, "children"?: [...]}}
     decision   {"tree": {"ask", "yes": node, "no": node}}   a node is another question or {"end", "note"?}

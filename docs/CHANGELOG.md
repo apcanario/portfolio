@@ -1,5 +1,15 @@
 # Portfolio: changelog
 
+## 2026-12-11 · Row T2e, Pedro's picks on the Bundle 14 proposals (starter: "work the next open bundle in full, unattended"; Notes: the next item is T2e, not Bundle 15)
+
+- Models: thin Claude Sonnet 5.5 main chat; one fresh Claude Opus 5.5 builder; one fresh Claude Opus 5.5 reviewer that did not see the build. Prompts: `docs/archive/2026-12-10-t2e-agent-prompts.md`; reports: `-t2e-build-report.md`, `-t2e-measurements.md`, `-t2e-review.md`; phone screenshots of the pilot (dark and light) `-t2e-shot-pilot-*-412-*.png`.
+- Built: (1) the new-shape brief shows the three key calls as title plus text; word ceiling about 300 (`coverage.SHEET_NEW_MAX_WORDS` 300); `NEW_BUDGETS` re-measured; pilot brief 296 words, 1729 / 1446 / 1530 px at 412 / 1024 / 1280. (2) `viz` mode "names": the loop on a new-shape deep page shows role names only; `[role]` shows `me` alone; `role.ai` and `role.stack` optional in the new shape; pilot deep page 765 words (983 before), 4994 px at 412 (5.5 screens). (3) PLAN §5: every project carries one `loop`, other diagrams optional; old folders keep the old requirement until their T3 row. CONTRACT, CASE-PROMPT, TONE and PLAN say the same.
+- Decided: "short" on the call texts is read as an instruction to the T3 writer (CASE-PROMPT says to keep key calls short), not as cutting text on the page. Rejected: cutting any of Pedro's words to reach 700; the pilot stays about 65 words over the aim (loop caption 31, repo record list 17, head and contents). Removing the record list is the next option and is his call.
+- Reviewer: PASS, no blocking finding. One should-fix: PLAN and the build report said TONE.md states the loop-only rule and it did not; fixed (one line in TONE.md). Nits: row title punctuation, the changelog entry (this one), and two look calls for Pedro: the names chain at 1280 has 12 px labels in a wide column; the rule under the Me row and the figure's rule differ in length (existed before).
+- Passed: `check.py` 0 errors, `build.py`, `check.py --site site` 0, `coverage.py` 0 missing, fast suite 378 OK (61 skipped), browser tier 378 OK, `verify.py` 0 failures, also with the pilot in place of groovebox. `git diff -- content` empty.
+- Not checked: the pilot at the system-fallback and Liberation Sans heights by the reviewer; old-shape pages in light and rstr's deep page at 1280 by eye; `verify.py` at twelve widths. Whether the pages read right is Pedro's call.
+- Next line moved to Bundle 15 (T3a groovebox).
+
 ## 2026-12-10 · Bundle 16, rstr's line on use (Pedro: "do what we did for 15 for the rstr bundle")
 
 - Models: thin Claude Sonnet 5.5 main chat, no agents, no build.

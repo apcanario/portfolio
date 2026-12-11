@@ -5,6 +5,7 @@ home rules of PLAN §7 and docs/CONTRACT.md.
 Standard library only: python3 -m unittest discover -s tests
 """
 import functools
+import html
 import http.server
 import json
 import os
@@ -651,10 +652,14 @@ BUDGETS = {   # the old shape
     "system fallback": {412: 2155, 1024: 1291, 1280: 1287},
     "Liberation Sans": {412: 2162, 1024: 1297, 1280: 1292},
 }
-NEW_BUDGETS = {   # the new shape (row T2b)
-    "web fonts":       {412: 1531, 1024: 1346, 1280: 1468},
-    "system fallback": {412: 1526, 1024: 1324, 1280: 1465},
-    "Liberation Sans": {412: 1531, 1024: 1329, 1280: 1470},
+# Row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls): the new brief shows each key call's text under its title.
+# The new shape re-measured, the same rule (the pilot, Playwright's Chromium, light and dark the same), plus 40:
+#   web 412: 1729  1024: 1446  1280: 1530      system 412: 1724  1024: 1424  1280: 1527
+#   Liberation 412: 1729  1024: 1429  1280: 1532
+NEW_BUDGETS = {   # the new shape (rows T2b, T2e)
+    "web fonts":       {412: 1769, 1024: 1486, 1280: 1570},
+    "system fallback": {412: 1764, 1024: 1464, 1280: 1567},
+    "Liberation Sans": {412: 1769, 1024: 1469, 1280: 1572},
 }
 
 
@@ -1340,8 +1345,8 @@ if __name__ == "__main__":
 
 PILOT = ROOT / "tests" / "fixtures" / "pilot" / "content" / "groovebox"
 # Row T2b (docs/TONE.md, its length table): a new-shape deep page is at most nine phone screens at 412 px (915 px a
-# screen), and its brief holds at most coverage.SHEET_NEW_MAX_WORDS (200) words read from the folder. The brief's
-# height budgets are BUDGETS and CEILINGS above, the same for both shapes. At 1280 the builder holds the deep page to
+# screen), and its brief holds at most coverage.SHEET_NEW_MAX_WORDS (300 since row T2e) words read from the
+# folder. The brief's height budgets are NEW_BUDGETS above, under the CEILINGS of both shapes. At 1280 the builder holds the deep page to
 # nine screens of 800 too (not in the row; it costs nothing today).
 NEW_DEEP_SCREENS = 9
 SCREEN_H = {412: 915, 1280: 800}
@@ -1407,8 +1412,8 @@ class Pilot(unittest.TestCase):
         sys.stderr.write(f"\nPilot brief: {counts['groovebox']} words (at most {coverage.SHEET_NEW_MAX_WORDS})\n")
 
     def test_the_brief_is_the_new_one(self):
-        """Result, stats, three shots, the three key calls (titles), learned; no Who did what, no stamp, no
-        summary, no verdict, no "Not measured"."""
+        """Result, stats, three shots, the three key calls (title and text, row T2e), learned; no Who did what, no
+        stamp, no summary, no verdict, no "Not measured"."""
         b = self.brief
         out = self.case["outcome"]
         self.assertIn(f'<p class="result">{build.inline(out["result"])}</p>', b)
@@ -1418,7 +1423,9 @@ class Pilot(unittest.TestCase):
         keys = re.search(r'<div class="decisions key">(.*?)</div>', b, re.S).group(1)
         titles = re.findall(r'<span class="title">(.*?)</span>', keys)
         self.assertEqual(titles, [build.inline(d["title"]) for d in self.case["decisions"] if d["key"]])
-        self.assertNotIn("<p>", keys)   # titles only (row T2b: the 200 words)
+        # row T2e (Pedro's pick, P-brief-calls): each title, then its text, whole
+        self.assertEqual(re.findall(r"<p>(.*?)</p>", keys),
+                         [build.inline(d["text"]) for d in self.case["decisions"] if d["key"]])
         for gone in ('id="who"', 'class="stamp"', 'class="summary"', "viz-verdicts", "Not measured", 'class="verdict'):
             self.assertNotIn(gone, b)
         self.assertLess(b.index('class="why"'), b.index('class="result"'))
@@ -1433,6 +1440,18 @@ class Pilot(unittest.TestCase):
         self.assertNotIn('class="use"', got)    # no line from Pedro yet: nothing shown
         how = re.search(r'id="how-it-was-built">.*?</section>', d, re.S).group(0)
         self.assertIn('<dl class="role">', how)
+        # row T2e (P-deep-words): [role].me alone, and the loop drawn with the roles' names only, no job
+        role = re.search(r'<dl class="role">(.*?)</dl>', how, re.S).group(1)
+        self.assertEqual(re.findall(r"<dt>(.*?)</dt>", role), ["Me"])
+        loop = json.loads((PILOT / "diagrams" / "loop.json").read_text(encoding="utf-8"))
+        fig = re.search(r'<figure class="diagram" id="fig-loop".*?</figure>', how, re.S).group(0)
+        self.assertEqual(len(re.findall(r'<svg class="viz viz-loop viz-names viz-[nw]"', fig)), 2)
+        for r in loop["roles"]:
+            self.assertNotIn(build.esc(r["job"]), fig)
+        for one in re.findall(r'<svg class="viz viz-loop viz-names viz-[nw]".*?</svg>', fig, re.S):
+            said = re.sub(r"<(title|desc)>.*?</\1>", "", one, flags=re.S)
+            drawn = re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", said)))
+            self.assertEqual(drawn, re.sub(r"\s+", "", "".join(r["who"] for r in loop["roles"])))
         self.assertIn('id="fig-loop"', how)
         self.assertIn("Four files in the repo carry the product", how)
         self.assertLess(how.index('<dl class="role">'), how.index('id="fig-loop"'))

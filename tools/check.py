@@ -239,8 +239,10 @@ OPTIONAL = {"outcome.learned": S, "outcome.use": S, "changes": L}
 # Row T2a: what the new shape no longer requires (the pages no longer show it, or show it only when present): the
 # summary (the result says it), [role].state (status says it), the outcome's evidence, not_measured and next, the
 # timeline, the orchestration table and the checks, the evidence trail and [shows] (the home's tiles read it when
-# present). The new shape requires [outcome].learned instead.
-OLD_ONLY = {"summary", "role.state", "outcome.evidence", "outcome.not_measured", "outcome.next", "timeline",
+# present). The new shape requires [outcome].learned instead. Row T2e (Pedro's pick of 10 Dec 2026, P-deep-words): of
+# [role] the new shape requires `me` alone; `ai` and `stack` are shown on no new-shape page (the loop's names say who
+# else did what) and are typed when present.
+OLD_ONLY = {"summary", "role.state", "role.ai", "role.stack", "outcome.evidence", "outcome.not_measured", "outcome.next", "timeline",
             "orchestration", "checks", "evidence", "shows", "shows.strategy", "shows.product", "shows.design",
             "shows.ai", "shows.planning", "shows.delivery"}
 NEW_REQUIRED = {**{k: v for k, v in REQUIRED.items() if k not in OLD_ONLY}, "outcome.learned": S}

@@ -62,7 +62,11 @@ RING_W = 920      # row X31: the method page's loop as a ring of two columns; th
 # (the step's name); every other field (a job, a note) stays on the deep page's full drawing. A kind not named here
 # has no compact drawing: in brief mode it draws its phone drawing alone.
 BRIEF_FIELDS = {"loop": ("roles", "who"), "flow": ("steps", "label")}
-MODES = ("full", "brief", "method")
+MODES = ("full", "brief", "method", "names")
+# Row T2e (Pedro's pick of 10 Dec 2026, P-deep-words: "Trim the figure and role"): mode "names" draws the new-shape
+# deep page's loop with the roles' names only, no job: the chain of row R6 at the phone width and at the wide width
+# (svg.viz-names, not svg.viz-chain: the brief's chain keeps its own height rule). A kind with no names drawing (all
+# but the loop) draws as in mode "full".
 MONO = 0.62       # Space Mono advance in em (0.612), rounded up so a fallback mono face still fits
 BASE = 0.36       # a mono baseline below the middle of its line, in em (Academy's _BASE for Space Mono)
 
@@ -1740,7 +1744,8 @@ def check(name, data):
 def render(name, data, mode="full"):
     """diagrams/<name>.json, parsed -> the inline SVG of its drawings. mode "full" (the deep page, /method/): a phone
     one and a wide one. mode "method" (the method page's loop, row X31): those two and the ring, svg.viz-r, RING_W
-    units wide (ring_draw). mode "brief" (the brief's one diagram): the compact drawing of BRIEF_FIELDS, a single
+    units wide (ring_draw). mode "names" (the new-shape deep page's loop, row T2e): the chain of the roles' names at
+    NARROW and at WIDE units, svg.viz-names, its desc the names; any other kind as in "full". mode "brief" (the brief's one diagram): the compact drawing of BRIEF_FIELDS, a single
     svg.viz-brief.viz-1 BRIEF_W units wide whose desc is the names it draws; a kind without one draws its phone
     drawing alone. The data is checked in full either way, so the brief never draws what the deep page would refuse."""
     if mode not in MODES:
@@ -1752,6 +1757,10 @@ def render(name, data, mode="full"):
         ring = ring_draw(data["roles"])
         if ring:
             drawings = drawings + [("viz-r",) + ring]
+    if mode == "names" and data["kind"] == "loop":
+        names = [r["who"] for r in data["roles"]]
+        return "".join(svg("loop", f"viz-names {which}", *chain_draw(names, Wd), data, ". ".join(names))
+                       for which, Wd in (("viz-n", NARROW), ("viz-w", WIDE)))
     if mode == "brief":
         if data["kind"] in BRIEF_FIELDS:
             key, field = BRIEF_FIELDS[data["kind"]]

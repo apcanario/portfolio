@@ -63,6 +63,10 @@ NOT_SHOWN = {
     "next (old shape)": "row T2b review: an old folder has no learned, and a plan alone is not What I took from it",
     "head (new shape)": "row T2b review: no commit hash on a new-shape page (docs/TONE.md rule 7)",
     "diagram source (new shape)": "row T2b review: a new-shape page prints no source line (docs/TONE.md rule 7)",
+    "role (new shape)": "row T2e (P-deep-words): a new-shape page shows [role].me; the loop's names say who else did "
+                        "what, and ai, stack and state stay in the folder",
+    "loop jobs (new shape)": "row T2e (P-deep-words): the loop on a new-shape page draws the roles' names only; each "
+                             "job stays in diagrams/loop.json",
     # row A5: not a path pattern (it matches no field); rows_for uses it for a `why` that is still the placeholder
     "why (pending)": "a new folder's placeholder: the passage is not written yet (row A5)",
 }
@@ -267,6 +271,9 @@ def shape_reason(path, case):
         return NOT_SHOWN["next (old shape)"]
     if new and path == "facts.head":
         return NOT_SHOWN["head (new shape)"]
+    m = re.fullmatch(r"role\.(\w+)", path)
+    if new and m and m.group(1) not in build.ROLE_NEW:
+        return NOT_SHOWN["role (new shape)"]
     return None
 
 
@@ -286,9 +293,8 @@ def check_field(path, value, case, pg, brief=None):
         if m.group(2) == "key":   # the brief's three
             return (title in brief.of("key-decisions")) == bool(value), \
                 "brief key-decisions" if value else "not in brief key-decisions"
-        # the brief shows a key call's title, and an old folder's `what` too (row T2b: the new brief, titles only)
-        in_brief = (plain(str(value)) in brief.of("key-decisions")
-                    if d.get("key") and (m.group(2) == "title" or not new) else True)
+        # the brief shows a key call's title and its text (`text`, an old folder's `what`; row T2e: the new brief's too)
+        in_brief = plain(str(value)) in brief.of("key-decisions") if d.get("key") else True
         return plain(str(value)) in pg.of(did) and did in pg.ids and in_brief, \
             f"deep {did}" + (", brief key-decisions" if d.get("key") else "")
     m = re.fullmatch(r"changes\[(\d+)\]\.(\w+)", path)
@@ -420,6 +426,8 @@ def rows_for(folder, site_dir):
             ok = ok and norm(build.brief_caption(data.get("caption", ""))) in brief.of(fid)
             where = f"{fid}, and on the brief"
         add(f"diagrams/{f.name}", ok, where)
+        if build.new_shape(case) and data.get("kind") == "loop":   # row T2e: names drawn, jobs in the file
+            rows.append((pid, f"diagrams/{f.name} roles[].job", "not shown", NOT_SHOWN["loop jobs (new shape)"]))
 
     loop_file = folder / "diagrams" / "loop.json"
     loop = (json.loads(loop_file.read_text(encoding="utf-8"))
@@ -498,9 +506,8 @@ def brief_fields(case):
         out += [("role.me", case.get("role", {}).get("me", ""))]
     for i, d in build.calls(case):
         if d.get("key"):
-            out += [(f"decisions[{i}].title", d.get("title", ""))]
-            if not new:
-                out += [(f"decisions[{i}].{'text' if d.get('text') else 'what'}", build.call_text(d))]
+            out += [(f"decisions[{i}].title", d.get("title", "")),
+                    (f"decisions[{i}].{'text' if d.get('text') else 'what'}", build.call_text(d))]
     out += [("outcome.result", case.get("outcome", {}).get("result", ""))]
     if new:
         out += [("outcome.learned", case.get("outcome", {}).get("learned", ""))]
@@ -606,11 +613,13 @@ def brief_reading(root=ROOT):
 
 SHEET_MAX_WORDS = 360   # PLAN §7: the brief's sheet holds at most this many words read from the folder (row N2: 320
 #                         before; the opening passage in, fifteen words of `summary` out)
-SHEET_NEW_MAX_WORDS = 200   # row T2b (docs/TONE.md, its length table): a brief in the new shape, 200 at most
+SHEET_NEW_MAX_WORDS = 300   # row T2b (docs/TONE.md, its length table): a brief in the new shape; 200 until row T2e
+#                             (Pedro's pick of 10 Dec 2026, P-brief-calls: the key calls show their texts, the cap
+#                             "about 300"; the pilot measures 296)
 
 
 def sheet_max_words(case):
-    """The brief's word ceiling for a folder: 200 once it is in the new shape (row T2b), 360 until then."""
+    """The brief's word ceiling for a folder: 300 once it is in the new shape (rows T2b, T2e), 360 until then."""
     return SHEET_NEW_MAX_WORDS if build.new_shape(case) else SHEET_MAX_WORDS
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
 COMPUTED_TEXT = re.compile(r"^[\d\W_]+$")   # counts, code numbers and the punctuation between them

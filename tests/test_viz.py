@@ -467,6 +467,44 @@ class BriefMode(unittest.TestCase):
             self.brief(bad)
 
 
+class NamesMode(unittest.TestCase):
+    """Row T2e (Pedro's pick of 10 Dec 2026, P-deep-words): render(name, data, "names"), the new-shape deep page's
+    loop. Passing: every loop fixture and real loop draws two chains, svg.viz-names.viz-n NARROW units wide and
+    svg.viz-names.viz-w WIDE units wide, each with the roles' names in order and no word of a job; its desc is the
+    names; the same data gives the same bytes. Any other kind draws as in "full". Failing: a loop with a bad role."""
+
+    def test_names_only_at_both_widths(self):
+        cases = [(n, d) for n, d in FIXTURES.items() if d["kind"] == "loop"]
+        cases += [(str(f), d) for f in REAL for d in [json.loads(f.read_text(encoding="utf-8"))] if d["kind"] == "loop"]
+        self.assertGreater(len(cases), 3)
+        for name, data in cases:
+            with self.subTest(name):
+                out = viz.render(name, copy.deepcopy(data), "names")
+                self.assertEqual(out, viz.render(name, copy.deepcopy(data), "names"))
+                got = drawings(out)
+                self.assertEqual([c for c, _ in got], ["viz viz-loop viz-names viz-n", "viz viz-loop viz-names viz-w"])
+                names = [r["who"] for r in data["roles"]]
+                for (cls, root), w in zip(got, (viz.NARROW, viz.WIDE)):
+                    self.assertEqual(float(root.get("width")), w)
+                    labels = [t.text for t in root.iter(SVG + "text") if t.get("class") in ("t-label", "t-lead")]
+                    self.assertEqual("".join(labels).replace(" ", ""), "".join(names).replace(" ", ""))
+                    self.assertEqual(root.find(SVG + "desc").text, ". ".join(names))
+                    for t in root.iter(SVG + "text"):
+                        self.assertNotIn(t.get("class"), ("t-body", "t-num"))   # no job, no order number
+
+    def test_other_kinds_draw_as_full(self):
+        for kind in ("sitemap", "decision", "flow", "states", "system", "timeline", "compare"):
+            with self.subTest(kind):
+                self.assertEqual(viz.render(kind, copy.deepcopy(FIXTURES[kind]), "names"),
+                                 viz.render(kind, copy.deepcopy(FIXTURES[kind])))
+
+    def test_a_bad_loop_still_fails(self):
+        bad = copy.deepcopy(FIXTURES["loop"])
+        del bad["roles"][0]["job"]
+        with self.assertRaises(viz.VizError):
+            viz.render("x", bad, "names")
+
+
 class Chain(unittest.TestCase):
     """Row R6: the brief's loop as a chain. Passing fixtures: the real loops, `loop` (a name with no space, broken
     between characters), `loop-one` and `loop-twelve`; failing: a role without a who, and a chain past the ceiling

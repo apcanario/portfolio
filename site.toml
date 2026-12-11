@@ -9,8 +9,22 @@ method_loop = "rstr"   # the project whose diagrams/loop.json /method/ draws: rs
 # What the process learned, on /method/ (row T2d): the lessons about the process that leave the case pages, each a
 # [[lessons]] row with `title`, `text` (one or two sentences) and `from` (the id of the project it left). Each T3 row
 # moves its project's lessons here, in Pedro's words or the project's own; none is written by the build chat. Empty
-# until then: /method/ shows no band.
-lessons = []
+# until then: /method/ shows no band. Row T4 (11 Dec 2026): twelve lessons (a number that fills the band's rows at two, three and four across), each the title and the insight of a decision
+# its project's old folder marked for more work, in that folder's own words (a first sentence where the second named a row).
+lessons = [
+  {title = "An unattended loop with no stop rule", text = "Any agent loop on a paid resource needs its scope and its stop condition written before it starts.", from = "rlx"},
+  {title = "Store work before the store account", text = "Prepare the release when the release is possible. The research was worth doing early; the assets were not.", from = "rlx"},
+  {title = "A known failure pushed on my word", text = "A known failure needs a date, not a later.", from = "groovebox"},
+  {title = "Plans wait on a branch while a build runs", text = "A fix made once, at night, is not yet a rule.", from = "groovebox"},
+  {title = "A design chat with no second reader", text = "Every build row gets a fresh reviewer; the plan those rows are built from got none.", from = "rstr"},
+  {title = "A task closed with its font checks never run", text = "A check marked skipped is a check that failed quietly.", from = "rstr"},
+  {title = "Expensive audits before the cost was understood", text = "Estimate the cost of a review process before making it a rule.", from = "academy"},
+  {title = "A page that passed every check and failed on sight", text = "A checker verifies the spec. For anything visual, my look belongs before the release, not after.", from = "academy"},
+  {title = "The records outgrew their readers", text = "A record needs an archive rule from the start, or the memory becomes the cost.", from = "academy"},
+  {title = "The design system came at v58", text = "Name the components as soon as the second one looks like the first.", from = "wado-ryu"},
+  {title = "Parked counts on screen", text = "A rule stated once in conversation did not reach every screen. It is now written in the spec as a rule, not a preference.", from = "ram"},
+  {title = "Each version overwrote the last", text = "Save each version when it is made. Rebuilding the past is slower and proves less.", from = "rdr"},
+]
 
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
@@ -26,42 +40,42 @@ link_repos = true       # the five source repos are public
 
 # The habits on /method/, lettered A to I (row M1). Each is read from one field of a project's case.toml: `from` is
 # "<id> / <field path>", and `text` is that field's own words, verbatim (the build fails if it is not a substring of
-# the field). `name` is a short label for it. `kind = "lesson"` marks one quoted from a needs-work decision (the build requires it). Drafted by row M1 from the data on 27 Nov 2026; Pedro vetoes.
+# the field). Row T4 (11 Dec 2026): the T3 rewrites moved the fields the habits quoted, so A, D, E and F quote a call's `text` that carries the same sentence, B and C quote groovebox's `[role].ai` (C's words changed there: "work package", "tasks", "the changelog" for "bundle", "rows", "the records"), and the old H (a stop rule before the loop) is the first of the [[lessons]]; the old I is H, and a new I quotes rdr's lean rule (nine again: the band's grid fills its rows at three across). `name` is a short label for it. `kind = "lesson"` marks one quoted from a needs-work decision (the build requires it). Drafted by row M1 from the data on 27 Nov 2026; Pedro vetoes.
 [[habits]]
 letter = "A"
 name = "Split the models by cost"
 text = "Managing AI is managing a budget. The saving came from what the expensive model stopped reading."
-from = "academy / decisions[2].insight"
+from = "academy / decisions[2].text"
 
 [[habits]]
 letter = "B"
 name = "A reviewer who did not see the build"
 text = "The reviewer has not seen the build, so no model marks its own work."
-from = "rstr / orchestration[2].why"
+from = "groovebox / role.ai"
 
 [[habits]]
 letter = "C"
 name = "A thin run chat"
-text = "One thin chat per bundle. Reads the rules and the rows, never the source; launches agents; runs the scripts; keeps the records."
-from = "rstr / orchestration[1].why"
+text = "One thin chat per work package: it reads the rules and the tasks, never the source, launches one agent at a time, runs the scripts and keeps the changelog."
+from = "groovebox / role.ai"
 
 [[habits]]
 letter = "D"
 name = "Write the operating model down"
 text = "The file too big to read made me formalise what I would otherwise have improvised. The constraint taught the method."
-from = "wado-ryu / decisions[2].insight"
+from = "wado-ryu / decisions[3].text"
 
 [[habits]]
 letter = "E"
 name = "Veto, not approve"
 text = "My approval was the bottleneck. A veto keeps the control and removes the wait."
-from = "academy / decisions[5].insight"
+from = "academy / decisions[3].text"
 
 [[habits]]
 letter = "F"
 name = "A rule stated as an absence"
 text = "A rule stated as an absence is easy to check and hard to erode. Each addition has to argue against it."
-from = "rlx / decisions[1].insight"
+from = "rlx / decisions[0].text"
 
 [[habits]]
 letter = "G"
@@ -71,16 +85,15 @@ from = "rlx / checks[1].what"
 
 [[habits]]
 letter = "H"
-name = "A stop rule before the loop"
-text = "Any agent loop on a paid resource needs its scope and its stop condition written before it starts."
-from = "rlx / decisions[7].insight"
-kind = "lesson"   # a needs-work decision: no held decision says it, so the page labels it a lesson learnt
-
-[[habits]]
-letter = "I"
 name = "Tested on a phone, in my hand"
 text = "Every phase was tested on a phone before the next began. There are no automated tests."
 from = "wado-ryu / checks[1].what"
+
+[[habits]]
+letter = "I"
+name = "Lean, as a rule"
+text = "So before anything is added here: a new number in an existing formula goes in. A new formula becomes a new module, or it waits."
+from = "rdr / decisions[1].text"
 
 # References from https://www.pedrocanario.info/recommendations (read 27 Nov 2026, row M1). Name, role and link as that
 # page gives them; the roles are from 2024 and name the company's earlier brand. Nothing of a reference is published

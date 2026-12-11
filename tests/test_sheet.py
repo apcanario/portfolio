@@ -235,7 +235,9 @@ class Site(unittest.TestCase):
             hrefs = re.findall(r'href="deep/#([^"]+)"', brief)
             case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             keys = [build.decision_id(case["decisions"], n) for n, d in enumerate(case["decisions"]) if d.get("key")]
-            want = set(keys) | {"fig-loop", "s-product", "calls", "what-i-got"}   # row T2b
+            # row T2b, an old folder; row T4, a new-shape one: no figure link, What I took from it in place of Product
+            want = set(keys) | ({"calls", "what-i-got", "what-i-took"} if build.new_shape(case)
+                                else {"fig-loop", "s-product", "calls", "what-i-got"})
             self.assertEqual(set(hrefs), want, pid)
             for h in hrefs:
                 self.assertIn(h, ids, f"{pid}: deep/#{h} is dead")

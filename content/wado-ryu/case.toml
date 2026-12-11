@@ -1,13 +1,16 @@
+# Row T3e of apcanario/portfolio (11 Dec 2026): the new shape of portfolio/docs/CONTRACT.md, to portfolio/docs/TONE.md.
+# `why` is the passage of portfolio/docs/NARRATIVE.md and `[outcome].use` is Pedro's own line (11 Dec 2026): no chat rewords either.
+# The folder as it stood before is archive/2026-12-11-portfolio-before-t3e/.
 id = "wado-ryu"
 name = "Wado-Ryū Handbook"
 kind = "Handbook"
 accent = "orange"
 line = "A bilingual training reference for the students and instructors of AWIKP, the Portuguese Wado-Ryū association."
 why = "I've been practicing traditional and competitive karate for almost 30 years, which gave me a fair idea of what a student and a coach look for in a reference, and where to check the parts I wasn't sure of. AI built the site."
-summary = "I saw that the tagged library was the real product, and shipped that as one bilingual file that works on a phone in a dojo."
+summary = "The whole syllabus of my karate style in one bilingual file that opens on a phone in a dojo."
 status = "closed"
 started = 2026-05-20
-updated = 2026-11-27
+updated = 2026-12-11
 
 [links]
 live = "https://apcanario.github.io/wado-ryu/"
@@ -16,13 +19,12 @@ live = "https://apcanario.github.io/wado-ryu/"
 me = "Product owner, strategist, information architect, designer, content curator and QA."
 ai = "Claude wrote the code and did the extraction, translation and refactoring, under my plan, prompts and rules."
 stack = "One self-contained HTML file. React from a CDN, hash routing, embedded images, GitHub Pages. No build step, no backend."
-state = "Live at v73 since June 2026. Closed as a project. The session generator it was meant to feed is on ice."
 
 [outcome]
 result = "The whole Suzuki-lineage syllabus, a sport kumite drill library, conditioning and a glossary in one place, in English and Portuguese, on a phone."
-evidence = "The live site and its 73 versions. I use it as a student and I built it while working towards my coaching certification."
-not_measured = "How many coaches and students use it. There is no counter and no recorded feedback from the association."
-next = "Nothing planned. If it reopens: an offline layer, a usage count, and the generator."
+use = "I reference it in my training, and I've given it to other people. Colleagues of mine from other countries already use it in their schools."
+learned = "When the foundation is useful by itself, ship the foundation. And a file too big for the model to read made me write the plan, the prompts and the rules down first. Every project since starts that way."
+next = "Nothing planned. If it reopens: an offline layer, then the session generator it was meant to feed."
 
 [[stats]]
 value = "2 days"
@@ -44,39 +46,37 @@ value = "€0"
 label = "budget. One HTML file, no build step, no backend"
 source = "README.md; .github/workflows/deploy.yml"
 
-[[timeline]]
-at = "20 to 21 May"
-text = "Voice-note idea, taxonomy, blueprint, first handbook prototype."
+[[decisions]]
+title = "Ship the library, not the generator."
+key = true
+text = "I set out to build a session generator for kumite coaches. A generator is only as good as its tagged library, so I designed the library first, then shipped it as the product. The generator became a later layer on the same data."
 
-[[timeline]]
-at = "22 May"
-text = "Live. Repo and deploy set up, v45 and v47 published, v48 to v52 merged the same evening."
+[[decisions]]
+title = "One source, checked with the people who teach it."
+key = true
+text = "There was no single source of truth for the syllabus, so I gathered the documents and built one. Where I wasn't sure, I asked the masters around me, and they confirmed the content was correct."
 
-[[timeline]]
-at = "23 May"
-text = "v60: full CSS refactor and accessibility pass."
+[[decisions]]
+title = "One HTML file."
+key = true
+text = "A karate association won't maintain a build pipeline. A file that opens in a browser will still open in ten years. It grew from 257 KB to 11 MB and outgrew the model's context. I'd choose it again."
 
-[[timeline]]
-at = "24 May"
-text = "v64: content and layout complete. Repo organised, README written."
+[[decisions]]
+title = "Write the operating model down."
+key = false
+text = "A plan with every phase, a prompt for each written before it ran, and rules that cannot be broken. The file too big to read made me formalise what I would otherwise have improvised. The constraint taught the method."
 
-[[timeline]]
-at = "27 to 28 May"
-text = "v70 to v72: Portuguese diacritics, light-mode contrast."
+[[changes]]
+title = "It was never a business."
+text = "It began as a voice note about an AI session builder for coaches, with a market to worry about. I dropped the business framing, then search ranking and print, and spent that time on navigation depth and accuracy."
 
-[[timeline]]
-at = "12 June"
-text = "v73: exam-syllabus linking, bolder visual layer, contrast re-check."
+[[changes]]
+title = "The hierarchy was backwards."
+text = "The first prototype led with the exercise compendium, because that was the data I had. On my phone it was the wrong way round for a karateka. I reordered it: syllabus first, sport kumite second, strength third. A grading is now two taps from its photo sequence."
 
-[[orchestration]]
-role = "Planning"
-model = "Claude, in chat"
-why = "Phases, prompts and rules were written before each phase ran, away from the code."
-
-[[orchestration]]
-role = "Execution"
-model = "Claude Code, on a branch"
-why = "One phase, one deliverable, one version bump, merged through a pull request."
+[[changes]]
+title = "A stop for the design debt."
+text = "At version 57 I counted 510 inline style objects and one card style pasted 45 times. I stopped for three versions with no new feature and rebuilt it from tokens and five components. Fifteen more versions shipped on that base."
 
 [[checks]]
 name = "Rules that cannot be broken"
@@ -90,26 +90,10 @@ what = "Every phase was tested on a phone before the next began. There are no au
 name = "Contrast"
 what = "WCAG AA in dark and light, re-checked at v60, v72 and v73."
 
-[[evidence]]
-label = "The build plan, phase by phase"
-url = "https://github.com/apcanario/wado-ryu/blob/main/docs/PLAN.md"
-
-[[evidence]]
-label = "Every prompt, per phase"
-url = "https://github.com/apcanario/wado-ryu/blob/main/docs/PROMPTS.md"
-
-[[evidence]]
-label = "The rules for the AI"
-url = "https://github.com/apcanario/wado-ryu/blob/main/CLAUDE.md"
-
-[[evidence]]
-label = "Every shipped version, archived"
-url = "https://github.com/apcanario/wado-ryu/tree/main/archive/html-versions"
-
 [shows]
 strategy = "Dropped the business framing, saw that the data layer was the product, and shipped that first."
-product = "Four constraints chosen for the people who will own it. Scope cut to what the audience uses."
-design = "Information architecture reordered on evidence. A token-based system retrofitted mid-flight. Accessibility as a release gate."
+product = "Four constraints chosen for the people who will own it, and scope cut to what the audience uses."
+design = "Information architecture reordered on evidence, a token-based system retrofitted mid-flight, and accessibility as a release gate."
 ai = "Written constraints, a repeatable edit pattern, escalation rules for source conflicts, an archive of every version."
 planning = "Fourteen phases with prompts written in advance, and version targets re-mapped when interludes shifted them."
 delivery = "Idea to a live, bilingual, sourced product in days, then three weeks of maintenance releases."
@@ -122,98 +106,6 @@ memory = "Plan, prompt library, rules file"
 review = "A design audit at v57"
 judge = "Contrast checks in both themes"
 my_test = "On a phone, as a student"
-
-# Decisions in review
-
-[[decisions]]
-title = "Ship the library, not the generator"
-key = true
-verdict = "held"
-section = "Strategy"
-what = "The tagged exercise library under the planned session generator became the product."
-tradeoff = "The thing I first wanted, a session builder for coaches, was never built."
-evidence = "The handbook has been live since 22 May 2026 and reached v73. The same JSON libraries sit in data/, ready for the generator (README.md)."
-insight = "When the foundation is useful by itself, ship the foundation. It tests the taxonomy with real readers before anything depends on it."
-
-[[decisions]]
-title = "One HTML file"
-key = true
-verdict = "held"
-section = "Strategy"
-what = "No toolchain, no content system, no database: one file a karate association can host anywhere."
-tradeoff = "The file grew from 257 KB to 11 MB and outgrew the model's context, which forced a whole editing discipline."
-evidence = "73 versions shipped as that one file, each archived whole (archive/html-versions/). The constraint is the reason CLAUDE.md exists."
-insight = "A constraint chosen for the owner's future can cost the builder's present. I would choose it again, and budget for the cost."
-
-[[decisions]]
-title = "Write the operating model down"
-key = false
-verdict = "held"
-section = "Orchestration"
-what = "A plan with every phase, a prompt per phase written in advance, and rules that cannot be broken."
-tradeoff = "Planning time before every phase, and documents to keep current."
-evidence = "Fourteen phases ran from it (docs/PLAN.md, docs/PROMPTS.md). My later projects each start from a plan, a backlog and a rules file."
-insight = "The file too big to read made me formalise what I would otherwise have improvised. The constraint taught the method."
-
-[[decisions]]
-title = "Stop for the design debt"
-key = false
-verdict = "held"
-section = "Leadership"
-what = "At v57 I audited the styling and spent three versions rebuilding it from tokens and five components, with no new feature."
-tradeoff = "Three releases with nothing a reader would notice."
-evidence = "The audit counted 510 inline style objects, 65 mostly unused classes and one card style pasted 45 times. Fifteen more versions shipped on the rebuilt base."
-insight = "Debt is cheapest to pay when I can count it. The audit made the stop an easy decision."
-
-[[decisions]]
-title = "Bilingual from the start"
-key = false
-verdict = "held"
-section = "Strategy"
-what = "English and Portuguese, switchable at run time, with Japanese terms untouched in both."
-tradeoff = "Every text exists twice, and a late pass was still needed for Portuguese diacritics."
-evidence = "Both languages are live across the app; v70 to v72 were the fixes (git log, 27 to 28 May)."
-insight = "Translation added at the end is a rewrite. Added at the start it is a habit."
-
-[[decisions]]
-title = "The design system came at v58"
-key = true
-verdict = "needs work"
-section = "Leadership"
-what = "Tiles and cards were built ad hoc for fifty versions before being formalised."
-tradeoff = "Early speed was bought with a full refactor phase."
-evidence = "I knew the patterns by v10. Phase 12 cost three versions to undo what the speed had made."
-insight = "Name the components as soon as the second one looks like the first."
-
-[[decisions]]
-title = "Offline was promised and never built"
-key = false
-verdict = "needs work"
-section = "Strategy"
-what = "\"Offline after first load\" was one of the four constraints. Images are embedded, but there is no service worker."
-tradeoff = "The offline layer was traded for content phases."
-evidence = "docs/PLAN.md still lists it as not started: manifest, service worker, offline caching, deferred. The first load is 11 MB."
-insight = "A constraint I state on the first day needs a row in the plan on the first day, or it stays a sentence."
-
-[[decisions]]
-title = "No usage measurement"
-key = false
-verdict = "needs work"
-section = "Product"
-what = "The handbook is shared by link among coaches, with no counter and no feedback loop."
-tradeoff = "Simplicity and privacy over knowing whether it is used."
-evidence = "Nothing on record about readers or feedback from the association."
-insight = "A community tool needs one signal from the community. Its success is anecdotal until then."
-
-[[decisions]]
-title = "The records stopped before the product did"
-key = false
-verdict = "needs work"
-section = "Orchestration"
-what = "The plan and the README were not kept in step with the last releases."
-tradeoff = "Shipping the last versions was put ahead of closing the books."
-evidence = "docs/PLAN.md describes the state at v57 and the README speaks of 64 versions; the live app is v73."
-insight = "The operating model has to include its own upkeep. On later projects a row is not done until the records say so."
 
 [cleared]
 people = []

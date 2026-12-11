@@ -1,0 +1,127 @@
+title = "Pedro Canário"
+url = "https://apcanario.github.io/portfolio/"   # the Pages URL: og:url and og:image are absolute from it
+thesis = "I build the tools I can't find."
+# The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
+stance = "Built for me. Shared with the world for free."   # Pedro, 27 Nov 2026: true of all five
+order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx", "ram", "rdr"]
+featured = ["academy", "groovebox", "rstr", "rlx", "wado-ryu", "ram", "rdr"]   # all on the home, one click away (Pedro, 27 Nov 2026); the grid takes any number (Pedro, 6 Dec 2026, row G1)
+method_loop = "rstr"   # the project whose diagrams/loop.json /method/ draws: rstr, whose loop (thin main chat; builder, reviewer, fixer, viewer) is the current method of docs/RUN.md. rlx's is v1's. Any id with a loop.json.
+# What the process learned, on /method/ (row T2d): the lessons about the process that leave the case pages, each a
+# [[lessons]] row with `title`, `text` (one or two sentences) and `from` (the id of the project it left). Each T3 row
+# moves its project's lessons here, in Pedro's words or the project's own; none is written by the build chat. Empty
+# until then: /method/ shows no band.
+lessons = []
+
+[about]
+# Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
+headline = "Strategic product leader. Product strategy, enterprise AI and UX in supply chain."
+bio = "I lead product management and experience design for enterprise supply chain software: order, warehouse and transport management. I started as a designer, built and scaled a global design organisation, and moved into product strategy. My current work is making agentic AI usable in operations, with people in the loop. The projects here are where I practise the whole job, end to end, with AI doing the typing."
+location = "Porto, Portugal"
+education = "MA in Editorial and Graphic Design, Universidade do Porto. Thesis in type design."
+linkedin = "https://www.linkedin.com/in/apcanario"
+contact = ""            # H3: the address to publish, if any
+name_employer = false   # H3: whether the about page names the employer
+link_repos = true       # the five source repos are public
+
+
+# The habits on /method/, lettered A to I (row M1). Each is read from one field of a project's case.toml: `from` is
+# "<id> / <field path>", and `text` is that field's own words, verbatim (the build fails if it is not a substring of
+# the field). `name` is a short label for it. `kind = "lesson"` marks one quoted from a needs-work decision (the build requires it). Drafted by row M1 from the data on 27 Nov 2026; Pedro vetoes.
+[[habits]]
+letter = "A"
+name = "Split the models by cost"
+text = "Managing AI is managing a budget. The saving came from what the expensive model stopped reading."
+from = "academy / decisions[2].insight"
+
+[[habits]]
+letter = "B"
+name = "A reviewer who did not see the build"
+text = "The reviewer has not seen the build, so no model marks its own work."
+from = "rstr / orchestration[2].why"
+
+[[habits]]
+letter = "C"
+name = "A thin run chat"
+text = "One thin chat per bundle. Reads the rules and the rows, never the source; launches agents; runs the scripts; keeps the records."
+from = "rstr / orchestration[1].why"
+
+[[habits]]
+letter = "D"
+name = "Write the operating model down"
+text = "The file too big to read made me formalise what I would otherwise have improvised. The constraint taught the method."
+from = "wado-ryu / decisions[2].insight"
+
+[[habits]]
+letter = "E"
+name = "Veto, not approve"
+text = "My approval was the bottleneck. A veto keeps the control and removes the wait."
+from = "academy / decisions[5].insight"
+
+[[habits]]
+letter = "F"
+name = "A rule stated as an absence"
+text = "A rule stated as an absence is easy to check and hard to erode. Each addition has to argue against it."
+from = "rlx / decisions[1].insight"
+
+[[habits]]
+letter = "G"
+name = "Contrast is measured"
+text = "Every piece must reach a set ratio on its ground in light and dark. A colour that fails is moved until it passes."
+from = "rlx / checks[1].what"
+
+[[habits]]
+letter = "H"
+name = "A stop rule before the loop"
+text = "Any agent loop on a paid resource needs its scope and its stop condition written before it starts."
+from = "rlx / decisions[7].insight"
+kind = "lesson"   # a needs-work decision: no held decision says it, so the page labels it a lesson learnt
+
+[[habits]]
+letter = "I"
+name = "Tested on a phone, in my hand"
+text = "Every phase was tested on a phone before the next began. There are no automated tests."
+from = "wado-ryu / checks[1].what"
+
+# References from https://www.pedrocanario.info/recommendations (read 27 Nov 2026, row M1). Name, role and link as that
+# page gives them; the roles are from 2024 and name the company's earlier brand. Nothing of a reference is published
+# (about band, home quote, CV referee line) until Pedro sets confirmed = true (H4: still willing, current title).
+# `text` is the recommendation in full, verbatim: empty here, because the page could not be read whole from the build
+# chat (the host was refused by its network proxy; a summarising reader gave only names, roles, links and one short
+# quote each). Pedro pastes each text before confirming; the build stops on a confirmed reference with no text.
+# `pull` is the line the home quotes, verbatim from `text` (the build checks it is a substring); `home = true` picks it.
+# The page lists four people; the row named three. The fourth is kept here for Pedro's call.
+[[references]]
+name = "Gary Jarvis"
+role = "Senior Vice President Product Management @ Körber Supply Chain Software"
+link = "https://www.linkedin.com/in/gary-jarvis-1b023119/"
+text = ""
+pull = "An extraordinary, authentic UX leader with unmatched passion for his craft."
+home = true
+confirmed = false
+
+[[references]]
+name = "Nathan Guideau"
+role = "Vice President Product Management @ Körber Supply Chain Software"
+link = "https://www.linkedin.com/in/nguideau/"
+text = ""
+pull = "he is a skilled, hands-on experience designer, a strong leader"
+home = false
+confirmed = false
+
+[[references]]
+name = "Frank D'Andrea"
+role = "Former Product Management Director @ Körber Supply Chain Software"
+link = "https://www.linkedin.com/in/frankdandrea/"
+text = ""
+pull = "He has my strongest recommendation."
+home = false
+confirmed = false
+
+[[references]]
+name = "Filipe Lima"
+role = "Product Marketing Manager @ CodeSandbox"
+link = "https://www.linkedin.com/in/filipeslima/"
+text = ""
+pull = "I would work with him again in a heartbeat."
+home = false
+confirmed = false

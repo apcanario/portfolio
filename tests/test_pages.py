@@ -48,6 +48,10 @@ def make_root(tmp, site_edit=None, content_edit=None):
     return root
 
 
+# site.toml's `lessons`, empty (`lessons = []`) or an array of inline tables closed by a line that is `]` (row T4)
+LESSONS_RE = r"(?ms)^lessons = \[\]\n|^lessons = \[\n.*?^\]\n"
+
+
 def build_in(tmp, **edits):
     root = make_root(tmp, **edits)
     out = root / "site"
@@ -253,7 +257,8 @@ class Method(unittest.TestCase):
             self.assertIn('data-project="academy"', read(out, "method/"))
 
     def test_habits_lettered_and_sourced(self):
-        letters = re.findall(r'<span class="letter value">([^<]+)</span>', self.html)
+        band = re.search(r'<section class="band" id="habits">.*?</section>', self.html, re.S).group(0)   # row T4: the
+        letters = re.findall(r'<span class="letter value">([^<]+)</span>', band)   # lessons band numbers its own
         self.assertEqual(letters, [h["letter"] for h in SITE["habits"]])
         self.assertEqual(letters, list("ABCDEFGHI")[:len(letters)])
         by_id = {p["id"]: p for p in self.projects}
@@ -265,8 +270,8 @@ class Method(unittest.TestCase):
 
     def test_a_habit_not_in_its_source_stops_the_build(self):
         for edit, msg in ((lambda t: t.replace("Managing AI is managing a budget.", "Managing AI is easy."), "not the words"),
-                          (lambda t: t.replace('from = "academy / decisions[2].insight"', 'from = "nope / x"'), "no project"),
-                          (lambda t: t.replace('from = "academy / decisions[2].insight"', 'from = "academy / decisions[99].insight"'),
+                          (lambda t: t.replace('from = "academy / decisions[2].text"', 'from = "nope / x"'), "no project"),
+                          (lambda t: t.replace('from = "academy / decisions[2].text"', 'from = "academy / decisions[99].text"'),
                            "no text field")):
             with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, msg):
                 build_in(tmp, site_edit=edit)
@@ -289,9 +294,10 @@ class Method(unittest.TestCase):
             pid, _, path = (x.strip() for x in h["from"].partition("/"))
             if path.startswith("decisions["):
                 d = build.field(by_id[pid]["case"], path.rpartition(".")[0])
-                self.assertEqual(d["verdict"] == "needs work", h.get("kind") == "lesson", h["letter"])
-        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, "needs-work decision"):
-            build_in(tmp, site_edit=lambda t: t.replace('kind = "lesson"', ''))
+                self.assertEqual(d.get("verdict") == "needs work", h.get("kind") == "lesson", h["letter"])
+        if lessons:   # row T4: no new-shape call has a verdict, so today no habit is a lesson learnt; the old shape's
+            with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, "needs-work decision"):   # rule
+                build_in(tmp, site_edit=lambda t: t.replace('kind = "lesson"', ''))   # is held by test_build on the fixture
 
     def test_side_by_side_is_each_method(self):
         table = re.search(r'<div class="table side">(.*?)</div>', self.html, re.S).group(1)
@@ -343,10 +349,15 @@ class Method(unittest.TestCase):
         it left; none, no band; a lesson without a project stops the build."""
         if not SITE.get("lessons"):
             self.assertNotIn('id="lessons"', self.html)
+        else:   # row T4: each lesson of site.toml is on the page, with its project
+            band = re.search(r'<section class="band" id="lessons">.*?</section>', self.html, re.S).group(0)
+            for x in SITE["lessons"]:
+                self.assertIn(f"<h3>{build.inline(x['title'])}</h3><p>{build.inline(x['text'])}</p>", band, x["title"])
+                self.assertIn(f'data-from="{x["from"]}"', band)
         pid = next(p["id"] for p in self.projects if p["page"])
         add = ('lessons = [{title = "A lesson title", text = "The lesson, said once.", from = "%s"}]\n' % pid)
         with tempfile.TemporaryDirectory() as tmp:
-            _, out = build_in(tmp, site_edit=lambda t: re.sub(r"(?m)^lessons = \[\]\n", add, t))
+            _, out = build_in(tmp, site_edit=lambda t: re.sub(LESSONS_RE, add, t))
             html = read(out, "method/")
             band = re.search(r'<section class="band" id="lessons">.*?</section>', html, re.S).group(0)
             self.assertIn("<h2>What the process learned", band)
@@ -356,7 +367,7 @@ class Method(unittest.TestCase):
         for bad, msg in (('{title = "T", text = "X", from = "nope"}', "no project"), ('{title = "T", from = "%s"}' % pid,
                                                                                        "has no text")):
             with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, msg):
-                build_in(tmp, site_edit=lambda t, b=bad: re.sub(r"(?m)^lessons = \[\]\n", f"lessons = [{b}]\n", t))
+                build_in(tmp, site_edit=lambda t, b=bad: re.sub(LESSONS_RE, f"lessons = [{b}]\n", t))
 
 
 class CVPage(unittest.TestCase):

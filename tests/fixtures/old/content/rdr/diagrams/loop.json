@@ -1,0 +1,23 @@
+{
+  "kind": "loop",
+  "caption": "How an rdr chat works a row. The first version was one design chat on Fable; the bloom side was six rows, one Opus agent each.",
+  "source": "docs/RUN.md, docs/HISTORY.md and docs/CHANGELOG.md, 8 and 10 Dec 2026",
+  "roles": [
+    {
+      "who": "Me",
+      "job": "The brief, every call, the listening on my phone"
+    },
+    {
+      "who": "Chat",
+      "job": "One row: archives the version, changes the app, keeps the records"
+    },
+    {
+      "who": "npm test",
+      "job": "Proves the maths: timing, chords, glides; never the sound"
+    },
+    {
+      "who": "Deploy",
+      "job": "A push publishes the site and builds the APK"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "loop",
+  "caption": "How one phase ran.",
+  "source": "docs/PLAN.md (Workflow) and docs/PROMPTS.md, 27 Nov 2026",
+  "roles": [
+    {"who": "Me", "job": "Decide the phase, its deliverable and what done means"},
+    {"who": "Planning chat", "job": "Write the phase into the plan and its full prompt, before it runs"},
+    {"who": "Claude Code", "job": "Run the prompt on a branch: scripted edits, version bump, archive"},
+    {"who": "Pull request", "job": "Merge to main; the site deploys"},
+    {"who": "Me, on a phone", "job": "Test it as a student before the next phase starts"}
+  ]
+}

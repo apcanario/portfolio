@@ -17,6 +17,8 @@ from html.parser import HTMLParser
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _old import OLD, OLD_CASES, OLD_SITE  # noqa: E402  (row T4: the old shape is tested on a fixture)
 import coverage  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
@@ -103,8 +105,8 @@ class R3(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = pathlib.Path(cls.tmp.name) / "site"
-        build.build(root=ROOT, out=cls.out)
-        cls.cases = {pid: tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")) for pid in CASES}
+        build.build(root=OLD, out=cls.out)
+        cls.cases = {pid: tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8")) for pid in OLD_CASES}
 
     @classmethod
     def tearDownClass(cls):
@@ -123,13 +125,13 @@ class R3(unittest.TestCase):
     # ---------------------------------------------------------------- the two pages
 
     def test_two_pages_per_case(self):
-        for pid in CASES:
+        for pid in OLD_CASES:
             self.assertTrue((self.out / "work" / pid / "index.html").exists(), pid)
             self.assertTrue((self.out / "work" / pid / "deep" / "index.html").exists(), pid)
             self.assertIn('id="brief"', (self.out / "work" / pid / "index.html").read_text(encoding="utf-8"))
 
     def test_tab_bar_marks_the_current_page_and_links_the_other(self):
-        for pid in CASES:
+        for pid in OLD_CASES:
             for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
                 # row R8: the deep page repeats the tab bar at its foot, above the pager
                 times = 2 if deep else 1
@@ -147,7 +149,7 @@ class R3(unittest.TestCase):
     def test_no_two_landmarks_share_a_name(self):
         # R8 review: the deep page's two tab bars were both nav "Case"; the foot one is "Case (end)"
         landmark = re.compile(r'<(nav|aside|section|header|footer|main|form)\b[^>]*\baria-label="([^"]*)"')
-        for pid in CASES:
+        for pid in OLD_CASES:
             for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
                 text = (self.out / path / "index.html").read_text(encoding="utf-8")
                 names = [(m.group(1), m.group(2)) for m in landmark.finditer(text)]
@@ -157,7 +159,7 @@ class R3(unittest.TestCase):
 
     def test_each_page_has_its_own_title_description_and_canonical(self):
         seen = {"title": set(), "description": set(), "canonical": set()}
-        for pid in CASES:
+        for pid in OLD_CASES:
             for deep in (False, True):
                 p = self.page(pid, deep)
                 for key, value in (("title", p.title), ("description", p.meta.get("description", "")),
@@ -175,7 +177,7 @@ class R3(unittest.TestCase):
         """Row T2b, an old folder's brief: why and summary, the four stats, the shots, Who did what ([role].me and the
         chain), the three key calls (title and `what`), What I got (the result). No verdict, no cost, no "Not
         measured", no evidence trail, no [shows]."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             c = self.cases[pid]
             html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
             pg = coverage.Page()
@@ -210,8 +212,8 @@ class R3(unittest.TestCase):
             self.assertNotIn('class="terrain"', html, f"{pid}: the terrain is the deep page's")
 
     def test_brief_shows_the_first_three_shots(self):
-        for pid in CASES:
-            md = (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8")
+        for pid in OLD_CASES:
+            md = (OLD / "content" / pid / "case.md").read_text(encoding="utf-8")
             first = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)', md)[:3]
             srcs = self.page(pid).srcs
             self.assertEqual(sorted(srcs), sorted(first), pid)
@@ -222,8 +224,8 @@ class R3(unittest.TestCase):
         """The strip's order is data-driven and stable: the shots that are not mockups (shots/m-*), then the mockups,
         each kind in case.md's order. A mockup is figure.mock with the word Mockup before its label; every shot is
         labelled by its title's part before `|`, the story's numbering off."""
-        for pid in CASES:
-            md = (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8")
+        for pid in OLD_CASES:
+            md = (OLD / "content" / pid / "case.md").read_text(encoding="utf-8")
             lines = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)(?:\s+"((?:[^"\\]|\\.)*)")?', md)[:3]
             want = [l for l in lines if not build.is_mockup(l[0])] + [l for l in lines if build.is_mockup(l[0])]
             html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
@@ -243,7 +245,7 @@ class R3(unittest.TestCase):
 
     def test_product_first_order_on_a_fixture(self):
         p = {"md": '![a](shots/m-one.jpg "1. First | x")\n![b](shots/m-two.jpg "2. Second | y")\n'
-                   '![c](shots/built.png "3. Built | z")\n![d](shots/more.png "More | w")\n', "dir": ROOT}
+                   '![c](shots/built.png "3. Built | z")\n![d](shots/more.png "More | w")\n', "dir": OLD}
         figs = build.brief_shots(p)
         self.assertEqual([re.search(r'src="([^"]+)"', f).group(1) for f, _ in figs],
                          ["shots/built.png", "shots/m-one.jpg", "shots/m-two.jpg"])
@@ -252,7 +254,7 @@ class R3(unittest.TestCase):
         self.assertIn('<span class="mock-tag">Mockup</span> <span class="label">First</span>', figs[1][0])
 
     def test_deep_shots_load_from_beside_the_brief(self):
-        for pid in CASES:
+        for pid in OLD_CASES:
             srcs = self.page(pid, True).srcs
             self.assertTrue(srcs, pid)
             for s in srcs:
@@ -261,7 +263,7 @@ class R3(unittest.TestCase):
 
     def test_no_verdict_bar(self):
         """Row T2b: the brief draws no verdict bar and shows no verdict tag, tally or list of verdicts."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
             for gone in ("viz-verdicts", 'class="verdict', 'id="review"', "bar-link", 'class="tally"'):
                 self.assertNotIn(gone, html, pid)
@@ -274,16 +276,16 @@ class R3(unittest.TestCase):
         job, BRIEF_W units, so it fits the frame from 320 px), under FIG. 01 and the caption by build.brief_caption,
         nothing else from the page's own words. The deep page draws the full figure."""
         import json
-        sys.path.insert(0, str(ROOT / "tools"))
+        sys.path.insert(0, str(OLD / "tools"))
         import viz
-        for pid in CASES:
+        for pid in OLD_CASES:
             html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
             deep = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
             self.assertEqual(html.count('<figure class="diagram"'), 1, pid)
             m = re.search(r'<figure class="diagram" id="fig-([\w-]+)" data-kind="(\w+)">(.*?)</figure>', html, re.S)
             name, kind, inner = m.groups()
             self.assertEqual(name, "loop", pid)
-            data = json.loads((ROOT / "content" / pid / "diagrams" / f"{name}.json").read_text(encoding="utf-8"))
+            data = json.loads((OLD / "content" / pid / "diagrams" / f"{name}.json").read_text(encoding="utf-8"))
             self.assertEqual(kind, data["kind"])
             svg = re.search(r'<div class="frame"[^>]*>(.*)</div>$', inner, re.S).group(1)
             self.assertEqual(svg, viz.render(name, data, "brief"), pid)
@@ -351,11 +353,11 @@ class R3(unittest.TestCase):
         import json
         want = {"rlx": 2, "academy": 2, "rstr": 1, "groovebox": 1, "wado-ryu": 1}
         for pid, n in want.items():
-            cap = json.loads((ROOT / "content" / pid / "diagrams" / "loop.json").read_text(encoding="utf-8"))["caption"]
+            cap = json.loads((OLD / "content" / pid / "diagrams" / "loop.json").read_text(encoding="utf-8"))["caption"]
             self.assertEqual(len(build.sentences(build.brief_caption(cap))), n, pid)
 
     def test_every_deep_anchor_the_brief_links_exists(self):
-        for pid in CASES:
+        for pid in OLD_CASES:
             deep_ids = self.page(pid, True).ids
             links = [a["href"] for a in self.page(pid).a if a["href"].startswith("deep/")]
             anchors = [h.partition("#")[2] for h in links if "#" in h and not h.partition("#")[2].startswith("fig-")]
@@ -373,13 +375,13 @@ class R3(unittest.TestCase):
             self.assertIn("deep/", links, f"{pid}: the way into the deep dive")
 
     def test_deep_contents_list_its_parts(self):
-        for pid in CASES:
+        for pid in OLD_CASES:
             p = self.page(pid, True)
             text = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
             contents = re.search(r'<nav class="band contents".*?</nav>', text, re.S).group(0)
             parts = re.findall(r'href="#([^"]+)"', contents)
             # row R8: the contents list still names every part, in order
-            md = build.clean((ROOT / "content" / pid / "case.md").read_text(encoding="utf-8"))
+            md = build.clean((OLD / "content" / pid / "case.md").read_text(encoding="utf-8"))
             self.assertEqual(parts, [a for a, _ in build.deep_parts({"md": md, "case": self.cases[pid]})], pid)
             # row T2b: the five parts, in order (a part the case has nothing for is left out)
             self.assertEqual([a for a in parts], [a for a, _ in build.PARTS if a in parts], pid)
@@ -390,7 +392,7 @@ class R3(unittest.TestCase):
     # ---------------------------------------------------------------- every way in lands on the brief
 
     def test_home_peaks_previous_next_and_method_point_to_the_brief(self):
-        briefs = {self.out / "work" / pid / "index.html" for pid in CASES}
+        briefs = {self.out / "work" / pid / "index.html" for pid in OLD_CASES}
         home = parse(self.out / "index.html")
         to_work = [a["href"] for a in home.a if "work/" in a["href"]]
         self.assertTrue(to_work)
@@ -398,9 +400,9 @@ class R3(unittest.TestCase):
             target, frag = self.resolve("", h)
             self.assertIn(target, briefs, h)
         svg = (self.out / "index.html").read_text(encoding="utf-8")
-        for pid in CASES:     # the terrain's peaks (SVG links, not parsed as <a> above in every engine)
+        for pid in OLD_CASES:     # the terrain's peaks (SVG links, not parsed as <a> above in every engine)
             self.assertIn(f'href="work/{pid}/"', svg)
-        for pid in CASES:
+        for pid in OLD_CASES:
             for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
                 pager = [a for a in self.page(pid, deep).a if a["class"] in ("prev", "next")]
                 self.assertTrue(pager, path)
@@ -408,7 +410,7 @@ class R3(unittest.TestCase):
                     self.assertIn(self.resolve(path, a["href"])[0], briefs, f"{path}: {a['href']}")
         # the method page points to the brief, unless a link targets a part of the deep page (PLAN §7): its "N decisions
         # need work" lands on the deep page's list of them (R7 fix; the brief no longer has the list)
-        deeps = {self.out / "work" / pid / "deep" / "index.html" for pid in CASES}
+        deeps = {self.out / "work" / pid / "deep" / "index.html" for pid in OLD_CASES}
         method = parse(self.out / "method" / "index.html")
         for a in method.a:
             if "work/" in a["href"]:
@@ -425,8 +427,8 @@ class R3(unittest.TestCase):
         for word in build.UI:
             self.assertIsNone(coverage.POINTERS.search(word), word)
             self.assertIsNone(coverage.CODES.search(word), word)
-        listed = {(pid, words) for pid, _, _, words in coverage.brief_reading(ROOT)}
-        for pid in CASES:
+        listed = {(pid, words) for pid, _, _, words in coverage.brief_reading(OLD)}
+        for pid in OLD_CASES:
             text = re.sub(r"<script.*?</script>", " ", (self.out / "work" / pid / "index.html").read_text(encoding="utf-8"),
                           flags=re.S)
             text = __import__("html").unescape(re.sub(r"<[^>]+>", " ", text))   # &#x27; is a quote, not a code
@@ -532,7 +534,7 @@ class R3(unittest.TestCase):
             with __import__("contextlib").redirect_stdout(__import__("io").StringIO()):
                 code = check.main(["--site", str(site), "--denylist", str(deny)])
             self.assertEqual(code, 0)
-            self.assertTrue(coverage.brief_reading(ROOT) is not None)   # the scanner runs on the real folders
+            self.assertTrue(coverage.brief_reading(OLD) is not None)   # the scanner runs on the real folders
 
 
 class R8(unittest.TestCase):
@@ -552,8 +554,8 @@ class R8(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = pathlib.Path(cls.tmp.name) / "site"
-        build.build(root=ROOT, out=cls.out)
-        cls.cases = {pid: tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")) for pid in CASES}
+        build.build(root=OLD, out=cls.out)
+        cls.cases = {pid: tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8")) for pid in OLD_CASES}
 
     @classmethod
     def tearDownClass(cls):
@@ -563,11 +565,11 @@ class R8(unittest.TestCase):
         return (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
 
     def md(self, pid):
-        return build.clean((ROOT / "content" / pid / "case.md").read_text(encoding="utf-8"))
+        return build.clean((OLD / "content" / pid / "case.md").read_text(encoding="utf-8"))
 
     def test_the_rule_gives_the_rows_lists(self):
         """First figure a section names open (Orchestration: the loop); the others folded, in case.md's order."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             got = {}
             for title, body in build.sections(self.md(pid)):
                 first, folded = build.section_figures(title, body)
@@ -578,7 +580,7 @@ class R8(unittest.TestCase):
             self.assertEqual(got, self.FOLDED.get(pid, {}), pid)
 
     def test_each_section_shows_one_figure_open_the_rest_folded(self):
-        for pid in CASES:
+        for pid in OLD_CASES:
             text = self.deep(pid)
             for title, body in build.sections(self.md(pid)):
                 first, folded = build.section_figures(title, body)
@@ -590,7 +592,7 @@ class R8(unittest.TestCase):
                                   r'(\d\d)</span> <span class="cap">([^<]*)</span></summary>', sec)
                 self.assertEqual([n for n, _, _ in fold], folded, f"{pid} {title}")
                 for name, _, cap in fold:   # the summary is its caption's first sentence
-                    data = __import__("json").loads((ROOT / "content" / pid / "diagrams" / f"{name}.json").read_text())
+                    data = __import__("json").loads((OLD / "content" / pid / "diagrams" / f"{name}.json").read_text())
                     self.assertEqual(__import__("html").unescape(cap), build.sentences(data["caption"])[0], name)
                 if first and folded:   # folded under it: right after the open figure, numbered after it
                     self.assertLess(sec.index(f'id="fig-{first}"'), sec.index(f'id="fig-{folded[0]}"'))
@@ -599,7 +601,7 @@ class R8(unittest.TestCase):
             self.assertNotIn("<details open", text)
 
     def test_head_stands_without_the_brief(self):
-        for pid in CASES:
+        for pid in OLD_CASES:
             text = self.deep(pid)
             head = re.search(r'<section class="band deep-head" id="top">.*?</section>', text, re.S).group(0)
             values = re.findall(r'<span class="value">', head)
@@ -611,7 +613,7 @@ class R8(unittest.TestCase):
         """Row T2a/T2b: The calls that shaped it shows at most four calls, the three key ones and the first other one,
         in the folder's order, each an article with its id, its title and its one text; no verdict, no trade-off,
         no evidence, no insight, no ledger."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             text = self.deep(pid)
             band = re.search(r'<section class="band story" id="calls">.*?</section>', text, re.S).group(0)
             decisions = self.cases[pid]["decisions"]
@@ -641,7 +643,7 @@ class R8(unittest.TestCase):
 
     def test_the_brief_lands_on_an_entry_or_an_open_figure(self):
         """A key decision's link lands on its <details> (its summary shows, closed); FIG. 01 on an open figure."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             brief = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
             text = self.deep(pid)
             for frag in re.findall(r'href="deep/#([^"]+)"', brief):
@@ -656,7 +658,7 @@ class R8(unittest.TestCase):
         """Row T2b: an old folder still renders, with none of the removed labels on either page: no verdict tag or bar,
         no Held and Needs work ledger, no "Not measured", no "Where it went wrong" heading (its text is What changed
         along the way), no evidence trail, no timeline."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             for rel in ("index.html", "deep/index.html"):
                 page = (self.out / "work" / pid / rel).read_text(encoding="utf-8")
                 labels = re.findall(r'<(h\d|dt|span class="label")[^>]*>(.*?)</(?:h\d|dt|span)>', page, re.S)
@@ -679,7 +681,7 @@ class R8(unittest.TestCase):
                 '<svg class="viz viz-x viz-w"><title>t t</title><desc>d d d</desc><text>alpha beta</text></svg>'
                 '<svg class="viz viz-y viz-1"><text>gamma</text></svg>')
         self.assertEqual(build.reader_words(page), 5)
-        for pid in CASES:
+        for pid in OLD_CASES:
             brief = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
             shown = int(re.search(r'<span class="n">([\d,]+)</span> words', brief).group(1).replace(",", ""))
             text = self.deep(pid)
@@ -697,7 +699,7 @@ class R8(unittest.TestCase):
 
 # ---------------------------------------------------------------- R8 review: links land below the sticky bar
 
-sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(OLD / "tests"))
 from _browser import CHROME  # noqa: E402
 try:
     from playwright.sync_api import sync_playwright
@@ -748,7 +750,7 @@ class Landing(unittest.TestCase):
         import threading
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = pathlib.Path(cls.tmp.name) / "site"
-        build.build(root=ROOT, out=cls.out)
+        build.build(root=OLD, out=cls.out)
 
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a):
@@ -773,7 +775,7 @@ class Landing(unittest.TestCase):
         home, the method, about and CV pages, grouped by the page it lands on (a link of the brief to deep/#outcome,
         or of the method page to a deep page's #needs-work, is followed on that deep page)."""
         out = {}
-        pages = [f"/work/{pid}/{deep}" for pid in CASES for deep in ("", "deep/")] + ["/", "/method/", "/about/", "/cv/"]
+        pages = [f"/work/{pid}/{deep}" for pid in OLD_CASES for deep in ("", "deep/")] + ["/", "/method/", "/about/", "/cv/"]
         for path in pages:
             links = Links()
             links.feed((cls.out / path.lstrip("/") / "index.html").read_text(encoding="utf-8"))
@@ -806,7 +808,7 @@ class Landing(unittest.TestCase):
 
     def test_the_links_followed(self):
         # the brief's own anchors lead to the deep page; the deep page's contents and insight links stay on it
-        for pid in CASES:
+        for pid in OLD_CASES:
             deep = self.targets.get(f"/work/{pid}/deep/", [])
             # row T2b: the brief's What I got, calls and Product links, the contents' five parts, each call
             for frag in ("what-i-got", "calls", "how-it-was-built", "s-product"):
@@ -879,7 +881,7 @@ class ContentsGrid(unittest.TestCase):
         import threading
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = pathlib.Path(cls.tmp.name) / "site"
-        build.build(root=ROOT, out=cls.out)
+        build.build(root=OLD, out=cls.out)
 
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a):
@@ -905,7 +907,7 @@ class ContentsGrid(unittest.TestCase):
                 for theme in ("light", "dark"):
                     for w in widths:
                         pg = b.new_page(viewport={"width": w, "height": 900}, color_scheme=theme)
-                        for pid in CASES:
+                        for pid in OLD_CASES:
                             pg.goto(f"{self.base}/work/{pid}/deep/")
                             pg.evaluate("document.fonts.ready")
                             if old:

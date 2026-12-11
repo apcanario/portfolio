@@ -22,13 +22,16 @@ import unittest
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _old import OLD, OLD_CASES, OLD_SITE  # noqa: E402  (row T4: the old shape is tested on a fixture)
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 import contrast  # noqa: E402
 import viz  # noqa: E402
 
 SVG = "{http://www.w3.org/2000/svg}"
-REAL = sorted(ROOT.glob("content/*/diagrams/*.json"))
+# every diagram file of today's content and of the old-shape fixture (row T4: the sitemaps, decisions and systems are there)
+REAL = sorted(ROOT.glob("content/*/diagrams/*.json")) + sorted(OLD.glob("content/*/diagrams/*.json"))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _browser import CHROME  # noqa: E402
 LONG = "Supercalifragilisticexpialidociousandthensomemorewithoutanyspaceatall"
@@ -194,7 +197,7 @@ class Kinds(unittest.TestCase):
     def test_fifteen_real_diagrams(self):
         # every diagram file of every project (20 with rstr's five); counted from the folders, not a literal
         self.assertTrue(REAL)
-        self.assertEqual(len(REAL), sum(len(list(d.glob("diagrams/*.json"))) for d in (ROOT / "content").iterdir()))
+        self.assertEqual(len(REAL), sum(len(list(d.glob("diagrams/*.json"))) for r in (ROOT, OLD) for d in (r / "content").iterdir()))
         kinds = {json.loads(f.read_text())["kind"] for f in REAL}
         self.assertTrue({"sitemap", "decision", "loop", "system"} <= kinds)
         self.assertTrue(kinds <= set(viz.KINDS_DOC), kinds - set(viz.KINDS_DOC))   # rstr's findings.json: a compare
@@ -252,10 +255,10 @@ class Frame(unittest.TestCase):
     def test_build_stops_naming_the_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp) / "r"
-            shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns("site", ".git", "__pycache__", "reference"))
+            shutil.copytree(OLD, root, ignore=shutil.ignore_patterns("site", ".git", "__pycache__", "reference"))
             for key in ("caption", "source"):
                 f = root / "content" / "rlx" / "diagrams" / "ia.json"
-                data = json.loads((ROOT / "content" / "rlx" / "diagrams" / "ia.json").read_text(encoding="utf-8"))
+                data = json.loads((OLD / "content" / "rlx" / "diagrams" / "ia.json").read_text(encoding="utf-8"))
                 del data[key]
                 f.write_text(json.dumps(data), encoding="utf-8")
                 with self.subTest(key=key), self.assertRaises(ValueError) as e:
@@ -285,7 +288,7 @@ class Frame(unittest.TestCase):
                 self.assertNotRegex(out, r"#[0-9a-fA-F]{3,6}\b")
 
     def test_every_class_has_a_rule(self):
-        css = (ROOT / "design" / "theme.css").read_text(encoding="utf-8")
+        css = (OLD / "design" / "theme.css").read_text(encoding="utf-8")
         used = set()
         for name, data in FIXTURES.items():
             used |= {c for cl in re.findall(r'class="([^"]+)"', render(data, name)) for c in cl.split()}
@@ -297,7 +300,7 @@ class Frame(unittest.TestCase):
         code = ("import sys, json, hashlib; sys.path.insert(0, %r); import viz; "
                 "d = json.loads(sys.stdin.read()); "
                 "print(hashlib.sha256(''.join(viz.render(k, v) for k, v in sorted(d.items())).encode()).hexdigest())"
-                % str(ROOT / "tools"))
+                % str(OLD / "tools"))
         payload = json.dumps(FIXTURES)
         digests = set()
         for seed in ("0", "1", "random"):
@@ -448,7 +451,7 @@ class BriefMode(unittest.TestCase):
             with self.subTest(str(f)):
                 self.assertEqual(float(root.get("width")), viz.BRIEF_W)
                 self.assertLessEqual(float(root.get("height")), viz.CHAIN_MAX_H)
-        self.assertEqual(seen, len(list((ROOT / "content").glob("*/diagrams/loop.json"))))
+        self.assertEqual(seen, sum(len(list((r / "content").glob("*/diagrams/loop.json"))) for r in (ROOT, OLD)))
 
     def test_other_kinds_draw_their_phone_drawing_alone(self):
         for kind in ("sitemap", "decision", "states", "system", "timeline", "compare"):
@@ -838,7 +841,7 @@ class Routing(unittest.TestCase):
         """In the content's system diagrams no box side both receives an arrowhead and sends a stem (the review found
         heads among build.py's outgoing stems)."""
         for name, cls, root in system_drawings():
-            if not name.startswith(str(ROOT)):
+            if not name.startswith(str(OLD)):
                 continue
             edges, nodes, _ = system_parts(root)
             sides = {}
@@ -915,7 +918,7 @@ class Width(unittest.TestCase):
 
 
 class UnknownKeys(unittest.TestCase):
-    CASES = {   # fixture: (the unknown key, where it goes)
+    OLD_CASES = {   # fixture: (the unknown key, where it goes)
         "decision": ("state", lambda d: d["tree"]["yes"].update(state="cut")),
         "sitemap": ("colour", lambda d: d["root"].update(colour="red")),
         "loop": ("when", lambda d: d["roles"][0].update(when="always")),
@@ -930,7 +933,7 @@ class UnknownKeys(unittest.TestCase):
     }
 
     def test_an_unknown_key_stops_naming_the_key(self):
-        for name, (key, spoil) in self.CASES.items():
+        for name, (key, spoil) in self.OLD_CASES.items():
             data = copy.deepcopy(FIXTURES[name])
             spoil(data)
             with self.subTest(name), self.assertRaises(viz.VizError) as e:
@@ -941,7 +944,7 @@ class UnknownKeys(unittest.TestCase):
     def test_build_names_the_file_and_the_key(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp) / "r"
-            shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns("site", ".git", "__pycache__", "reference"))
+            shutil.copytree(OLD, root, ignore=shutil.ignore_patterns("site", ".git", "__pycache__", "reference"))
             f = root / "content" / "rlx" / "diagrams" / "ia.json"
             data = json.loads(f.read_text(encoding="utf-8"))
             data["root"]["shape"] = "round"
@@ -1063,7 +1066,7 @@ class Browser(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.site = pathlib.Path(cls.tmp.name) / "site"
-        build.build(root=ROOT, out=cls.site)
+        build.build(root=OLD, out=cls.site)
         # every fixture on one page, in the case page's band, for the same checks with the real fonts: among them a
         # Japanese label, emoji and combining marks (finding 4: they must stay inside their boxes)
         figs = "".join(f'<figure class="diagram" id="fx-{k}"><div class="frame" role="group" aria-label="{k}">'

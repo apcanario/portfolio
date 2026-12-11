@@ -183,7 +183,7 @@ class Openings(unittest.TestCase):
         import re
         text = (ROOT / "docs" / "NARRATIVE.md").read_text(encoding="utf-8")
         passages = re.findall(r"^> (.+)$", text, re.M)
-        self.assertEqual(len(passages), 5)
+        self.assertGreaterEqual(len(passages), 5)   # five on 29 Nov 2026; one more per project since (row T4)
         with tempfile.TemporaryDirectory() as tmp:
             folders = []
             for n, why in enumerate(passages):

@@ -23,6 +23,8 @@ from unittest import mock
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _old import OLD, OLD_CASES, OLD_SITE  # noqa: E402  (row T4: the old shape is tested on a fixture)
 import coverage  # noqa: E402
 import verify  # noqa: E402
 import viz  # noqa: E402
@@ -30,6 +32,7 @@ import viz  # noqa: E402
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
 # row A5: the folders with a written passage; a new folder's placeholder `why` is shown on no page
 WHY_CASES = [c for c in CASES if not build.why_pending(tomllib.loads((ROOT / "content" / c / "case.toml").read_text(encoding="utf-8")).get("why"))]
+OLD_WHY_CASES = [c for c in OLD_CASES if not build.why_pending(tomllib.loads((OLD / "content" / c / "case.toml").read_text(encoding="utf-8")).get("why"))]
 
 
 def built(root=ROOT):
@@ -41,9 +44,9 @@ def built(root=ROOT):
 
 # ---------------------------------------------------------------- the opening passage (row N2)
 
-def passages():
+def passages(root=ROOT):
     """{id: passage} from docs/NARRATIVE.md, as written there (row N2: copied, never reworded)."""
-    md = (ROOT / "docs" / "NARRATIVE.md").read_text(encoding="utf-8")
+    md = (root / "docs" / "NARRATIVE.md").read_text(encoding="utf-8")
     return dict(re.findall(r"^\*\*([\w-]+)\*\*[^\n]*\n\n> ([^\n]+)$", md, re.M))
 
 
@@ -53,17 +56,17 @@ def cut_to(text, n):
     return text if len(found) <= n else text[:found[n - 1].end()]
 
 
-def patched_root(tmp, summary_words=None):
+def patched_root(tmp, summary_words=None, base=ROOT):
     """A copy of the build's inputs under `tmp` (content/, design/, templates/, site.toml, cv.toml) with only `why`
     of each folder replaced by its passage of docs/NARRATIVE.md, byte for byte; with `summary_words`, each `summary`
     cut to that many words too. The repo's content/ is not touched."""
     root = pathlib.Path(tmp) / "patched"
     for name in ("content", "design", "templates"):
-        shutil.copytree(ROOT / name, root / name)
+        shutil.copytree(base / name, root / name)
     for name in ("site.toml", "cv.toml"):
-        if (ROOT / name).exists():
-            shutil.copyfile(ROOT / name, root / name)
-    for pid, text in passages().items():
+        if (base / name).exists():
+            shutil.copyfile(base / name, root / name)
+    for pid, text in passages(base).items():
         f = root / "content" / pid / "case.toml"
         raw = f.read_text(encoding="utf-8")
         raw, n = re.subn(r'^why = "[^"\n]*"$', lambda m: "why = " + json.dumps(text, ensure_ascii=False), raw,
@@ -96,13 +99,13 @@ class Passage(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.out = built()
+        cls.tmp, cls.out = built(OLD)
         cls.ptmp = tempfile.TemporaryDirectory()
-        cls.proot = patched_root(cls.ptmp.name)
+        cls.proot = patched_root(cls.ptmp.name, base=OLD)
         cls.pout = pathlib.Path(cls.ptmp.name) / "site"
         build.build(root=cls.proot, out=cls.pout)
         cls.stmp = tempfile.TemporaryDirectory()
-        cls.sroot = patched_root(cls.stmp.name, summary_words=25)
+        cls.sroot = patched_root(cls.stmp.name, summary_words=25, base=OLD)
         cls.sout = pathlib.Path(cls.stmp.name) / "site"
         build.build(root=cls.sroot, out=cls.sout)
 
@@ -112,20 +115,20 @@ class Passage(unittest.TestCase):
             t.cleanup()
 
     def sites(self):
-        return (("as they are", ROOT, self.out), ("passages in", self.proot, self.pout))
+        return (("as they are", OLD, self.out), ("passages in", self.proot, self.pout))
 
     def test_the_passages_are_read_as_written(self):
-        got = passages()
-        self.assertEqual(sorted(got), WHY_CASES)
+        got = passages(OLD)
+        self.assertEqual(sorted(got), OLD_WHY_CASES)
         for pid, text in got.items():
             case = tomllib.loads((self.proot / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             self.assertEqual(case["why"], text, pid)
-            self.assertIn(f"> {text}\n", (ROOT / "docs" / "NARRATIVE.md").read_text(encoding="utf-8"))
+            self.assertIn(f"> {text}\n", (OLD / "docs" / "NARRATIVE.md").read_text(encoding="utf-8"))
         self.assertTrue(all(len(re.findall(r"[\w’'\-]+", t)) > 30 for t in got.values()))   # the passages, not a line
 
     def test_why_leads_both_pages(self):
         for label, root, out in self.sites():
-            for pid in WHY_CASES:
+            for pid in OLD_WHY_CASES:
                 case = tomllib.loads((root / "content" / pid / "case.toml").read_text(encoding="utf-8"))
                 why = f'<p class="why">{build.inline(case["why"])}</p>'
                 summary = f'<p class="summary">{build.inline(case["summary"])}</p>'
@@ -150,7 +153,7 @@ class Passage(unittest.TestCase):
         for label, root, out in self.sites():
             others = {name: text_of((out / name / "index.html").read_text(encoding="utf-8"))
                       for name in ("", "method", "about", "cv")}
-            for pid in WHY_CASES:
+            for pid in OLD_WHY_CASES:
                 case = tomllib.loads((root / "content" / pid / "case.toml").read_text(encoding="utf-8"))
                 w = coverage.plain(case["why"])
                 for rel in ("index.html", "deep/index.html"):
@@ -174,7 +177,7 @@ class Passage(unittest.TestCase):
         for label, root, out in self.sites():
             rows = [r for r in coverage.coverage(root, out)]
             self.assertEqual([r for r in rows if r[2] == "MISSING"], [], label)
-            for pid in WHY_CASES:
+            for pid in OLD_WHY_CASES:
                 self.assertIn((pid, "why", "shown", "brief and deep head"), rows, f"{label} {pid}")
         # spoiled: the passage dropped from the brief, then from the deep head
         site = pathlib.Path(self.ptmp.name) / "spoiled"
@@ -195,21 +198,21 @@ class Passage(unittest.TestCase):
         ceiling is not asserted on them (rstr's 40-word summary takes it past)."""
         self.assertEqual(coverage.SHEET_MAX_WORDS, 360)
         counts = coverage.brief_words(self.sroot, self.sout)
-        self.assertEqual(set(counts), set(CASES))
+        self.assertEqual(set(counts), set(OLD_CASES))
         for pid, n in counts.items():
             self.assertLessEqual(n, coverage.SHEET_MAX_WORDS, f"{pid}: {n} words with the passage in")
         today = coverage.brief_words(self.proot, self.pout)
         sys.stderr.write("\nBrief words with the passages in (ceiling %d): summary at 25 words %s; summary as it is %s\n" % (
             coverage.SHEET_MAX_WORDS, counts, today))
-        for pid in WHY_CASES:   # cutting `summary` only takes words away
+        for pid in OLD_WHY_CASES:   # cutting `summary` only takes words away
             self.assertLessEqual(counts[pid], today[pid])
 
 
 class Coverage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.out = built()
-        cls.rows = coverage.coverage(ROOT, cls.out)
+        cls.tmp, cls.out = built(OLD)
+        cls.rows = coverage.coverage(OLD, cls.out)
 
     @classmethod
     def tearDownClass(cls):
@@ -220,9 +223,9 @@ class Coverage(unittest.TestCase):
         self.assertEqual(missing, [], "\n".join(f"{r[0]} {r[1]}: {r[3]}" for r in missing))
 
     def test_every_folder_is_covered(self):
-        self.assertTrue(CASES)
-        self.assertEqual(sorted({r[0] for r in self.rows}), CASES)
-        for pid in CASES:
+        self.assertTrue(OLD_CASES)
+        self.assertEqual(sorted({r[0] for r in self.rows}), OLD_CASES)
+        for pid in OLD_CASES:
             fields = {r[1] for r in self.rows if r[0] == pid}
             for must in ("summary", "role.me", "outcome.not_measured", "shows.delivery", "facts.commits"):
                 self.assertTrue(must in fields or (must == "summary" and "method.summary" in fields), f"{pid} {must}")
@@ -248,12 +251,12 @@ class Coverage(unittest.TestCase):
         text = deep.read_text(encoding="utf-8")
         text = re.sub(r'<dl class="role">.*?</dl>', "", text, flags=re.S)
         text = re.sub(r'<figure class="diagram" id="fig-ia".*?</figure>', "", text, flags=re.S)
-        case = tomllib.loads((ROOT / "content" / "rlx" / "case.toml").read_text(encoding="utf-8"))
+        case = tomllib.loads((OLD / "content" / "rlx" / "case.toml").read_text(encoding="utf-8"))
         n, d = build.calls(case)[-1]
         did = build.decision_id(case["decisions"], n)
         text = re.sub(rf'<article class="decision call" id="{did}">.*?</article>', "", text, flags=re.S)
         deep.write_text(text, encoding="utf-8")
-        missing = {r[1] for r in coverage.coverage(ROOT, site) if r[0] == "rlx" and r[2] == "MISSING"}
+        missing = {r[1] for r in coverage.coverage(OLD, site) if r[0] == "rlx" and r[2] == "MISSING"}
         self.assertIn("role.me", missing)
         self.assertIn("role.ai", missing)             # How it was built opens on [role]
         self.assertIn("diagrams/ia.json", missing)
@@ -263,15 +266,15 @@ class Coverage(unittest.TestCase):
         g = gb.read_text(encoding="utf-8")
         g = re.sub(r'(<details class="fold" id="fig-fx-cap"[^>]*>)<summary>.*?</summary>', r"\1", g, flags=re.S)
         gb.write_text(g, encoding="utf-8")
-        missing = {r[1] for r in coverage.coverage(ROOT, site) if r[0] == "groovebox" and r[2] == "MISSING"}
+        missing = {r[1] for r in coverage.coverage(OLD, site) if r[0] == "groovebox" and r[2] == "MISSING"}
         self.assertEqual(missing, {"diagrams/fx-cap.json"})
 
     def test_what_left_the_page_is_listed_with_its_reason(self):
         """Row T2b: an old folder's verdicts, evidence, trade-offs, insights, not_measured, timeline, [shows] and
         evidence trail are each `not shown` with the reason, and so is every decision past the four calls."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             rows = {r[1]: r for r in self.rows if r[0] == pid}
-            case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
+            case = tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             shown = {n for n, _ in build.calls(case)}
             for n in range(len(case["decisions"])):
                 for k in ("verdict", "evidence", "tradeoff", "insight"):
@@ -287,14 +290,14 @@ class Coverage(unittest.TestCase):
         a role dropped from the drawing is missing. Row T2b took the verdict bar and the timeline off the pages."""
         site = pathlib.Path(self.tmp.name) / "drawn"
         shutil.copytree(self.out, site)
-        rows = {(r[1], r[3]): r[2] for r in coverage.coverage(ROOT, site) if r[0] == "rstr"}
+        rows = {(r[1], r[3]): r[2] for r in coverage.coverage(OLD, site) if r[0] == "rstr"}
         self.assertEqual(rows[("drawing: the loop's chain", "brief svg.viz-chain")], "shown")
         self.assertFalse(any(f in ("drawing: the verdict bar", "drawing: the timeline") for f, _ in rows))
         brief = site / "work" / "rstr" / "index.html"
         b = brief.read_text(encoding="utf-8")
         brief.write_text(re.sub(r'(<svg class="viz viz-loop viz-brief viz-chain viz-1".*?)<g class="box">.*?</g>', r"\1",
                                 b, count=1, flags=re.S), encoding="utf-8")
-        missing = {r[1] for r in coverage.coverage(ROOT, site) if r[0] == "rstr" and r[2] == "MISSING"}
+        missing = {r[1] for r in coverage.coverage(OLD, site) if r[0] == "rstr" and r[2] == "MISSING"}
         self.assertIn("drawing: the loop's chain", missing)
 
     def test_the_chain_only_when_the_brief_draws_the_loop(self):
@@ -305,18 +308,18 @@ class Coverage(unittest.TestCase):
         real = build.phone_width
         wide = lambda svg: viz.NARROW + 40 if "viz-loop" in svg else real(svg)   # noqa: E731
         with mock.patch.object(build, "phone_width", wide):
-            tmp, out = built()
+            tmp, out = built(OLD)
             try:
-                self.assertTrue(all(coverage.brief_name(ROOT / "content" / pid) != "loop" for pid in CASES))
-                rows = coverage.coverage(ROOT, out)
+                self.assertTrue(all(coverage.brief_name(OLD / "content" / pid) != "loop" for pid in OLD_CASES))
+                rows = coverage.coverage(OLD, out)
                 self.assertFalse(any(r[1] == "drawing: the loop's chain" for r in rows))
                 self.assertEqual([r for r in rows if r[2] == "MISSING"], [])
                 with mock.patch.object(coverage, "brief_name", lambda folder: "loop"):
-                    missing = {(r[0], r[1]) for r in coverage.coverage(ROOT, out) if r[2] == "MISSING"}
-                self.assertEqual({pid for pid, f in missing if f == "drawing: the loop's chain"}, set(CASES))
+                    missing = {(r[0], r[1]) for r in coverage.coverage(OLD, out) if r[2] == "MISSING"}
+                self.assertEqual({pid for pid, f in missing if f == "drawing: the loop's chain"}, set(OLD_CASES))
             finally:
                 tmp.cleanup()
-        self.assertTrue(all(coverage.brief_name(ROOT / "content" / pid) == "loop" for pid in CASES))
+        self.assertTrue(all(coverage.brief_name(OLD / "content" / pid) == "loop" for pid in OLD_CASES))
 
     def test_a_field_drawn_in_pieces_is_found_in_the_drawing(self):
         """A label broken between characters over two <text> lines is not in the page's text as written; check_field
@@ -463,22 +466,22 @@ class Provenance(unittest.TestCase):
 class Pages(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.out = built()
+        cls.tmp, cls.out = built(OLD)
         cls.home = (cls.out / "index.html").read_text(encoding="utf-8")
-        cls.site = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
+        cls.site = tomllib.loads((OLD / "site.toml").read_text(encoding="utf-8"))
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def test_home_counts_and_totals_come_from_the_data(self):
-        dirs = [d for d in (ROOT / "content").iterdir() if d.is_dir()]
+        dirs = [d for d in (OLD / "content").iterdir() if d.is_dir()]
         facts = [json.loads((d / "facts.json").read_text(encoding="utf-8")) for d in dirs if (d / "facts.json").exists()]
-        decisions = [x for pid in CASES for x in tomllib.loads(
-            (ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")).get("decisions", [])]
+        decisions = [x for pid in OLD_CASES for x in tomllib.loads(
+            (OLD / "content" / pid / "case.toml").read_text(encoding="utf-8")).get("decisions", [])]
         totals = dict((w, int(n)) for n, w in re.findall(r'<li><span class="value">(\d+)</span> ([a-z ]+)</li>', self.home))
         self.assertEqual(totals["projects"], len(dirs))
-        self.assertEqual(totals["case studies"], len(CASES))
+        self.assertEqual(totals["case studies"], len(OLD_CASES))
         self.assertEqual(totals["commits"], sum(f["commits"] for f in facts))
         # row T2b: no verdict on any page, so no count of decisions held or needing work
         self.assertEqual(set(totals), {"projects", "case studies", "commits"})
@@ -486,13 +489,13 @@ class Pages(unittest.TestCase):
         self.assertIn(f'<span class="big count">{len(dirs):02d}</span>', self.home)
 
     def test_home_rows_codes_and_first_stat(self):
-        shown = [p["id"] for p in build.load_projects(ROOT / "content", self.site)]   # featured, then the rest
+        shown = [p["id"] for p in build.load_projects(OLD / "content", self.site)]   # featured, then the rest
         for pid in self.site["featured"]:
             row = re.search(rf'<li class="project[^"]*" id="p-{re.escape(pid)}">(.*?)</li>', self.home, re.S).group(1)
             n = shown.index(pid) + 1
             self.assertIn(f'<span class="code">{n:02d} / {len(shown):02d}</span>', row)
-            if pid in CASES:
-                case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
+            if pid in OLD_CASES:
+                case = tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))
                 self.assertIn(f'href="work/{pid}/"', row)
                 self.assertIn(build.inline(case["stats"][0]["label"]), row)
                 self.assertNotIn(build.inline(case["stats"][1]["label"]), row)
@@ -500,16 +503,16 @@ class Pages(unittest.TestCase):
             else:
                 self.assertNotIn('href="work/', row)
                 self.assertIn("No case study yet", row)
-                facts = json.loads((ROOT / "content" / pid / "facts.json").read_text(encoding="utf-8"))
+                facts = json.loads((OLD / "content" / pid / "facts.json").read_text(encoding="utf-8"))
                 self.assertIn(f'<span class="value">{facts["commits"]}</span>', row)
 
     def test_home_row_shows_five_things_in_one_link_to_the_brief(self):
         """Row R9: a project's row is code, name, kind, its `line` and its first stat (value and label), nothing else
         from the folder, in one link, to the brief: no second link, none to the deep page. Source order: code, kind,
         name, line, stat, the order a phone shows them, so a screen reader reads the row as it is seen."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             row = re.search(rf'<li class="project[^"]*" id="p-{re.escape(pid)}">(.*?)</li>', self.home, re.S).group(1)
-            case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
+            case = tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             self.assertEqual(re.findall(r'<a\b[^>]*href="([^"]*)"', row), [f"work/{pid}/"], pid)
             self.assertNotIn("deep/", row, pid)
             p = Texts()
@@ -534,9 +537,9 @@ class Pages(unittest.TestCase):
 
     def test_case_pages_have_title_description_share_and_canonical(self):
         base = self.site["url"]
-        for pid in CASES:
+        for pid in OLD_CASES:
             found = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)',
-                               (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8"))
+                               (OLD / "content" / pid / "case.md").read_text(encoding="utf-8"))
             first = next((f for f in found if not re.match(r"(m|v1)-", f.split("/")[-1])), found[0])
             for rel, path in (("index.html", f"work/{pid}/"), ("deep/index.html", f"work/{pid}/deep/")):
                 page = (self.out / "work" / pid / rel).read_text(encoding="utf-8")
@@ -550,7 +553,7 @@ class Pages(unittest.TestCase):
         """Row T2b: the deep page is its head and contents, then the five parts in order; an old folder's Product
         under What I got, its other sections under How it was built (Orchestration with the loop, then its table and
         its checks), its "Where it went wrong" as What changed along the way."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             page = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
             ids = ["top", "contents", "what-i-got", "s-product", "calls", "how-it-was-built", "s-problem",
                    "s-strategy", "s-leadership", "s-orchestration", "what-changed"]
@@ -568,9 +571,9 @@ class Pages(unittest.TestCase):
     def test_stamp_carries_the_first_key_call(self):
         """Row T2b: an old brief's stamp is its first key call's title round the ring and the word Key in the middle,
         never a verdict; a new-shape brief has none."""
-        for pid in CASES:
+        for pid in OLD_CASES:
             page = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
-            case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
+            case = tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             key = [d["title"] for d in case["decisions"] if d.get("key")]
             m = re.search(r'<svg class="stamp".*?<textPath[^>]*>([^<]+)</textPath>.*?<text class="m"[^>]*>([^<]+)</text>',
                           page, re.S)
@@ -589,7 +592,7 @@ class Pages(unittest.TestCase):
             (root / "content" / "rlx" / "case.toml").write_text('id = "rlx"\n[method]\nsummary = "s"\n', encoding="utf-8")
             bad = coverage.defects(root)
             self.assertIn(("rlx", "content/rlx/case.toml", "method.summary"), [r[:3] for r in bad])
-        self.assertNotIn("method.summary", [r[2] for r in coverage.defects(ROOT)])
+        self.assertNotIn("method.summary", [r[2] for r in coverage.defects(OLD)])
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             (root / "content" / "x").mkdir(parents=True)
@@ -687,7 +690,7 @@ class Browser(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.site = built()
+        cls.tmp, cls.site = built(OLD)
 
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a):
@@ -713,7 +716,7 @@ class Browser(unittest.TestCase):
                 page = ctx.new_page()
                 if block:
                     page.route("**/*.woff2", lambda r: r.abort())
-                for pid in CASES:
+                for pid in OLD_CASES:
                     page.goto(f"{self.base}/work/{pid}/")
                     if css:
                         page.add_style_tag(content=css)
@@ -729,7 +732,7 @@ class Browser(unittest.TestCase):
         for face in faces:
             for scheme in ("light", "dark") if face == "web fonts" else ("light",):   # the scheme changes no metric
                 for pid, h in self.heights(*size, scheme, face).items():
-                    budget = budget_for(pid, face, size[0])
+                    budget = budget_for(pid, face, size[0], root=OLD)
                     self.assertLessEqual(h, budget, f"{pid} {scheme}, {face}: the brief is {h} px at {size[0]} px, "
                                                     f"over its budget of {budget}")
 
@@ -782,7 +785,7 @@ class Browser(unittest.TestCase):
                 for width in widths:
                     ctx = b.new_context(viewport={"width": width, "height": 900})
                     page = ctx.new_page()
-                    for pid in CASES:
+                    for pid in OLD_CASES:
                         page.goto(f"{self.base}/work/{pid}/")
                         page.evaluate("document.fonts.ready.then(() => true)")
                         out[width, pid] = page.evaluate(self.RHYTHM_JS)
@@ -857,7 +860,7 @@ class Browser(unittest.TestCase):
                 for scheme in ("light", "dark"):
                     ctx = b.new_context(viewport={"width": 412, "height": 915}, color_scheme=scheme)
                     page = ctx.new_page()
-                    for pid in CASES:
+                    for pid in OLD_CASES:
                         page.goto(f"{self.base}/work/{pid}/deep/")
                         page.evaluate("document.fonts.ready.then(() => true)")
                         h = page.evaluate("document.querySelector('#calls').getBoundingClientRect().height")
@@ -877,7 +880,7 @@ class Browser(unittest.TestCase):
     # each first stat a large number beside its label and sets the phone list's ceiling at 1250)
     # row G1 (Pedro, 6 Dec 2026: "projects will come"): the ceiling is per project, 250 px a row, so it was 1250 at five
     HOME_ROW_MAX = 250
-    HOME_ROWS_MAX = HOME_ROW_MAX * len(build.load_toml(ROOT / "site.toml")["featured"])
+    HOME_ROWS_MAX = HOME_ROW_MAX * len(build.load_toml(OLD / "site.toml")["featured"])
     HOME_JS = """() => {
       const r = e => e.getBoundingClientRect(), band = document.querySelector('#work');
       const rows = [...band.querySelectorAll('ul.projects > li')];
@@ -933,7 +936,7 @@ class Browser(unittest.TestCase):
             m = self.home([412], ("light", "dark") if face == "web fonts" else ("light",), face)
             self.assertEqual(self.over_ceiling(m), [], face)
             for k, v in m.items():
-                self.assertEqual(v["n"], len(build.load_toml(ROOT / "site.toml")["featured"]))
+                self.assertEqual(v["n"], len(build.load_toml(OLD / "site.toml")["featured"]))
                 self.assertLess(v["rows"], v["band"])
                 seen[(face,) + k] = v
         sys.stderr.write("\nHome at 412 (ceiling %d): %s\n" % (self.HOME_ROWS_MAX, ", ".join(
@@ -964,7 +967,7 @@ class Browser(unittest.TestCase):
     SQUARE_SLACK = 1      # px: a square's width and height differ by at most this
     PAGE_MAX_1440 = 2400  # px: the home at 1440 by 900 with one row of squares (3153 on 29 Nov 2026, before R10)
     # row G1: each further row of five squares adds at most 300 px (a square is about 260 px wide at 1440)
-    PAGE_MAX_1440 += 300 * (-(-len(build.load_toml(ROOT / "site.toml")["featured"]) // 5) - 1)
+    PAGE_MAX_1440 += 300 * (-(-len(build.load_toml(OLD / "site.toml")["featured"]) // 5) - 1)
     R10_JS = """() => {
       const R = e => e.getBoundingClientRect(), shown = e => e && getComputedStyle(e).display !== 'none';
       const hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
@@ -1068,7 +1071,7 @@ class Browser(unittest.TestCase):
             self.assertAlmostEqual(left, v["first"], delta=.5)
             self.assertAlmostEqual(side, v["squares"][0]["w"], delta=1)
             self.assertAlmostEqual(side, tall, delta=1)
-            self.assertEqual(len(v["peaks"]), len(build.load_toml(ROOT / "site.toml")["featured"]))
+            self.assertEqual(len(v["peaks"]), len(build.load_toml(OLD / "site.toml")["featured"]))
         sys.stderr.write("\nHome first screen (terrain end vs fold): %s\n" % ", ".join(
             f"{w}x{h} {s} {v['terrainBottom']:.1f}/{v['fold']}" for (w, h, s), v in sorted(m.items())))
 
@@ -1091,7 +1094,7 @@ class Browser(unittest.TestCase):
         clamp (an ellipsis) and its whole text is in the page. At 1440 x 900 the page is at most 2400 px tall."""
         m = self.r10([(w, 900) for w in self.SQUARE_WIDTHS])
         self.assertEqual(self.square_faults(m), [])
-        lines = {pid: tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))["line"] for pid in CASES}
+        lines = {pid: tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))["line"] for pid in OLD_CASES}
         for (w, h, s), v in m.items():
             self.assertFalse(v["heading"], (w, s))
             tops = {round(q["w"]) for q in v["squares"]}
@@ -1223,7 +1226,7 @@ class Browser(unittest.TestCase):
                     for scheme in ("light", "dark"):
                         ctx = b.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme)
                         page = ctx.new_page()
-                        for path in [""] + [f"work/{pid}/{deep}" for pid in CASES for deep in ("", "deep/")]:
+                        for path in [""] + [f"work/{pid}/{deep}" for pid in OLD_CASES for deep in ("", "deep/")]:
                             page.goto(f"{self.base}/{path}")
                             page.evaluate("document.fonts.ready.then(() => true)")
                             sw = page.evaluate("document.documentElement.scrollWidth")
@@ -1251,9 +1254,9 @@ class PassageBrowser(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.real = built()
+        cls.tmp, cls.real = built(OLD)
         cls.ptmp = tempfile.TemporaryDirectory()
-        root = patched_root(cls.ptmp.name)
+        root = patched_root(cls.ptmp.name, base=OLD)
         cls.patched = pathlib.Path(cls.ptmp.name) / "site"
         build.build(root=root, out=cls.patched)
 
@@ -1288,7 +1291,7 @@ class PassageBrowser(unittest.TestCase):
                         page = ctx.new_page()
                         if block:
                             page.route("**/*.woff2", lambda r: r.abort())
-                        for pid in WHY_CASES:
+                        for pid in OLD_WHY_CASES:
                             page.goto(f"{self.bases[label]}/work/{pid}/")
                             if css:
                                 page.add_style_tag(content=css)
@@ -1327,7 +1330,7 @@ class PassageBrowser(unittest.TestCase):
         for face in FACES:
             for scheme in ("light", "dark") if face == "web fonts" else ("light",):
                 for (width, _, pid), h in self.measure("passages in", (PHONE, TABLET_WIDE, LAPTOP), (scheme,), face).items():
-                    budget = budget_for(pid, face, width)
+                    budget = budget_for(pid, face, width, root=OLD)
                     self.assertLessEqual(budget, CEILINGS[width])
                     self.assertLessEqual(h, budget, f"{pid} {scheme}, {face}: {h} px at {width} px with the passage in, "
                                                     f"over its budget of {budget} (ceiling {CEILINGS[width]})")
@@ -1357,10 +1360,10 @@ def pilot_root(tmp):
     docs/archive/2026-12-10-groovebox-pilot.md). The repo's content/ is not touched."""
     root = pathlib.Path(tmp) / "pilot"
     for name in ("content", "design", "templates"):
-        shutil.copytree(ROOT / name, root / name)
+        shutil.copytree(OLD / name, root / name)
     for name in ("site.toml", "cv.toml"):
-        if (ROOT / name).exists():
-            shutil.copyfile(ROOT / name, root / name)
+        if (OLD / name).exists():
+            shutil.copyfile(OLD / name, root / name)
     shutil.rmtree(root / "content" / "groovebox")
     shutil.copytree(PILOT, root / "content" / "groovebox")
     return root
@@ -1392,8 +1395,8 @@ class Pilot(unittest.TestCase):
     def test_the_pilot_is_in_the_new_shape_and_checks_with_warnings_only(self):
         import check
         self.assertTrue(build.new_shape(self.case))
-        self.assertEqual(new_shape_ids(self.root), ["groovebox"] + [p for p in new_shape_ids(ROOT) if p != "groovebox"])
-        rep = check.check_folder(self.root / "content" / "groovebox", sources=check.source_ids(ROOT / "sources.toml"))
+        self.assertEqual(new_shape_ids(self.root), ["groovebox"] + [p for p in new_shape_ids(OLD) if p != "groovebox"])
+        rep = check.check_folder(self.root / "content" / "groovebox", sources=check.source_ids(OLD / "sources.toml"))
         self.assertEqual([check.fmt(i) for i in rep.errors()], [])
 
     def test_every_field_is_on_a_page_or_listed(self):

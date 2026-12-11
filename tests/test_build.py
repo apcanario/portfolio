@@ -14,6 +14,8 @@ from html.parser import HTMLParser
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _old import OLD, OLD_CASES, OLD_SITE  # noqa: E402  (row T4: the old shape is tested on a fixture)
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 
@@ -63,12 +65,12 @@ class TempDir(unittest.TestCase):
         """A copy of what the build reads: site.toml, content/, templates/, design/."""
         root = self.tmp / "repo"
         root.mkdir()
-        text = (ROOT / "site.toml").read_text(encoding="utf-8")
+        text = (OLD / "site.toml").read_text(encoding="utf-8")
         if not url:
             text = re.sub(r"(?m)^url\s*=.*\n", "", text)
         (root / "site.toml").write_text(text, encoding="utf-8")
         for d in ("content", "templates", "design"):
-            shutil.copytree(ROOT / d, root / d)
+            shutil.copytree(OLD / d, root / d)
         return root
 
 
@@ -251,7 +253,7 @@ class ContentIsData(TempDir):
             case_terrain=lambda pid: f"<svg id=case-{pid}></svg>")
         viz = types.SimpleNamespace(render=lambda name, data, mode="full": f"<svg id=viz-{name}>{data['kind']}</svg>")
         with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz}[name]):
-            build.build(root=ROOT, out=self.tmp / "s")
+            build.build(root=OLD, out=self.tmp / "s")
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
         self.assertIn("<svg id=home>", home)
         self.assertIn("rlx", home.split("<svg id=home>")[1].split("</svg>")[0])
@@ -340,7 +342,7 @@ class C1Fixes(TempDir):
         f.write_text(text, encoding="utf-8")
 
     def test_one_h1_then_h2s_on_every_page(self):
-        build.build(root=ROOT, out=self.tmp / "s")
+        build.build(root=OLD, out=self.tmp / "s")
         for page in sorted((self.tmp / "s").rglob("index.html")):
             levels = headings(page.read_text(encoding="utf-8"))
             self.assertEqual(levels[0], 1, page)
@@ -363,9 +365,9 @@ class C1Fixes(TempDir):
         self.assertIn("`summary` is under [method]", text)
 
     def test_codes_follow_the_display_order(self):
-        build.build(root=ROOT, out=self.tmp / "s")
-        site = build.load_toml(ROOT / "site.toml")
-        projects = build.load_projects(ROOT / "content", site)
+        build.build(root=OLD, out=self.tmp / "s")
+        site = build.load_toml(OLD / "site.toml")
+        projects = build.load_projects(OLD / "content", site)
         ids = [p["id"] for p in projects]
         featured = [x for x in site["featured"] if x in ids]
         self.assertEqual(ids[:len(featured)], featured)
@@ -397,7 +399,7 @@ class C1Fixes(TempDir):
 
     def test_description_strips_markdown(self):
         self.assertEqual(build.plain("A **bold** [link](https://x.org) and *it* `code`."), "A bold link and it code.")
-        build.build(root=ROOT, out=self.tmp / "s")
+        build.build(root=OLD, out=self.tmp / "s")
         for page in (self.tmp / "s").rglob("index.html"):
             desc = re.search(r'<meta name="description" content="([^"]*)">', page.read_text(encoding="utf-8")).group(1)
             self.assertNotRegex(desc, r"\*|`|\]\(", page)

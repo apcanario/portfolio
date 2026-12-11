@@ -16,7 +16,7 @@ The work leads. No page, band or paragraph of the site is about who Pedro is, be
 
 Year counts are Pedro's own: karate "almost 30 years", interface design "over 15 years".
 
-## The five passages
+## The passages (five of 29 Nov 2026; ram and rdr added on 11 Dec 2026, row T4)
 
 As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as `why`, verbatim (rows N3a to N3e).
 
@@ -39,6 +39,14 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 **academy** (a draft he agreed)
 
 > Most of what I want to learn isn't sold as a course in the shape I need. I don't know these subjects yet, which is the point, so I set the questions and the sourcing rules, and AI drafts and checks each unit.
+
+**ram** (Pedro's words, dictated 11 Dec 2026 and cleaned of voice-to-text noise; the opening is his own)
+
+> I built it because I wanted something that made me limit myself when I plan my days, so that I didn't overschedule and overextend my mental capacity. I was taking on more in a day than a day can hold.
+
+**rdr** (Pedro's words, dictated 11 Dec 2026 and cleaned of voice-to-text noise; he approved the text)
+
+> After making grv I found it a bit too tied to genre. I wanted something more experimental: pure sound waves, blooming chords and sound driven by maths, with no genre and no song structure to fit into. Sound for the sake of sound.
 
 ## What it changes
 

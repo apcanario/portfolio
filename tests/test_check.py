@@ -551,8 +551,8 @@ class PrivateProject(unittest.TestCase):
     def _errors(self, private):
         import shutil, tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            dst = pathlib.Path(tmp) / "rcl"
-            shutil.copytree(ROOT / "content" / "rcl", dst)
+            dst = pathlib.Path(tmp) / "brain"
+            shutil.copytree(ROOT / "content" / "brain", dst)
             f = dst / "case.toml"
             if not private:
                 f.write_text(f.read_text(encoding="utf-8").replace("private = true", "private = false"),

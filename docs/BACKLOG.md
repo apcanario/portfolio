@@ -121,7 +121,7 @@ Fable design chat, no agents, by the new `docs/CASE-PROMPT.md`, to `docs/TONE.md
 
 ### Row P1 · rcl joins the site, as a private project (12 Dec 2026, on Pedro's word, out of sequence; Bundle 23 stays next)
 
-- **P1 A private project.** BUILT 12 Dec, awaiting Pedro's look at the rcl brief and deep page; every checkable line passes. `content/rcl/` is local content: its two repos are private, so `sources.toml` marks it `local = true` and `tools/fetch.py` does not fetch it; `private = true` in `case.toml` frees it from `links.live`; `facts.json` is kept by hand. Done when: `check.py` passes with rcl in it, the site builds its two pages, and no page links a private repo. The passage was written on 12 Dec on Pedro's word, from his own statements (`docs/NARRATIVE.md`); it is not agreed word for word yet. Open: `[outcome].use` in Pedro's words; a shot of Ask as it is now.
+- **P1 A private project.** Renamed the same day from `rcl` to `brain` (`content/brain/`) and rewritten on Pedro's word: the system is the project, the app is one way in. BUILT 12 Dec, awaiting Pedro's look at the rcl brief and deep page; every checkable line passes. `content/rcl/` is local content: its two repos are private, so `sources.toml` marks it `local = true` and `tools/fetch.py` does not fetch it; `private = true` in `case.toml` frees it from `links.live`; `facts.json` is kept by hand. Done when: `check.py` passes with rcl in it, the site builds its two pages, and no page links a private repo. The passage was written on 12 Dec on Pedro's word, from his own statements (`docs/NARRATIVE.md`); it is not agreed word for word yet. Open: `[outcome].use` in Pedro's words; a shot of Ask as it is now.
 
 ## Only Pedro
 
@@ -144,6 +144,8 @@ Fable design chat, no agents, by the new `docs/CASE-PROMPT.md`, to `docs/TONE.md
 P1 to P7: PLAN §11.
 
 ## Proposed
+
+- **X-swell (12 Dec 2026, found in row P1).** The home terrain's least swell depends on every project's commit count: with eight projects, 167 or 169 commits for one of them gave a core at .025 in the wide drawing, under the .03 floor of `tests/test_theme.py` (`LAYOUTS_MAX` 64 found no layout that fits). A fetched project can reach such a count on any day and fail the suite. Decide: more layouts, a lower floor, or a floor that is a warning.
 
 Folded on 6 Dec 2026 (Pedro: "depile it now") from 46 rows into the groups below; every original row, verbatim, is in `docs/archive/2026-12-06-proposed-before-lean.md`. Pure nits (stray rules, orphan words, a pager cell, ellipsis placement: X38, X44, X56, X58 to X61, X66) are dropped under RUN.md's lean rule.
 

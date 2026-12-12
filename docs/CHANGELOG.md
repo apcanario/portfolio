@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-12-12 · Row P1, third part: the case becomes the second brain, not the app (from Pedro: "you completely overlooked the most interesting part which is the second brain system that makes it possible. The app is just one way to surface the system. The system IS the project")
+
+- Models: Claude Fable 5.2, the same chat, no agents. No fresh review.
+- Built: `content/rcl/` renamed `content/brain/` (id `brain`, name "Second brain", kind System); `/work/rcl/` is gone and `/work/brain/` replaces it. Rewritten: the line, the result, the four stats (index, day pages, repos mapped, test set), the calls (any AI can open it; indexes first; scripts read and the model judges; the router), the third change of course (files that disagreed, and the newest-dated-statement rule), `case.md` (the start page, the three rules, the scripts, the staged build, the ways in). The passage is unchanged. Shots: `start.jpg` and `router.jpg` are lines of the repo set as pictures; map, planet and one rcl screen stay as ways in; `v1-ask.jpg` and `m-play.jpg` removed. Sources: `docs/archive/2026-12-12-brain-case-sources.md`. Screenshots: `docs/archive/2026-12-12-brain-shot-*-412-dark.png`.
+- Decided: one case, the system, with the app inside it as a way in; not two cases. Rejected: keeping the id `rcl` (the address would name the app).
+- Passed: `check.py` 0 errors and 0 warnings on brain, `build.py`, `check.py --site site` 0, fast suite 381 OK (61 skipped).
+- Found: `test_the_swell_stays_visible` failed with 167 or 169 commits in `facts.json` (the home's wide terrain had a core at .025, floor .03) and passes with 157, the hub's own count, which is the figure now. The floor moves with every project's commit count, so a daily fetch can trip it: a Proposed row.
+- Not checked: the browser tier and `verify.py`; light theme; widths other than 412. Open for Pedro: the name ("Second brain", id `brain`); the passage word for word; `[outcome].use`.
+
 ## 2026-12-12 · Row P1, second part: the rcl passage (from Pedro: "I poured onto you the why. Write it")
 
 - Models: Claude Fable 5.2, the same chat, no agents.

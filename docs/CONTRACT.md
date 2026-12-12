@@ -33,7 +33,7 @@ Fields above a limit make `tools/check.py` warn and never fail: a fetched folder
 
 ## A private project (row P1, 12 Dec 2026)
 
-A project whose repos are private cannot be fetched (the workflow has no token). Its folder is kept in this repo as `content/<id>/`: its `[[source]]` in `sources.toml` has `local = true` and no `repo`, and `tools/fetch.py` leaves it alone. Its `case.toml` has `private = true`, which frees it from `links.live`; a link it does give is still https. Its `facts.json` is kept by hand, with an empty `repo` so that no page links a repo a reader cannot open. Its shots show no real data. First one: `content/rcl/`.
+A project whose repos are private cannot be fetched (the workflow has no token). Its folder is kept in this repo as `content/<id>/`: its `[[source]]` in `sources.toml` has `local = true` and no `repo`, and `tools/fetch.py` leaves it alone. Its `case.toml` has `private = true`, which frees it from `links.live`; a link it does give is still https. Its `facts.json` is kept by hand, with an empty `repo` so that no page links a repo a reader cannot open. Its shots show no real data. First one: `content/brain/` (the second brain; first named rcl).
 
 ## case.toml (the new shape)
 

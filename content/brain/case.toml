@@ -1,0 +1,92 @@
+# The second brain: the system, not the app. First written 12 Dec 2026 as "rcl" (row P1); rewritten the same day on
+# Pedro's word: "The app is just one way to surface the system. The system IS the project." Local content: its repos
+# are private (sources.toml, `local = true`). Where each fact was read: docs/archive/2026-12-12-brain-case-sources.md.
+# `why` is the passage of docs/NARRATIVE.md, byte for byte; `[outcome].use` is Pedro's own line or it is absent.
+# The three app shots are the demo: invented people, chats and notes. The two text shots are lines of the repo itself.
+id = "brain"
+name = "Second brain"
+kind = "System"
+accent = "coral"
+line = "One private repo of plain text that holds my notes, decisions and history, built so any AI can read it and answer from it."
+why = "I build things in a burst and then forget I built them. Someone asks where I was, or what I know about a project, and I don't remember. So I had AI build a copy of what I'm carrying, one that holds on to all of it so I can let go for a bit."
+summary = "A second brain built as a system: a repo any AI can read, a router, a page for every day and a test set."
+status = "building"
+private = true              # its repos are private; no public address (docs/CONTRACT.md, row P1)
+started = 2026-09-28
+updated = 2026-12-12
+
+[links]
+
+[role]
+me = "The purpose, the rules for agents, the questions it had to answer, and every decision where two files disagreed."
+ai = "Claude: one chat to plan the six steps, a new chat for each step, long chats for the consistency review, the people registry, the index and the surfaces."
+stack = "A repo of Markdown and CSV, Python scripts (standard library), a SQLite full-text index in a separate data repo, a weekly scheduled refresh. Surfaces: a command, a map page, an Android app."
+
+[outcome]
+result = "I say what I need and an AI knows where to go. Ask where I was on a date, or what I know about a project, and it cites the file."
+learned = "A second brain is a retrieval problem: filing was never the hard part, getting one right answer back was. Scripts should do the reading. The model is for the calls a script can't make."
+next = "A week of real questions, from the phone and from a chat. Then the points that still wait for my answer."
+
+[[stats]]
+value = "666,260"
+label = "lines of notes and chats in one search index"
+source = "system/search-index.md of the hub, built 2026-12-12: 635,108 chat rows and 31,152 vault rows"
+
+[[stats]]
+value = "3,678"
+label = "days with a page of their own, built by script"
+source = "days/days.json of the hub, counted 2026-12-12"
+
+[[stats]]
+value = "26"
+label = "repos mapped: I name the task, the AI finds the repo"
+source = "projects/00-index.md of the hub: all 26 repos are in the index; system/router.md"
+
+[[stats]]
+value = "15/15"
+label = "test questions about my own life answered right"
+source = "system/audit/recall-tests.md of the hub, score table, phases 2 to 6, 2026-12-12"
+
+[[decisions]]
+title = "Any AI can open it."
+key = true
+text = "The brain is one repo of plain text with one start page for any agent. An assistant's own memory is only a copy of it. If I change tools tomorrow, nothing I've filed is lost."
+
+[[decisions]]
+title = "Indexes first. Documents stay cold."
+key = true
+text = "An agent reads the start page, then an index, then only the file that index points to. Never the whole repo. Memory that must be read in full before every answer costs too much."
+
+[[decisions]]
+title = "Scripts read. The model judges."
+key = true
+text = "Scripts index the calendar, the location history and every note. The model got only the 48 paragraphs no script could date, with one rule: a wrong date is worse than no date. It dated 55 references and left 22 undated."
+
+[[decisions]]
+title = "I name the task, not the repo."
+key = false
+text = "I'd lost track of where two of my own repos ended and began. So a router maps what I say to where the work is and the first step there, and the agent is told not to ask me which repo."
+
+[[changes]]
+title = "A server became a folder of text."
+text = "My first try was an API on a home server, six repos, and a chat bot in front of it. I discontinued it. What replaced it is one repo of plain text that an agent reads from a single start page."
+
+[[changes]]
+title = "It looked right and didn't answer."
+text = "By December the repo looked like a second brain and still couldn't tell me where I'd been on a given day. So I named the two questions it had to answer, and 15 with known answers became the test of every step after."
+
+[[changes]]
+title = "The files disagreed with each other."
+text = "A check found single facts with several values across the files, my job title in three forms. The rule became: my newest dated statement wins, the agent corrects the other places, and each decision is one line in a file."
+
+[method]
+started_as = "A repo of notes that couldn't answer a question"
+first_working = "Step two of six: a date in, that day out"
+biggest_cut = "The server, its six repos and the chat bot"
+memory = "The repo itself: a start page, a map, one log line per write"
+review = "The same 15 questions, run again after every step"
+judge = "Scripts: the question set, a check for facts with two values, tests on the index"
+my_test = "A real question, from my phone"
+
+[cleared]
+people = []

@@ -1,4 +1,6 @@
-# rcl · notes for the case study
+# Second brain · notes for the case study
+
+- 2026-12-12, later: Pedro: "The app is just one way to surface the system. The system IS the project." The folder was `content/rcl/`; it is `content/brain/` now, and the story is the system: the start page, the indexes, the router, the day pages, the rules, the test set. rcl, the map and the command are ways in. Shots `v1-ask.jpg` and `m-play.jpg` were taken out; `start.jpg` and `router.jpg` are lines of the repo itself, set as pictures (the router shot shows six of its rows). `facts.json`: 157 commits, the hub alone, because the hub is the project (the data repo, with the chats, the index files and the app, has 12 more). Also found: with 167 or 169 commits here the home's wide terrain had a core that swelled .025, under the .03 floor of `tests/test_theme.py`; with 155 or 157 it is .03. The floor depends on every project's commit count, so a fetched project can trip it on any day.
 
 Not published. The case covers two private repos: the hub `apcanario/personal-assistant-vault` (the second brain) and
 the data repo `apcanario/vault-whatsapp` (the chats, the search index, the app in `app/`). Neither can be a fetched

@@ -16,7 +16,7 @@ The work leads. No page, band or paragraph of the site is about who Pedro is, be
 
 Year counts are Pedro's own: karate "almost 30 years", interface design "over 15 years".
 
-## The passages (five of 29 Nov 2026; ram and rdr added on 11 Dec 2026, row T4)
+## The passages (five of 29 Nov 2026; ram and rdr added on 11 Dec 2026, row T4; rcl on 12 Dec 2026, row P1)
 
 As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as `why`, verbatim (rows N3a to N3e).
 
@@ -47,6 +47,10 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 **rdr** (Pedro's words, dictated 11 Dec 2026 and cleaned of voice-to-text noise; he approved the text)
 
 > After making grv I found it a bit too tied to genre. I wanted something more experimental: pure sound waves, blooming chords and sound driven by maths, with no genre and no song structure to fit into. Sound for the sake of sound.
+
+**rcl** (12 Dec 2026. Pedro: "I poured onto you the why. Write it". Put together from what he said on 11 and 12 Dec 2026: he builds projects in hyperfocus and then forgets them; the two questions are for when someone asks and he does not remember; the last clause is the life map's own line, which he approved. Not yet agreed word for word: his to change)
+
+> I build things in a burst and then forget I built them. Someone asks where I was, or what I know about a project, and I don't remember. So I had AI build a copy of what I'm carrying, one that holds on to all of it so I can let go for a bit.
 
 ## What it changes
 

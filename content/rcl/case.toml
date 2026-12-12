@@ -1,14 +1,14 @@
 # rcl and the second brain behind it. Written 12 Dec 2026 in the Personal Assistant chat (Fable 5.2), to docs/CONTRACT.md
 # (new shape) and docs/TONE.md. Local content: the two repos it reads are private, so no fetch replaces this folder
 # (sources.toml, `local = true`). Where each fact was read: docs/archive/2026-12-12-rcl-case-sources.md.
-# `why` waits for Pedro's own words (docs/NARRATIVE.md rule 7); `[outcome].use` is his own line or it is absent.
+# `why` is the rcl passage of docs/NARRATIVE.md, byte for byte; `[outcome].use` is Pedro's own line or it is absent.
 # Every shot is of the demo: invented people, chats and notes. The real app is never shown.
 id = "rcl"
 name = "rcl"
 kind = "Recall"
 accent = "coral"
 line = "My second brain on my phone: a map of everything I've filed, and one search over every note and every chat line, offline."
-why = "Not written yet"
+why = "I build things in a burst and then forget I built them. Someone asks where I was, or what I know about a project, and I don't remember. So I had AI build a copy of what I'm carrying, one that holds on to all of it so I can let go for a bit."
 summary = "A second brain any AI can read, and the phone app that searches all of it offline."
 status = "building"
 private = true              # both repos are private; no public address (docs/CONTRACT.md, row P1)

@@ -48,9 +48,9 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 
 > After making grv I found it a bit too tied to genre. I wanted something more experimental: pure sound waves, blooming chords and sound driven by maths, with no genre and no song structure to fit into. Sound for the sake of sound.
 
-**brain** (the second brain; first filed as rcl. 12 Dec 2026. Pedro: "I poured onto you the why. Write it". Put together from what he said on 11 and 12 Dec 2026: he builds projects in hyperfocus and then forgets them; the two questions are for when someone asks and he does not remember; the last clause is the life map's own line, which he approved. Not yet agreed word for word: his to change)
+**brain** (the second brain. Pedro's words, dictated 12 Dec 2026 in the Personal Assistant chat and cleaned of voice-to-text noise: "gathering this massive database of myself", "dump some of my secondary executive function", "free my brain space to focus on some things that I really want", "If I plug this into any AI, it will know me exactly as I am". The opening is turned round so that it does not begin as the wado-ryu passage does (rule 5). The last sentence is a draft. It replaces the passage a chat put together earlier that day. Not yet agreed word for word: his to change)
 
-> I build things in a burst and then forget I built them. Someone asks where I was, or what I know about a project, and I don't remember. So I had AI build a copy of what I'm carrying, one that holds on to all of it so I can let go for a bit.
+> For a while now I've been gathering this database of myself, on purpose: a second brain I could hand some of my secondary executive function to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it; I fed it the answers.
 
 ## What it changes
 

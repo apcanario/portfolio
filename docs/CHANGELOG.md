@@ -1,5 +1,13 @@
 # Portfolio: changelog
 
+## 2026-12-12 · Row P1, fourth part: the foundation and the architecture (from Pedro: "You lack that sort of foundational explanation ... how the repos work together ... That's where we are going to show to recruiters that I know how to build system architecture ... If I plug this into any AI, it will know me exactly as I am. That's the part you're missing, is that the color, the narrative.")
+
+- Models: Claude Fable 5.2, the same chat, no agents. No fresh review.
+- Built, in `content/brain/`: the passage, now from Pedro's words of this message (`docs/NARRATIVE.md`, "brain"; the one a chat put together earlier is replaced). The line, result, `[role].me` and what he took from it now say: he fed it on purpose for months, to hand over the remembering; the knowledge was never the gap, the architecture was. The four calls are the architecture: a hub that is cheap to read, with the chats in a second repo cloned only when needed; every project in its own repo under the same rules; any AI, any model; it keeps itself current. A second diagram, `diagrams/architecture.json` (kind `system`: agent, hub, archive, project repos), folded under the loop on the deep page. `case.md` opens on the months of feeding and then walks the repos.
+- Decided: "Scripts read, the model judges" moved from a call into the text, to make room for the architecture. The passage opens "For a while now" because "I've been" is how the wado-ryu passage opens (`why.opening`). The system diagram has two nodes a lane: three were 360 px wide, over the 332 px a 360 px phone allows.
+- Passed: `check.py` 0 errors and 0 warnings on brain, `build.py`, `check.py --site site` 0, fast suite 381 OK (61 skipped). Screenshots: `docs/archive/2026-12-12-brain-v2-shot-*-412-dark.png`.
+- Not checked: the browser tier and `verify.py`; light theme; other widths. Open for Pedro: the architecture diagram is folded until tapped (the page opens one figure a part, and the loop is that one); the passage word for word; `[outcome].use`.
+
 ## 2026-12-12 · Row P1, third part: the case becomes the second brain, not the app (from Pedro: "you completely overlooked the most interesting part which is the second brain system that makes it possible. The app is just one way to surface the system. The system IS the project")
 
 - Models: Claude Fable 5.2, the same chat, no agents. No fresh review.

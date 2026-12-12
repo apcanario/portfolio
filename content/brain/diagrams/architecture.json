@@ -1,0 +1,106 @@
+{
+  "kind": "system",
+  "caption": "How the repos work together. An agent starts at the hub and goes on only where an index or the router sends it.",
+  "source": "system/system-map.md, system/router.md, system/registry.md and projects/repo-map.md of the hub (private), read 12 Dec 2026",
+  "lanes": [
+    {
+      "name": "Any AI",
+      "nodes": [
+        {
+          "id": "agent",
+          "label": "Agent"
+        }
+      ]
+    },
+    {
+      "name": "Hub, way in",
+      "nodes": [
+        {
+          "id": "start",
+          "label": "Start page"
+        },
+        {
+          "id": "router",
+          "label": "Router"
+        }
+      ]
+    },
+    {
+      "name": "Hub, memory",
+      "nodes": [
+        {
+          "id": "index",
+          "label": "Indexes"
+        },
+        {
+          "id": "notes",
+          "label": "Notes, log"
+        }
+      ]
+    },
+    {
+      "name": "Archive",
+      "nodes": [
+        {
+          "id": "search",
+          "label": "Chats, index"
+        },
+        {
+          "id": "app",
+          "label": "rcl"
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "nodes": [
+        {
+          "id": "record",
+          "label": "Changelog"
+        },
+        {
+          "id": "code",
+          "label": "Code"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "agent",
+      "to": "start",
+      "label": "reads first"
+    },
+    {
+      "from": "start",
+      "to": "router"
+    },
+    {
+      "from": "start",
+      "to": "index"
+    },
+    {
+      "from": "router",
+      "to": "record",
+      "label": "first step"
+    },
+    {
+      "from": "index",
+      "to": "search",
+      "label": "when needed"
+    },
+    {
+      "from": "search",
+      "to": "app"
+    },
+    {
+      "from": "record",
+      "to": "code"
+    },
+    {
+      "from": "agent",
+      "to": "notes",
+      "label": "writes back"
+    }
+  ]
+}

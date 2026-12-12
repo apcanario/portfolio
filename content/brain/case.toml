@@ -7,9 +7,9 @@ id = "brain"
 name = "Second brain"
 kind = "System"
 accent = "coral"
-line = "One private repo of plain text that holds my notes, decisions and history, built so any AI can read it and answer from it."
-why = "I build things in a burst and then forget I built them. Someone asks where I was, or what I know about a project, and I don't remember. So I had AI build a copy of what I'm carrying, one that holds on to all of it so I can let go for a bit."
-summary = "A second brain built as a system: a repo any AI can read, a router, a page for every day and a test set."
+line = "A second brain built as a system of repos: a hub of plain text that knows me, a separate archive for the heavy data, and every project in its own repo under shared rules."
+why = "For a while now I've been gathering this database of myself, on purpose: a second brain I could hand some of my secondary executive function to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it; I fed it the answers."
+summary = "A system of repos that lets any AI know me, find the right project and keep the files current."
 status = "building"
 private = true              # its repos are private; no public address (docs/CONTRACT.md, row P1)
 started = 2026-09-28
@@ -18,13 +18,13 @@ updated = 2026-12-12
 [links]
 
 [role]
-me = "The purpose, the rules for agents, the questions it had to answer, and every decision where two files disagreed."
+me = "The architecture: what lives where, what an agent reads first, the rules every repo shares. And the answers, fed in over months."
 ai = "Claude: one chat to plan the six steps, a new chat for each step, long chats for the consistency review, the people registry, the index and the surfaces."
 stack = "A repo of Markdown and CSV, Python scripts (standard library), a SQLite full-text index in a separate data repo, a weekly scheduled refresh. Surfaces: a command, a map page, an Android app."
 
 [outcome]
-result = "I name a task and an AI knows where to go. Ask where I was on a date, or what I know about a project, and it cites the file."
-learned = "A second brain is a retrieval problem: filing was never the hard part, getting one right answer back was. Scripts should do the reading. The model is for the calls a script can't make."
+result = "I delegate the remembering. Any AI I plug in knows who I am, where each project lives and what I decided, and keeps the files current without being asked."
+learned = "The knowledge was never the gap: I'd been feeding it for months. The architecture was. Decide where each thing lives, what an agent reads first and which rules travel, and the model becomes replaceable."
 next = "A week of real questions, from the phone and from a chat. Then the points that still wait for my answer."
 
 [[stats]]
@@ -34,7 +34,7 @@ source = "system/search-index.md of the hub, built 2026-12-12: 635,108 chat rows
 
 [[stats]]
 value = "3,678"
-label = "days with a page of their own, built by script"
+label = "days with a page of their own"
 source = "days/days.json of the hub, counted 2026-12-12"
 
 [[stats]]
@@ -48,24 +48,24 @@ label = "test questions about my own life answered right"
 source = "system/audit/recall-tests.md of the hub, score table, phases 2 to 6, 2026-12-12"
 
 [[decisions]]
-title = "Any AI can open it."
+title = "A hub that's cheap to read."
 key = true
-text = "The brain is one repo of plain text with one start page for any agent. An assistant's own memory is only a copy of it. If I change tools tomorrow, nothing I've filed is lost."
+text = "An agent reads one start page, then an index, then one file. The 622,535 chat messages sit in a second repo, cloned only when a question needs them. That split keeps every ordinary answer cheap."
 
 [[decisions]]
-title = "Indexes first. Documents stay cold."
+title = "Every project in its own repo, under the same rules."
 key = true
-text = "An agent reads the start page, then an index, then only the file that index points to. Never the whole repo. Memory that must be read in full before every answer costs too much."
+text = "Code stays in its repo; the hub holds notes, state and decisions. Each repo keeps a changelog and a backlog, so an agent picks a project up from its last entry. A router sends it there."
 
 [[decisions]]
-title = "Scripts read. The model judges."
+title = "Any AI, any model."
 key = true
-text = "Scripts index the calendar, the location history and every note. The model got only the 48 paragraphs no script could date, with one rule: a wrong date is worse than no date. It dated 55 references and left 22 undated."
+text = "The rules live in the repo, and an assistant's own memory is only a copy. One line starts a new agent: read the start page and obey it. I can change tools without losing the thread."
 
 [[decisions]]
-title = "I name the task, not the repo."
+title = "It keeps itself current."
 key = false
-text = "I'd lost track of where two of my own repos ended and began. So a router maps what I say to where the work is and the first step there, and the agent is told not to ask me which repo."
+text = "After a change, the agent updates every file that names the changed thing, in the same turn, unasked. Every write adds a dated line to a log. A weekly task pulls in the new week and rebuilds the day pages."
 
 [[changes]]
 title = "A server became a folder of text."
@@ -80,7 +80,7 @@ title = "The files disagreed with each other."
 text = "A check found single facts with several values across the files, my job title in three forms. The rule became: my newest dated statement wins, the agent corrects the other places, and each decision is one line in a file."
 
 [method]
-started_as = "A repo of notes that couldn't answer a question"
+started_as = "A knowledge base I had been feeding on purpose"
 first_working = "Step two of six: a date in, that day out"
 biggest_cut = "The server, its six repos and the chat bot"
 memory = "The repo itself: a start page, a map, one log line per write"

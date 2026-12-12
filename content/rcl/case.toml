@@ -29,17 +29,17 @@ next = "A week of real questions on the phone. Then a version with none of my da
 
 [[stats]]
 value = "666,260"
-label = "lines of notes and chats, searchable on my phone with no network"
+label = "lines of notes and chats, searchable offline"
 source = "system/search-index.md of the hub, built 2026-12-12: 635,108 chat rows and 31,152 vault rows"
 
 [[stats]]
 value = "15/15"
-label = "questions about my own days, projects and people answered right, after each of five steps"
+label = "test questions about my own life answered right"
 source = "system/audit/recall-tests.md of the hub, score table, phases 2 to 6, 2026-12-12"
 
 [[stats]]
 value = "6"
-label = "chats built the recall layer, each one ending on the message that starts the next"
+label = "chats built it, each ending on the message that starts the next"
 source = "system/handoff/recall-handoff.md of the hub, status table: six phases done 2026-12-12"
 
 [[stats]]
@@ -50,7 +50,7 @@ source = "app/README.md of the data repo: the staged page's Content-Security-Pol
 [[decisions]]
 title = "Any AI can open it."
 key = true
-text = "The brain is one repo of plain text with a single start page for an agent of any maker. An assistant's own memory is only a copy of it. If I change tools tomorrow, nothing I've filed is lost."
+text = "The brain is one repo of plain text with one start page for any agent. An assistant's own memory is only a copy of it. If I change tools tomorrow, nothing I've filed is lost."
 
 [[decisions]]
 title = "Scripts read. The model judges."
@@ -60,7 +60,7 @@ text = "Scripts index the calendar, the location history and every note. The mod
 [[decisions]]
 title = "The map is the app."
 key = true
-text = "The first build was a search page, and it worked. I wanted the place itself: the sphere, the thread through the years, the reader. So the map became the app, and the search went inside every person, project and place."
+text = "The first build was a search page, and it worked. I wanted the place itself: the sphere, the thread through the years. So the map became the app, with the search inside every person, project and place."
 
 [[decisions]]
 title = "The archive stays on the phone."

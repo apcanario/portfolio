@@ -5,7 +5,7 @@
 - Models: Claude Fable 5.2, the same chat, no agents.
 - Built: the rcl passage in `docs/NARRATIVE.md` and, byte for byte, as `why` in `content/rcl/case.toml`. It is put together from Pedro's statements of 11 and 12 Dec 2026 in the second brain; the last clause is the life map's own line.
 - Decided: no label and no trait in it (NARRATIVE rule 4); the passage says what he does and what happens, then the AI's part (rule 6). Rejected: waiting for a dictated text, since he asked for it to be written.
-- Passed: `check.py` 0 errors, 0 warnings on rcl; `build.py`; `check.py --site site` 0; fast suite OK.
+- Passed: `check.py` 0 errors, 0 warnings on rcl; `build.py`; `check.py --site site` 0; fast suite 381 OK. The first push of this part (9be1eec) had one failing test: with the passage the rcl brief read 321 words, over 300. Three stat labels and two calls were shortened in the next commit.
 - Not checked: the browser tier. Open for Pedro: the passage is not agreed word for word (rule 7), so it is his to change; `[outcome].use` is still absent.
 
 ## 2026-12-12 · Row P1: rcl joins the site, as a private project (from Pedro, in the Personal Assistant chat: "write the full case study of how we built that second brain, how Recall was made ... and add it to the portfolio"; out of sequence, Bundle 23 stays next)

@@ -1130,8 +1130,17 @@ def deep_body(p, prev, nxt, topo, viz, site):
     if new:
         # the loop open after [role] (the brief's FIG. 01 of an old folder links #fig-loop; so does a new one's
         # case.md if it names it); any other figure its text names folds under it (one open figure a part)
-        loop = draw("loop") if (p["dir"] / "diagrams" / "loop.json").exists() else ""
-        text = shots_from(render(text_md, diagram=lambda n: "" if n == "loop" else draw(n, folded=True),
+        # row P2: `lead_figure` in case.toml names the diagram that shows open in place of the loop (a system's
+        # architecture, say); the loop then folds under it. Without the key, or when its file is missing, the loop leads.
+        lead = c.get("lead_figure")
+        if not (isinstance(lead, str) and lead != "loop" and (p["dir"] / "diagrams" / f"{lead}.json").exists()):
+            lead = "loop"
+        has_loop = (p["dir"] / "diagrams" / "loop.json").exists()
+        if lead == "loop":
+            loop = draw("loop") if has_loop else ""
+        else:
+            loop = draw(lead) + (draw("loop", folded=True) if has_loop else "")
+        text = shots_from(render(text_md, diagram=lambda n: "" if n in ("loop", lead) else draw(n, folded=True),
                                  source=source))
         story.append(band("how-it-was-built", "How it was built", role_dl + loop + text + record))
     else:

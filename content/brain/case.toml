@@ -11,6 +11,7 @@ line = "A second brain built as a system of repos: a hub of plain text that know
 why = "For a while now I've been gathering this database of myself, on purpose: a second brain I could hand some of my secondary executive function to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it; I fed it the answers."
 summary = "A system of repos that lets any AI know me, find the right project and keep the files current."
 status = "building"
+lead_figure = "architecture"   # the architecture shows open in How it was built; the build loop folds under it (row P2)
 private = true              # its repos are private; no public address (docs/CONTRACT.md, row P1)
 started = 2026-09-28
 updated = 2026-12-12
@@ -18,7 +19,7 @@ updated = 2026-12-12
 [links]
 
 [role]
-me = "The architecture: what lives where, what an agent reads first, the rules every repo shares. And the answers, fed in over months."
+me = "The architecture. I'm a designer by trade; I decided what lives where, what an agent reads first and the rules every repo shares."
 ai = "Claude: one chat to plan the six steps, a new chat for each step, long chats for the consistency review, the people registry, the index and the surfaces."
 stack = "A repo of Markdown and CSV, Python scripts (standard library), a SQLite full-text index in a separate data repo, a weekly scheduled refresh. Surfaces: a command, a map page, an Android app."
 

@@ -92,7 +92,7 @@ CODE_BASE = -6                # the code's baseline, from the cross
 PLATE_TOP = -2.5              # the count plate's top, from the cross
 PLATE_HT = 2 * PLATE_PAD + CAP + 0.5
 LABEL_GAP = 4                 # clear space between two peaks' label boxes, drawing units
-LAYOUTS_MAX = 64              # seeded layouts tried at most per home drawing, until one fits (home_terrain)
+LAYOUTS_MAX = 384             # seeded layouts tried at most per home drawing, until one fits (home_terrain). 64 until row P2 (12 Dec 2026): with eight projects and brain first, no layout of the first 128 reached the swell floor in the wide drawing; one past them does. The search stops at the first that fits, so the cost is paid only then (about a minute, once; the drawing is cached)
 
 
 def _n(v, places=1):

@@ -235,7 +235,7 @@ ITEMS = {  # array of tables: required keys of each item
     "changes": {"title": S, "text": S},
 }
 # Row T2a: keys either shape may carry; the new shape's own, read when present (a typed key, never unknown).
-OPTIONAL = {"outcome.learned": S, "outcome.use": S, "changes": L, "private": B}
+OPTIONAL = {"outcome.learned": S, "outcome.use": S, "changes": L, "private": B, "lead_figure": S}
 # Row P1 (12 Dec 2026): `private = true` says the project's repos are private and it has no public address. Such a
 # folder is local content (sources.toml, `local = true`) and needs no `links.live`; a link it does give is still https.
 PRIVATE_FREE = {"links.live"}
@@ -842,6 +842,9 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
     if sources is not None and fid not in sources:
         E("id", "id.source", f"{fid!r} is not the id of any [[source]] in sources.toml")
 
+    lead = case.get("lead_figure")   # row P2: the diagram that shows open in How it was built, in place of the loop
+    if isinstance(lead, str) and not (pathlib.Path(folder) / "diagrams" / f"{lead}.json").exists():
+        E("lead_figure", "diagram.place", f"lead_figure is {lead!r}; diagrams/{lead}.json does not exist")
     if isinstance(case.get("status"), str) and case["status"] not in STATUSES:
         E("status", "status", f"status is {case['status']!r}; it is one of {', '.join(STATUSES)}")
     if isinstance(case.get("accent"), str) and case["accent"] not in accent_names:

@@ -123,6 +123,10 @@ Fable design chat, no agents, by the new `docs/CASE-PROMPT.md`, to `docs/TONE.md
 
 - **P1 A private project.** Renamed the same day from `rcl` to `brain` (`content/brain/`) and rewritten on Pedro's word: the system is the project, the app is one way in. BUILT 12 Dec, awaiting Pedro's look at the rcl brief and deep page; every checkable line passes. `content/rcl/` is local content: its two repos are private, so `sources.toml` marks it `local = true` and `tools/fetch.py` does not fetch it; `private = true` in `case.toml` frees it from `links.live`; `facts.json` is kept by hand. Done when: `check.py` passes with rcl in it, the site builds its two pages, and no page links a private repo. The passage was written on 12 Dec on Pedro's word, from his own statements (`docs/NARRATIVE.md`); it is not agreed word for word yet. Open: `[outcome].use` in Pedro's words; a shot of Ask as it is now.
 
+### Row P2 · the lead figure, and brain first (12 Dec 2026, on Pedro's word: "Of course it should be ... front and center of the portfolio")
+
+- **P2 Lead figure.** BUILT 12 Dec, awaiting Pedro's look at the brain deep page. `lead_figure` in `case.toml` (docs/CONTRACT.md): that diagram shows open in How it was built and the loop folds under it. brain names `architecture`. `featured` lists brain first, so it is 01 on the home and in the pager. Done when: the brain deep page shows the architecture open and the loop folded; every other case is unchanged. Open: the brief shows no diagram (a new-shape brief has none); showing the architecture there needs its own row and the brief's height budget.
+
 ## Only Pedro
 
 **Next steps, in order (28 Nov 2026, after the design chat):**

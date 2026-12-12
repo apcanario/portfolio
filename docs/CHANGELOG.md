@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-12-12 · Row P2: the architecture leads, and brain is first (from Pedro: "Yeah, of course it should be. That architecture diagram is the whole thing ... This should be like front and center of the portfolio")
+
+- Models: Claude Fable 5.2, the same chat, no agents. No fresh review.
+- Built: `lead_figure` in `case.toml` (`tools/build.py`, `tools/check.py`, `docs/CONTRACT.md`): the named diagram shows open in How it was built and the loop folds under it. brain names `architecture`, redrawn in six lanes that carry the scope (any AI and model; the hub's way in, who he is, 3,678 days; the archive, 622,535 messages; projects, 26 repos). `[role].me` says he is a designer by trade and what he decided. `site.toml`: brain first in `featured`, so it is 01 / 08 on the home and in the pager; `order` keeps it last. Test: `LeadFigure`.
+- Tools: `tools/topo.py` `LAYOUTS_MAX` 64 to 384. With brain first, no seeded layout of the first 128 reached the swell floor (.03) in the home's wide drawing; one past them does. The first build after a change of the project list takes about a minute more; the drawing is then cached, but the workflow has no cache, so its build pays it each run. This answers the Proposed row X-swell in part: the floor can still be missed past 384.
+- Decided: the claim itself ("a designer who builds systems architecture") is shown, not said: the diagram, the numbers, and one plain clause in `[role].me`. `docs/NARRATIVE.md` rule 4 and `docs/TONE.md` rule 3 (no adjectives about himself, no hype) are Pedro's own and still stand; changing them is his call. Rejected: the diagram on the brief (a new-shape brief has no figure and a height budget; its own row).
+- Passed: `check.py` 0 errors, `build.py`, `check.py --site site` 0, fast suite 382 OK (61 skipped). Screenshots: `docs/archive/2026-12-12-brain-v3-shot-*-412-dark.png`.
+- Not checked: the browser tier and `verify.py`, though `tools/` changed; light theme; other widths. Open for Pedro: the home's plate says "Shared with the world for free", and brain is private.
+
 ## 2026-12-12 · Row P1, fourth part: the foundation and the architecture (from Pedro: "You lack that sort of foundational explanation ... how the repos work together ... That's where we are going to show to recruiters that I know how to build system architecture ... If I plug this into any AI, it will know me exactly as I am. That's the part you're missing, is that the color, the narrative.")
 
 - Models: Claude Fable 5.2, the same chat, no agents. No fresh review.

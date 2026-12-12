@@ -1,10 +1,10 @@
 {
   "kind": "system",
-  "caption": "How the repos work together. An agent starts at the hub and goes on only where an index or the router sends it.",
+  "caption": "The architecture. An agent of any maker starts at the hub and goes on only where an index or the router sends it.",
   "source": "system/system-map.md, system/router.md, system/registry.md and projects/repo-map.md of the hub (private), read 12 Dec 2026",
   "lanes": [
     {
-      "name": "Any AI",
+      "name": "Any AI, any model",
       "nodes": [
         {
           "id": "agent",
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "name": "Hub, way in",
+      "name": "Hub: the way in",
       "nodes": [
         {
           "id": "start",
@@ -26,11 +26,11 @@
       ]
     },
     {
-      "name": "Hub, memory",
+      "name": "Hub: who I am",
       "nodes": [
         {
-          "id": "index",
-          "label": "Indexes"
+          "id": "rules",
+          "label": "Rules, facts"
         },
         {
           "id": "notes",
@@ -39,11 +39,24 @@
       ]
     },
     {
-      "name": "Archive",
+      "name": "Hub: 3,678 days",
+      "nodes": [
+        {
+          "id": "index",
+          "label": "Indexes"
+        },
+        {
+          "id": "sources",
+          "label": "Calendar, places"
+        }
+      ]
+    },
+    {
+      "name": "Archive: 622,535 messages",
       "nodes": [
         {
           "id": "search",
-          "label": "Chats, index"
+          "label": "Search index"
         },
         {
           "id": "app",
@@ -52,7 +65,7 @@
       ]
     },
     {
-      "name": "Projects",
+      "name": "Projects: 26 repos",
       "nodes": [
         {
           "id": "record",
@@ -77,12 +90,15 @@
     },
     {
       "from": "start",
+      "to": "rules"
+    },
+    {
+      "from": "rules",
       "to": "index"
     },
     {
-      "from": "router",
-      "to": "record",
-      "label": "first step"
+      "from": "sources",
+      "to": "index"
     },
     {
       "from": "index",
@@ -92,6 +108,11 @@
     {
       "from": "search",
       "to": "app"
+    },
+    {
+      "from": "router",
+      "to": "record",
+      "label": "first step"
     },
     {
       "from": "record",

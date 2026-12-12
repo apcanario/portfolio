@@ -87,6 +87,28 @@ def confirm_fixture(text):
     return text + FIXTURE_REF
 
 
+class LeadFigure(unittest.TestCase):
+    """Row P2: a case with `lead_figure` shows that diagram open in How it was built and folds the loop under it."""
+
+    def test_the_lead_figure_is_open_and_the_loop_folds(self):
+        leads = {}
+        for d in (ROOT / "content").iterdir():
+            f = d / "case.toml"
+            if f.exists():
+                lead = tomllib.loads(f.read_text(encoding="utf-8")).get("lead_figure")
+                if lead and lead != "loop":
+                    leads[d.name] = lead
+        if not leads:
+            self.skipTest("no case names a lead figure")
+        with tempfile.TemporaryDirectory() as tmp:
+            _, out = build_in(tmp)
+            for pid, lead in leads.items():
+                page = read(out, f"work/{pid}/deep/")
+                self.assertIn(f'<figure class="diagram" id="fig-{lead}"', page, pid)
+                self.assertIn('<details class="fold" id="fig-loop"', page, pid)
+                self.assertLess(page.index(f'id="fig-{lead}"'), page.index('id="fig-loop"'), pid)
+
+
 class Unconfirmed(unittest.TestCase):
     """Today: every reference has confirmed = false, so none of their words reaches site/."""
 

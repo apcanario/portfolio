@@ -5,6 +5,7 @@ thesis = "I build the tools I can't find."
 stance = "Built for me. Shared with the world for free, except the one that holds my life."   # Pedro, 27 Nov 2026: "Built for me. Shared with the world for free." (true of all five then). 12 Dec 2026: brain is private, so the clause was added in the Personal Assistant chat on his word ("Just do it"); his to reword
 order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx", "ram", "rdr", "brain"]   # brain stays last here: `featured` sets what a reader sees first; with brain first here the home terrain drops under its swell floor (docs/BACKLOG.md, X-swell)
 featured = ["brain", "academy", "groovebox", "rstr", "rlx", "wado-ryu", "ram", "rdr"]   # brain first (Pedro, 12 Dec 2026: "front and center of the portfolio")   # all on the home, one click away (Pedro, 27 Nov 2026); the grid takes any number (Pedro, 6 Dec 2026, row G1)
+method_note = "It's the job I do at work, at the size of one person: set the direction, write the brief, keep the reviewer independent, and cut what doesn't earn its place."   # row S1, 12 Dec 2026: the second line of /method/'s opening
 method_loop = "rstr"   # the project whose diagrams/loop.json /method/ draws: rstr, whose loop (thin main chat; builder, reviewer, fixer, viewer) is the current method of docs/RUN.md. rlx's is v1's. Any id with a loop.json.
 # What the process learned, on /method/ (row T2d): the lessons about the process that leave the case pages, each a
 # [[lessons]] row with `title`, `text` (one or two sentences) and `from` (the id of the project it left). Each T3 row
@@ -28,8 +29,8 @@ lessons = [
 
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
-headline = "Strategic product leader. Product strategy, enterprise AI and UX in supply chain."
-bio = "I lead product management and experience design for enterprise supply chain software: order, warehouse and transport management. I started as a designer, built and scaled a global design organisation, and moved into product strategy. My current work is making agentic AI usable in operations, with people in the loop. The projects here are where I practise the whole job, end to end, with AI doing the typing."
+headline = "Product strategy leader who still builds. Enterprise AI and UX in supply chain."   # 12 Dec 2026 (row S1): was "Strategic product leader. Product strategy, enterprise AI and UX in supply chain."
+bio = "By day I lead product management and experience design for enterprise supply chain software: order, warehouse and transport management, and the agentic AI now going into them. I started as a graphic and type designer, built and scaled a global design organisation, and moved into product strategy. A strategy nobody can use is a slide deck, so I keep building. Everything here I specified, steered and shipped myself, after hours, with AI writing the code. I wrote none of it. I made every call."   # 12 Dec 2026 (row S1), on Pedro's word in the Personal Assistant chat: builder, strategist, thinker, in his voice. The text before is in git history and docs/CHANGELOG.md
 location = "Porto, Portugal"
 education = "MA in Editorial and Graphic Design, Universidade do Porto. Thesis in type design."
 linkedin = "https://www.linkedin.com/in/apcanario"
@@ -138,3 +139,16 @@ text = ""
 pull = "I would work with him again in a heartbeat."
 home = false
 confirmed = false
+
+# The home's Pace band (row S1, 12 Dec 2026; Pedro: the speed and the spread, built while still working, "first and
+# foremost"). `since` is the first commit of the first of the run (grv, 22 Nov 2026); `until` the day the claim was
+# made. The days and the count of projects that began inside the window are computed from each facts.json; the build
+# stops if `text` or `caption` states another count or number of days. `site_started`: this repo's first changelog entry. Move `until` to
+# widen the window; delete the table and the band is gone.
+[pace]
+since = 2026-11-22
+until = 2026-12-12
+site_started = 2026-11-27
+text = "Five apps and this site, each taken from a first message to something I use. Built after hours, around a full-time job."
+caption = "Pace. One bar per project, from its first commit. Solid bars began inside the 20 days."
+

@@ -32,3 +32,28 @@ Outcome is the weakest part of all five projects. They are tools for one user, a
 - https://dev.to/pickuma/portfolio-strategy-for-2026-surviving-the-ai-generated-noise-filter-4oj3
 - https://www.techinterview.org/post/3233475399/ai-portfolio-built-with-ai-2026-interviews/
 - LinkedIn posts resharing one hiring manager's portfolio criteria and one 2026 reviewer survey; found through search, original authors not confirmed.
+
+## What people who hire senior product and strategy leaders look for (read 12 Dec 2026, row S1)
+
+Read in the Personal Assistant chat, on Pedro's word, to decide what the site says about him at executive level. Sources are search firms', investors' and recruiters' own accounts and two surveys; none is a controlled study, and each has something to sell. Treated as a direction.
+
+| Finding | Source | What it decides on the site |
+|---|---|---|
+| The profile recruiters name for a head of product is the executive builder: senior enough to run the function, close enough to the work to build. The test they give: have you taken something from idea to production yourself, end to end. | The Skip, three executive product recruiters (via Lenny's Newsletter); Reforge, "The Executive Builder"; Bessemer, talent trends for the AI-native C-suite (a survey of about 175 leaders in its portfolio); Mind the Product, "What is a Product Builder, anyway?" | The about headline says it in his words: "Product strategy leader who still builds." The bio states who wrote the code (AI) and who made the calls (him). |
+| Judgement is the deliverable: what to build, what to walk away from, and the nerve to defend it. | KORE1, how to hire a chief product officer, 2026 | The case pages already lead with three calls and two or three changes of course. Kept; no call was added for volume. |
+| A great CPO now thinks in systems, is fluent in building with AI, tells the strategy clearly and turns it into execution. | Egon Zehnder, "What makes a great CPO today", 2025 | The second brain stays first (a system, its architecture drawn). /method/ opens on what the method is at the size of a team. |
+| Curiosity shown by personal experiment with AI is the trait investors rank first; then unlearning, commercial instinct, comfort with ambiguity, and rigour at speed. | Insight Partners, 2026 (its own count: over 400 searches) | The home shows the speed and the spread as a figure drawn from the repos' dates: the Pace band. |
+| Strategy leaders report too many priorities and little ownership of the top decisions; the ones who lead treat AI as strategy, not as a tool. | Deloitte, 2026 Global Chief Strategy Officer Survey (more than 50% cite too many priorities; 65% do not own top strategic decisions) | The bio joins the two halves in one line: a strategy nobody can use is a slide deck. |
+
+What the sources do not cover: a site like this one. None of them reviewed portfolios of senior leaders; the page format still rests on the first table above.
+
+Sources:
+
+- https://www.lennysnewsletter.com/cp/218362942
+- https://www.reforge.com/blog/the-executive-builder
+- https://www.bvp.com/atlas/talent-trends-for-the-ai-native-c-suite
+- https://www.mindtheproduct.com/what-is-a-product-builder-anyway/
+- https://www.kore1.com/how-to-hire-chief-product-officer-2026/
+- https://www.egonzehnder.com/functions/technology-officers/chief-product-officers/insights/what-makes-a-great-cpo-today-and-how-that-s-changed
+- https://www.insightpartners.com/?p=28396
+- https://www.deloitte.com/us/en/programs/chief-strategy-officer/articles/chief-strategy-officer-survey-2026.html

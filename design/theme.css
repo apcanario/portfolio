@@ -38,7 +38,7 @@
      layout      .bar .bar-home (.initials .bar-sub: the words after the initials, dropped under 340 px) .theme-switch  main  .band (edge to edge, 3 px rule under it)  .band > h2 (the band's
                  head bar)  .block (orange band)  .hero  .terrain-band (.case-terrain on a case page)  .fig .fig-n
                  .first (the home's hero and terrain band: the first screen from 1024 px, row R10)  .stance-sq (.in-terrain
-                 .in-grid: the count and the stance as an orange square, row R10)
+                 .in-grid: the count and the stance as an orange square, row R10)  #pace: .pace-lead ol.pace .pace-cap (row S1)
                  No text sits on a terrain: the hero is a band of its own; the .fig caption is a solid plate.
      type        .display (condensed black uppercase headline)  .hi (one orange word or number)  .big (block numeral)
                  .code .kind .label .at .source .count .unit (mono labels)  .line .summary .stance
@@ -290,6 +290,21 @@ main { display: block; }
 .block .hi, .block .value, .block .fig-n, .block h1 em, .block .display em { color: var(--orange); background: var(--on-orange); }
 .stance-band { display: grid; grid-template-columns: auto 1fr; gap: var(--s4); align-items: end;
   padding-top: var(--s3); padding-bottom: var(--s3); }
+/* row S1: the home's Pace band. .pace-lead: the day count and its sentence, as the stance band sets them, on the
+   ground. ol.pace: one row per project (li > .code, svg > rect.b, .at); a bar that began before the window
+   (li.earlier) is an outline. .pace-cap: its caption, in the flow (a .fig is a plate on a terrain). */
+.pace-lead { display: grid; grid-template-columns: auto 1fr; gap: var(--s4); align-items: end; margin-bottom: var(--s5); }
+.band > .pace { list-style: none; margin: 0; padding: 0; max-width: 64rem; }
+.pace li { display: grid; grid-template-columns: 4.5em 1fr 6.5em; gap: var(--s3); align-items: center;
+  padding: var(--s2) 0; border-top: var(--row-rule) solid var(--ink); }
+.pace li:last-child { border-bottom: var(--row-rule) solid var(--ink); }
+.pace svg { display: block; width: 100%; height: 16px; overflow: visible; }
+.pace .b { fill: var(--orange); }
+.pace .earlier .b { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pace .at { text-align: right; white-space: nowrap; }
+.band > .pace-cap { margin: var(--s4) 0 0; max-width: var(--measure); font: 400 var(--t-label)/1.5 var(--mono);
+  letter-spacing: .06em; text-transform: uppercase; }
+.argument.note { margin-top: var(--s3); }
 .big { font-weight: 900; font-stretch: 62%; font-size: clamp(120px, 10vw, 260px); line-height: .78; letter-spacing: -.03em; }
 .stance { margin: 0; padding-bottom: var(--s1); font: 700 clamp(12px, 8px + .55vw, 20px)/1.4 var(--mono); letter-spacing: .06em;
   text-transform: uppercase; max-width: 26em; }

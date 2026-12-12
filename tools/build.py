@@ -43,6 +43,7 @@ import html
 import importlib
 import json
 import pathlib
+import datetime
 import re
 import shutil
 import sys
@@ -395,7 +396,7 @@ UI = (
     # home
     "Fig.", "Terrain. One peak per project. Height from commits, log scale.", "projects.", "Work",
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "Method", "About", "Location",
-    "Education",
+    "Education", "Pace", "days.", "Site",   # row S1: the Pace band
     # case: brief (rows R3, R7) and the tab bar
     "Case", "Case (end)", "Brief", "Me", "AI", "Stack", "State", "Who did what",
     "Deep dive", "Shots", "of", "shots", "Mockup", "parts", "words", "Contents",
@@ -677,6 +678,69 @@ def about_html(site):
             f'<p class="headline">{keep_short(inline(a.get("headline", "")))}</p><p>{inline(a.get("bio", ""))}</p>'
             f'<dl>{meta}</dl>{link}</section>')
 
+NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+
+
+def pace_band(site, projects):
+    """Row S1 (12 Dec 2026, Pedro: the speed and the spread of the work "first and foremost"). The home's Pace band,
+    from site.toml [pace] and every project's facts.json; without [pace] there is no band. The window is `since` to
+    `until`; the number of days and the count of projects whose first commit falls inside it are computed, never
+    typed: `text` and `caption` are shown as written, and the build stops if a count or a number of days they state is not the computed one. One row per project, oldest
+    first: its code, a bar from its first commit to its last on the window's axis (a project that began before the
+    window starts at the left edge and is drawn as an outline), and the day it began. `site_started` adds this
+    site's own row. The bars are SVG rects: no page carries a style attribute (only_stylesheet)."""
+    pc = site.get("pace")
+    if not pc:
+        return ""
+    since, until = pc["since"], pc["until"]
+    span = (until - since).days
+    if span <= 0:
+        raise SystemExit("site.toml [pace]: until must be after since")
+
+    def d(iso):
+        return datetime.date.fromisoformat(iso[:10])
+    rows = []
+    for p in projects:
+        f = p.get("facts") or {}
+        if not f.get("first_commit"):
+            continue
+        rows.append((d(f["first_commit"]), d(f.get("last_commit") or f["first_commit"]), short(p), True))
+    if pc.get("site_started"):
+        rows.append((pc["site_started"], until, "Site", False))
+    rows.sort(key=lambda r: r[0])
+    inside = [r for r in rows if r[3] and since <= r[0] <= until]
+
+    def row(start, end, label, _):
+        early = start < since
+        a = max(0, (start - since).days) / span * 100
+        b = min(span, max((end - since).days, (start - since).days + 1)) / span * 100
+        w = max(b - a, 3)
+        a = min(a, 100 - w)
+        when = f"{start.day} {start.strftime('%b')}" + (f" {start.year}" if start.year != until.year else "")
+        return (f'<li{" class=\"earlier\"" if early else ""}><span class="code">{esc(label)}</span>'
+                f'<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">'
+                f'<rect class="b" x="{a:.2f}" y="1" width="{w:.2f}" height="8"/></svg>'
+                f'<span class="at">{esc(when)}</span></li>')
+    n = len(inside)
+    word = NUMBER_WORDS[n] if n < len(NUMBER_WORDS) else str(n)
+    # the sentence and the caption are shown as written (every text on a page is in the data, word for word); the
+    # build stops when a number they state is not the one the data gives
+    text, cap = pc.get("text", ""), pc.get("caption", "")
+    said = {w for w in NUMBER_WORDS if re.search(rf"\b{w}\b", text.lower())}
+    if said and said != {word}:
+        raise SystemExit(f"site.toml [pace].text says {sorted(said)}; {n} project(s) began inside the window ({word})")
+    for field, value in (("text", text), ("caption", cap)):
+        for m in re.findall(r"\b(\d+) days\b", value):
+            if int(m) != span:
+                raise SystemExit(f"site.toml [pace].{field} says {m} days; since to until is {span}")
+    head = f"{since.day} {since.strftime('%b')} – {until.day} {until.strftime('%b')} {until.year}"
+    return (f'<section class="band" id="pace"><h2>Pace <span class="r">{esc(head)}</span></h2>'
+            f'<div class="pace-lead"><span class="big count">{span}</span>'
+            f'<p class="stance"><span class="unit">days.</span> {inline(text)}</p></div>'
+            f'<ol class="pace">{"".join(row(*r) for r in rows)}</ol>'
+            + (f'<p class="pace-cap"><span class="fig-n">Fig. 02</span> {inline(cap)}</p>' if cap else "")
+            + '</section>')
+
 
 def home(site, projects, topo):
     by_id = {p["id"]: p for p in projects}
@@ -703,6 +767,7 @@ def home(site, projects, topo):
         "projects": "".join(project_row(p, site) for p in featured),
         "more": f'<ul class="more">{"".join(project_row(p, site, True) for p in others)}</ul>' if others else "",
         "totals": "".join(f'<li><span class="value">{n}</span> {w}</li>' for n, w in totals),
+        "pace": pace_band(site, projects),
         "method": method_tiles(projects, featured),
         "about": about_html(site),
         "quote": home_quote(site),
@@ -1585,7 +1650,9 @@ def method_page(site, projects, viz):
     # no band. No per-project "not measured" list.
     cases = [p for p in projects if p["page"]]
     argument = (f'<p class="argument">One way of building, one common tool, <span class="n">{len(cases)}</span> '
-                'products in different fields.</p>') if cases else ""
+                'products in different fields.</p>'
+                + (f'<p class="argument note">{inline(site["method_note"])}</p>' if site.get("method_note") else "")
+                ) if cases else ""
     check_lessons(site, projects)
 
     def lesson(n, x):

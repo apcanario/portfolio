@@ -719,6 +719,9 @@ SITE_NOT_SHOWN = {
     "site.toml order": "an input: the order of the projects (build.display_order)",
     "site.toml featured": "an input: which projects the home lists (build.display_order)",
     "site.toml method_loop": "an input: which project's loop.json /method/ draws (its code heads the band)",
+    "site.toml pace.since": "an input: the first day of the home's Pace window (the band's head shows it as a date)",
+    "site.toml pace.until": "an input: the last day of the home's Pace window (the band's head shows it as a date)",
+    "site.toml pace.site_started": "an input: where this site's own bar begins in the Pace band",
     "site.toml about.name_employer": "a switch: whether /about/ names the employer (read from cv.toml)",
     "site.toml about.link_repos": "a switch: whether pages link the public repos",
     "site.toml references[].confirmed": "a switch: H4, a reference is published only when Pedro confirms it",
@@ -778,6 +781,10 @@ def site_rows(root=ROOT, site_dir=None):
         elif path.startswith("about."):
             add("site.toml", path, value in pages["about/"].hrefs if path == "about.linkedin" else text_on("about/", value),
                 "about/")
+        elif path in ("pace.text", "pace.caption"):   # row S1: the home's Pace band
+            add("site.toml", path, text_on("", value), "home #pace")
+        elif path == "method_note":   # row S1: the second line of /method/'s opening
+            add("site.toml", path, text_on("method/", value), "method/ argument")
         elif path == "lessons" and value == []:   # row T2d: none moved yet; /method/ shows no band
             rows.append(("site.toml", path, "not shown", "empty: no lesson has moved to /method/ yet (row T2d)"))
         elif re.fullmatch(r"lessons\[\d+\]\.from", path):   # the reader sees the project's name; the id is the link's

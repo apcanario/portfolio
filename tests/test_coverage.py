@@ -393,6 +393,8 @@ def corpus(root, pids):
 
 
 COMPUTED = re.compile(r"^[\d\W_]+$")   # counts, code numbers, dates and the punctuation between them
+_DAY = r"\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: \d{4})?"
+DAYS = re.compile(rf"^{_DAY}(?: – {_DAY})?$", re.I)   # row S1: a computed day, or two with a dash (the home's Pace band)
 
 
 def allowed(node, text, ui):
@@ -401,7 +403,7 @@ def allowed(node, text, ui):
     line with a colon, a diagram's accessible description joins its labels with full stops."""
     def one(t):
         t = t.strip()
-        if not t or COMPUTED.match(t) or t in ui or t in text:
+        if not t or COMPUTED.match(t) or DAYS.match(t) or t in ui or t in text:
             return True
         core = re.sub(r"\s*\d+$", "", t)
         if core != t and core in ui:

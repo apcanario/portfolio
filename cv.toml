@@ -2,11 +2,11 @@
 # Roles newest first. `note` is optional and uses his own wording.
 
 name = "Pedro Canário"
-headline = "Strategic product leader. Product strategy, enterprise AI and UX in supply chain."
+headline = "Product strategy leader who still builds. Enterprise AI and UX in supply chain."
 location = "Porto, Portugal"
 linkedin = "https://www.linkedin.com/in/apcanario"
-summary = "Product management and experience leader. I build high-performing teams and outcome-driven processes, and orchestrate complex enterprise solutions. Over five years I grew from establishing a design centre of excellence to driving core product strategy across a global supply chain portfolio: order, warehouse and transport management. My current focus is operationalising agentic AI and autonomous workflows, with human-in-the-loop systems that earn trust and adoption."
-skills = ["Product strategy", "Enterprise AI", "Supply chain management (OMS, WMS, TMS)"]
+summary = "I lead product management and experience design across a global supply chain portfolio: order, warehouse and transport management. In five years I went from setting up a design centre of excellence to driving core product strategy. My focus now is getting agentic AI into daily operations, with people in the loop. I still build: the projects on this site are mine, end to end."
+skills = ["Product strategy", "Enterprise AI", "Supply chain management (OMS, WMS, TMS)", "Building products with AI agents"]
 languages = ["Portuguese (native)", "English (full professional)"]
 
 [[role]]

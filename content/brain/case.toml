@@ -1,7 +1,7 @@
 # The second brain: the system, not the app. First written 12 Dec 2026 as "rcl" (row P1); rewritten the same day on
 # Pedro's word: "The app is just one way to surface the system. The system IS the project." Local content: its repos
 # are private (sources.toml, `local = true`). Where each fact was read: docs/archive/2026-12-12-brain-case-sources.md.
-# `why` is the passage of docs/NARRATIVE.md, byte for byte; `[outcome].use` is Pedro's own line or it is absent.
+# `why` is the passage of docs/NARRATIVE.md, byte for byte; `[outcome].use` was written by a chat on Pedro's word, from his statements.
 # The three app shots are the demo: invented people, chats and notes. The two text shots are lines of the repo itself.
 id = "brain"
 name = "Second brain"
@@ -25,6 +25,7 @@ stack = "A repo of Markdown and CSV, Python scripts (standard library), a SQLite
 
 [outcome]
 result = "I delegate the remembering. Any AI I plug in knows who I am, where each project lives and what I decided, and keeps the files current without being asked."
+use = "Mostly from my phone. I say what I need, a journal entry, an update to one of the apps, a post for my brand, and it knows which repo to open and where I left off. When someone asks where I was, or what I know about a project, and I don't remember, I ask it."   # written 12 Dec 2026 in the Personal Assistant chat on Pedro's word ("I told you to do it"), from his own statements of 11 and 12 Dec; his to change
 learned = "The knowledge was never the gap; the architecture was. I'm a UX designer and I steered every decision of it. What I don't know, I put in the time and learn, and I don't let go until it works."
 next = "A week of real questions, from the phone and from a chat. Then the points that still wait for my answer."
 

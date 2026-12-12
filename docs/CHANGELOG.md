@@ -1,5 +1,11 @@
 # Portfolio: changelog
 
+## 2026-12-12 · Row P3, second part: the store art and the line on use (from Pedro: "I told you to do it. ... Don't run another test that takes 5 hours.")
+
+- Models: Claude Fable 5.2, the same chat, no agents.
+- Built, in `content/brain/`: `shots/m-store.jpg`, one mockup picture of the rcl icon, the store banner and the six store screens (from `app/kit/play/` of the data repo, all demo data); it takes the place of `hit.jpg`, so the case keeps six shots. `[outcome].use`, written by the chat on Pedro's word from his statements of 11 and 12 Dec 2026 (phone most of the time; he says what he needs and the agent finds the repo; the two questions for when someone asks and he does not remember). `docs/CONTRACT.md` says a chat never writes `use`: this is the exception he ordered, and the line is his to change.
+- Passed: `check.py`, `build.py`, `check.py --site site`, the fast suite. Not run, on his word: the browser tier and `verify.py`.
+
 ## 2026-12-12 · Row P3: the architecture on the brief, the claim in words, the Ask shot, the stance (from Pedro: "are we still talking about things that you haven't built that you should in terms of diagrams or content? Just fucking do it.")
 
 - Models: Claude Fable 5.2, the same chat, no agents. No fresh review.

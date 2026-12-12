@@ -54,11 +54,12 @@ import threading
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # row T2b: the brief's cells in order. A new-shape brief has no Who did what and ends on What I took from it
 # (c-learned); an old one keeps Who did what and ends on What I got (c-outcome). No verdict bar.
-ORDER = ("c-head", "c-summary", "c-stats", "c-shots", "c-who", "c-key", "c-outcome", "c-learned", "deep-link")
+ORDER = ("c-head", "c-summary", "c-stats", "c-shots", "c-who", "c-lead", "c-key", "c-outcome", "c-learned", "deep-link")
 NEEDED = ("c-head", "c-summary", "c-stats", "c-shots", "c-key", "deep-link")   # the cells every brief has
 FOLD = 915          # px: the phone's screen at 412 px wide
 PHONE = 412
 CELL_MAX = 640      # px: no cell of the brief taller at 412
+LEAD_MAX = 900      # px: the lead figure cell at 412 (row P3: one drawing and its caption)
 WHO_MAX = 420       # px: the Who did what cell at 412
 BLANK_MAX = 160     # px: the tallest blank area a cell may hold
 BLANK_WIDTHS = (1280,)
@@ -308,6 +309,10 @@ def findings(m, width, viewport_h, blank_widths=BLANK_WIDTHS):
             out.append(("fold", f"the first shot begins at {m['firstShot']} px, not above the fold at {FOLD}"))
     if width == PHONE:
         for c in cells:
+            if c["cls"].split()[:1] == ["c-lead"]:   # row P3: the lead figure's cell holds one drawing
+                if c["height"] > LEAD_MAX + 0.5:
+                    out.append(("tall", f"c-lead is {c['height']:.0f} px tall, over {LEAD_MAX}"))
+                continue
             if c["height"] > CELL_MAX + 0.5:
                 out.append(("tall", f"{c['cls']} is {c['height']:.0f} px tall, over {CELL_MAX}"))
         who = by.get("c-who")

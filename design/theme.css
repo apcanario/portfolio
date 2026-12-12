@@ -687,6 +687,10 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 
 /* Who did what: [role].me, then FIG. 01, the loop's chain under its caption; FIG. 01 links the whole figure */
 .c-who figure.diagram { margin: var(--rh-gap) 0 0; }
+/* row P3: the lead figure's cell on a brief (a case with `lead_figure`): one drawing, its caption under it */
+.c-lead figure.diagram { margin: 0; }
+.c-lead figure.diagram figcaption { margin: var(--rh-gap) 0 0; font-size: 14px; line-height: 1.35; max-width: var(--measure); }
+.c-lead figure.diagram .frame { border: 0; padding: 0; }
 .c-who figure.diagram figcaption { margin: 0 0 var(--rh-gap); font-size: 14px; line-height: 1.35; }
 .c-who figure.diagram .frame { border: 0; padding: 0; }
 /* the chain is drawn at its size (288 units) and centred in its frame, its rows centred in the drawing (viz.py). Bundle
@@ -788,7 +792,7 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
     grid-template-areas: "head head" "summary summary" "stats stats" "shots shots" "who who" "key key" "end deep";
     grid-template-rows: auto auto auto auto auto auto 1fr; }
   .c-head { grid-area: head; } .c-summary { grid-area: summary; } .c-stats { grid-area: stats; }
-  .c-shots { grid-area: shots; } .c-who { grid-area: who; } .c-key { grid-area: key; }
+  .c-shots { grid-area: shots; } .c-who, .c-lead { grid-area: who; } .c-key { grid-area: key; }
   :is(.c-outcome, .c-learned) { grid-area: end; } .deep-link { grid-area: deep; }
   :is(.c-outcome, .c-learned) { padding-right: var(--s5); }
   .deep-link { padding-left: var(--s5); border-left: var(--row-rule) solid var(--ink); }
@@ -818,14 +822,14 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
                          "end end deep";
     grid-template-rows: auto auto auto auto 1fr; }
   /* row T2b: a new-shape brief has no Who did what, so its shots take the whole row */
-  .sheet:not(:has(> .c-who)) { grid-template-areas: "head summary summary" "stats stats stats" "shots shots shots"
+  .sheet:not(:has(> .c-who, > .c-lead)) { grid-template-areas: "head summary summary" "stats stats stats" "shots shots shots"
                          "key key key" "end end deep"; }
   .cell { padding: 10px var(--s5) var(--s4); border-top: var(--band-rule) solid var(--ink); }
   .c-head { grid-area: head; padding-left: var(--pad); border-top: 0; padding-top: var(--s3); }
   .c-summary { grid-area: summary; border-top: 0; padding-top: var(--s3); padding-right: var(--pad); }
   .c-stats { grid-area: stats; padding: 0; }
   .c-shots { grid-area: shots; padding-left: var(--pad); }
-  .c-who { grid-area: who; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }
+  :is(.c-who, .c-lead) { grid-area: who; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }   /* row P3: a lead figure takes the third column, as Who did what does */
   .c-key { grid-area: key; padding-left: var(--pad); padding-right: var(--pad); }
   :is(.c-outcome, .c-learned) { grid-area: end; padding-left: var(--pad); }
   .deep-link { grid-area: deep; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }

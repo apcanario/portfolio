@@ -28,3 +28,4 @@ source, so this folder is local content (`sources.toml`, `local = true`) and `fa
 - Process lessons for /method/, not on the page: a hand-edited published page drifted from its template (the template
   was made equal to the live page before the next change); a message count was wrong in three files until it was
   counted from the chat files (622,535, not 627,752).
+- 2026-12-12, last: the 147 questions left `case.md` for length: to match 716 chats to people, the first pass wanted Pedro to identify 147 unnamed numbers ("you expect me to answer 147 questions?"); the rule became chats of 50 messages or more; he answered 16. `shots/ask.jpg` is Ask as it is now, on the demo, with the model stubbed. The Play art and the icon are in `app/kit/play/` of the data repo and are not on the page.

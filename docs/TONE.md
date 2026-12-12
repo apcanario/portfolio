@@ -43,3 +43,7 @@ Measured on 10 Dec 2026: deep pages of 21 to 27 phone screens, 850 to 1,330 word
 Diagrams: every project carries one `loop`; every other diagram is optional (row T2e, Pedro's pick of 10 Dec 2026). On a new-shape deep page the loop shows role names only.
 
 What leaves the page stays in the project's repo (`portfolio/notes.md` and its own docs). The page does not link to it as proof.
+
+## One exception (Pedro, 12 Dec 2026)
+
+For the second brain (`content/brain/`), What I took from it is about him: a UX designer architected the system, and he learns what he does not know until it works. His word in the Personal Assistant chat that day. Rule 2 stands for every other case.

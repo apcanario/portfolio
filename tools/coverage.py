@@ -613,6 +613,7 @@ def brief_reading(root=ROOT):
 
 SHEET_MAX_WORDS = 360   # PLAN §7: the brief's sheet holds at most this many words read from the folder (row N2: 320
 #                         before; the opening passage in, fifteen words of `summary` out)
+SHEET_LEAD_WORDS = 130       # row P3: the allowance for a lead figure on a brief (its labels and caption)
 SHEET_NEW_MAX_WORDS = 300   # row T2b (docs/TONE.md, its length table): a brief in the new shape; 200 until row T2e
 #                             (Pedro's pick of 10 Dec 2026, P-brief-calls: the key calls show their texts, the cap
 #                             "about 300"; the pilot measures 296)
@@ -620,7 +621,11 @@ SHEET_NEW_MAX_WORDS = 300   # row T2b (docs/TONE.md, its length table): a brief 
 
 def sheet_max_words(case):
     """The brief's word ceiling for a folder: 300 once it is in the new shape (rows T2b, T2e), 360 until then."""
-    return SHEET_NEW_MAX_WORDS if build.new_shape(case) else SHEET_MAX_WORDS
+    if build.new_shape(case):
+        # row P3: a brief that shows its lead figure carries the drawing's labels and caption on top of its prose
+        lead = case.get("lead_figure")
+        return SHEET_NEW_MAX_WORDS + (SHEET_LEAD_WORDS if isinstance(lead, str) and lead != "loop" else 0)
+    return SHEET_MAX_WORDS
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
 COMPUTED_TEXT = re.compile(r"^[\d\W_]+$")   # counts, code numbers and the punctuation between them
 

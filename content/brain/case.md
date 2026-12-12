@@ -3,6 +3,7 @@
 ![The map](shots/map.jpg "The map | Everything filed, as a sphere.")
 ![The repo planet](shots/planet.jpg "Repos | Every repo and its ties.")
 ![A chat hit on the phone](shots/hit.jpg "rcl | The same map on my phone, with search inside.")
+![Ask, a chat over the archive](shots/ask.jpg "Ask | A question, the steps it took, the lines it cites.")
 
 I'd been feeding this for months before the system was built: journals, decisions, training, work notes, then years of calendar, location history and chats, to hand the remembering to something that can hold it.
 
@@ -14,6 +15,6 @@ The hub knows me: rules, facts, a map, a router, a page for each day. The archiv
 
 Scripts do the reading: they build the day pages, match 1,065 people to their chats and index every line. The model got only what no script could settle, with one rule: a wrong date is worse than no date.
 
-It was built in stages: one new chat per step, each ending on the message that starts the next. My part was one pasted line, and the answers. When a script wanted 147 of them, the rule became: only ask about chats above 50 messages.
+It was built in stages: one new chat per step, each ending on the message that starts the next. My part was one pasted line, and the answers.
 
 The ways in: a command, any chat, a map, and rcl. The pictures show invented people and notes.

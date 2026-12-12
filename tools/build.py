@@ -1352,6 +1352,17 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
                + (f'<p class="me"><span class="label">Me</span> {me}</p>' if me else "")
                + brief_figure(p, viz) + "</section>")
     result = f'<p class="result">{inline(out["result"])}</p>' if new and out.get("result") else ""
+    # row P3: a case with `lead_figure` shows that diagram on the brief too, in its own cell after the shots; its
+    # figure number links the same figure on the deep page (open there, so the link lands on a figure a reader sees)
+    lead_cell = ""
+    lead = c.get("lead_figure")
+    if (new and viz and isinstance(lead, str) and lead != "loop"
+            and (p["dir"] / "diagrams" / f"{lead}.json").exists()):
+        fig = diagram_html(p, viz, sources=False, names=True)(lead)
+        fig = fig.replace(f' id="fig-{esc(lead)}"', "", 1).replace(
+            '<span class="fig-n">FIG. 01</span>', f'<a class="fig-n to" href="deep/#fig-{esc(lead)}">FIG. 01</a>', 1)
+        lead_cell = (f'<section class="cell c-lead" id="lead"><h2 class="sub">'
+                     f'<a class="to" href="deep/#how-it-was-built">How it was built</a></h2>{fig}</section>')
     ending = ""
     if new and out.get("learned"):
         ending = ('<section class="cell c-learned" id="learned"><h2 class="sub">'
@@ -1369,6 +1380,7 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
         "result": result,
         "stats": stats,
         "who": who,
+        "lead": lead_cell,
         "key_decisions": keys,
         "links": f'<ul class="links">{links}</ul>' if links else "",
         "shots": shots,

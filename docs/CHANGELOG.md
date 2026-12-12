@@ -1,5 +1,13 @@
 # Portfolio: changelog
 
+## 2026-12-12 · Row P3: the architecture on the brief, the claim in words, the Ask shot, the stance (from Pedro: "are we still talking about things that you haven't built that you should in terms of diagrams or content? Just fucking do it.")
+
+- Models: Claude Fable 5.2, the same chat, no agents. No fresh review.
+- Built: a brief whose case names a `lead_figure` shows that diagram in its own cell after the shots (`.c-lead`, heading How it was built, FIG. 01 linked to the same figure on the deep page): `tools/build.py`, `templates/case.html`, `design/theme.css` (the cell takes the third column from 1024 px, as Who did what does), `tools/sheet.py` (`c-lead` in the cell order; its own height limit `LEAD_MAX` 900 px in place of 640), `tools/coverage.py` (`SHEET_LEAD_WORDS` 130 on top of the 300 words, for the drawing's labels and caption), `tests/test_sheet.py`. brain: `shots/ask.jpg`, Ask as the chat it is now, captured from the app's demo (invented data, the model stubbed; script: `docs/archive/2026-12-12-brain-ask-shot-script.js`), the sixth shot. `[outcome].learned` and `line` now say it in words: a UX designer architected it, steered every decision, and learns what he does not know until it works (Pedro's words of 12 Dec 2026). `site.toml` `stance`: "Built for me. Shared with the world for free, except the one that holds my life." (brain is private; the clause is a chat's, on his word, his to reword).
+- Decided: Pedro's word of 12 Dec 2026 overrides `docs/NARRATIVE.md` rule 4 and `docs/TONE.md` rule 2 for this case: its What I took from it is about him. The rules stand for the other cases. The sentence about 147 questions left `case.md` to keep it within 250 words (it is in `notes.md`).
+- Passed: `check.py` 0 errors and 0 warnings on brain, `build.py`, `check.py --site site` 0, the whole suite with `BROWSER_TESTS=1` 382 OK, `verify.py` 0 failures on 20 pages at 5 widths in 2 themes. The brain brief is 2472 px at 412 (limit 2600). Screenshots: `docs/archive/2026-12-12-brain-v4-shot-*-dark.png`.
+- Not checked: the pages by a fresh reader; the brief at 1280 px by eye beyond one look.
+
 ## 2026-12-12 · Row P2: the architecture leads, and brain is first (from Pedro: "Yeah, of course it should be. That architecture diagram is the whole thing ... This should be like front and center of the portfolio")
 
 - Models: Claude Fable 5.2, the same chat, no agents. No fresh review.

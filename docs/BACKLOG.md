@@ -127,6 +127,10 @@ Fable design chat, no agents, by the new `docs/CASE-PROMPT.md`, to `docs/TONE.md
 
 - **P2 Lead figure.** BUILT 12 Dec, awaiting Pedro's look at the brain deep page. `lead_figure` in `case.toml` (docs/CONTRACT.md): that diagram shows open in How it was built and the loop folds under it. brain names `architecture`. `featured` lists brain first, so it is 01 on the home and in the pager. Done when: the brain deep page shows the architecture open and the loop folded; every other case is unchanged. Open: the brief shows no diagram (a new-shape brief has none); showing the architecture there needs its own row and the brief's height budget.
 
+### Row P3 · the lead figure on the brief (12 Dec 2026, on Pedro's word: "Just do it")
+
+- **P3 Lead figure on the brief.** BUILT 12 Dec, awaiting Pedro's look at the brain brief on the phone. A case with `lead_figure` shows the diagram on its brief, in a cell after the shots; limits in `tools/sheet.py` (`LEAD_MAX`) and `tools/coverage.py` (`SHEET_LEAD_WORDS`). Done when: the browser tier and `verify.py` pass with it. They do.
+
 ## Only Pedro
 
 **Next steps, in order (28 Nov 2026, after the design chat):**

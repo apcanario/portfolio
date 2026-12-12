@@ -238,6 +238,9 @@ class Site(unittest.TestCase):
             # row T2b, an old folder; row T4, a new-shape one: no figure link, What I took from it in place of Product
             want = set(keys) | ({"calls", "what-i-got", "what-i-took"} if build.new_shape(case)
                                 else {"fig-loop", "s-product", "calls", "what-i-got"})
+            lead = case.get("lead_figure")   # row P3: the lead figure's cell links its figure and its part
+            if build.new_shape(case) and isinstance(lead, str) and lead != "loop":
+                want |= {f"fig-{lead}", "how-it-was-built"}
             self.assertEqual(set(hrefs), want, pid)
             for h in hrefs:
                 self.assertIn(h, ids, f"{pid}: deep/#{h} is dead")

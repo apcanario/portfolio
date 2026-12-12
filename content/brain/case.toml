@@ -7,7 +7,7 @@ id = "brain"
 name = "Second brain"
 kind = "System"
 accent = "coral"
-line = "A second brain built as a system of repos: a hub of plain text that knows me, a separate archive for the heavy data, and every project in its own repo under shared rules."
+line = "A second brain built as a system of repos, architected by a UX designer: a hub of plain text that knows me, a separate archive for the heavy data, every project in its own repo under shared rules."
 why = "For a while now I've been gathering this database of myself, on purpose: a second brain I could hand some of my secondary executive function to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it; I fed it the answers."
 summary = "A system of repos that lets any AI know me, find the right project and keep the files current."
 status = "building"
@@ -25,7 +25,7 @@ stack = "A repo of Markdown and CSV, Python scripts (standard library), a SQLite
 
 [outcome]
 result = "I delegate the remembering. Any AI I plug in knows who I am, where each project lives and what I decided, and keeps the files current without being asked."
-learned = "The knowledge was never the gap: I'd been feeding it for months. The architecture was. Decide where each thing lives, what an agent reads first and which rules travel, and the model becomes replaceable."
+learned = "The knowledge was never the gap; the architecture was. I'm a UX designer and I steered every decision of it. What I don't know, I put in the time and learn, and I don't let go until it works."
 next = "A week of real questions, from the phone and from a chat. Then the points that still wait for my answer."
 
 [[stats]]

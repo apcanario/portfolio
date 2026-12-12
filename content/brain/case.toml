@@ -23,7 +23,7 @@ ai = "Claude: one chat to plan the six steps, a new chat for each step, long cha
 stack = "A repo of Markdown and CSV, Python scripts (standard library), a SQLite full-text index in a separate data repo, a weekly scheduled refresh. Surfaces: a command, a map page, an Android app."
 
 [outcome]
-result = "I say what I need and an AI knows where to go. Ask where I was on a date, or what I know about a project, and it cites the file."
+result = "I name a task and an AI knows where to go. Ask where I was on a date, or what I know about a project, and it cites the file."
 learned = "A second brain is a retrieval problem: filing was never the hard part, getting one right answer back was. Scripts should do the reading. The model is for the calls a script can't make."
 next = "A week of real questions, from the phone and from a chat. Then the points that still wait for my answer."
 

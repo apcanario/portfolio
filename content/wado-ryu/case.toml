@@ -10,13 +10,13 @@ why = "I've been practicing traditional and competitive karate for almost 30 yea
 summary = "The whole syllabus of my karate style in one bilingual file that opens on a phone in a dojo."
 status = "closed"
 started = 2026-05-20
-updated = 2026-12-11
+updated = 2026-12-12
 
 [links]
 live = "https://apcanario.github.io/wado-ryu/"
 
 [role]
-me = "Product owner, strategist, information architect, designer, content curator and QA."
+me = "Everything but the code: the plan, the structure, the content, the look, and the testing on my phone."
 ai = "Claude wrote the code and did the extraction, translation and refactoring, under my plan, prompts and rules."
 stack = "One self-contained HTML file. React from a CDN, hash routing, embedded images, GitHub Pages. No build step, no backend."
 

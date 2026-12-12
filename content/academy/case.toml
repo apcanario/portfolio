@@ -3,14 +3,14 @@
 # The folder as it stood before is docs/archive/2026-12-11-portfolio-before-t3d/.
 id = "academy"
 name = "Academy"
-kind = "Learning system"
+kind = "School"
 accent = "teal"
 line = "A school with one student, built around what I want to know and what I am missing."
 why = "Most of what I want to learn isn't sold as a course in the shape I need. I don't know these subjects yet, which is the point, so I set the questions and the sourcing rules, and AI drafts and checks each unit."
 summary = "Nine finished courses in six areas, each unit sourced and checked to my rules."
 status = "live"
 started = 2026-10-28
-updated = 2026-12-11
+updated = 2026-12-12
 
 [links]
 live = "https://apcanario.github.io/academy/"
@@ -84,7 +84,7 @@ product = "Defined the reader, the unit and the standard, and every unit ends in
 design = "One theme, figures drawn from data, layouts checked on phone, tablet and desktop, and a shipped page rejected on taste."
 ai = "A written method, a sourcing standard and independent checks, with rules changed on measured results."
 planning = "Architecture decisions made before they hurt: a course as a folder, content that outlives the site."
-delivery = "Seven courses finished and five more designed in four weeks, each change published twice and logged."
+delivery = "Nine courses finished and four more designed in six weeks, each change published twice and logged."
 
 [method]
 started_as = "Two efforts with conflicting rules"

@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-12-12 · Row P1: rcl joins the site, as a private project (from Pedro, in the Personal Assistant chat: "write the full case study of how we built that second brain, how Recall was made ... and add it to the portfolio"; out of sequence, Bundle 23 stays next)
+
+- Models: Claude Fable 5.2, one chat, no agents. Not the Sonnet main chat with Opus agents of docs/RUN.md, and no fresh review.
+- Built: `content/rcl/` in the new shape (case.toml, case.md, the loop, five shots, notes.md, a hand-kept facts.json). The case covers the second brain (the private hub repo) and rcl, the phone app over it (in the private data repo). Where each fact was read: `docs/archive/2026-12-12-rcl-case-sources.md`. Screenshots: `docs/archive/2026-12-12-rcl-shot-brief-412-dark.png`, `-deep-412-dark.png`.
+- Tools: `sources.toml` takes `local = true` (not fetched; `tools/fetch.py` prints `local <id>` and goes on). `case.toml` takes `private = true`, which frees the folder from `links.live` (`tools/check.py`, `PRIVATE_FREE`). `docs/CONTRACT.md` says both. `site.toml`: rcl last in `order` and `featured`. Tests: `test_main_skips_a_local_source`, `PrivateProject` (two), and `test_repo_links_from_facts` no longer expects a link for a project that names no repo.
+- Decided: local content, because both repos are private and the workflow has no token; a daily failed fetch was the alternative. No `repo` in facts.json: a link to a private repo is dead for a reader. Accent coral (all seven are in use; the accent is on no page). The shots are the app's demo (invented people, chats and notes), never the real app. Rejected: a source that points at this repo (its commit count would be the portfolio's, not the project's); writing `why` or `use` here (docs/NARRATIVE.md rule 7; `why` is "Not written yet", so no page shows it).
+- Passed: `check.py` 0 errors (rcl: 1 warning, `why.pending`), `build.py`, `check.py --site site` 0, fast suite 381 OK (61 skipped). The brief is 1583 px at 412; the deep page 5040 px.
+- Not checked: the browser tier and `verify.py` (not run, though `tools/` changed); light theme; widths other than 412; the pages by a fresh reader. Open for Pedro: `why` and `use` in his words; whether the home shows eight projects as he wants; a shot of Ask as the chat it is now.
+
 ## 2026-12-11 · Bundle 22, row T4: the site follows the T3 rewrites (from Pedro: "do what must be done"; rstr not to be touched)
 
 - Models: Claude Fable 5.2, one chat, no agents (not the Sonnet main chat with Opus agents that docs/RUN.md names: the chat that wrote the T3 folders carried on, on Pedro's word). No fresh review. Report: `docs/archive/2026-12-11-t4-report.md`; screenshots `docs/archive/2026-12-11-t4-shot-*-412-dark.png`.

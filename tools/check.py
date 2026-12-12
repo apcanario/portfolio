@@ -235,7 +235,10 @@ ITEMS = {  # array of tables: required keys of each item
     "changes": {"title": S, "text": S},
 }
 # Row T2a: keys either shape may carry; the new shape's own, read when present (a typed key, never unknown).
-OPTIONAL = {"outcome.learned": S, "outcome.use": S, "changes": L}
+OPTIONAL = {"outcome.learned": S, "outcome.use": S, "changes": L, "private": B}
+# Row P1 (12 Dec 2026): `private = true` says the project's repos are private and it has no public address. Such a
+# folder is local content (sources.toml, `local = true`) and needs no `links.live`; a link it does give is still https.
+PRIVATE_FREE = {"links.live"}
 # Row T2a: what the new shape no longer requires (the pages no longer show it, or show it only when present): the
 # summary (the result says it), [role].state (status says it), the outcome's evidence, not_measured and next, the
 # timeline, the orchestration table and the checks, the evidence trail and [shows] (the home's tiles read it when
@@ -779,6 +782,8 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
         if parent and not isinstance(get(case, parent), dict):
             continue  # reported on the table
         v = get(case, path)
+        if path in PRIVATE_FREE and case.get("private") is True and v in (KeyError, ""):
+            continue  # row P1: a private project has no live address
         if v is KeyError:
             E(path if not parent else parent, "toml.required", f"required key `{path}` is missing")
         elif not type_ok(v, t):

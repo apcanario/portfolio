@@ -1,0 +1,92 @@
+# rcl and the second brain behind it. Written 12 Dec 2026 in the Personal Assistant chat (Fable 5.2), to docs/CONTRACT.md
+# (new shape) and docs/TONE.md. Local content: the two repos it reads are private, so no fetch replaces this folder
+# (sources.toml, `local = true`). Where each fact was read: docs/archive/2026-12-12-rcl-case-sources.md.
+# `why` waits for Pedro's own words (docs/NARRATIVE.md rule 7); `[outcome].use` is his own line or it is absent.
+# Every shot is of the demo: invented people, chats and notes. The real app is never shown.
+id = "rcl"
+name = "rcl"
+kind = "Recall"
+accent = "coral"
+line = "My second brain on my phone: a map of everything I've filed, and one search over every note and every chat line, offline."
+why = "Not written yet"
+summary = "A second brain any AI can read, and the phone app that searches all of it offline."
+status = "building"
+private = true              # both repos are private; no public address (docs/CONTRACT.md, row P1)
+started = 2026-09-28
+updated = 2026-12-12
+
+[links]
+
+[role]
+me = "The purpose, the two questions it had to answer, the privacy rules, the look, and every answer only I could give."
+ai = "Claude: one chat to plan the six steps, a new chat for each step, one long chat for the app, its tests, its icon and its store art."
+stack = "A repo of plain text and Python scripts (standard library). SQLite full-text index. The life map page (HTML, CSS, canvas) wrapped as a Capacitor Android app, with SQLite's WebAssembly build running the index on the phone. Claude Haiku 5.5 or Sonnet 5.5 for Ask."
+
+[outcome]
+result = "I ask my phone where I was on a date, or what I know about a project, and get a short answer with its sources. The search needs no network."
+learned = "A second brain is a retrieval problem: filing was never the hard part, getting one right answer back was. Scripts should do the reading. The model is for the calls a script can't make."
+next = "A week of real questions on the phone. Then a version with none of my data in it, which someone else could install."
+
+[[stats]]
+value = "666,260"
+label = "lines of notes and chats, searchable on my phone with no network"
+source = "system/search-index.md of the hub, built 2026-12-12: 635,108 chat rows and 31,152 vault rows"
+
+[[stats]]
+value = "15/15"
+label = "questions about my own days, projects and people answered right, after each of five steps"
+source = "system/audit/recall-tests.md of the hub, score table, phases 2 to 6, 2026-12-12"
+
+[[stats]]
+value = "6"
+label = "chats built the recall layer, each one ending on the message that starts the next"
+source = "system/handoff/recall-handoff.md of the hub, status table: six phases done 2026-12-12"
+
+[[stats]]
+value = "1"
+label = "address the app can reach, and only when I ask it a question"
+source = "app/README.md of the data repo: the staged page's Content-Security-Policy allows https://api.anthropic.com only"
+
+[[decisions]]
+title = "Any AI can open it."
+key = true
+text = "The brain is one repo of plain text with a single start page for an agent of any maker. An assistant's own memory is only a copy of it. If I change tools tomorrow, nothing I've filed is lost."
+
+[[decisions]]
+title = "Scripts read. The model judges."
+key = true
+text = "Scripts index the calendar, the location history and every note. The model got only the 48 paragraphs no script could date, with one rule: a wrong date is worse than no date. It dated 55 references and left 22 undated."
+
+[[decisions]]
+title = "The map is the app."
+key = true
+text = "The first build was a search page, and it worked. I wanted the place itself: the sphere, the thread through the years, the reader. So the map became the app, and the search went inside every person, project and place."
+
+[[decisions]]
+title = "The archive stays on the phone."
+key = false
+text = "The index ships inside the app. The app can reach one address, and only when I ask a question, with my own key. A list of hits shows no message text until I open one."
+
+[[changes]]
+title = "A server became a folder of text."
+text = "My first try was an API on a home server, six repos, and a chat bot in front of it. I discontinued it. What replaced it is one repo of plain text that an agent reads from a single start page."
+
+[[changes]]
+title = "It looked right and didn't answer."
+text = "By December the repo looked like a second brain and still couldn't tell me where I'd been on a given day. So I named the two questions it had to answer, and 15 with known answers became the test of every step after."
+
+[[changes]]
+title = "147 questions."
+text = "To match 716 chats to people, the first pass wanted me to identify every unnamed number. \"You expect me to answer 147 questions?\" The rule became: ask me only about chats of 50 messages or more. I answered 16."
+
+[method]
+started_as = "A repo of notes that couldn't answer a question"
+first_working = "Step two of six: a date in, that day out"
+biggest_cut = "The first app, a plain search page"
+memory = "The repo itself: a start page, a map, one log line per write"
+review = "The same 15 questions, run again after every step"
+judge = "Scripts: the question set, tests on the real index, a phone-size browser run"
+my_test = "A real question, on my phone"
+
+[cleared]
+people = []

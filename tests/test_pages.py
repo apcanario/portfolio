@@ -225,6 +225,9 @@ class About(unittest.TestCase):
             f = d / "facts.json"
             if f.exists():
                 repo = json.loads(f.read_text(encoding="utf-8"))["repo"]
+                if not repo:   # row P1: a private project names no repo, so the page links none
+                    self.assertNotIn('href="https://github.com/"', self.html)
+                    continue
                 self.assertIn(f'href="https://github.com/{repo}"', self.html)
         with tempfile.TemporaryDirectory() as tmp:
             _, out = build_in(tmp, site_edit=lambda t: t.replace("link_repos = true", "link_repos = false"))

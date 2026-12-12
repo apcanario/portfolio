@@ -221,6 +221,19 @@ class FetchTest(unittest.TestCase):
         self.assertNotIn("FAIL", out.getvalue())
         self.assertNotIn("'", err.getvalue())
 
+    # row P1: a source with `local = true` is not fetched and does not fail the run
+    def test_main_skips_a_local_source(self):
+        root = pathlib.Path(self._t.name) / "root-local"
+        (root / "content" / "mine").mkdir(parents=True)
+        (root / "content" / "mine" / "case.toml").write_text('id = "mine"\n')
+        (root / "sources.toml").write_text('[[source]]\nid = "mine"\nlocal = true\n')
+        out = io.StringIO()
+        with mock.patch.object(F, "ROOT", root), contextlib.redirect_stdout(out):
+            F.main()
+        self.assertIn("local mine", out.getvalue())
+        self.assertEqual((root / "content" / "mine" / "case.toml").read_text(), 'id = "mine"\n')
+        self.assertFalse((root / "content" / "mine" / "facts.json").exists())
+
     # 6 facts before the folder, only when changed
     def test_rejected_folder_still_refreshes_facts(self):
         d = self.old("wrongid")

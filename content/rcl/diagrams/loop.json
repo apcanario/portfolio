@@ -1,0 +1,13 @@
+{
+  "kind": "loop",
+  "caption": "How the recall layer was built: six steps, one chat each. The app was one long chat after them.",
+  "source": "system/handoff/recall-handoff.md of the hub (private), read 12 Dec 2026",
+  "roles": [
+    {"who": "Me", "job": "One pasted line: run the next step. And the answers only I have"},
+    {"who": "Plan", "job": "One note with all six steps: what each builds, its model, the message it ends on"},
+    {"who": "Step chat", "job": "Does exactly one step, script first; commits and pushes"},
+    {"who": "Scripts", "job": "Day index, links from prose, people registry, search index"},
+    {"who": "15 questions", "job": "Known answers from the data files; run after every step"},
+    {"who": "Handoff", "job": "Marks the step done, names the next model, gives the next message"}
+  ]
+}

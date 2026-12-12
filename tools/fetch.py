@@ -6,7 +6,8 @@ into content/<id>/facts.json, and, when the repo has a portfolio/ folder whose
 case.toml parses and carries the same id, replace content/<id>/ with it.
 A repo without the folder leaves content/<id>/ as it is (local content).
 A source that fails keeps what it had; the others carry on; exit code 1 at the end.
-Standard library and git only. No token: every source is public.
+Standard library and git only. No token: every fetched source is public. A source with
+`local = true` (row P1) is not fetched: its repos are private and content/<id>/ is kept in this repo.
 
 Safety of a fetched folder: it is rejected if any entry in it is not a regular
 file or a directory (a symlink, for one), if any file is over 10 MB, or if the
@@ -218,6 +219,9 @@ def main():
     failed = []
     with tempfile.TemporaryDirectory() as t:
         for src in sources:
+            if src.get("local") is True:   # row P1: a private project; content/<id>/ is kept here by hand
+                print(f"local {src['id']:<10} not fetched: content/{src['id']}/ is local content")
+                continue
             try:
                 f = fetch(src, pathlib.Path(t), content)
                 print(f"ok    {src['id']:<10} {f['commits']:>4} commits  head {f['head'][:7]}  "

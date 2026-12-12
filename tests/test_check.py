@@ -545,5 +545,27 @@ class Content(unittest.TestCase):
         self.assertNotRegex(src, r"(?m)^\s*(import|from)\s+(check|build|coverage|verify|gate|fetch)\b")
 
 
+class PrivateProject(unittest.TestCase):
+    """Row P1: `private = true` frees a folder from `links.live`; without it the key is still required."""
+
+    def _errors(self, private):
+        import shutil, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = pathlib.Path(tmp) / "rcl"
+            shutil.copytree(ROOT / "content" / "rcl", dst)
+            f = dst / "case.toml"
+            if not private:
+                f.write_text(f.read_text(encoding="utf-8").replace("private = true", "private = false"),
+                             encoding="utf-8")
+            rep = check.check_folder(dst, sources=check.source_ids(ROOT / "sources.toml"))
+            return [x for x in rep.errors()]
+
+    def test_private_needs_no_live_link(self):
+        self.assertEqual(self._errors(True), [])
+
+    def test_not_private_still_needs_it(self):
+        self.assertTrue(self._errors(False))
+
+
 if __name__ == "__main__":
     unittest.main()

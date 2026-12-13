@@ -57,3 +57,29 @@ Sources:
 - https://www.egonzehnder.com/functions/technology-officers/chief-product-officers/insights/what-makes-a-great-cpo-today-and-how-that-s-changed
 - https://www.insightpartners.com/?p=28396
 - https://www.deloitte.com/us/en/programs/chief-strategy-officer/articles/chief-strategy-officer-survey-2026.html
+
+## Portfolio sites: what reviewers do with them, and what leaders' sites look like (read 13 Dec 2026)
+
+Read in the Personal Assistant chat on Pedro's word ("this is my portfolio, not the cv ... this shows the adapts to a new age of technology fast"). The first source is a survey by a vendor of portfolio tools; the others are a recruiter's letters, a curated directory and one trade article. A direction, not proof.
+
+| Finding | Source | The site today |
+|---|---|---|
+| 65% of reviewers spend under four minutes on a first visit; a shortlisted candidate gets up to 30 minutes later. 5 of 8 interviewees review on a phone. | UXfolio, survey of 100+ hiring decision-makers and 8 interviews, 2026 | Holds: brief page first, deep page behind it, built phone first. |
+| 71% say three or four case studies; reviewers rarely open more than three; 73% open the one closest to the role. | UXfolio | Gap: eight cases on the home with equal weight. Pedro's rule of 27 Nov ("all on the home, one click away") stands until he says otherwise. |
+| 75% stop at a broken link; 35% stop at heavy animation or scroll effects. | UXfolio | Holds: `check.py` and the hosts check; the terrain's motion is small and off under reduced motion. |
+| Signs of AI writing that reviewers name: buzzwords without detail (68%), polish with no personal voice (62%), generic section headers (33%). They accept AI as a tool and want it disclosed; they reject AI in place of judgement. | UXfolio | Holds: who did what is stated on every case; the texts are his words. The CV summary was the one text in buzzwords, rewritten 12 Dec. |
+| In the first seconds a reader wants positioning (who you are, where you fit), seniority cues and one outcome per project. AI-era proof: velocity (idea to working product in hours or days), named tools, real not speculative work. | Mantlr, 2026 (its "6 to 8 seconds" is its own heuristic, unsourced) | Half: velocity and tools hold (Pace band, loop). Gap: the phone's first screen is the thesis only; the name and the headline are in the last band. |
+| For heads of design and directors the portfolio is about influence and taste; AI fluency is "the sharpest dividing line"; side projects signal drive, if you can explain the decisions. Recruiters do not read masses of text; they look at live work, some data, and a way to go deeper. | Tom Scott, Verified Insider (design executive recruiter), 2025 and 2026 | Holds: calls and changes of course; live links. Gap: nothing moves (no walkthrough video or recorded use of an app). |
+| What each level's reader asks. Director: can you run a business area (the unit is the role; the reader scans for range). VP: what changed under you. Executive: can you say what you believe in a way a board would understand. Founder: what did you build, and would I build the next thing with you. Senior sites are often essays, a role timeline with working fragments, or decisions shown beside the easier call each one refused. | Leadership Folios (36 annotated portfolios, curated by Ben Roach), Dec 2026 | Half: the site answers the founder's question. Gap: no page of what he believes (the twelve lessons on /method/ are the raw material); the calls rarely name the easier option refused. |
+| Proof of work beats credentials for AI roles: a shipped product (a side project counts), written reasoning, real numbers. | HeroHunt, Product Management Society, 2026 | Holds. |
+| A way to reach the person, easy to find. | several guides | Gap: `site.toml` `contact` is empty; LinkedIn is the only route. References exist in the data but none is confirmed. |
+
+Sources:
+
+- https://blog.uxfol.io/?p=632413
+- https://mantlr.com/blog/death-of-design-portfolio-2026
+- https://verifiedinsider.substack.com/p/faq-design-hiring-in-2026
+- https://verifiedinsider.substack.com/p/do-design-leaders-need-portfolios
+- https://www.leadershipfolios.com/
+- https://www.herohunt.ai/blog/ai-product-manager-hiring-comp-and-sourcing-2026/
+- https://blog.productmanagementsociety.com/how-to-get-hired-as-a-product-manager-in-2026/

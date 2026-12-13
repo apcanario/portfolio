@@ -1,5 +1,11 @@
 # Portfolio: changelog
 
+## 2026-12-13 · Research only: portfolio sites, what reviewers do with them (from Pedro: "do further research on portfolio websites both from top thought leaders and insights from companies and recruiters to see what needs further work")
+
+- Models: Claude Fable 5.2, one chat (Personal Assistant Project), no agents.
+- `docs/RESEARCH.md` gains a third table: nine findings, each with its source and where the site stands today (holds, half, gap). Nothing on the site changed.
+- Gaps found, for Pedro to rule on: no name or headline on the phone's first screen; eight cases at equal weight where reviewers open three; no contact address; no page of what he believes; nothing that moves; no confirmed reference.
+
 ## 2026-12-12 · Row S1: the pace on the home, the about, the CV, the method's opening, and a review of every folder (from Pedro, in the Personal Assistant chat: "Really showcase the fact that all of this has been built in 20 days ... while still working needs to be first and foremost, but in a way that fits an executive level that also wants to showcase that I am not just a suit.")
 
 - Models: Claude Fable 5.2, one chat (the Personal Assistant Project), no agents, no fresh reviewer.

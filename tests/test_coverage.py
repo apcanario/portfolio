@@ -1006,8 +1006,8 @@ class Browser(unittest.TestCase):
         return {w: r.width, h: r.height, out, over, arrow: arrow.content, line: line.textContent,
                 lines: Math.round(line.clientHeight / parseFloat(lcs.lineHeight)), cut: line.scrollHeight > line.clientHeight + 1,
                 clamp: parseInt(lcs.webkitLineClamp) || 0,
-                inner: li.clientWidth, gaps: {code_value: top('.value') - bot('.code'), label_line: top('.line') - bot('.stat-label'),
-                                              line_kind: top('.kind') - bot('.line')},
+                inner: li.clientWidth, gaps: {code_kind: top('.kind') - bot('.code'), name_line: top('.line') - bot('h3'),
+                                              line_stat: top('.value') - bot('.line')},   // row S5: the name is the headline
                 label: {clamp: parseInt(scs.webkitLineClamp) || 0, lines: Math.round(lab.clientHeight / parseFloat(scs.lineHeight)),
                         cut: lab.scrollHeight > lab.clientHeight + 1}};
       });
@@ -1121,21 +1121,21 @@ class Browser(unittest.TestCase):
         stretched taller than wide is reported."""
         spoil = "const h = document.querySelector('#work .project h3'); h.textContent = (h.textContent + ' ').repeat(8);"
         found = self.square_faults(self.r10([(1280, 800)], ("light",), spoil))
-        self.assertTrue(any("square 1: H3 / line overlap" in f for f in found), found)
+        self.assertTrue(any("square 1:" in f and ("overlap" in f or "runs out" in f) for f in found), found)   # row S5: the name is over the line and pushes it into the stat or out of the square
         spoil = "document.querySelector('#work .project').style.aspectRatio = '1 / 1.2';"
         found = self.square_faults(self.r10([(1280, 800)], ("light",), spoil))
         self.assertTrue(any("square 1: 256.0 x 307.2, not square" in f for f in found), found)
 
     # the rhythm in a square (design/theme.css, --sq-top and --sq-gap): by the square's inner width, the least gap
-    # between the code and the number, the stat's label and the line, the line and the kind; under 248 px and from 248
+    # between the code and the kind, the name and the line, the line and the stat (row S5: the name is the headline); under 248 px and from 248
     # to 275 px the declared exemption (half the rhythm, 8 px), from 276 px the rhythm (16 px)
     def square_rhythm(self, inner):
         half, full = 8, 16
         if inner >= 276:
-            return {"code_value": full, "label_line": full, "line_kind": full}
+            return {"code_kind": full, "name_line": full, "line_stat": full}
         if inner >= 248:
-            return {"code_value": half, "label_line": full, "line_kind": full}
-        return {"code_value": half, "label_line": half, "line_kind": half}
+            return {"code_kind": half, "name_line": full, "line_stat": full}
+        return {"code_kind": half, "name_line": half, "line_stat": half}
 
     def rhythm_faults(self, measured):
         bad = []
@@ -1155,7 +1155,7 @@ class Browser(unittest.TestCase):
         self.assertEqual(self.rhythm_faults(m), [])
         self.assertTrue(all(q["inner"] >= 276 for (w, h, s), v in m.items() if w >= 1440 for q in v["squares"]))
         sys.stderr.write("\nSquare gaps (code-value / label-line / line-kind, least of five): %s\n" % ", ".join(
-            f"{w} {s} " + " / ".join(f"{min(q['gaps'][k] for q in v['squares']):.1f}" for k in ("code_value", "label_line", "line_kind"))
+            f"{w} {s} " + " / ".join(f"{min(q['gaps'][k] for q in v['squares']):.1f}" for k in ("code_kind", "name_line", "line_stat"))
             for (w, h, s), v in sorted(m.items())))
 
     def test_the_rhythm_check_catches_a_tight_square(self):
@@ -1164,8 +1164,8 @@ class Browser(unittest.TestCase):
         spoil = ("document.querySelectorAll('#work .project .line, #work .project .kind')"
                  ".forEach(e => e.style.marginTop = '0');")
         found = self.rhythm_faults(self.r10([(1440, 900), (1024, 900)], ("dark",), spoil))
-        self.assertTrue(any(f.startswith("1440 px dark, square 1: label_line") and "under 16" in f for f in found), found)
-        self.assertTrue(any(f.startswith("1024 px dark, square 1: label_line") and "under 8" in f for f in found), found)
+        self.assertTrue(any(f.startswith("1440 px dark, square 1: name_line") and "under 16" in f for f in found), found)
+        self.assertTrue(any(f.startswith("1024 px dark, square 1: name_line") and "under 8" in f for f in found), found)
 
     def test_the_stat_label_is_cut_at_three_lines(self):
         """Row R10 (fix): in a square the first stat's label is cut at three lines by a declared line clamp (@clamp

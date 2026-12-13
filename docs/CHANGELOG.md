@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-12-13 · Row S5: the project's name is the headline of a square, the Pace band moves under the work, and the about texts are rewritten (from Pedro: "Why are the minutes and commits the headlines and not the project titles? That sounds like I'm selling speed. Not what i want. The text in the about page, especially hobbies, sounds SO AI GENERATED")
+
+- Models: Claude Fable 5.2, one chat, no agents.
+- **Squares (from 768 px).** Top to bottom now: the code and the arrow, the kind, the name large, the line, and at the foot the first stat, small, its value beside its label. Before, the stat's number was the largest thing in the square and the name sat at the foot (row R10). A following square leaves the line out. On a phone the name already led.
+- **Pace band.** It moves from above the Work band to under it. It stays: Pedro asked for it on 12 Dec; on 13 Dec he said the site must not read as selling speed, so the work comes first and the 20 days are the supporting figure. His to remove (`site.toml` `[pace]`).
+- **About texts.** The bio and the nine Outside work rows are rewritten in the cadence of his own `use` lines: longer joined sentences, plain verbs, no aphorism, no colon set-up, no closing punchline. Same facts; one added from what he has said (he watches build videos of cars and vans). Two titles changed ("Running and the sea", "Computers", "And the rest").
+- Tests: the square's rhythm is measured in the new order (code to kind, name to line, line to stat); the long-name proof accepts any fault of the first square.
+- Passed: `check.py --site site`, the fast suite, `verify.py` (21 pages, 0 failures), the browser tests of the home, pages, theme, sheets and build (158). Looked at by the chat: home at 820 and 1280, about at 412.
+
 ## 2026-12-13 · Row S4: three projects lead the home at every width, and the beliefs, about and CV pages get the site's own illustration and colour (from Pedro: "The home page still shows 8 same level projects in mobile ... Did you reformat desktop responsiveness as well?" and "the beliefs, about and cv pages look like after thoughts. No illustrations or animations, no color highlights")
 
 - Models: Claude Fable 5.2, one chat, no agents.

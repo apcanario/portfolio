@@ -582,6 +582,25 @@ main { display: block; }
   .project:nth-child(5n) { border-right-color: transparent; }
 }
 
+/* row S5 (13 Dec 2026, Pedro: "Why are the minutes and commits the headlines and not the project titles? That sounds
+   like I'm selling speed"): in a square the project's name is the headline. Top to bottom: the code and the arrow,
+   the kind, the name large, the line, and at the foot the first stat, small, its value beside its label. A following
+   square leaves the line out. The source order stays the phone's. */
+@media (min-width: 768px) {
+  .project > a, .project > .row { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "code arrow" "kind kind" "name name" "line line" ". ." "fact fact"; }
+  .project .kind { margin: var(--sq-top) 0 0; }
+  .project h3 { margin: 1cqi 0 0; font-size: 13cqi; line-height: .9; }
+  .project .line, .project .line + .fact { margin-top: var(--sq-gap); }
+  .project .fact { margin: var(--sq-gap) 0 0; display: flex; align-items: baseline; gap: 2.5cqi; }
+  .project .fact .value { display: inline-block; flex: none; font-size: 7.5cqi; line-height: 1; }
+  .project .fact .stat-label { margin-top: 0; -webkit-line-clamp: 3; }
+  #work.leads > .projects:not(.follow) .fact .stat-label { font-size: max(11px, 3.8cqi); }
+  .project.follow .line { display: none; }
+  .project.follow h3 { font-size: 12cqi; }
+  #work:not(.leads) .project h3 { font-size: 10cqi; }   /* every project a square with its line (no leading ones): the narrowest square, 205 px, holds a three-line stat label */
+}
+
 /* ---------------------------------------------------------------- stats and totals */
 
 .stats { list-style: none; padding: 0 var(--gut); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));

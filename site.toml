@@ -31,7 +31,7 @@ lessons = [
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
 headline = "Product strategy leader who still builds. Enterprise AI and UX in supply chain."   # 12 Dec 2026 (row S1): was "Strategic product leader. Product strategy, enterprise AI and UX in supply chain."
-bio = "By day I'm Senior Director of Product Management, User Experience Design, at Infios. I lead product management and experience design for enterprise supply chain software: order, warehouse and transport management, and the agentic AI now going into them. I started as a graphic and type designer, built and scaled a global design organisation, and moved into product strategy. A strategy nobody can use is a slide deck, so I keep building. Everything here I specified, steered and shipped myself, after hours, with AI writing the code. I wrote none of it. I made every call."   # 13 Dec 2026, Pedro: "Then change the bio": it names Infios and his title. 12 Dec (row S1): builder, strategist, thinker, in his voice
+bio = "I'm Senior Director of Product Management, User Experience Design, at Infios, where I look after product management and experience design for supply chain software, so order, warehouse and transport management, and lately the AI agents going into them. I started out as a graphic and type designer, ended up building and running a global design team, and moved into product strategy from there. I still like making things, so after work I build the tools I wish I had. Everything on this site is one of those. AI writes the code and I decide what it should be."   # 13 Dec 2026 (row S5), Pedro: the about text "sounds SO AI GENERATED": rewritten in the cadence of his own `use` lines, no aphorisms. Earlier texts: git history and docs/CHANGELOG.md
 location = "Porto, Portugal"
 education = "MA in Editorial and Graphic Design, Universidade do Porto. Thesis in type design."
 linkedin = "https://www.linkedin.com/in/apcanario"
@@ -46,39 +46,39 @@ link_repos = true       # the five source repos are public
 # himself (the vault and the assistant's memory); nothing about health. `outside_lead` is the band's first line.
 [[outside]]
 title = "Karate"
-text = "Wado-Ryū since I was six. I came back in 2025, earned my black belt in 2026 and fought at the WIKF Global Cup in Athens. I lost every fight and call it my retirement tour. Now I train, and I coach: certified, assistant coach and team manager at SC Braga."
+text = "I started Wado-Ryū when I was six and stopped at eighteen. I went back in 2025, got my black belt in 2026 and went to the WIKF Global Cup in Athens that October. I lost all my fights and it was a great experience anyway, I call it my retirement tour. These days I train when I can and I help coach the team at SC Braga, where I'm also the team manager."
 
 [[outside]]
-title = "Running and water"
-text = "Running since 2019: a marathon, an Olympic triathlon, and a half marathon I want under 1:45 in 2027. When the sea is rough, I bodysurf."
+title = "Running and the sea"
+text = "I started running in 2019 and since then I've done a marathon and an Olympic triathlon. Next I want a half marathon under 1:45, in 2027. I also love the ocean, and when the sea is rough I go bodysurfing."
 
 [[outside]]
 title = "Music"
-text = "Ten years of conservatory: flute, piano, choir, orchestra. After that a rock band, drum and bass production and a solo piano score for a short film. grv comes from there."
+text = "I spent ten years at the conservatory in Braga, playing flute and piano and singing in the choir. After that I had a rock band, got into producing drum and bass and wrote a solo piano soundtrack for a short film. grv and rdr come from those years."
 
 [[outside]]
 title = "Cinema"
-text = "I go a lot, preferably to an empty room. A rewatch counts as much as a premiere. Favourite film: Garden State."
+text = "I go to the cinema a lot, ideally when the room is empty, and I'll happily rewatch a film I like. My favourite is Garden State."
 
 [[outside]]
 title = "Tolkien"
-text = "The Lord of the Rings is my favourite book. I saw The Fellowship of the Ring in a cinema in Braga in 2001 and it stayed. Aragorn is the model: nobility through deeds, not titles."
+text = "The Lord of the Rings is my favourite book. I saw The Fellowship of the Ring at the cinema in Braga in 2001 and it's still the thing that shaped me the most. Aragorn has been my role model ever since."
 
 [[outside]]
 title = "History and mythology"
-text = "I study the ancient world course by course. Greece is finished, Rome is under way, and Egypt, Persia and the Norse are next. The Academy exists for this."
+text = "I like ancient history and mythology, and what I knew had a lot of gaps, so I'm going through it properly. I finished Greece, I'm on Rome now, and Egypt, Persia and the Norse come after. That's what I built the Academy for."
 
 [[outside]]
 title = "Cars"
-text = "An Alfa Romeo Stelvio before, a Volvo XC60 plug-in now. I read about cars far more than I need to."
+text = "I'm a car person. I drove an Alfa Romeo Stelvio and just moved to a Volvo XC60 plug-in hybrid, and I watch a lot of videos of people building cars and converting vans."
 
 [[outside]]
-title = "Hardware"
-text = "I build my own PCs. The current one is pink and white. A home server holds my data and my films."
+title = "Computers"
+text = "I build my own PCs, the one I have now is pink and white, and I keep a small server at home for my files and films."
 
 [[outside]]
-title = "And"
-text = "Magic: The Gathering, cooking, a small watch collection. I stack hobbies. I don't swap them."
+title = "And the rest"
+text = "Then there's Magic: The Gathering, cooking and watches. I don't really drop hobbies, I just keep adding them."
 
 
 # The habits on /method/, lettered A to I (row M1). Each is read from one field of a project's case.toml: `from` is

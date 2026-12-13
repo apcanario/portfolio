@@ -32,13 +32,54 @@ lessons = [
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
 headline = "Product strategy leader who still builds. Enterprise AI and UX in supply chain."   # 12 Dec 2026 (row S1): was "Strategic product leader. Product strategy, enterprise AI and UX in supply chain."
-bio = "By day I lead product management and experience design for enterprise supply chain software: order, warehouse and transport management, and the agentic AI now going into them. I started as a graphic and type designer, built and scaled a global design organisation, and moved into product strategy. A strategy nobody can use is a slide deck, so I keep building. Everything here I specified, steered and shipped myself, after hours, with AI writing the code. I wrote none of it. I made every call."   # 12 Dec 2026 (row S1), on Pedro's word in the Personal Assistant chat: builder, strategist, thinker, in his voice. The text before is in git history and docs/CHANGELOG.md
+bio = "By day I'm Senior Director of Product Management, User Experience Design, at Infios. I lead product management and experience design for enterprise supply chain software: order, warehouse and transport management, and the agentic AI now going into them. I started as a graphic and type designer, built and scaled a global design organisation, and moved into product strategy. A strategy nobody can use is a slide deck, so I keep building. Everything here I specified, steered and shipped myself, after hours, with AI writing the code. I wrote none of it. I made every call."   # 13 Dec 2026, Pedro: "Then change the bio": it names Infios and his title. 12 Dec (row S1): builder, strategist, thinker, in his voice
 location = "Porto, Portugal"
 education = "MA in Editorial and Graphic Design, Universidade do Porto. Thesis in type design."
 linkedin = "https://www.linkedin.com/in/apcanario"
 contact = ""            # H3: the address to publish, if any
-name_employer = false   # H3: whether the about page names the employer
+name_employer = true    # H3: whether the about page names the employer. True since 13 Dec 2026 (Pedro: name Infios)
 link_repos = true       # the five source repos are public
+
+
+# Outside work, a band of /about/ (row S3, 13 Dec 2026; Pedro: "paint me outside of the work if recruiters want to
+# know that I'm a curious person. The sports (all of them), the coaching, cinema, avid tolkien fan, car enthusiast,
+# tech geek, mythology lover"). Each row is a `title` and a `text` in the first person, from what he has said about
+# himself (the vault and the assistant's memory); nothing about health. `outside_lead` is the band's first line.
+[[outside]]
+title = "Karate"
+text = "Wado-Ryū since I was six. I came back in 2025, earned my black belt in 2026 and fought at the WIKF Global Cup in Athens. I lost every fight and call it my retirement tour. Now I train, and I coach: certified, assistant coach and team manager at SC Braga."
+
+[[outside]]
+title = "Running and water"
+text = "Running since 2019: a marathon, an Olympic triathlon, and a half marathon I want under 1:45 in 2027. When the sea is rough, I bodysurf."
+
+[[outside]]
+title = "Music"
+text = "Ten years of conservatory: flute, piano, choir, orchestra. After that a rock band, drum and bass production and a solo piano score for a short film. grv comes from there."
+
+[[outside]]
+title = "Cinema"
+text = "I go a lot, preferably to an empty room. A rewatch counts as much as a premiere. Favourite film: Garden State."
+
+[[outside]]
+title = "Tolkien"
+text = "The Lord of the Rings is my favourite book. I saw The Fellowship of the Ring in a cinema in Braga in 2001 and it stayed. Aragorn is the model: nobility through deeds, not titles."
+
+[[outside]]
+title = "History and mythology"
+text = "I study the ancient world course by course. Greece is finished, Rome is under way, and Egypt, Persia and the Norse are next. The Academy exists for this."
+
+[[outside]]
+title = "Cars"
+text = "An Alfa Romeo Stelvio before, a Volvo XC60 plug-in now. I read about cars far more than I need to."
+
+[[outside]]
+title = "Hardware"
+text = "I build my own PCs. The current one is pink and white. A home server holds my data and my films."
+
+[[outside]]
+title = "And"
+text = "Magic: The Gathering, cooking, a small watch collection. I stack hobbies. I don't swap them."
 
 
 # The habits on /method/, lettered A to I (row M1). Each is read from one field of a project's case.toml: `from` is

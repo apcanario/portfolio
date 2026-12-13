@@ -240,16 +240,15 @@ class About(unittest.TestCase):
             self.assertIn('<a href="mailto:me@example.org">me@example.org</a>', read(out, "about/"))
 
     def test_no_employer_unless_named(self):
-        self.assertIs(SITE["about"]["name_employer"], False)
+        """The switch name_employer: off, his own text on /about/ names no employer (a referee's role may); on, the
+        page states it as a fact. It is on since 13 Dec 2026 (Pedro: name Infios); the off case is built on a copy."""
         company = build.employer(CV)
         self.assertTrue(company)
-        # 13 Dec 2026, on Pedro's word: a referee's role names their company; the switch governs his own text
-        own = re.sub(r'<section class="band" id="references">.*?</section>', "", self.html, flags=re.S)
-        self.assertNotIn(company, own)
-        self.assertNotIn(">Employer<", self.html)
+        self.assertIs(SITE["about"]["name_employer"], True)
+        self.assertIn(f"<dt>Employer</dt><dd>{company}</dd>", self.html)
         with tempfile.TemporaryDirectory() as tmp:
-            _, out = build_in(tmp, site_edit=lambda t: t.replace("name_employer = false", "name_employer = true"))
-            self.assertIn(f"<dt>Employer</dt><dd>{company}</dd>", read(out, "about/"))
+            _, out = build_in(tmp, site_edit=lambda t: t.replace("name_employer = true ", "name_employer = false"))
+            self.assertNotIn(">Employer<", read(out, "about/"))
 
     def test_repo_links_from_facts(self):
         for d in (ROOT / "content").iterdir():

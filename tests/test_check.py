@@ -200,7 +200,10 @@ class Site(unittest.TestCase):
     """A denylisted term in a built site fails --site; employer entries are exempt under cv/ only."""
 
     def site(self, name):
-        return check.check_site(FIX / "site" / name, denylist=FIX / "denylist.txt")
+        # the fixture site.toml with the switch off: the repo's own names the employer since 13 Dec 2026, and the
+        # fixture denylist holds an employer entry (test_name_employer_conflict covers the two together)
+        return check.check_site(FIX / "site" / name, denylist=FIX / "denylist.txt",
+                                site_toml=FIX / "site-toml" / "name-employer-false.toml")
 
     def test_pass(self):
         self.assertEqual([check.fmt(i) for i in self.site("pass").errors()], [])

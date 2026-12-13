@@ -1,5 +1,13 @@
 # Portfolio: changelog
 
+## 2026-12-13 · Row S3: the bio names Infios, and "Outside work" on /about/ (from Pedro: "Then change the bio! And use your extensive memory of me to paint me outside of the work if recruiters want to know that I'm a curious person. The sports (all of them), the coaching, cinema, avid tolkien fan, car enthusiast, tech geek, mythology lover, etc etc. curate as relevant or needed")
+
+- Models: Claude Fable 5.2, one chat, no agents.
+- `site.toml` `[about]`: the bio opens "By day I'm Senior Director of Product Management, User Experience Design, at Infios."; `name_employer = true`, so /about/ states Employer: Infios. `denylist.txt` holds no employer entry, so no deploy stops.
+- New band on /about/, "Outside work", between the bio and the references: nine rows from `site.toml` `[[outside]]` (karate and coaching, running and water, music, cinema, Tolkien, history and mythology, cars, hardware, and the rest). Each is in the first person and states only what he has said about himself (the vault and the assistant's memory). Left out by choice: anything about health, weight or how he uses any of it to regulate. The repos list moved under the references.
+- `tools/build.py` (the band; no rows, no band), `templates/about.html`, `design/theme.css` (`dl.outside`), `tools/coverage.py` (the new fields). Tests: the employer test now proves both states of the switch; the checker's site tests read the fixture site.toml, not the repo's.
+- Passed: `check.py`, `build.py`, `check.py --site site`, the fast suite, `verify.py` (21 pages, 0 failures), the browser tests of the pages and the home (56).
+
 ## 2026-12-13 · References in full, company named Infios (from Pedro: "Change to new company name, infios. Full references attached. With everyone's links")
 
 - Models: Claude Fable 5.2, one chat, no agents.

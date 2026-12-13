@@ -397,6 +397,7 @@ UI = (
     "Fig.", "Terrain. One peak per project. Height from commits, log scale.", "projects.", "Work",
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "Method", "About", "Location",
     "Education", "Pace", "days.", "Site",   # row S1: the Pace band
+    "Outside work",   # row S3: a band of /about/
     "What I believe", "Beliefs", "In full", "Live",   # row S2: /beliefs/, a reference's link to its whole, a live app
     # case: brief (rows R3, R7) and the tab bar
     "Case", "Case (end)", "Brief", "Me", "AI", "Stack", "State", "Who did what",
@@ -1750,6 +1751,14 @@ def about_page(site, projects, cv):
                       for p, r in items if re.fullmatch(r"[\w.-]+/[\w.-]+", r or ""))
         if lis:
             repos = f'<section class="band" id="repos"><h2>Repos</h2><ul class="links repos">{lis}</ul></section>'
+    # row S3 (13 Dec 2026): "Outside work", site.toml [[outside]], each a title and a text; no rows, no band
+    rows_out = site.get("outside", [])
+    for n, x in enumerate(rows_out):
+        for key in ("title", "text"):
+            if not isinstance(x.get(key), str) or not x[key].strip():
+                raise ValueError(f"site.toml: outside[{n}] has no {key}")
+    outside = (f'<section class="band" id="outside"><h2>Outside work <span class="r">{len(rows_out):02d}</span></h2>'
+               + dl([(inline(x["title"]), inline(x["text"])) for x in rows_out], "outside") + '</section>') if rows_out else ""
     refs = references(site)
     band = ""
     if refs:
@@ -1758,7 +1767,7 @@ def about_page(site, projects, cv):
         band = f'<section class="band" id="references"><h2>References <span class="r">{len(refs):02d}</span></h2>{arts}</section>'
     body = fill(template("about.html"), {
         "name": esc(site.get("title", "")), "headline": keep_short(inline(a.get("headline", ""))), "bio": inline(a.get("bio", "")),
-        "facts": dl(facts), "links": links, "repos": repos, "references": band})
+        "facts": dl(facts), "links": links, "repos": repos, "references": band, "outside": outside})
     title = " · ".join(x for x in ("About", site.get("title", "")) if x)
     return page(site, title, a.get("headline", "") or site.get("thesis", ""), root, body, path="about/",
                 share=site_share(site, projects))

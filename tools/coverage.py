@@ -793,6 +793,8 @@ def site_rows(root=ROOT, site_dir=None):
             add("site.toml", path, text_on("beliefs/", value), "beliefs/")
         elif re.fullmatch(r"beliefs\[\d+\]\.from", path):
             add("site.toml", path, any(h.endswith(f"work/{value}/") for h in pages["beliefs/"].hrefs), "beliefs/ href")
+        elif re.fullmatch(r"outside\[\d+\]\.(title|text)", path):   # row S3: /about/ #outside
+            add("site.toml", path, text_on("about/", value), "about/ #outside")
         elif path == "method_note":   # row S1: the second line of /method/'s opening
             add("site.toml", path, text_on("method/", value), "method/ argument")
         elif path == "lessons" and value == []:   # row T2d: none moved yet; /method/ shows no band

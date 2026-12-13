@@ -308,6 +308,12 @@ main { display: block; }
   text-decoration: none; }
 .reference footer .full, .quote footer .full { margin-left: var(--s2); font: 700 var(--t-label)/1.4 var(--mono);
   letter-spacing: .06em; text-transform: uppercase; }
+/* row S3: /about/ "Outside work": dl.outside, a title (label face) over its text, a rule between rows */
+dl.outside { margin: 0; max-width: var(--measure); }
+dl.outside dt { margin: 0; padding-top: var(--s3); border-top: var(--row-rule) solid var(--ink);
+  font: 700 var(--t-label)/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+dl.outside dt:first-child { border-top: 0; padding-top: 0; }
+dl.outside dd { margin: var(--s1) 0 var(--s3); }
 /* row S1: the home's Pace band. .pace-lead: the day count and its sentence, as the stance band sets them, on the
    ground. ol.pace: one row per project (li > .code, svg > rect.b, .at); a bar that began before the window
    (li.earlier) is an outline. .pace-cap: its caption, in the flow (a .fig is a plate on a terrain). */

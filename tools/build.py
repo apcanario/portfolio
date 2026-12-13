@@ -398,6 +398,7 @@ UI = (
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "Method", "About", "Location",
     "Education", "Pace", "days.", "Site",   # row S1: the Pace band
     "Outside work",   # row S3: a band of /about/
+    "More work",   # row S4: the head of the home's following projects
     "What I believe", "Beliefs", "In full", "Live",   # row S2: /beliefs/, a reference's link to its whole, a live app
     # case: brief (rows R3, R7) and the tab bar
     "Case", "Case (end)", "Brief", "Me", "AI", "Stack", "State", "Who did what",
@@ -771,17 +772,20 @@ def home(site, projects, topo):
         # sixth square of the grid from 768 to 1023 (theme.css shows one at a time; below 768 the band above shows)
         "stance_sq": (f'<span class="big count">{len(projects):02d}</span>'
                       f'<p class="stance"><span class="unit">projects.</span> {inline(site.get("stance", ""))}</p>'),
-        "shown": f"{len(featured):02d} / {len(projects):02d}",
+        # row S4: with projects outside `featured`, the three lead and the others follow in their own grid, all shown
+        "shown": f"{len(projects) if others else len(featured):02d} / {len(projects):02d}",
+        "work_cls": " leads" if others else "",
         "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
-        "projects": "".join(project_row(p, site, follow=bool(site.get("lead")) and n >= site["lead"])
-                            for n, p in enumerate(featured)),
+        "projects": "".join(project_row(p, site) for p in featured),
         "who": (f'<p class="who"><span class="name">{esc(site.get("title", ""))}</span> '
                 f'<span class="headline">{inline(site["about"]["headline"])}</span></p>'
                 if site.get("hero_who") and site.get("about", {}).get("headline") else ""),
-        "more": f'<ul class="more">{"".join(project_row(p, site, True) for p in others)}</ul>' if others else "",
+        "more": (f'<h3 class="more-head">More work <span class="r">{len(others):02d}</span></h3>'
+                 f'<ul class="projects follow">{"".join(project_row(p, site, follow=True) for p in others)}</ul>')
+                if others else "",
         "totals": "".join(f'<li><span class="value">{n}</span> {w}</li>' for n, w in totals),
         "pace": pace_band(site, projects),
-        "method": method_tiles(projects, featured),
+        "method": method_tiles(projects, featured + others),   # row S4: every case study speaks, the leading ones first
         "about": about_html(site),
         "quote": home_quote(site),
     })
@@ -1544,6 +1548,15 @@ def home_quote(site):
 
 # ---------------------------------------------------------------- beliefs (row S2)
 
+def page_terrain(name):
+    """Row S4 (13 Dec 2026, Pedro: the beliefs, about and CV pages "look like afterthoughts. No illustrations or
+    animations, no color highlights"): a page's own terrain band, the drawing a deep page has, seeded by the page's
+    name. Not printed (theme.css)."""
+    topo = hook("topo")
+    return (f'<section class="band terrain-band case-terrain page-terrain"><div class="terrain">'
+            f'{topo.case_terrain("page:" + name)}</div></section>') if topo else ""
+
+
 def beliefs_page(site, projects):
     """Row S2 (13 Dec 2026): /beliefs/, "What I believe": site.toml [[beliefs]], each a `title` (the belief), a
     `text` (what it cost or where it showed) and, optionally, `from`, the id of the project it comes from, linked.
@@ -1565,9 +1578,20 @@ def beliefs_page(site, projects):
                f'data-from="{esc(pid)}">{esc(name_of(by_id[pid]))}</a></p>') if pid else ""
         return (f'<li><span class="letter value">{n:02d}</span><div><h3>{inline(x["title"])}</h3>'
                 f'<p>{inline(x["text"])}</p>{src}</div></li>')
-    body = ('<section class="band hero page-head"><h1 class="display">What I believe</h1></section>'
+    # row S4: the head has its orange word, the page its own terrain (topo.case_terrain, seeded by the page's name),
+    # and the first belief stands alone on an orange block
+    first, rest = (items[0], items[1:]) if items else (None, [])
+    lead = ""
+    if first:
+        pid = first.get("from", "")
+        src = (f'<p class="from"><span class="label">From</span> <a href="{root}work/{esc(pid)}/" '
+               f'data-from="{esc(pid)}">{esc(name_of(by_id[pid]))}</a></p>') if pid else ""
+        lead = (f'<section class="band block belief-lead"><span class="code">01</span>'
+                f'<p class="display">{inline(first["title"])}</p><p>{inline(first["text"])}</p>{src}</section>')
+    body = (f'<section class="band hero page-head"><h1 class="display">{thesis_html("What I believe")}</h1></section>'
+            + page_terrain("beliefs") + lead +
             f'<section class="band" id="beliefs"><h2>Beliefs <span class="r">{len(items):02d}</span></h2>'
-            f'<ol class="habits lessons">{"".join(item(n, x) for n, x in enumerate(items, 1))}</ol></section>')
+            f'<ol class="habits lessons">{"".join(item(n, x) for n, x in enumerate(rest, 2))}</ol></section>')
     title = " · ".join(x for x in ("What I believe", site.get("title", "")) if x)
     return page(site, title, site.get("thesis", ""), root, body, path="beliefs/", share=site_share(site, projects))
 
@@ -1758,7 +1782,10 @@ def about_page(site, projects, cv):
             if not isinstance(x.get(key), str) or not x[key].strip():
                 raise ValueError(f"site.toml: outside[{n}] has no {key}")
     outside = (f'<section class="band" id="outside"><h2>Outside work <span class="r">{len(rows_out):02d}</span></h2>'
-               + dl([(inline(x["title"]), inline(x["text"])) for x in rows_out], "outside") + '</section>') if rows_out else ""
+               '<ol class="habits lessons outside">'
+               + "".join(f'<li><span class="letter value">{n:02d}</span><div><h3>{inline(x["title"])}</h3>'
+                         f'<p>{inline(x["text"])}</p></div></li>' for n, x in enumerate(rows_out, 1))
+               + '</ol></section>') if rows_out else ""
     refs = references(site)
     band = ""
     if refs:
@@ -1766,7 +1793,8 @@ def about_page(site, projects, cv):
                        for r in refs)
         band = f'<section class="band" id="references"><h2>References <span class="r">{len(refs):02d}</span></h2>{arts}</section>'
     body = fill(template("about.html"), {
-        "name": esc(site.get("title", "")), "headline": keep_short(inline(a.get("headline", ""))), "bio": inline(a.get("bio", "")),
+        "name": thesis_html(site.get("title", "")), "terrain": page_terrain("about"),
+        "headline": keep_short(inline(a.get("headline", ""))), "bio": inline(a.get("bio", "")),
         "facts": dl(facts), "links": links, "repos": repos, "references": band, "outside": outside})
     title = " · ".join(x for x in ("About", site.get("title", "")) if x)
     return page(site, title, a.get("headline", "") or site.get("thesis", ""), root, body, path="about/",
@@ -1808,7 +1836,8 @@ def cv_page(site, cv, projects):
         names = "".join(f'<li><a href="{root}about/#references">{esc(r["name"])}</a></li>' for r in refs)
         referees = f'<section class="band" id="referees"><h2>Referees</h2><ul class="referees">{names}</ul></section>'
     body = fill(template("cv.html"), {
-        "name": esc(cv.get("name", "")), "headline": keep_short(inline(cv.get("headline", ""))), "facts": facts,
+        "name": thesis_html(cv.get("name", "")), "terrain": page_terrain("cv"),
+        "headline": keep_short(inline(cv.get("headline", ""))), "facts": facts,
         "summary": inline(cv.get("summary", "")), "roles": roles, "education": education,
         "certificates": col("Certificates", [c.get("name", "") for c in cv.get("certificate", [])]),
         "skills": col("Skills", cv.get("skills", [])), "languages": col("Languages", cv.get("languages", [])),

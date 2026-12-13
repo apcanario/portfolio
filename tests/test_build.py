@@ -212,7 +212,7 @@ class ContentIsData(TempDir):
         home = (self.tmp / "b" / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="work/rlx-copy/"', home)
         # not in site.toml's featured: it sits in the shorter list below
-        more = home.split('<ul class="more">', 1)[1]
+        more = home.split('<ul class="projects follow">', 1)[1]   # row S4: the following projects' own list
         self.assertIn('id="p-rlx-copy"', more)
 
     def test_home_follows_featured_order(self):

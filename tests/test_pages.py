@@ -229,7 +229,7 @@ class About(unittest.TestCase):
         for key in ("headline", "bio", "location", "education"):
             self.assertIn(build.inline(a[key]), self.html, key)
         self.assertIn(f'href="{a["linkedin"]}"', self.html)
-        self.assertIn(f"<h1 class=\"display\">{build.esc(SITE['title'])}</h1>", self.html)
+        self.assertIn(f"<h1 class=\"display\">{build.thesis_html(SITE['title'])}</h1>", self.html)   # row S4: one orange word
 
     def test_empty_contact_is_left_out(self):
         self.assertEqual(SITE["about"]["contact"], "")
@@ -427,7 +427,7 @@ class CVPage(unittest.TestCase):
 
     def test_not_in_the_project_list(self):
         home = read(self.out)
-        work = re.search(r'<section class="band" id="work">(.*?)</section>', home, re.S).group(1)
+        work = re.search(r'<section class="band[^"]*" id="work">(.*?)</section>', home, re.S).group(1)
         self.assertNotIn("cv/", work)
 
     def test_print_block(self):

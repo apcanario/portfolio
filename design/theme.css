@@ -302,18 +302,52 @@ main { display: block; }
   color: var(--hi-fg); background: var(--hi-bg); text-decoration: underline; text-underline-offset: 3px; }
 .project > a.live::after { content: " \2197"; position: static; transform: none; font: inherit; color: inherit;
   background: none; padding: 0; margin: 0; }
-@media (max-width: 767px) { .project.follow .line { display: none; } }
 @media (max-width: 767px) { .project > a.live { right: calc(var(--edge) + 56px); } }   /* left of the row's arrow */
 .links li.live a { display: inline-block; padding: var(--s1) var(--s2); background: var(--orange); color: var(--on-orange);
   text-decoration: none; }
 .reference footer .full, .quote footer .full { margin-left: var(--s2); font: 700 var(--t-label)/1.4 var(--mono);
   letter-spacing: .06em; text-transform: uppercase; }
-/* row S3: /about/ "Outside work": dl.outside, a title (label face) over its text, a rule between rows */
-dl.outside { margin: 0; max-width: var(--measure); }
-dl.outside dt { margin: 0; padding-top: var(--s3); border-top: var(--row-rule) solid var(--ink);
-  font: 700 var(--t-label)/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-dl.outside dt:first-child { border-top: 0; padding-top: 0; }
-dl.outside dd { margin: var(--s1) 0 var(--s3); }
+/* row S4 (13 Dec 2026): the home's Work band with leading and following projects (#work.leads, set when site.toml
+   `featured` leaves projects out). The leading ones are the full rows on a phone and three squares across from
+   768 px; under the bar "More work" (.more-head) the others follow (ul.projects.follow > li.project.follow): compact
+   rows on a phone (code and kind, a smaller name, the stat on one line, no `line`), smaller squares from 768 px,
+   three across, five from 1024 px. The grid's own stance square is not drawn here (the stance band shows to 1023 px).
+   Also: .page-terrain, a page's own terrain band (about, beliefs, CV; never printed); .belief-lead, the first belief
+   on an orange block; ol.outside, the about page's numbered list. */
+.band > .more-head { display: flex; justify-content: space-between; max-width: none; margin: 0 calc(var(--edge) * -1); padding: var(--s3) var(--edge) var(--s2);
+  border-top: var(--band-rule) solid var(--ink); border-bottom: var(--row-rule) solid var(--ink);
+  font: 700 var(--t-label)/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+#work.leads > .projects.follow { margin-top: 0; }
+@media (max-width: 767px) {
+  #work.leads > .projects:not(.follow) > .project:last-child { border-bottom: 0; }
+  .project.follow > a.live { top: var(--s2); }
+  .project.follow { padding-top: var(--s2); padding-bottom: var(--s2); }
+  .project.follow h3 { font-size: 30px; }
+  .project.follow .line { display: none; }
+  .project.follow .fact { margin-top: var(--s1); }
+  .project.follow .fact .value { font-size: 20px; }
+  .project.follow > a:not(.live)::after { font-size: 26px; top: var(--s2); }
+}
+@media (min-width: 768px) {
+  #work.leads { display: block; }
+  #work.leads > .projects { display: grid; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #work.leads > .stance-sq.in-grid { display: none; }
+  main:has(#work.leads) .stance-band { display: grid; }
+  .band > .more-head { margin: 0; padding: var(--s3) max(12px, 1.2vw) var(--s2); border-top: 0; }
+}
+@media (min-width: 1024px) {
+  main:has(#work.leads) .stance-band { display: none; }
+  #work.leads > .projects.follow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #work.leads > .projects:not(.follow) > .project:nth-child(n) { border-right-color: var(--ink); }
+  #work.leads > .projects:not(.follow) > .project:nth-child(3n) { border-right-color: transparent; }
+}
+@media (min-width: 1024px) { .band > .habits > li:last-child:nth-child(3n+2) { grid-column: span 2; } }   /* five in three columns: no empty cell */
+.belief-lead { padding-top: var(--s5); padding-bottom: var(--s5); }
+.belief-lead .code { display: block; margin-bottom: var(--s3); font: 700 var(--t-label)/1.4 var(--mono); letter-spacing: .12em; }
+.belief-lead .display { margin: 0 0 var(--s3); font-size: clamp(40px, 9vw, 96px); line-height: .92; max-width: 14em; }
+.belief-lead p { max-width: var(--measure); margin: 0 0 var(--s2); font-size: var(--t-lead); line-height: 1.35; }
+.belief-lead .from { font: 400 var(--t-label)/1.4 var(--mono); letter-spacing: .04em; }
+.belief-lead .from .label { margin-right: var(--s1); }
 /* row S1: the home's Pace band. .pace-lead: the day count and its sentence, as the stance band sets them, on the
    ground. ol.pace: one row per project (li > .code, svg > rect.b, .at); a bar that began before the window
    (li.earlier) is an outline. .pace-cap: its caption, in the flow (a .fig is a plate on a terrain). */
@@ -1418,6 +1452,7 @@ figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--
    ones by specificity), the bar is hidden, and the CV is set small and tight: reading text at 9.5 pt, labels at 8.5 pt, nothing smaller.
    Only custom properties are set here, no colour property, so tools/contrast.py still reads every colour. */
 @media print {
+  .page-terrain { display: none; }   /* row S4: a page's own terrain is for the screen */
   :root:root:root { --ground: #EFECE3; --ink: #161614; --quiet: #5E5B53; --hi-fg: #161614; --hi-bg: #FF5A1F;
     --stamp-fg: #161614; --stamp-bg: #FF5A1F; --x-edge: #161614; --pad: 0px; --gut: 0px; color-scheme: light; }
   @page { size: A4; margin: 11mm 13mm; }

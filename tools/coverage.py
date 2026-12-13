@@ -719,7 +719,6 @@ SITE_NOT_SHOWN = {
     "site.toml order": "an input: the order of the projects (build.display_order)",
     "site.toml featured": "an input: which projects the home lists (build.display_order)",
     "site.toml method_loop": "an input: which project's loop.json /method/ draws (its code heads the band)",
-    "site.toml lead": "a switch: how many of `featured` lead the home (row S2)",
     "site.toml hero_who": "a switch: the name and headline over the home's thesis (row S2)",
     "site.toml pace.since": "an input: the first day of the home's Pace window (the band's head shows it as a date)",
     "site.toml pace.until": "an input: the last day of the home's Pace window (the band's head shows it as a date)",

@@ -199,8 +199,10 @@ def built_site():
 
 def terrain_pages(pages):
     """The pages that carry a terrain: the home and each case's deep page (PLAN §6; row R3 keeps the brief to its length
-    limits, so its terrain is the deep page's). The briefs, /method/, /about/ and /cv/ have none."""
-    return {k: v for k, v in pages.items() if k == "index.html" or (k.startswith("work/") and "/deep/" in k)}
+    limits, so its terrain is the deep page's). Row S4 (13 Dec 2026): /about/, /beliefs/ and /cv/ carry their own
+    (build.page_terrain). The briefs and /method/ have none."""
+    return {k: v for k, v in pages.items() if k == "index.html" or (k.startswith("work/") and "/deep/" in k)
+            or k in ("about/index.html", "beliefs/index.html", "cv/index.html")}
 
 
 def built_ids():
@@ -385,15 +387,16 @@ class Weight(unittest.TestCase):
 
     def test_terrain_at_most_40_kb_per_page(self):
         pages = built_site()
-        for name in ("method/index.html", "about/index.html", "cv/index.html"):
+        for name in ("method/index.html",):
             self.assertNotIn('<svg class="topo', pages.get(name, ""), name)
         for name, text in terrain_pages(pages).items():
             terrain = sum(len(m.encode("utf-8")) for m in re.findall(r'<svg class="topo.*?</svg>', text, re.S))
             self.assertGreater(terrain, 0, name)
-            # row G1: the home draws one peak per featured project, so its budget is 8 kB a peak (40 kB at five)
+            # row G1: the home draws one peak per project, so its budget is 8 kB a peak (40 kB at five)
             limit = self.LIMIT
             if name == "index.html":
-                limit = max(self.LIMIT, self.PER_PEAK * len(build.load_toml(ROOT / "site.toml")["featured"]))
+                site = build.load_toml(ROOT / "site.toml")   # row S4: a peak per project, not per leading project
+                limit = max(self.LIMIT, self.PER_PEAK * len(build.load_projects(ROOT / "content", site)))
             self.assertLessEqual(terrain, limit, f"{name}: {terrain} bytes of terrain")
 
     def test_two_drawings_on_a_case_page_each_uncropped(self):
@@ -739,7 +742,7 @@ class Ringed(unittest.TestCase):
     def home_sets(self):
         site = build.load_toml(ROOT / "site.toml")
         real = build.terrain_input(build.load_projects(ROOT / "content", site))
-        self.assertEqual(len(real), len(site["featured"]))   # row G1: one peak per project, however many
+        self.assertGreaterEqual(len(real), len(site["featured"]))   # row G1: one peak per project, however many; row S4: `featured` is the leading ones
         return {"drawn": (real, drawn_home()), "fixture": (FIXTURE, topo.home_terrain(FIXTURE))}
 
     def test_every_peak_inside_a_closed_contour(self):

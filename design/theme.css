@@ -290,6 +290,24 @@ main { display: block; }
 .block .hi, .block .value, .block .fig-n, .block h1 em, .block .display em { color: var(--orange); background: var(--on-orange); }
 .stance-band { display: grid; grid-template-columns: auto 1fr; gap: var(--s4); align-items: end;
   padding-top: var(--s3); padding-bottom: var(--s3); }
+/* row S2 (13 Dec 2026). .hero > .who: the name and the headline over the home's thesis, in the label face.
+   .project > a.live: a row's second link, to the app itself; in the flow under the row on a phone, in the square's
+   bottom right corner from 768 px. .project.follow: a row after the leading ones; on a phone its line is left out.
+   .links li.live: the live link of a case page as an orange block. footer .full: a reference's link to its whole. */
+.hero > .who { margin: 0 0 var(--s3); font: 700 var(--t-label)/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.hero > .who .name::after { content: " /"; }
+.project > a.live { display: inline-block; width: auto; height: auto; padding: 0 4px;
+  position: absolute; top: var(--s3); right: var(--edge); margin: -4px 0 0;   /* on the code's line: no height added to the row */
+  font: 700 var(--t-label)/2 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--hi-fg); background: var(--hi-bg); text-decoration: underline; text-underline-offset: 3px; }
+.project > a.live::after { content: " \2197"; position: static; transform: none; font: inherit; color: inherit;
+  background: none; padding: 0; margin: 0; }
+@media (max-width: 767px) { .project.follow .line { display: none; } }
+@media (max-width: 767px) { .project > a.live { right: calc(var(--edge) + 56px); } }   /* left of the row's arrow */
+.links li.live a { display: inline-block; padding: var(--s1) var(--s2); background: var(--orange); color: var(--on-orange);
+  text-decoration: none; }
+.reference footer .full, .quote footer .full { margin-left: var(--s2); font: 700 var(--t-label)/1.4 var(--mono);
+  letter-spacing: .06em; text-transform: uppercase; }
 /* row S1: the home's Pace band. .pace-lead: the day count and its sentence, as the stance band sets them, on the
    ground. ol.pace: one row per project (li > .code, svg > rect.b, .at); a bar that began before the window
    (li.earlier) is an outline. .pace-cap: its caption, in the flow (a .fig is a plate on a terrain). */
@@ -491,6 +509,8 @@ main { display: block; }
      and the room under it goes to the rhythm (below) */
   .project > a::after { position: absolute; top: max(12px, 6cqi); right: max(12px, 6cqi); transform: none; font-size: 11cqi; }
   .project .code { grid-area: code; justify-self: start; margin: 0; }
+  .project > a.live { position: absolute; top: max(12px, 6cqi); right: calc(max(12px, 6cqi) + 11cqi + 14px); margin: 0;
+    line-height: 1.6; }   /* beside the arrow, on the code's line: the square's foot is the name's */
   .project .fact { grid-area: fact; margin: var(--sq-top) 0 0; }
   .project .fact .value { display: block; font-size: 15cqi; line-height: .8; }
   .project .fact .stat-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;

@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-12-13 · Row S2: who he is on the first screen, three cases lead, live links on every row, /beliefs/, four references (from Pedro, Personal Assistant chat: "Agree, but outside of the second brain app, all the others have public github pages where the apps are live, link them!!!!" and "here you have real references from colleagues and former bosses you can add!!!")
+
+- Models: Claude Fable 5.2, one chat, no agents, no fresh reviewer.
+- From the research of the same day (`docs/RESEARCH.md`, third table), Pedro agreed four changes and added two.
+- **First screen.** The home's hero carries the name and the about headline over the thesis (`site.toml` `hero_who = true`; `.hero > .who`).
+- **Three lead.** `site.toml` `lead = 3`: the first three of `featured` (second brain, Academy, grv) lead; the five after them carry the class `follow` and, on a phone, leave their `line` out (code, kind, name, stat and the live link stay). From 768 px the squares are as they were. This keeps Pedro's rule of 27 Nov (all on the home, one click away).
+- **Live links.** Every home row of a project that states `[links].live` has a second link, "Live", to the app itself (seven of eight; the second brain is private and has none). It sits on the code's line, left of the row's arrow, so no row grew. On a case page the Live link of the head is an orange block. This ends row R9's "one link per row", on Pedro's word.
+- **/beliefs/, "What I believe".** A new page and a fourth link in the bar. Six beliefs in `site.toml` `[[beliefs]]`, each drawn from a lesson or a call already on the site, each with the project it comes from. Pedro agreed the six in the chat. `tools/build.py` `beliefs_page`; no `[[beliefs]]`, no page and no link.
+- **References.** The four of `site.toml` are confirmed, on Pedro's word. Each shows one sentence, checked word for word against pedrocanario.info/recommendations, with the name, the role as that page gives it, the LinkedIn profile, and "In full" linking the whole text there (`full`). `text` may now be an excerpt when `full` is set. The home quotes Gary Jarvis; /about/ shows the four; /cv/ names them.
+- Decided: no "easier call refused" line was added to the three lead cases. Their notes record no refused alternative beyond what each call already says, and nothing is invented.
+- Rejected: the Live link under the stat (it added about 26 px a row and took the Work band past its ceiling in the browser test); the Live link in the square's foot (it ran over a long name).
+- Tests: the home row test allows the second link; the reference tests build an "all unconfirmed" copy of the data to prove an unconfirmed one reaches no page; the hero test allows the name line. `tools/coverage.py` accounts for the new fields and the new page.
+- Passed: `check.py`, `build.py`, `check.py --site site`, the fast suite, `verify.py` (21 pages, five widths, both themes, 0 failures), the browser tests of the home, method, about, CV, theme and sheets (121, the CV still prints on one A4). Not run: the browser tests of the case pages' passages and the pilot fixture. Looked at by the chat: home at 360, 412, 600 and 1280; /beliefs/, /about/ and a case page at 412. Shot: `docs/archive/2026-12-13-s2-shot-home-412-dark.png`.
+
 ## 2026-12-13 · Research only: portfolio sites, what reviewers do with them (from Pedro: "do further research on portfolio websites both from top thought leaders and insights from companies and recruiters to see what needs further work")
 
 - Models: Claude Fable 5.2, one chat (Personal Assistant Project), no agents.

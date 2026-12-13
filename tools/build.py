@@ -397,6 +397,7 @@ UI = (
     "Fig.", "Terrain. One peak per project. Height from commits, log scale.", "projects.", "Work",
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "Method", "About", "Location",
     "Education", "Pace", "days.", "Site",   # row S1: the Pace band
+    "What I believe", "Beliefs", "In full", "Live",   # row S2: /beliefs/, a reference's link to its whole, a live app
     # case: brief (rows R3, R7) and the tab bar
     "Case", "Case (end)", "Brief", "Me", "AI", "Stack", "State", "Who did what",
     "Deep dive", "Shots", "of", "shots", "Mockup", "parts", "words", "Contents",
@@ -521,13 +522,15 @@ def initials(title):
     return "".join(w[0] for w in title.split() if w[:1].isalpha()).upper()
 
 
-NAV = (("method/", "Method"), ("about/", "About"), ("cv/", "CV"))   # the bar's page links (PLAN §7)
+HAS_BELIEFS = False   # set by main(): site.toml has [[beliefs]] (row S2), so the bar links /beliefs/
+NAV = (("method/", "Method"), ("beliefs/", "Beliefs"), ("about/", "About"), ("cv/", "CV"))   # the bar's page links (PLAN §7)
 
 
 def nav_html(root, path):
     """The bar's links to /method/, /about/ and /cv/; the page the reader is on is marked aria-current."""
     cur = ' aria-current="page"'
-    return "".join(f'<a href="{root}{href}"{cur if path == href else ""}>{word}</a>' for href, word in NAV)
+    return "".join(f'<a href="{root}{href}"{cur if path == href else ""}>{word}</a>' for href, word in NAV
+                   if href != "beliefs/" or HAS_BELIEFS)
 
 
 def page(site, title, description, root, body, path="", share=""):
@@ -613,21 +616,26 @@ def thesis_html(text):
     return keep_short((esc(head) + " " if head else "") + f"<em>{esc(last)}</em>")
 
 
-def project_row(p, site, short_row=False):
+def project_row(p, site, short_row=False, follow=False):
     """A project's row on the home (row R9): code, name, kind, its `line` and its first stat, nothing else from the
     folder, in one link, to the brief; no second link (never to the deep page). Source order is code, kind, name,
     line, stat: the order a phone shows them (the kind on the code's line), so the order read is the order seen. A short row (a project left out of
     `featured`) shows the same five, smaller. A project with no case study: code, name, its commits."""
     c, pid = p["case"], esc(p["id"])
-    cls = "project-short" if short_row else "project"
+    cls = "project-short" if short_row else ("project follow" if follow else "project")
     if p["page"]:
         first = (c.get("stats") or [{}])[0]
         fact = (f'<p class="fact"><span class="value">{inline(first.get("value", ""))}</span> '
                 f'<span class="stat-label">{inline(first.get("label", ""))}</span></p>') if first else ""
         line = f'<p class="line">{inline(c["line"])}</p>' if c.get("line") else ""
+        # row S2 (13 Dec 2026, Pedro: "all the others have public github pages where the apps are live, link
+        # them"): a second link on the row, to the app itself, when the folder states [links].live
+        url = (c.get("links") or {}).get("live", "")
+        live = (f'<a class="live" href="{esc(url)}">Live</a>'
+                if isinstance(url, str) and url.startswith("https://") else "")
         return (f'<li class="{cls}" id="p-{pid}"><a href="work/{pid}/">'
                 f'<span class="code">{number(p)}</span><span class="kind">{esc(c.get("kind", ""))}</span>'
-                f'<h3>{esc(name_of(p))}</h3>{line}{fact}</a></li>')
+                f'<h3>{esc(name_of(p))}</h3>{line}{fact}</a>{live}</li>')
     # facts.json only: code, id, commit count, the fixed note, and the public repo when site.toml links repos
     n = commits_of(p)
     fact = (f'<p class="fact"><span class="value">{n}</span> <span class="stat-label">commits</span></p>'
@@ -764,7 +772,11 @@ def home(site, projects, topo):
                       f'<p class="stance"><span class="unit">projects.</span> {inline(site.get("stance", ""))}</p>'),
         "shown": f"{len(featured):02d} / {len(projects):02d}",
         "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
-        "projects": "".join(project_row(p, site) for p in featured),
+        "projects": "".join(project_row(p, site, follow=bool(site.get("lead")) and n >= site["lead"])
+                            for n, p in enumerate(featured)),
+        "who": (f'<p class="who"><span class="name">{esc(site.get("title", ""))}</span> '
+                f'<span class="headline">{inline(site["about"]["headline"])}</span></p>'
+                if site.get("hero_who") and site.get("about", {}).get("headline") else ""),
         "more": f'<ul class="more">{"".join(project_row(p, site, True) for p in others)}</ul>' if others else "",
         "totals": "".join(f'<li><span class="value">{n}</span> {w}</li>' for n, w in totals),
         "pace": pace_band(site, projects),
@@ -930,7 +942,7 @@ def check_https(p):
 
 
 def links_html(links):
-    return "".join(f'<li><a href="{esc(url)}">{esc(label_of(k))}</a></li>' for k, url in links.items()
+    return "".join(f'<li{" class=\"live\"" if k == "live" else ""}><a href="{esc(url)}">{esc(label_of(k))}</a></li>' for k, url in links.items()
                    if isinstance(url, str) and url.startswith("https://"))
 
 
@@ -1483,7 +1495,9 @@ def case_page(p, prev, nxt, topo, viz, site=None):
 def references(site):
     """The references that may be published: those with confirmed = true (H4: Pedro confirms each person and their
     current title). An unconfirmed one reaches no page. A confirmed one must carry its name, role, an https link and
-    its text in full; its `pull`, if any, must be the text's own words. Anything else stops the build."""
+    its text; its `pull`, if any, must be the text's own words. Row S2 (13 Dec 2026): `text` may be an excerpt when
+    `full` (https) links the whole recommendation; the page then shows "In full" beside the name. Anything else
+    stops the build."""
     out = []
     for n, r in enumerate(site.get("references", [])):
         if r.get("confirmed") is not True:
@@ -1492,6 +1506,8 @@ def references(site):
         for key in ("name", "role", "text", "link"):
             if not isinstance(r.get(key), str) or not r[key].strip():
                 raise ValueError(f"{where} is confirmed but has no {key}; a reference is shown in full")
+        if r.get("full") and not str(r["full"]).startswith("https://"):
+            raise ValueError(f"{where}: full is not https; PLAN §4: every link is https")
         if not r["link"].startswith("https://"):
             raise ValueError(f"{where}: link is not https; PLAN §4: every link is https")
         if r.get("pull") and " ".join(r["pull"].split()) not in " ".join(r["text"].split()):
@@ -1507,8 +1523,9 @@ def paras(text):
 
 def who_html(r):
     """A reference's name (linked to its profile) and role, each its own element, so the words stay the data's."""
+    full = f' <a class="full" href="{esc(r["full"])}">In full</a>' if r.get("full") else ""
     return (f'<footer><cite><a href="{esc(r["link"])}">{esc(r["name"])}</a></cite> '
-            f'<span class="role">{inline(r["role"])}</span></footer>')
+            f'<span class="role">{inline(r["role"])}</span>{full}</footer>')
 
 
 def home_quote(site):
@@ -1522,6 +1539,36 @@ def home_quote(site):
     return ('<section class="band" id="reference"><h2>References</h2>'
             f'<blockquote class="quote">{paras(words)}{who_html(r)}</blockquote>'
             '<p class="more-link"><a href="about/#references">About</a></p></section>')
+
+
+# ---------------------------------------------------------------- beliefs (row S2)
+
+def beliefs_page(site, projects):
+    """Row S2 (13 Dec 2026): /beliefs/, "What I believe": site.toml [[beliefs]], each a `title` (the belief), a
+    `text` (what it cost or where it showed) and, optionally, `from`, the id of the project it comes from, linked.
+    The list is set as the method's lessons are (ol.habits.lessons). No [[beliefs]], no page and no link in the bar."""
+    root = "../"
+    by_id = {p["id"]: p for p in projects}
+    items = site.get("beliefs", [])
+    for n, x in enumerate(items):
+        where = f"site.toml: beliefs[{n}]"
+        for key in ("title", "text"):
+            if not isinstance(x.get(key), str) or not x[key].strip():
+                raise ValueError(f"{where} has no {key}")
+        if x.get("from") and (x["from"] not in by_id or not by_id[x["from"]]["page"]):
+            raise ValueError(f"{where}: from = {x['from']!r} is not a project with a case study")
+
+    def item(n, x):
+        pid = x.get("from", "")
+        src = (f'<p class="from"><span class="label">From</span> <a href="{root}work/{esc(pid)}/" '
+               f'data-from="{esc(pid)}">{esc(name_of(by_id[pid]))}</a></p>') if pid else ""
+        return (f'<li><span class="letter value">{n:02d}</span><div><h3>{inline(x["title"])}</h3>'
+                f'<p>{inline(x["text"])}</p>{src}</div></li>')
+    body = ('<section class="band hero page-head"><h1 class="display">What I believe</h1></section>'
+            f'<section class="band" id="beliefs"><h2>Beliefs <span class="r">{len(items):02d}</span></h2>'
+            f'<ol class="habits lessons">{"".join(item(n, x) for n, x in enumerate(items, 1))}</ol></section>')
+    title = " · ".join(x for x in ("What I believe", site.get("title", "")) if x)
+    return page(site, title, site.get("thesis", ""), root, body, path="beliefs/", share=site_share(site, projects))
 
 
 # ---------------------------------------------------------------- method (row M1)
@@ -1779,10 +1826,11 @@ def build(root=ROOT, out=None):
     """Write the site to `out` (default root/site). Returns the list of page paths written."""
     root = pathlib.Path(root)
     out = pathlib.Path(out) if out else root / "site"
-    global ROOT
+    global ROOT, HAS_BELIEFS
     saved, ROOT = ROOT, root
     try:
         site = load_toml(root / "site.toml")
+        HAS_BELIEFS = bool(site.get("beliefs"))
         projects = load_projects(root / "content", site)
         topo, viz = hook("topo"), hook("viz")
 
@@ -1813,7 +1861,8 @@ def build(root=ROOT, out=None):
             written += [d / "index.html", d / "deep" / "index.html"]
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
         for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv)),
-                             ("cv", cv_page(site, cv, projects))):
+                             ("cv", cv_page(site, cv, projects)),
+                             *((("beliefs", beliefs_page(site, projects)),) if HAS_BELIEFS else ())):
             (out / slug_).mkdir()
             (out / slug_ / "index.html").write_text(html_, encoding="utf-8")
             written.append(out / slug_ / "index.html")

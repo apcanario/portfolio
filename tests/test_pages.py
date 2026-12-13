@@ -83,8 +83,14 @@ confirmed = true
 '''
 
 
+def unconfirm_all(text):
+    """Row S2 (13 Dec 2026): the four references of site.toml are confirmed. The rule that an unconfirmed one reaches
+    no page is tested on a copy of the data with each switched off."""
+    return text.replace("confirmed = true", "confirmed = false")
+
+
 def confirm_fixture(text):
-    return text + FIXTURE_REF
+    return unconfirm_all(text) + FIXTURE_REF
 
 
 class LeadFigure(unittest.TestCase):
@@ -110,12 +116,12 @@ class LeadFigure(unittest.TestCase):
 
 
 class Unconfirmed(unittest.TestCase):
-    """Today: every reference has confirmed = false, so none of their words reaches site/."""
+    """With every reference set to confirmed = false, none of their words reaches site/."""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.root, cls.out = build_in(cls.tmp.name)
+        cls.root, cls.out = build_in(cls.tmp.name, site_edit=unconfirm_all)
 
     @classmethod
     def tearDownClass(cls):
@@ -123,7 +129,8 @@ class Unconfirmed(unittest.TestCase):
 
     def test_all_references_unconfirmed_in_the_data(self):
         self.assertTrue(SITE.get("references"))
-        self.assertTrue(all(r.get("confirmed") is False for r in SITE["references"]))
+        site = tomllib.loads((self.root / "site.toml").read_text(encoding="utf-8"))
+        self.assertTrue(all(r.get("confirmed") is False for r in site["references"]))
 
     def test_no_reference_text_or_name_anywhere_in_site(self):
         blob = every_file_text(self.out)

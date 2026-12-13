@@ -719,6 +719,8 @@ SITE_NOT_SHOWN = {
     "site.toml order": "an input: the order of the projects (build.display_order)",
     "site.toml featured": "an input: which projects the home lists (build.display_order)",
     "site.toml method_loop": "an input: which project's loop.json /method/ draws (its code heads the band)",
+    "site.toml lead": "a switch: how many of `featured` lead the home (row S2)",
+    "site.toml hero_who": "a switch: the name and headline over the home's thesis (row S2)",
     "site.toml pace.since": "an input: the first day of the home's Pace window (the band's head shows it as a date)",
     "site.toml pace.until": "an input: the last day of the home's Pace window (the band's head shows it as a date)",
     "site.toml pace.site_started": "an input: where this site's own bar begins in the Pace band",
@@ -735,7 +737,7 @@ def site_rows(root=ROOT, site_dir=None):
     root = pathlib.Path(root)
     site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
     pages = {}
-    for name in ("", "method/", "about/", "cv/"):
+    for name in ("", "method/", "about/", "cv/", "beliefs/"):
         f = site_dir / name / "index.html"
         pg = Page()
         if f.exists():
@@ -762,7 +764,11 @@ def site_rows(root=ROOT, site_dir=None):
             if r.get("confirmed") is not True:
                 rows.append(("site.toml", path, "not shown", "confirmed = false: no reference is published before H4"))
                 continue
-            if m.group(2) == "link":
+            if m.group(2) == "full":
+                add("site.toml", path, value in pages["about/"].hrefs, "about/ href")
+            elif m.group(2) == "text" and not r.get("pull") and r.get("home"):
+                add("site.toml", path, text_on("", value) and text_on("about/", value), "home quote, about/ #references")
+            elif m.group(2) == "link":
                 add("site.toml", path, value in pages["about/"].hrefs, "about/ href")
             elif m.group(2) == "pull":
                 add("site.toml", path, text_on("", value), "home quote")
@@ -783,6 +789,10 @@ def site_rows(root=ROOT, site_dir=None):
                 "about/")
         elif path in ("pace.text", "pace.caption"):   # row S1: the home's Pace band
             add("site.toml", path, text_on("", value), "home #pace")
+        elif re.fullmatch(r"beliefs\[\d+\]\.(title|text)", path):   # row S2: /beliefs/
+            add("site.toml", path, text_on("beliefs/", value), "beliefs/")
+        elif re.fullmatch(r"beliefs\[\d+\]\.from", path):
+            add("site.toml", path, any(h.endswith(f"work/{value}/") for h in pages["beliefs/"].hrefs), "beliefs/ href")
         elif path == "method_note":   # row S1: the second line of /method/'s opening
             add("site.toml", path, text_on("method/", value), "method/ argument")
         elif path == "lessons" and value == []:   # row T2d: none moved yet; /method/ shows no band

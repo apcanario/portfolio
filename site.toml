@@ -5,6 +5,8 @@ thesis = "I build the tools I can't find."
 stance = "Built for me. Shared with the world for free, except the one that holds my life."   # Pedro, 27 Nov 2026: "Built for me. Shared with the world for free." (true of all five then). 12 Dec 2026: brain is private, so the clause was added in the Personal Assistant chat on his word ("Just do it"); his to reword
 order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx", "ram", "rdr", "brain"]   # brain stays last here: `featured` sets what a reader sees first; with brain first here the home terrain drops under its swell floor (docs/BACKLOG.md, X-swell)
 featured = ["brain", "academy", "groovebox", "rstr", "rlx", "wado-ryu", "ram", "rdr"]   # brain first (Pedro, 12 Dec 2026: "front and center of the portfolio")   # all on the home, one click away (Pedro, 27 Nov 2026); the grid takes any number (Pedro, 6 Dec 2026, row G1)
+lead = 3          # row S2 (13 Dec 2026): the first three of `featured` lead the home; the others follow, smaller on a phone (reviewers open three: docs/RESEARCH.md)
+hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
 method_note = "It's the job I do at work, at the size of one person: set the direction, write the brief, keep the reviewer independent, and cut what doesn't earn its place."   # row S1, 12 Dec 2026: the second line of /method/'s opening
 method_loop = "rstr"   # the project whose diagrams/loop.json /method/ draws: rstr, whose loop (thin main chat; builder, reviewer, fixer, viewer) is the current method of docs/RUN.md. rlx's is v1's. Any id with a loop.json.
 # What the process learned, on /method/ (row T2d): the lessons about the process that leave the case pages, each a
@@ -104,41 +106,75 @@ from = "rdr / decisions[1].text"
 # quote each). Pedro pastes each text before confirming; the build stops on a confirmed reference with no text.
 # `pull` is the line the home quotes, verbatim from `text` (the build checks it is a substring); `home = true` picks it.
 # The page lists four people; the row named three. The fourth is kept here for Pedro's call.
+# Row S2 (13 Dec 2026), on Pedro's word ("real references from colleagues and former bosses you can add"): the four
+# are confirmed. `text` is one sentence of each, checked word for word against pedrocanario.info/recommendations;
+# `full` links the whole text there (the page could not be copied whole from the build chat).
 [[references]]
 name = "Gary Jarvis"
 role = "Senior Vice President Product Management @ Körber Supply Chain Software"
 link = "https://www.linkedin.com/in/gary-jarvis-1b023119/"
-text = ""
-pull = "An extraordinary, authentic UX leader with unmatched passion for his craft."
+full = "https://www.pedrocanario.info/recommendations"
+text = "Pedro has had a direct impact on both the quality of our products and the efficiency of our teams."
 home = true
-confirmed = false
+confirmed = true
 
 [[references]]
 name = "Nathan Guideau"
 role = "Vice President Product Management @ Körber Supply Chain Software"
 link = "https://www.linkedin.com/in/nguideau/"
-text = ""
-pull = "he is a skilled, hands-on experience designer, a strong leader"
+full = "https://www.pedrocanario.info/recommendations"
+text = "I have deeply valued the things that Pedro has taught me about how to lead a team."
 home = false
-confirmed = false
+confirmed = true
 
 [[references]]
 name = "Frank D'Andrea"
 role = "Former Product Management Director @ Körber Supply Chain Software"
 link = "https://www.linkedin.com/in/frankdandrea/"
-text = ""
-pull = "He has my strongest recommendation."
+full = "https://www.pedrocanario.info/recommendations"
+text = "Pedro demonstrated remarkable leadership, growing and mentoring the team while delivering value early and consistently."
 home = false
-confirmed = false
+confirmed = true
 
 [[references]]
 name = "Filipe Lima"
 role = "Product Marketing Manager @ CodeSandbox"
 link = "https://www.linkedin.com/in/filipeslima/"
-text = ""
-pull = "I would work with him again in a heartbeat."
+full = "https://www.pedrocanario.info/recommendations"
+text = "I would work with him again in a heartbeat."
 home = false
-confirmed = false
+confirmed = true
+
+# What I believe, /beliefs/ (row S2, 13 Dec 2026; Pedro agreed the six on 13 Dec). Each is drawn from a lesson or a
+# call already on the site; `from` is the project it cost something in.
+[[beliefs]]
+title = "A strategy nobody can use is a slide deck."
+text = "So I build. Everything on this site started as a problem of mine and ended as something I use."
+
+[[beliefs]]
+title = "AI adds. The job is to subtract."
+text = "Ask an AI for a game and it gives you points, buttons and settings. I took them out until only the game was left."
+from = "rlx"
+
+[[beliefs]]
+title = "The builder never checks its own work."
+text = "Every unit of the Academy is checked by an agent that never saw it written. The first audit failed 23 of 91 sampled claims. That number made the rule."
+from = "academy"
+
+[[beliefs]]
+title = "A check that was skipped is a check that failed."
+text = "I closed a task with its font checks never run. Nothing warned me. A skipped check fails quietly."
+from = "rstr"
+
+[[beliefs]]
+title = "A checker verifies the spec. My eyes verify the product."
+text = "A page passed every check and failed on sight. For anything visual, my look belongs before the release, not after."
+from = "academy"
+
+[[beliefs]]
+title = "Write the stop rule before the loop starts."
+text = "An agent loop on a paid resource needs its scope and its stop condition written first. I learned it from a loop that had neither."
+from = "rlx"
 
 # The home's Pace band (row S1, 12 Dec 2026; Pedro: the speed and the spread, built while still working, "first and
 # foremost"). `since` is the first commit of the first of the run (grv, 22 Nov 2026); `until` the day the claim was

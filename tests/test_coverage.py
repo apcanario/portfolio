@@ -515,20 +515,23 @@ class Pages(unittest.TestCase):
         for pid in OLD_CASES:
             row = re.search(rf'<li class="project[^"]*" id="p-{re.escape(pid)}">(.*?)</li>', self.home, re.S).group(1)
             case = tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))
-            self.assertEqual(re.findall(r'<a\b[^>]*href="([^"]*)"', row), [f"work/{pid}/"], pid)
+            live = (case.get("links") or {}).get("live")   # row S2: a second link, to the app itself, when stated
+            self.assertEqual(re.findall(r'<a\b[^>]*href="([^"]*)"', row), [f"work/{pid}/"] + ([live] if live else []), pid)
             self.assertNotIn("deep/", row, pid)
             p = Texts()
             p.feed(row)
             shown = [coverage.norm(t) for _, t in p.out if t.strip()]
             stat = case["stats"][0]
             want = [None, case["kind"], case["name"], case["line"], stat["value"], stat["label"]]
+            if live:
+                want.append("Live")
             self.assertEqual(len(shown), len(want), f"{pid}: {shown}")
             self.assertRegex(shown[0], r"^\d\d / \d\d$", pid)    # the code, computed
             for got, exp in zip(shown[1:], want[1:]):
                 self.assertEqual(got, coverage.norm(coverage.plain(exp)), pid)
 
     def test_thesis_has_one_orange_word_of_its_own(self):
-        h1 = re.search(r'<section class="band hero">\s*<h1 class="display">(.*?)</h1>', self.home, re.S).group(1)
+        h1 = re.search(r'<section class="band hero">\s*(?:<p class="who">.*?</p>)?<h1 class="display">(.*?)</h1>', self.home, re.S).group(1)
         self.assertEqual(len(re.findall(r"<em>", h1)), 1)
         # the words are the data's; only a one-letter word's space is a no-break one (build.keep_short)
         self.assertEqual(re.sub(r"</?em>", "", h1).replace("\u00a0", " "), build.esc(self.site["thesis"].replace("*", "")))

@@ -243,7 +243,9 @@ class About(unittest.TestCase):
         self.assertIs(SITE["about"]["name_employer"], False)
         company = build.employer(CV)
         self.assertTrue(company)
-        self.assertNotIn(company, self.html)
+        # 13 Dec 2026, on Pedro's word: a referee's role names their company; the switch governs his own text
+        own = re.sub(r'<section class="band" id="references">.*?</section>', "", self.html, flags=re.S)
+        self.assertNotIn(company, own)
         self.assertNotIn(">Employer<", self.html)
         with tempfile.TemporaryDirectory() as tmp:
             _, out = build_in(tmp, site_edit=lambda t: t.replace("name_employer = false", "name_employer = true"))

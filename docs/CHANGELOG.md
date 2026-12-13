@@ -1,5 +1,11 @@
 # Portfolio: changelog
 
+## 2026-12-13 · References in full, company named Infios (from Pedro: "Change to new company name, infios. Full references attached. With everyone's links")
+
+- Models: Claude Fable 5.2, one chat, no agents.
+- `site.toml` `[[references]]`: each `text` is now the whole recommendation, typed word for word from Pedro's nine screenshots of pedrocanario.info/recommendations; the `full` links are gone (the whole text is on /about/). The three Körber roles read "@ Infios"; inside a text the company's name stays as its author wrote it. The LinkedIn links are the four Pedro sent, unchanged. The home quotes Gary Jarvis: "But he isn’t just a theorist, he executes very well."
+- Passed: `check.py`, `build.py`, `check.py --site site`, the fast suite, `verify.py`, the browser tests of the pages (the CV still prints on one A4).
+
 ## 2026-12-13 · Row S2: who he is on the first screen, three cases lead, live links on every row, /beliefs/, four references (from Pedro, Personal Assistant chat: "Agree, but outside of the second brain app, all the others have public github pages where the apps are live, link them!!!!" and "here you have real references from colleagues and former bosses you can add!!!")
 
 - Models: Claude Fable 5.2, one chat, no agents, no fresh reviewer.

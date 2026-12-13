@@ -107,32 +107,47 @@ from = "rdr / decisions[1].text"
 # `pull` is the line the home quotes, verbatim from `text` (the build checks it is a substring); `home = true` picks it.
 # The page lists four people; the row named three. The fourth is kept here for Pedro's call.
 # Row S2 (13 Dec 2026), on Pedro's word ("real references from colleagues and former bosses you can add"): the four
-# are confirmed. `text` is one sentence of each, checked word for word against pedrocanario.info/recommendations;
-# `full` links the whole text there (the page could not be copied whole from the build chat).
+# are confirmed. `text` is each recommendation in full, word for word from Pedro's screenshots of
+# pedrocanario.info/recommendations (13 Dec 2026). The company in each `role` is Infios, its name today (Pedro, 13 Dec:
+# "Change to new company name, infios"); inside a text the name stays as its author wrote it.
 [[references]]
 name = "Gary Jarvis"
-role = "Senior Vice President Product Management @ Körber Supply Chain Software"
+role = "Senior Vice President Product Management @ Infios"
 link = "https://www.linkedin.com/in/gary-jarvis-1b023119/"
-full = "https://www.pedrocanario.info/recommendations"
-text = "Pedro has had a direct impact on both the quality of our products and the efficiency of our teams."
+text = """I’m writing to highly recommend Pedro Canario. An extraordinary, authentic UX leader with unmatched passion for his craft. I’ve had the privilege of working alongside Pedro at Koerber for 2.5 years, and his impact has been transformative not only on the product but across the entire organization.
+
+What stands out most about Pedro is his deep commitment to his craft, creating meaningful, user-centred experiences. But his passion for UX goes beyond simply design — he is a true evangelist for user experience, consistently advocating for the voice of the user in every conversation. His passion also ensures his influence extends across teams, from product and engineering to marketing and sales. Leading and inspiring, rallying cross-functional teams toward a shared vision.
+
+But he isn’t just a theorist, he executes very well. Pedro has had a direct impact on both the quality of our products and the efficiency of our teams, as he bridges the gap between design, development, and business objectives with ease.
+
+I can’t recommend Pedro highly enough. He is an authentic, passionate leader who will bring incredible value to any organization. If you would like to discuss their work further, please don’t hesitate to contact me."""
+pull = "But he isn’t just a theorist, he executes very well."
 home = true
 confirmed = true
 
 [[references]]
 name = "Nathan Guideau"
-role = "Vice President Product Management @ Körber Supply Chain Software"
+role = "Vice President Product Management @ Infios"
 link = "https://www.linkedin.com/in/nguideau/"
-full = "https://www.pedrocanario.info/recommendations"
-text = "I have deeply valued the things that Pedro has taught me about how to lead a team."
+text = """I am thrilled to recommend Pedro Canario. I’ve had the pleasure of working with Pedro for the last four years. Working closely together to ensure that the fundamental building blocks of our new Platform experience not only look great but are also easy to use, portable, and accessible.
+
+While Pedro is certainly a skilled UX designer, he differentiates himself in the world of software experience design thanks to his encompassing view of user interactions and workflows within a system. Pedro has helped my department define user requirements for scenarios as wide-ranging as the creation of a full-stack developer platform, a ground-up rebuild of our home page experience, and a reworking of our configuration workflows.
+
+In addition to his ability to execute, Pedro has also been a supportive peer in our product leadership group. I have deeply valued the things that Pedro has taught me about how to lead a team, and the challenging management situations that he has put in extra hours to help me address. In times where I have been shorthanded due to recruiting challenges or project reprioritization, Pedro has jumped in and helped me tackle product management and ownership tasks like user story definition, gathering stakeholder feedback, and tracking status of key initiatives. As such, I have seen Pedro become the “full package” – he is a skilled, hands-on experience designer, a strong leader, and knowledgeable on product management and product led growth practices.
+
+Please do not hesitate to reach out if you would like to discuss further."""
 home = false
 confirmed = true
 
 [[references]]
 name = "Frank D'Andrea"
-role = "Former Product Management Director @ Körber Supply Chain Software"
+role = "Former Product Management Director @ Infios"
 link = "https://www.linkedin.com/in/frankdandrea/"
-full = "https://www.pedrocanario.info/recommendations"
-text = "Pedro demonstrated remarkable leadership, growing and mentoring the team while delivering value early and consistently."
+text = """I had the pleasure of working with Pedro Canário at Körber Supply Chain, where he was our first UX hire as we expanded our design team into Portugal. From the start, Pedro demonstrated remarkable leadership, growing and mentoring the team while delivering value early and consistently. His thoughtful approach to user experience not only enhanced our products but also established a design language that will shape the company’s future.
+
+Pedro’s ability to align user needs with business goals resulted in innovative and intuitive solutions with a global impact. He is a dedicated leader, a hard-working colleague, and a thoughtful mentor who fosters collaboration and creativity. I wholeheartedly recommend Pedro, confident that he will continue to make significant contributions wherever he goes.
+
+He has my strongest recommendation."""
 home = false
 confirmed = true
 
@@ -140,8 +155,7 @@ confirmed = true
 name = "Filipe Lima"
 role = "Product Marketing Manager @ CodeSandbox"
 link = "https://www.linkedin.com/in/filipeslima/"
-full = "https://www.pedrocanario.info/recommendations"
-text = "I would work with him again in a heartbeat."
+text = "I worked with Pedro at Jscrambler before and during their Series A round, scaling Product, Marketing and Design. Pedro became a source of guidance for these teams and proactively led the Marketing team in defining and growing the go-to-market strategy. He is an active listener, sharp strategist, and fervent team player. I would work with him again in a heartbeat."
 home = false
 confirmed = true
 

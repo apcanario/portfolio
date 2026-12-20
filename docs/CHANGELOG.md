@@ -1,5 +1,15 @@
 # Portfolio: changelog
 
+## 2026-12-20 · Row W1, the texts drafted (out of sequence, on Pedro's word; nothing built or published)
+
+- Models: Claude Opus 5.5, one chat, no agents (his order: this chat does the writing itself).
+- Read: `docs/RUN.md`, `docs/NARRATIVE.md`, `docs/TONE.md`, `docs/reference/2026-12-20-pedro-on-the-suite.md`.
+- Drafted, each with the words it came from: `docs/archive/2026-12-20-W1-texts-draft.md`. Home: thesis and stance kept (the stance counts all nine projects; the suite is five); a new "One suite" band under Work, from his 21:48 and 21:52 words. Cases: one sentence each for grv (`result`), rdr (`result`), rstr (`use`), esc (`next`); rlx unchanged (its `use` already says it, and the home band carries "games").
+- Decided: anxiety is said only in esc's `why`; the home and the other four cases leave out "anxiety", "panic" and "stress" (his limit of 22:04). The suite sentences go in different fields so that no two cases close the same way (TONE rule 8).
+- Rejected: the suite in the stance (wrong scope: nine projects); the suite line in the Work band head or the short list (grv is featured, the other four are in the short list, so neither place holds all five); one sentence pasted into each `result` (a template).
+- Waiting on Pedro: his read of each text. The home band needs a build change (an optional `[suite]` table) after he agrees. The case sentences land in each project's repo, one repo per chat.
+- Not run: no check, build or test (no code or content changed).
+
 ## 2026-12-20 · Row W1 written: the home and the case studies from Pedro's dictation (nothing built)
 
 - Models: Claude Fable 5.2, the same Learning Project chat, no agents.

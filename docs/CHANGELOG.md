@@ -1,5 +1,16 @@
 # Portfolio: changelog
 
+## 2026-12-20 · esc joins the site as the ninth project, and Pedro's words on the suite are saved (from Pedro: "Let's get the portfolio page ready for this one", "use this text and save it")
+
+- Models: Claude Fable 5.2, one chat in the Learning Project, no agents. Not a row of the backlog: his direct order in the chat that built esc 0.26 and its case folder.
+- **Source.** `sources.toml`: `esc`, `apcanario/esc`, `main`, `portfolio`. `site.toml` `order`: `esc` after `rdr`, before `brain`. `featured` is not changed: esc is in the short list on the home. Its pages: `/work/esc/` and `/work/esc/deep/`.
+- **Folder.** Written in `apcanario/esc` (commit `703ee50`) to `docs/CONTRACT.md` in the new shape and fetched by `tools/fetch.py`. The fetch also refreshed the git facts of the other fetched projects.
+- **The passage.** `docs/NARRATIVE.md` has esc's `why`. Against rule 7 on his order: he asked the chat to extract it from his dictated words. It is his sentences, cut and joined, two word orders changed, and marked there as not yet agreed word for word. It does not say what the AI's part was (rule 6).
+- **His words.** `docs/reference/2026-12-20-pedro-on-the-suite.md`: two dictated statements, word for word, on how he uses esc, why, and what all the apps are for (a suite of creative tools with no goal, free, also for decompression). Saved as source text for the rewrite of the home and the other pages that he said he will ask for. No page was reworded now.
+- Passed: `check.py` (nine folders, 0 errors, 0 warnings), `build.py`, `check.py --site site`, the fast suite (382 tests, 61 skipped). Not run: the browser tests and `verify.py` (no change to `tools/`, `design/` or `templates/`).
+- Looked at by the chat: the esc brief and deep page at 412 px, dark: `docs/archive/2026-12-20-esc-brief-412-dark.jpg`, `docs/archive/2026-12-20-esc-deep-412-dark.jpg`. The brief is 1,658 px high at 412 (limit 2,600).
+- Looked at once: the home at 412 px, dark; the terrain shows nine peaks and the count says 09. Not checked: the home at the other widths; whether the story reads as his.
+
 ## 2026-12-13 · Row S5: the project's name is the headline of a square, the Pace band moves under the work, and the about texts are rewritten (from Pedro: "Why are the minutes and commits the headlines and not the project titles? That sounds like I'm selling speed. Not what i want. The text in the about page, especially hobbies, sounds SO AI GENERATED")
 
 - Models: Claude Fable 5.2, one chat, no agents.

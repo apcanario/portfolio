@@ -52,6 +52,10 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 
 > For a while now I've been gathering this database of myself, on purpose: a second brain I could hand some of my secondary executive function to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it; I fed it the answers.
 
+**esc** (Pedro's words of 20 Dec 2026, 16:21 and 21:48, cut and joined by the Learning Project chat on his order, "you can try to extract it from this"; changed only: "anxiety attacks or panic attacks" to "anxiety or panic attacks", "usually are" to "are usually". Not yet agreed word for word: his to change. It does not say what the AI's part was, rule 6)
+
+> I listen to a lot of handpan music when I'm having anxiety or panic attacks. I wanted something free and always available that I could use for those moments. Apps like these are usually expensive, and they shouldn't be.
+
 ## What it changes
 
 - `why` was one sentence, the problem, shown on the deep page. It becomes the opening passage and leads both case pages (rows N1, N2).

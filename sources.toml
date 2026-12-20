@@ -1,7 +1,7 @@
 # Which projects feed the site, in no particular order (site.toml sets the order).
 # tools/fetch.py reads each repo's git facts into content/<id>/facts.json on every run.
 # When a repo has a portfolio/ folder at `path`, that folder replaces content/<id>/.
-# Until it does, content/<id>/ is edited here. All five repos are public: no token.
+# Until it does, content/<id>/ is edited here. All fetched repos are public: no token.
 
 [[source]]
 id = "groovebox"
@@ -42,6 +42,12 @@ path = "portfolio"
 [[source]]
 id = "rdr"
 repo = "apcanario/rdr"          # public; added 8 Dec 2026 on Pedro's word
+ref = "main"
+path = "portfolio"
+
+[[source]]
+id = "esc"
+repo = "apcanario/esc"          # public; added 20 Dec 2026 on Pedro's word ("Let's get the portfolio page ready for this one")
 ref = "main"
 path = "portfolio"
 

@@ -3,7 +3,7 @@ url = "https://apcanario.github.io/portfolio/"   # the Pages URL: og:url and og:
 thesis = "I build the tools I can't find."
 # The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
 stance = "Built for me. Shared with the world for free, except the one that holds my life."   # Pedro, 27 Nov 2026: "Built for me. Shared with the world for free." (true of all five then). 12 Dec 2026: brain is private, so the clause was added in the Personal Assistant chat on his word ("Just do it"); his to reword
-order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx", "ram", "rdr", "brain"]   # brain stays last here: `featured` sets what a reader sees first; with brain first here the home terrain drops under its swell floor (docs/BACKLOG.md, X-swell)
+order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx", "ram", "rdr", "esc", "brain"]   # brain stays last here: `featured` sets what a reader sees first; with brain first here the home terrain drops under its swell floor (docs/BACKLOG.md, X-swell)
 featured = ["brain", "academy", "groovebox"]   # 13 Dec 2026 (row S4): three lead the home as full rows and squares; every other project follows in the short list under them, still on the home, one click away (Pedro, 27 Nov). Before: all eight at one level
 hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
 method_note = "It's the job I do at work, at the size of one person: set the direction, write the brief, keep the reviewer independent, and cut what doesn't earn its place."   # row S1, 12 Dec 2026: the second line of /method/'s opening

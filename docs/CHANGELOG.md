@@ -6,6 +6,7 @@
 - Pedro asked whether his dictated words were saved so that a new chat can pull from them for the home and the other cases. They were saved (`docs/reference/2026-12-20-pedro-on-the-suite.md`), but no row pointed a new chat at them. Row W1 now does, with his orders quoted. Bundle 23 stays next.
 - His limit, added to the row and to the reference file: "I don't have to hide my anxiety. Shit happens. I just don't want to make that my whole personality."
 - He read esc's `why` and `use`: "That's fine." `docs/NARRATIVE.md` says so.
+- Row W1 named Fable for the writing; Pedro asked whether Opus can do it. The row now says Opus 5.5 or Fable.
 - No page changed.
 
 ## 2026-12-20 · esc joins the site as the ninth project, and Pedro's words on the suite are saved (from Pedro: "Let's get the portfolio page ready for this one", "use this text and save it")

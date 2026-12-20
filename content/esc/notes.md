@@ -124,3 +124,4 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-20: "done" and "next" made raised on his order (0.27). Caught by Pedro on the phone, not by any agent: a sunk idle button looked like a chosen chip.
 - 2026-12-20: P1, the case folder. Pedro dictated how he uses it and why, and then what all his apps are for: "tools of creativity without a specific goal", made "to be present in the moment", a suite where "at least one" may reach somebody. Both statements are saved word for word in `portfolio/why.md`.
 - 2026-12-20: P1, a rule changed by its owner: no chat was to write `why` or `use`. He asked the chat to extract both from his words. They are his sentences, cut; the changed words are listed, and both wait for his approval.
+- 2026-12-20: Pedro on the two lines that name his anxiety in public: "That's fine. I don't have to hide my anxiety. Shit happens. I just don't want to make that my whole personality."

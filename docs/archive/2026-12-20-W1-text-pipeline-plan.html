@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text pipeline plan</title>
+<meta name="claude:search" content="A plan for turning dictated speech into site text and reviewing it, built from open-source agent skills. A dark, phone-first page with six numbered steps, the skill used at each step, the rules that override them, and the skills that were rejected. A writing workflow or editorial pipeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0c;--card:#131316;--ink:#f2f0ec;--mute:#b8b4ad;--red:#ff6b6b;--or:#f4a261;--tl:#2a9d8f;--bl:#457b9d;--vi:#9b5de5;--ye:#e9c46a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:34px;line-height:1.05;margin:0 0 14px;font-weight:700}
+h2{font-size:22px;line-height:1.15;margin:40px 0 12px}
+p{margin:0 0 12px}
+.m{font-family:"Space Mono",monospace;font-size:13px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:0 0 12px}
+code{font-family:"Space Mono",monospace;font-size:13px;overflow-wrap:anywhere;color:var(--ye)}
+a{color:var(--or)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+
+<style>.lead{color:var(--mute);font-size:17px}.flow{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 4px}.flow span{flex:1 1 30%;padding:10px 8px;border-radius:10px;font:700 13px/1.25 "Space Mono",monospace;color:#0a0a0c}</style>
+<h1>Dictation to page: six steps, four borrowed skills and one of our own</h1>
+<p class="lead">Each step does one job, so no step can invent text that a later step then makes sound right. Your words stay yours at every step (NARRATIVE rule 7). The AI's words are marked until you agree them.</p>
+<div class="flow">
+<span style="background:var(--red)">0 Voice guide</span><span style="background:var(--or)">1 Clean dictation</span><span style="background:var(--ye)">2 Cut and join</span>
+<span style="background:var(--tl)">3 Fresh review</span><span style="background:var(--bl);color:#fff">4 You read</span><span style="background:var(--vi);color:#fff">5 Learn</span>
+</div>
+<p class="m" style="color:var(--mute)">Researched 20 Dec 2026. I read each skill's SKILL.md itself, not its listing. All four are MIT.</p>
+
+<style>.st{border-left:4px solid var(--c)}.st h3{margin:0 0 6px;font-size:18px}.st .k{font:700 13px "Space Mono",monospace;color:var(--c)}.st ul{margin:6px 0 0;padding-left:18px}.st li{margin:0 0 4px}</style>
+<h2>The steps</h2>
+<div id="steps"></div>
+
+<style>.ov li{margin:0 0 8px}</style>
+<h2>Your rules win over every skill</h2>
+<div class="card"><ul class="ov" style="margin:0;padding-left:18px">
+<li><b>No added facts.</b> humanizer's edit step 2 lets it add a fact that the draft doesn't contain. We switch that off: an addition is a question to you, never a sentence.</li>
+<li><b>No auto-fix loops.</b> Reviewers report. Only the drafter changes text, and only from the flags it accepts.</li>
+<li><b>Guide examples stay in the guide.</b> Ghostwriter writes made-up examples in your style. They teach the drafter and never go on a page.</li>
+<li><b>Anxiety once.</b> Your limit of 20 Dec goes into the voice guide's don't-list: said in esc, nowhere else.</li>
+<li><b>TONE.md and NARRATIVE.md stay in force.</b> The skills read them as the project's rules. Where they conflict, the project file wins.</li>
+</ul></div>
+
+<style>.rj{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.rj div{background:var(--card);border-radius:12px;padding:12px 14px}.rj b{color:var(--red)}</style>
+<h2>Rejected, and why</h2>
+<div class="rj" id="rej"></div>
+
+<h2>Where it lives</h2>
+<div class="card">
+<p>Pinned copies, each with its licence, in <code>.claude/skills/</code> of the portfolio repo, so every portfolio chat clones them. The voice guide belongs to the vault (<code>about-me/</code>). This project may only write to <code>learning/</code>, <code>apps/</code> and <code>inbox/</code>, so the guide goes in as an inbox note for you to move. Other repos (Academy, the apps) take the same skills once the pipeline has run once here.</p>
+<p style="margin:0">Cost: steps 0 and 5 are rare. Step 3 is one fresh Opus agent per batch of texts, not one per text.</p>
+</div>
+
+<h2>Not read, so not planned on</h2>
+<div class="card"><p style="margin:0">notque's <code>voice-calibrator</code> (a voice profile with a scoring script), doodledood's <code>human-writing</code> in full, and Ghostwriter's reference files, except their names. Your Gmail sent mail is also a possible corpus for step 0. That one is your call, for privacy.</p></div>
+
+<script>{
+const S=[
+["--red","0 · once, then on demand","Build a voice guide from your own words","joshferrara/ghostwriter, Generate mode",
+["Corpus: only your words. That means your <code>use</code> lines, the dictations in <code>docs/reference/</code> and lines you typed in chats. Nothing a chat wrote, even if you approved it.","Output: <code>voice.md</code>, with your rhythm, openings, the words you use and the ones you never use, and a don't-list.","It is the right base because it keeps your guide primary and treats humanizer only as a second cleanup pass."]],
+["--or","1 · every dictation","Clean the transcript, mechanically","lyndonkl/claude, spoken-draft-cleanup",
+["It cuts fillers and false starts and puts back punctuation and paragraphs. Nothing else.","A likely speech-to-text error is flagged <code>[?: …]</code> and never fixed silently. Example: “Radar” → rdr.","It writes a log of every change. The cleaned text is saved under <code>docs/reference/</code> next to the raw one."]],
+["--ye","2 · every text","Cut and join into page text","Our own skill, cut-and-join (new)",
+["I found no skill that tags each sentence with where it came from, so we write one. It follows the same idea as your podcast <code>script</code> skill, where every line is marked with its origin.","Each sentence is either yours (with its source line) or mine (marked). My words fill only gaps the page needs, written in the voice guide's style.","It runs inside NARRATIVE and TONE: one experience mention per project, no template, anxiety only in esc."]],
+["--tl","3 · every batch","Review by an agent that didn't draft","humanizer (review-only) · slop-detector · voice-check",
+["humanizer: 26 AI patterns, such as one-line closers, sayings that sound deep and not-X-but-Y. Those are exactly what reads robotic on the site now.","slop-detector: 10 signatures, each reported clean, flagged, n/a or unassessed, so a skipped check can't pass quietly.","voice-check: every flag cites a line of <code>voice.md</code>, and it never adds facts. Output is flags with locations. It never rewrites (the advisory-edit stance)."]],
+["--bl","4 · every batch","You read: text, source, flags","The table you got tonight, plus the flags",
+["For each text: the final wording, the words it came from, what is mine, and what the reviewer flagged and how it was settled.","You agree or veto word for word. Only after that is it built and published."]],
+["--vi","5 · after each read","Feed your edits back","Ghostwriter update mode, and tools/check.py",
+["Each change you make to a text goes back into <code>voice.md</code>, so the next draft needs fewer.","The don't-list becomes a regex check in <code>tools/check.py</code> (the pattern voice-check uses), so the build stops on a banned phrase. TONE.md's word list joins it."]]
+];
+document.getElementById('steps').innerHTML=S.map(([c,k,t,s,l])=>`<div class="card st" style="--c:var(${c})"><div class="k">${k}</div><h3>${t}</h3><div class="m" style="color:var(--mute)">${s}</div><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+const R=[
+["doodledood <code>write</code> loop","It writes from your context and auto-fixes until its reviewer is clean. Two problems: it rewrites without asking you, and its principles include “embrace imperfection”, which manufactures flaws."],
+["claudskills <code>dictation-cleanup</code> (paid)","Its deepest level restructures passages and adds sensory detail where the dictation was vague. That invents text."],
+["<code>voice-refine</code>","It turns dictation into prompts for an AI, not into prose."],
+["lyndonkl's whole set (274 skills)","It is wired to that author's own vault, voice profile and Substack. We take three of its skills, not the set."],
+["humanizer alone","It edits finished prose. Nothing in it handles raw dictation or tracks where each sentence came from."]
+];
+document.getElementById('rej').innerHTML=R.map(([a,b])=>`<div><b>${a}</b><br>${b}</div>`).join('');
+}</script>
+</main></body></html>

@@ -6,6 +6,12 @@ His order for it: "you can take any of this that you want for the actual portfol
 
 No page uses it yet, except the esc case (`why` and `[outcome].use`, cut from the first statement). It is source text for a later rewrite of the home and the other pages. `docs/NARRATIVE.md` rule 7 stands: a passage is his words or agreed by him.
 
+## 22:04, the limit (his words, typed)
+
+> I don't have to hide my anxiety. Shit happens. I just don't want to make that my whole personality.
+
+The row that uses this file: W1 in `docs/BACKLOG.md`.
+
 ## 21:48, how he uses esc and why
 
 > I mean, how I use it and the why, you can try to extract it from this, right? I listen to a lot of handpan music when I'm having anxiety attacks or panic attacks, and I do a lot of breath work. And I also try to use visualization techniques, and basically try to, if I have a screen on me, look at abstract moving pictures so that I can refocus myself, or if I have something in my hands that I can fidget with, I use that. And so this is just another tool like Radar and the Groovebox and Raster. It's just another tool in what I hope to be in the future, an arsenal of tools that I can release free to the public that people can use for actual stuff like making music or making images and making art, but also that can work for people who want to decompress and relax or actively get away from a stressful or panic or anxiety inducing situation. And by doing so, level out the playing field on what is currently dominated by pay-to-play apps that, although they are very good and very scientifically driven, are still very expensive for a lot of people. And I really want to make something that works for me, and by doing so, hopefully share that with other people that can then use it for their own. And because not everybody is like me, hopefully if I make enough apps that are different enough in their approach, eventually I'll have a suite of apps that will probably have at least one that can reach somebody, right?

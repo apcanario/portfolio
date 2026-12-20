@@ -1,5 +1,16 @@
 # Portfolio: changelog
 
+## 2026-12-20 · Row W1, the review chat: the dictation against the site, one home band drafted through the text pipeline (nothing built or published)
+
+- Models: Claude Opus 5.5 main chat; one fresh Claude Opus 5.5 agent for the pipeline's review (step 3).
+- Read: `docs/RUN.md`, `docs/NARRATIVE.md`, `docs/TONE.md`, the dictation, the W1 drafts and humanizer trial of 20 Dec, `site.toml`, the five case folders, `tools/build.py` (home); in the vault `AGENTS.md`, `about-me/rules-for-agents.md`, `system/system-map.md`, the text pipeline and `about-me/voice.md`.
+- Mapped each piece of his dictation to a place: the suite, free, "present in the moment" and "at least one reaches somebody" to one new home band; esc's `why` and `use` already hold the anxiety and how he uses it; "works for me … share" is already the stance; anxiety clauses, the video app and "the pad" go nowhere.
+- Recommended: a small shift. One band, "Suite", under Work and above Pace (an optional `[suite]` table, a build change after he agrees). Thesis, stance, hero, Pace, `/about/` and all five cases unchanged. Alternative rejected: the suite as the stance (the stance counts nine projects).
+- Rejected from the first W1 draft: the suite sentence in grv, rdr and rstr (one idea in three cases is a template, TONE rule 8, and their `use` lines already carry it); the addition to esc's `next` (the band carries it); the band's five "X is" sentences (one skeleton, and they repeat the row lines).
+- Text pipeline: cut and join (`docs/archive/2026-12-20-W1-review-texts.md`), `check_text.py` 0 matches, fresh review with 13 flags, 10 applied, 1 in part, 1 rejected, 1 agreed (`docs/archive/2026-12-20-W1-fresh-review.md`). Review page for Pedro: `docs/archive/2026-12-20-W1-review-page.html`.
+- Waiting on Pedro: each text word for word; whether ram is in the suite; P2 kept or dropped.
+- Not run: no check, build or test (no code or content changed). Vault `about-me/voice.md` not changed: step 5 runs on his edits.
+
 ## 2026-12-20 · Row W1, the texts drafted (out of sequence, on Pedro's word; nothing built or published)
 
 - Models: Claude Opus 5.5, one chat, no agents (his order: this chat does the writing itself).

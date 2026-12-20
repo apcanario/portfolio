@@ -9,6 +9,7 @@
 - Rejected: the suite in the stance (wrong scope: nine projects); the suite line in the Work band head or the short list (grv is featured, the other four are in the short list, so neither place holds all five); one sentence pasted into each `result` (a template).
 - Waiting on Pedro: his read of each text. The home band needs a build change (an optional `[suite]` table) after he agrees. The case sentences land in each project's repo, one repo per chat.
 - Not run: no check, build or test (no code or content changed).
+- Then, on Pedro's question: blader/humanizer (MIT) read in full and tried by hand on the home band, his `use` lines as the voice sample: `docs/archive/2026-12-20-W1-humanizer-trial.md`. Found: an editor of AI tells, not a dictation tool; its step that may add facts breaks NARRATIVE rule 7. Not installed.
 
 ## 2026-12-20 · Row W1 written: the home and the case studies from Pedro's dictation (nothing built)
 

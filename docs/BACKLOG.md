@@ -148,6 +148,7 @@ Pedro, 20 Dec 2026, in the chat that built esc's case: "you can take any of this
   2. The cases it touches: grv, rdr, rstr, rlx and esc (not academy, wado-ryu, ram or brain, which he did not name). For each: what his words add to `line`, `[outcome].result`, `[outcome].learned` or a call. Each folder is changed in its own repo, one repo per chat, on his word.
   3. The limit: anxiety is said plainly where it is the reason (esc), once, and is not the subject of the site or of the other cases. The work leads (`docs/NARRATIVE.md`, the rule).
   4. Every line in his voice is his words or agreed by him word for word (`docs/NARRATIVE.md` rule 7). The chat shows him each text with the words it came from.
+  5. On his word of 20 Dec 2026, 23:02: the texts go through the text pipeline (`system/skills/text-pipeline/` of the vault), on command ("activate the text pipeline").
   Done when: he has read and agreed each changed text; `check.py`, `build.py`, `check.py --site site` and the fast suite pass.
 
 ## Only Pedro

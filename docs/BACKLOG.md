@@ -139,7 +139,7 @@ Fable design chat, no agents, by the new `docs/CASE-PROMPT.md`, to `docs/TONE.md
 
 - **S2.** BUILT 13 Dec 2026 in the Personal Assistant chat (Fable 5.2), awaiting Pedro's look on his phone. The hero names him; three cases lead and five follow; every row with a live app links it; `/beliefs/` holds six beliefs; the four references are confirmed and shown as one checked sentence each with a link to the whole. Detail: `docs/CHANGELOG.md`, 13 Dec. Still open from the research: a contact address (`site.toml` `contact`), a screen recording for each lead case. Both need Pedro.
 
-### Row W1 · the suite, in Pedro's words: the home and the case studies (20 Dec 2026, on Pedro's word, out of sequence; Bundle 23 stays next)
+### Row W1 · the suite, in Pedro's words: the home and the case studies (20 Dec 2026, on Pedro's word, out of sequence; Bundle 23 stays next) · DONE 21 Dec 2026: the home's Suite band, agreed word for word and live; no case changed (docs/CHANGELOG.md)
 
 Pedro, 20 Dec 2026, in the chat that built esc's case: "you can take any of this that you want for the actual portfolio, like main pages, and for the other apps, and you can spread around these pieces of things that I said about the purpose of most of these apps"; "I will want to run that homepage text and the whole of the other pages texts through again, because they still sound robotic, and maybe we can use this to help out." And, the same evening, the limit: "I don't have to hide my anxiety. Shit happens. I just don't want to make that my whole personality."
 

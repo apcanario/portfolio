@@ -7,7 +7,7 @@
 - Built: an optional `[suite]` table in `site.toml` (`title`, `text` as a list of paragraphs; no table, no band); `suite_band()` in `tools/build.py`; `{{suite}}` in `templates/home.html` between Work and Pace; `tools/coverage.py` maps `suite.title` and `suite.text` to the home; three tests in `tests/test_build.py`. No CSS: `.band > p` already holds the measure.
 - Checks: `check.py`, `build.py`, `check.py --site site` clean; fast suite 385 OK (two coverage failures first, fixed by the coverage map); browser tests 385 OK; `verify.py` 23 pages x 5 widths x 2 themes, 0 failures.
 - Screenshot: `docs/archive/2026-12-21-W1-suite-band-412-dark.png`.
-- Held: the commit is not pushed. A push to `main` deploys the site, and Pedro's order was that nothing goes live before his word.
+- Held, then pushed on Pedro's "yes" (21 Dec 2026, 00:03). Row W1 closed in `docs/BACKLOG.md`.
 
 ## 2026-12-20 · Row W1, the review chat: the dictation against the site, one home band drafted through the text pipeline (nothing built or published)
 

@@ -788,6 +788,10 @@ def site_rows(root=ROOT, site_dir=None):
                 "about/")
         elif path in ("pace.text", "pace.caption"):   # row S1: the home's Pace band
             add("site.toml", path, text_on("", value), "home #pace")
+        elif path == "suite.title":   # row W1: the home's Suite band
+            add("site.toml", path, text_on("", value), "home #suite")
+        elif path == "suite.text":
+            add("site.toml", path, all(text_on("", t) for t in value), "home #suite")
         elif re.fullmatch(r"beliefs\[\d+\]\.(title|text)", path):   # row S2: /beliefs/
             add("site.toml", path, text_on("beliefs/", value), "beliefs/")
         elif re.fullmatch(r"beliefs\[\d+\]\.from", path):

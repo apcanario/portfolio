@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-12-21 · Row W1, the Suite band built (on Pedro's "Agreed", 20 Dec 2026, 23:43; not pushed, so not live)
+
+- Models: Claude Opus 5.5 main chat, no agents.
+- Pedro asked what I suggested on the open points; I said drop P2 (the rows already say what each app is; P3 says "different enough in their approach") and keep ram out (he did not name it; ram has a goal, the suite has none). He answered "Agreed". So the band is the title "Suite", P1 and P3 of `docs/archive/2026-12-20-W1-fresh-review.md`, word for word; P2 dropped.
+- Built: an optional `[suite]` table in `site.toml` (`title`, `text` as a list of paragraphs; no table, no band); `suite_band()` in `tools/build.py`; `{{suite}}` in `templates/home.html` between Work and Pace; `tools/coverage.py` maps `suite.title` and `suite.text` to the home; three tests in `tests/test_build.py`. No CSS: `.band > p` already holds the measure.
+- Checks: `check.py`, `build.py`, `check.py --site site` clean; fast suite 385 OK (two coverage failures first, fixed by the coverage map); browser tests 385 OK; `verify.py` 23 pages x 5 widths x 2 themes, 0 failures.
+- Screenshot: `docs/archive/2026-12-21-W1-suite-band-412-dark.png`.
+- Held: the commit is not pushed. A push to `main` deploys the site, and Pedro's order was that nothing goes live before his word.
+
 ## 2026-12-20 · Row W1, the review chat: the dictation against the site, one home band drafted through the text pipeline (nothing built or published)
 
 - Models: Claude Opus 5.5 main chat; one fresh Claude Opus 5.5 agent for the pipeline's review (step 3).

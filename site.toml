@@ -230,6 +230,17 @@ title = "Write the stop rule before the loop starts."
 text = "An agent loop on a paid resource needs its scope and its stop condition written first. I learned it from a loop that had neither."
 from = "rlx"
 
+# The home's Suite band (row W1), under Work and above Pace. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
+# docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word
+# on 20 Dec 2026, 23:43 ("Agreed"). The suite is these five; ram is not in it (his word, the same message). Sources and
+# the words that are not his: docs/archive/2026-12-20-W1-fresh-review.md. Delete the table and the band is gone.
+[suite]
+title = "Suite"
+text = [
+  "grv, rstr, rlx, rdr and esc are one creative suite. They're useful apps with their own purposes, and they're also built as tools for decompression and relaxation, because they're meant to be tools of creativity without a specific goal, made for you to be present in the moment.",
+  "They're all free, to level out the playing field on decompression and relaxation, which is currently dominated by pay-to-play apps that are very good and very scientifically driven, and still very expensive for a lot of people. And because not everybody is like me, hopefully if I make enough apps that are different enough in their approach, at least one can reach somebody.",
+]
+
 # The home's Pace band (row S1, 12 Dec 2026; Pedro: the speed and the spread, built while still working, "first and
 # foremost"). `since` is the first commit of the first of the run (grv, 22 Nov 2026); `until` the day the claim was
 # made. The days and the count of projects that began inside the window are computed from each facts.json; the build

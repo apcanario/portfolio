@@ -433,3 +433,19 @@ class C1Fixes(TempDir):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SuiteBand(unittest.TestCase):
+    """Row W1: the home's Suite band comes from site.toml [suite] alone; no table, no band."""
+
+    def test_band_from_table(self):
+        out = build.suite_band({"suite": {"title": "Suite", "text": ["One.", "Two."]}})
+        self.assertIn('id="suite"', out)
+        self.assertEqual(out.count("<p>"), 2)
+
+    def test_no_table_no_band(self):
+        self.assertEqual(build.suite_band({}), "")
+
+    def test_empty_paragraph_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            build.suite_band({"suite": {"title": "Suite", "text": [""]}})

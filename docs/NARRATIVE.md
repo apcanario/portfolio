@@ -56,6 +56,12 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 
 > I listen to a lot of handpan music when I'm having anxiety or panic attacks. I wanted something free and always available that I could use for those moments. Apps like these are usually expensive, and they shouldn't be.
 
+**The home's Suite band** (row W1; `site.toml` `[suite]`. Pedro's words of 20 Dec 2026, 21:48 and 21:52, cut and joined by the text pipeline; he agreed it word for word on 20 Dec 2026, 23:43, with the second paragraph dropped and ram left out of the suite. Anxiety is not in it: it is said once, in esc)
+
+> grv, rstr, rlx, rdr and esc are one creative suite. They're useful apps with their own purposes, and they're also built as tools for decompression and relaxation, because they're meant to be tools of creativity without a specific goal, made for you to be present in the moment.
+>
+> They're all free, to level out the playing field on decompression and relaxation, which is currently dominated by pay-to-play apps that are very good and very scientifically driven, and still very expensive for a lot of people. And because not everybody is like me, hopefully if I make enough apps that are different enough in their approach, at least one can reach somebody.
+
 ## What it changes
 
 - `why` was one sentence, the problem, shown on the deep page. It becomes the opening passage and leads both case pages (rows N1, N2).

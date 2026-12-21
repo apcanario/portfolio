@@ -752,6 +752,22 @@ def pace_band(site, projects):
             + '</section>')
 
 
+def suite_band(site):
+    """Row W1 (20 Dec 2026, Pedro agreed the text word for word at 23:43): the home's Suite band, under Work and above
+    Pace, from site.toml [suite]: `title`, one word like the other band heads, and `text`, a list of paragraphs shown
+    as written. Without [suite] there is no band."""
+    s = site.get("suite")
+    if not s:
+        return ""
+    title, text = s.get("title"), s.get("text")
+    if not isinstance(title, str) or not title.strip():
+        raise SystemExit("site.toml [suite]: title must be a non-empty string")
+    if not isinstance(text, list) or not text or not all(isinstance(t, str) and t.strip() for t in text):
+        raise SystemExit("site.toml [suite]: text must be a list of non-empty paragraphs")
+    return (f'<section class="band" id="suite"><h2>{esc(title)}</h2>'
+            + "".join(f"<p>{inline(t)}</p>" for t in text) + "</section>")
+
+
 def home(site, projects, topo):
     by_id = {p["id"]: p for p in projects}
     featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
@@ -784,6 +800,7 @@ def home(site, projects, topo):
                  f'<ul class="projects follow">{"".join(project_row(p, site, follow=True) for p in others)}</ul>')
                 if others else "",
         "totals": "".join(f'<li><span class="value">{n}</span> {w}</li>' for n, w in totals),
+        "suite": suite_band(site),
         "pace": pace_band(site, projects),
         "method": method_tiles(projects, featured + others),   # row S4: every case study speaks, the leading ones first
         "about": about_html(site),

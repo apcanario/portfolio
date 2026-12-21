@@ -1,5 +1,13 @@
 # Portfolio: changelog
 
+## 2026-12-21 · Restructure step C2, old verify and the toolkit rule pack side by side (no code, content or workflow changed)
+
+- Models: Claude Sonnet 5.5 on the laptop (Claude desktop app), no agents. Step C2 of the vault's `system/restructure/`.
+- Built the site, ran `tools/verify.py` and the pack (`toolkit` v0.5.0, installed from `npm pack` in a scratch folder outside this repo) on the same `site/`; then on a copy with one planted fault per rule (the pack's fixture snippets, on clones of `/about/`). Table: `docs/archive/2026-12-21-verify-agreement.md`.
+- Result: no row "old yes, new no". 14 of 14 old rules agree on the planted faults; `targets`, `console` and `print` exist only in the pack. On the real site the old tool gave 55 and 12 `images` findings and 2 and 1 `measure` findings in two runs (loading races: the files exist, the numbers move); the pack gave 0 on those 14 rules. The pack's new `targets` rule finds 6,072 (77 elements: the header bar, the tabs): a design call for C3, not made here.
+- Decided: no fix to the pack, no new tag. Rejected: switching anything in this step (C3 does it).
+- Not checked: the pack on the workflow's Linux Chromium; a second timing of the pack.
+
 ## 2026-12-21 · Row W1, the Suite band built (on Pedro's "Agreed", 20 Dec 2026, 23:43; not pushed, so not live)
 
 - Models: Claude Opus 5.5 main chat, no agents.

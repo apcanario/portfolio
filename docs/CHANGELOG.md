@@ -11,6 +11,9 @@
 - Ruling: `reviewed` shows on the deep page only, in the existing record list — no new style, no word added to the brief's prose — cost if wrong: one line in `build.py`.
 - Rejected: fetching the gate at run time (a network step the build does not need); the npm package (pinned before `narrative/`, and not installed when the fetch runs).
 - Changed expectations in two old tests: a folder with no ledger now carries the `ledger.missing` warning.
+- Checks: `check.py` 9 folders, 0 errors, 1 `ledger.missing` warning each; `check.py --site site` clean; the sites of `main` (`2cea9cc`) and the branch, built at the same time, are equal (`diff -r` empty, 86 files each); `npm run verify` 23 pages, 0 findings; fast suite 383 tests and browser suite (`BROWSER_TESTS=1`) 383 tests, 2 failures each, both on `main` too.
+- Found, not fixed: besides the known `test_the_five_passages_of_narrative_md`, `test_theme.Swell.test_the_swell_stays_visible` fails on `main` at `2cea9cc` (0.025, floor 0.03).
+- Not checked: the deploy run of `main`; the fetch of a real project with a ledger (none exists).
 
 ## 2026-12-22 · Restructure step C3, the toolkit rule pack replaces tools/verify.py (the built site is byte-equal; pull request open, not merged)
 

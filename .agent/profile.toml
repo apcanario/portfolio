@@ -1,7 +1,7 @@
 # Repo profile for portfolio. Format: apcanario/personal-assistant-vault system/pipeline/profile.md. Restructure step D3, 2026-12-22.
 type = "code"
 skills = ["text-pipeline", "case-refresh"]
-modules = []                     # case-refresh as a module is for a repo with a portfolio/ folder; this repo has none
+modules = ["tokens"]             # design/tokens.json; case-refresh as a module needs a portfolio/ folder, and there is none
 
 [commands]
 # Fast check, the list of docs/RUN.md. About 2.5 minutes with the terrain cache warm, 4.5 cold (measured 22 Dec 2026).

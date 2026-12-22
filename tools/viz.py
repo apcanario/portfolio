@@ -87,8 +87,8 @@ R_ON = ("t-on", 12, 0.0, 15)
 R_ONNOTE = ("t-onnote", 11, 0.0, 14)
 R_LEAD = ("t-lead", 12, 0.0, 15)     # a name on its orange block (the chain's first role)
 ROLES = (R_LABEL, R_NOTE, R_BODY, R_TAG, R_NUM, R_LINK, R_ON, R_ONNOTE, R_LEAD)
-# Row R6 (PLAN §5): the brief's loop is a chain at most CHAIN_MAX_H units tall at BRIEF_W wide (tests, verify.py rule
-# diagram).
+# Row R6 (PLAN §5): the brief's loop is a chain at most CHAIN_MAX_H units tall at BRIEF_W wide (tests, the rule
+# pack's `diagram`, chainMax in verify.spec.ts).
 CHAIN_MAX_H = 260
 WIDE_EM = 1.1     # a wide (East Asian W/F) or emoji character, drawn by a fallback face: about 1 em, with a margin
 
@@ -774,7 +774,7 @@ def chain_layout(names, Wd=BRIEF_W):
     """The rows of the chain. The text width of a box is tried from the widest it may take down to five characters,
     one character at a time; of the drawings within CHAIN_MAX_H the one with the least height plus a line's height
     for every line of text wins (a name wraps only where that saves a row), then the fewest lines, then the widest
-    text; when none is within CHAIN_MAX_H, the shortest (tests and verify.py report it)."""
+    text; when none is within CHAIN_MAX_H, the shortest (tests and the rule pack report it)."""
     step = R_LABEL[1] * MONO
     widest = Wd - CHAIN_X0 - 4 - 2 * CHAIN_PADX
     fits, short = None, None

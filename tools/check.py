@@ -77,7 +77,7 @@ says so. The rules, by id:
                               `loop` in Orchestration. The new shape requires the loop only (and `ia`, if there is
                               one, is a sitemap); diagram.place is the old shape's
   diagram.chain               the brief's chain of diagrams/loop.json (tools/viz.py chain_draw, BRIEF_W = 288 units
-                              wide) is at most CHAIN_MAX_H (260) units tall: tools/verify.py's rule `diagram` fails
+                              wide) is at most CHAIN_MAX_H (260) units tall: the rule pack's `diagram` rule (verify.spec.ts) fails
                               the site on a taller one, so the folder fails here first (row R6)
   link.https                  every link in case.toml, case.md and diagrams/ is https
   encoding                    a text file (by extension: .md .toml .json .txt .svg ...) is UTF-8 without a BOM and
@@ -1392,10 +1392,10 @@ def check_diagrams(folder, rep, named, viz, new=False):
 
 
 def check_chain(f, data, rep, folder, viz):
-    """Row R6: the brief draws the loop as a chain (viz.chain_draw at viz.BRIEF_W units wide), and tools/verify.py's
-    rule `diagram` fails the whole site on a chain over viz.CHAIN_MAX_H units tall. The same height is measured here
+    """Row R6: the brief draws the loop as a chain (viz.chain_draw at viz.BRIEF_W units wide), and the rule pack's
+    rule `diagram` (verify.spec.ts, chainMax) fails the whole site on a chain over viz.CHAIN_MAX_H units tall. The same height is measured here
     against the folder, so a fetched folder whose roles are too long fails its own check (tools/gate.py keeps its
-    last snapshot) instead of the site's verify."""
+    last snapshot) instead of the site's verify step."""
     names = [r["who"] for r in data["roles"]]
     _, h, _ = viz.chain_draw(names, viz.BRIEF_W)
     if h > viz.CHAIN_MAX_H + 0.05:

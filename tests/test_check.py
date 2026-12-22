@@ -523,7 +523,7 @@ class Content(unittest.TestCase):
 
     def test_every_chain_within_its_ceiling(self):
         """Row R6 fix: diagram.chain passes on the five folders, each loop's chain measured at its height, and the
-        rule is the same measure verify.py's rule `diagram` applies (viz.chain_draw at viz.BRIEF_W, viz.CHAIN_MAX_H)."""
+        rule is the same measure the rule pack's `diagram` rule applies (viz.chain_draw at viz.BRIEF_W, viz.CHAIN_MAX_H)."""
         import json
         viz = check.viz_module()
         self.assertIsNotNone(viz)

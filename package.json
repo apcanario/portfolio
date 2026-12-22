@@ -1,0 +1,15 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "verify": "playwright test -c verify.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "toolkit": "github:apcanario/toolkit#2c441535bccfa833ab84bf01fd0924261764bafc"
+  }
+}

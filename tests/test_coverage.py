@@ -26,7 +26,6 @@ import build  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _old import OLD, OLD_CASES, OLD_SITE  # noqa: E402  (row T4: the old shape is tested on a fixture)
 import coverage  # noqa: E402
-import verify  # noqa: E402
 import viz  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
@@ -614,7 +613,7 @@ class Pages(unittest.TestCase):
 # ---------------------------------------------------------------- in Chrome
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from _browser import CHROME  # noqa: E402
+from _browser import CHROME, WIDTHS, clamp_boxes  # noqa: E402
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:   # pragma: no cover
@@ -1171,7 +1170,7 @@ class Browser(unittest.TestCase):
         """Row R10 (fix): in a square the first stat's label is cut at three lines by a declared line clamp (@clamp
         .project .stat-label), so a label four times as long leaves the kind and the name inside the square at 1024 px,
         the narrowest square, and the rhythm held; without the clamp the same label pushes them out (the failing proof)."""
-        self.assertIn(".project .stat-label", verify.clamp_boxes(self.site))
+        self.assertIn(".project .stat-label", clamp_boxes(self.site))
         long = "document.querySelectorAll('#work .project .stat-label').forEach(e => e.textContent = (e.textContent + ' ').repeat(4));"
         m = self.r10([(1024, 900)], ("light",), long)
         self.assertEqual(self.square_faults(m) + self.rhythm_faults(m), [])
@@ -1245,7 +1244,7 @@ class Browser(unittest.TestCase):
 class PassageBrowser(unittest.TestCase):
     """Row N2, in Chrome, on the folders as they are and on a copy with the five passages of docs/NARRATIVE.md patched
     in (`summary` as it is: the tallest case): `why` is the first text under the name and above `summary` at each of
-    tools/verify.py's twelve widths (under the name, or beside it in the head's row from 1024 px, where the summary
+    the five widths (WIDTHS) (under the name, or beside it in the head's row from 1024 px, where the summary
     cell sits beside the head); at 412 x 915 the four stats end above the fold; with the passages in, each brief is
     within its budget (BUDGETS, so under CEILINGS) at 412, 1024 and 1280 px, in both themes and in the fallback
     faces."""
@@ -1309,9 +1308,8 @@ class PassageBrowser(unittest.TestCase):
         return out
 
     def test_the_order_at_every_width(self):
-        import verify
         for label in self.bases:
-            sizes = [(w, 915 if w < 600 else 800) for w in verify.WIDTHS]
+            sizes = [(w, 915 if w < 600 else 800) for w in WIDTHS]
             for (width, scheme, pid), m in self.measure(label, sizes, js=self.ORDER_JS).items():
                 at = f"{label} {pid} at {width} px"
                 (nl, nr, nt, nb), (wl, wr, wt, wb), (sl, sr, st, sb) = m["name"], m["why"], m["sum"]

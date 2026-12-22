@@ -1,5 +1,26 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Restructure step C3, the toolkit rule pack replaces tools/verify.py (the built site is byte-equal; pull request open, not merged)
+
+- Models: one Claude worker session, unattended, no agents. Step C3 of the vault's `system/restructure/`.
+- Built: `package.json` (`"type": "module"`) with `toolkit` pinned to commit `2c44153` (v0.11.0; first built on `62ccb01`, v0.5.0) and `@playwright/test` 1.66.1, `package-lock.json`, `verify.config.ts`, `verify.spec.ts` (theme switch, `rhythm` 16, `chainMax` 260, knockout `svg.topo text`; every rule but `targets`). `site.yml`: after the deploy, on a code, design or template change (now also the pack's config and `package*.json`): Node 22, `npm ci`, `npx playwright install --with-deps chromium`, `npm run verify`.
+- Removed: `tools/verify.py`, `tests/test_verify.py` and its fixtures (`tests/fixtures/verify/`; the pack has its own). What the other tests took from `verify.py` (`WIDTHS`, `clamp_boxes`) is now in `tests/_browser.py`.
+- Kept: the Python Playwright install in the workflow, because the browser tests (`BROWSER_TESTS=1`) still use it. Without it they skip.
+- Decided: `targets` left out (Pedro, 21 Dec 2026), open as P-targets. Rejected: `file:` symlink install (Node resolves `@playwright/test` from the toolkit folder); editing the `verify.py` comments in `theme.css` (it ships), open as P-comments.
+- Changed from the old tool:
+  - `contrast` uses axe: large text passes at 3:1, not 4.5:1.
+  - A page is loaded once, at 320 px, and then resized to the other widths.
+  - The two screenshots of the `motion` rule are compared at 1440 px only.
+  - The `hosts` rule reads the page, its linked CSS and its `img` SVG files, not every file of `site/`.
+  - SVG text in diagrams is listed as not measured. The old tool did not measure it either, and its run output did not say so (`tools/contrast.py` measures it from the theme's rules).
+  - The pack adds `console` and `print`.
+- Fresh review of the pull request (verdict: fix): with v0.5.0 the pack did not measure the contrast of 50 selectors of ordinary HTML text that `verify.py` measured. Repaired in the toolkit (v0.11.0: HTML text that axe leaves incomplete is computed; the summary says what is not measured; a page test that does not finish fails the run). Also: the Node step of `site.yml` now marks the run like the other steps.
+- Correction to the C2 record (`docs/archive/2026-12-21-verify-agreement.md`, point 7, not edited): "Both examine the text; the old one skips these silently" is false for those 50 HTML selectors. The old tool measured them; the pack at v0.5.0 did not.
+- Checks: `check.py`, `check.py --site site` clean; `diff -r` of the site before and after empty. On a GitHub runner (a temporary branch workflow, run 50943632388, removed after): `npm ci` fetched the toolkit, the pack passed (23 pages, 0 findings, 46 tests), `BROWSER_TESTS=1` ran 371 tests with 1 failure.
+- After the repair (v0.11.0): the built site of `main` and of the branch is equal (`diff -r` empty); the pack passed here and on a GitHub runner (run 50953687188, temporary workflow, removed after): 23 pages, 0 findings, 3544 cases not measured on 12 pages, all SVG text. A planted fault (`.parts .n` at `#C8C5BC` in a scratch copy) gave 500 `contrast` findings on 9 pages. Fast suite: 371 tests, the one known failure.
+- Found, not fixed: that failure, `test_the_five_passages_of_narrative_md` (63 words, ceiling 60), is on `main` before this step (run 50847395724, and the same in a local run of the old tree). The workflow run on `main` stays red until it is fixed.
+- Not checked: the deploy run of `main`, which exists only after the merge.
+
 ## 2026-12-21 · Restructure step C2, old verify and the toolkit rule pack side by side (no code, content or workflow changed)
 
 - Models: Claude Sonnet 5.5 on the laptop (Claude desktop app), no agents. Step C2 of the vault's `system/restructure/`.

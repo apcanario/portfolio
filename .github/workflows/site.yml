@@ -11,7 +11,7 @@ name: site
 # leaves out of the build any committed snapshot that itself fails. After the build,
 # `check.py --site` stops the run before the deploy if a denylisted term is in site/, and
 # the site is deployed. Then the tests run, and when a push changed the code, design or
-# templates, Chromium and tools/verify.py too; a failure there marks the run failed after the
+# templates, Chromium and the rule pack (verify.spec.ts) too; a failure there marks the run failed after the
 # deploy, like a fetch failure. Only the denylist check of site/ (and a build that cannot
 # run at all) stops the deploy.
 on:
@@ -118,8 +118,9 @@ jobs:
         uses: actions/deploy-pages@v5
 
       # Lean (Pedro, 6 Dec 2026: "change the process to be lean"). Everything below runs after the deploy and only
-      # marks the run. The fast tests run every time. Chromium, its tests and verify.py run only when a push
-      # changes what draws the pages (tools/, design/, templates/, tests/ or this workflow); the daily fetch and a
+      # marks the run. The fast tests run every time. Chromium, its tests and the rule pack run only when a push
+      # changes what draws or checks the pages (tools/, design/, templates/, tests/, this workflow,
+      # the pack's config or package*.json); the daily fetch and a
       # project's own text changes are covered by check.py, gate.py and the denylist check above.
       - name: Did this push change the code?
         id: scope
@@ -127,25 +128,35 @@ jobs:
           full=false
           if [ "${{ github.event_name }}" = "push" ]; then
             if git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null \
-                 | grep -qE '^(tools|design|templates|tests|\.github)/'; then full=true; fi
+                 | grep -qE '^((tools|design|templates|tests|\.github)/|package(-lock)?\.json$|verify\.(config|spec)\.ts$)'; then full=true; fi
             if ! git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then full=true; fi
           fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
           echo "browser checks: $full"
 
-      - name: Install Playwright and Chromium (for verify.py and its tests)
+      - name: Set up Node (for the rule pack)
+        id: node
+        if: steps.scope.outputs.full == 'true'
+        continue-on-error: true
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install Playwright and Chromium (for the rule pack and the tests)
         id: playwright
         if: steps.scope.outputs.full == 'true'
         continue-on-error: true
         run: |
           python3 -m pip install --quiet playwright==1.63.0 pypdf pypdfium2 pillow
           python3 -m playwright install --with-deps chromium
+          npm ci
+          npx playwright install --with-deps chromium
 
       - name: Verify the built site in Chromium
         id: verify
         if: steps.scope.outputs.full == 'true'
         continue-on-error: true
-        run: python3 tools/verify.py site
+        run: npm run verify
 
       - name: Test the builder
         id: tests
@@ -156,19 +167,22 @@ jobs:
         run: python3 -m unittest discover -s tests
 
       - name: Mark the run if a source failed to fetch or a check, or the snapshots were not pushed
-        if: steps.fetch.outcome == 'failure' || steps.commit.outcome == 'failure' || steps.gate.outcome == 'failure' || steps.playwright.outcome == 'failure' || steps.tests.outcome == 'failure' || steps.verify.outcome == 'failure'
+        if: steps.fetch.outcome == 'failure' || steps.commit.outcome == 'failure' || steps.gate.outcome == 'failure' || steps.node.outcome == 'failure' || steps.playwright.outcome == 'failure' || steps.tests.outcome == 'failure' || steps.verify.outcome == 'failure'
         run: |
           if [ "${{ steps.tests.outcome }}" = "failure" ]; then
             echo "::error::At least one test of the builder failed; the site was built and deployed anyway. See the Test the builder step."
           fi
+          if [ "${{ steps.node.outcome }}" = "failure" ]; then
+            echo "::error::Node did not set up, so the rule pack may not have run; see the Node step."
+          fi
           if [ "${{ steps.playwright.outcome }}" = "failure" ]; then
-            echo "::error::Playwright or Chromium did not install, so verify.py and its tests could not run; see the install step."
+            echo "::error::Playwright or Chromium did not install, so the rule pack and the tests could not run; see the install step."
           fi
           if [ "${{ steps.gate.outcome }}" = "failure" ]; then
             echo "::error::At least one folder's committed snapshot fails check.py and was left out of the build; see the gate step."
           fi
           if [ "${{ steps.verify.outcome }}" = "failure" ]; then
-            echo "::error::verify.py found a failure on the built site, which was deployed; see the verify step."
+            echo "::error::The rule pack found a failure on the built site, which was deployed; see the verify step."
           fi
           if [ "${{ steps.fetch.outcome }}" = "failure" ]; then
             echo "::error::At least one source failed to fetch or failed check.py and kept its last snapshot; see the Fetch sources step."

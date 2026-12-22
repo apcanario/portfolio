@@ -700,7 +700,7 @@ class R8(unittest.TestCase):
 # ---------------------------------------------------------------- R8 review: links land below the sticky bar
 
 sys.path.insert(0, str(OLD / "tests"))
-from _browser import CHROME  # noqa: E402
+from _browser import CHROME, WIDTHS  # noqa: E402
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:   # pragma: no cover
@@ -740,7 +740,7 @@ class Landing(unittest.TestCase):
     bar. html's scroll-padding-top (--bar-h + --s4) holds every target below it. Every in-site #fragment link of each
     case's brief and deep page (the key decisions, FIG. 01, Outcome, Decisions in review, the shots' count, the
     contents list; row T2b: no insight links now) is followed at 320, 412 and 1280 px; the bar's height is checked against the
-    padding at all twelve of verify.py's widths. A run with the padding stripped must fail, so the test can."""
+    padding at all five widths (WIDTHS). A run with the padding stripped must fail, so the test can."""
     WIDTHS = (320, 412, 1280)
 
     @classmethod
@@ -830,13 +830,12 @@ class Landing(unittest.TestCase):
                 self.assertGreater(len(bad), 20, bad[:3])
 
     def test_the_padding_clears_the_bar_at_every_width(self):
-        """At each of verify.py's twelve widths the bar is --bar-h tall on every page with a bar (one line of words),
+        """At each of the five widths (WIDTHS) the bar is --bar-h tall on every page with a bar (one line of words),
         and html's scroll padding is that plus --s4 (16 px)."""
-        import verify
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME)
             try:
-                for w in verify.WIDTHS:
+                for w in WIDTHS:
                     page = b.new_page(viewport={"width": w, "height": 900})
                     for path in ("/", "/method/", "/about/", "/cv/", "/work/rstr/", "/work/groovebox/deep/"):
                         page.goto(self.base + path)
@@ -869,7 +868,7 @@ EMPTY = """() => {
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class ContentsGrid(unittest.TestCase):
     """X26: no empty cell of the deep page's contents grid shows as an ink block, on every case's deep page at
-    verify.py's twelve widths in both themes; the same run with the ink ground behind the grid put back finds blocks
+    the five widths (WIDTHS) in both themes; the same run with the ink ground behind the grid put back finds blocks
     (the state before the fix), so the test can fail."""
     OLD = (".band > ol.parts { background: var(--ink) !important; } "
            ".band > ol.parts > li::before, .band > ol.parts > li::after { display: none !important; }")
@@ -928,8 +927,7 @@ class ContentsGrid(unittest.TestCase):
         return bad, seen
 
     def test_no_empty_cell_is_an_ink_block(self):
-        import verify
-        bad, seen = self.blocks(verify.WIDTHS)
+        bad, seen = self.blocks(WIDTHS)
         self.assertGreater(seen, 20)   # 9 and 11 parts leave a last row short at most widths
         self.assertEqual(bad, [])
 

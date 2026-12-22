@@ -14,7 +14,7 @@ Pedro Canário's portfolio site: case studies of products he specified, designed
 ## Hard rules
 
 1. Content and frontend are separate. A project is a folder of data. Adding, removing or reordering a project edits no code.
-2. Python standard library plus Playwright for checks. No framework, no bundler, no CDN at run time. Static files on GitHub Pages.
+2. The build is Python standard library. The checks add Playwright, and the built site is checked by the shared rule pack (`apcanario/toolkit` `verify/`, Node: `npm ci`, `npm run verify`; config `verify.spec.ts`). No framework, no bundler, no CDN at run time. Static files on GitHub Pages.
 3. One theme file, `design/theme.css`. No page gets its own CSS.
 4. Every diagram is declared as data and drawn at build time. None is drawn by hand.
 5. Nothing is published that fails `check.py`. A project that fails keeps its last good snapshot; the others still update.

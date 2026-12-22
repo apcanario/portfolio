@@ -55,3 +55,8 @@ path = "portfolio"
 id = "brain"
 local = true                    # row P1, 12 Dec 2026, on Pedro's word: its two repos are private (the second brain and
                                 # its data), so nothing is fetched; content/brain/ and its facts.json are kept here
+
+[[source]]
+id = "pipeline"
+local = true                    # row PF4: room for the case. Local content as brain is; while there is no
+                                # content/pipeline/ the site shows nothing of it

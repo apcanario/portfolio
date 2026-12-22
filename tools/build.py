@@ -43,6 +43,8 @@ import importlib
 import json
 import pathlib
 import datetime
+import itertools
+import math
 import re
 import shutil
 import sys
@@ -481,15 +483,26 @@ def initials(title):
     return "".join(w[0] for w in title.split() if w[:1].isalpha()).upper()
 
 
-HAS_BELIEFS = False   # set by main(): site.toml has [[beliefs]] (row S2), so the bar links /beliefs/
-NAV = (("method/", "Method"), ("beliefs/", "Beliefs"), ("about/", "About"), ("cv/", "CV"))   # the bar's page links (PLAN §7)
+NAV_WORDS = {"method": "Method", "systems": "Systems", "beliefs": "Beliefs", "about": "About", "cv": "CV"}
+NAV_TODAY = ("method", "beliefs", "about", "cv")   # the bar's page links (PLAN §7); site.toml `nav` names others
+NAV = [("method/", "Method"), ("about/", "About"), ("cv/", "CV")]   # set by build(): the links of this site
+HAS_SYSTEMS = False   # set by build(): the site has /systems/
+
+
+def nav_of(site, has_systems):
+    """[(address, word)] of the bar, from site.toml `nav`: a page the site does not have is left out. A page left out
+    of the list stays built."""
+    ids = site.get("nav", list(NAV_TODAY))
+    if not isinstance(ids, list) or not set(map(str, ids)) <= set(NAV_WORDS):
+        raise SystemExit(f"site.toml nav: a list of {', '.join(NAV_WORDS)}")
+    has = {"beliefs": bool(site.get("beliefs")), "systems": has_systems}
+    return [(f"{i}/", NAV_WORDS[i]) for i in ids if has.get(i, True)]
 
 
 def nav_html(root, path):
     """The bar's links to /method/, /about/ and /cv/; the page the reader is on is marked aria-current."""
     cur = ' aria-current="page"'
-    return "".join(f'<a href="{root}{href}"{cur if path == href else ""}>{word}</a>' for href, word in NAV
-                   if href != "beliefs/" or HAS_BELIEFS)
+    return "".join(f'<a href="{root}{href}"{cur if path == href else ""}>{word}</a>' for href, word in NAV)
 
 
 def page(site, title, description, root, body, path="", share=""):
@@ -541,13 +554,13 @@ def thesis_html(text):
     return keep_short((esc(head) + " " if head else "") + f"<em>{esc(last)}</em>")
 
 
-def project_row(p, site, short_row=False, follow=False):
+def project_row(p, site, short_row=False, follow=False, shot="", extra=""):
     """A project's row on the home (row R9): code, name, kind, its `line` and its first stat, nothing else from the
     folder, in one link, to the brief; no second link (never to the deep page). Source order is code, kind, name,
     line, stat: the order a phone shows them (the kind on the code's line), so the order read is the order seen. A short row (a project left out of
-    `featured`) shows the same five, smaller. A project with no case study: code, name, its commits."""
+    `featured`) shows the same five, smaller. `shot`: a lead tile's picture, after them. A project with no case study: code, name, its commits."""
     c, pid = p["case"], esc(p["id"])
-    cls = "project-short" if short_row else ("project follow" if follow else "project")
+    cls = ("project-short" if short_row else ("project follow" if follow else "project")) + (f" {extra}" if extra else "")
     if p["page"]:
         first = (c.get("stats") or [{}])[0]
         fact = (f'<p class="fact"><span class="value">{inline(first.get("value", ""))}</span> '
@@ -560,7 +573,7 @@ def project_row(p, site, short_row=False, follow=False):
                 if isinstance(url, str) and url.startswith("https://") else "")
         return (f'<li class="{cls}" id="p-{pid}"><a href="work/{pid}/">'
                 f'<span class="code">{number(p)}</span><span class="kind">{esc(c.get("kind", ""))}</span>'
-                f'<h3>{esc(name_of(p))}</h3>{line}{fact}</a>{live}</li>')
+                f'<h3>{esc(name_of(p))}</h3>{line}{fact}{shot}</a>{live}</li>')
     # facts.json only: code, id, commit count, the fixed note, and the public repo when site.toml links repos
     n = commits_of(p)
     fact = (f'<p class="fact"><span class="value">{n}</span> <span class="stat-label">commits</span></p>'
@@ -691,17 +704,199 @@ def suite_band(site):
             + "".join(f"<p>{inline(t)}</p>" for t in text) + "</section>")
 
 
-def home(site, projects, topo):
+# ---------------------------------------------------------------- home, the new order (row PF4)
+
+HOME = {"layout": "today", "small": "", "main": "", "opening": "", "numbers": [], "systems": False, "pace": True,
+        "totals": True, "method": True}   # site.toml [home]: each key and its default, which is the home as it was
+MAIN_WORDS, OPENING_WORDS, LABEL_WORDS, VALUE_CHARS = 10, 80, 12, 8
+
+
+def home_conf(site):
+    """site.toml [home] over the defaults. A key it does not know, a wrong type or a text over its limit stops the
+    build: these are this repo's own words. What a project's folder gives is only ever left out with a warning."""
+    given = site.get("home", {})
+    for k, v in given.items():
+        if k not in HOME:
+            raise SystemExit(f"site.toml [home]: no key {k!r}; the keys are {', '.join(HOME)}")
+        if type(v) is not type(HOME[k]):
+            raise SystemExit(f"site.toml [home].{k}: {type(HOME[k]).__name__} expected, not {type(v).__name__}")
+    conf = {**HOME, **given}
+    if conf["layout"] not in ("today", "lead"):
+        raise SystemExit(f"site.toml [home].layout is {conf['layout']!r}; it is \"today\" or \"lead\"")
+    for key, most in (("main", MAIN_WORDS), ("opening", OPENING_WORDS)):
+        if len(conf[key].split()) > most:
+            raise SystemExit(f"site.toml [home].{key} has {len(conf[key].split())} words; at most {most}")
+    if len(conf["numbers"]) > 3:
+        raise SystemExit("site.toml [home].numbers: two or three")
+    return conf
+
+
+def wants_lead_css(site):
+    """True when a page needs design/lead.css: with every key at its default the stylesheet is the one it was."""
+    return home_conf(site)["layout"] == "lead" or bool(site.get("method_figure"))
+
+
+def warn(text):
+    print(f"warning: {text}", file=sys.stderr)
+
+
+def home_numbers(conf, projects):
+    """[(value, label)] of [home].numbers: each row a `value` and a `label`, or `from = "<id> / stats[<n>]"` (a
+    `label` beside it replaces the case's). A stat that is gone or does not fit is left out with a warning: a project's
+    own change must not stop the site."""
+    by_id, out = {p["id"]: p for p in projects}, []
+    for n, row in enumerate(conf["numbers"]):
+        where, src = f"site.toml [home].numbers[{n}]", row.get("from")
+        stat = row
+        if src:
+            pid, _, path = (x.strip() for x in str(src).partition("/"))
+            found = field(by_id[pid]["case"], path) if pid in by_id else None
+            if not isinstance(found, dict):
+                warn(f"{where}: {src!r} names no stat; left out")
+                continue
+            stat = {**found, **{k: v for k, v in row.items() if k == "label"}}
+        value, label = stat.get("value"), stat.get("label")
+        ok = (isinstance(value, str) and isinstance(label, str) and 0 < len(value.strip()) <= VALUE_CHARS
+              and 0 < len(label.split()) <= LABEL_WORDS)
+        if not ok:
+            say = (f"{where}: a value of 1 to {VALUE_CHARS} characters and a label of 1 to {LABEL_WORDS} words, not "
+                   f"{value!r}, {label!r}")
+            if not src:
+                raise SystemExit(say)
+            warn(say + "; left out")
+            continue
+        out.append((value, label))
+    return out
+
+
+# The advance of each capital of the display face (Archivo 900 at 68 %, letter-spacing -.02em), in thousandths of an
+# em, measured in Chromium. A character that is not here counts as the widest letter.
+ADVANCE = dict(zip("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ .,'\u2019-&:", (
+    459, 398, 445, 456, 452, 453, 460, 410, 449, 460, 549, 522, 535, 531, 483, 424, 569, 544, 260, 467, 541, 449, 727,
+    548, 578, 502, 578, 531, 489, 494, 535, 515, 752, 524, 508, 494, 101, 220, 220, 203, 196, 235, 597, 220)))
+ONE_ROW_EM = 16   # a line up to this wide takes one row: 75 px high letters or more in the 1200 px of a 1280 px screen
+
+
+def display_em(text):
+    """How wide a headline is in its own em."""
+    return sum(ADVANCE.get(c, 752) for c in text.upper()) / 1000
+
+
+def fit_class(text):
+    """The classes that set a headline in its row from 1024 px (design/lead.css .fit-N: the width is N em). One row
+    up to ONE_ROW_EM, else the fewest rows its words need to stay that size."""
+    words = text.replace("*", "").split()
+    rows, best = 1, display_em(" ".join(words))
+    while best > ONE_ROW_EM and rows < len(words):
+        rows += 1
+        best = min(max(display_em(" ".join(words[a:b])) for a, b in zip((0, *cut), (*cut, len(words))))
+                   for cut in itertools.combinations(range(1, len(words)), rows - 1))
+    return f"fit-{min(20, max(5, math.ceil(best * 1.03 + .1)))}" + (" one-row" if rows == 1 else "")
+
+
+def tile_rows(n, most):
+    """How many tiles each row of a grid of n holds, `most` at the most: as even as they go, the fuller rows first,
+    so no row is short of its width and none holds a single tile (7 of 4: 4 and 3; 5 of 4: 3 and 2)."""
+    if n < 1:
+        return []
+    rows = math.ceil(n / most)
+    return [n // rows + (k < n % rows) for k in range(rows)]
+
+
+TILE_STEPS = (("t", 3), ("d", 4), ("w", 7))   # the most tiles a row holds from 768, 1024 and 1440 px
+
+
+def tile_classes(n):
+    """[classes] of n small tiles: `t3 d4 w7` is a tile in a row of three, of four and of seven at those widths;
+    `t-end` closes its row there."""
+    per = [[f"{s}{k}" + (f" {s}-end" if i == k - 1 else "") for k in tile_rows(n, most) for i in range(k)]
+           for s, most in TILE_STEPS]
+    return [" ".join(c) for c in zip(*per)]
+
+
+def tile_shot(p):
+    """The picture of a lead tile: the project's share shot, decoration beside the tile's own words; "" without one."""
+    src = share_shot(p)
+    wh = image_size(p["dir"] / src.split("/", 2)[2]) if src else None
+    return (f'<span class="shot"><img src="{esc(src)}" alt="" width="{wh[0]}" height="{wh[1]}" loading="lazy"></span>'
+            if wh else "")
+
+
+def systems_band(entries):
+    """The way into /systems/: one link, a strip of each system's own colours, its name under it from 768 px."""
+    if not entries:
+        return ""
+
+    def strip(e):
+        c = e["facts"]["swatches"]
+        bars = "".join(f'<rect x="{i}" width="1" height="1" fill="{esc(x)}"/>' for i, x in enumerate(c))
+        return (f'<span class="system"><svg viewBox="0 0 {len(c)} 1" preserveAspectRatio="none" aria-hidden="true">'
+                f'{bars}</svg><span class="label">{esc(name_of(e["p"]))}</span></span>')
+    shown = [e for e in entries if e["facts"]["swatches"]]
+    return (f'<section class="band systems-band" id="systems"><h2>Systems <span class="r">{len(entries):02d}</span></h2>'
+            f'<a href="systems/"><span class="strips">{"".join(map(strip, shown))}</span>'
+            '<span class="go">Design systems</span></a></section>')
+
+
+def lead_home(site, projects, topo, conf, entries):
+    """The home in the order of row PF4: the small line and the main line, the opening beside the numbers, the
+    `featured` projects as large tiles, the Systems band, one reference, the thesis over the terrain and the other
+    projects as small tiles, the suite, then Pace, Totals and Method where their keys ask for them, and About."""
     by_id = {p["id"]: p for p in projects}
     featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
     others = [p for p in projects if p not in featured]
-    cases = [p for p in projects if p["page"]]
-    commits = [n for n in map(commits_of, projects) if n is not None]
+    main = conf["main"].strip() or site.get("thesis", "")   # no main line yet: the thesis stays the headline
+    numbers = "".join(f'<li><span class="value{" long" if len(v) > 4 else ""}">{inline(v)}</span> '
+                      f'<span class="stat-label">{inline(w)}</span></li>' for v, w in home_numbers(conf, projects))
+    text = f'<p class="opening-text">{inline(conf["opening"].strip())}</p>' if conf["opening"].strip() else ""
+    numbers = f'<ul class="numbers">{numbers}</ul>' if numbers else ""
+    small = "".join(project_row(p, site, follow=True, extra=cls)
+                    for p, cls in zip(others, tile_classes(len(others))))
+    thesis = (f'<section class="band thesis-band"><h2 class="display">{thesis_html(site.get("thesis", ""))}</h2></section>'
+              if conf["main"].strip() else "")
+    quote = home_quote(site)
+    return fill(template("home-lead.html"), {
+        "who": who_line(site, conf), "main": thesis_html(main), "fit": fit_class(main),
+        "opening": f'<section class="band opening" id="opening">{text}{numbers}</section>' if text or numbers else "",
+        "lead": "".join(project_row(p, site, shot=tile_shot(p)) for p in featured),
+        "lead_count": f"{len(featured):02d} / {len(projects):02d}",
+        "systems": systems_band(entries) if conf["systems"] else "",
+        "quote": quote, "with_quote": " with-quote" if quote else "", "thesis": thesis,
+        "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
+        "small": f'<ul class="projects small">{small}</ul>' if small else "",
+        "suite": suite_band(site),
+        "pace": pace_band(site, projects) if conf["pace"] else "",
+        "totals": totals_band(projects) if conf["totals"] else "",
+        "method": method_tiles(projects, featured + others) if conf["method"] else "",
+        "about": about_html(site),
+    })
 
+
+def who_line(site, conf):
+    """The small line over the headline: the name, then [home].small, else the about headline (hero_who, row S2)."""
+    text = conf["small"].strip() or (site.get("about", {}).get("headline", "") if site.get("hero_who") else "")
+    return (f'<p class="who"><span class="name">{esc(site.get("title", ""))}</span> '
+            f'<span class="headline">{inline(text)}</span></p>' if text else "")
+
+
+def totals_band(projects):
     # row T2b: no verdict on any page (docs/TONE.md), so the totals no longer count decisions held and needing work
-    totals = [(len(projects), "projects"), (len(cases), "case studies")]
+    commits = [n for n in map(commits_of, projects) if n is not None]
+    totals = [(len(projects), "projects"), (sum(p["page"] for p in projects), "case studies")]
     if commits:
         totals.append((sum(commits), "commits"))
+    lis = "".join(f'<li><span class="value">{n}</span> {w}</li>' for n, w in totals)
+    return f'<section class="band" id="totals">\n  <h2>Totals</h2>\n  <ul class="totals">{lis}</ul>\n</section>'
+
+
+def home(site, projects, topo, entries=()):
+    conf = home_conf(site)
+    if conf["layout"] == "lead":
+        return page(site, site.get("title", ""), conf["main"].replace("*", "") or site.get("thesis", ""), "./",
+                    lead_home(site, projects, topo, conf, entries), path="", share=site_share(site, projects))
+    by_id = {p["id"]: p for p in projects}
+    featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
+    others = [p for p in projects if p not in featured]
 
     body = fill(template("home.html"), {
         "thesis": thesis_html(site.get("thesis", "")),
@@ -716,16 +911,14 @@ def home(site, projects, topo):
         "work_cls": " leads" if others else "",
         "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
         "projects": "".join(project_row(p, site) for p in featured),
-        "who": (f'<p class="who"><span class="name">{esc(site.get("title", ""))}</span> '
-                f'<span class="headline">{inline(site["about"]["headline"])}</span></p>'
-                if site.get("hero_who") and site.get("about", {}).get("headline") else ""),
+        "who": who_line(site, conf),
         "more": (f'<h3 class="more-head">More work <span class="r">{len(others):02d}</span></h3>'
                  f'<ul class="projects follow">{"".join(project_row(p, site, follow=True) for p in others)}</ul>')
                 if others else "",
-        "totals": "".join(f'<li><span class="value">{n}</span> {w}</li>' for n, w in totals),
+        "totals": totals_band(projects) if conf["totals"] else "",
         "suite": suite_band(site),
-        "pace": pace_band(site, projects),
-        "method": method_tiles(projects, featured + others),   # row S4: every case study speaks, the leading ones first
+        "pace": pace_band(site, projects) if conf["pace"] else "",
+        "method": method_tiles(projects, featured + others) if conf["method"] else "",   # row S4: every case study speaks, the leading ones first
         "about": about_html(site),
         "quote": home_quote(site),
     })
@@ -1380,11 +1573,33 @@ def method_loop(site, projects):
     return None
 
 
+def figure_case(site, projects):
+    """The project whose lead figure leads /method/ in the loop's place (site.toml `method_figure`); None with no
+    key, and, with a warning, when that project has no page or no `lead_figure`: the loop then stays."""
+    want = site.get("method_figure", "")
+    if not want:
+        return None
+    p = next((p for p in projects if p["id"] == want and p["page"] and lead_figure(p)), None)
+    if not p:
+        warn(f"site.toml method_figure: {want!r} is no case with a lead_figure; /method/ shows the loop")
+    return p
+
+
+def case_figure(p, viz, root, has_systems):
+    """/method/'s figure band from a case: its lead figure, its caption, a link to the case and one to Systems."""
+    ways = [(f"work/{p['id']}/", esc(name_of(p)))] + ([("systems/", "Design systems")] if has_systems else [])
+    links = "".join(f'<li><a href="{root}{esc(href)}">{word}</a></li>' for href, word in ways)
+    return (f'<section class="band case-figure" id="figure"><h2>{esc(name_of(p))} <span class="r">'
+            f'<span class="n">{number(p)}</span></span></h2>{diagram_html(p, viz)(lead_figure(p))}'
+            f'<ul class="links">{links}</ul></section>')
+
+
 def method_page(site, projects, viz):
     root = "../"
+    fig_case = figure_case(site, projects) if viz else None
     lp = method_loop(site, projects)
     loop, loop_from = "", ""
-    if lp:
+    if lp and not fig_case:
         data, svg = check_diagrams(lp, viz)["loop"]
         # row X31: with the ring (svg.viz-r, viz.ring_draw) that fills the band from 1024 px
         svg = viz.render("loop", data, "method") if viz else svg
@@ -1450,7 +1665,8 @@ def method_page(site, projects, viz):
 
     body = fill(template("method.html"), {
         "argument": argument,
-        "loop": loop, "loop_from": loop_from,
+        "figure": case_figure(fig_case, viz, root, HAS_SYSTEMS) if fig_case else (
+            f'<section class="band" id="loop">\n  <h2>The loop <span class="r">{loop_from}</span></h2>\n  {loop}\n</section>'),
         "habits": habits, "habit_count": f'{len(site.get("habits", [])):02d}',
         "table": table, "project_count": f"{len(projects):02d}",
         "lessons": lessons_band,
@@ -1501,6 +1717,8 @@ def about_page(site, projects, cv, has_systems=False):
                + "".join(f'<li><span class="letter value">{n:02d}</span><div><h3>{inline(x["title"])}</h3>'
                          f'<p>{inline(x["text"])}</p></div></li>' for n, x in enumerate(rows_out, 1))
                + '</ol></section>') if rows_out else ""
+    if site.get("beliefs") and "beliefs/" not in dict(NAV):   # row PF4: out of the bar, the page keeps a way in
+        outside += '<section class="band"><p class="more-link"><a href="../beliefs/">What I believe</a></p></section>'
     refs = references(site)
     band = ""
     if refs:
@@ -1579,29 +1797,32 @@ def build(root=ROOT, out=None):
     """Write the site to `out` (default root/site). Returns the list of page paths written."""
     root = pathlib.Path(root)
     out = pathlib.Path(out) if out else root / "site"
-    global ROOT, HAS_BELIEFS
+    global ROOT, NAV, HAS_SYSTEMS
     saved, ROOT = ROOT, root
     try:
         site = load_toml(root / "site.toml")
-        HAS_BELIEFS = bool(site.get("beliefs"))
         projects = load_projects(root / "content", site)
         topo, viz = hook("topo"), hook("viz")
+        if str(TOOLS) not in sys.path:
+            sys.path.insert(0, str(TOOLS))
+        import systems   # not a hook: a site without token files gets no page from it
+        entries = systems.load(root, site, projects)
+        HAS_SYSTEMS = bool(entries)
+        NAV = nav_of(site, HAS_SYSTEMS)
 
         if out.exists():
             shutil.rmtree(out)
         out.mkdir(parents=True)
         # Hard rule 3: site/theme.css is the one stylesheet (the token blocks, then design/theme.css), and
         # only_stylesheet() below stops the build if a page carries any other CSS.
-        if str(TOOLS) not in sys.path:
-            sys.path.insert(0, str(TOOLS))
         import contrast
-        (out / "theme.css").write_text(contrast.theme_css(root), encoding="utf-8", newline="")
+        (out / "theme.css").write_text(contrast.theme_css(root, lead=wants_lead_css(site)), encoding="utf-8", newline="")
         if (root / "design" / "fonts").is_dir():
             shutil.copytree(root / "design" / "fonts", out / "fonts")
         (out / ".nojekyll").write_text("", encoding="utf-8")
 
         written = [out / "index.html"]
-        (out / "index.html").write_text(home(site, projects, topo), encoding="utf-8")
+        (out / "index.html").write_text(home(site, projects, topo, entries), encoding="utf-8")
         pages = [p for p in projects if p["page"]]   # previous and next run over the projects with a page
         for n, p in enumerate(pages):
             prev = pages[n - 1] if n > 0 else None
@@ -1616,13 +1837,9 @@ def build(root=ROOT, out=None):
             (d / "deep" / "index.html").write_text(deep, encoding="utf-8")
             written += [d / "index.html", d / "deep" / "index.html"]
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
-        if str(TOOLS) not in sys.path:
-            sys.path.insert(0, str(TOOLS))
-        import systems   # not a hook: a site without token files gets no page from it
-        entries = systems.load(root, site, projects)
         for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv, bool(entries))),
                              ("cv", cv_page(site, cv, projects)),
-                             *((("beliefs", beliefs_page(site, projects)),) if HAS_BELIEFS else ())):
+                             *((("beliefs", beliefs_page(site, projects)),) if site.get("beliefs") else ())):
             (out / slug_).mkdir()
             (out / slug_ / "index.html").write_text(html_, encoding="utf-8")
             written.append(out / slug_ / "index.html")

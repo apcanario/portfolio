@@ -3,7 +3,7 @@
 import { RULE_NAMES, verifySite } from 'toolkit/verify';
 
 verifySite({
-  base: 'site',
+  base: process.env.VERIFY_SITE ?? 'site',   // another built folder: VERIFY_SITE=<folder> npm run verify
   themeSwitch: { selector: '.theme-switch', attribute: 'data-theme' },
   thresholds: { rhythm: 16, chainMax: 260 },
   knockout: 'svg.topo text',

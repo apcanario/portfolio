@@ -1,0 +1,18 @@
+{
+  "kind": "system",
+  "caption": "Placeholder figure. The stages of the pipeline are drawn here, from the case's own file.",
+  "source": "fixture",
+  "lanes": [
+    {"name": "Lane one", "nodes": [{"id": "a", "label": "Stage 1"}]},
+    {"name": "Lane two", "nodes": [{"id": "b", "label": "Stage 2"}, {"id": "c", "label": "Stage 3"}]},
+    {"name": "Lane three", "nodes": [{"id": "d", "label": "Stage 4"}, {"id": "e", "label": "Stage 5"}]},
+    {"name": "Lane four", "nodes": [{"id": "f", "label": "Stage 6"}]}
+  ],
+  "edges": [
+    {"from": "a", "to": "b"},
+    {"from": "b", "to": "c"},
+    {"from": "c", "to": "d"},
+    {"from": "d", "to": "e", "label": "check"},
+    {"from": "e", "to": "f"}
+  ]
+}

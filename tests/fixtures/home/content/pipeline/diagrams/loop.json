@@ -1,0 +1,10 @@
+{
+  "kind": "loop",
+  "caption": "Placeholder loop.",
+  "source": "fixture",
+  "roles": [
+    {"who": "Role one", "job": "Placeholder"},
+    {"who": "Role two", "job": "Placeholder"},
+    {"who": "Role three", "job": "Placeholder"}
+  ]
+}

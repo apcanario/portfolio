@@ -1,0 +1,68 @@
+"""The site with every key of row PF4 on: a copy of what the build reads, site.toml with the keys of
+fixtures/home/on.toml in the place of its own, and the fixture case `pipeline`.
+
+    python3 tests/_home.py <folder> [--quick]     builds it into <folder> (for npm run verify and for pictures)
+"""
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FIX = ROOT / "tests" / "fixtures" / "home"
+sys.path.insert(0, str(ROOT / "tools"))
+import build  # noqa: E402
+
+KEYS = ("nav", "featured", "order", "method_figure")
+
+
+def on_site(text, edit=None):
+    """site.toml's text with the fixture's keys in it. `edit` changes the fixture's own text first."""
+    on = (FIX / "on.toml").read_text(encoding="utf-8")
+    on = edit(on) if edit else on
+    top, table = on.split("[home]\n", 1)
+    for k in KEYS:
+        text = re.sub(rf"(?m)^{k} = .*\n", "", text)
+    text = re.sub(r"(?ms)^\[home\]\n.*?(?=^\[|\Z)", "", text)
+    return top + text + "\n[home]\n" + table
+
+
+def make_root(tmp, edit=None, pipeline=True, six=True):
+    root = pathlib.Path(tmp) / "repo"
+    for d in ("content", "templates", "design"):
+        shutil.copytree(ROOT / d, root / d)
+    for f in ("cv.toml", "sources.toml"):
+        shutil.copyfile(ROOT / f, root / f)
+    text = on_site((ROOT / "site.toml").read_text(encoding="utf-8"), edit)
+    if six:   # the lessons band with six of today's lessons
+        head, body, tail = re.search(r"(?sm)\A(.*?^lessons = \[\n)(.*?)(^\]\n.*)\Z", text).groups()
+        text = head + "".join(body.splitlines(True)[:6]) + tail
+    (root / "site.toml").write_text(text, encoding="utf-8")
+    if pipeline:
+        shutil.rmtree(root / "content" / "pipeline", ignore_errors=True)
+        shutil.copytree(FIX / "content" / "pipeline", root / "content" / "pipeline")
+    return root
+
+
+def build_on(tmp, out=None, quick=True, **kw):
+    """(root, site). `quick`: the home's terrain is the drawing of the repo's own projects. A drawing for one project
+    more is a search of some minutes the first time (tools/topo.py), and no test of this row is about it."""
+    root = make_root(tmp, **kw)
+    out = pathlib.Path(out).resolve() if out else root / "site"
+    topo = build.hook("topo")
+    real = topo.home_terrain
+    if quick:
+        site = build.load_toml(ROOT / "site.toml")
+        drawing = real(build.terrain_input(build.load_projects(ROOT / "content", site)))
+        topo.home_terrain = lambda projects, base="": drawing
+    try:
+        build.build(root=root, out=out)
+    finally:
+        topo.home_terrain = real
+    return root, out
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as t:
+        build_on(t, out=sys.argv[1], quick="--quick" in sys.argv)

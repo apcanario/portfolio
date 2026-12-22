@@ -25,11 +25,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MIN = 4.5
 
 
-def theme_css(root=ROOT):
+def theme_css(root=ROOT, lead=False):
     """The site's one stylesheet: the custom-property blocks built from design/tokens.json (design/tokens.css,
-    `npm run tokens`), then the rules of design/theme.css. tools/build.py writes it as site/theme.css."""
+    `npm run tokens`), then the rules of design/theme.css. tools/build.py writes it as site/theme.css. `lead`: and the
+    rules of design/lead.css, which only the new home and the new method figure use (row PF4)."""
     design = pathlib.Path(root) / "design"
-    return "".join((design / f).read_text(encoding="utf-8") for f in ("tokens.css", "theme.css"))
+    files = ("tokens.css", "theme.css") + (("lead.css",) if lead else ())
+    return "".join((design / f).read_text(encoding="utf-8") for f in files)
 
 
 def _decls(block):

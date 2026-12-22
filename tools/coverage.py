@@ -635,6 +635,14 @@ def brief_words(root=ROOT, site_dir=None):
 SITE_NOT_SHOWN = {
     "site.toml order": "an input: the order of the projects (build.display_order)",
     "site.toml featured": "an input: which projects the home lists (build.display_order)",
+    "site.toml nav": "a switch: which pages the bar links, in order (row PF4)",
+    "site.toml method_figure": "an input: which case's lead figure takes the loop's place on /method/ (row PF4)",
+    "site.toml home.layout": "a switch: the order of the home (row PF4)",
+    "site.toml home.systems": "a switch: whether the home has the Systems band",
+    "site.toml home.pace": "a switch: whether the home has the Pace band",
+    "site.toml home.totals": "a switch: whether the home has the Totals band",
+    "site.toml home.method": "a switch: whether the home has the Method tiles",
+    "site.toml home.numbers[].from": "an input: the case's number the home shows",
     "site.toml method_loop": "an input: which project's loop.json /method/ draws (its code heads the band)",
     "site.toml hero_who": "a switch: the name and headline over the home's thesis (row S2)",
     "site.toml pace.since": "an input: the first day of the home's Pace window (the band's head shows it as a date)",
@@ -669,8 +677,15 @@ def site_rows(root=ROOT, site_dir=None):
         return plain(str(value)) in pages[name].all()
 
     about = site.get("about", {})
+    conf = build.home_conf(site)
     for path, value in walk(site, ""):
         field = f"site.toml {pattern(path)}"
+        if path.startswith("home.") and value in ("", []):
+            rows.append(("site.toml", path, "not shown", "empty: the home stays without it (row PF4)"))
+            continue
+        if path == "stance" and conf["layout"] == "lead" or path.startswith("pace.") and not conf["pace"]:
+            rows.append(("site.toml", path, "not shown", "its band is off (row PF4, [home])"))
+            continue
         if path.startswith("systems."):   # row G3: names of colours, read by tools/systems.py for /systems/<id>/
             rows.append(("site.toml", path, "not shown", "an input: which colour paints that system's page"))
             continue
@@ -706,6 +721,8 @@ def site_rows(root=ROOT, site_dir=None):
         elif path.startswith("about."):
             add("site.toml", path, value in pages["about/"].hrefs if path == "about.linkedin" else text_on("about/", value),
                 "about/")
+        elif path.startswith("home."):   # row PF4: the texts and numbers of the new home
+            add("site.toml", path, text_on("", str(value).replace("*", "")), "home")
         elif path in ("pace.text", "pace.caption"):   # row S1: the home's Pace band
             add("site.toml", path, text_on("", value), "home #pace")
         elif path == "suite.title":   # row W1: the home's Suite band

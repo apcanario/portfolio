@@ -277,11 +277,12 @@ def _path_d(points, closed, eps):
     return "M" + _nums([r[0][0] / 10, r[0][1] / 10]) + "l" + _nums(steps) + ("z" if closed else ""), pts
 
 
-def _lines(peaks, w, h, rng, step, eps, cores=None):
+def _lines(peaks, w, h, rng, step, eps, cores=None, floor=False):
     """The contour paths of a field, grouped by core: one <g class="sw" transform-origin="core"> per core,
     one <path> per line inside it. A line's core is the peak that dominates its centre, or, with `cores`
     given, the nearest of those points (a case page has one core: its project's peak).
     Each group carries a class gNN, the swell it can take without crossing a neighbour's lines (safe_grow).
+    With `floor`, groups that cannot swell SWELL_FLOOR are joined to a neighbour (_join_low).
     Returns (grows, rings, svg): rings are the closed lines drawn, as the points written (row X30: ringed)."""
     F, nx, ny = _field(peaks, w, h, rng, step)
     groups, geo, rings = {}, {}, []
@@ -307,15 +308,15 @@ def _lines(peaks, w, h, rng, step, eps, cores=None):
             geo.setdefault(key, []).append(pts)
             if closed:
                 rings.append(pts)
-    grows = safe_grow(geo)
+    grows = _join_low(geo, groups) if floor else safe_grow(geo)
     return grows, rings, "".join(f'<g class="sw {grow_class(g)}" transform-origin="{x} {y}">{"".join(ps)}</g>'
                    for ((x, y), ps), g in zip(groups.items(), grows))
 
 
-def _hits_at(geo, grows, t):
+def _hits_at(geo, grows, t, pairs=None):
     """The core groups (indices) whose lines cross another group's lines with group n scaled about its core by
     1 + t x grows[n] (lines of one group scale together, so they cannot cross each other). Proper segment
-    intersections, bucketed on a 20-unit grid."""
+    intersections, bucketed on a 20-unit grid. With `pairs` (a set), every crossing pair (i, j), i < j, is added."""
     segs = []
     for n, ((ox, oy), lines) in enumerate(geo.items()):
         ox, oy, k = float(ox), float(oy), 1 + t * grows[n]
@@ -336,10 +337,12 @@ def _hits_at(geo, grows, t):
             n1, a, b = segs[ks[x]]
             for y in range(x + 1, len(ks)):
                 n2, c, d = segs[ks[y]]
-                if n1 == n2 or (n1 in out and n2 in out):
+                if n1 == n2 or (n1 in out and n2 in out and (pairs is None or (min(n1, n2), max(n1, n2)) in pairs)):
                     continue
                 if side(c, d, a) * side(c, d, b) < 0 and side(a, b, c) * side(a, b, d) < 0:
                     out |= {n1, n2}
+                    if pairs is not None:
+                        pairs.add((min(n1, n2), max(n1, n2)))
     return out
 
 
@@ -363,6 +366,29 @@ def safe_grow(geo):
         for n in hit:
             k = GROWS.index(grows[n]) if grows[n] else -1
             grows[n] = GROWS[k - 1] if k > 0 else 0.0
+
+
+def _join_low(geo, groups):
+    """safe_grow with a floor that holds for any terrain. While a group's swell is under SWELL_FLOOR, every such
+    group is tried at the floor. No crossing at SWELL_CHECKS: that is the answer. Else the first pair that crosses
+    becomes one group about the core of the one with more lines (lines that scale together cannot cross each
+    other), and the swell is found again. Each pass ends or leaves one group fewer, and one group alone swells at
+    the largest step, so the result is never under the floor. Changes geo and groups in place; returns the grows."""
+    while True:
+        grows = safe_grow(geo)
+        if min(grows) >= SWELL_FLOOR:
+            return grows
+        trial = [max(g, SWELL_FLOOR) for g in grows]
+        pairs = set()
+        for t in SWELL_CHECKS:
+            _hits_at(geo, trial, t, pairs)
+        if not pairs:
+            return trial
+        keys = list(geo)
+        a, b = (keys[n] for n in min(pairs))
+        keep, gone = (a, b) if len(geo[a]) >= len(geo[b]) else (b, a)
+        geo[keep] += geo.pop(gone)
+        groups[keep] += groups.pop(gone)
 
 
 def grow_class(g):
@@ -551,7 +577,7 @@ def _fill(peaks, w, h, rng, s):
     return out
 
 
-def _home_one(projects, w, h, base, cls, seed, label, frames):
+def _home_one(projects, w, h, base, cls, seed, label, frames, floor=False):
     rng = random.Random(seed)
     k = LABEL_K[cls.split()[-1]]
     s = h / NARROW[1]
@@ -568,7 +594,7 @@ def _home_one(projects, w, h, base, cls, seed, label, frames):
         # the emptiest ground, seeded, so every part of every frame from 768 to 2560 px carries lines
         peaks += _fill(peaks, w, h, rng, s)
         eps = EPS_W * s
-    grows, rings, lines = _lines(peaks, w, h, rng, STEP * s, eps)
+    grows, rings, lines = _lines(peaks, w, h, rng, STEP * s, eps, floor=floor)
     vis = visible(w, h, frames)
     boxes = [label_box(p, k) for p in projects]
     # row X30: every peak inside a closed contour that every frame shows whole, and no two label boxes (at the largest
@@ -631,7 +657,11 @@ def home_terrain(projects, base=""):
                 break
             score, svg = _home_one(projects, w, h, base, cls, (seed + k) & 0xFFFFFFFF, HOME_LABEL, frames)
             if best is None or score > best[0]:
-                best = (score, svg)
+                best = (score, svg, k)
+        if best[0][1] < SWELL_FLOOR:
+            # no layout reaches the floor with one group per core: the best one is drawn again, the same lines, with
+            # each group under the floor joined to the neighbour it would cross (_join_low)
+            best = _home_one(projects, w, h, base, cls, (seed + best[2]) & 0xFFFFFFFF, HOME_LABEL, frames, floor=True)
         out += best[1]
     return out
 

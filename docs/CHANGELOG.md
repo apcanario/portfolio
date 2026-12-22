@@ -20,6 +20,7 @@
 - Ruling: the weight is counted as the host sends it, gzip — `theme.css` alone is 109 kB raw — cost if wrong: another number.
 - Ruling: a look with no `case` in its `app.toml` takes its folder's name as the id — the toolkit does not write the key yet — cost if wrong: one line.
 - Ruling: the mockups among a case's shots are not in the strip of screens — cost if wrong: one condition.
+- Ruling: two lines in `.gitleaksignore`, a guarded file, so this pull request needs the label `guard-change` from a person — the secret scan took the sha256 of two public `tokens.json` files for keys in the first commit, which stays in the history; the sums now have a form that it does not take for keys — cost if wrong: delete the file and squash.
 - Not archived: the brief, because it comes from a private plan.
 - Not verified: a real phone, Safari and Firefox; a screen reader; the deploy with the key on.
 

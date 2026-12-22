@@ -278,9 +278,16 @@ def swap(new, dest, old):
         raise
 
 
+def ui_sums(ui):
+    """{name: sha256} of PIN.toml. One text of `sum  name` lines: as `name = sum` the secret scan of the gate takes the
+    sum of a tokens.json for a key."""
+    text = tomllib.loads((ui / "PIN.toml").read_text(encoding="utf-8")).get("sha256", "")
+    return {name: found for found, name in (line.split("  ", 1) for line in text.split("\n") if line)}
+
+
 def ui_differs(ui):
     """The files of the pinned copy that are missing, changed, or there with no sum in PIN.toml."""
-    sums = tomllib.loads((ui / "PIN.toml").read_text(encoding="utf-8")).get("sha256", {})
+    sums = ui_sums(ui)
     there = {p.relative_to(ui).as_posix(): p for p in ui.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
     there.pop("PIN.toml", None)
     return sorted(n for n in sums.keys() | there.keys()
@@ -334,7 +341,7 @@ def fetch_ui(ui=None, renew=False):
     with tempfile.TemporaryDirectory() as tmp:
         files, commit = take_ui(tmp, pin)
     sums = {n: hashlib.sha256(files[n]).hexdigest() for n in sorted(files)}
-    if not renew and sums != pin.get("sha256", {}):
+    if not renew and sums != ui_sums(ui):
         raise FetchError(f"the files at {commit} are not those of the sums in {ui.name}/PIN.toml: run tools/fetch.py --ui")
     for old in [p for p in ui.iterdir() if p.name != "PIN.toml"]:
         shutil.rmtree(old) if old.is_dir() else old.unlink()
@@ -342,9 +349,9 @@ def fetch_ui(ui=None, renew=False):
         (ui / name).parent.mkdir(parents=True, exist_ok=True)
         (ui / name).write_bytes(data)
     if renew:
-        head = text.split("[sha256]")[0].rstrip().replace(f'commit = "{pin["commit"]}"', f'commit = "{commit}"')
-        rows = "".join(f'"{n}" = "{s}"\n' for n, s in sums.items())
-        (ui / "PIN.toml").write_text(f"{head}\n\n[sha256]\n{rows}", encoding="utf-8")
+        head = text.split("sha256 = ")[0].rstrip().replace(f'commit = "{pin["commit"]}"', f'commit = "{commit}"')
+        rows = "".join(f"{s}  {n}\n" for n, s in sums.items())
+        (ui / "PIN.toml").write_text(f'{head}\n\nsha256 = """\n{rows}"""\n', encoding="utf-8")
     return f"{len(files)} files from {commit[:7]}"
 
 

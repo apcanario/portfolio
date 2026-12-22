@@ -18,7 +18,6 @@ The hard rule "theme.css is the only stylesheet" has one named exception, these 
 """
 import base64
 import functools
-import hashlib
 import html
 import html.parser
 import importlib.util
@@ -54,12 +53,9 @@ def conf(site):
 
 def check_copy(vendor=VENDOR):
     """Every file of the copy is the pinned one, and no other file is there."""
-    sums = tomllib.loads((vendor / "PIN.toml").read_text(encoding="utf-8"))["sha256"]
-    there = {p.relative_to(vendor).as_posix(): p for p in vendor.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
-    there.pop("PIN.toml", None)
-    for name in sorted(sums.keys() | there.keys()):
-        if name not in there or hashlib.sha256(there[name].read_bytes()).hexdigest() != sums.get(name):
-            raise RuntimeError(f"tools/vendor/ui/{name} is not the pinned file (PIN.toml): run python3 tools/fetch.py")
+    import fetch
+    for name in fetch.ui_differs(vendor):
+        raise RuntimeError(f"tools/vendor/ui/{name} is not the pinned file (PIN.toml): run python3 tools/fetch.py")
 
 
 def kit(vendor=VENDOR):

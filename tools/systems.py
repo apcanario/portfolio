@@ -2,7 +2,8 @@
 
 fetch.py keeps each source's design/tokens.json as content/<id>/design-tokens.json. The pages are made by the
 toolkit's showcase (tools/vendor/tokens, pinned in its PIN.toml) inside this site's frame. A source that is not
-fetched (`local = true`: a private project) has no page. A file that cannot be read is left out with a warning.
+fetched (`local = true`: a private project) has no page, nor has a file that names no font and no size. A file that
+cannot be read is left out with a warning.
 
 A system's page is painted with its own colours, so it links a second stylesheet beside theme.css:
 systems/systems.css, generated here from the token files. It has no script, so it follows the device's theme.
@@ -75,16 +76,13 @@ def load(root, site, projects):
             body, css = kit.render(doc, name, scope=f"sx-{p['id']}", source=source,
                                    fonts=dict.fromkeys((*OURS, *THEMES), []), **look)
             facts = kit.facts(doc, look.get("ground"), look.get("text"))
+            if not (facts["fonts"] or facts["sizes"]):   # a list of colours and no more: no page, no row
+                continue
         except Exception as e:  # a file from another repo must not stop the site
             print(f"warning: {path}: no page for this system: {type(e).__name__}: {e}", file=sys.stderr)
             continue
         out.append({"p": p, "body": body, "css": css, "facts": facts})
     return out
-
-
-def listed(entries):
-    """The systems of the index: a file that names no font and no size is a list of colours, and waits outside."""
-    return [e for e in entries if e["facts"]["fonts"] or e["facts"]["sizes"]]
 
 
 def stylesheet(entries):
@@ -123,20 +121,19 @@ def row(n, e, words):
 
 def write(out, site, projects, entries, build):
     """Write the pages; returns their paths. `build`: the builder's module, for its frame."""
-    if not listed(entries):
+    if not entries:
         return []
     root = pathlib.Path(out) / "systems"
     root.mkdir()
     (root / "systems.css").write_text(stylesheet(entries), encoding="utf-8")
     title = " · ".join(x for x in ("Design systems", site.get("title", "")) if x)
     share = build.site_share(site, projects)
-    shown = listed(entries)
-    n = len(shown)
+    n = len(entries)
     intro = f"{n} {ONE if n == 1 else INTRO}"
     body = (f'<section class="band hero page-head"><h1 class="display">{build.thesis_html("Design systems")}</h1>'
             f'<p>{build.esc(intro)}</p></section>'
             f'<section class="band" id="systems"><h2>Systems <span class="r">{n:02d}</span></h2>'
-            f'<ol class="habits lessons">{"".join(row(i, e, build.inline) for i, e in enumerate(shown, 1))}</ol>'
+            f'<ol class="habits lessons">{"".join(row(i, e, build.inline) for i, e in enumerate(entries, 1))}</ol>'
             '</section>')
     index = root / "index.html"
     index.write_text(build.page(site, title, intro, "../", body, path="systems/", share=share), encoding="utf-8")

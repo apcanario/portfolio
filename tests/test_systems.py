@@ -35,8 +35,10 @@ class Pages(unittest.TestCase):
         cls.broken.write_text('{"sets": []}', encoding="utf-8")
         cls.out = pathlib.Path(cls.tmp.name) / "site"
         build.build(root=cls.root, out=cls.out)
+        kit = systems.toolkit()   # a file that names no font and no size has no page
         cls.ids = sorted(p.parent.name for p in (cls.root / "content").glob("*/" + systems.FILE)
-                         if p.parent.name not in ("brain", "esc"))
+                         if p.parent.name not in ("brain", "esc")
+                         and (f := kit.facts(json.loads(p.read_text(encoding="utf-8")))) and (f["fonts"] or f["sizes"]))
 
     @classmethod
     def tearDownClass(cls):
@@ -49,11 +51,7 @@ class Pages(unittest.TestCase):
         self.assertTrue(self.ids)
         self.assertEqual(sorted(self.pages()), self.ids)
         index = (self.out / "systems" / "index.html").read_text(encoding="utf-8")
-        kit = systems.toolkit()   # a file that names no font and no size waits outside the index
-        named = [pid for pid in self.ids
-                 if (f := kit.facts(json.loads((self.root / "content" / pid / systems.FILE).read_text(encoding="utf-8"))))
-                 and (f["fonts"] or f["sizes"])]
-        self.assertEqual(sorted(re.findall(r'<h3><a href="([\w-]+)/">', index)), named)
+        self.assertEqual(sorted(re.findall(r'<h3><a href="([\w-]+)/">', index)), self.ids)
 
     def test_a_system_page_has_no_script_and_two_stylesheets(self):
         for pid, text in self.pages().items():

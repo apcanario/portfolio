@@ -50,7 +50,7 @@ Fields above a limit make `tools/check.py` warn and never fail: a fetched folder
 
 ## The token file (row G3)
 
-`design/tokens.json` of a fetched source, in the format of `apcanario/toolkit` `tokens/`, gets the source a page at `/systems/<id>/`, and a row on `/systems/` once the file names a font or a size. It is optional: a missing file is no error. `tools/fetch.py` keeps it as `content/<id>/design-tokens.json` (a plain file of at most 1 MB; `check.py` holds it to the denylist like any other file). A file that `extract.py --check` refuses gets no page, with a warning in the build. A `local = true` source never has one. The pages are made by the toolkit's showcase, pinned in `tools/vendor/tokens/PIN.toml`. Where the file does not say which colour is the ground, `[systems.<id>]` in `site.toml` may name `ground` and `text`; the page says they were chosen for it.
+`design/tokens.json` of a fetched source, in the format of `apcanario/toolkit` `tokens/`, gets the source a page at `/systems/<id>/` and a row on `/systems/`, once the file names a font or a size. It is optional: a missing file is no error. `tools/fetch.py` keeps it as `content/<id>/design-tokens.json` (a plain file of at most 1 MB; `check.py` holds it to the denylist like any other file). A file that `extract.py --check` refuses gets no page, with a warning in the build. A `local = true` source never has one. The pages are made by the toolkit's showcase, pinned in `tools/vendor/tokens/PIN.toml`. Where the file does not say which colour is the ground, `[systems.<id>]` in `site.toml` may name `ground` and `text`; the page says they were chosen for it.
 
 ## A private project (row P1, 12 Dec 2026)
 

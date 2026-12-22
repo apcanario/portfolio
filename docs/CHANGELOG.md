@@ -1,5 +1,12 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Row G3: ram and Wado-Ryū join /systems/ (pull request open, not merged)
+
+- Models: the worker session of the G3 entries below, on the run conductor's request.
+- Built: the toolkit pin moved to `3409c3a` (v0.21.1): a type scale from the token names, a pair's ground is "surface", a long list of pairs folds. Anton and Newsreader (OFL, `@fontsource` 5.3.1, latin) added in `design/fonts/systems/` for ram's page. `tools/fetch.py` run: `design-tokens.json` for ram and wado-ryu, a newer one for grv. Its `facts.json` changes are left to the site workflow, so that no older page changes.
+- Checks: the built site differs from `main` only under `systems/` and `fonts/systems/`; rule pack and tests in the pull request.
+- Screenshots: `docs/archive/2026-12-22-g3f-*.png`.
+
 ## 2026-12-22 · Restructure step H2, the lean report, and the newer `case-refresh` copy (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer. The brief is not archived here, as for step D3.

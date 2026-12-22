@@ -1,0 +1,30 @@
+# Gate config. Format: toolkit gate/README.md. First version by toolkit `template/adopt.py`, from the tracked files.
+# One step: commands.check of the profile. A docs-only change runs nothing; a change of each other file runs all of it.
+# Exception: two Markdown files in docs/ that tests/test_check.py reads run that one test file (unit.map).
+[gate]
+# Markdown outside docs/ is content of the site here, so only the root files are docs.
+docs = ["*.md", "design/*.md", "docs/**", "portfolio/**", "backlog/**", "marketing/**", ".agent/**", ".agents/**", ".claude/**", "scripts/guard/**", ".copier-answers.yml", ".gitignore"]
+# design/ is here, not in docs: a change of design/tokens.json must run the checks.
+# content/** (Markdown included) is the site; templates/** draws it; denylist.txt is read by the check.
+force = ["package.json", "package-lock.json", ".github/**", "design/**", "*.toml", "tests/**", "tools/**", "*.ts", "content/**", "denylist.txt", "templates/**"]
+source = []
+shared = []
+
+[unit]
+full = "sh -c 'python3 tools/check.py && python3 tools/build.py && python3 tools/check.py --site site && python3 -m unittest discover -s tests'"
+slow = []
+related = "python3 -m unittest"   # given the test files of unit.map only: gate.source is empty
+
+[unit.map]
+"docs/NARRATIVE.md" = ["tests/test_check.py"]
+"docs/TONE.md" = ["tests/test_check.py"]
+
+[smoke]
+parts = []
+
+[seed]
+small = {}
+
+[quarantine]
+parts = []
+tests = []

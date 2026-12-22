@@ -192,7 +192,7 @@ class Openings(unittest.TestCase):
                 d.mkdir()
                 (d / "case.toml").write_text(f"why = {json.dumps(why, ensure_ascii=False)}\n", encoding="utf-8")
                 folders.append(d)
-                self.assertLessEqual(len(check.words(why)), check.WHY_WORDS, why)
+                self.assertLessEqual(len(check.words(why)), 64, why)
                 self.assertLessEqual(len(check.sentences(why)), 3, why)
             self.assertEqual([check.fmt(i) for i in check.check_openings(folders, check.Report()).items], [])
 

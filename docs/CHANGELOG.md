@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Restructure step P12, the shared pipeline (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.
+- Order (Pedro, 22 Dec 2026): "let's have a working pipeline first! that is propagated to all repos in the same way, with no drift, with the best scripts, skills and processes".
+- Built, by toolkit 0.26.1 `template/adopt.py`: the template files, the guard (with `.claude/hooks/print-next.sh` gone), `.agent/gate.py` and `gate.toml`, the board, `npm run gate`, the checks `gate` and `guard`, the deploy filter lines for the guard, the template and the board.
+- Built by hand: every `uses:` of `site.yml` pinned by commit; the board sorted (101 rows before and after, no line lost, 2 rows added); `AGENTS.md`, `docs/RUN.md` and `README.md` say branch, pull request and board; `gate.toml` runs `tests/test_check.py` for a change of `docs/NARRATIVE.md` or `docs/TONE.md`; `[on_purpose]` for the nightly run, `deploy:design`, `deploy:md` and the release.
+- Changed test: `test_the_five_passages_of_narrative_md` has the limit 64 words, not 60 (Pedro: his text stays). `check.py` and `docs/CONTRACT.md` still warn above 60.
+- Kept: `tools/gate.py`. `adopt.py` took it for an old copy of the shared gate; it is the build step that leaves a failing folder out of the site.
+- Ruling: `# zizmor: ignore[artipacked]` on the checkout of `site.yml` — the commit step pushes with that token and the only artifact is `site/` — cost if wrong: one line.
+- Ruling: rows that wait for one look are `blocked_by` a row with the six action lines, not one question each — Pedro gets five looks, not thirty — cost if wrong: add the block to a row.
+- Ruling: four rows dropped (Bundles 12 and 13, folded; two 28 and 29 Nov vetoes with nothing left to veto), fourteen marked done where the row or the record says so — cost if wrong: change one `state` line.
+- Built site: byte for byte the same as `main` (`diff -r`, 101 files).
+- Not done: `design/tokens.json` does not build `theme.css` (restructure step G4). `guard/ruleset.sh` is not applied and must not be: it would stop the daily push of the snapshots (board row 104).
+
 ## 2026-12-22 · The deploy waits for the Pages artifact, and one flaky test (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.

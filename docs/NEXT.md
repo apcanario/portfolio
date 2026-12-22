@@ -1,7 +1,8 @@
-NEXT: Bundle 23, row R-T3 of docs/BACKLOG.md: the fresh review of the seven rewritten folders. It comes after Pedro's look.
-Where: C-cloud | Model: Sonnet 5.5 main chat, one fresh Opus 5.5 reviewer (docs/RUN.md)
+NEXT: Pedro looks at the pages built since 29 November, then row R-T3 (the fresh review of the seven rewritten folders).
+Where: phone (the look), then C-cloud | Model: Sonnet 5.5 main chat, one fresh Opus 5.5 reviewer (docs/RUN.md)
 Paste:
-  Read AGENTS.md. Work the next open bundle of docs/BACKLOG.md.
+  Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
-- `test_the_five_passages_of_narrative_md` is red: one passage of docs/NARRATIVE.md has 63 words (ceiling 60). Pedro's text.
-- Branch `restructure/deploy-wait` (the deploy waits for the Pages artifact; the `test_fetch.py` flake is fixed) has a pull request open. The conductor merges it, and the merge deploys. Place: C-cloud | Model: the conductor's.
+- The queue is `backlog/` now. `python3 .agent/board.py next` shows what waits for Pedro.
+- The pull request of branch `restructure/P12` needs the label `guard-change` only from the second change of the rules on: `guard.yml` is not on `main` yet. Its merge deploys (the workflow changed); the built site is unchanged.
+- Do not run `guard/ruleset.sh` for this repo: it stops the daily snapshot push of `site.yml` (row 104).

@@ -21,7 +21,7 @@ import build  # noqa: E402
 import contrast  # noqa: E402
 import topo  # noqa: E402
 
-THEME = (ROOT / "design" / "theme.css").read_text(encoding="utf-8")
+THEME = contrast.theme_css(ROOT)
 FIXTURE = [{"id": "academy", "code": "ACADEMY", "commits": 1987},
            {"id": "groovebox", "code": "GRV", "commits": 256},
            {"id": "rstr", "code": "RSTR", "commits": 89},
@@ -244,7 +244,7 @@ def groups(svg):
     out = []
     for cls, origin, body in re.findall(r'<g class="sw ([^"]+)" transform-origin="([^"]+)">(.*?)</g>', svg):
         g = re.fullmatch(r"g(\d+)", cls).group(1)
-        rule = re.search(r"\.topo \.g" + g + r" \{ --topo-grow: ([\d.]+); \}", THEME)
+        rule = re.search(r"\.topo \.g" + g + r"\s*\{\s*--topo-grow: ([\d.]+);\s*\}", THEME)
         assert rule, f"theme.css has no .g{g}"
         out.append((float(rule.group(1)), tuple(map(float, origin.split())), body))
     return out
@@ -365,7 +365,7 @@ class Swell(unittest.TestCase):
             self.assertGreaterEqual(min(gs), 0.03, re.match(r"<svg [^>]+>", svg).group(0))
             self.assertLessEqual(max(gs), topo_grow())
         for g in topo.GROWS:
-            self.assertIn(f".topo .{topo.grow_class(g)} {{ --topo-grow: {str(g).lstrip('0')}; }}", THEME)
+            self.assertRegex(THEME, rf"\.topo \.{topo.grow_class(g)}\s*\{{\s*--topo-grow: {re.escape(str(g).lstrip('0'))};\s*\}}")
 
     def test_safe_grow_steps_down_a_crossing_pair(self):
         """A line of one core 10 units short of a line of the other: at .06 they cross, so both step down until clean."""
@@ -670,7 +670,7 @@ class LabelSize(unittest.TestCase):
         css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)
         size = float(re.search(r"\.topo text \{[^}]*font:\s*\d+\s+([\d.]+)px", css).group(1))
         steps = {"topo-n": [(0, None)], "topo-w": [(0, None)]}
-        for m in re.finditer(r"(?:@media \(min-width: (\d+)px\) \{ )?\.(topo-[nw]) \{ --lab: ([\d.]+); \}", css):
+        for m in re.finditer(r"(?:@media \(min-width: (\d+)px\)\s*\{\s*)?\.(topo-[nw])\s*\{\s*--lab: ([\d.]+);\s*\}", css):
             steps[m.group(2)].append((int(m.group(1) or 0), float(m.group(3))))
         for cls in steps:
             base = [k for at, k in steps[cls] if at == 0 and k]

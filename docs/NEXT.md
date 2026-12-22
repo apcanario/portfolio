@@ -6,3 +6,4 @@ Notes:
 - The queue is `backlog/` now. `python3 .agent/board.py next` shows what waits for Pedro.
 - The pull request of branch `restructure/P12` needs the label `guard-change` only from the second change of the rules on: `guard.yml` is not on `main` yet. Its merge deploys (the workflow changed); the built site is unchanged.
 - Do not run `guard/ruleset.sh` for this repo: it stops the daily snapshot push of `site.yml` (row 104).
+- Step G4 (branch `restructure/G4`): a value is changed in `design/tokens.json`, then `npm run tokens`; never in `design/tokens.css` or `theme.css`.

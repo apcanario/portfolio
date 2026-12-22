@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Restructure step G4, the custom properties come from design/tokens.json (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent reviewed the diff and the proof.
+- Built: `design/tokens.css`, the custom-property blocks, built from `design/tokens.json` by `tools/tokens.mjs` (`npm run tokens`) and committed; the same bytes as Style Dictionary 5.8.1 gives. `tools/build.py` writes `site/theme.css` as that file followed by `design/theme.css`; the Python build needs no Node. `design/theme.css` declares no custom property; `tests/test_tokens.py` holds that and the built file.
+- Literals that equalled a token in the same role now use it (spacing steps, `--measure`, one `--row-rule`). The report's list of values that equal no token stays: 52 distinct, 180 places.
+- Proof: computed styles with Playwright, 10 pages at 390 and 1280 px, light and dark, hover and focus of the main controls, plus six more widths, print and the theme attribute: `diff -r before after` is empty (`docs/archive/2026-12-22-G4-dumps.py`). A planted `--s2` of 9 px and a planted 4 px focus outline were each caught. Of the built site only `theme.css` differs.
+- Ruling: the builder is `tools/tokens.mjs`, the installed copy of the toolkit's printer since 0.23.0, not the Style Dictionary package — the guard pins it and its output is identical — cost if wrong: one dependency and one config file.
+- Ruling: the generated file is `design/tokens.css`, joined to the theme by the build, not a second stylesheet — hard rule 3, and no page changes — cost if wrong: one line per page template.
+- Ruling: semantic names are adjusted: a token with a role moves to tier `semantic` and keeps its CSS name — a new name would rename the property everywhere — cost if wrong: a few lines of JSON.
+- Ruling: `design/theme.css` alone no longer holds the values; a search of the public repos of the other sites found nothing that reads it — cost if wrong: that reader joins `tokens.css` before it.
+- Changed tests: the regexes of `test_theme` and `test_print_block` accept a rule on several lines; what they assert is the same. The theme's tests read the joined CSS.
+- Review: nothing real. Nits: underline properties added to the dumps; not acted on: comments of `theme.css` sit apart from their values, and `[on_purpose]` in `.agent/profile.toml` does not name `design/tokens.css` (a change there needs the guard label). Not dumped: open `details`, reduced motion, widths under 390 px; a comparison of the parsed CSS rules of both `theme.css` files by the reviewer covers them.
+- Not verified: the look on a phone; the deploy.
+
 ## 2026-12-22 · Habit H quotes wado-ryu again, so the site builds
 
 - The site build stopped: habit H of `site.toml` quoted "There are no automated tests." from wado-ryu, and wado-ryu has tests since today. The live site stayed at its last good version.

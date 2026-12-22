@@ -189,7 +189,7 @@ MAX_WIDTH, MAX_BYTES = 1440, 300 * 1024
 PHONE_WIDTH = 720
 STATUSES = ("live", "building", "closed")
 VERDICTS = ("held", "needs work")
-# docs/CONTRACT.md, case.toml: `accent = "pink"  # coral orange teal blue violet yellow pink`. design/theme.css has no
+# docs/CONTRACT.md, case.toml: `accent = "pink"  # coral orange teal blue violet yellow pink`. design/tokens.json has no
 # accent tokens of its own today (PLAN §6: orange is the one accent); when it declares `--accent-<name>` tokens, those
 # names are the list instead.
 CONTRACT_ACCENTS = ("coral", "orange", "teal", "blue", "violet", "yellow", "pink")
@@ -716,7 +716,7 @@ def scan_names(base, terms, rep, folder=None, exempt=None):
 # ---------------------------------------------------------------- the folder
 
 def accents(root):
-    theme = pathlib.Path(root) / "design" / "theme.css"
+    theme = pathlib.Path(root) / "design" / "tokens.css"
     if theme.exists():
         found = re.findall(r"--accent-([a-z]+)\s*:", theme.read_text(encoding="utf-8"))
         if found:

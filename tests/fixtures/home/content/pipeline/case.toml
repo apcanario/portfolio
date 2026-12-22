@@ -1,0 +1,76 @@
+# Fixture (row PF4): a stand-in for the case `pipeline`. Every text is a placeholder. No fact, number or claim here is real.
+id = "pipeline"
+name = "Pipeline"
+kind = "System"
+accent = "blue"
+line = "Placeholder line: one sentence on what the pipeline is goes here, at about the length of the sentence in the other large tiles. A second sentence, which a large tile leaves out."
+why = "Not written yet: a placeholder of the fixture."
+status = "live"
+private = true              # local content with no public address, as brain
+lead_figure = "stages"      # the figure the method page and the brief show
+started = 2026-12-21
+updated = 2026-12-22
+
+[links]
+
+[role]
+me = "Placeholder: what I owned."
+
+[outcome]
+result = "Placeholder result. One sentence."
+learned = "Placeholder. What was learned goes here."
+
+[[stats]]
+value = "00"
+label = "placeholder number, with a label of ten words at most"
+source = "fixture"
+
+[[stats]]
+value = "00"
+label = "placeholder number two"
+source = "fixture"
+
+[[stats]]
+value = "00"
+label = "placeholder number three"
+source = "fixture"
+
+[[stats]]
+value = "00"
+label = "placeholder number four"
+source = "fixture"
+
+[[decisions]]
+title = "Placeholder call one."
+key = true
+text = "Placeholder text of the first call."
+
+[[decisions]]
+title = "Placeholder call two."
+key = true
+text = "Placeholder text of the second call."
+
+[[decisions]]
+title = "Placeholder call three."
+key = true
+text = "Placeholder text of the third call."
+
+[[changes]]
+title = "Placeholder change one."
+text = "Placeholder text of the first change."
+
+[[changes]]
+title = "Placeholder change two."
+text = "Placeholder text of the second change."
+
+[method]
+started_as = "Placeholder"
+first_working = "Placeholder"
+biggest_cut = "Placeholder"
+memory = "Placeholder"
+review = "Placeholder"
+judge = "Placeholder"
+my_test = "Placeholder"
+
+[cleared]
+people = []

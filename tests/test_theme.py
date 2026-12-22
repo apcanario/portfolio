@@ -330,7 +330,7 @@ class Swell(unittest.TestCase):
             drawings[f"case-{pid}-n"], drawings[f"case-{pid}-w"] = drawings_of(topo.case_terrain(pid))
         site = build.load_toml(ROOT / "site.toml")
         drawn = build.terrain_input(build.load_projects(ROOT / "content", site))
-        self.assertEqual(len(drawn), len(list((ROOT / "content").iterdir())))
+        self.assertEqual(len(drawn), sum(p.is_dir() for p in (ROOT / "content").iterdir()))
         self.assertTrue({"groovebox", "rstr"} <= {p["id"] for p in drawn})
         drawings["home-n"], drawings["home-w"] = drawings_of(drawn_home())
         for name, svg in drawings.items():

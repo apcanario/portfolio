@@ -1,0 +1,25 @@
+# Fixture (row PF4): every key of the new home and method at its new value. tests/_home.py puts these in the place of
+# the same keys of site.toml. The main line and the opening are placeholders: the words come later, from Pedro.
+nav = ["method", "systems", "about", "cv"]
+featured = ["pipeline", "brain", "groovebox"]
+order = ["academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]
+method_figure = "pipeline"
+
+[home]
+layout = "lead"
+small = ""
+main = "Main line, up to ten words, at display size here"
+opening = """Opening, 80 words. This is a placeholder, not a text. It holds the place of the passage that opens \
+the site, and it is as long as that passage may be, so that a picture shows the true height of the band. The \
+words come later. Until then it repeats what it is: a placeholder of eighty words, set in the size of the \
+real one, beside the measured numbers on a wide screen and above them on a phone."""
+numbers = [
+  {from = "brain / stats[2]"},
+  {from = "groovebox / stats[1]"},
+  {from = "academy / stats[1]"},
+]
+pictures = {brain = "map.jpg"}
+systems = true
+pace = false
+totals = false
+method = false

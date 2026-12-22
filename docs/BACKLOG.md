@@ -528,6 +528,10 @@ Section: Proposed
 
 ## Done
 
+### 106-pf4-the-home-in-a-new-order-behind-keys · PF4: the home in a new order, behind keys (M · closed 2026-12-22)
+
+Row of the restructure run (22 Dec 2026). Structure only: the main line, the opening and the case pipeline come later, from Pedro. The keys: site.toml, nav, method_figure and [home].
+
 ### 101-x8-word-in-site-toml-s-thesis-marks-the-orange-w · X8 word in site.toml's thesis marks the orange word
 
 X8 `*word*` in `site.toml`'s thesis marks the orange word; unmarked, the last word is orange. Mark it.

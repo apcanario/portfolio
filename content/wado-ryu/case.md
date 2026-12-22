@@ -9,4 +9,4 @@ The planning happened in chat, away from the code. Each phase went into the plan
 
 Claude Code then ran the prompt on a branch. The file is full of embedded images and far too big for a model to read whole, so every change was a small script that found one exact place and edited it. One phase, one deliverable, one version bump. Then I tried it on my phone, as a student, before the next phase began.
 
-Fourteen phases and 73 versions later, each one is still archived whole. The first was live two days after the voice note.
+Fourteen phases and 74 versions later, each one is still archived whole. The first was live two days after the voice note.

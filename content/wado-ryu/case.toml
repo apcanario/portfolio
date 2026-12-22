@@ -7,10 +7,10 @@ kind = "Handbook"
 accent = "orange"
 line = "A bilingual training reference for the students and instructors of AWIKP, the Portuguese Wado-Ryū association."
 why = "I've been practicing traditional and competitive karate for almost 30 years, which gave me a fair idea of what a student and a coach look for in a reference, and where to check the parts I wasn't sure of. AI built the site."
-summary = "The whole syllabus of my karate style in one bilingual file that opens on a phone in a dojo."
+summary = "The whole syllabus of my karate style in one bilingual page that opens on a phone in a dojo."
 status = "closed"
 started = 2026-05-20
-updated = 2026-12-12
+updated = 2026-12-22
 
 [links]
 live = "https://apcanario.github.io/wado-ryu/"
@@ -18,7 +18,7 @@ live = "https://apcanario.github.io/wado-ryu/"
 [role]
 me = "Everything but the code: the plan, the structure, the content, the look, and the testing on my phone."
 ai = "Claude wrote the code and did the extraction, translation and refactoring, under my plan, prompts and rules."
-stack = "One self-contained HTML file. React from a CDN, hash routing, embedded images, GitHub Pages. No build step, no backend."
+stack = "One HTML file and one token stylesheet. React from a CDN, hash routing, embedded images, GitHub Pages. No bundler, no backend."
 
 [outcome]
 result = "The whole Suzuki-lineage syllabus, a sport kumite drill library, conditioning and a glossary in one place, in English and Portuguese, on a phone."
@@ -32,7 +32,7 @@ label = "from a voice-note idea to a live site"
 source = "planning chats of 20 May 2026; first commit 22 May 2026 (git log)"
 
 [[stats]]
-value = "73"
+value = "74"
 label = "numbered versions shipped across 14 planned phases"
 source = "the live app's version; docs/PLAN.md, Phase Status; archive/html-versions/"
 
@@ -43,7 +43,7 @@ source = "README.md"
 
 [[stats]]
 value = "€0"
-label = "budget. One HTML file, no build step, no backend"
+label = "budget. One HTML file, no bundler, no backend"
 source = "README.md; .github/workflows/deploy.yml"
 
 [[decisions]]
@@ -84,7 +84,7 @@ what = "Never load the full file; one script per change with exact string anchor
 
 [[checks]]
 name = "A phone, in my hand"
-what = "Every phase was tested on a phone before the next began. There are no automated tests."
+what = "Every phase was tested on a phone before the next began. The automated tests check the design tokens and that every name the code uses is defined."
 
 [[checks]]
 name = "Contrast"

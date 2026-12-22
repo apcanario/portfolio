@@ -24,9 +24,9 @@ FILE = "design-tokens.json"
 OURS = {"DM Sans": [("100 1000", "systems/dm-sans-latin-wght-normal.woff2")],
         "Gentium Book Plus": [("400", "systems/gentium-book-plus-latin-400-normal.woff2")]}
 THEMES = ("Archivo", "Space Mono")
-INTRO = ("products have a token file in their repo: the named colours, type and sizes of each. "
+INTRO = ("products have a token file in their repo that names type or sizes beside the colours. "
          "Each page is made from that file.")
-ONE = INTRO.replace("products have", "product has")
+ONE = INTRO.replace("products have", "product has").replace("that names", "which names")
 
 
 def toolkit():
@@ -82,6 +82,11 @@ def load(root, site, projects):
     return out
 
 
+def listed(entries):
+    """The systems of the index: a file that names no font and no size is a list of colours, and waits outside."""
+    return [e for e in entries if e["facts"]["fonts"] or e["facts"]["sizes"]]
+
+
 def stylesheet(entries):
     faces = {family: [(w, "../fonts/" + quote(f)) for w, f in files] for family, files in OURS.items()}
     kit = toolkit()
@@ -118,19 +123,20 @@ def row(n, e, words):
 
 def write(out, site, projects, entries, build):
     """Write the pages; returns their paths. `build`: the builder's module, for its frame."""
-    if not entries:
+    if not listed(entries):
         return []
     root = pathlib.Path(out) / "systems"
     root.mkdir()
     (root / "systems.css").write_text(stylesheet(entries), encoding="utf-8")
     title = " · ".join(x for x in ("Design systems", site.get("title", "")) if x)
     share = build.site_share(site, projects)
-    n = len(entries)
+    shown = listed(entries)
+    n = len(shown)
     intro = f"{n} {ONE if n == 1 else INTRO}"
     body = (f'<section class="band hero page-head"><h1 class="display">{build.thesis_html("Design systems")}</h1>'
             f'<p>{build.esc(intro)}</p></section>'
             f'<section class="band" id="systems"><h2>Systems <span class="r">{n:02d}</span></h2>'
-            f'<ol class="habits lessons">{"".join(row(i, e, build.inline) for i, e in enumerate(entries, 1))}</ol>'
+            f'<ol class="habits lessons">{"".join(row(i, e, build.inline) for i, e in enumerate(shown, 1))}</ol>'
             '</section>')
     index = root / "index.html"
     index.write_text(build.page(site, title, intro, "../", body, path="systems/", share=share), encoding="utf-8")

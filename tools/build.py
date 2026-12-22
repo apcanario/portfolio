@@ -1924,7 +1924,7 @@ def build(root=ROOT, out=None):
             sys.path.insert(0, str(TOOLS))
         import systems   # not a hook: a site without token files gets no page from it
         entries = systems.load(root, site, projects)
-        for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv, bool(entries))),
+        for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv, bool(systems.listed(entries)))),
                              ("cv", cv_page(site, cv, projects)),
                              *((("beliefs", beliefs_page(site, projects)),) if HAS_BELIEFS else ())):
             (out / slug_).mkdir()
@@ -1932,7 +1932,7 @@ def build(root=ROOT, out=None):
             written.append(out / slug_ / "index.html")
         for w in written:
             only_stylesheet(w)
-        if entries:   # their own check: systems.py holds the pages' two stylesheets
+        if systems.listed(entries):   # their own check: systems.py holds the pages' two stylesheets
             written += systems.write(out, site, projects, entries, sys.modules[__name__])
         return written
     finally:

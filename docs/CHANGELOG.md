@@ -8,6 +8,7 @@
 - Ruling: the system pages have no script and no theme button, as the step asked; they follow the device, not the choice stored on the other pages.
 - Ruling: rlx's file names no ground, so `site.toml` chooses `sand` and `ink` and the page says so.
 - Screenshots: `docs/archive/2026-12-22-g3-*.png`.
+- After the conductor's review: "Light" and "Dark" over the two columns; type and a sample before colour; only surfaces and main colours open; "surface" and "line" where a name says it; rlx out of the index until its file names a font or a size (its page is built, not linked). Screenshots: `docs/archive/2026-12-22-g3b-*.png`.
 
 ## 2026-12-22 · The fact gate at its newer commit (same pull request as D3 and G2, not merged)
 

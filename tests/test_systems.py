@@ -49,7 +49,8 @@ class Pages(unittest.TestCase):
         self.assertTrue(self.ids)
         self.assertEqual(sorted(self.pages()), self.ids)
         index = (self.out / "systems" / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(sorted(re.findall(r'<h3><a href="([\w-]+)/">', index)), self.ids)
+        named = [pid for pid in self.ids if pid != "rlx"]   # rlx's file names no font and no size
+        self.assertEqual(sorted(re.findall(r'<h3><a href="([\w-]+)/">', index)), named)
 
     def test_a_system_page_has_no_script_and_two_stylesheets(self):
         for pid, text in self.pages().items():

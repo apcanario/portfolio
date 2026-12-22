@@ -31,7 +31,7 @@ from test_coverage import Texts, allowed, corpus_strings  # noqa: E402
 PAGES = ("method/", "about/", "cv/")
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 CV = tomllib.loads((ROOT / "cv.toml").read_text(encoding="utf-8"))
-THEME = (ROOT / "design" / "theme.css").read_text(encoding="utf-8")
+THEME = contrast.theme_css(ROOT)
 
 
 def make_root(tmp, site_edit=None, content_edit=None):
@@ -432,7 +432,7 @@ class CVPage(unittest.TestCase):
 
     def test_print_block(self):
         css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)
-        m = re.search(r"@media print\s*\{(.*)\}\s*$", css, re.S)
+        m = re.search(r"@media print\s*\{((?:(?!@media print).)*)\}\s*$", css, re.S)
         self.assertTrue(m, "an @media print block in theme.css")
         block = m.group(1)
         self.assertRegex(block, r"\.bar[^{]*\{[^}]*display:\s*none")

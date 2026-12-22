@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure contrast from design/theme.css, in both themes (PLAN §6).
+"""Measure contrast from the site's theme (design/tokens.css + design/theme.css), in both themes (PLAN §6).
 
 Two passes.
 1. Declared pairs: the theme's own `@pairs` comment line (`--fg/--bg ...`); a ground of `transparent` means the
@@ -15,7 +15,7 @@ Light is :root; dark is the `:root[data-theme="dark"]` block over it, and the co
 @media (prefers-color-scheme: dark) must agree with it. Rules inside any other @media are not read, so a colour set
 there stops the check. WCAG 2 relative luminance. Exit 1 if anything fails. Standard library only.
 
-    python3 tools/contrast.py [path/to/theme.css]
+    python3 tools/contrast.py [path/to/a/built/theme.css]
 """
 import pathlib
 import re
@@ -23,6 +23,13 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MIN = 4.5
+
+
+def theme_css(root=ROOT):
+    """The site's one stylesheet: the custom-property blocks built from design/tokens.json (design/tokens.css,
+    `npm run tokens`), then the rules of design/theme.css. tools/build.py writes it as site/theme.css."""
+    design = pathlib.Path(root) / "design"
+    return "".join((design / f).read_text(encoding="utf-8") for f in ("tokens.css", "theme.css"))
 
 
 def _decls(block):
@@ -265,8 +272,7 @@ def measure_uses(css):
 
 
 def main(argv):
-    path = pathlib.Path(argv[1]) if len(argv) > 1 else ROOT / "design" / "theme.css"
-    css = path.read_text(encoding="utf-8")
+    css = pathlib.Path(argv[1]).read_text(encoding="utf-8") if len(argv) > 1 else theme_css()
     bad = 0
     print("declared pairs (@pairs), 4.5:1")
     for theme, fg, bg, fv, bv, r in measure(css):

@@ -99,99 +99,39 @@
 
 /* ---------------------------------------------------------------- tokens */
 
-:root {
-  /* the three colours */
-  --orange: #FF5A1F;
-  --on-orange: #161614;
-  /* light (the default) */
-  --ground: #EFECE3;
-  --ink: #161614;
-  --quiet: #5E5B53;
-  --hi-fg: #161614;
-  --hi-bg: #FF5A1F;
-  --x-edge: #161614;   /* the edge under the orange peak cross: ink in light, so the mark keeps 3:1 */
-  --topo-a: .5;        /* terrain lines */
-  --topo-ai: .9;       /* every fourth line */
-  /* type */
-  --sans: "Archivo", "Arial Narrow", Arial, sans-serif;
-  --mono: "Space Mono", ui-monospace, Menlo, Consolas, monospace;
-  /* structure (row R2: fully responsive). Six bands of width, each with its own gutter, content width and columns:
-     phone < 560, small tablet 560-767, tablet 768-1023, laptop 1024-1439, desktop 1440-1919, wide 1920 and up.
-     --pad is the gutter of the band; --wrap the widest the content gets (the bands and their rules still run edge
-     to edge: past --wrap, --gut is added to each side); --edge, the two together, is where text starts. */
-  --band-rule: 3px;
-  --row-rule: 1.5px;
-  --pad: 14px;
-  --wrap: 1440px;
-  --gut: max(0px, (100vw - var(--wrap)) / 2);
-  --edge: calc(var(--pad) + var(--gut));
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
-  /* the sticky bar's height (its 3 px rule inside it), the same token on the bar and on the page's scroll padding,
-     so a link to #anything lands with its target --s4 under the bar's rule at every width (R8 review:
-     tests/test_pages.Landing measures it at 320 to 2560 px). The bar's words keep one line (white-space: nowrap),
-     so this is its height: 44 px to 600 px, 47.7 at 1280, 55.4 at 2560 */
-  --bar-h: clamp(44px, 40px + .6vw, 56px);
-  /* the case pages' vertical rhythm (row R4, Pedro, 28 Nov 2026: "it needs a little bit more vertical room to
-     breathe"), steps of the scale above and nothing else, the same on the brief and the deep page at every width:
-     --rh-gap   the least room between two text blocks, and on either side of a rule between them (16 px; verify.py,
-                rule rhythm, measures it at every width)
-     --rh-row   the room above and below the rule between two rows of a list (role, key decisions, verdicts,
-                outcome, what this shows, links)
-     --rh-head  under a section's heading
-     --rh-cell  a cell's padding above and below its contents
-     --lh-label the line height of the small mono labels (the stat labels, the role's ME/AI/STACK/STATE, the
-                run-in labels) */
-  --rh-gap: var(--s4);
-  --rh-row: var(--s4);
-  --rh-head: var(--s5);
-  --rh-cell: var(--s4);
-  --lh-label: 1.6;
-  /* reading line: at most about 75 characters of Archivo at any size (about .4 em a character: real lines of
-     narrow letters reach 74 at 30em, 79 at 32em; a fallback face such as FreeSans 76 at 30em); an em, so each
-     element measures in its own size */
-  --measure: 30em;
-  /* the type scale grows with the screen: reading text 17 px on a phone to 20 px on a wide screen, labels 11 to
-     13 px (no text under 11 px anywhere: tools/verify.py) */
-  --t-body: clamp(17px, 15.6px + .22vw, 20px);
-  --t-small: clamp(15px, 14px + .2vw, 18px);
-  --t-lead: clamp(19px, 16.6px + .5vw, 27px);
-  --t-label: clamp(11px, 10.2px + .11vw, 13px);
-  --t-h3: clamp(28px, 22px + 1.1vw, 48px);
-  --shot: min(68vw, 260px);
-  /* motion */
-  --topo-grow: .06;
-  --topo-breath: 8s;
-  color-scheme: light;
-}
+/* The values are in design/tokens.json; design/tokens.css is built from it (`npm run tokens`) and the site's
+ theme.css is that file followed by this one (tools/build.py). No custom property is declared here.
+ Light is the default. Two colours, --orange and --on-orange, are the same in both themes. --x-edge is the edge
+ under the orange peak cross: ink in light, so the mark keeps 3:1. --topo-a draws the terrain lines,
+ --topo-ai every fourth line. */
+/* structure (row R2: fully responsive). Six bands of width, each with its own gutter, content width and columns:
+   phone < 560, small tablet 560-767, tablet 768-1023, laptop 1024-1439, desktop 1440-1919, wide 1920 and up.
+   --pad is the gutter of the band; --wrap the widest the content gets (the bands and their rules still run edge
+   to edge: past --wrap, --gut is added to each side); --edge, the two together, is where text starts. */
+/* the sticky bar's height (its 3 px rule inside it), the same token on the bar and on the page's scroll padding,
+   so a link to #anything lands with its target --s4 under the bar's rule at every width (R8 review:
+   tests/test_pages.Landing measures it at 320 to 2560 px). The bar's words keep one line (white-space: nowrap),
+   so this is its height: 44 px to 600 px, 47.7 at 1280, 55.4 at 2560 */
+/* the case pages' vertical rhythm (row R4, Pedro, 28 Nov 2026: "it needs a little bit more vertical room to
+   breathe"), steps of the scale above and nothing else, the same on the brief and the deep page at every width:
+   --rh-gap   the least room between two text blocks, and on either side of a rule between them (16 px; verify.py,
+              rule rhythm, measures it at every width)
+   --rh-row   the room above and below the rule between two rows of a list (role, key decisions, verdicts,
+              outcome, what this shows, links)
+   --rh-head  under a section's heading
+   --rh-cell  a cell's padding above and below its contents
+   --lh-label the line height of the small mono labels (the stat labels, the role's ME/AI/STACK/STATE, the
+              run-in labels) */
+/* reading line: at most about 75 characters of Archivo at any size (about .4 em a character: real lines of
+   narrow letters reach 74 at 30em, 79 at 32em; a fallback face such as FreeSans 76 at 30em); an em, so each
+   element measures in its own size */
+/* the type scale grows with the screen: reading text 17 px on a phone to 20 px on a wide screen, labels 11 to
+   13 px (no text under 11 px anywhere: tools/verify.py) */
+:root { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ground: #131311;
-    --ink: #ECE8DE;
-    --quiet: #9A968B;
-    --hi-fg: #FF5A1F;
-    --hi-bg: transparent;
-    --x-edge: #131311;
-    --topo-a: .45;
-    --topo-ai: .85;
-    color-scheme: dark;
-  }
+  :root:not([data-theme="light"]) { color-scheme: dark; }
 }
-:root[data-theme="dark"] {
-  --ground: #131311;
-  --ink: #ECE8DE;
-  --quiet: #9A968B;
-  --hi-fg: #FF5A1F;
-  --hi-bg: transparent;
-  --x-edge: #131311;
-  --topo-a: .45;
-  --topo-ai: .85;
-  color-scheme: dark;
-}
-@media (min-width: 560px) { :root { --pad: 24px; } }
-@media (min-width: 768px) { :root { --pad: 32px; } }
-@media (min-width: 1024px) { :root { --pad: 40px; --shot: 280px; } }
-@media (min-width: 1440px) { :root { --pad: 56px; --shot: 300px; } }
-@media (min-width: 1920px) { :root { --pad: 64px; --wrap: 1680px; --shot: 320px; } }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 /* ---------------------------------------------------------------- base */
 
@@ -253,7 +193,7 @@ main:has(> .tabs) :is(.code, .kind, .label, .at, .source, .unit, .stat-label) { 
 @media (max-width: 419px) { .bar { gap: var(--s2); letter-spacing: .03em; } .bar-nav { gap: var(--s2); } }
 @media (max-width: 339px) { .bar-sub { display: none; } }
 .theme-switch { font: 700 var(--t-label)/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; white-space: nowrap;
-  background: var(--ink); color: var(--ground); border: 0; border-radius: 0; padding: 6px 8px; min-width: 52px;
+  background: var(--ink); color: var(--ground); border: 0; border-radius: 0; padding: 6px var(--s2); min-width: 52px;
   min-height: 28px; }
 .theme-switch[hidden] { display: none; }
 
@@ -288,7 +228,7 @@ main { display: block; }
    .links li.live: the live link of a case page as an orange block. footer .full: a reference's link to its whole. */
 .hero > .who { margin: 0 0 var(--s3); font: 700 var(--t-label)/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .hero > .who .name::after { content: " /"; }
-.project > a.live { display: inline-block; width: auto; height: auto; padding: 0 4px;
+.project > a.live { display: inline-block; width: auto; height: auto; padding: 0 var(--s1);
   position: absolute; top: var(--s3); right: var(--edge); margin: -4px 0 0;   /* on the code's line: no height added to the row */
   font: 700 var(--t-label)/2 var(--mono); letter-spacing: .08em; text-transform: uppercase;
   color: var(--hi-fg); background: var(--hi-bg); text-decoration: underline; text-underline-offset: 3px; }
@@ -325,7 +265,7 @@ main { display: block; }
   #work.leads > .projects { display: grid; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #work.leads > .stance-sq.in-grid { display: none; }
   main:has(#work.leads) .stance-band { display: grid; }
-  .band > .more-head { margin: 0; padding: var(--s3) max(12px, 1.2vw) var(--s2); border-top: 0; }
+  .band > .more-head { margin: 0; padding: var(--s3) max(var(--s3), 1.2vw) var(--s2); border-top: 0; }
 }
 @media (min-width: 1024px) {
   main:has(#work.leads) .stance-band { display: none; }
@@ -368,7 +308,7 @@ main { display: block; }
 .stance-sq .stance { max-width: none; padding: 0; font-size: max(11px, 5.4cqi); line-height: 1.35; }
 @media (min-width: 768px) {
   .stance-band { display: none; }
-  .stance-sq { flex-direction: column; justify-content: space-between; aspect-ratio: 1; padding: clamp(12px, 1.2vw, 24px); }
+  .stance-sq { flex-direction: column; justify-content: space-between; aspect-ratio: 1; padding: clamp(var(--s3), 1.2vw, var(--s5)); }
 }
 @media (min-width: 768px) and (max-width: 1023px) { .stance-sq.in-grid { display: flex; } }
 @media (min-width: 1024px) {
@@ -430,22 +370,14 @@ main { display: block; }
    or more on screen at every width (the drawing scales with the screen): --lab per band, its largest step is
    topo.LABEL_K, at which topo.py places the labels clear of the plate and the frame's edge */
 .topo .lab { scale: var(--lab); }
-.topo-n { --lab: 1.25; }
-.topo-w { --lab: 1.95; }
-@media (min-width: 460px) { .topo-n { --lab: 1.1; } }
-@media (min-width: 560px) { .topo-n { --lab: .9; } }
-@media (min-width: 1024px) { .topo-w { --lab: 1.45; } }
-@media (min-width: 1280px) { .topo-w { --lab: 1.15; } }
-@media (min-width: 1440px) { .topo-w { --lab: 1.05; } }
-@media (min-width: 1920px) { .topo-w { --lab: .8; } }
 .topo text.v { fill: var(--on-orange); stroke: none; letter-spacing: 0; }
 .topo a.pk { cursor: pointer; }
 .topo a.pk:focus-visible { outline: 2px solid var(--ink); }
 .topo a.pk:hover text:not(.v) { text-decoration: underline; }
-.band > .fig, .fig { position: absolute; left: 0; bottom: 0; z-index: 1; margin: 0; max-width: 74%; padding: 6px 8px 6px var(--edge);
+.band > .fig, .fig { position: absolute; left: 0; bottom: 0; z-index: 1; margin: 0; max-width: 74%; padding: 6px var(--s2) 6px var(--edge);
   background: var(--ground); border-top: var(--band-rule) solid var(--ink); border-right: var(--band-rule) solid var(--ink);
   font-size: var(--t-label); letter-spacing: .06em; }
-@media (max-width: 559px) { .band > .fig { padding-left: 8px; } }
+@media (max-width: 559px) { .band > .fig { padding-left: var(--s2); } }
 .fig-n { font-weight: 700; color: var(--hi-fg); background: var(--hi-bg); padding: 0 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -455,16 +387,6 @@ main { display: block; }
   .topo .sw, .topo * { animation: none !important; transition: none !important; }
 }
 /* each core group's swell (tools/topo.py safe_grow: the largest step at which its lines cross no neighbour's) */
-.topo .g0 { --topo-grow: 0; }
-.topo .g20 { --topo-grow: .02; }
-.topo .g25 { --topo-grow: .025; }
-.topo .g30 { --topo-grow: .03; }
-.topo .g35 { --topo-grow: .035; }
-.topo .g40 { --topo-grow: .04; }
-.topo .g45 { --topo-grow: .045; }
-.topo .g50 { --topo-grow: .05; }
-.topo .g55 { --topo-grow: .055; }
-.topo .g60 { --topo-grow: .06; }
 @keyframes topo-swell { from { transform: scale(1); } to { transform: scale(calc(1 + var(--topo-grow))); } }
 
 /* ---------------------------------------------------------------- project rows */
@@ -534,14 +456,14 @@ main { display: block; }
      a row is closed even where the row under it is short; the square reaches down over that rule's width
      (a negative margin), so the last row's rule lies on the band's own rule instead of thickening it */
   .project, .project:last-child { border-bottom: var(--row-rule) solid var(--ink); margin-bottom: calc(var(--row-rule) * -1); }
-  .project > a, .project > .row { display: grid; height: 100%; padding: max(12px, 6cqi); column-gap: var(--s2);
+  .project > a, .project > .row { display: grid; height: 100%; padding: max(var(--s3), 6cqi); column-gap: var(--s2);
     grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
     grid-template-areas: "code arrow" "fact fact" "line line" ". ." "kind kind" "name name"; align-items: start; }
   /* the arrow sits in the square's top right corner, out of the grid's rows, so the first row is the code's height
      and the room under it goes to the rhythm (below) */
-  .project > a::after { position: absolute; top: max(12px, 6cqi); right: max(12px, 6cqi); transform: none; font-size: 11cqi; }
+  .project > a::after { position: absolute; top: max(var(--s3), 6cqi); right: max(var(--s3), 6cqi); transform: none; font-size: 11cqi; }
   .project .code { grid-area: code; justify-self: start; margin: 0; }
-  .project > a.live { position: absolute; top: max(12px, 6cqi); right: calc(max(12px, 6cqi) + 11cqi + 14px); margin: 0;
+  .project > a.live { position: absolute; top: max(var(--s3), 6cqi); right: calc(max(var(--s3), 6cqi) + 11cqi + 14px); margin: 0;
     line-height: 1.6; }   /* beside the arrow, on the code's line: the square's foot is the name's */
   .project .fact { grid-area: fact; margin: var(--sq-top) 0 0; }
   .project .fact .value { display: block; font-size: 15cqi; line-height: .8; }
@@ -560,13 +482,10 @@ main { display: block; }
      gaps together, one 256 px wide (1280) about 44, one 288 px wide (1440) about 53. So, by the square's inner width:
      under 248 px all three are --s2 (8 px, half the rhythm); from 248 to 275 px the code to the number is 8 and the
      other two 16; from 276 px all three are 16 */
-  .project { --sq-top: var(--s2); --sq-gap: var(--s2); }
   .project .repo { grid-column: 1 / -1; justify-self: start; }
-  .project.pending > .row { display: flex; flex-direction: column; padding: max(12px, 6cqi); }
+  .project.pending > .row { display: flex; flex-direction: column; padding: max(var(--s3), 6cqi); }
   .project-short { padding-top: var(--s4); padding-bottom: var(--s4); }
 }
-@container (min-width: 248px) { .project > a, .project > .row { --sq-gap: var(--rh-gap); } }
-@container (min-width: 276px) { .project > a, .project > .row { --sq-top: var(--rh-gap); } }
 @media (min-width: 1024px) {
   #work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   /* row G1: five across, a new row every five; the fifth of each row drops its right rule */
@@ -639,7 +558,7 @@ main { display: block; }
 .decisions.key .decision { padding-top: var(--s2); padding-bottom: var(--s2); }
 .decisions.key h3, .decisions.key h4 { font-size: var(--t-small); margin-bottom: var(--s1); }
 .decisions.key p { font-size: var(--t-small); line-height: 1.38; margin-bottom: var(--s1); }
-dl.lead dd { font-size: var(--t-lead); line-height: 1.35; max-width: 30em; }
+dl.lead dd { font-size: var(--t-lead); line-height: 1.35; max-width: var(--measure); }
 dl.meta { margin-top: var(--s4); }
 /* row T2b: the repo's record at the end of How it was built, and Next under What I took from it: each term beside its
    value at every width, short lines, so eight facts take eight lines on a phone, not sixteen */
@@ -665,7 +584,7 @@ dd { margin: var(--s1) 0 var(--s3); }
 .links a::after { content: " \2197"; }
 blockquote { margin-left: 0; padding-left: var(--s4); border-left: var(--band-rule) solid var(--ink);
   font-size: var(--t-lead); line-height: 1.4; }
-.band > blockquote { max-width: 30em; }
+.band > blockquote { max-width: var(--measure); }
 blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--quiet); }
 
 /* ---------------------------------------------------------------- brief and deep dive (row R3)
@@ -796,7 +715,7 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
    corner it covered rlx's own BRICKS title, and no corner is safe on every shot (tools/verify.py, rule cover: no
    .mock-tag box meets an image box). An inline box: its border and padding add nothing to the line's height, so the
    caption keeps its one line (MOCKUP FIRST SCREEN is about 170 px in the 200 px figure) */
-.mock-tag { padding: 0 4px; background: var(--ground); color: var(--ink); border: var(--row-rule) solid var(--ink);
+.mock-tag { padding: 0 var(--s1); background: var(--ground); color: var(--ink); border: var(--row-rule) solid var(--ink);
   font-family: var(--mono); font-size: var(--t-label); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .strip figcaption .mock-tag { margin-right: var(--s1); }
@@ -832,7 +751,6 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 /* the brief on a phone and a small tablet: the cells stacked, 14 px reading text (no reading text of the brief is
    under 14 px: row R7), the room between rows and blocks the rhythm's (--rh-*, row R4) */
 @media (max-width: 767px) {
-  :root { --rh-cell: var(--s3); }
   .sheet + .pager a, .sheet + .pager a.next { padding-top: var(--s2); padding-bottom: var(--s2); }
   .cell h2.sub { font-size: 20px; }
   .c-stats .stats li { padding: var(--rh-row) var(--s2); }
@@ -1014,7 +932,6 @@ details.fold > figure.diagram .frame { border-top: 0; padding-top: 0; }
    a list's terms (dt) sit in it, and the text, diagrams, tables and the calls start at the
    column; only the screen strip runs from the edge. */
 @media (min-width: 1024px) {
-  :root { --rail: calc((min(100vw, var(--wrap)) - 2 * var(--pad)) / 4); }
   .story:not(.cell) > :is(p:not(.gallery-cue), ul, ol, blockquote, h4, figure.diagram, details.fold, .table) {
     margin-left: var(--rail); }
   /* row T2b: the calls and the changes of course in the reading column, each title over its text */
@@ -1027,7 +944,7 @@ details.fold > figure.diagram .frame { border-top: 0; padding-top: 0; }
     clear: both; }
   .story:not(.cell) > dl { grid-template-columns: var(--rail) minmax(0, 1fr); max-width: none; }
   .story:not(.cell) > dl > dd { max-width: var(--measure); }
-  .story:not(.cell) > dl.lead > dd { max-width: 30em; }
+  .story:not(.cell) > dl.lead > dd { max-width: var(--measure); }
 }
 /* ---------------------------------------------------------------- figures, tables */
 
@@ -1205,7 +1122,7 @@ svg.viz-w { display: none; }
 @media screen { .page-head .display, .cv-head .display { line-height: 1.04; } }
 .page-head .headline, .cv-head .headline { font-weight: 900; font-stretch: 75%; text-transform: uppercase;
   font-size: clamp(24px, 18px + 1vw, 40px); line-height: 1; letter-spacing: -.01em; max-width: 22em; }
-.bio { font-size: var(--t-lead); line-height: 1.45; max-width: 30em; }
+.bio { font-size: var(--t-lead); line-height: 1.45; max-width: var(--measure); }
 
 .band > .habits { list-style: none; padding: 0; margin: calc(var(--s5) * -1) calc(var(--edge) * -1) calc(var(--s5) * -1);
   display: grid; grid-template-columns: 1fr; gap: var(--row-rule); background: var(--ink); max-width: none;
@@ -1270,9 +1187,9 @@ td.gap[data-gap]::after { color: var(--quiet); }   /* its words on a phone (belo
 
 /* row T2d: the argument the page opens on, under its name; What the process learned (ol.habits.lessons, site.toml
    [[lessons]]) is set as the habits are, its number on the plate */
-.page-head .argument { margin: var(--s3) 0 0; max-width: 30em; font-size: clamp(19px, 14px + .8vw, 30px); line-height: 1.3;
+.page-head .argument { margin: var(--s3) 0 0; max-width: var(--measure); font-size: clamp(19px, 14px + .8vw, 30px); line-height: 1.3;
   font-weight: 700; text-wrap: pretty; }
-.habits.lessons .letter { font-size: .8em; padding: 3px 4px; }
+.habits.lessons .letter { font-size: .8em; padding: 3px var(--s1); }
 
 .table.side table { min-width: 48rem; table-layout: fixed; }
 .table.side thead th .code { display: block; }
@@ -1305,9 +1222,9 @@ td.gap[data-gap]::after { color: var(--quiet); }   /* its words on a phone (belo
 
 /* row T2d: the argument the page opens on, under its name; What the process learned (ol.habits.lessons, site.toml
    [[lessons]]) is set as the habits are, its number on the plate */
-.page-head .argument { margin: var(--s3) 0 0; max-width: 30em; font-size: clamp(19px, 14px + .8vw, 30px); line-height: 1.3;
+.page-head .argument { margin: var(--s3) 0 0; max-width: var(--measure); font-size: clamp(19px, 14px + .8vw, 30px); line-height: 1.3;
   font-weight: 700; text-wrap: pretty; }
-.habits.lessons .letter { font-size: .8em; padding: 3px 4px; }
+.habits.lessons .letter { font-size: .8em; padding: 3px var(--s1); }
 /* X31: the limits from 1024 px, one cell per project, three across on six tracks (each cell two), so no row ends in
    an empty cell: two cells left over share the last row (three tracks each), and one left over takes the last four
    cells two by two (three tracks each). Two across with five projects left the sixth cell blank, 300 to 350 px tall
@@ -1368,7 +1285,7 @@ cite + .role { display: block; }
   .cv-head > .display, .cv-head > .headline { grid-column: 1; }
   .cv-head > dl, .cv-head > .links { grid-column: 2; grid-row: 1 / span 2; align-self: end; min-width: 18rem; }
   .cv-head > .links { grid-row: 3; }
-  #summary > p { font-size: var(--t-lead); max-width: 30em; }
+  #summary > p { font-size: var(--t-lead); max-width: var(--measure); }
 }
 .cv-cols { display: grid; grid-template-columns: 1fr; gap: 0 var(--s5); padding-top: var(--s4); }
 .cv-col h2 { margin: 0 0 var(--s2); font: 700 var(--t-label)/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
@@ -1395,9 +1312,9 @@ cite + .role { display: block; }
   text-underline-offset: .1em; text-decoration-skip-ink: none; }
 .block .value { text-decoration: none; }   /* row R10: a home row's number takes the bar too (it was mono text before) */
 .viz-timeline .num-bg { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.15); }
-.project .code, .fig-n { padding: 0 4px; margin-left: -2px; margin-right: -2px; }
+.project .code, .fig-n { padding: 0 var(--s1); margin-left: -2px; margin-right: -2px; }
 figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--s1) - 2px); }
-.project > a::after { padding: 0 4px; margin-right: -1px; }
+.project > a::after { padding: 0 var(--s1); margin-right: -1px; }
 /* review fix (X28): a diagram's order number (rect.num-bg + text.t-num, viz.num: 3 units round its figures) is a small
    orange block too; a 2-unit stroke in --hi-bg grows the plate by 1 unit on each side (4 px at 1 unit to 1 px) without
    moving anything: getBBox, which the box checks read, leaves the stroke out, and every neighbour is 8 units away. Not
@@ -1409,15 +1326,15 @@ figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--
 
    The CV saves as one A4 page from the browser. Print is always the light theme (the tokens below win over the dark
    ones by specificity), the bar is hidden, and the CV is set small and tight: reading text at 9.5 pt, labels at 8.5 pt, nothing smaller.
-   Only custom properties are set here, no colour property, so tools/contrast.py still reads every colour. */
+   Only tokens change for print (design/tokens.json, set print), no colour property, so tools/contrast.py still reads
+   every colour. */
 @media print {
   .page-terrain { display: none; }   /* row S4: a page's own terrain is for the screen */
-  :root:root:root { --ground: #EFECE3; --ink: #161614; --quiet: #5E5B53; --hi-fg: #161614; --hi-bg: #FF5A1F;
-    --x-edge: #161614; --pad: 0px; --gut: 0px; color-scheme: light; }
+  :root:root:root { color-scheme: light; }
   @page { size: A4; margin: 11mm 13mm; }
   .bar, .theme-switch { display: none !important; }
   body { font-size: 9pt; line-height: 1.3; }
-  .cv .band { padding: 0 0 5pt; margin: 0 0 5pt; border-bottom-width: 1.5px; break-inside: avoid; }
+  .cv .band { padding: 0 0 5pt; margin: 0 0 5pt; border-bottom-width: var(--row-rule); break-inside: avoid; }
   .cv .band > h2 { margin: 0 0 4pt; padding: 0 0 2pt; border-bottom-width: 1px; font-size: 8.5pt; }
   .cv .cv-head { padding-top: 4pt; }   /* room for the accent of CANÁRIO inside the page box (beats .cv .band) */
   .cv-head .display { font-size: 30pt; margin: 0 0 2pt; padding-top: 0; line-height: 1; }

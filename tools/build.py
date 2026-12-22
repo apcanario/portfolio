@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the site: content/ + templates/ + site.toml + design/theme.css -> site/.
+"""Build the site: content/ + templates/ + site.toml + design/tokens.css + design/theme.css -> site/.
 
 Pages: /, /work/<id>/ (the brief), /work/<id>/deep/ (the deep dive), /method/, /about/ and /cv/ (index.html in each
 folder; the last three are row M1's, the two case pages row R3's), and /systems/ with /systems/<id>/ (row G3,
@@ -1590,9 +1590,12 @@ def build(root=ROOT, out=None):
         if out.exists():
             shutil.rmtree(out)
         out.mkdir(parents=True)
-        # Hard rule 3: design/theme.css is the one stylesheet. It is copied as site/theme.css, and
+        # Hard rule 3: site/theme.css is the one stylesheet (the token blocks, then design/theme.css), and
         # only_stylesheet() below stops the build if a page carries any other CSS.
-        shutil.copyfile(root / "design" / "theme.css", out / "theme.css")
+        if str(TOOLS) not in sys.path:
+            sys.path.insert(0, str(TOOLS))
+        import contrast
+        (out / "theme.css").write_text(contrast.theme_css(root), encoding="utf-8", newline="")
         if (root / "design" / "fonts").is_dir():
             shutil.copytree(root / "design" / "fonts", out / "fonts")
         (out / ".nojekyll").write_text("", encoding="utf-8")

@@ -629,7 +629,7 @@ class Page(unittest.TestCase):
                         self.assertNotIn(build.esc(data["source"]), text)
 
     def test_contrast_covers_the_diagrams(self):
-        uses, _ = contrast.measure_uses((ROOT / "design" / "theme.css").read_text(encoding="utf-8"))
+        uses, _ = contrast.measure_uses(contrast.theme_css(ROOT))
         mine = [u for u in uses if u[1].startswith("diagram")]
         self.assertGreaterEqual(len(mine), 2 * 14)
         for theme, what, fv, bv, r, need, ok in mine:

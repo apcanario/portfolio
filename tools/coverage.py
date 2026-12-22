@@ -642,6 +642,7 @@ SITE_NOT_SHOWN = {
     "site.toml home.pace": "a switch: whether the home has the Pace band",
     "site.toml home.totals": "a switch: whether the home has the Totals band",
     "site.toml home.method": "a switch: whether the home has the Method tiles",
+    "site.toml home.pictures": "an input: which shot each large tile shows",
     "site.toml home.numbers[].from": "an input: the case's number the home shows",
     "site.toml method_loop": "an input: which project's loop.json /method/ draws (its code heads the band)",
     "site.toml hero_who": "a switch: the name and headline over the home's thesis (row S2)",
@@ -680,7 +681,9 @@ def site_rows(root=ROOT, site_dir=None):
     conf = build.home_conf(site)
     for path, value in walk(site, ""):
         field = f"site.toml {pattern(path)}"
-        if path.startswith("home.") and value in ("", []):
+        if path.startswith("home.pictures."):
+            field = "site.toml home.pictures"
+        if path.startswith("home.") and value in ("", [], {}):
             rows.append(("site.toml", path, "not shown", "empty: the home stays without it (row PF4)"))
             continue
         if path == "stance" and conf["layout"] == "lead" or path.startswith("pace.") and not conf["pace"]:

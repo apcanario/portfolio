@@ -123,19 +123,32 @@ class Keys(unittest.TestCase):
             self.draw(self.on, opening="word " * 81)
 
     def test_numbers(self):
-        page = self.draw(self.on)
-        for ref in self.on["home"]["numbers"]:
-            pid, _, path = (x.strip() for x in ref["from"].partition("/"))
-            stat = build.field(build.load_toml(self.root / "content" / pid / "case.toml"), path)
-            self.assertIn(f'{stat["value"]}</span> <span class="stat-label">{build.inline(stat["label"])}', page)
-        own = self.draw(self.on, numbers=[{"value": "12", "label": "of our own"},
-                                          {"from": "academy / stats[0]", "label": "said otherwise"}])
-        self.assertIn('12</span> <span class="stat-label">of our own', own)
-        self.assertIn('<span class="stat-label">said otherwise', own)
+        page = self.draw(self.on, numbers=[{"value": "666,260", "label": "of our own"},
+                                           {"from": "pipeline / stats[1]"}, {"value": "1234", "label": "four"}])
+        self.assertIn('<span class="value long">666,260</span> <span class="stat-label">of our own', page)
+        self.assertIn('00</span> <span class="stat-label">placeholder number two', page)
+        self.assertIn('<span class="value long">1234</span>', page)
+        for bad in (["pipeline / stats[1]"], [{"from": "pipeline / stats[1]", "label": "said otherwise"}], [{"value": "1", "label": "a"}] * 4):
+            with self.assertRaises(SystemExit):
+                self.draw(self.on, numbers=bad)
+
+    def test_pictures_and_the_one_sentence_of_a_large_tile(self):
+        first = re.search(r'id="p-brain".*?</li>', self.draw(self.on, pictures={}), re.S).group(0)
+        other = re.search(r'id="p-brain".*?</li>', self.draw(self.on, pictures={"brain": "planet.jpg"}), re.S).group(0)
+        self.assertIn("shots/planet.jpg", other)
+        self.assertNotIn("shots/planet.jpg", first)
+        self.assertIn("shots/", re.search(r'id="p-brain".*?</li>', self.draw(self.on, pictures={"brain": "gone.jpg"}), re.S).group(0))
+        self.assertIn("gone.jpg", self.said.getvalue())
+        tile = re.search(r'id="p-pipeline".*?</li>', self.draw(self.on), re.S).group(0)
+        self.assertIn("other large tiles.</p>", tile)
+        self.assertNotIn("A second sentence", tile)
+
+    def test_no_lead_project_no_band(self):
+        self.assertNotIn('id="leading"', self.draw({**self.on, "featured": []}))
 
     def test_a_cases_own_change_never_stops_the_site(self):
         page = self.draw(self.on, numbers=[{"from": "academy / stats[9]"}, {"from": "gone / stats[0]"},
-                                           {"from": "academy / stats[0]"}])
+                                           {"from": "pipeline / stats[0]"}])
         self.assertEqual(page.count("<li><span class=\"value"), 1)
         self.assertEqual(self.said.getvalue().count("left out"), 2)
         with self.assertRaises(SystemExit, msg="the site's own row is a mistake to repair"):
@@ -290,7 +303,7 @@ MEASURE = """() => {
 
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Responsive(unittest.TestCase):
-    """The home and /method/ with every key on, at six widths."""
+    """The home and /method/ with every key on, at six widths; and the home with the longest figures and shortest labels."""
 
     @classmethod
     def setUpClass(cls):
@@ -312,6 +325,18 @@ class Responsive(unittest.TestCase):
                 for w in WIDTHS:
                     page.set_viewport_size({"width": w, "height": 844 if w < 700 else 900})
                     cls.got[path, w] = page.evaluate(MEASURE)
+            page.goto(f"http://127.0.0.1:{server.server_port}/")
+            page.evaluate("""document.querySelectorAll('.numbers li').forEach((li, n) => {
+                const v = li.querySelector('.value'); v.textContent = ['666,260', '888', '88888888'][n]; v.classList.toggle('long', n !== 1);
+                li.querySelector('.stat-label').textContent = 'lines'; })""")
+            cls.long = {}
+            for w in (320, *WIDTHS, 2560):
+                page.set_viewport_size({"width": w, "height": 900})
+                cls.long[w] = page.evaluate("""() => [...document.querySelectorAll('.numbers li, #reference > h2')].map(e => {
+                    const v = e.querySelector('.value') || e, l = e.querySelector('.stat-label'), a = v.getBoundingClientRect(), r = document.createRange();
+                    r.selectNodeContents(l || e); const b = r.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
+                    return {rows: Math.round(a.height / parseFloat(getComputedStyle(v).lineHeight)), clear: !l || b.left >= a.right - 1 || b.top >= a.bottom - 1,
+                      inside: a.right <= box.right + 1, near: !l || b.top < a.bottom - 1 || Math.abs(b.left - a.left) < 4}; })""")
             browser.close()
         server.shutdown()
         server.server_close()
@@ -347,6 +372,16 @@ class Responsive(unittest.TestCase):
             self.assertLess(g["opening"]["right"], g["numbers"]["left"], w)
             self.assertLess(g["quote"]["right"], g["terrain"]["left"] + 4, w)
             self.assertLess(abs(g["quote"]["bottom"] - g["terrain"]["bottom"]), 8, w)
+
+    def test_long_figures_and_short_labels(self):
+        """A figure of up to eight characters keeps one row, clear of its label and in its column; a label of one word
+        starts under its figure; the reference's head keeps its band."""
+        for w, items in self.long.items():
+            self.assertEqual(len(items), 4, w)
+            for n, got in enumerate(items):
+                if n < 3:
+                    self.assertEqual(got["rows"], 1, (w, n))
+                self.assertTrue(got["clear"] and got["inside"] and got["near"], (w, n, got))
 
     def test_the_headline_is_the_largest_text_and_fits(self):
         for w in WIDTHS:

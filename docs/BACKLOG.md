@@ -296,10 +296,6 @@ Section: Queue › Bundle 23 · R-T3, the review of the seven rewritten folders 
 
 On 22 Dec 2026 a new sentence in wado-ryu's case.toml stopped the build of the whole site: tools/build.py raises an error when a habit is not word for word in its source. Rule 5 of README.md says that a project that fails keeps its last good snapshot and the others still update.
 
-### 106-pf4-the-home-in-a-new-order-behind-keys · PF4: the home in a new order, behind keys (M)
-
-Row of the restructure run (22 Dec 2026). Structure only: the main line, the opening and the case pipeline come later, from Pedro. The keys: site.toml, nav, method_figure and [home].
-
 ## Inbox
 
 ### 002-f2-theme-and-terrain · F2 Theme and terrain (blocked by 050-look-now-at-the-pages-this-bundle-does-not-rebui)
@@ -531,6 +527,10 @@ Section: Proposed
 Section: Proposed
 
 ## Done
+
+### 106-pf4-the-home-in-a-new-order-behind-keys · PF4: the home in a new order, behind keys (M · closed 2026-12-22)
+
+Row of the restructure run (22 Dec 2026). Structure only: the main line, the opening and the case pipeline come later, from Pedro. The keys: site.toml, nav, method_figure and [home].
 
 ### 101-x8-word-in-site-toml-s-thesis-marks-the-orange-w · X8 word in site.toml's thesis marks the orange word
 

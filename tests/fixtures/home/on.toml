@@ -14,10 +14,11 @@ the site, and it is as long as that passage may be, so that a picture shows the 
 words come later. Until then it repeats what it is: a placeholder of eighty words, set in the size of the \
 real one, beside the measured numbers on a wide screen and above them on a phone."""
 numbers = [
-  {from = "academy / stats[0]"},
-  {from = "groovebox / stats[0]"},
+  {from = "brain / stats[2]"},
   {from = "groovebox / stats[1]"},
+  {from = "academy / stats[1]"},
 ]
+pictures = {brain = "map.jpg"}
 systems = true
 pace = false
 totals = false

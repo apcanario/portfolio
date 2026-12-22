@@ -1,5 +1,28 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Row PF4: the home in a new order, behind keys that are off (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent reviewed the pictures and the diff, then the repairs.
+- Order (Pedro, 22 Dec 2026): "The portfolio homepage and narrative should change [...] the portfolio should reflect that as an operational executive in the product space", and "Make sure it scales to desktop well, the website needs to be responsive". Structure only: no text about him is written here.
+- Built: `[home]` in `site.toml` (`layout`, `small`, `main`, `opening`, `numbers`, `pictures`, `systems`, `pace`, `totals`, `method`), `nav` and `method_figure`; `templates/home-lead.html`; `design/lead.css`; the entry of `pipeline` in `sources.toml`; `tools/story_bank.py` and `content/story-bank.toml` (three units, all of ram, the only folder with a ledger); `tests/test_home_lead.py`, `tests/_home.py` and the fixture `tests/fixtures/home/`.
+- Proof: with every key at its default the built site is byte for byte the one of `main` (`diff -r`, empty).
+- With every key on: rule pack 0 findings on 32 pages; the home and `/method/` at 390, 768, 1024, 1280, 1440 and 1920 px have no sideways scroll, no line over 77 characters and no tile alone in a row. The home on a phone: 4,905 px, 5.8 screens of 844 px, against 5,555 px and 6.6 today.
+- Pictures: `docs/archive/2026-12-22-PF4/`, with placeholders for the main line, the opening and the case.
+- Review: eight repairs, all made: a figure of four digits broke on two lines (second look); long figures broke the numbers band at 390 and 1280 px; the reference's head collapsed past 2200 px; short labels drifted from 1440 px; a label was cut at 768 px; an empty `featured` left an empty band; the Work head was hidden from screen readers. Also taken: a large tile shows one whole sentence, its picture can be chosen, a case's number keeps the case's label. Left: a one-row main line can be smaller than a two-row one, since the order asks for one row where it fits.
+- Changed test: `test_no_two_lines_cross_at_full_swell` counts the folders of `content/`, not its files (the story bank is a file).
+- Ruling: the new rules are in `design/lead.css`, joined to the stylesheet only when a key asks — in `theme.css` they would change today's site — cost if wrong: move one file into the other.
+- Ruling: the large tiles are `featured` and the small ones follow `order`, no new key — cost if wrong: one key.
+- Ruling: the stance is not on the new home — the order does not list it, and with `pipeline` "except the one" is no longer true — cost if wrong: one line of the template.
+- Ruling: a large tile has a picture — the order says large tiles, and the products are the proof; on a phone they add about 400 px — cost if wrong: one call.
+- Ruling: seven small tiles are one row from 1440 px — "more columns" at 1440 — cost if wrong: one number in `TILE_STEPS`.
+- Ruling: on a phone the small tiles stay the list they are — two across would leave one alone — cost if wrong: some lines of CSS.
+- Ruling: with Beliefs out of the bar, `/about/` links it — else no page would — cost if wrong: one line.
+- Ruling: a project's own change (a stat that is gone or too long, a case with no lead figure) is left out with a warning; a mistake in `site.toml` stops the build — cost if wrong: one line each.
+- Ruling: a unit of the story bank takes its situation from `why` and its result from `[outcome].result`, so units of one case share them — a case states no other — cost if wrong: rewrite one function.
+- To know before the keys go on: the first terrain with ten projects is a search (the whole build took 2 min 18 s on this machine with an empty cache); the deploy keeps no cache. The story bank is not kept current by the daily run: `python3 tools/story_bank.py`.
+- Not archived: the brief, because it quotes a private plan.
+- Not verified: the look on a real phone; the deploy; the real case `pipeline`.
+
 ## 2026-12-22 · Skill copy `text-pipeline` synced from the vault
 
 - Copied by `sync_skills.py`: the skill now has registers (portfolio, store page, page text). No page changes.

@@ -41,7 +41,8 @@ layout = "today"   # "lead": the new order
 small = ""         # the small line over the headline; empty: [about].headline
 main = ""          # the main line, at most 10 words, one word marked with *stars* or the last in orange; empty: the thesis is the headline
 opening = ""       # the opening passage, at most 80 words; empty: no passage
-numbers = []       # two or three: {from = "academy / stats[0]"} (a case's number; `label` beside it replaces the case's) or {value = "12", label = "..."}; a label has at most 12 words
+numbers = []       # two or three: {from = "academy / stats[0]"} (a case's number under the case's own label) or {value = "12", label = "..."}; a label has at most 12 words
+pictures = {}      # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot
 systems = false    # true: the Systems band, the way to /systems/
 pace = true        # false: no Pace band
 totals = true      # false: no Totals band

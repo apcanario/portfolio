@@ -565,7 +565,10 @@ def project_row(p, site, short_row=False, follow=False, shot="", extra=""):
         first = (c.get("stats") or [{}])[0]
         fact = (f'<p class="fact"><span class="value">{inline(first.get("value", ""))}</span> '
                 f'<span class="stat-label">{inline(first.get("label", ""))}</span></p>') if first else ""
-        line = f'<p class="line">{inline(c["line"])}</p>' if c.get("line") else ""
+        said = c.get("line", "")
+        if shot:   # a lead tile has room for one whole sentence
+            said = (sentences(said) or [said])[0]
+        line = f'<p class="line">{inline(said)}</p>' if said else ""
         # row S2 (13 Dec 2026, Pedro: "all the others have public github pages where the apps are live, link
         # them"): a second link on the row, to the app itself, when the folder states [links].live
         url = (c.get("links") or {}).get("live", "")
@@ -706,8 +709,8 @@ def suite_band(site):
 
 # ---------------------------------------------------------------- home, the new order (row PF4)
 
-HOME = {"layout": "today", "small": "", "main": "", "opening": "", "numbers": [], "systems": False, "pace": True,
-        "totals": True, "method": True}   # site.toml [home]: each key and its default, which is the home as it was
+HOME = {"layout": "today", "small": "", "main": "", "opening": "", "numbers": [], "pictures": {}, "systems": False,
+        "pace": True, "totals": True, "method": True}   # site.toml [home]: each key and its default, which is the home as it was
 MAIN_WORDS, OPENING_WORDS, LABEL_WORDS, VALUE_CHARS = 10, 80, 12, 8
 
 
@@ -726,8 +729,8 @@ def home_conf(site):
     for key, most in (("main", MAIN_WORDS), ("opening", OPENING_WORDS)):
         if len(conf[key].split()) > most:
             raise SystemExit(f"site.toml [home].{key} has {len(conf[key].split())} words; at most {most}")
-    if len(conf["numbers"]) > 3:
-        raise SystemExit("site.toml [home].numbers: two or three")
+    if len(conf["numbers"]) > 3 or not all(isinstance(row, dict) for row in conf["numbers"]):
+        raise SystemExit('site.toml [home].numbers: two or three tables, {from = "<id> / stats[<n>]"} or {value, label}')
     return conf
 
 
@@ -741,20 +744,22 @@ def warn(text):
 
 
 def home_numbers(conf, projects):
-    """[(value, label)] of [home].numbers: each row a `value` and a `label`, or `from = "<id> / stats[<n>]"` (a
-    `label` beside it replaces the case's). A stat that is gone or does not fit is left out with a warning: a project's
+    """[(value, label)] of [home].numbers: each row a `value` and a `label`, or `from = "<id> / stats[<n>]"`,
+    whose label is the case's own, so a stat that moves takes its words with it. A stat that is gone or does not fit is left out with a warning: a project's
     own change must not stop the site."""
     by_id, out = {p["id"]: p for p in projects}, []
     for n, row in enumerate(conf["numbers"]):
         where, src = f"site.toml [home].numbers[{n}]", row.get("from")
         stat = row
         if src:
+            if len(row) > 1:
+                raise SystemExit(f"{where}: `from` stands alone; the number keeps the case's own label")
             pid, _, path = (x.strip() for x in str(src).partition("/"))
             found = field(by_id[pid]["case"], path) if pid in by_id else None
             if not isinstance(found, dict):
                 warn(f"{where}: {src!r} names no stat; left out")
                 continue
-            stat = {**found, **{k: v for k, v in row.items() if k == "label"}}
+            stat = found
         value, label = stat.get("value"), stat.get("label")
         ok = (isinstance(value, str) and isinstance(label, str) and 0 < len(value.strip()) <= VALUE_CHARS
               and 0 < len(label.split()) <= LABEL_WORDS)
@@ -808,15 +813,21 @@ TILE_STEPS = (("t", 3), ("d", 4), ("w", 7))   # the most tiles a row holds from 
 
 def tile_classes(n):
     """[classes] of n small tiles: `t3 d4 w7` is a tile in a row of three, of four and of seven at those widths;
-    `t-end` closes its row there."""
-    per = [[f"{s}{k}" + (f" {s}-end" if i == k - 1 else "") for k in tile_rows(n, most) for i in range(k)]
+    `t-first` and `t-end` open and close its row there."""
+    per = [[f"{s}{k}" + (f" {s}-first" if i == 0 else "") + (f" {s}-end" if i == k - 1 else "")
+            for k in tile_rows(n, most) for i in range(k)]
            for s, most in TILE_STEPS]
     return [" ".join(c) for c in zip(*per)]
 
 
-def tile_shot(p):
-    """The picture of a lead tile: the project's share shot, decoration beside the tile's own words; "" without one."""
-    src = share_shot(p)
+def tile_shot(p, conf):
+    """The picture of a lead tile, decoration beside the tile's own words: the file of shots/ that [home].pictures
+    names for the project, else its share shot; "" without one."""
+    src, want = share_shot(p), conf["pictures"].get(p["id"])
+    if want and (p["dir"] / "shots" / str(want)).is_file():
+        src = f"work/{p['id']}/shots/{want}"
+    elif want:
+        warn(f"site.toml [home].pictures: {p['id']} has no shots/{want}; its first shot is shown")
     wh = image_size(p["dir"] / src.split("/", 2)[2]) if src else None
     return (f'<span class="shot"><img src="{esc(src)}" alt="" width="{wh[0]}" height="{wh[1]}" loading="lazy"></span>'
             if wh else "")
@@ -846,7 +857,7 @@ def lead_home(site, projects, topo, conf, entries):
     featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
     others = [p for p in projects if p not in featured]
     main = conf["main"].strip() or site.get("thesis", "")   # no main line yet: the thesis stays the headline
-    numbers = "".join(f'<li><span class="value{" long" if len(v) > 4 else ""}">{inline(v)}</span> '
+    numbers = "".join(f'<li><span class="value{" long" if len(v) > 3 else ""}">{inline(v)}</span> '
                       f'<span class="stat-label">{inline(w)}</span></li>' for v, w in home_numbers(conf, projects))
     text = f'<p class="opening-text">{inline(conf["opening"].strip())}</p>' if conf["opening"].strip() else ""
     numbers = f'<ul class="numbers">{numbers}</ul>' if numbers else ""
@@ -858,12 +869,13 @@ def lead_home(site, projects, topo, conf, entries):
     return fill(template("home-lead.html"), {
         "who": who_line(site, conf), "main": thesis_html(main), "fit": fit_class(main),
         "opening": f'<section class="band opening" id="opening">{text}{numbers}</section>' if text or numbers else "",
-        "lead": "".join(project_row(p, site, shot=tile_shot(p)) for p in featured),
-        "lead_count": f"{len(featured):02d} / {len(projects):02d}",
+        "lead": (f'<section class="band" id="leading"><h2>Work <span class="r">{len(featured):02d} / {len(projects):02d}</span></h2>'
+                 '<ul class="projects leading">'
+                 + "".join(project_row(p, site, shot=tile_shot(p, conf)) for p in featured) + "</ul></section>") if featured else "",
         "systems": systems_band(entries) if conf["systems"] else "",
         "quote": quote, "with_quote": " with-quote" if quote else "", "thesis": thesis,
         "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
-        "small": f'<ul class="projects small">{small}</ul>' if small else "",
+        "small": f'<section class="band" id="more"><ul class="projects small">{small}</ul></section>' if small else "",
         "suite": suite_band(site),
         "pace": pace_band(site, projects) if conf["pace"] else "",
         "totals": totals_band(projects) if conf["totals"] else "",

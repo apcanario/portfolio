@@ -177,6 +177,14 @@ P1 to P7: PLAN §11.
 
 - **G3 Systems pages.** BUILT 22 Dec 2026, awaiting Pedro's look. `/systems/` and `/systems/<id>/` from each source's `design/tokens.json` (`docs/CONTRACT.md`, The token file). Done when: the rule pack passes on the new pages; every older page is byte for byte the same but for the one link on `/about/`.
 
+## Lean rows (restructure step H2, 22 Dec 2026)
+
+From `docs/lean-report.md`, largest first. No code changed yet; the gate proves each deletion.
+
+- **LR1 Drop the old folder shape.** No folder in `content/` uses it. Saves about 157 lines in whole functions of `tools/build.py` and `tools/viz.py`, the old branches of `build.py`, `check.py`, `coverage.py` and `theme.css` (not measured), `tests/_old.py` (41 lines), the tests that run on it and 141 fixture files. A decision first: `docs/CONTRACT.md` still offers the shape. Done when: the built site is unchanged except `theme.css`, and no code or contract line reads an old folder.
+- **LR2 Delete functions with no caller.** `accessible_text` and `_Accessible` (`tests/test_brief.py`), `shows_order`, `runin`, `case_page`, `first_sentence` with its test lines (`tools/build.py`), `deep_sections` (`tools/coverage.py`), and the `.runin` rules of `design/theme.css`. Saves about 55 lines. Done when: the suite passes and the built site differs only in `theme.css`.
+- **LR3 Drop the site rule `site.insight`.** No page can write the class it reads. Saves about 18 lines of `tools/check.py`, its fixture and its test lines. Removes a check, so it needs Pedro's word.
+
 ## Proposed
 
 - **X-swell (12 Dec 2026, found in row P1).** The home terrain's least swell depends on every project's commit count: with eight projects, 167 or 169 commits for one of them gave a core at .025 in the wide drawing, under the .03 floor of `tests/test_theme.py` (`LAYOUTS_MAX` 64 found no layout that fits). A fetched project can reach such a count on any day and fail the suite. Decide: more layouts, a lower floor, or a floor that is a warning.

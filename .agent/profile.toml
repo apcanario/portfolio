@@ -21,4 +21,4 @@ next = "docs/NEXT.md"
 
 [budget]
 full_minutes = 0                 # empty: no source (the workflow's timeout of 45 minutes is not a budget)
-code_lines = 0                   # empty: no source; 0 = no budget
+code_lines = 14634               # docs/lean-report.md, 2026-12-22: 13937 lines plus 5 % (vendor, content, fixtures left out)

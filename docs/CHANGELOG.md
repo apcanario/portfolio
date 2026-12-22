@@ -1,5 +1,12 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Restructure step H2, the lean report, and the newer `case-refresh` copy (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer. The brief is not archived here, as for step D3.
+- Built: `docs/lean-report.md` (toolkit `lean/report.py`) with a hand check of every finding of priority 20 or more; rows LR1 to LR3; `code_lines = 14634` in `.agent/profile.toml`. No code changed.
+- Found: 73 of the findings are test classes that `unittest` discovers, so they are false. The large real item is the old folder shape, which no folder uses now.
+- Built: `case-refresh` synced from the vault (second commit of the pull request).
+
 ## 2026-12-22 · Row G3: the rule pack green again, and a deploy filter (pull request open, not merged)
 
 - Models: the worker session of the G3 entry below, on the run conductor's request.

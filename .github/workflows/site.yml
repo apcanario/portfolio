@@ -92,6 +92,10 @@ jobs:
           echo "::warning::could not push the snapshots; building and deploying the working tree"
           exit 1
 
+      - name: The fact gate's copy is the one pinned
+        # no continue-on-error: with a changed copy every folder with a ledger would be left out; stop, keep the live site
+        run: python3 -c "import sys; sys.path.insert(0, 'tools'); import check; check.fact_gate()"
+
       - name: Leave out any folder whose committed snapshot fails check.py
         id: gate
         # after the commit step on purpose: the folder is moved out of the working tree for this

@@ -89,6 +89,15 @@ says so. The rules, by id:
                               Cyrillic and Greek look-alikes of Latin letters folded, and case folded; `_` is a
                               word boundary.
 
+The record (restructure step E4). A project with an evidence ledger (ledger.jsonl) has every number, date, name,
+quote and URL of case.toml, case.md and diagrams/ checked against it by the toolkit's fact gate, the pinned copy in
+tools/vendor/narrative/ (PIN.toml). facts-allow.txt beside the ledger holds what the gate may also accept. Left out:
+`reviewed` and `updated` (the folder's own dates) and what the gate itself skips (ids, `last_read`, stats' source).
+  ledger.missing              no ledger.jsonl: nothing is checked against a record (warning)
+  ledger.fact                 an item that is neither in the ledger nor in facts-allow.txt (error); a number of the
+                              ledger that the text it replaces had and the new text dropped (warning)
+  ledger.gate                 the gate cannot run: a copy differs from PIN.toml, or the ledger does not parse
+
 Across the folders checked (two or more; the default run checks every folder of content/):
   why.opening                 no two projects' `why` begin with the same two words, case and the apostrophe's form
                               ignored (warning, on the later folder's `why`, naming the earlier one: NARRATIVE.md
@@ -133,6 +142,7 @@ import struct
 import sys
 import tomllib
 import datetime
+import hashlib
 import unicodedata
 import urllib.parse
 from collections import namedtuple
@@ -207,7 +217,8 @@ RULES = ("toml.parse", "toml.required", "toml.type", "toml.unknown", "id.folder"
          "image.width", "image.size", "image.alt", "image.title", "image.mockup", "image.version", "image.phone",
          "diagram.parse", "diagram.kind", "diagram.caption", "diagram.source", "diagram.shape", "diagram.draw",
          "diagram.ia", "diagram.loop", "diagram.decision", "diagram.place", "diagram.chain", "link.https", "encoding",
-         "denylist", "changes.count", "changes.words", "md.shots", "tone.words")
+         "denylist", "changes.count", "changes.words", "md.shots", "tone.words", "ledger.missing", "ledger.fact",
+         "ledger.gate")
 
 S, B, L, D = str, bool, list, dict
 DATE = "date"
@@ -235,7 +246,9 @@ ITEMS = {  # array of tables: required keys of each item
     "changes": {"title": S, "text": S},
 }
 # Row T2a: keys either shape may carry; the new shape's own, read when present (a typed key, never unknown).
-OPTIONAL = {"outcome.learned": S, "outcome.use": S, "changes": L, "private": B, "lead_figure": S}
+# Step E4: `last_read` (the commit up to which the record was read) and `reviewed` (the day Pedro approved the text).
+OPTIONAL = {"outcome.learned": S, "outcome.use": S, "changes": L, "private": B, "lead_figure": S,
+            "last_read": S, "reviewed": DATE}
 # Row P1 (12 Dec 2026): `private = true` says the project's repos are private and it has no public address. Such a
 # folder is local content (sources.toml, `local = true`) and needs no `links.live`; a link it does give is still https.
 PRIVATE_FREE = {"links.live"}
@@ -628,7 +641,7 @@ INLINE_TAG = re.compile(r"</?(?:" + INLINE + r")\b[^>]*>", re.I)
 BLOCK_TAG = re.compile(r"<(?!/?(?:" + INLINE + r")\b)[^>]*>", re.I)
 
 # Files read as text whatever their bytes: a NUL or a bad byte in one is an `encoding` error, never a reason to skip it.
-TEXT_EXT = {".md", ".markdown", ".toml", ".json", ".txt", ".html", ".htm", ".css", ".js", ".mjs", ".svg", ".xml",
+TEXT_EXT = {".md", ".markdown", ".toml", ".json", ".jsonl", ".txt", ".html", ".htm", ".css", ".js", ".mjs", ".svg", ".xml",
             ".csv", ".tsv", ".yml", ".yaml", ".py", ".sh", ".ini", ".cfg", ".webmanifest", ".map", ".rst", ".tex"}
 IMAGE_EXT = {".png", ".jpg", ".jpeg"}
 BOMS = ((b"\x00\x00\xfe\xff", "utf-32-be", "UTF-32"), (b"\xff\xfe\x00\x00", "utf-32-le", "UTF-32"),
@@ -1470,6 +1483,118 @@ def folder_id(folder):
     return m.group(1) if m else folder.name
 
 
+# ---------------------------------------------------------------- the record (step E4)
+
+GATE_DIR = TOOLS / "vendor" / "narrative"
+# keys of case.toml that are the folder's own dates, not claims of the project's record
+GATE_OWN_KEYS = {"reviewed", "updated"}
+# keys of a diagram that are not words of the case: the type, and ids that join boxes (`source` is printed on pages)
+GATE_DIAGRAM_SKIP = {"kind", "id", "from", "to", "state"}
+GATE_FINDING = re.compile(r"^(.*?):(\d+): ((?:url|date|quote|number|name) not found: .*)$", re.S)
+
+
+def fact_gate(gate_dir=None):
+    """The pinned fact gate as a module. Raises when a copy differs from PIN.toml: a changed gate checks nothing."""
+    gate_dir = pathlib.Path(gate_dir or GATE_DIR)
+    pin = tomllib.loads((gate_dir / "PIN.toml").read_text(encoding="utf-8"))
+    for name, want in pin["sha256"].items():
+        if hashlib.sha256((gate_dir / name).read_bytes()).hexdigest() != want:
+            raise RuntimeError(f"{name} of the fact gate differs from its sha256 in PIN.toml")
+    if str(gate_dir) not in sys.path:
+        sys.path.insert(0, str(gate_dir))
+    gate = importlib.import_module("factgate")
+    gate.TOML_META_KEYS.update(GATE_OWN_KEYS)
+    return gate
+
+
+def parsed_texts(value, skip):
+    """Every line of text, number and date of a parsed diagram, case.toml or ledger row, keys in `skip` left out."""
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if k not in skip:
+                yield from parsed_texts(v, skip)
+    elif isinstance(value, list):
+        for v in value:
+            yield from parsed_texts(v, skip)
+    elif isinstance(value, str):
+        yield from value.splitlines()   # one line at a time, as the gate reads a file
+    elif isinstance(value, (int, float, datetime.date, datetime.time)) and not isinstance(value, bool):
+        yield str(value)
+
+
+def check_ledger_denylist(folder, rep):
+    """The denylist reads ledger.jsonl's bytes; a term written with a JSON escape is plain only once a row is parsed."""
+    ledger = folder / "ledger.jsonl"
+    if not ledger.is_file():
+        return
+    for n, row in enumerate(read_text(ledger).split("\n"), 1):
+        try:
+            plain = " ".join(parsed_texts(json.loads(row), skip=()))
+        except ValueError:
+            continue   # ledger.gate says so
+        for _, term in scan_text(plain, rep.terms):
+            if not scan_text(row, [term]):   # the bytes' own scan has already named it otherwise
+                rep.error(ledger, n, "denylist", f"holds a term of the denylist ({term.source} line {term.line})",
+                          folder)
+
+
+def check_ledger(folder, rep):
+    ledger, allow_f = folder / "ledger.jsonl", folder / "facts-allow.txt"
+    if not ledger.is_file():
+        rep.warn(folder / "case.toml", 1, "ledger.missing",
+                 "no ledger.jsonl: no number, date, name or quote is checked against a record", folder)
+        return
+    try:
+        gate = fact_gate()
+        allow_path = allow_f if allow_f.is_file() else None
+        texts = [p for p in (folder / "case.toml", folder / "case.md") if p.is_file()]
+        # a staged .<id>.new is in no commit: the text it replaces is content/<id>/'s, for the dropped-number warning
+        old = folder.parent / folder_id(folder)
+        previous = [old / p.name for p in texts if (old / p.name).is_file()] if old.name != folder.name else []
+        failures, warnings = gate.check_texts(ledger, texts, allow_path, previous)
+        index, allow = gate.load_ledger(ledger), gate.load_allowlist(allow_path)
+        # (file, its bytes as text, its values): the gate reads case.toml line by line, so an inline table, an array
+        # over several lines, a ''' string and a quoted key pass it unread; the parsed file has them all
+        parsed = []
+        toml_f = folder / "case.toml"
+        if toml_f.is_file():
+            raw = read_text(toml_f)
+            try:
+                parsed.append((toml_f, raw, parsed_texts(tomllib.loads(raw), gate.TOML_META_KEYS)))
+            except tomllib.TOMLDecodeError:
+                pass   # toml.parse says so
+        for f in sorted((folder / "diagrams").glob("*.json")) if (folder / "diagrams").is_dir() else []:
+            raw = read_text(f)
+            try:
+                parsed.append((f, raw, parsed_texts(json.loads(raw), GATE_DIAGRAM_SKIP)))
+            except ValueError:
+                continue   # diagram.parse says so
+        said = {(m.group(1), m.group(3)) for m in map(GATE_FINDING.match, failures) if m}
+        for f, raw, values in parsed:
+            for text in values:
+                found = gate.extract.extract_all(text)
+                for kind in ("url", "date", "quote", "number", "name"):
+                    for item in found[kind]:
+                        message = f"{kind} not found: {item.raw}"
+                        if (str(f), message) in said or gate.item_in_ledger(item, index, allow):
+                            continue
+                        at = raw.find(json.dumps(text, ensure_ascii=False)[1:-1])
+                        if at < 0:
+                            at = raw.find(item.raw)
+                        line = raw.count("\n", 0, at) + 1 if at >= 0 else 1
+                        said.add((str(f), message))
+                        failures.append(f"{f}:{line}: {message}")
+    except Exception as e:  # no gate, no pass
+        rep.error(ledger, 1, "ledger.gate", f"the fact gate could not run ({type(e).__name__}: {e})", folder)
+        return
+    for finding in failures:
+        m = GATE_FINDING.match(finding)
+        path, line, message = (m.group(1), int(m.group(2)), m.group(3)) if m else (folder, 1, finding)
+        rep.error(path, line, "ledger.fact", f"{message} (not in ledger.jsonl or facts-allow.txt)", folder)
+    for w in warnings:
+        rep.warn(folder / "case.toml", 1, "ledger.fact", w.removeprefix("WARNING: "), folder)
+
+
 def check_folder(folder, rep=None, denylist=None, sources=None, root=ROOT, viz=True, fid=None):
     """Check one folder. Returns the report. sources: a set of ids, or None to skip the id.source rule.
     fid: the project id, when the folder's name is not it (default folder_id(folder))."""
@@ -1533,6 +1658,8 @@ def _check_folder(folder, rep, terms, sources, root, viz, fid):
         heads = [(n, line[3:].strip()) for n, line, fenced, _ in md_lines(md) if not fenced and line.startswith("## ")]
         check_place(folder, kinds, named, heads, rep)
     check_cleared(folder, case, lines, md, rep)
+    check_ledger_denylist(folder, rep)
+    check_ledger(folder, rep)
     return rep
 
 

@@ -76,7 +76,8 @@ class Passes(unittest.TestCase):
                 rep = run(folder, expect)
                 self.assertEqual([check.fmt(i) for i in rep.errors()], [], case.name)
                 warned = sorted({i["rule"] for i in rep.items if i["level"] == "warning"})
-                self.assertEqual(warned, sorted(expect.get("warn", [])), case.name)
+                unrecorded = [] if (folder / "ledger.jsonl").exists() else ["ledger.missing"]   # step E4
+                self.assertEqual(warned, sorted(expect.get("warn", []) + unrecorded), case.name)
 
     def test_the_cli_exit_codes_and_json(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -411,7 +412,8 @@ class Gate(unittest.TestCase):
             rep = check.check_folder(folder, denylist=FIX / "denylist.txt",
                                      sources=check.source_ids(FIX / "sources.toml"))
             self.assertEqual(rep.errors(), [])
-            self.assertEqual({"role.words", "decisions.words", "outcome.words", "summary.words", "why.words"},
+            self.assertEqual({"role.words", "decisions.words", "outcome.words", "summary.words", "why.words",
+                              "ledger.missing"},
                              {i["rule"] for i in rep.items if i["level"] == "warning"})
             srcs = pathlib.Path(tmp) / "sources.toml"
             srcs.write_text('[[source]]\nid = "good"\nrepo = "x/good"\n')
@@ -455,7 +457,7 @@ class Shape(unittest.TestCase):
             text = text.replace('next = "Nothing."', 'next = "Nothing."\nuse = "I use it."')
             (folder / "case.toml").write_text(text, encoding="utf-8")
             rep = run(folder, {})
-            self.assertEqual([check.fmt(i) for i in rep.items], [])
+            self.assertEqual([i["rule"] for i in rep.items], ["ledger.missing"])   # step E4: the folder has no ledger
 
 
 class Content(unittest.TestCase):

@@ -1221,7 +1221,7 @@ def deep_body(p, prev, nxt, topo, viz, site):
                  if site.get("about", {}).get("link_repos") and re.fullmatch(r"[\w.-]+/[\w.-]+", repo or "")
                  else esc(repo))
     record = dl([("Status", esc(c.get("status", ""))), ("Started", day(c.get("started"))),
-                 ("Updated", day(c.get("updated"))), ("Repository", repo_link),
+                 ("Updated", day(c.get("updated"))), ("Reviewed", day(c.get("reviewed"))), ("Repository", repo_link),
                  ("Commits", esc(str(commits_of(p) or ""))), ("First commit", day(f.get("first_commit"))),
                  ("Last commit", day(f.get("last_commit"))),
                  # row T2b review: no commit hash on a new-shape page (docs/TONE.md rule 7)

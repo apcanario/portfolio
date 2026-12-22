@@ -42,6 +42,7 @@ NOT_SHOWN = {
     "stats[].source": "CONTRACT: required for the record, not shown",
     "method.*": "shown on /method/, in the side-by-side table (row M1), not on the case page",
     "cleared.people": "an input of the publishing check (PLAN §4), not content",
+    "last_read": "step E4: the commit up to which the record was read; an input of the next read, not content",
     "facts.ref": "fetch input: the branch that was read",
     "facts.folder": "fetch flag: whether the repo has a portfolio/ folder",
     "notes.md": "CONTRACT: dated notes for the design chat, not published",

@@ -4,6 +4,8 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 
 ## Queue
 
+- **E4 The record (vault `system/restructure/`).** BUILT 22 Dec 2026, pull request open: ledger, fact gate in `check.py`, `proposed/` unpublished, `reviewed` date. No project has a ledger yet; that is step E6.
+
 Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`docs/style-reference.jpg`, approved by Pedro: "that's the style") and three real project folders (`content/rlx/`, `content/academy/`, `content/wado-ryu/`) are in place. One chat per bundle, from the starter in `docs/RUN.md`. Each bundle ends with something Pedro can open on his phone.
 
 **Next: Bundle 23 (R-T3, the review of the seven rewritten folders).** Bundles 15 to 21 (T3a to T3g) and Bundle 22 (T4) are built (11 Dec 2026); Pedro asked for the rewrites first and the review after ("Let's do the rest of the projects before going back and reviewing"). Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundle 14 and its follow-up T2e are built (10 Dec 2026, awaiting Pedro's look at the pilot pages). Bundles 12 and 13 are folded into Bundles 15 and 16 (10 Dec 2026), so there is one sequence. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.

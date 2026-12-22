@@ -1,0 +1,10 @@
+# The fact gate, copied byte for byte from apcanario/toolkit at this commit. Never edit a copy: tools/check.py
+# compares each file with its sha256 and fails every folder that has a ledger when one differs.
+# To update: copy the three files again from a newer commit, then write the commit and the sums here.
+repo = "apcanario/toolkit"
+commit = "a63d32995e8e346c4913ab6063bb4b9ad89bf574"
+
+[sha256]
+"factgate.py" = "8a5f65040623012642fd2cd967b1d45b4d4dc4686d475373206eb04eecce3b4f"
+"extract.py" = "54e41553cd724fd7821cffabff02cbc6d801a35f1c130fd578b34f1b9fedbdd3"
+"LICENSE" = "d786b8002fd654da3150067d14f5178f25361f7df80e4566ab75585f76dd7523"

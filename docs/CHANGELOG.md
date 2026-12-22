@@ -1,5 +1,22 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Restructure step E4, the site is ready for a project with an evidence ledger (pull request open, not merged)
+
+- Models: one Claude worker session, unattended, no agents. Brief: `docs/archive/2026-12-22-E4-brief.md`.
+- Built: the toolkit's fact gate, copied to `tools/vendor/narrative/` (commit `a63d329`, sha256 per file in `PIN.toml`); `check.py` runs it on any folder with a `ledger.jsonl` (rules `ledger.missing`, `ledger.fact`, `ledger.gate`; optional keys `last_read`, `reviewed`); `fetch.py` never copies `portfolio/proposed/`; the deep page shows `reviewed` in the repo's record; `docs/CONTRACT.md`, `docs/CASE-PROMPT.md`; `tests/test_ledger.py`.
+- Ruling: vendored copy — the nightly is Python only, runs before any `npm ci` and has no token; a copy needs no network — cost if wrong: the copy falls behind the toolkit until someone updates it.
+- Ruling: the gate also reads `diagrams/` — their words are on the pages — cost if wrong: a project needs more lines in `facts-allow.txt`.
+- Ruling: `why` and `use` are checked like other text — the cure is `facts-allow.txt`, not a rewording — cost if wrong: a fetched folder keeps its old snapshot until the line is added.
+- Ruling: `reviewed` and `updated` are not checked — they are dates of the folder, not of the record — cost if wrong: a false `updated` passes, as it does today.
+- Ruling: `reviewed` shows on the deep page only, in the existing record list — no new style, no word added to the brief's prose — cost if wrong: one line in `build.py`.
+- Rejected: fetching the gate at run time (a network step the build does not need); the npm package (pinned before `narrative/`, and not installed when the fetch runs).
+- Fresh review of the pull request (verdict: fix; 1 error, 4 should-fix, 6 minor). Fixed: the gate read `case.toml` line by line, so an inline table, a multi-line array, a `'''` string or a quoted key passed unread (the parsed file is now walked too); a denylisted term written with a JSON escape in `ledger.jsonl` passed; `fetch.py` now says how many new `facts-allow.txt` lines a folder holds; `site.yml` checks the gate's copy before the deploy and stops there; a diagram's `source` is checked; the dropped-number warning works on a staged folder and `fetch.py` prints the `ledger.` warnings; both toolkit pins are `a63d329` (tests hold them equal); CONTRACT says what the gate does not see. Left: the extractor's gaps (a toolkit step), an empty `denylist.txt`, items quoted in the public log.
+- The swell floor (`tools/topo.py`, a separate commit, the reviewer's plan): with today's commit counts no seeded layout of the wide home drawing had every core group at .03 (`test_the_swell_stays_visible` failed on `main`). The best layout is now drawn again with each low group joined to the neighbour it would cross (`_join_low`). The lines, labels and links are the same; only the grouping of the wide drawing differs, so the small rise at the right swells with its neighbour from 768 px up.
+- Changed expectations in two old tests: a folder with no ledger now carries the `ledger.missing` warning.
+- Checks: `check.py` 9 folders, 0 errors, 1 `ledger.missing` warning each; `check.py --site site` clean; the sites of `main` (`2cea9cc`) and the branch, built at the same time, are equal (`diff -r` empty, 86 files each); `npm run verify` 23 pages, 0 findings; fast suite 383 tests and browser suite (`BROWSER_TESTS=1`) 383 tests, 2 failures each, both on `main` too.
+- Found, not fixed: besides the known `test_the_five_passages_of_narrative_md`, `test_theme.Swell.test_the_swell_stays_visible` fails on `main` at `2cea9cc` (0.025, floor 0.03).
+- Not checked: the deploy run of `main`; the fetch of a real project with a ledger (none exists).
+
 ## 2026-12-22 · Restructure step C3, the toolkit rule pack replaces tools/verify.py (the built site is byte-equal; pull request open, not merged)
 
 - Models: one Claude worker session, unattended, no agents. Step C3 of the vault's `system/restructure/`.

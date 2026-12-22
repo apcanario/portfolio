@@ -8,6 +8,23 @@ What a project repo provides. `tools/check.py` enforces it. The tone and the len
       notes.md          dated notes from build chats; not published
       diagrams/*.json
       shots/*.png|jpg
+      ledger.jsonl      the evidence ledger (The record, below)
+      facts-allow.txt   optional: what the fact gate may also accept, one entry a line
+      proposed/         story text that waits for Pedro; never on the site
+
+    docs/decisions/*.md   optional, in the project: decisions, read into the ledger
+
+## The record (restructure step E4, 22 Dec 2026)
+
+A project maintains its story from a record: every number, date, name and quote comes from it, and what it does not hold is left out. `why` and `[outcome].use` are Pedro's words: no agent writes or rewords them.
+
+- **`ledger.jsonl`**: one JSON object a line with a `text` field, the record's own words. Built by the toolkit's `narrative/ledger.py build` from `docs/CHANGELOG.md`, `docs/BACKLOG.md`, `portfolio/notes.md`, `docs/decisions/*.md` and the commit log; other files go in with `--files`. It is published in this public repo with the folder, and `check.py` holds it to the denylist like any other file.
+- **`last_read`** (`case.toml`, top level): the commit up to which the record was read; `ledger.py mark` writes it.
+- **The fact gate**: for a folder with a ledger, `tools/check.py` checks `case.toml`, `case.md` and `diagrams/` against it; an item found in neither the ledger nor `facts-allow.txt` fails the folder (`ledger.fact`), so a fetched folder keeps its last snapshot. The gate reads Pedro's `why` and `use` too: the cure for a miss there is a line of `facts-allow.txt`, never a new wording. `facts-allow.txt` is Pedro's file, like `why`: an agent puts a line it wants in `proposed/facts-allow.txt` and never writes the file itself; `tools/fetch.py` says in the run how many new lines a fetched one holds. Not checked: `reviewed` and `updated` (the folder's own dates), ids, `last_read`, a stat's `source` (a diagram's `source` is printed on pages, and is checked). A folder with no ledger passes with a warning (`ledger.missing`).
+- **The gate does not see:** a number joined to letters or signs (`41k`, `4173x`, `x4173`, `1/4173`) or written in words; a name in lower case or in `inline code`; a quote in single quotes, guillemets or italics, over two lines, or a blockquote with no quotation marks; a wrong year on a date written without one (`3 May` passes when the record has any 3 May). Check these by eye.
+- **The gate's copy**: `tools/vendor/narrative/`, byte for byte from `apcanario/toolkit` at the commit of its `PIN.toml`. A copy that differs from its sha256 fails every folder with a ledger (`ledger.gate`).
+- **`proposed/`**: story text that waits for Pedro. `tools/fetch.py` does not copy it into `content/`, and no page reads it (the top level only: a folder or file named so deeper down is copied). It stays in the project's repo, where this repo's denylist does not read it. What he approves moves into the folder itself.
+- **`reviewed`** (`case.toml`, top level, a date): the day Pedro approved the text. Shown on the deep page, in the record under How it was built; absent, nothing is shown.
 
 ## Two shapes (row T2a, 10 Dec 2026)
 
@@ -23,7 +40,7 @@ Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/w
 
 1. **What I got**: What it is (`line`), `[outcome].result`, `[outcome].use` (Pedro's own line on use; absent, nothing is shown), and every shot of `case.md`, as one strip.
 2. **The calls that shaped it**: at most four `[[decisions]]`, the three key ones and the first other one, in the folder's order, each its title and its `text`.
-3. **How it was built**: `[role].me` (row T2e: the one field of `[role]` a new-shape page shows), the `loop` from `diagrams/loop.json` drawn with its roles' names only (row T2e: each `job` stays in the file), the text of `case.md` (any other diagram it names folds under the loop), then the dates and the repo's record (status, started, updated, repository, commits, first and last commit). No diagram's `source` line and no commit hash on a new-shape page (`docs/TONE.md` rule 7); they stay in the folder.
+3. **How it was built**: `[role].me` (row T2e: the one field of `[role]` a new-shape page shows), the `loop` from `diagrams/loop.json` drawn with its roles' names only (row T2e: each `job` stays in the file), the text of `case.md` (any other diagram it names folds under the loop), then the dates and the repo's record (status, started, updated, reviewed when there is one, repository, commits, first and last commit). No diagram's `source` line and no commit hash on a new-shape page (`docs/TONE.md` rule 7); they stay in the folder.
 4. **What changed along the way**: the two or three `[[changes]]`, each its title and its `text`.
 5. **What I took from it**: `[outcome].learned`, then `[outcome].next` under its own label, Next.
 
@@ -54,6 +71,8 @@ A project whose repos are private cannot be fetched (the workflow has no token).
     status = "building"         # live, building, closed
     started = 2026-11-22
     updated = 2026-12-10        # the day this file last changed
+    reviewed = 2026-12-22       # optional: the day Pedro approved the text (The record)
+    last_read = "<commit>"      # optional: the record is read up to here (The record)
 
     [links]
     live = "https://..."

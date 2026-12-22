@@ -1,0 +1,4 @@
+rule = "ledger.gate"
+file = "ledger.jsonl"
+line = 1
+level = "error"

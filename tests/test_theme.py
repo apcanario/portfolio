@@ -375,6 +375,23 @@ class Swell(unittest.TestCase):
         self.assertEqual(topo._hits_at(geo, grows, 1.0), set())
         self.assertEqual(topo._hits_at(geo, [0.06, 0.06], 1.0), {0, 1})
 
+    def test_join_low_holds_the_floor_when_no_step_can(self):
+        """Three squares 4 units apart, each about its own core: they cross at .03, so safe_grow goes under the
+        floor. _join_low joins what crosses: every swell is at least .03 and no line crosses at any check."""
+        def square(x, y):
+            return [(x - 100, y - 100), (x + 100, y - 100), (x + 100, y + 100), (x - 100, y + 100), (x - 100, y - 100)]
+        cores = [(0, 0), (204, 10), (408, 0)]
+        geo = {(str(x), str(y)): [square(x, y)] for x, y in cores}
+        groups = {k: [f"line {n}"] for n, k in enumerate(geo)}
+        self.assertLess(min(topo.safe_grow(geo)), topo.SWELL_FLOOR)
+        grows = topo._join_low(geo, groups)
+        self.assertGreaterEqual(min(grows), topo.SWELL_FLOOR)
+        self.assertEqual(len(grows), len(geo))
+        self.assertEqual(list(geo), list(groups))
+        self.assertEqual(sorted(line for g in groups.values() for line in g), ["line 0", "line 1", "line 2"])
+        for t in topo.SWELL_CHECKS:
+            self.assertEqual(topo._hits_at(geo, grows, t), set(), t)
+
     def test_crossing_check_sees_a_crossing(self):
         svg = ('<g class="sw g60" transform-origin="0 0"><path class="c" d="M0 0l10 10"/></g>'
                '<g class="sw g60" transform-origin="10 0"><path class="c" d="M10 0l-10 10"/></g>')

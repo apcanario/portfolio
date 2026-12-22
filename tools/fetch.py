@@ -18,6 +18,8 @@ filesystem: content/.<id>.new is staged, content/<id> moves to content/.<id>.old
 content/<id>/ is never half-written or missing. Each git call times out after
 GIT_TIMEOUT seconds and never prompts.
 
+The folder's ledger.jsonl comes with it (check.py reads it). Its proposed/ does not.
+
 Requires git 2.25 or later: `git sparse-checkout set --no-cone` (non-cone
 patterns) is used to check out only the folder.
 """
@@ -38,6 +40,7 @@ GIT_TIMEOUT = 300                    # seconds, per git call
 CHECK_TIMEOUT = 300                  # seconds, for tools/check.py
 MAX_FILE = 10 * 1024 * 1024          # bytes, any one file of the folder
 MAX_TOTAL = 50 * 1024 * 1024         # bytes, the whole folder
+PROPOSED = "proposed"                # portfolio/proposed/: never copied (step E4)
 
 
 class FetchError(Exception):
@@ -112,10 +115,35 @@ def check_folder(staged_path):
                            text=True, timeout=CHECK_TIMEOUT)
     except subprocess.TimeoutExpired:
         raise FetchError(f"tools/check.py timed out after {CHECK_TIMEOUT} s") from None
+    for ln in r.stdout.splitlines():   # an accepted folder's warnings about its record are seen in the run
+        if ": warning: ledger." in ln:
+            print(ln)
     if r.returncode != 0:
         out = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip()]
         raise FetchError("tools/check.py rejected the folder" +
                          ("".join("\n    " + ln for ln in out) if out else ""))
+
+
+def allow_lines(folder):
+    """The entries of a folder's facts-allow.txt (what the fact gate lets past); absent = none."""
+    try:
+        text = (folder / "facts-allow.txt").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return set()
+    return {ln.strip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("#")}
+
+
+def note_allowed(sid, new, old):
+    """facts-allow.txt is Pedro's file: say in the run, and in its summary, when a fetched one holds new lines."""
+    n = len(allow_lines(new) - allow_lines(old))
+    if not n:
+        return
+    line = f"note  {sid}  facts-allow.txt: {n} new line(s) let past the fact gate"
+    print(line)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
 
 
 def write_if_changed(path, text):
@@ -131,6 +159,13 @@ def recover(content, sid):
     for p in (new, old):
         if p.exists():
             shutil.rmtree(p)
+
+
+def unpublished(folder):
+    """A copytree ignore: the folder's proposed/ (story text that waits for Pedro) never enters content/, which is
+    committed to this public repo and built from. Its ledger.jsonl and the rest are copied."""
+    top = os.fspath(folder)
+    return lambda d, names: [n for n in names if d == top and n.casefold() == PROPOSED]
 
 
 def fetch(src, tmp, content):
@@ -179,10 +214,11 @@ def fetch(src, tmp, content):
 
     new, old = content / f".{sid}.new", content / f".{sid}.old"
     try:
-        shutil.copytree(folder, new, symlinks=True)
+        shutil.copytree(folder, new, symlinks=True, ignore=unpublished(folder))
         facts["folder"] = True
         (new / "facts.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
         check_folder(new)
+        note_allowed(sid, new, dest)
         swap(new, dest, old)
     except BaseException:
         if new.exists():

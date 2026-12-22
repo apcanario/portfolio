@@ -171,8 +171,22 @@ class FetchTest(unittest.TestCase):
         s = socket.socket()
         s.bind(("127.0.0.1", 0))
         s.listen(5)
-        self.addCleanup(s.close)
-        threading.Thread(target=lambda: [s.accept() for _ in range(3)], daemon=True).start()
+        s.settimeout(0.1)
+        conns, done = [], threading.Event()
+
+        def serve():  # accept and never answer
+            while not done.is_set():
+                with contextlib.suppress(TimeoutError):
+                    conns.append(s.accept()[0])
+        server = threading.Thread(target=serve, daemon=True)
+        server.start()
+
+        def stop():  # nothing of this server may outlive the test: a warning would land in another test's stderr
+            done.set()
+            server.join()
+            for c in (*conns, s):
+                c.close()
+        self.addCleanup(stop)
         with mock.patch.multiple(F, GIT_TIMEOUT=1, BASE_URL=f"http://127.0.0.1:{s.getsockname()[1]}/"):
             with self.assertRaisesRegex(F.FetchError, "git clone timed out after 1 s"):
                 self.run_fetch("hang")

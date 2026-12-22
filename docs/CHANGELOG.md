@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-12-22 · The deploy waits for the Pages artifact, and one flaky test (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.
+- Built: a step in `.github/workflows/site.yml` between the upload and the deploy. It asks for the run's artifacts until `github-pages` is listed (limit 60 s, then a warning), then waits 5 s. Cause: run 51012007779, where `deploy-pages` found 0 artifacts 0.3 s after the upload.
+- Fixed: `test_git_timeout_reported` left an accepted socket and a thread behind; their warning and traceback landed in the stderr of a later test. 40 runs of `test_fetch`, 8 at a time: 8 failures before, 0 after.
+- Corrected: the Checks line of step H3.
+- Ruling: no `actions: read` in the workflow — the repo is public, so the job token can list artifacts — cost if wrong: the step waits 60 s, warns and deploys as before.
+- Not verified: the step with the job token on GitHub; it runs first at the merge.
+
 ## 2026-12-22 · Restructure step H3, rows LR1 to LR3: the lean deletions (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer: the pull request waits for one. The brief is not archived here, as for step D3.
@@ -12,7 +21,7 @@
 - Ruling: the stamp goes with its tokens in `design/tokens.json` — only an old brief drew it — cost if wrong: restore one function and five rules from git.
 - Ruling: the keys a folder may keep from before (`verdict`, `not_measured`, `[[timeline]]` ...) stay known — `CONTRACT.md` allows them and folders use them — cost if wrong: a few lines.
 - Ruling: `diagram.chain` stays — it holds a live rule for each loop, though no page draws that width — cost if wrong: about ten lines.
-- Checks: the built sites of `main` (`4234542`) and the branch differ in `theme.css` only (`diff -r`, 101 files each). The computed style and the box of every HTML element are equal on every page at eight widths, light and dark (105,768 compared). Rule pack: 58 passed, 0 findings. `check.py`: the same findings as `main` on all nine folders; `--site`: 0. Fast suite: 385 tests, 47 skipped, 1 failure, the known `test_the_five_passages_of_narrative_md`. Browser suite: the same one. Eight faults planted in real folders and pages: all caught.
+- Checks: the built sites of `main` (`4234542`) and the branch differ in `theme.css` only (`diff -r`, 101 files each). With the custom properties left out, the computed style and the box of every HTML element are equal on every page at eight widths, light and dark (105,768 compared); with them the style differs, because the two tokens `--stamp-fg` and `--stamp-bg` are gone. Rule pack: 58 passed, 0 findings. `check.py`: the same findings as `main` on all nine folders; `--site`: 0. Fast suite: 385 tests, 47 skipped, 1 failure, the known `test_the_five_passages_of_narrative_md`. Browser suite: the same one. Eight faults planted in real folders and pages: all caught.
 - Size: code 13,939 to 12,896 non-blank lines; `theme.css` 1,500 to 1,440; fixtures 544 to 377 files. Fast suite, four processes: 23 s to 20 s with the terrain cache warm; 344 s to 297 s cold.
 - Found, not fixed: `tests/test_fetch.py` leaks a socket, so one test fails now and then, on `main` too.
 

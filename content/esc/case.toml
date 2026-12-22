@@ -44,7 +44,7 @@ source = "docs/CHANGELOG.md, 0.27: npm test 73 of 73"
 [[stats]]
 value = "0"
 label = "price, ads, accounts, data leaving the phone"
-source = "CLAUDE.md and README.md: free, no ads, no purchases, no account, no data leaving the phone"
+source = "AGENTS.md and README.md: free, no ads, no purchases, no account, no data leaving the phone"
 
 [[decisions]]
 title = "Research first, and it cut features."

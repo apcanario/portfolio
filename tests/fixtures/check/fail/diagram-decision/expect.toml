@@ -1,4 +1,0 @@
-rule = "diagram.decision"
-file = "diagrams"
-line = 1
-level = "error"

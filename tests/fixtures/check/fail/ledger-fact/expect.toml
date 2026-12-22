@@ -1,4 +1,4 @@
 rule = "ledger.fact"
 file = "case.md"
-line = 10
+line = 4
 level = "error"

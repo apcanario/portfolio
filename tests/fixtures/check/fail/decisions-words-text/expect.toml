@@ -1,4 +1,4 @@
 rule = "decisions.words"
 file = "case.toml"
-line = 57
+line = 54
 level = "warning"

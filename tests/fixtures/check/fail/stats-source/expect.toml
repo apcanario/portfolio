@@ -1,4 +1,4 @@
 rule = "stats.source"
 file = "case.toml"
-line = 42
+line = 41
 level = "error"

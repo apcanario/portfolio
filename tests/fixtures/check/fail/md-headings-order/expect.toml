@@ -1,4 +1,0 @@
-rule = "md.headings"
-file = "case.md"
-line = 35
-level = "error"

@@ -23,15 +23,17 @@ import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from _old import OLD, OLD_CASES, OLD_SITE  # noqa: E402  (row T4: the old shape is tested on a fixture)
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 import contrast  # noqa: E402
 import viz  # noqa: E402
 
 SVG = "{http://www.w3.org/2000/svg}"
-# every diagram file of today's content and of the old-shape fixture (row T4: the sitemaps, decisions and systems are there)
-REAL = sorted(ROOT.glob("content/*/diagrams/*.json")) + sorted(OLD.glob("content/*/diagrams/*.json"))
+# every diagram file of today's content, and the sitemaps, decisions, systems and the other kinds the projects drew until
+# 11 Dec 2026, when their pages kept the loop alone (tests/fixtures/diagrams/<project>-<name>.json)
+CONTENT = sorted(ROOT.glob("content/*/diagrams/*.json"))
+KEPT = sorted((ROOT / "tests" / "fixtures" / "diagrams").glob("*.json"))
+REAL = CONTENT + KEPT
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _browser import CHROME  # noqa: E402
 LONG = "Supercalifragilisticexpialidociousandthensomemorewithoutanyspaceatall"
@@ -194,13 +196,11 @@ class Kinds(unittest.TestCase):
                 out = drawings(render(data, name))
                 self.assertEqual([c.split()[-1] for c, _ in out], ["viz-n", "viz-w"])
 
-    def test_fifteen_real_diagrams(self):
-        # every diagram file of every project (20 with rstr's five); counted from the folders, not a literal
-        self.assertTrue(REAL)
-        self.assertEqual(len(REAL), sum(len(list(d.glob("diagrams/*.json"))) for r in (ROOT, OLD) for d in (r / "content").iterdir()))
+    def test_the_real_diagrams_hold_the_kinds(self):
+        self.assertTrue(CONTENT and KEPT)
         kinds = {json.loads(f.read_text())["kind"] for f in REAL}
-        self.assertTrue({"sitemap", "decision", "loop", "system"} <= kinds)
-        self.assertTrue(kinds <= set(viz.KINDS_DOC), kinds - set(viz.KINDS_DOC))   # rstr's findings.json: a compare
+        self.assertTrue({"sitemap", "decision", "loop", "system", "flow", "states", "compare"} <= kinds)
+        self.assertTrue(kinds <= set(viz.KINDS_DOC), kinds - set(viz.KINDS_DOC))
 
 
 class Labels(unittest.TestCase):
@@ -255,15 +255,15 @@ class Frame(unittest.TestCase):
     def test_build_stops_naming_the_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp) / "r"
-            shutil.copytree(OLD, root, ignore=shutil.ignore_patterns("site", ".git", "__pycache__", "reference"))
+            shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns("site", ".git", "__pycache__", "reference"))
             for key in ("caption", "source"):
-                f = root / "content" / "rlx" / "diagrams" / "ia.json"
-                data = json.loads((OLD / "content" / "rlx" / "diagrams" / "ia.json").read_text(encoding="utf-8"))
+                f = root / "content" / "rlx" / "diagrams" / "loop.json"
+                data = json.loads((ROOT / "content" / "rlx" / "diagrams" / "loop.json").read_text(encoding="utf-8"))
                 del data[key]
                 f.write_text(json.dumps(data), encoding="utf-8")
                 with self.subTest(key=key), self.assertRaises(ValueError) as e:
                     build.build(root=root, out=pathlib.Path(tmp) / "s")
-                self.assertIn(str(pathlib.Path("rlx") / "diagrams" / "ia.json"), str(e.exception))
+                self.assertIn(str(pathlib.Path("rlx") / "diagrams" / "loop.json"), str(e.exception))
                 self.assertIn(key, str(e.exception))
 
     def test_unknown_kind_stops(self):
@@ -288,7 +288,7 @@ class Frame(unittest.TestCase):
                 self.assertNotRegex(out, r"#[0-9a-fA-F]{3,6}\b")
 
     def test_every_class_has_a_rule(self):
-        css = (OLD / "design" / "theme.css").read_text(encoding="utf-8")
+        css = (ROOT / "design" / "theme.css").read_text(encoding="utf-8")
         used = set()
         for name, data in FIXTURES.items():
             used |= {c for cl in re.findall(r'class="([^"]+)"', render(data, name)) for c in cl.split()}
@@ -300,7 +300,7 @@ class Frame(unittest.TestCase):
         code = ("import sys, json, hashlib; sys.path.insert(0, %r); import viz; "
                 "d = json.loads(sys.stdin.read()); "
                 "print(hashlib.sha256(''.join(viz.render(k, v) for k, v in sorted(d.items())).encode()).hexdigest())"
-                % str(OLD / "tools"))
+                % str(ROOT / "tools"))
         payload = json.dumps(FIXTURES)
         digests = set()
         for seed in ("0", "1", "random"):
@@ -397,84 +397,17 @@ class Geometry(unittest.TestCase):
                 self.assertLessEqual(float(n.get("width")), 332)
 
 
-class BriefMode(unittest.TestCase):
-    """Row R4 fix: render(name, data, "brief"), the brief's compact drawing, declared by viz.BRIEF_FIELDS: per kind,
-    the one field of each item it draws. One svg.viz-brief.viz-1, BRIEF_W units (it fits the 292 px frame of a 320 px
-    phone), its names in order and nothing else of the data; its desc is those names. A kind without a compact
-    drawing draws its phone drawing alone, as viz-1."""
-
-    def brief(self, data, name="fixture"):
-        return viz.render(name, copy.deepcopy(data), "brief")
-
-    def test_declared_as_data(self):
-        self.assertEqual(viz.BRIEF_FIELDS, {"loop": ("roles", "who"), "flow": ("steps", "label")})
-        self.assertLessEqual(viz.BRIEF_W, 292 - 4)
-        with self.assertRaises(viz.VizError):
-            viz.render("x", copy.deepcopy(FIXTURES["loop"]), "tiny")
-
-    def test_names_only_in_order(self):
-        cases = [(n, d) for n, d in FIXTURES.items() if d["kind"] in viz.BRIEF_FIELDS]
-        cases += [(str(f), json.loads(f.read_text(encoding="utf-8"))) for f in REAL]
-        cases = [(n, d) for n, d in cases if d["kind"] in viz.BRIEF_FIELDS]
-        self.assertTrue(any(d["kind"] == "flow" for _, d in cases) and any(d["kind"] == "loop" for _, d in cases))
-        for name, data in cases:
-            with self.subTest(name):
-                out = drawings(self.brief(data, name))
-                self.assertEqual(len(out), 1)
-                cls, root = out[0]
-                chain = data["kind"] == "loop"
-                self.assertEqual(cls, f"viz viz-{data['kind']} viz-brief {'viz-chain ' if chain else ''}viz-1")
-                self.assertLessEqual(float(root.get("width")), viz.BRIEF_W)
-                key, field = viz.BRIEF_FIELDS[data["kind"]]
-                names = [it[field] for it in data[key]]
-                labels = [t.text for t in root.iter(SVG + "text") if t.get("class") in ("t-label", "t-lead")]
-                self.assertEqual(" ".join(labels).replace(" ", ""), "".join(names).replace(" ", ""))
-                nums = [t.text for t in root.iter(SVG + "text") if t.get("class") == "t-num"]
-                self.assertEqual(nums, [] if chain else list(viz.ORDINALS[:len(names)]))
-                self.assertEqual(root.find(SVG + "desc").text, ". ".join(names))
-                self.assertEqual(len(root.findall(f".//{SVG}path[@class='head']")),
-                                 len(names) - 1 + (1 if chain and len(names) > 1 else 0))
-                for t in root.iter(SVG + "text"):   # inside the drawing, by viz's own measure
-                    x0, y0, x1, y1 = extent(t)
-                    self.assertTrue(x0 >= -0.5 and x1 <= float(root.get("width")) + 0.5, t.text)
-
-    def test_compact_is_short(self):
-        """Row R6: each real loop's chain is at most CHAIN_MAX_H (260) units tall at BRIEF_W (288) units wide."""
-        self.assertEqual((viz.CHAIN_MAX_H, viz.BRIEF_W), (260, 288))
-        seen = 0
-        for f in REAL:
-            data = json.loads(f.read_text(encoding="utf-8"))
-            if data["kind"] != "loop":
-                continue
-            seen += 1
-            (_, root), = drawings(self.brief(data, str(f)))
-            with self.subTest(str(f)):
-                self.assertEqual(float(root.get("width")), viz.BRIEF_W)
-                self.assertLessEqual(float(root.get("height")), viz.CHAIN_MAX_H)
-        self.assertEqual(seen, sum(len(list((r / "content").glob("*/diagrams/loop.json"))) for r in (ROOT, OLD)))
-
-    def test_other_kinds_draw_their_phone_drawing_alone(self):
-        for kind in ("sitemap", "decision", "states", "system", "timeline", "compare"):
-            data = FIXTURES[kind]
-            full = drawings(render(data, kind))
-            out = drawings(self.brief(data, kind))
-            with self.subTest(kind):
-                self.assertEqual(len(out), 1)
-                self.assertTrue(out[0][0].endswith(" viz-1"))
-                self.assertEqual(out[0][1].get("width"), full[0][1].get("width"))
-
-    def test_brief_mode_checks_the_data_in_full(self):
-        bad = copy.deepcopy(FIXTURES["loop"])
-        bad["roles"][0]["extra"] = "x"
-        with self.assertRaises(viz.VizError):
-            self.brief(bad)
-
-
 class NamesMode(unittest.TestCase):
-    """Row T2e (Pedro's pick of 10 Dec 2026, P-deep-words): render(name, data, "names"), the new-shape deep page's
+    """Row T2e (Pedro's pick of 10 Dec 2026, P-deep-words): render(name, data, "names"), the deep page's
     loop. Passing: every loop fixture and real loop draws two chains, svg.viz-names.viz-n NARROW units wide and
     svg.viz-names.viz-w WIDE units wide, each with the roles' names in order and no word of a job; its desc is the
-    names; the same data gives the same bytes. Any other kind draws as in "full". Failing: a loop with a bad role."""
+    names; the same data gives the same bytes. Any other kind draws as in "full". Failing: a loop with a bad role, a mode
+    that is none of viz.MODES."""
+
+    def test_an_unknown_mode_stops(self):
+        for mode in ("tiny", "brief"):
+            with self.subTest(mode), self.assertRaises(viz.VizError):
+                viz.render("x", copy.deepcopy(FIXTURES["loop"]), mode)
 
     def test_names_only_at_both_widths(self):
         cases = [(n, d) for n, d in FIXTURES.items() if d["kind"] == "loop"]
@@ -509,12 +442,13 @@ class NamesMode(unittest.TestCase):
 
 
 class Chain(unittest.TestCase):
-    """Row R6: the brief's loop as a chain. Passing fixtures: the real loops, `loop` (a name with no space, broken
-    between characters), `loop-one` and `loop-twelve`; failing: a role without a who, and a chain past the ceiling
-    (twenty roles of long names), which is drawn whole, every name, and reported by its height (never cut)."""
+    """Row R6: the loop as a chain of its roles' names, as the deep page's phone drawing (mode "names") shows it. Passing
+    fixtures: the real loops, `loop` (a name with no space, broken between characters), `loop-one` and `loop-twelve`;
+    failing: a role without a who, and a chain past the ceiling (twenty roles of long names), which is drawn whole, every
+    name, and reported by its height (never cut)."""
 
     def chain(self, data):
-        (cls, root), = drawings(viz.render("loop", copy.deepcopy(data), "brief"))
+        (_, root), _ = drawings(viz.render("loop", copy.deepcopy(data), "names"))
         return root
 
     def boxes(self, root):
@@ -551,7 +485,7 @@ class Chain(unittest.TestCase):
                         self.assertFalse(_hits(a, b), (a, b))
                 for a in bx:
                     self.assertGreaterEqual(a[0], viz.CHAIN_X0 - 0.05)
-                    self.assertLessEqual(a[2], viz.BRIEF_W + 0.05)
+                    self.assertLessEqual(a[2], viz.NARROW + 0.05)
 
     def test_one_role_has_no_arrow(self):
         root = self.chain(FIXTURES["loop-one"])
@@ -560,19 +494,28 @@ class Chain(unittest.TestCase):
 
     def test_same_data_same_bytes(self):
         for name in ("loop", "loop-twelve"):
-            a = viz.render("loop", copy.deepcopy(FIXTURES[name]), "brief")
-            b = viz.render("loop", copy.deepcopy(FIXTURES[name]), "brief")
+            a = viz.render("loop", copy.deepcopy(FIXTURES[name]), "names")
+            b = viz.render("loop", copy.deepcopy(FIXTURES[name]), "names")
             self.assertEqual(a, b)
 
     def test_failing_fixtures(self):
         bad = copy.deepcopy(FIXTURES["loop"])
         del bad["roles"][1]["who"]
         with self.assertRaises(viz.VizError):
-            viz.render("loop", bad, "brief")
+            viz.render("loop", bad, "names")
         tall = frame("loop", roles=[{"who": f"Role {k} with a long name of its own", "job": "x"} for k in range(20)])
-        root = self.chain(tall)
-        self.assertGreater(float(root.get("height")), viz.CHAIN_MAX_H)
-        self.assertEqual(len(self.boxes(root)), 20)
+        self.assertEqual(len(self.boxes(self.chain(tall))), 20)
+        self.assertGreater(viz.chain_draw([r["who"] for r in tall["roles"]], viz.BRIEF_W)[1], viz.CHAIN_MAX_H)
+
+    def test_every_real_chain_is_short(self):
+        """Each real loop's chain is at most CHAIN_MAX_H (260) units tall at BRIEF_W (288): check.py's diagram.chain."""
+        self.assertEqual((viz.CHAIN_MAX_H, viz.BRIEF_W), (260, 288))
+        for f in [f for f in REAL if f.name == "loop.json"]:
+            names = [r["who"] for r in json.loads(f.read_text(encoding="utf-8"))["roles"]]
+            with self.subTest(str(f)):
+                w, h, _ = viz.chain_draw(names, viz.BRIEF_W)
+                self.assertEqual(w, viz.BRIEF_W)
+                self.assertLessEqual(h, viz.CHAIN_MAX_H)
 
 
 class Ring(unittest.TestCase):
@@ -656,39 +599,34 @@ class Ring(unittest.TestCase):
 
 class Page(unittest.TestCase):
     def test_figures_are_numbered_and_framed(self):
+        """Every case's figures, in page order: the open one (the loop, or the lead figure), then the folded ones, each
+        numbered, framed, drawn twice (phone and wide) under its whole caption, and no source line (row T2b)."""
         with tempfile.TemporaryDirectory() as tmp:
             build.build(root=ROOT, out=pathlib.Path(tmp) / "s")
-            for p in ("academy", "rlx", "wado-ryu"):
-                text = (pathlib.Path(tmp) / "s" / "work" / p / "deep" / "index.html").read_text(encoding="utf-8")
-                md = build.clean((ROOT / "content" / p / "case.md").read_text(encoding="utf-8"))
-                # row R8: in page order, each section's open figure, then the ones folded under it
-                names = []
-                # row T2b: the page's order is What I got (with the Product section), How it was built (the other
-                # sections), then What changed along the way (the old "Where it went wrong")
-                secs = build.sections(md)
-                order = {t: (0 if t in build.OLD_GOT else 2 if t == build.OLD_CHANGED else 1) for t, _ in secs}
-                for title, body in sorted(secs, key=lambda x: order[x[0]]):
-                    first, folded = build.section_figures(title, body)
-                    names += ([first] if first else []) + folded
+            for d in sorted(p.parent for p in ROOT.glob("content/*/case.toml")):
+                text = (pathlib.Path(tmp) / "s" / "work" / d.name / "deep" / "index.html").read_text(encoding="utf-8")
+                md = build.clean((d / "case.md").read_text(encoding="utf-8"))
+                lead = build.lead_figure({"case": build.load_toml(d / "case.toml"), "dir": d}) or "loop"
+                named = re.findall(r"(?m)^```diagram\n([\w-]+)\n```", md)
+                names = list(dict.fromkeys([lead, "loop"] + named))
+                svgs = (r'<svg class="viz viz-\2 (?:viz-names )?viz-n".*?</svg><svg class="viz viz-\2 (?:viz-names )?viz-w"'
+                        r'.*?</svg></div>')
                 figs = re.findall(r'<figure class="diagram" id="fig-([\w-]+)" data-kind="(\w+)">'
-                                  r'<div class="frame" role="group" aria-label="FIG\. (\d\d)"><svg class="viz viz-\2 viz-n".*?</svg>'
-                                  r'<svg class="viz viz-\2 viz-w".*?</svg></div><figcaption><span class="fig-n">FIG\. \3</span> (.*?)'
-                                  r' <span class="source">Source: (.*?)</span></figcaption></figure>', text, re.S)
+                                  r'<div class="frame" role="group"(?: tabindex="0")? aria-label="FIG\. (\d\d)">' + svgs +
+                                  r'<figcaption><span class="fig-n">FIG\. \3</span> (.*?)</figcaption></figure>', text, re.S)
                 folds = re.findall(r'<details class="fold" id="fig-([\w-]+)" data-kind="(\w+)"><summary><span class="fig-n">'
                                    r'FIG\. (\d\d)</span> <span class="cap">(.*?)</span></summary><figure class="diagram" '
-                                   r'data-kind="\2"><div class="frame" role="group" aria-label="FIG\. \3"><svg class="viz '
-                                   r'viz-\2 viz-n".*?</svg><svg class="viz viz-\2 viz-w".*?</svg></div><figcaption>(.*?)'
-                                   r'<span class="source">Source: (.*?)</span></figcaption></figure></details>', text, re.S)
-                every = sorted([(int(n), name, kind, cap, src) for name, kind, n, cap, src in figs]
-                               + [(int(n), name, kind, (first + " " + rest).strip(), src)
-                                  for name, kind, n, first, rest, src in folds])
-                with self.subTest(p):
+                                   r'data-kind="\2"><div class="frame" role="group"(?: tabindex="0")? aria-label="FIG\. \3">'
+                                   + svgs + r'<figcaption>(.*?)</figcaption></figure></details>', text, re.S)
+                every = sorted([(int(n), name, cap) for name, kind, n, cap in figs]
+                               + [(int(n), name, (first + " " + rest).strip()) for name, kind, n, first, rest in folds])
+                with self.subTest(d.name):
                     self.assertEqual([f[1] for f in every], names)
                     self.assertEqual([f[0] for f in every], list(range(1, len(names) + 1)))
-                    for _, name, kind, caption, source in every:
-                        data = json.loads((ROOT / "content" / p / "diagrams" / f"{name}.json").read_text(encoding="utf-8"))
+                    for _, name, caption in every:
+                        data = json.loads((d / "diagrams" / f"{name}.json").read_text(encoding="utf-8"))
                         self.assertEqual(html.unescape(caption), data["caption"])
-                        self.assertEqual(html.unescape(source), data["source"])
+                        self.assertNotIn(build.esc(data["source"]), text)
 
     def test_contrast_covers_the_diagrams(self):
         uses, _ = contrast.measure_uses((ROOT / "design" / "theme.css").read_text(encoding="utf-8"))
@@ -838,10 +776,11 @@ class Routing(unittest.TestCase):
                             self.assertFalse(_hits(lp, _seg_box(p, q, 0.75)), "a line crosses a lane name")
 
     def test_real_sides_do_not_mix_heads_and_stems(self):
-        """In the content's system diagrams no box side both receives an arrowhead and sends a stem (the review found
+        """In the kept system diagrams no box side both receives an arrowhead and sends a stem (the review found
         heads among build.py's outgoing stems)."""
+        kept = {str(f) for f in KEPT}
         for name, cls, root in system_drawings():
-            if not name.startswith(str(OLD)):
+            if name not in kept:
                 continue
             edges, nodes, _ = system_parts(root)
             sides = {}
@@ -866,7 +805,7 @@ class TextSize(unittest.TestCase):
 
     def test_theme_draws_no_diagram_text_under_eleven_px(self):
         css = (ROOT / "design" / "theme.css").read_text(encoding="utf-8")
-        sec = css[css.index("diagrams (row C2"):css.index("---- stamp")]
+        sec = css[css.index("diagrams (row C2"):css.index("---- pager")]
         sizes = [float(v) for v in re.findall(r"font(?:-size)?:[^;]*?([\d.]+)px", sec)]
         self.assertTrue(sizes)
         self.assertGreaterEqual(min(sizes), 11)
@@ -883,7 +822,7 @@ class TextSize(unittest.TestCase):
 
     def test_no_text_transform_on_diagram_words(self):
         css = (ROOT / "design" / "theme.css").read_text(encoding="utf-8")
-        sec = css[css.index("diagrams (row C2"):css.index("---- stamp")]
+        sec = css[css.index("diagrams (row C2"):css.index("---- pager")]
         rules = re.sub(r"/\*.*?\*/", "", sec, flags=re.S)
         for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", rules):
             if "text-transform" in body:
@@ -918,7 +857,7 @@ class Width(unittest.TestCase):
 
 
 class UnknownKeys(unittest.TestCase):
-    OLD_CASES = {   # fixture: (the unknown key, where it goes)
+    CASES = {   # fixture: (the unknown key, where it goes)
         "decision": ("state", lambda d: d["tree"]["yes"].update(state="cut")),
         "sitemap": ("colour", lambda d: d["root"].update(colour="red")),
         "loop": ("when", lambda d: d["roles"][0].update(when="always")),
@@ -933,7 +872,7 @@ class UnknownKeys(unittest.TestCase):
     }
 
     def test_an_unknown_key_stops_naming_the_key(self):
-        for name, (key, spoil) in self.OLD_CASES.items():
+        for name, (key, spoil) in self.CASES.items():
             data = copy.deepcopy(FIXTURES[name])
             spoil(data)
             with self.subTest(name), self.assertRaises(viz.VizError) as e:
@@ -944,14 +883,14 @@ class UnknownKeys(unittest.TestCase):
     def test_build_names_the_file_and_the_key(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp) / "r"
-            shutil.copytree(OLD, root, ignore=shutil.ignore_patterns("site", ".git", "__pycache__", "reference"))
-            f = root / "content" / "rlx" / "diagrams" / "ia.json"
+            shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns("site", ".git", "__pycache__", "reference"))
+            f = root / "content" / "rlx" / "diagrams" / "loop.json"
             data = json.loads(f.read_text(encoding="utf-8"))
-            data["root"]["shape"] = "round"
+            data["shape"] = "round"
             f.write_text(json.dumps(data), encoding="utf-8")
             with self.assertRaises(ValueError) as e:
                 build.build(root=root, out=pathlib.Path(tmp) / "s")
-            self.assertIn(str(pathlib.Path("rlx") / "diagrams" / "ia.json"), str(e.exception))
+            self.assertIn(str(pathlib.Path("rlx") / "diagrams" / "loop.json"), str(e.exception))
             self.assertIn("'shape'", str(e.exception))
 
 
@@ -1058,7 +997,7 @@ PROBE = r"""
 
 @unittest.skipIf(sync_playwright is None or not CHROME, "needs Playwright and Chrome")
 class Browser(unittest.TestCase):
-    """All fifteen diagrams at 360 and 1280 px, light and dark, in Chrome with the theme's fonts: no text or shape
+    """Every figure of every case's deep page, and the kept diagrams (KEPT) on a page of their own, at 360 and 1280 px, light and dark, in Chrome with the theme's fonts: no text or shape
     outside its svg's viewBox, no text outside its box, no frame wider than the page, no page that scrolls sideways.
     VIZ_SHOTS=<folder> also saves each figure at 360 and 1280 px, light and dark."""
 
@@ -1066,17 +1005,20 @@ class Browser(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.site = pathlib.Path(cls.tmp.name) / "site"
-        build.build(root=OLD, out=cls.site)
+        build.build(root=ROOT, out=cls.site)
         # every fixture on one page, in the case page's band, for the same checks with the real fonts: among them a
         # Japanese label, emoji and combining marks (finding 4: they must stay inside their boxes)
-        figs = "".join(f'<figure class="diagram" id="fx-{k}"><div class="frame" role="group" aria-label="{k}">'
-                       f'{viz.render(k, copy.deepcopy(v))}</div></figure>' for k, v in FIXTURES.items())
-        (cls.site / "fixtures").mkdir()
-        (cls.site / "fixtures" / "index.html").write_text(
-            '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            f'<link rel="stylesheet" href="../theme.css"></head><body><main><section class="band story">{figs}'
-            '</section></main></body></html>', encoding="utf-8")
+        real = {f"fig-{f.stem}": viz.render(f.stem, json.loads(f.read_text(encoding="utf-8"))) for f in KEPT}
+        for folder, drawn in (("fixtures", {f"fx-{k}": viz.render(k, copy.deepcopy(v)) for k, v in FIXTURES.items()}),
+                              ("kept", real)):
+            figs = "".join(f'<figure class="diagram" id="{k}"><div class="frame" role="group" aria-label="{k}">{v}</div>'
+                           '</figure>' for k, v in drawn.items())
+            (cls.site / folder).mkdir()
+            (cls.site / folder / "index.html").write_text(
+                '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                f'<link rel="stylesheet" href="../theme.css"></head><body><main><section class="band story">{figs}'
+                '</section></main></body></html>', encoding="utf-8")
 
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a):
@@ -1094,6 +1036,8 @@ class Browser(unittest.TestCase):
         base = f"http://127.0.0.1:{self.srv.server_address[1]}"
         shots = os.environ.get("VIZ_SHOTS")
         seen = set()
+        cases = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
+        pages = {**{pid: f"work/{pid}/deep/" for pid in cases}, "kept": "kept/"}   # the deep page has the diagrams
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME)
             try:
@@ -1101,8 +1045,8 @@ class Browser(unittest.TestCase):
                     for scheme in ("light", "dark"):
                         ctx = b.new_context(viewport={"width": width, "height": 2400}, color_scheme=scheme)
                         page = ctx.new_page()
-                        for proj in ("academy", "rlx", "wado-ryu"):
-                            page.goto(f"{base}/work/{proj}/deep/")   # the diagrams are on the deep page (row R3)
+                        for proj, path in pages.items():
+                            page.goto(f"{base}/{path}")
                             page.evaluate("document.fonts.ready.then(() => true)")
                             # row R8: the folded figures are measured opened
                             page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
@@ -1110,8 +1054,7 @@ class Browser(unittest.TestCase):
                             where = f"{proj} {width}px {scheme}"
                             self.assertFalse(r["pageOverflow"], where)
                             for f in r["figs"]:
-                                if f["id"].startswith("fig-"):   # the timeline (row R8) is drawn too, not a file
-                                    seen.add((proj, f["id"]))
+                                seen.add((proj, f["id"]))
                                 self.assertFalse(f["frameOut"], f"{where} {f['id']}")
                                 self.assertEqual(len(f["svgs"]), 1, f"{where} {f['id']}: one drawing shown")
                                 for s in f["svgs"]:
@@ -1129,7 +1072,8 @@ class Browser(unittest.TestCase):
                         ctx.close()
             finally:
                 b.close()
-        self.assertEqual(len(seen), 15)
+        self.assertEqual({proj for proj, _ in seen}, set(pages))
+        self.assertGreaterEqual(len(seen), len(cases) + len(KEPT))
 
     def test_fixtures_inside_their_boxes(self):
         """Every fixture, wide characters included, in Chrome: no text outside its box or its drawing."""

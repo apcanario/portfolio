@@ -1,0 +1,3 @@
+# Row T2a: a folder may keep what the pages stopped showing (verdict, evidence, not_measured, the timeline, [shows]):
+# read, shown on no page, and nothing fails or warns on it.
+warn = []

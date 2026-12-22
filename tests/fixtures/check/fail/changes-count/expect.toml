@@ -1,4 +1,4 @@
 rule = "changes.count"
 file = "case.toml"
-line = 64
+line = 66
 level = "warning"

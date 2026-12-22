@@ -1,1 +1,3 @@
+# Every limit met exactly: summary and [role].me 25 words, result 30, learned 40, a call 45, a change 50, case.md 250 and six shots.
+# An off-by-one in a rule (> read as >=) fails here.
 warn = []

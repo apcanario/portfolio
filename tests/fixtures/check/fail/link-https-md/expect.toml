@@ -1,4 +1,4 @@
 rule = "link.https"
 file = "case.md"
-line = 3
+line = 6
 level = "error"

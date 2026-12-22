@@ -217,3 +217,38 @@ Method: `tools/build.py` run under `coverage.py` 7.13.0 on today's `content/`, t
 - **The `.runin` rules of `design/theme.css`:** only `runin` would write that class. In row LR2; the file ships, so that part changes the site's bytes.
 - **Not dead:** the diagram kinds no folder draws today (`decision`, `flow`, `states`, `sitemap`, `compare` in `tools/viz.py`). `docs/CONTRACT.md` offers them to any project, and adding a project edits no code.
 - **Since step C3 (the shared rule pack): nothing more in `tools/` is needless.** `tools/verify.py` is already gone. `tools/contrast.py` overlaps on HTML text only: the pack leaves SVG text as not measured when axe cannot decide, and does not measure marks or lines. `tools/sheet.py` measures the fold, cell order, cell height and blank areas, which the pack does not; its text floor is 14 px for reading text, the pack's is 11 px for any text.
+
+## Done: rows LR1 to LR3 (2026-12-22)
+
+Every claim above was searched again before the deletion. Two things no tool had seen:
+
+- **`parts = sections(...)` in `deep_body` looked unused and was not.** It named the right line of `case.md` for an unclosed fence, because the shots are split off before the text is rendered. `check_fences` does that now.
+- **`tools/coverage.py` reported a missing field on today's content** (`brain`, `private`). No test saw it: they ran on the old folders. `private` and `lead_figure` are now listed as inputs.
+
+Kept on purpose: the keys a folder may still carry from before (`verdict`, `not_measured`, `[[timeline]]` ...), which `docs/CONTRACT.md` allows; the rule `diagram.chain`, which still holds each loop to 260 units, although no page draws the chain at that width any more.
+
+### Deleted tests
+
+| Test | What covers the rule now, or why none is needed |
+|---|---|
+| `test_build`: a decision naming no heading still builds | None: nothing reads `section`. `check.py` accepts any text there (`pass/kept-fields`). |
+| `test_build`: sections split at `##` outside fences | None: `sections()` is gone. The unclosed fence: `test_an_unclosed_fence_stops_with_file_and_line` (`render` and `check_fences`) and `..._in_a_case_stops_the_build`. |
+| `test_brief.R3`: one process diagram after the shots; diagram rule; caption rule | None: a brief draws no loop. That it draws one figure only with `lead_figure`: `test_brief_carries_the_gist`. |
+| `test_brief.R3`: report covers every label of the brief's diagram | The same test on the lead figure, `..._of_the_lead_figure`. |
+| `test_brief.R8`: the rule gives the row's lists; each section shows one figure open | `test_one_figure_open_the_rest_folded`, every case and the pilot with two more diagrams. |
+| `test_check.Shape`: old fields never fail an old folder; the builder reads the shape as the check does | `test_an_old_folder_fails_on_one_line_that_says_what_to_do`, `test_the_gate_leaves_an_old_folder_out`, `test_what_makes_a_folder_old`. |
+| `test_coverage.Passage`: the passages are read as written; the other pages do not change; the word ceiling | They tested a copy with the passages patched in; the passages are in the folders now. No `why` on another page: `test_no_why_shows_twice`. The words: `test_sheet.Words`, `Pilot.test_the_brief_within_its_words`. |
+| `test_coverage.Coverage`: the chain is counted; only when the brief draws the loop | None: no page draws that chain. The loop's names on the deep page: `Pilot.test_the_deep_page_is_five_parts`, `test_viz.NamesMode`. |
+| `test_coverage.Pages`: case order | `Pilot.test_the_deep_page_is_five_parts`, `R3.test_deep_contents_list_its_parts`. |
+| `test_coverage.Pages`: the stamp (2); `test_theme.Stamp`, `StampSize` (3) | None: no page has a stamp. |
+| `test_coverage.Browser`: the brief's diagram fits its frame | None for the chain. A lead figure's frame may scroll; no page scrolls sideways: `test_no_sideways_scroll`, the rule pack. |
+| `test_coverage.PassageBrowser`: the ceilings hold with the passages | `Browser.test_brief_within_budget_*` on the pilot, whose `why` is a passage, three faces, three widths. |
+| `test_coverage.PilotBrowser`: within the budgets | Split: the brief in `Browser`, the deep page in `test_the_deep_page_within_its_screens`. |
+| `test_viz.BriefMode` (5) | The mode is gone: `NamesMode.test_an_unknown_mode_stops`. Names only and in order: `NamesMode`. Height: `Chain.test_every_real_chain_is_short`. |
+| `test_viz.Kinds`: fifteen real diagrams | `test_the_real_diagrams_hold_the_kinds`. |
+
+Three tests were renamed only. Every other test that ran on the old folders runs on today's `content/`, on the groovebox pilot, or on `tests/fixtures/check/`. The 29 old diagrams other than loops (sitemaps, decisions, systems, a flow, states, two compares) are kept as drawings to test, in `tests/fixtures/diagrams/`. One limit changed what it measures: "the home at 1440 is at most 2400 px" (on a `site.toml` of 11 December, before the later bands) is now "the Work band is at most 300 px a row of squares".
+
+### Deleted fixtures of `check.py`
+
+21 failing and 5 passing fixtures under `tests/fixtures/check/` (heading order, extras, `needs work` count, `what` and `tradeoff` words, `not_measured`, the decision diagram, the diagrams' places, sections, 6 to 12 decisions). Their rules are gone: `md.headings`, `md.extras`, `decisions.needs-work`, `decisions.section`, `outcome.not-measured`, `diagram.decision`. Every other fixture was moved to the shape of today with the same single fault. New: `fail/shape-old`, `fail/diagram-place` (a `lead_figure` with no file, which no fixture covered).

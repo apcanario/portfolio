@@ -1,10 +1,10 @@
-# Row T2a: the good folder in the new shape (docs/TONE.md): four calls, two changes of course, what I got and learned.
 id = "good"
 name = "good"
 kind = "Fixture"
 accent = "teal"
 line = "A fixture folder that meets every rule of the contract."
 why = "The checker needs one folder that passes."
+summary = "I wrote one folder that passes every rule, so each failing fixture changes exactly one thing."
 status = "building"
 started = 2026-11-01
 updated = 2026-12-10
@@ -16,9 +16,11 @@ live = "https://example.org/good/"
 me = "Owner of the fixture."
 ai = "Wrote nothing."
 stack = "TOML and markdown."
+state = "Kept in tests/fixtures/check."
 
 [outcome]
-result = "The checker has a passing folder in the new shape."
+result = "The checker has a passing folder."
+next = "Nothing."
 
 [[stats]]
 value = "1"
@@ -31,9 +33,9 @@ label = "calls"
 source = "this file"
 
 [[stats]]
-value = "2"
-label = "changes of course"
-source = "this file"
+value = "8"
+label = "diagram kinds"
+source = "diagrams/"
 
 [[stats]]
 value = "2"

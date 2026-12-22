@@ -1,4 +1,4 @@
 rule = "image.phone"
 file = "case.md"
-line = 22
+line = 1
 level = "warning"

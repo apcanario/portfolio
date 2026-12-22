@@ -1,4 +1,4 @@
 rule = "orchestration.count"
 file = "case.toml"
-line = 51
+line = 74
 level = "error"

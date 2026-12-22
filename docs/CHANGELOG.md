@@ -1,5 +1,21 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Restructure step H3, rows LR1 to LR3: the lean deletions (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer: the pull request waits for one. The brief is not archived here, as for step D3.
+- LR2: `shows_order`, `runin`, `first_sentence`, `case_page`, `deep_sections`, `accessible_text`, `_Accessible` and the `.runin` rules are gone.
+- LR3: the rule `site.insight` is gone. No template and no code writes the class it read.
+- LR1: the old folder shape is gone from `build.py`, `check.py`, `coverage.py`, `viz.py`, `sheet.py`, `contrast.py`, `theme.css`, the templates and `docs/CONTRACT.md`. An old folder fails `check.py` on one line, `shape.old`, that says what to write. First checked: no folder of `content/` has the shape, and no `portfolio/` folder of the eight public source repos has it on `main` (22 Dec).
+- LR1, tests: `tests/_old.py` and `tests/fixtures/old/` are gone. What ran on them runs on today's `content/`, on the groovebox pilot or on `tests/fixtures/check/`. The table of deleted tests: `docs/lean-report.md`.
+- Found by the moved tests, both fixed: the build named the wrong line for an unclosed fence once an "unused" call was gone; `coverage.py` reported `brain`'s `private` as a missing field.
+- Ruling: whitespace stays in the templates where `stamp`, `summary` and `who` stood — every page is then byte for byte the same — cost if wrong: four blank lines.
+- Ruling: the stamp goes with its tokens in `design/tokens.json` — only an old brief drew it — cost if wrong: restore one function and five rules from git.
+- Ruling: the keys a folder may keep from before (`verdict`, `not_measured`, `[[timeline]]` ...) stay known — `CONTRACT.md` allows them and folders use them — cost if wrong: a few lines.
+- Ruling: `diagram.chain` stays — it holds a live rule for each loop, though no page draws that width — cost if wrong: about ten lines.
+- Checks: the built sites of `main` (`4234542`) and the branch differ in `theme.css` only (`diff -r`, 101 files each). The computed style and the box of every HTML element are equal on every page at eight widths, light and dark (105,768 compared). Rule pack: 58 passed, 0 findings. `check.py`: the same findings as `main` on all nine folders; `--site`: 0. Fast suite: 385 tests, 47 skipped, 1 failure, the known `test_the_five_passages_of_narrative_md`. Browser suite: the same one. Eight faults planted in real folders and pages: all caught.
+- Size: code 13,939 to 12,896 non-blank lines; `theme.css` 1,500 to 1,440; fixtures 544 to 377 files. Fast suite, four processes: 23 s to 20 s with the terrain cache warm; 344 s to 297 s cold.
+- Found, not fixed: `tests/test_fetch.py` leaks a socket, so one test fails now and then, on `main` too.
+
 ## 2026-12-22 · Row G3: ram and Wado-Ryū join /systems/ (pull request open, not merged)
 
 - Models: the worker session of the G3 entries below, on the run conductor's request.

@@ -1,4 +1,0 @@
-rule = "decisions.needs-work"
-file = "case.toml"
-line = 115
-level = "error"

@@ -40,7 +40,7 @@ Measured on 10 Dec 2026: deep pages of 21 to 27 phone screens, 850 to 1,330 word
 | Shots | up to 18 | 6 at most; mockups only where the before and after is the point |
 | Sections | 8 | 5: What I got, The calls that shaped it, How it was built, What changed along the way, What I took from it |
 
-Diagrams: every project carries one `loop`; every other diagram is optional (row T2e, Pedro's pick of 10 Dec 2026). On a new-shape deep page the loop shows role names only.
+Diagrams: every project carries one `loop`; every other diagram is optional (row T2e, Pedro's pick of 10 Dec 2026). On the deep page the loop shows role names only.
 
 What leaves the page stays in the project's repo (`portfolio/notes.md` and its own docs). The page does not link to it as proof.
 

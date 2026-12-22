@@ -536,55 +536,6 @@ class Uses(unittest.TestCase):
             contrast.measure_uses(THEME.replace(guard + " {", ".unused {", 1))
 
 
-class Stamp(unittest.TestCase):
-    """The stamp (placed by row C1 on an old-shape brief, its first key call, row T2b) is rendered here and measured from
-    the rules that draw it, in both themes."""
-
-    def test_rendered_stamp_is_legible(self):
-        svg = build.stamp("One chat per unit", "Key", "t1")
-        p = _Classes()
-        p.feed(svg)
-        tags = [(t, c) for t, c, _ in p.seen]
-        self.assertIn(("svg", {"stamp"}), tags)
-        self.assertIn(("circle", {"disc"}), tags)
-        self.assertIn(("circle", {"ring"}), tags)
-        self.assertIn(("text", {"m"}), tags)
-        self.assertIn('href="#stamp-t1"', svg)
-        self.assertIn(">One chat per unit</textPath>", svg)
-        rs = contrast.rules(THEME)
-        for theme, tokens in contrast.themes(THEME).items():
-            ground = contrast._prop(rs, tokens, ("body", "background"))
-            disc = contrast._prop(rs, tokens, (".stamp .disc", "fill"))
-            disc = ground if disc in ("transparent", "none") else disc
-            for el in ((".stamp text", "fill"), (".stamp text.m", "fill", ".stamp text")):
-                self.assertGreaterEqual(contrast.ratio(contrast._prop(rs, tokens, el), disc), 4.5, f"{theme} {el}")
-            ring = contrast._prop(rs, tokens, (".stamp .ring", "stroke"))
-            self.assertGreaterEqual(contrast.ratio(ring, ground), 3, theme)
-        self.assertNotRegex(svg, r"\sstyle=")
-
-
-class StampSize(unittest.TestCase):
-    """The ring text is at least 11 px at 1:1: its font size in viewBox units times the stamp's width over 100."""
-
-    def test_ring_text_at_least_11_px(self):
-        css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)
-        size = float(re.search(r"\.stamp text \{[^}]*font:\s*\d+\s+([\d.]+)px", css).group(1))
-        widths = [float(w) for w in re.findall(r"svg\.stamp \{[^}]*width:\s*([\d.]+)px", css)]
-        self.assertTrue(widths)
-        self.assertIn('viewBox="0 0 100 100"', build.stamp("x", "Key", "t"))
-        for w in widths:
-            self.assertGreaterEqual(size * w / 100, 11, f"ring text {size} units on a {w} px stamp")
-        self.assertEqual(size, build.STAMP_TEXT)
-
-    def test_ring_holds_every_stamped_title(self):
-        for d in sorted((ROOT / "content").iterdir()):
-            if (d / "case.toml").exists():
-                case = build.load_toml(d / "case.toml")
-                key = [x for x in case.get("decisions", []) if x.get("key")]   # row T2b: the first key call
-                if key and len(key[0]["title"]) + 3 <= build.STAMP_RING:
-                    self.assertTrue(build.case_stamp({"id": d.name, "case": case}), d.name)
-
-
 class Gallery(unittest.TestCase):
     def test_one_sideways_strip(self):
         css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)

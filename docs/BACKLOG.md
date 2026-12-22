@@ -179,11 +179,7 @@ P1 to P7: PLAN §11.
 
 ## Lean rows (restructure step H2, 22 Dec 2026)
 
-From `docs/lean-report.md`, largest first. No code changed yet; the gate proves each deletion.
-
-- **LR1 Drop the old folder shape.** No folder in `content/` uses it. Saves about 157 lines in whole functions of `tools/build.py` and `tools/viz.py`, the old branches of `build.py`, `check.py`, `coverage.py` and `theme.css` (not measured), `tests/_old.py` (41 lines), the tests that run on it and 141 fixture files. A decision first: `docs/CONTRACT.md` still offers the shape. Done when: the built site is unchanged except `theme.css`, and no code or contract line reads an old folder.
-- **LR2 Delete functions with no caller.** `accessible_text` and `_Accessible` (`tests/test_brief.py`), `shows_order`, `runin`, `case_page`, `first_sentence` with its test lines (`tools/build.py`), `deep_sections` (`tools/coverage.py`), and the `.runin` rules of `design/theme.css`. Saves about 55 lines. Done when: the suite passes and the built site differs only in `theme.css`.
-- **LR3 Drop the site rule `site.insight`.** No page can write the class it reads. Saves about 18 lines of `tools/check.py`, its fixture and its test lines. Removes a check, so it needs Pedro's word.
+LR1 to LR3 are BUILT (22 Dec 2026, pull request open): `docs/CHANGELOG.md`; the deleted tests, each with what covers its rule now, are in `docs/lean-report.md`.
 
 ## Proposed
 

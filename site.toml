@@ -129,7 +129,7 @@ from = "rlx / checks[1].what"
 [[habits]]
 letter = "H"
 name = "Tested on a phone, in my hand"
-text = "Every phase was tested on a phone before the next began. There are no automated tests."
+text = "Every phase was tested on a phone before the next began."
 from = "wado-ryu / checks[1].what"
 
 [[habits]]

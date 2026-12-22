@@ -1,5 +1,11 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Habit H quotes wado-ryu again, so the site builds
+
+- The site build stopped: habit H of `site.toml` quoted "There are no automated tests." from wado-ryu, and wado-ryu has tests since today. The live site stayed at its last good version.
+- Repaired: the habit keeps its first sentence, still word for word in the source. The second one is no longer true. No other text changed.
+- Added to the board: one changed quote must not stop the deploy of every project.
+
 ## 2026-12-22 · Restructure step P12, the shared pipeline (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.

@@ -1,0 +1,24 @@
+# Repo profile for portfolio. Format: apcanario/personal-assistant-vault system/pipeline/profile.md. Restructure step D3, 2026-12-22.
+type = "code"
+skills = ["text-pipeline", "case-refresh"]
+modules = ["tokens"]             # design/tokens.json; case-refresh as a module needs a portfolio/ folder, and there is none
+
+[commands]
+# Fast check, the list of docs/RUN.md. About 2.5 minutes with the terrain cache warm, 4.5 cold (measured 22 Dec 2026).
+# One test is red on main since 21 Dec 2026 (test_the_five_passages_of_narrative_md, Pedro's text), so this exits 1.
+check = "python3 tools/check.py && python3 tools/build.py && python3 tools/check.py --site site && python3 -m unittest discover -s tests"
+# The rule pack on the built site: five widths, both themes. Needs a build and `npm ci` first. About 2 minutes.
+gate = "npm run verify"
+# The full run: the fast suite with the browser tests (Python playwright, pypdf, pypdfium2, pillow) and the rule pack.
+# GitHub Actions runs it after the deploy of a code push (.github/workflows/site.yml). About 5.5 minutes warm, 7.5 cold.
+full = "npm ci && python3 tools/build.py && npm run verify && BROWSER_TESTS=1 python3 -m unittest discover -s tests"
+
+[paths]
+spec = "docs/PLAN.md"
+backlog = "docs/BACKLOG.md"
+changelog = "docs/CHANGELOG.md"
+next = "docs/NEXT.md"
+
+[budget]
+full_minutes = 0                 # empty: no source (the workflow's timeout of 45 minutes is not a budget)
+code_lines = 0                   # empty: no source; 0 = no budget

@@ -10,6 +10,6 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "toolkit": "github:apcanario/toolkit#a63d32995e8e346c4913ab6063bb4b9ad89bf574"
+    "toolkit": "github:apcanario/toolkit#a3b7bc5dfa29d1932532efe6a85e141e9664e986"
   }
 }

@@ -1,5 +1,31 @@
 # Portfolio: changelog
 
+## 2026-12-22 · The fact gate at its newer commit (same pull request as D3 and G2, not merged)
+
+- Models: the same worker session as steps D3 and G2, on the run conductor's request.
+- Built: `tools/vendor/narrative/` and the toolkit pin of `package.json` and its lock moved to `apcanario/toolkit` `a3b7bc5`; `tools/check.py` no longer walks the parsed `case.toml` a second time (the gate reads it with `tomllib`), the walk over `diagrams/` stays; `docs/CONTRACT.md`, "The gate does not see", rewritten from the toolkit's `narrative/README.md`.
+- Checks: the three sha256 sums match; `tests/test_ledger.py` passes, every planted TOML form included; a `case.toml` that does not parse is still `toml.parse` with its line; the sites of `main` (`1fa423e`) and the branch are equal (`diff -r`, 86 files each); `npm run verify` 23 pages, 0 findings; browser suite 393 tests, 1 failure, the known `test_the_five_passages_of_narrative_md`.
+- Found, not fixed: `check.py` passes no years to the gate for `diagrams/`, so there a date without a year passes on that day of any year. `CONTRACT.md` says so.
+
+## 2026-12-22 · Restructure step G2, the token file (pull request open, not merged)
+
+- Models: the same worker session as step D3 below.
+- Built: `design/tokens.json` and `design/tokens-report.md`, written by `tokens/extract.py` of `apcanario/toolkit` (`5b60cc0`) from `design/theme.css`: 30 sets, 95 token entries, 56 hard-coded values with no token. `modules = ["tokens"]` in `.agent/profile.toml`. No CSS, script, template or page text changed; nothing reads the new file at build time.
+- Edited by hand: `"under": "ground"` on the pairs `hi-fg`/`hi-bg` and `stamp-fg`/`stamp-bg` — their background is transparent in dark, so `contrast.py` could not measure them without it (2 failures before, 0 after).
+- Checks: `extract.py --check` passes; the `light`, `dark` and `print` sets equal the declarations of their blocks in `theme.css` (both dark blocks).
+- Left as the extractor wrote it: `--hi-bg` and `--stamp-bg` are type `color` in `light` and type `string` (`transparent`) in `dark`. No semantic names accepted; the report only proposes them.
+
+## 2026-12-22 · Restructure step D3, the standard set of the shared process (pull request open, not merged)
+
+- Models: one Claude worker session, unattended, no agents. The brief is not archived here: it quotes a private repo and this one is public.
+- Built: `.agent/profile.toml`, `AGENTS.md` (the router text word for word, then where this repo's rules are), `CLAUDE.md` (`@AGENTS.md`), `docs/NEXT.md`, the `SessionStart` hook that prints it, the skills `text-pipeline` and `case-refresh` with `.agent/skills.lock`, `.agent/check_skills_lock.py`; in `docs/RUN.md` the line "Close of a row: write `docs/NEXT.md`" and the exception to router rule 7.
+- Ruling: the hard rules stay in `README.md` and `docs/RUN.md`, `AGENTS.md` points to them — there was no `CLAUDE.md` to move rules from — cost if wrong: one paste into `AGENTS.md`.
+- Ruling: nothing removed from `docs/RUN.md` — the vault's stage files were not in this step's reading list — cost if wrong: two places say the same check.
+- Ruling: `commands.gate` is the rule pack (`npm run verify`) — the repo has no row gate that takes a base commit — cost if wrong: one line in the profile.
+- Ruling: `case-refresh` is not in `modules` — as a module it is for a repo with a `portfolio/` folder — cost if wrong: one line.
+- Read before the copy: both skills hold no private fact that this repo does not already publish.
+- No deploy filter exists in `.github/workflows/site.yml`, so none was extended and a merge starts a deploy.
+
 ## 2026-12-22 · Restructure step E4, the site is ready for a project with an evidence ledger (pull request open, not merged)
 
 - Models: one Claude worker session, unattended, no agents. Brief: `docs/archive/2026-12-22-E4-brief.md`.

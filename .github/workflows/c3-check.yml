@@ -1,0 +1,30 @@
+# Temporary (restructure step C3): proves on a GitHub runner that npm can fetch the pinned toolkit and that the pack
+# passes there. Deploys nothing. Removed before the pull request is opened.
+name: c3-check
+on:
+  push:
+    branches: [restructure/C3]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: python3 tools/build.py
+      - run: |
+          python3 -m pip install --quiet playwright==1.63.0 pypdf pypdfium2 pillow
+          python3 -m playwright install --with-deps chromium
+          npm ci
+          npx playwright install --with-deps chromium
+      - run: npm run verify
+      - run: BROWSER_TESTS=1 python3 -m unittest discover -s tests

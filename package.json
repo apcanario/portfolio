@@ -6,6 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "gate": "python3 .agent/gate.py run --base origin/main",
     "verify": "playwright test -c verify.config.ts"
   },
   "devDependencies": {

@@ -1,5 +1,12 @@
 # Portfolio: changelog
 
+## 2026-12-22 · The fact gate at its newer commit (same pull request as D3 and G2, not merged)
+
+- Models: the same worker session as steps D3 and G2, on the run conductor's request.
+- Built: `tools/vendor/narrative/` and the toolkit pin of `package.json` and its lock moved to `apcanario/toolkit` `a3b7bc5`; `tools/check.py` no longer walks the parsed `case.toml` a second time (the gate reads it with `tomllib`), the walk over `diagrams/` stays; `docs/CONTRACT.md`, "The gate does not see", rewritten from the toolkit's `narrative/README.md`.
+- Checks: the three sha256 sums match; `tests/test_ledger.py` passes, every planted TOML form included; a `case.toml` that does not parse is still `toml.parse` with its line; the sites of `main` (`1fa423e`) and the branch are equal (`diff -r`, 86 files each); `npm run verify` 23 pages, 0 findings; browser suite 393 tests, 1 failure, the known `test_the_five_passages_of_narrative_md`.
+- Found, not fixed: `check.py` passes no years to the gate for `diagrams/`, so there a date without a year passes on that day of any year. `CONTRACT.md` says so.
+
 ## 2026-12-22 · Restructure step G2, the token file (pull request open, not merged)
 
 - Models: the same worker session as step D3 below.

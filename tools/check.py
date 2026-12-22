@@ -1508,7 +1508,7 @@ def fact_gate(gate_dir=None):
 
 
 def parsed_texts(value, skip):
-    """Every line of text, number and date of a parsed diagram, case.toml or ledger row, keys in `skip` left out."""
+    """Every line of text, number and date of a parsed diagram or ledger row, keys in `skip` left out."""
     if isinstance(value, dict):
         for k, v in value.items():
             if k not in skip:
@@ -1553,16 +1553,8 @@ def check_ledger(folder, rep):
         previous = [old / p.name for p in texts if (old / p.name).is_file()] if old.name != folder.name else []
         failures, warnings = gate.check_texts(ledger, texts, allow_path, previous)
         index, allow = gate.load_ledger(ledger), gate.load_allowlist(allow_path)
-        # (file, its bytes as text, its values): the gate reads case.toml line by line, so an inline table, an array
-        # over several lines, a ''' string and a quoted key pass it unread; the parsed file has them all
+        # (file, its bytes as text, its values): the diagrams are JSON, which the gate does not read by itself
         parsed = []
-        toml_f = folder / "case.toml"
-        if toml_f.is_file():
-            raw = read_text(toml_f)
-            try:
-                parsed.append((toml_f, raw, parsed_texts(tomllib.loads(raw), gate.TOML_META_KEYS)))
-            except tomllib.TOMLDecodeError:
-                pass   # toml.parse says so
         for f in sorted((folder / "diagrams").glob("*.json")) if (folder / "diagrams").is_dir() else []:
             raw = read_text(f)
             try:

@@ -115,8 +115,6 @@ names employers by design. Content folders are never exempt.
   site.figures                a section (<section>) shows at most one figure.diagram open; its others fold under it,
                               each a <details class="fold"> whose first child is its <summary>, "FIG. NN" and the
                               caption's first sentence
-  site.insight                no insight is shown twice on a page: the text of each .insight element (its label,
-                              title and links left out) occurs once in the page's <main>
   site.target                 every link inside the site whose address has a #fragment lands on an element that
                               exists and that a reader sees: not a folded figure (details.fold), nothing inside a
                               closed <details> but its summary (a <details> itself is fine: its summary shows), nothing
@@ -1704,7 +1702,7 @@ SITE_TEXT = {".html", ".htm", ".css", ".js", ".json", ".svg", ".txt", ".xml", ".
 
 def check_site(site, rep=None, denylist=None, root=ROOT, site_toml=None):
     """Every file of the built site: no denylisted term. Employer entries are not applied under site/cv/. Every page:
-    the folds of row R8 (check_folds: site.figures, site.insight, site.target)."""
+    the folds of row R8 (check_folds: site.figures, site.target)."""
     site = pathlib.Path(site)
     terms = load_denylist(denylist or (pathlib.Path(root) / "denylist.txt"))
     rep = rep or Report(terms)
@@ -1750,15 +1748,14 @@ class Node:
             if isinstance(k, Node):
                 yield from k.walk()
 
-    def texts(self, skip=lambda n: False):
-        """The text nodes under this node, in order, leaving out script, style, an SVG's title and desc, and every
-        node `skip` names (with what is under it)."""
+    def texts(self):
+        """The text nodes under this node, in order, leaving out script, style and an SVG's title and desc."""
         out = []
         for k in self.kids:
             if isinstance(k, str):
                 out.append(k)
-            elif k.tag not in ("script", "style", "title", "desc") and not skip(k):
-                out += k.texts(skip)
+            elif k.tag not in ("script", "style", "title", "desc"):
+                out += k.texts()
         return out
 
 
@@ -1819,7 +1816,7 @@ def page_url(site, path):
 
 
 def check_folds(site, rep, pages=None):
-    """site.figures, site.insight, site.target on every page of a built site (row R8)."""
+    """site.figures and site.target on every page of a built site (row R8)."""
     site = pathlib.Path(site)
     files = sorted(site.rglob("*.html"))
     trees = {page_url(site, f): (f, tree_of(f)) for f in files}
@@ -1840,22 +1837,6 @@ def check_folds(site, rep, pages=None):
             if not re.match(r"fig\. \d+ \S", said):
                 rep.error(f, d.line, "site.figures", "a folded figure's summary is its figure number and its "
                           "caption's first sentence (row R8)", site)
-        # site.insight: no insight shown twice on a page
-        main = next((n for n in nodes if n.tag == "main"), root)
-        page_text = norm_text(main.texts())
-        skip = lambda n: bool({"label", "title"} & set(n.classes())) or n.tag == "a"
-        seen = set()
-        for n in nodes:
-            if "insight" not in n.classes():
-                continue
-            said = norm_text(n.texts(skip))
-            if len(said) < 12 or said in seen:
-                continue
-            seen.add(said)
-            times = page_text.count(said)
-            if times > 1:
-                rep.error(f, n.line, "site.insight", f"the insight \"{said[:50]}\" is shown {times} times on the "
-                          "page: once, at the end of the section it names (row R8)", site)
         # site.target: every link inside the site lands on something a reader sees
         for a in (n for n in nodes if n.tag == "a" and n.attrs.get("href")):
             href = a.attrs["href"]

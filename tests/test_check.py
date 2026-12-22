@@ -247,13 +247,12 @@ class Site(unittest.TestCase):
 
     def test_folds(self):
         """Row R8, each failing fixture breaks one rule of the folds, at its page and line: two figures open in one
-        section, a folded figure's summary without its number, an insight shown twice, a link to a folded figure, to
-        content inside a closed <details>, to no element. The passing site has a figure open and one folded, an insight
-        once and its entry's link to it, a link to a closed <details> (its summary shows) and to an open figure."""
+        section, a folded figure's summary without its number, a link to a folded figure, to content inside a closed
+        <details>, to no element. The passing site has a figure open and one folded, a link to a closed <details> (its
+        summary shows) and to an open figure."""
         self.assertEqual([check.fmt(i) for i in self.site("pass").errors()], [])
         want = {"fail-figures": ("site.figures", 4, "shows 2 figures open"),
                 "fail-fold-summary": ("site.figures", 4, "figure number"),
-                "fail-insight": ("site.insight", 6, "shown 2 times"),
                 "fail-target-fold": ("site.target", 12, "targets a folded figure"),
                 "fail-target-hidden": ("site.target", 12, "hidden inside a closed <details>"),
                 "fail-target-dead": ("site.target", 12, "no element has the id")}
@@ -262,7 +261,7 @@ class Site(unittest.TestCase):
                 errs = self.site(name).errors()
                 self.assertEqual([(i["rule"], i["line"]) for i in errs], [(rule, line)], [check.fmt(i) for i in errs])
                 self.assertIn(words, errs[0]["message"])
-        for rule in ("site.figures", "site.insight", "site.target"):
+        for rule in ("site.figures", "site.target"):
             self.assertIn(rule, check.__doc__)
 
     def test_name_employer_conflict(self):

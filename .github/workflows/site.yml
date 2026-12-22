@@ -135,7 +135,9 @@ jobs:
           echo "browser checks: $full"
 
       - name: Set up Node (for the rule pack)
+        id: node
         if: steps.scope.outputs.full == 'true'
+        continue-on-error: true
         uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -165,10 +167,13 @@ jobs:
         run: python3 -m unittest discover -s tests
 
       - name: Mark the run if a source failed to fetch or a check, or the snapshots were not pushed
-        if: steps.fetch.outcome == 'failure' || steps.commit.outcome == 'failure' || steps.gate.outcome == 'failure' || steps.playwright.outcome == 'failure' || steps.tests.outcome == 'failure' || steps.verify.outcome == 'failure'
+        if: steps.fetch.outcome == 'failure' || steps.commit.outcome == 'failure' || steps.gate.outcome == 'failure' || steps.node.outcome == 'failure' || steps.playwright.outcome == 'failure' || steps.tests.outcome == 'failure' || steps.verify.outcome == 'failure'
         run: |
           if [ "${{ steps.tests.outcome }}" = "failure" ]; then
             echo "::error::At least one test of the builder failed; the site was built and deployed anyway. See the Test the builder step."
+          fi
+          if [ "${{ steps.node.outcome }}" = "failure" ]; then
+            echo "::error::Node did not set up, so the rule pack may not have run; see the Node step."
           fi
           if [ "${{ steps.playwright.outcome }}" = "failure" ]; then
             echo "::error::Playwright or Chromium did not install, so the rule pack and the tests could not run; see the install step."

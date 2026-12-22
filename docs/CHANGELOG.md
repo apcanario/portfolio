@@ -1,5 +1,12 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Row G3: the rule pack green again, and a deploy filter (pull request open, not merged)
+
+- Models: the worker session of the G3 entry below, on the run conductor's request.
+- Built: the toolkit pin moved to `d3c229a` (v0.20.1): a showcase paragraph holds at most 72 characters. On `main` the rule pack failed on GitHub with 24 findings (81 characters, limit 80) on `/systems/academy/` and `/systems/groovebox/`; here it had passed by one character.
+- Built: `.github/workflows/site.yml` has `paths-ignore` on push: `docs/**`, `portfolio/**`, `.agent/**`, `.agents/**`, `.claude/**`, `AGENTS.md`, `CLAUDE.md`. `design/**` and other Markdown still deploy. Checked: the built site is byte for byte the same with those folders removed.
+- What this costs: `test_check.py` and `test_coverage.py` read `docs/NARRATIVE.md` (and one test `docs/TONE.md`). A push of those files alone starts no run, so the tests read them at the next run: a push that is not filtered, or the daily one.
+
 ## 2026-12-22 · Row G3, /systems/: one page for each token file (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.

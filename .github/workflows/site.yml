@@ -3,7 +3,7 @@ name: site
 # One run does it all: fetch every source, commit the snapshots (one commit per project),
 # build, deploy to Pages. A commit pushed here with GITHUB_TOKEN starts no second run,
 # so the deploy has to be in this run.
-# Daily, on the Run button, and on every push to main. No token: every source is public.
+# Daily, on the Run button, and on every push to main that changes more than records (paths-ignore below). No token: every source is public.
 # A source that fails to fetch keeps its last snapshot; the site is still built and
 # deployed, and the run is marked failed at the end. The same holds for a failed push.
 # Checks (row F3): fetch.py runs tools/check.py on each fetched folder before it replaces
@@ -20,6 +20,17 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # A push that changes only these starts no run: the build reads none of them. Not design/ (the build copies it)
+    # and not every *.md (the site is built from Markdown). Tests read docs/NARRATIVE.md and docs/TONE.md: they run
+    # at the next run, a push that is not filtered or the daily one.
+    paths-ignore:
+      - "docs/**"
+      - "portfolio/**"
+      - ".agent/**"
+      - ".agents/**"
+      - ".claude/**"
+      - "AGENTS.md"
+      - "CLAUDE.md"
 
 permissions:
   contents: write

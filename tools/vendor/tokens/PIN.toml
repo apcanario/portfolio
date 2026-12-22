@@ -3,12 +3,12 @@
 # To update: copy the six files again from a newer commit, then write the commit and the sums here.
 # The commit is a merge commit on the toolkit's main.
 repo = "apcanario/toolkit"
-commit = "3bd8b4df75993112303b1f895b50c9b66bb2033d"
+commit = "d3c229acd85e9131391f348b702ecb6ecd298651"
 
 [sha256]
 "extract.py" = "64c9437da7a8989e8442f08a1d54719fe52ef39d58bb7bb75580dfefafa1f5b2"
 "contrast.py" = "a9e15d812133557686e0f9508fe3f16f452ae79b0f6b32bbbda1f4245ae25b50"
-"showcase.py" = "eb89f545fb38b1c57604d2558bbe720ed517b4f478af4af389a75839e8336da7"
-"showcase.css" = "67b5df61bcd960d1479f5feb681be0e5281566eb6afba858937d6bc38172c859"
+"showcase.py" = "287b9ceb40d42276ce7f657857e4a554f17eed79b6072d6ed0303a90812d485d"
+"showcase.css" = "f36ed7a157e06ebbbda4b241e150ff4e1f3e1a81cc794b8d8fd6cede7e2114b9"
 "showcase.html" = "8ceb021a240fbfe08f02f4f2b851dc97105ab68745f12eca0e1986f80a03a5de"
 "LICENSE" = "d786b8002fd654da3150067d14f5178f25361f7df80e4566ab75585f76dd7523"

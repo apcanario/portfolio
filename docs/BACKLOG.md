@@ -173,6 +173,10 @@ Pedro, 20 Dec 2026, in the chat that built esc's case: "you can take any of this
 
 P1 to P7: PLAN §11.
 
+## Restructure run
+
+- **G3 Systems pages.** BUILT 22 Dec 2026, awaiting Pedro's look. `/systems/` and `/systems/<id>/` from each source's `design/tokens.json` (`docs/CONTRACT.md`, The token file). Done when: the rule pack passes on the new pages; every older page is byte for byte the same but for the one link on `/about/`.
+
 ## Proposed
 
 - **X-swell (12 Dec 2026, found in row P1).** The home terrain's least swell depends on every project's commit count: with eight projects, 167 or 169 commits for one of them gave a core at .025 in the wide drawing, under the .03 floor of `tests/test_theme.py` (`LAYOUTS_MAX` 64 found no layout that fits). A fetched project can reach such a count on any day and fail the suite. Decide: more layouts, a lower floor, or a floor that is a warning.

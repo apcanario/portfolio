@@ -230,6 +230,12 @@ title = "Write the stop rule before the loop starts."
 text = "An agent loop on a paid resource needs its scope and its stop condition written first. I learned it from a loop that had neither."
 from = "rlx"
 
+# /systems/<id>/ (row G3): where a token file does not say which colour is the ground, the two names that paint the page.
+# The page says that they were chosen for it.
+[systems.rlx]
+ground = "sand"
+text = "ink"
+
 # The home's Suite band (row W1), under Work and above Pace. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word
 # on 20 Dec 2026, 23:43 ("Agreed"). The suite is these five; ram is not in it (his word, the same message). Sources and

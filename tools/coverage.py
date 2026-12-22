@@ -755,6 +755,9 @@ def site_rows(root=ROOT, site_dir=None):
     about = site.get("about", {})
     for path, value in walk(site, ""):
         field = f"site.toml {pattern(path)}"
+        if path.startswith("systems."):   # row G3: names of colours, read by tools/systems.py for /systems/<id>/
+            rows.append(("site.toml", path, "not shown", "an input: which colour paints that system's page"))
+            continue
         if field in SITE_NOT_SHOWN:
             rows.append(("site.toml", path, "not shown", SITE_NOT_SHOWN[field]))
             continue

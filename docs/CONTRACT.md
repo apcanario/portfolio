@@ -48,6 +48,10 @@ A part the case has nothing for is left off the page and its contents. The tab b
 
 Fields above a limit make `tools/check.py` warn and never fail: a fetched folder over a limit still publishes. A word is counted as `tools/check.py` counts it (a run of letters, digits, apostrophes and hyphens, so "1,500" and "3.5" are two).
 
+## The token file (row G3)
+
+`design/tokens.json` of a fetched source, in the format of `apcanario/toolkit` `tokens/`, gets the source a page at `/systems/<id>/` and a row on `/systems/`. It is optional: a missing file is no error. `tools/fetch.py` keeps it as `content/<id>/design-tokens.json` (a plain file of at most 1 MB; `check.py` holds it to the denylist like any other file). A file that `extract.py --check` refuses gets no page, with a warning in the build. A `local = true` source never has one. The pages are made by the toolkit's showcase, pinned in `tools/vendor/tokens/PIN.toml`. Where the file does not say which colour is the ground, `[systems.<id>]` in `site.toml` may name `ground` and `text`; the page says they were chosen for it.
+
 ## A private project (row P1, 12 Dec 2026)
 
 A project whose repos are private cannot be fetched (the workflow has no token). Its folder is kept in this repo as `content/<id>/`: its `[[source]]` in `sources.toml` has `local = true` and no `repo`, and `tools/fetch.py` leaves it alone. Its `case.toml` has `private = true`, which frees it from `links.live`; a link it does give is still https. Its `facts.json` is kept by hand, with an empty `repo` so that no page links a repo a reader cannot open. Its shots show no real data. First one: `content/brain/` (the second brain; first named rcl).

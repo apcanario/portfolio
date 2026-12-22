@@ -1,0 +1,14 @@
+# The token tools, copied byte for byte from apcanario/toolkit at this commit (tokens/ and LICENSE). Never edit a
+# copy: tools/systems.py refuses one that differs from its sha256, and tests/test_systems.py fails.
+# To update: copy the six files again from a newer commit, then write the commit and the sums here.
+# The commit is on branch restructure/G3; move it to the merge commit when the toolkit pull request lands.
+repo = "apcanario/toolkit"
+commit = "ae6f1b200f9781e2148f3505de28f503a55b503c"
+
+[sha256]
+"extract.py" = "64c9437da7a8989e8442f08a1d54719fe52ef39d58bb7bb75580dfefafa1f5b2"
+"contrast.py" = "a9e15d812133557686e0f9508fe3f16f452ae79b0f6b32bbbda1f4245ae25b50"
+"showcase.py" = "da739551478bc0e8ce7f76778ff290f710552ab87500f43e32725ffeb67fc4df"
+"showcase.css" = "4b6205c5d9832efae742b3028e9630530e1f2e1377105e2056c03844cf01ea03"
+"showcase.html" = "8ceb021a240fbfe08f02f4f2b851dc97105ab68745f12eca0e1986f80a03a5de"
+"LICENSE" = "d786b8002fd654da3150067d14f5178f25361f7df80e4566ab75585f76dd7523"

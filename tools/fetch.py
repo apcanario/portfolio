@@ -18,6 +18,9 @@ filesystem: content/.<id>.new is staged, content/<id> moves to content/.<id>.old
 content/<id>/ is never half-written or missing. Each git call times out after
 GIT_TIMEOUT seconds and never prompts.
 
+The source's design/tokens.json, when it has one, is kept as content/<id>/design-tokens.json (row G3: the
+/systems/ pages). A missing file is no error. It is read from git's objects, never through a checkout.
+
 The folder's ledger.jsonl comes with it (check.py reads it). Its proposed/ does not.
 
 Requires git 2.25 or later: `git sparse-checkout set --no-cone` (non-cone
@@ -41,6 +44,9 @@ CHECK_TIMEOUT = 300                  # seconds, for tools/check.py
 MAX_FILE = 10 * 1024 * 1024          # bytes, any one file of the folder
 MAX_TOTAL = 50 * 1024 * 1024         # bytes, the whole folder
 PROPOSED = "proposed"                # portfolio/proposed/: never copied (step E4)
+TOKENS = "design/tokens.json"        # row G3
+TOKENS_AS = "design-tokens.json"     # its name in content/<id>/; tools/systems.py reads it
+MAX_TOKENS = 1024 * 1024             # bytes
 
 
 class FetchError(Exception):
@@ -161,6 +167,26 @@ def recover(content, sid):
             shutil.rmtree(p)
 
 
+def tokens_text(sid, clone):
+    """The text of the source's token file, or None: none there, or not a plain file of a fair size."""
+    entry = git("ls-tree", "HEAD", "--", TOKENS, cwd=clone).split()
+    if not entry:
+        return None
+    if entry[0] not in ("100644", "100755") or entry[1] != "blob" or int(git("cat-file", "-s", entry[2], cwd=clone)) > MAX_TOKENS:
+        print(f"note  {sid}  {TOKENS} is not a plain file of at most {MAX_TOKENS} bytes: left out")
+        return None
+    return git("cat-file", "blob", entry[2], cwd=clone) + "\n"
+
+
+def keep_tokens(folder, text):
+    """content/<id>/design-tokens.json is the source's token file, or is not there."""
+    path = folder / TOKENS_AS
+    if text is None:
+        path.unlink(missing_ok=True)
+    else:
+        write_if_changed(path, text)
+
+
 def unpublished(folder):
     """A copytree ignore: the folder's proposed/ (story text that waits for Pedro) never enters content/, which is
     committed to this public repo and built from. Its ledger.jsonl and the rest are copied."""
@@ -195,8 +221,10 @@ def fetch(src, tmp, content):
     facts["folder"] = bool(old_facts.get("folder", False))
     dest.mkdir(parents=True, exist_ok=True)
     write_if_changed(dest / "facts.json", json.dumps(facts, indent=2) + "\n")
+    tokens = tokens_text(sid, clone)
 
     if not git("ls-tree", "-d", "HEAD", path, cwd=clone):
+        keep_tokens(dest, tokens)
         return dict(facts, folder=False)
     git("sparse-checkout", "set", "--no-cone", f"/{path}/", cwd=clone)
     git("checkout", "--quiet", ref, cwd=clone)
@@ -217,6 +245,7 @@ def fetch(src, tmp, content):
         shutil.copytree(folder, new, symlinks=True, ignore=unpublished(folder))
         facts["folder"] = True
         (new / "facts.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
+        keep_tokens(new, tokens)   # before the check, so the denylist reads it too
         check_folder(new)
         note_allowed(sid, new, dest)
         swap(new, dest, old)

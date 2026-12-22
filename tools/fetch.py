@@ -18,6 +18,8 @@ filesystem: content/.<id>.new is staged, content/<id> moves to content/.<id>.old
 content/<id>/ is never half-written or missing. Each git call times out after
 GIT_TIMEOUT seconds and never prompts.
 
+The folder's ledger.jsonl comes with it (check.py reads it). Its proposed/ does not.
+
 Requires git 2.25 or later: `git sparse-checkout set --no-cone` (non-cone
 patterns) is used to check out only the folder.
 """
@@ -38,6 +40,7 @@ GIT_TIMEOUT = 300                    # seconds, per git call
 CHECK_TIMEOUT = 300                  # seconds, for tools/check.py
 MAX_FILE = 10 * 1024 * 1024          # bytes, any one file of the folder
 MAX_TOTAL = 50 * 1024 * 1024         # bytes, the whole folder
+PROPOSED = "proposed"                # portfolio/proposed/: never copied (step E4)
 
 
 class FetchError(Exception):
@@ -133,6 +136,13 @@ def recover(content, sid):
             shutil.rmtree(p)
 
 
+def unpublished(folder):
+    """A copytree ignore: the folder's proposed/ (story text that waits for Pedro) never enters content/, which is
+    committed to this public repo and built from. Its ledger.jsonl and the rest are copied."""
+    top = os.fspath(folder)
+    return lambda d, names: [n for n in names if d == top and n.casefold() == PROPOSED]
+
+
 def fetch(src, tmp, content):
     sid, repo, ref, path = src["id"], src["repo"], src.get("ref", "main"), src.get("path", "portfolio")
     recover(content, sid)
@@ -179,7 +189,7 @@ def fetch(src, tmp, content):
 
     new, old = content / f".{sid}.new", content / f".{sid}.old"
     try:
-        shutil.copytree(folder, new, symlinks=True)
+        shutil.copytree(folder, new, symlinks=True, ignore=unpublished(folder))
         facts["folder"] = True
         (new / "facts.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
         check_folder(new)

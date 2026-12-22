@@ -1,5 +1,17 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Restructure step E4, the site is ready for a project with an evidence ledger (pull request open, not merged)
+
+- Models: one Claude worker session, unattended, no agents. Brief: `docs/archive/2026-12-22-E4-brief.md`.
+- Built: the toolkit's fact gate, copied to `tools/vendor/narrative/` (commit `a63d329`, sha256 per file in `PIN.toml`); `check.py` runs it on any folder with a `ledger.jsonl` (rules `ledger.missing`, `ledger.fact`, `ledger.gate`; optional keys `last_read`, `reviewed`); `fetch.py` never copies `portfolio/proposed/`; the deep page shows `reviewed` in the repo's record; `docs/CONTRACT.md`, `docs/CASE-PROMPT.md`; `tests/test_ledger.py`.
+- Ruling: vendored copy — the nightly is Python only, runs before any `npm ci` and has no token; a copy needs no network — cost if wrong: the copy falls behind the toolkit until someone updates it.
+- Ruling: the gate also reads `diagrams/` — their words are on the pages — cost if wrong: a project needs more lines in `facts-allow.txt`.
+- Ruling: `why` and `use` are checked like other text — the cure is `facts-allow.txt`, not a rewording — cost if wrong: a fetched folder keeps its old snapshot until the line is added.
+- Ruling: `reviewed` and `updated` are not checked — they are dates of the folder, not of the record — cost if wrong: a false `updated` passes, as it does today.
+- Ruling: `reviewed` shows on the deep page only, in the existing record list — no new style, no word added to the brief's prose — cost if wrong: one line in `build.py`.
+- Rejected: fetching the gate at run time (a network step the build does not need); the npm package (pinned before `narrative/`, and not installed when the fetch runs).
+- Changed expectations in two old tests: a folder with no ledger now carries the `ledger.missing` warning.
+
 ## 2026-12-22 · Restructure step C3, the toolkit rule pack replaces tools/verify.py (the built site is byte-equal; pull request open, not merged)
 
 - Models: one Claude worker session, unattended, no agents. Step C3 of the vault's `system/restructure/`.

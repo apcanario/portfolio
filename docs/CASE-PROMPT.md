@@ -1,3 +1,5 @@
+Superseded by the skill `case-refresh`; kept as the law for shape and limits.
+
 # The case prompt
 
 One prompt creates or refreshes a project's `portfolio/` folder, so every project is built and updated the same way. Run it in the project's own repo. Replace nothing but the first line. Rewritten to `docs/TONE.md` by row T2c (10 Dec 2026); the version before is in git history at commit 2885436. Row T2e (10 Dec 2026, Pedro's picks): the loop is the one required diagram and is drawn with names only; `[role]` shows `me` alone; the brief shows the key calls' texts.

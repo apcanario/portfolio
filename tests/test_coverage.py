@@ -767,7 +767,7 @@ class Browser(unittest.TestCase):
     LH_LABEL = 1.6   # theme.css --lh-label, as the design states it: the small mono labels' line, 1.6 times their size
     RHYTHM_JS = """() => {
       const r = e => e.getBoundingClientRect(), cs = e => getComputedStyle(e);
-      const labels = [...document.querySelectorAll('.sheet :is(.stat-label, .runin .label, .c-head .kind, .c-who .me .label, .decisions.key p .label)')]
+      const labels = [...document.querySelectorAll('.sheet :is(.stat-label, .c-head .kind, .c-who .me .label, .decisions.key p .label)')]
         .map(e => ({what: e.tagName + '.' + e.className, lh: parseFloat(cs(e).lineHeight), fs: parseFloat(cs(e).fontSize)}));
       const stats = [...document.querySelectorAll('.c-stats .stats li')].map(li =>
         r(li.querySelector('.stat-label')).top - r(li.querySelector('.value')).bottom);

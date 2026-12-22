@@ -334,11 +334,6 @@ def check_field(path, value, case, pg, brief=None):
     return bool(drawn) and drawn in pg.drawn(), "deep drawing"
 
 
-def deep_sections(pg):
-    """The titles of the story's sections on a deep page, read from its ids (s-<slug>)."""
-    return [i[2:] for i in pg.ids if i.startswith("s-")]
-
-
 def brief_name(folder):
     """The diagram the folder's brief draws, by build.brief_diagram_name (the loop unless its phone drawing is wider
     than viz.NARROW, when another kind stands in); None when none qualifies."""

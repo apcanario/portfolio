@@ -776,8 +776,8 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .c-head .links li { border-top: 0; padding: 0; }
 
 /* the reading text of the brief: 14 px at the least, at every width (row R7 undoes X18's 13.5) */
-.c-who .me, .decisions.key p, .runin li { font-size: 15px; line-height: 1.38; max-width: var(--measure); margin: 0; }
-.c-who .me .label, .decisions.key .label, .runin .label { margin-right: var(--s1); }
+.c-who .me, .decisions.key p { font-size: 15px; line-height: 1.38; max-width: var(--measure); margin: 0; }
+.c-who .me .label, .decisions.key .label { margin-right: var(--s1); }
 
 /* Who did what: [role].me, then FIG. 01, the loop's chain under its caption; FIG. 01 links the whole figure */
 .c-who figure.diagram { margin: var(--rh-gap) 0 0; }
@@ -839,10 +839,6 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .cue { display: inline; }
 .c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .strip { border-right: var(--band-rule) solid var(--ink); }
 
-.runin { list-style: none; padding: 0; margin: 0; }
-.runin li { padding: 0; }
-.runin li + li { margin-top: var(--rh-gap); }
-
 /* row T2b: the result in the opening cell (the new shape) and the closing cell, What I got (an old folder's result)
    or What I took from it (`learned`), set as the brief's reading text */
 .c-summary .result { font-size: 17px; line-height: 1.42; margin: 0; max-width: var(--measure); }
@@ -866,7 +862,7 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-stats .stats li { padding: var(--rh-row) var(--s2); }
   .c-stats .value { font-size: 24px; }
   .c-stats .stats .stat-label { font-size: 11px; letter-spacing: .02em; }
-  .c-who .me, .decisions.key p, .runin li, :is(.c-outcome, .c-learned) p { font-size: 14px; line-height: 1.36; }
+  .c-who .me, .decisions.key p, :is(.c-outcome, .c-learned) p { font-size: 14px; line-height: 1.36; }
   .c-who .me, .c-who figure.diagram figcaption { line-height: 1.3; }
   .decisions.key h3 { font-size: 15px; }
   .deep-link .go { font-size: 40px; }
@@ -952,7 +948,7 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-key .decisions.key .decision:first-child { padding-left: 0; }
   .c-key .decisions.key .decision:last-child { padding-right: 0; }
   /* the reading text grows with the screen, 15 px at 1024 to 18 at 2560 */
-  .c-who .me, .decisions.key p, .runin li, :is(.c-outcome, .c-learned) p { font-size: clamp(15px, 13px + .2vw, 18px); }
+  .c-who .me, .decisions.key p, :is(.c-outcome, .c-learned) p { font-size: clamp(15px, 13px + .2vw, 18px); }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .c-who, .deep-link { padding-right: var(--s5); }

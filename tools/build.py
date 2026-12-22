@@ -1074,11 +1074,6 @@ def pager(prev, nxt, up):
     return one(prev, "prev", "Previous"), one(nxt, "next", "Next")
 
 
-def shows_order(shows):
-    """The [shows] keys in the contract's order, then any others in the folder's order."""
-    return [k for k in SHOWS_ORDER if k in shows] + [k for k in shows if k not in SHOWS_ORDER]
-
-
 def case_common(p, site):
     """What both pages of a case read from its folder."""
     c = p["case"]
@@ -1311,23 +1306,12 @@ def stats_html(c):
                    f'<span class="stat-label">{inline(s.get("label", ""))}</span></li>' for s in c.get("stats", []))
 
 
-def runin(pairs):
-    """The brief's labelled lines: each an <li>, its label run in before its text (a dl would set it on a line of its own)."""
-    return "".join(f'<li><span class="label">{k}</span> {v}</li>' for k, v in pairs if v)
-
-
 # The brief's one diagram (row R4, Pedro, 28 Nov 2026: "introduce a little more diagrams ... to showcase process
 # diagrammatically instead of text"): the project's own `loop` (PLAN §5: every project carries one; how its work runs).
 # If a project had none, or its phone drawing were wider than viz.NARROW (so no phone shows it whole), the brief would
 # show instead the first diagram in case.md's order whose kind draws a process and whose phone drawing fits:
 # BRIEF_KINDS, in that order of preference. No sitemap (screens, not a process), no compare or timeline.
 BRIEF_KINDS = ("loop", "flow", "states", "system", "decision")
-
-
-def first_sentence(text):
-    """The caption's first sentence (its title: "How one build chat runs."), the brief's one-line caption."""
-    m = re.match(r"\s*(.+?[.!?])(?=\s|$)", text, re.S)
-    return (m.group(1) if m else text).strip()
 
 
 # The brief's caption (row R4 fix: rlx's first sentence alone, "How one v1 build chat ran.", showed a retired process
@@ -1507,11 +1491,6 @@ def case_pages(p, prev, nxt, topo, viz, site=None):
                  share=share),
             page(site, deep_title, c.get("line") or c.get("summary", ""), "../../../", deep,
                  path=f"work/{p['id']}/deep/", share=share))
-
-
-def case_page(p, prev, nxt, topo, viz, site=None):
-    """The brief: /work/<id>/ (case_pages makes both pages)."""
-    return case_pages(p, prev, nxt, topo, viz, site)[0]
 
 # ---------------------------------------------------------------- references (site.toml [[references]], row M1)
 

@@ -25,38 +25,6 @@ CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml")
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 
 
-class _Accessible(HTMLParser):
-    """The text a screen reader is given: text nodes and role="img" aria-labels, leaving out anything under an
-    aria-hidden="true" element and an <svg role="img">'s own children (its label stands for them)."""
-
-    def __init__(self):
-        super().__init__()
-        self.stack, self.out = [], []
-
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        hidden = bool(self.stack and self.stack[-1]) or a.get("aria-hidden") == "true"
-        if not hidden and a.get("role") == "img" and a.get("aria-label"):
-            self.out.append(a["aria-label"])
-            hidden = True
-        if tag not in ("br", "img", "rect", "path", "circle", "line", "input", "meta", "link"):
-            self.stack.append(hidden)
-
-    def handle_endtag(self, tag):
-        if tag not in ("br", "img", "rect", "path", "circle", "line", "input", "meta", "link") and self.stack:
-            self.stack.pop()
-
-    def handle_data(self, data):
-        if not (self.stack and self.stack[-1]) and data.strip():
-            self.out.append(data.strip())
-
-
-def accessible_text(html):
-    p = _Accessible()
-    p.feed(html)
-    return " ".join(p.out)
-
-
 class Links(HTMLParser):
     """Every <a> (href, class, aria-current, its text), every id, every img src, the <title> and the meta tags."""
     def __init__(self):
@@ -330,9 +298,6 @@ class R3(unittest.TestCase):
         self.assertEqual(build.brief_diagram_name({"md": md}, d, V), "steps")
         self.assertEqual(build.brief_diagram_name({"md": md}, {k: v for k, v in d.items() if k != "steps"}, V), "gate")
         self.assertIsNone(build.brief_diagram_name({"md": md}, {"ia": d["ia"], "nums": d["nums"]}, V))
-        self.assertEqual(build.first_sentence("How one phase ran."), "How one phase ran.")
-        self.assertEqual(build.first_sentence("How one v1 build chat ran. v2 ran as one session."), "How one v1 build chat ran.")
-        self.assertEqual(build.first_sentence("No full stop"), "No full stop")
 
     def test_brief_caption_rule(self):
         """The brief's caption: up to BRIEF_CAPTION_SENTENCES (2) sentences and BRIEF_CAPTION_CHARS (120, row R7)

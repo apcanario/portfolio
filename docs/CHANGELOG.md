@@ -1,5 +1,16 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Restructure step D3, the standard set of the shared process (pull request open, not merged)
+
+- Models: one Claude worker session, unattended, no agents. The brief is not archived here: it quotes a private repo and this one is public.
+- Built: `.agent/profile.toml`, `AGENTS.md` (the router text word for word, then where this repo's rules are), `CLAUDE.md` (`@AGENTS.md`), `docs/NEXT.md`, the `SessionStart` hook that prints it, the skills `text-pipeline` and `case-refresh` with `.agent/skills.lock`, `.agent/check_skills_lock.py`; in `docs/RUN.md` the line "Close of a row: write `docs/NEXT.md`" and the exception to router rule 7.
+- Ruling: the hard rules stay in `README.md` and `docs/RUN.md`, `AGENTS.md` points to them — there was no `CLAUDE.md` to move rules from — cost if wrong: one paste into `AGENTS.md`.
+- Ruling: nothing removed from `docs/RUN.md` — the vault's stage files were not in this step's reading list — cost if wrong: two places say the same check.
+- Ruling: `commands.gate` is the rule pack (`npm run verify`) — the repo has no row gate that takes a base commit — cost if wrong: one line in the profile.
+- Ruling: `modules = []` — `case-refresh` as a module is for a repo with a `portfolio/` folder — cost if wrong: one line.
+- Read before the copy: both skills hold no private fact that this repo does not already publish.
+- No deploy filter exists in `.github/workflows/site.yml`, so none was extended and a merge starts a deploy.
+
 ## 2026-12-22 · Restructure step E4, the site is ready for a project with an evidence ledger (pull request open, not merged)
 
 - Models: one Claude worker session, unattended, no agents. Brief: `docs/archive/2026-12-22-E4-brief.md`.

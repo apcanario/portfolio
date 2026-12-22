@@ -1,10 +1,10 @@
 {
   "skills": {
     "case-refresh": {
-      "SKILL.md": "e71cbba57160566e6b8bcc6e5070c25815840e49f95b206dfbe65abdbf8dcef4",
-      "references/compose.md": "383d821f3cdf99fb8faa56e28921f549009d272e965e429f3138549080ce0901",
-      "references/ledger.md": "dad6bc8143146a58f0d266afcd3c7235a884187d1391de37e42dfa5f550c16e9",
-      "references/verify.md": "a7a7a5ae82f88f028323d8634ecbc8db68176d594da816a51603bf4b36ffad1c",
+      "SKILL.md": "db418849ea7f9beb61ad79c1ce42233ede3eaf097ef4d7083518392f3851cf55",
+      "references/compose.md": "b2d5c87884b5b6c4b9987f7fc04210f964548e44636ec463ab799f4fad5ad909",
+      "references/ledger.md": "35eafeb66000a891125145ef937ec492d783f1bc0b1d00ebff2b729ce5698adf",
+      "references/verify.md": "31b22bada62ac4d29879dcce70efef27dbb5457074534497c407f6c3bca688f1",
       "references/voice.md": "3ca426e0860b3ae81da5b48e7df27bb51b98cd2e192210997dbb4728a95d4b32"
     },
     "text-pipeline": {

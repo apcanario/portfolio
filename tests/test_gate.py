@@ -103,7 +103,7 @@ class Workflow(unittest.TestCase):
 
     def test_order(self):
         # lean (6 Dec 2026): the gate, the build and the denylist check, then the deploy; the checks that only mark
-        # the run (verify.py, the tests) come after it, so they can never keep the site from going out
+        # the run (the rule pack, the tests) come after it, so they can never keep the site from going out
         at = {k: self.names.index(self.find(k)) for k in ("Leave out", "Test the builder", "Build", "No denylisted",
                                                          "Verify", "Deploy", "Mark the run")}
         self.assertLess(at["Leave out"], at["Build"])

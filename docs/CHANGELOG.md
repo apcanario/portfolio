@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Restructure step C3, the toolkit rule pack replaces tools/verify.py (the built site is byte-equal; pull request open, not merged)
+
+- Models: one Claude worker session, unattended, no agents. Step C3 of the vault's `system/restructure/`.
+- Built: `package.json` (`"type": "module"`) with `toolkit` pinned to commit `62ccb01` (v0.5.0) and `@playwright/test` 1.66.1, `package-lock.json`, `verify.config.ts`, `verify.spec.ts` (theme switch, `rhythm` 16, `chainMax` 260, knockout `svg.topo text`; every rule but `targets`). `site.yml`: after the deploy, on a code, design or template change (now also the pack's config and `package*.json`): Node 22, `npm ci`, `npx playwright install --with-deps chromium`, `npm run verify`.
+- Removed: `tools/verify.py`, `tests/test_verify.py` and its fixtures (`tests/fixtures/verify/`; the pack has its own). What the other tests took from `verify.py` (`WIDTHS`, `clamp_boxes`) is now in `tests/_browser.py`.
+- Kept: the Python Playwright install in the workflow, because the browser tests (`BROWSER_TESTS=1`) still use it. Without it they skip.
+- Decided: `targets` left out (Pedro, 21 Dec 2026), open as P-targets. Rejected: `file:` symlink install (Node resolves `@playwright/test` from the toolkit folder); editing the `verify.py` comments in `theme.css` (it ships), open as P-comments.
+- Changed from the old tool (agreed in C2): `contrast` uses axe, 3:1 for large text; the pack adds `console` and `print`.
+
 ## 2026-12-21 · Restructure step C2, old verify and the toolkit rule pack side by side (no code, content or workflow changed)
 
 - Models: Claude Sonnet 5.5 on the laptop (Claude desktop app), no agents. Step C2 of the vault's `system/restructure/`.

@@ -1,6 +1,6 @@
 """Row R7: the brief's sheet, measured in Chromium by tools/sheet.py. Each rule fails on a fixture that breaks it
 (tests/fixtures/sheet/fail-<rule>/) and passes on one that keeps it (pass/); on the built site, every brief keeps
-every rule at the twelve widths of tools/verify.py: the cells in their order, the stats and the first shot above the
+every rule at the five widths (tests/_browser.py, WIDTHS): the cells in their order, the stats and the first shot above the
 fold at 412 x 915, no cell over 640 px at 412 and Who did what at most 420, no blank area over 160 px at 1280 (the
 tallest uncovered stretch of a cell's content box, at its top, in its middle or at its foot, and of each column set
 beside another), no reading text under 14 px. The words read from the folder (at most 360; 320 before row N2) are counted
@@ -23,8 +23,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 import coverage  # noqa: E402
 import sheet  # noqa: E402
+sys.path.insert(0, str(ROOT / "tests"))
+from _browser import WIDTHS  # noqa: E402
 SITE_LESSONS = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8")).get("lessons", [])
-import verify  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
 try:
@@ -115,7 +116,7 @@ class Fixtures(unittest.TestCase):
         return {w: sheet.findings(m, w, sheet.viewport(w)) for (_, w), m in got.items()}
 
     def test_pass(self):
-        for w, f in self.found("pass", verify.WIDTHS).items():
+        for w, f in self.found("pass", WIDTHS).items():
             self.assertEqual(f, [], w)
 
     def test_each_failing_fixture_breaks_its_rule(self):
@@ -184,14 +185,14 @@ class Fixtures(unittest.TestCase):
 
 @unittest.skipIf(WHY, WHY or "")
 class Site(unittest.TestCase):
-    """The built briefs keep every rule at the twelve widths of tools/verify.py."""
+    """The built briefs keep every rule at the five widths (tests/_browser.py, WIDTHS)."""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = pathlib.Path(cls.tmp.name) / "site"
         build.build(root=ROOT, out=cls.out)
-        cls.got = sheet.measure(cls.out, [f"work/{pid}/" for pid in CASES], verify.WIDTHS)
+        cls.got = sheet.measure(cls.out, [f"work/{pid}/" for pid in CASES], WIDTHS)
 
     @classmethod
     def tearDownClass(cls):
@@ -222,7 +223,7 @@ class Site(unittest.TestCase):
             self.assertIsNotNone(m["firstShot"], f"{path} {w}")
             self.assertEqual(len(m["decisions"]), 3, f"{path} {w}")
         self.assertIn(412, {w for _, w in self.got})
-        self.assertIn(1440, {w for _, w in self.got})   # lean: verify.WIDTHS ends at 1440
+        self.assertIn(1440, {w for _, w in self.got})   # lean: WIDTHS ends at 1440
 
     def test_the_cells_link_their_parts_of_the_deep_page(self):
         """Each key decision its entry, FIG. 01 the loop, the shots' count the Product section, Outcome and the bar

@@ -1,5 +1,17 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Row G3, /systems/: one page for each token file (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.
+- Built: `tools/fetch.py` keeps each fetched source's `design/tokens.json` as `content/<id>/design-tokens.json`; `tools/systems.py` and the pinned `tools/vendor/tokens/` make `/systems/` and `/systems/<id>/` for academy, grv and rlx (the three sources with such a file on main today); one link, on `/about/` under Repos. DM Sans and Gentium Book Plus (OFL, `@fontsource` 5.3.1, latin) added in `design/fonts/systems/`. `tests/test_systems.py`.
+- Ruling: hard rule 3 gets one exception, a generated `systems/systems.css` — a page in a system's own colours cannot come from `theme.css` — cost if wrong: the pages lose their brand colours.
+- Ruling: the system pages have no script and no theme button, as the step asked; they follow the device, not the choice stored on the other pages.
+- Ruling: rlx's file names no ground, so `site.toml` chooses `sand` and `ink` and the page says so.
+- Screenshots: `docs/archive/2026-12-22-g3-*.png`.
+- After the conductor's review: "Light" and "Dark" over the two columns; type and a sample before colour; only surfaces and main colours open; "surface" and "line" where a name says it; rlx out of the index until its file names a font or a size (its page is built, not linked). Screenshots: `docs/archive/2026-12-22-g3b-*.png`.
+- Pin moved to toolkit `3bd8b4d` (merge of its #23). `rdr` added: its repo has a token file since `972eb84`, the first with declared pairs (seven, all pass) and a `semantic` tier. Screenshots: `docs/archive/2026-12-22-g3c-*.png`.
+- `esc` added (`186162b`): page built, not listed (no font, no size). Six of its ten declared pairs are under 4.5 and the page says so. Screenshots: `docs/archive/2026-12-22-g3d-*.png`.
+
 ## 2026-12-22 · The fact gate at its newer commit (same pull request as D3 and G2, not merged)
 
 - Models: the same worker session as steps D3 and G2, on the run conductor's request.

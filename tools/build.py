@@ -2,7 +2,8 @@
 """Build the site: content/ + templates/ + site.toml + design/theme.css -> site/.
 
 Pages: /, /work/<id>/ (the brief), /work/<id>/deep/ (the deep dive), /method/, /about/ and /cv/ (index.html in each
-folder; the last three are row M1's, the two case pages row R3's). Shots are copied next to the brief (the deep page
+folder; the last three are row M1's, the two case pages row R3's), and /systems/ with /systems/<id>/ (row G3,
+tools/systems.py, from each source's token file). Shots are copied next to the brief (the deep page
 reads them from ../shots/); design/fonts/ is copied to site/fonts/. Links are relative, so
 the site works under any base path (GitHub Pages serves it under /portfolio/).
 
@@ -414,7 +415,7 @@ UI = (
     "Scroll",
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
     "CV", "Pages", "The loop", "Habits", "Side by side", "From", "Lesson learnt", "Contact", "Employer",
-    "Repos", "References", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
+    "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
     # /method/ (row T2d): the argument it opens on, around the computed count, and the band of site.toml [[lessons]]
     "One way of building, one common tool,", "products in different fields.", "What the process learned",
 )
@@ -1773,7 +1774,7 @@ def employer(cv):
     return r.get("company", "") if r else ""
 
 
-def about_page(site, projects, cv):
+def about_page(site, projects, cv, has_systems=False):
     root = "../"
     a = site.get("about", {})
     facts = [("Location", esc(a.get("location", ""))), ("Education", inline(a.get("education", "")))]
@@ -1792,6 +1793,10 @@ def about_page(site, projects, cv):
                       for p, r in items if re.fullmatch(r"[\w.-]+/[\w.-]+", r or ""))
         if lis:
             repos = f'<section class="band" id="repos"><h2>Repos</h2><ul class="links repos">{lis}</ul></section>'
+    if has_systems:   # row G3: the one way into /systems/
+        link = f'<p class="more-link"><a href="{root}systems/">Design systems</a></p>'
+        repos = (repos.replace("</section>", link + "</section>") if repos
+                 else f'<section class="band" id="repos">{link}</section>')
     # row S3 (13 Dec 2026): "Outside work", site.toml [[outside]], each a title and a text; no rows, no band
     rows_out = site.get("outside", [])
     for n, x in enumerate(rows_out):
@@ -1915,7 +1920,11 @@ def build(root=ROOT, out=None):
             (d / "deep" / "index.html").write_text(deep, encoding="utf-8")
             written += [d / "index.html", d / "deep" / "index.html"]
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
-        for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv)),
+        if str(TOOLS) not in sys.path:
+            sys.path.insert(0, str(TOOLS))
+        import systems   # not a hook: a site without token files gets no page from it
+        entries = systems.load(root, site, projects)
+        for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv, bool(systems.listed(entries)))),
                              ("cv", cv_page(site, cv, projects)),
                              *((("beliefs", beliefs_page(site, projects)),) if HAS_BELIEFS else ())):
             (out / slug_).mkdir()
@@ -1923,6 +1932,8 @@ def build(root=ROOT, out=None):
             written.append(out / slug_ / "index.html")
         for w in written:
             only_stylesheet(w)
+        if systems.listed(entries):   # their own check: systems.py holds the pages' two stylesheets
+            written += systems.write(out, site, projects, entries, sys.modules[__name__])
         return written
     finally:
         ROOT = saved

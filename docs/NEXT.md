@@ -8,3 +8,4 @@ Notes:
 - Do not run `guard/ruleset.sh` for this repo: it stops the daily snapshot push of `site.yml` (row 104).
 - Step G4 (branch `restructure/G4`): a value is changed in `design/tokens.json`, then `npm run tokens`; never in `design/tokens.css` or `theme.css`.
 - Row PF4 (branch `restructure/PF4`): the new home and the case figure of `/method/` are built and off. Next for them: Pedro's yes on the pictures in `docs/archive/2026-12-22-PF4/`, then his main line and opening, the folder `content/pipeline/`, and the keys in `site.toml` (`[home]`, `nav`, `method_figure`, `featured`, `order`; all on in `tests/fixtures/home/on.toml`).
+- Row PF5 (branch `restructure/PF5`): `/systems/` as the switchboard is built and off. Next for it: Pedro's yes on the pictures in `docs/archive/2026-12-22-PF5/`, his text for `[switchboard].library`, then `on = true` in `site.toml`. A new look: a change of the pin (`docs/CONTRACT.md`, "The token file").

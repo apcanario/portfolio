@@ -1,4 +1,5 @@
 """/systems/ and /systems/<id>/: one page for each source that has a token file (row G3).
+With [switchboard] on (row PF5) tools/switchboard.py writes /systems/, and here only the token pages of the apps with no look.
 
 fetch.py keeps each source's design/tokens.json as content/<id>/design-tokens.json. The pages are made by the
 toolkit's showcase (tools/vendor/tokens, pinned in its PIN.toml) inside this site's frame. A source that is not
@@ -123,11 +124,13 @@ def row(n, e, words):
 
 def write(out, site, projects, entries, build):
     """Write the pages; returns their paths. `build`: the builder's module, for its frame."""
+    import switchboard
+    if switchboard.conf(site)["on"]:   # row PF5
+        return switchboard.write(out, build.ROOT, site, projects, entries, build, sys.modules[__name__])
     if not entries:
         return []
     root = pathlib.Path(out) / "systems"
     root.mkdir()
-    (root / "systems.css").write_text(stylesheet(entries), encoding="utf-8")
     title = " · ".join(x for x in ("Design systems", site.get("title", "")) if x)
     share = build.site_share(site, projects)
     n = len(entries)
@@ -140,7 +143,15 @@ def write(out, site, projects, entries, build):
     index = root / "index.html"
     index.write_text(build.page(site, title, intro, "../", body, path="systems/", share=share), encoding="utf-8")
     build.only_stylesheet(index)
-    written = [index]
+    return [index] + token_pages(root, site, entries, build, share)
+
+
+def token_pages(root, site, entries, build, share):
+    """systems.css and /systems/<id>/ for each entry; returns the pages' paths."""
+    if not entries:
+        return []
+    (root / "systems.css").write_text(stylesheet(entries), encoding="utf-8")
+    written = []
     for e in entries:
         pid, name = e["p"]["id"], e["p"]["case"].get("name", e["p"]["id"])
         path = root / pid / "index.html"

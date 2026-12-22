@@ -1,0 +1,17 @@
+:host {
+  --cream: #F1E9DA;
+  --ink: #0b0b0b;
+  --hue-ink: #0b0b0b;
+  --paper: #F1E9DA;
+  --work: #B6DB3F;
+  --coaching: #FFC233;
+  --rule: 2px solid var(--ink);
+  --head: "ram/Anton", Impact, sans-serif;
+  --body: "ram/Newsreader", Georgia, serif;
+  --dim: .35;
+  --time-sheet: 0.22s;
+}
+:host([data-mode="dark"]) {
+  --cream: #0b0b0b;
+  --ink: #F1E9DA;
+}

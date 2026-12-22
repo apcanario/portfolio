@@ -1,5 +1,28 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Row PF5: the switchboard on /systems/, behind a key that is off (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent reviewed the pages and the diff as a design director, then the repairs.
+- Order (Pedro, 22 Dec 2026): "the idea for the gallery is to be a ui kit library, where people can see the same list of components in a neat sandbox grid and see the different themes live, with links to the apps that use them and a screen showcase section, but the main attraction is the "switchboard" with the live component grid", and "Make sure it scales to desktop well, the website needs to be responsive".
+- Built: the pin `tools/vendor/ui/` (the toolkit's parts, looks and board at one merge commit) and `python3 tools/fetch.py --ui`, which takes it; `tools/switchboard.py`, `templates/switchboard.js`, `design/switchboard.css`; `[switchboard]` in `site.toml` (`on = false`, `library = []`); `tests/test_switchboard.py`, `tests/_switchboard.py`. How it works: `docs/CONTRACT.md`, "The token file".
+- Proof: with the key off the built site is byte for byte the one of `main` (`diff -r`, empty).
+- With the key on: the rule pack has 0 findings on the whole site (29 pages, five widths, both themes); it cannot measure contrast inside a shadow tree. Browser tests: two and nine looks at 390, 768, 1024, 1280, 1440 and 1920 px with no sideways scroll and no shift between looks, the swap, the address, no script, the weight. First view of `/systems/`: about 57 kB gzip without fonts (225 kB raw), of 150 allowed; a look: 5 to 8 kB, and 41 to 70 kB of fonts.
+- Pictures: `docs/archive/2026-12-22-PF5/`.
+- Review: 14 points. Repaired: long app names ran out of the switches with nine looks; the last switch pressed did not always win; no way to the app in the first view; the switches scrolled away on a desktop; frame and tiles in different modes on the still pages; no sign of a slow look, and a failed one left the board; holes in the foundations; bars with no common scale; ratios with no label; no edges between nine switches; small targets. Half taken: "new for the gallery" stays under the tiles, because the plan of the library asks for that mark on each part. For Pedro: the first screens of ram show daily ticks and first names; they are the shots of its case page.
+- Changed test: `test_one_page_for_each_public_token_file` leaves out a file that the checker refuses, as `docs/CONTRACT.md` says. It was red on `main` since the snapshot of groovebox of today: its new token file has colours with no `hex`, which the pinned `extract.py` refuses, so `/systems/groovebox/` is not built until the toolkit's checker takes them.
+- Ruling: Node runs when the pin changes, not in the build or the deploy — the board build calls it only for the token CSS of each look; `fetch.py --ui` runs that once and the result is pinned too — cost if wrong: one step of the workflow.
+- Ruling: the copy leaves out the old gallery (`compare`, `shots`, `parts`) of `ui/gallery/` — 2 MB that no page reads — cost if wrong: one entry of `take`.
+- Ruling: the toolkit's `board.js` runs unchanged inside a wrapper that gives it empty looks and fills one on touch — no patch to follow at each pin — cost if wrong: rewrite `templates/switchboard.js`.
+- Ruling: the page follows the mode of the look, not the choice stored by the Theme button, which this page does not have; the board's own switch changes it — frame and tiles must agree — cost if wrong: two lines.
+- Ruling: the frame of the board is the site's: its ground, ink, rules and mono labels; no accent in it — cost if wrong: `design/switchboard.css`.
+- Ruling: `/systems/<look>/` runs the library when it can (tabs, sheet and toast work) and is complete without it — cost if wrong: one script tag.
+- Ruling: an app with a token file and no look keeps its token page, listed under "More systems" — nothing is lost while looks come — cost if wrong: one band.
+- Ruling: the weight is counted as the host sends it, gzip — `theme.css` alone is 109 kB raw — cost if wrong: another number.
+- Ruling: a look with no `case` in its `app.toml` takes its folder's name as the id — the toolkit does not write the key yet — cost if wrong: one line.
+- Ruling: the mockups among a case's shots are not in the strip of screens — cost if wrong: one condition.
+- Not archived: the brief, because it comes from a private plan.
+- Not verified: a real phone, Safari and Firefox; a screen reader; the deploy with the key on.
+
 ## 2026-12-22 · Row PF4: the home in a new order, behind keys that are off (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent reviewed the pictures and the diff, then the repairs.

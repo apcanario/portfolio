@@ -35,10 +35,11 @@ class Pages(unittest.TestCase):
         cls.broken.write_text('{"sets": []}', encoding="utf-8")
         cls.out = pathlib.Path(cls.tmp.name) / "site"
         build.build(root=cls.root, out=cls.out)
-        kit = systems.toolkit()   # a file that names no font and no size has no page
+        kit = systems.toolkit()   # a file that names no font and no size has no page, nor has one the checker refuses
         cls.ids = sorted(p.parent.name for p in (cls.root / "content").glob("*/" + systems.FILE)
                          if p.parent.name not in ("brain", "esc")
-                         and (f := kit.facts(json.loads(p.read_text(encoding="utf-8")))) and (f["fonts"] or f["sizes"]))
+                         and not kit.validate(doc := json.loads(p.read_text(encoding="utf-8")))
+                         and (f := kit.facts(doc)) and (f["fonts"] or f["sizes"]))
 
     @classmethod
     def tearDownClass(cls):

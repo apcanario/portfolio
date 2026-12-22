@@ -3,7 +3,11 @@
 tests/fixtures/check/pass/ledger/ledger.jsonl holds every line of the good fixture folder.
 Standard library only: python3 -m unittest tests.test_ledger
 """
+import contextlib
 import hashlib
+import io
+import json
+import os
 import pathlib
 import re
 import shutil
@@ -70,6 +74,40 @@ class Gate(unittest.TestCase):
         self.edit("diagrams/loop.json", '"caption": "', '"caption": "Run 4173 times. ')
         self.assert_planted("loop.json", "4173")
 
+    def plant_toml(self, old, new):
+        self.edit("case.toml", old, new)
+        tomllib.loads((self.folder / "case.toml").read_text(encoding="utf-8"))   # the form is valid TOML
+        found = [f for f in self.findings() if f[2] == "ledger.fact"]
+        self.assertTrue(any(f[0] == "case.toml" and "4173" in f[3] for f in found), found)
+
+    def test_a_planted_number_in_an_inline_table(self):
+        self.plant_toml('[links]\nlive = "https://example.org/good/"',
+                        'links = {live = "https://example.org/good/", more = "4173 fixtures"}')
+
+    def test_a_planted_number_in_an_array_over_several_lines(self):
+        self.plant_toml('[links]', 'extra = [\n  {at = "4173 fixtures"},\n]\n\n[links]')
+
+    def test_a_planted_number_in_a_literal_multiline_string(self):
+        self.plant_toml('[links]', "extra = '''\nIt took 4173 runs.\n'''\n\n[links]")
+
+    def test_a_planted_number_under_a_quoted_key(self):
+        self.plant_toml('[links]', '"extra" = "4173 runs"\n\n[links]')
+
+    def test_a_denylisted_term_written_as_a_json_escape(self):
+        term = check.load_denylist(FIX / "denylist.txt")[0].text
+        escaped = "".join(f"\\u{ord(ch):04x}" for ch in term)
+        with (self.folder / "ledger.jsonl").open("a", encoding="utf-8") as fh:
+            fh.write('{"text": "' + escaped + '"}\n')
+        self.assertIn(("ledger.jsonl", "error", "denylist"), [f[:3] for f in self.findings()])
+
+    def test_a_staged_folder_warns_of_a_dropped_number(self):
+        self.folder.rename(self.tmp / ".good.new")
+        self.folder = self.tmp / ".good.new"
+        shutil.copytree(self.folder, self.tmp / "good")
+        self.edit("case.toml", 'value = "8"', 'value = "1"')
+        found = self.findings()
+        self.assertTrue(any(f[2] == "ledger.fact" and f[1] == "warning" and "'8'" in f[3] for f in found), found)
+
     def test_facts_allow_admits_an_item(self):
         self.edit("case.md", "one change per failing fixture.", "one change per failing fixture. It took 4173 runs.")
         (self.folder / "facts-allow.txt").write_text("4173 runs\n", encoding="utf-8")
@@ -97,6 +135,20 @@ class Gate(unittest.TestCase):
             self.assertEqual(hashlib.sha256((check.GATE_DIR / name).read_bytes()).hexdigest(), want, name)
 
 
+class Pins(unittest.TestCase):
+    def test_the_two_pins_of_the_toolkit_are_one_commit(self):
+        pin = tomllib.loads((check.GATE_DIR / "PIN.toml").read_text(encoding="utf-8"))
+        package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+        self.assertEqual(package["devDependencies"]["toolkit"].rpartition("#")[2], pin["commit"])
+
+    @unittest.skipUnless(os.environ.get("BROWSER_TESTS") == "1" and
+                         (ROOT / "node_modules" / "toolkit" / "narrative").is_dir(), "browser tier, after npm ci")
+    def test_the_copy_equals_the_installed_toolkit(self):
+        for name in ("factgate.py", "extract.py"):
+            self.assertEqual((check.GATE_DIR / name).read_bytes(),
+                             (ROOT / "node_modules" / "toolkit" / "narrative" / name).read_bytes(), name)
+
+
 class Fetch(unittest.TestCase):
     def test_the_ledger_is_fetched_and_proposed_is_not(self):
         with tempfile.TemporaryDirectory() as t:
@@ -111,6 +163,26 @@ class Fetch(unittest.TestCase):
                 F.fetch({"id": "p", "repo": "o/p"}, tmp, content)
             self.assertEqual(sorted(x.relative_to(content / "p").as_posix() for x in (content / "p").rglob("*")),
                              ["case.toml", "facts.json", "ledger.jsonl", "shots", "shots/proposed"])
+
+
+class AllowNote(unittest.TestCase):
+    def test_new_lines_of_facts_allow_are_said_in_the_run_and_its_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = pathlib.Path(tmp)
+            (base / "o").mkdir()
+            make_repo(base, "p", {"portfolio/case.toml": b'id = "p"\n',
+                                  "portfolio/facts-allow.txt": b"# why\n4173 runs\nold line\n"})
+            content, work, summary = base / "content", base / "tmp", base / "summary.md"
+            (content / "p").mkdir(parents=True)
+            work.mkdir()
+            (content / "p" / "facts-allow.txt").write_text("old line\n", encoding="utf-8")
+            out = io.StringIO()
+            with mock.patch.multiple(F, BASE_URL=f"file://{base}/", check_folder=lambda path: None), \
+                    mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), contextlib.redirect_stdout(out):
+                F.fetch({"id": "p", "repo": "o/p"}, work, content)
+            line = "note  p  facts-allow.txt: 1 new line(s) let past the fact gate\n"
+            self.assertEqual(out.getvalue(), line)
+            self.assertEqual(summary.read_text(encoding="utf-8"), line)
 
 
 class Built(unittest.TestCase):

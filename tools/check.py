@@ -95,7 +95,7 @@ tools/vendor/narrative/ (PIN.toml). facts-allow.txt beside the ledger holds what
 `reviewed` and `updated` (the folder's own dates) and what the gate itself skips (ids, `last_read`, stats' source).
   ledger.missing              no ledger.jsonl: nothing is checked against a record (warning)
   ledger.fact                 an item that is neither in the ledger nor in facts-allow.txt (error); a number of the
-                              ledger that the committed text had and the new text dropped (warning)
+                              ledger that the text it replaces had and the new text dropped (warning)
   ledger.gate                 the gate cannot run: a copy differs from PIN.toml, or the ledger does not parse
 
 Across the folders checked (two or more; the default run checks every folder of content/):
@@ -1488,8 +1488,8 @@ def folder_id(folder):
 GATE_DIR = TOOLS / "vendor" / "narrative"
 # keys of case.toml that are the folder's own dates, not claims of the project's record
 GATE_OWN_KEYS = {"reviewed", "updated"}
-# keys of a diagram that are not words of the case: the type, the file's own source line, and ids that join boxes
-GATE_DIAGRAM_SKIP = {"kind", "source", "id", "from", "to", "state"}
+# keys of a diagram that are not words of the case: the type, and ids that join boxes (`source` is printed on pages)
+GATE_DIAGRAM_SKIP = {"kind", "id", "from", "to", "state"}
 GATE_FINDING = re.compile(r"^(.*?):(\d+): ((?:url|date|quote|number|name) not found: .*)$", re.S)
 
 
@@ -1507,17 +1507,35 @@ def fact_gate(gate_dir=None):
     return gate
 
 
-def diagram_texts(value, key=""):
-    """Every text and number of a diagram that says something about the project."""
+def parsed_texts(value, skip):
+    """Every line of text, number and date of a parsed diagram, case.toml or ledger row, keys in `skip` left out."""
     if isinstance(value, dict):
         for k, v in value.items():
-            if k not in GATE_DIAGRAM_SKIP:
-                yield from diagram_texts(v, k)
+            if k not in skip:
+                yield from parsed_texts(v, skip)
     elif isinstance(value, list):
         for v in value:
-            yield from diagram_texts(v, key)
-    elif isinstance(value, str) or (isinstance(value, (int, float)) and not isinstance(value, bool)):
+            yield from parsed_texts(v, skip)
+    elif isinstance(value, str):
+        yield from value.splitlines()   # one line at a time, as the gate reads a file
+    elif isinstance(value, (int, float, datetime.date, datetime.time)) and not isinstance(value, bool):
         yield str(value)
+
+
+def check_ledger_denylist(folder, rep):
+    """The denylist reads ledger.jsonl's bytes; a term written with a JSON escape is plain only once a row is parsed."""
+    ledger = folder / "ledger.jsonl"
+    if not ledger.is_file():
+        return
+    for n, row in enumerate(read_text(ledger).split("\n"), 1):
+        try:
+            plain = " ".join(parsed_texts(json.loads(row), skip=()))
+        except ValueError:
+            continue   # ledger.gate says so
+        for _, term in scan_text(plain, rep.terms):
+            if not scan_text(row, [term]):   # the bytes' own scan has already named it otherwise
+                rep.error(ledger, n, "denylist", f"holds a term of the denylist ({term.source} line {term.line})",
+                          folder)
 
 
 def check_ledger(folder, rep):
@@ -1530,22 +1548,42 @@ def check_ledger(folder, rep):
         gate = fact_gate()
         allow_path = allow_f if allow_f.is_file() else None
         texts = [p for p in (folder / "case.toml", folder / "case.md") if p.is_file()]
-        failures, warnings = gate.check_texts(ledger, texts, allow_path)
+        # a staged .<id>.new is in no commit: the text it replaces is content/<id>/'s, for the dropped-number warning
+        old = folder.parent / folder_id(folder)
+        previous = [old / p.name for p in texts if (old / p.name).is_file()] if old.name != folder.name else []
+        failures, warnings = gate.check_texts(ledger, texts, allow_path, previous)
         index, allow = gate.load_ledger(ledger), gate.load_allowlist(allow_path)
+        # (file, its bytes as text, its values): the gate reads case.toml line by line, so an inline table, an array
+        # over several lines, a ''' string and a quoted key pass it unread; the parsed file has them all
+        parsed = []
+        toml_f = folder / "case.toml"
+        if toml_f.is_file():
+            raw = read_text(toml_f)
+            try:
+                parsed.append((toml_f, raw, parsed_texts(tomllib.loads(raw), gate.TOML_META_KEYS)))
+            except tomllib.TOMLDecodeError:
+                pass   # toml.parse says so
         for f in sorted((folder / "diagrams").glob("*.json")) if (folder / "diagrams").is_dir() else []:
             raw = read_text(f)
             try:
-                data = json.loads(raw)
+                parsed.append((f, raw, parsed_texts(json.loads(raw), GATE_DIAGRAM_SKIP)))
             except ValueError:
                 continue   # diagram.parse says so
-            for text in diagram_texts(data):
+        said = {(m.group(1), m.group(3)) for m in map(GATE_FINDING.match, failures) if m}
+        for f, raw, values in parsed:
+            for text in values:
                 found = gate.extract.extract_all(text)
                 for kind in ("url", "date", "quote", "number", "name"):
                     for item in found[kind]:
-                        if not gate.item_in_ledger(item, index, allow):
-                            at = raw.find(json.dumps(text, ensure_ascii=False)[1:-1])
-                            line = raw.count("\n", 0, at) + 1 if at >= 0 else 1
-                            failures.append(f"{f}:{line}: {kind} not found: {item.raw}")
+                        message = f"{kind} not found: {item.raw}"
+                        if (str(f), message) in said or gate.item_in_ledger(item, index, allow):
+                            continue
+                        at = raw.find(json.dumps(text, ensure_ascii=False)[1:-1])
+                        if at < 0:
+                            at = raw.find(item.raw)
+                        line = raw.count("\n", 0, at) + 1 if at >= 0 else 1
+                        said.add((str(f), message))
+                        failures.append(f"{f}:{line}: {message}")
     except Exception as e:  # no gate, no pass
         rep.error(ledger, 1, "ledger.gate", f"the fact gate could not run ({type(e).__name__}: {e})", folder)
         return
@@ -1620,6 +1658,7 @@ def _check_folder(folder, rep, terms, sources, root, viz, fid):
         heads = [(n, line[3:].strip()) for n, line, fenced, _ in md_lines(md) if not fenced and line.startswith("## ")]
         check_place(folder, kinds, named, heads, rep)
     check_cleared(folder, case, lines, md, rep)
+    check_ledger_denylist(folder, rep)
     check_ledger(folder, rep)
     return rep
 

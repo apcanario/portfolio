@@ -73,36 +73,38 @@
 {"id": "fixture-073", "text": "## Where it went wrong", "source": "portfolio/notes.md", "locator": "L39", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
 {"id": "fixture-074", "text": "Nothing here is real.", "source": "portfolio/notes.md", "locator": "L41", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
 {"id": "fixture-075", "text": "Numbers.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-076", "text": "Before", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-077", "text": "5", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-078", "text": "After", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-079", "text": "A flow.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-080", "text": "Fetch", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-081", "text": "Check", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-082", "text": "Fail", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-083", "text": "a rule breaks", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-084", "text": "The rule.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-085", "text": "Does it pass?", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-086", "text": "Publish", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-087", "text": "Keep the last snapshot", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-088", "text": "and say which", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-089", "text": "Every screen.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-090", "text": "Home", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-091", "text": "A", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-092", "text": "first", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-093", "text": "B", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-094", "text": "Who does what.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-095", "text": "Me", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-096", "text": "Decide", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-097", "text": "Script", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-098", "text": "States.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-099", "text": "Draft", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-100", "text": "Live", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-101", "text": "check passes", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-102", "text": "A system.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-103", "text": "Repo", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-104", "text": "content", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-105", "text": "Site", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-106", "text": "site", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-107", "text": "build", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
-{"id": "fixture-108", "text": "Dates.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-076", "text": "this fixture", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-077", "text": "Before", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-078", "text": "5", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-079", "text": "After", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-080", "text": "A flow.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-081", "text": "Fetch", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-082", "text": "Check", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-083", "text": "Fail", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-084", "text": "a rule breaks", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-085", "text": "The rule.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-086", "text": "Does it pass?", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-087", "text": "Publish", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-088", "text": "Keep the last snapshot", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-089", "text": "and say which", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-090", "text": "Every screen.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-091", "text": "this fixture, 27 Nov 2026", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-092", "text": "Home", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-093", "text": "A", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-094", "text": "first", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-095", "text": "B", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-096", "text": "Who does what.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-097", "text": "Me", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-098", "text": "Decide", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-099", "text": "Script", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-100", "text": "States.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-101", "text": "Draft", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-102", "text": "Live", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-103", "text": "check passes", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-104", "text": "A system.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-105", "text": "Repo", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-106", "text": "content", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-107", "text": "Site", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-108", "text": "site", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-109", "text": "build", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}
+{"id": "fixture-110", "text": "Dates.", "source": "docs/CHANGELOG.md", "locator": "L1", "commit": "0000000000000000000000000000000000000000", "kind": "event", "label": "Reported"}

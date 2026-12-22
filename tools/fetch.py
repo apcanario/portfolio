@@ -23,10 +23,16 @@ The source's design/tokens.json, when it has one, is kept as content/<id>/design
 
 The folder's ledger.jsonl comes with it (check.py reads it). Its proposed/ does not.
 
+tools/vendor/ui/ (row PF5: the switchboard) is not a source: it is a copy pinned to one commit of the toolkit. A run
+puts back what is missing or changed in it, against the sums of its PIN.toml, and makes no request when all is there.
+`python3 tools/fetch.py --ui`, by the person who changed the pin's commit, takes the copy again and writes the sums.
+
 Requires git 2.25 or later: `git sparse-checkout set --no-cone` (non-cone
 patterns) is used to check out only the folder.
 """
 import datetime
+import fnmatch
+import hashlib
 import json
 import os
 import pathlib
@@ -47,6 +53,7 @@ PROPOSED = "proposed"                # portfolio/proposed/: never copied (step E
 TOKENS = "design/tokens.json"        # row G3
 TOKENS_AS = "design-tokens.json"     # its name in content/<id>/; tools/systems.py reads it
 MAX_TOKENS = 1024 * 1024             # bytes
+UI = ROOT / "tools" / "vendor" / "ui"   # row PF5
 
 
 class FetchError(Exception):
@@ -271,7 +278,87 @@ def swap(new, dest, old):
         raise
 
 
+def ui_sums(ui):
+    """{name: sha256} of PIN.toml. One text of `sum  name` lines: as `name = sum` the secret scan of the gate takes the
+    sum of a tokens.json for a key."""
+    text = tomllib.loads((ui / "PIN.toml").read_text(encoding="utf-8")).get("sha256", "")
+    return {name: found for found, name in (line.split("  ", 1) for line in text.split("\n") if line)}
+
+
+def ui_differs(ui):
+    """The files of the pinned copy that are missing, changed, or there with no sum in PIN.toml."""
+    sums = ui_sums(ui)
+    there = {p.relative_to(ui).as_posix(): p for p in ui.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+    there.pop("PIN.toml", None)
+    return sorted(n for n in sums.keys() | there.keys()
+                  if n not in sums or n not in there or hashlib.sha256(there[n].read_bytes()).hexdigest() != sums[n])
+
+
+def take_ui(tmp, pin):
+    """({name in the copy: bytes}, commit) from the pinned commit. Read from git's objects, never through a checkout."""
+    clone = pathlib.Path(tmp) / "toolkit"
+    git("clone", "--quiet", "--no-checkout", "--single-branch", "--branch", "main",
+        f"{BASE_URL}{pin['repo']}.git", str(clone))
+    commit = git("rev-parse", "--verify", f"{pin['commit']}^{{commit}}", cwd=clone)
+    git("merge-base", "--is-ancestor", commit, "HEAD", cwd=clone)   # fails when it is not on main
+    if len(git("rev-list", "--parents", "-n1", commit, cwd=clone).split()) < 3:
+        raise FetchError(f"{commit} is not a merge commit")
+
+    def blobs(patterns):
+        out = {}
+        for line in git("ls-tree", "-r", "-l", commit, cwd=clone).splitlines():
+            meta, name = line.split("\t", 1)
+            mode, _, sha, size = meta.split()
+            if not any(fnmatch.fnmatchcase(name, p) for p in patterns):
+                continue
+            if mode not in ("100644", "100755") or int(size) > MAX_FILE:
+                raise FetchError(f"{name} is not a plain file of at most {MAX_FILE} bytes")
+            out[name] = subprocess.run(["git", "cat-file", "blob", sha], cwd=clone, check=True, capture_output=True,
+                                       timeout=GIT_TIMEOUT).stdout
+        return out
+    files = {n.removeprefix("ui/"): data for n, data in blobs(pin["take"]).items()}
+    # the token CSS of each look: the one thing the board build asks Node for
+    tools = pathlib.Path(tmp) / "tokens"
+    for name, data in blobs(["tokens/*"]).items():
+        path = tools / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    for name in [n for n in files if fnmatch.fnmatchcase(n, "fronts/*/design/tokens.json")]:
+        source, built = tools / "tokens.json", tools / "tokens.css"
+        source.write_bytes(files[name])
+        subprocess.run(["node", tools / "tokens" / "build.mjs", source, built], check=True, capture_output=True, timeout=GIT_TIMEOUT)
+        files[f"built/{name.split('/')[1]}.css"] = built.read_bytes()
+    return files, commit
+
+
+def fetch_ui(ui=None, renew=False):
+    """Bring tools/vendor/ui/ in line with its PIN.toml. renew: the commit was changed, so its sums are written again."""
+    ui = ui or UI
+    if not renew and not ui_differs(ui):
+        return "as pinned"
+    text = (ui / "PIN.toml").read_text(encoding="utf-8")
+    pin = tomllib.loads(text)
+    with tempfile.TemporaryDirectory() as tmp:
+        files, commit = take_ui(tmp, pin)
+    sums = {n: hashlib.sha256(files[n]).hexdigest() for n in sorted(files)}
+    if not renew and sums != ui_sums(ui):
+        raise FetchError(f"the files at {commit} are not those of the sums in {ui.name}/PIN.toml: run tools/fetch.py --ui")
+    for old in [p for p in ui.iterdir() if p.name != "PIN.toml"]:
+        shutil.rmtree(old) if old.is_dir() else old.unlink()
+    for name, data in files.items():
+        (ui / name).parent.mkdir(parents=True, exist_ok=True)
+        (ui / name).write_bytes(data)
+    if renew:
+        head = text.split("sha256 = ")[0].rstrip().replace(f'commit = "{pin["commit"]}"', f'commit = "{commit}"')
+        rows = "".join(f"{s}  {n}\n" for n, s in sums.items())
+        (ui / "PIN.toml").write_text(f'{head}\n\nsha256 = """\n{rows}"""\n', encoding="utf-8")
+    return f"{len(files)} files from {commit[:7]}"
+
+
 def main():
+    if sys.argv[1:] == ["--ui"]:
+        print("ok    ui        ", fetch_ui(renew=True))
+        return
     sources = tomllib.loads((ROOT / "sources.toml").read_text(encoding="utf-8"))["source"]
     content = ROOT / "content"
     for p in content.glob(".*.old"):         # stale ones of sources no longer listed
@@ -295,6 +382,12 @@ def main():
                 detail = str(e).strip() or type(e).__name__
                 print(f"FAIL  {src['id']:<10} {detail}", file=sys.stderr)
                 failed.append(src["id"])
+    try:
+        if UI.is_dir():
+            print("ok    ui        ", fetch_ui())
+    except Exception as e:
+        print(f"FAIL  ui         {e}", file=sys.stderr)
+        failed.append("ui")
     if failed:
         print("kept as they were: " + ", ".join(failed), file=sys.stderr)
         sys.exit(1)

@@ -528,6 +528,10 @@ Section: Proposed
 
 ## Done
 
+### 107-pf5-the-switchboard-on-systems-behind-a-key · PF5: the switchboard on /systems/, behind a key (M · closed 2026-12-22)
+
+Row of the restructure run (22 Dec 2026). The key: [switchboard] in site.toml.
+
 ### 106-pf4-the-home-in-a-new-order-behind-keys · PF4: the home in a new order, behind keys (M · closed 2026-12-22)
 
 Row of the restructure run (22 Dec 2026). Structure only: the main line, the opening and the case pipeline come later, from Pedro. The keys: site.toml, nav, method_figure and [home].

@@ -256,6 +256,12 @@ from = "rlx"
 ground = "sand"
 text = "ink"
 
+# /systems/ as the switchboard (row PF5, 22 Dec 2026): one grid of live parts and one switch per app. The parts and the
+# looks are the toolkit's, pinned in tools/vendor/ui/PIN.toml. false: /systems/ and its token pages as they were.
+[switchboard]
+on = false
+library = []   # how the library is managed, one text per paragraph. Pedro's words: none is written by a build chat; empty, the band is not there
+
 # The home's Suite band (row W1), under Work and above Pace. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word
 # on 20 Dec 2026, 23:43 ("Agreed"). The suite is these five; ram is not in it (his word, the same message). Sources and

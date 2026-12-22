@@ -1,0 +1,98 @@
+# The switchboard's library, looks and board build, copied byte for byte from apcanario/toolkit at this commit, a merge
+# commit on its main. Never edit a copy: with the switchboard on, tools/switchboard.py stops the build when a file
+# differs from its sha256, and tests/test_switchboard.py fails.
+# To update (a new part or a new look): change `commit`, run `python3 tools/fetch.py --ui`, and commit what it wrote.
+# It copies the files of `take`, builds each look's token CSS with the toolkit's own tokens/build.mjs (Node, here only:
+# the build and the deploy need none) and writes the sums below.
+repo = "apcanario/toolkit"
+commit = "64a4c0b628a43557611fde57ada99ea50f3b7050"
+take = ["LICENSE", "ui/lib/*", "ui/fronts/*", "ui/gallery/board*", "ui/gallery/page.css", "ui/gallery/frame.css"]
+
+sha256 = """
+d786b8002fd654da3150067d14f5178f25361f7df80e4566ab75585f76dd7523  LICENSE
+35decba91b57dd3d3ee3797a4152a92f9fd73b117bf52bf887a276addcd7e586  built/esc.css
+d300be640be05ae32f23ef342c078a6e671539cf6f030abeaa45b7165e7111ca  built/ram.css
+0838f7b80798bea3d65b2c0c25fe7cfe6a283f409af1488e9bf68fe18c7942f8  fronts/esc/app.toml
+0bbd310bd0932fb379c67470cab393ee4a40fee2adbfc04d9f3150fc97d48f1f  fronts/esc/components.css
+6d3e8efca5073c6182ed3adaca37b1d3f0464f9cdd83fe344bbf80a544a2c2b2  fronts/esc/design/tokens.json
+b6106a757902d2d412e09d94dc4a226fe3da80485208a98003969f1b8b6b1d74  fronts/esc/fonts/OFL-InstrumentSerif.txt
+3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345  fronts/esc/fonts/OFL-Inter.txt
+5a51946dfffa82972bc98745359c46761515641fda557c25116459a9f83da4a7  fronts/esc/fonts/instrument-serif-latin-400-italic.woff2
+8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc  fronts/esc/fonts/inter-latin-400-normal.woff2
+f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f  fronts/esc/fonts/inter-latin-500-normal.woff2
+b485b632e5229b3ad28473b732566e60bf763617aec6caf51df57b9211a0fbe1  fronts/esc/markup/button.html
+ca28ba6484fe1724dbd3bfd036aa6232874d7088d9723042881538ce5b43090c  fronts/esc/markup/card.html
+f3bb2ea4a02b08b54ef41eaf55ad1978f239d9ee9c159740a4533a37a5583ce9  fronts/esc/markup/choice.html
+30372399d11ec8eaadca997a1991de2457d9a98e6953b3af847e516763858519  fronts/esc/markup/disclosure.html
+9e55913f78ac6973642e0dd59ae1d9da087e66f2d5b0c8f62709fc0e7ebbe0c6  fronts/esc/markup/field.html
+3b2f4be40ad42680f75a679b0e7e25298c82b16ed10bb6137453bdc5fab57040  fronts/esc/markup/pager.html
+3d1b4309d15ed2222c27923cafaac963fcdd369f8978ba90d7babb62d5fd05d9  fronts/esc/markup/row.html
+c7c328cacf3bc5085998c0324f70ff6fe9f451be16a24debad412e9ed4db61f0  fronts/esc/markup/sheet.html
+303846e8f982d89b92a5480d87c97ac91e339a0d0dd730e7b56edec3bf88ca3e  fronts/esc/markup/slider.html
+ea78814fb1405635a5d889f30018213d2472cfc085fae5274461abd83b98191b  fronts/esc/markup/switch.html
+8226dbb1350d2f0fefa4304386f87b2021c403fe3e5d782b3202b3a01e99de4c  fronts/esc/markup/tabs.html
+14b2a2246471ba324c689aaa0a19c8bb6fac867ecde6c5c898c5d9bb4698247e  fronts/esc/markup/toast.html
+9e3d545a38cac9fdb2e89ea81b0c065051c6c5b93e84e2998391e99e75b9da92  fronts/esc/roles.json
+7aff51241318479c2949067018da6377b2ee41193f3e673fc5f5d6f3d25884e0  fronts/ram/app.toml
+d7b038710ba3db0dfe5d789b150418f2b76f0173cc69d4b3e058646431f214e9  fronts/ram/components.css
+6f73a59876c7e0ce1f9e7169c7de49df8b8bebb2ed1b367e53736571897d54c9  fronts/ram/design/tokens.json
+9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a  fronts/ram/fonts/OFL-Anton.txt
+26028ec4e13b650065fa525a09532176f8a668b76ff849ea01c564a7480f91e7  fronts/ram/fonts/OFL-Newsreader.txt
+d0fa07ff63dd60cbc0e2f58e29c802dca2a5ae0276c999f59c6111ab7bbaec3b  fronts/ram/fonts/anton-latin-400-normal.woff2
+e66067814f1c672d33a457e4f4d102c818b481420e2234cf685ebdbf2f443904  fronts/ram/fonts/newsreader-latin-400-normal.woff2
+2ea7bc441b225b726019fc705c28c00e0a1f14a668a63fb28a868a9289142f38  fronts/ram/markup/button.html
+031fed33330647769c90a1dde0b38cc5e5bb0c4546e270286f9088c1395184d8  fronts/ram/markup/card.html
+a53b5bb200eb40f8cc0156a7f576d98a04df54216e6ef110b0af892d1a1eb31a  fronts/ram/markup/choice.html
+e82d8a5645da6a0c490c55f16d46ba0473de594a3dce1c7053bf9efba57bda13  fronts/ram/markup/disclosure.html
+927e20fc9363006d3e3c12106b34f487eb30abae8067507e3e6d055198901fae  fronts/ram/markup/field.html
+c6b4bc5599b6d6bfa9c50bf186e4f8b1be89084931003e8a093732e966d1f4db  fronts/ram/markup/pager.html
+db9df954991183a19f0a198733d2e99c9d05e77844a741f2ef77ac3343eced10  fronts/ram/markup/row.html
+20e9b41e4bd3d4e63748b085d762e1a01fe4140cf761a82eb6da204a7698074d  fronts/ram/markup/sheet.html
+9184482d430d12681faa51f5fc121345f4207b508621d797df57642ff493630e  fronts/ram/markup/slider.html
+252484de0e20b5f7fdbf1f6a6b605458dc90058f193c389fd56141c7162619dc  fronts/ram/markup/switch.html
+aa543aa6f9186a299f914dffceef87540aa571f6a0b7fb8522f406d00cbccce1  fronts/ram/markup/tabs.html
+54edaf102c392cc69c482af985308557025723092b61afd7c32e6e64bef262b6  fronts/ram/markup/toast.html
+7f14bd66d432ee53f9768543eff415bb61780b149fd2efd4d950aa625a116fa0  fronts/ram/roles.json
+cc6cf3c8b649be4aae365a14e6b02540f33f9e551584346dc97b3875065e2721  gallery/board.js
+5ba7d6c4e1d8087c0bda0cc5969873110c0ffcef25b63444eef109d2a21c6d33  gallery/board.template
+e929e14525ceed04eb73bafc40100f868abd4fa4d442f275fea0c9e952b83488  gallery/board_build.py
+d1d13c6ccb29f2d9a1a09a1f2fd9e195b7e5773ed6e05df17a2690fcd14a1558  gallery/frame.css
+7d76b54cf5917369c68a20a119276d9eb6d2d1e4a77723834771d0df878bb2af  gallery/page.css
+8304796f884ccab4d48c2b33e17b60298bf943c38df30bbe5d456a2c6b3ce054  lib/README.md
+6fcfa7a84993f3b581e16a56136d5dba000ba7145f29e171022d7dcba7104743  lib/button.js
+399dc22518bd14886fa4dc13fd74e593851123b2e70e87166b3b9578141c60b2  lib/choice.js
+29389f3c0f36f54617112e2d4f9e58033b1d2cba38d230221bb689334470c567  lib/core.js
+924f3b51155261d5a2a40b9c5f432301e576af5b6b75b80b38c125b00a7b9a03  lib/disclosure.js
+cc902eb9d202900885a81c871c6616537247ef8fba2ddbe2e0b67f4a425aa1da  lib/field.js
+6cf5839598c34532f8bf54be0851ece543c8e15e9e1c8d021a90792f3af6c9dc  lib/lib.css
+c3f9bf57421675e8a571fafe2a61bf962ef7d947af23fde5e1f206890a8d3417  lib/pager.js
+cc498b27c6908fa596bb95a2aef6b758b1201aa51a8f09b051646828542ec10a  lib/parts/button.html
+0a171d637225db7f776717c7e1c760ecfa7370489eceaecaf0f0dd772aa5a543  lib/parts/button.json
+938333cd4bbb6f3d733594da4289feb3c076049ca5f4131529df2351382799d4  lib/parts/card.html
+e09911bca21d0e68938f73d6370209bc89af5630c5553d7f6f7f88e032f267d7  lib/parts/card.json
+2454772598b131abfb8aeaad1b6933a3bbf2ef1d7ea80553c9f0314f36de583c  lib/parts/choice.html
+1b58e3f43aafa8633f73d1d055a7979f39d4f1832cdb1fb4ebdc38d30cb0da5c  lib/parts/choice.json
+713586e0e76de5465a7ce7fbb016082922e21c55f26969f20399eeba35839c73  lib/parts/disclosure.html
+687149e91f69113aee00533d666de179f98cadb4b973cc91ec66dce28aeb94b3  lib/parts/disclosure.json
+f5fd368a23198e326c8875cedb675f941385a0b14bfde82e6471417ff9e09ccf  lib/parts/field.html
+1131bbdf22f1ec585fa070973e49163799c5a6f7e39afc6415b66e7903026cfc  lib/parts/field.json
+b678be7c75a23ab1df4911404649f546a22bb74c82af7a4af88b9ca2e0b37f68  lib/parts/pager.html
+1045b37f158f72dd5f14844fd77d6afd4db353f2b67202c055f5ded1cbbcd3a9  lib/parts/pager.json
+463e257dc398bfc6e510a68d75459330ba41ddb713947bfbb2d099fda1f318e3  lib/parts/row.html
+e27f60ccf1553f0a7819fa8811b6038cb1f520375c9e3efddfc51d3384db161d  lib/parts/row.json
+af1f13424c34ef7e2a1a84174031cfd48a6498ed4aadf8102963120f17702dbb  lib/parts/sheet.html
+e44bfa6402af706a28d5824e62b97f6b315f5e98a4507ece976d778735f56915  lib/parts/sheet.json
+7a4d0f68e884edc0cf8c6dbf73b501624838548d734e2ecf33be370dd48c73ea  lib/parts/slider.html
+ae3db61de61ff9a29f85be768a496a82e084a4e4fae3003a19f762e2ab0478b1  lib/parts/slider.json
+d84690f1f92bce9aa2992f38ee8fcf5c6ed29bd26ca52a0de3f4f1733bfd0f6f  lib/parts/switch.html
+691a4a614eb9b86f8170a14f1dc4b266af9a4f536c3b6b884043a8353d708e60  lib/parts/switch.json
+7e4f0745f40cc2562de6c75c8d0d82e6169ebe61bf838f5947fc22e069ec5ac6  lib/parts/tabs.html
+8d783bb9676dae094adb04c9a953059ed30829cbce0bd2bc88a0bddab750116b  lib/parts/tabs.json
+bd67f6027b597a7f2b6a9108db837e972f96415dcec15933f3c978b56dc90dd4  lib/parts/toast.html
+ed05eb656acfac2837c6d293b92b0173543de9d5fdbf1c8ce6f64b2ba178a8ed  lib/parts/toast.json
+ee0db825d6d12439c92ca7706be80dc77469bc2b2a18fdfb87054f6ffe592a9b  lib/sheet.js
+4b6c27d136a4ec4b3ce519e61b078b19609c7756a359d3d8a802c8897f19f405  lib/slider.js
+c7f5c1208c30390a8ba19c1167e76c646a9bd12974f7508e3fb3df856a330a30  lib/switch.js
+93b06ce7c44b1c9279f765e28dd8ceaa66dd5c2bcfa1bda5d2c0d50daca23e48  lib/tabs.js
+c2e508ab0f52da22cdc999818b7e388e64f7a0d81856a3534bfdd24a5a3bb2c1  lib/toast.js
+"""

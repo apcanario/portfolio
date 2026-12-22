@@ -1797,7 +1797,8 @@ STYLE_LINK = re.compile(r'<link\b[^>]*rel="stylesheet"[^>]*>', re.I)
 
 
 def only_stylesheet(path):
-    """Hard rule 3: a page links theme.css and nothing else, and carries no CSS of its own."""
+    """Hard rule 3: a page links theme.css and nothing else, and carries no CSS of its own. One named exception, the
+    route /systems/: tools/systems.py frame() and tools/switchboard.py held() hold those pages."""
     text = path.read_text(encoding="utf-8")
     links = STYLE_LINK.findall(text)
     bad = [l for l in links if not re.search(r'href="(?:\./|(?:\.\./)*)theme\.css"', l)]
@@ -1819,7 +1820,7 @@ def build(root=ROOT, out=None):
             sys.path.insert(0, str(TOOLS))
         import systems   # not a hook: a site without token files gets no page from it
         entries = systems.load(root, site, projects)
-        HAS_SYSTEMS = bool(entries)
+        HAS_SYSTEMS = bool(entries) or bool(site.get("switchboard", {}).get("on"))   # row PF5
         NAV = nav_of(site, HAS_SYSTEMS)
 
         if out.exists():
@@ -1849,7 +1850,7 @@ def build(root=ROOT, out=None):
             (d / "deep" / "index.html").write_text(deep, encoding="utf-8")
             written += [d / "index.html", d / "deep" / "index.html"]
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
-        for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv, bool(entries))),
+        for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv, HAS_SYSTEMS)),
                              ("cv", cv_page(site, cv, projects)),
                              *((("beliefs", beliefs_page(site, projects)),) if site.get("beliefs") else ())):
             (out / slug_).mkdir()
@@ -1857,7 +1858,7 @@ def build(root=ROOT, out=None):
             written.append(out / slug_ / "index.html")
         for w in written:
             only_stylesheet(w)
-        if entries:   # their own check: systems.py holds the pages' two stylesheets
+        if entries or HAS_SYSTEMS:   # their own check: systems.py holds the pages' two stylesheets, switchboard.py its pages'
             written += systems.write(out, site, projects, entries, sys.modules[__name__])
         return written
     finally:

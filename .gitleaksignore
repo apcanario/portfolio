@@ -1,0 +1,4 @@
+# False alarms, each one line of one commit. The sha256 of the public files ui/fronts/{esc,ram}/design/tokens.json of
+# apcanario/toolkit, in the first form of tools/vendor/ui/PIN.toml ("...tokens.json" = "<sum>"). Row PF5, 22 Dec 2026.
+08d25fa2e257161c7d738a5f2d8601d4514c705c:tools/vendor/ui/PIN.toml:generic-api-key:17
+08d25fa2e257161c7d738a5f2d8601d4514c705c:tools/vendor/ui/PIN.toml:generic-api-key:38

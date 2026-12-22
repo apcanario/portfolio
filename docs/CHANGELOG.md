@@ -1,5 +1,9 @@
 # Portfolio: changelog
 
+## 2026-12-22 · Skill copy `text-pipeline` synced from the vault
+
+- Copied by `sync_skills.py`: the skill now has registers (portfolio, store page, page text). No page changes.
+
 ## 2026-12-22 · Restructure step G4, the custom properties come from design/tokens.json (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent reviewed the diff and the proof.

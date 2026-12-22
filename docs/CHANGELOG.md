@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-12-22 · The deploy waits for the Pages artifact, and one flaky test (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.
+- Built: a step in `.github/workflows/site.yml` between the upload and the deploy. It asks for the run's artifacts until `github-pages` is listed (limit 60 s, then a warning), then waits 5 s. Cause: run 51012007779, where `deploy-pages` found 0 artifacts 0.3 s after the upload.
+- Fixed: `test_git_timeout_reported` left an accepted socket and a thread behind; their warning and traceback landed in the stderr of a later test. 40 runs of `test_fetch`, 8 at a time: 8 failures before, 0 after.
+- Corrected: the Checks line of step H3.
+- Ruling: no `actions: read` in the workflow — the repo is public, so the job token can list artifacts — cost if wrong: the step waits 60 s, warns and deploys as before.
+- Not verified: the step with the job token on GitHub; it runs first at the merge.
+
 ## 2026-12-22 · Restructure step H3, rows LR1 to LR3: the lean deletions (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer: the pull request waits for one. The brief is not archived here, as for step D3.

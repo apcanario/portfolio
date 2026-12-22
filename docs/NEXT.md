@@ -4,3 +4,4 @@ Paste:
   Read AGENTS.md. Work the next open bundle of docs/BACKLOG.md.
 Notes:
 - `test_the_five_passages_of_narrative_md` is red: one passage of docs/NARRATIVE.md has 63 words (ceiling 60). Pedro's text.
+- Lean clean-up, after the restructure run: rows LR1 to LR3 of docs/BACKLOG.md (`docs/lean-report.md`). LR1 and LR3 need Pedro's word.

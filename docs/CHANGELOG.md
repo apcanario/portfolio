@@ -8,6 +8,9 @@
 - Kept: the Python Playwright install in the workflow, because the browser tests (`BROWSER_TESTS=1`) still use it. Without it they skip.
 - Decided: `targets` left out (Pedro, 21 Dec 2026), open as P-targets. Rejected: `file:` symlink install (Node resolves `@playwright/test` from the toolkit folder); editing the `verify.py` comments in `theme.css` (it ships), open as P-comments.
 - Changed from the old tool (agreed in C2): `contrast` uses axe, 3:1 for large text; the pack adds `console` and `print`.
+- Checks: `check.py`, `check.py --site site` clean; `diff -r` of the site before and after empty. On a GitHub runner (a temporary branch workflow, run 50943632388, removed after): `npm ci` fetched the toolkit, the pack passed (23 pages, 0 findings, 46 tests), `BROWSER_TESTS=1` ran 371 tests with 1 failure.
+- Found, not fixed: that failure, `test_the_five_passages_of_narrative_md` (63 words, ceiling 60), is on `main` before this step (run 50847395724, and the same in a local run of the old tree). The workflow run on `main` stays red until it is fixed.
+- Not checked: the deploy run of `main`, which exists only after the merge.
 
 ## 2026-12-21 · Restructure step C2, old verify and the toolkit rule pack side by side (no code, content or workflow changed)
 

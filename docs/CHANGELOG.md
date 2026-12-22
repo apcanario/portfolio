@@ -10,6 +10,7 @@
 - Screenshots: `docs/archive/2026-12-22-g3-*.png`.
 - After the conductor's review: "Light" and "Dark" over the two columns; type and a sample before colour; only surfaces and main colours open; "surface" and "line" where a name says it; rlx out of the index until its file names a font or a size (its page is built, not linked). Screenshots: `docs/archive/2026-12-22-g3b-*.png`.
 - Pin moved to toolkit `3bd8b4d` (merge of its #23). `rdr` added: its repo has a token file since `972eb84`, the first with declared pairs (seven, all pass) and a `semantic` tier. Screenshots: `docs/archive/2026-12-22-g3c-*.png`.
+- `esc` added (`186162b`): page built, not listed (no font, no size). Six of its ten declared pairs are under 4.5 and the page says so. Screenshots: `docs/archive/2026-12-22-g3d-*.png`.
 
 ## 2026-12-22 · The fact gate at its newer commit (same pull request as D3 and G2, not merged)
 

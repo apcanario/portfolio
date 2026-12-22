@@ -49,7 +49,10 @@ class Pages(unittest.TestCase):
         self.assertTrue(self.ids)
         self.assertEqual(sorted(self.pages()), self.ids)
         index = (self.out / "systems" / "index.html").read_text(encoding="utf-8")
-        named = [pid for pid in self.ids if pid != "rlx"]   # rlx's file names no font and no size
+        kit = systems.toolkit()   # a file that names no font and no size waits outside the index
+        named = [pid for pid in self.ids
+                 if (f := kit.facts(json.loads((self.root / "content" / pid / systems.FILE).read_text(encoding="utf-8"))))
+                 and (f["fonts"] or f["sizes"])]
         self.assertEqual(sorted(re.findall(r'<h3><a href="([\w-]+)/">', index)), named)
 
     def test_a_system_page_has_no_script_and_two_stylesheets(self):
@@ -62,7 +65,7 @@ class Pages(unittest.TestCase):
         for pid, text in self.pages().items():
             doc = json.loads((self.root / "content" / pid / systems.FILE).read_text(encoding="utf-8"))
             values = {t.get("$extensions", {}).get("com.apcanario.toolkit", {}).get("css")
-                      for tree in doc["sets"].values() for t in tree["primitive"].values()}
+                      for tree in doc["sets"].values() for tier in tree.values() for t in tier.values()}
             for shown in re.findall(r"<code>(#[0-9a-fA-F]{3,8})</code>", text):
                 self.assertIn(shown, values, pid)
 

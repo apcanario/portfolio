@@ -1,4 +1,4 @@
 rule = "md.diagram"
 file = "case.md"
-line = 34
+line = 16
 level = "error"

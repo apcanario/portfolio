@@ -1,6 +1,6 @@
 # The `portfolio/` folder
 
-What a project repo provides. `tools/check.py` enforces it. The tone and the length it serves are `docs/TONE.md` (10 Dec 2026); the opening passage is `docs/NARRATIVE.md`. The worked example of the new shape is `docs/archive/2026-12-10-groovebox-pilot.md`, put into a folder as `tests/fixtures/pilot/content/groovebox/`. `docs/CASE-PROMPT.md` is the one prompt that creates or refreshes a folder.
+What a project repo provides. `tools/check.py` enforces it. The tone and the length it serves are `docs/TONE.md` (10 Dec 2026); the opening passage is `docs/NARRATIVE.md`. The worked example is `docs/archive/2026-12-10-groovebox-pilot.md`, put into a folder as `tests/fixtures/pilot/content/groovebox/`. `docs/CASE-PROMPT.md` is the one prompt that creates or refreshes a folder.
 
     portfolio/
       case.toml         facts, calls, changes of course, outcome
@@ -26,21 +26,21 @@ A project maintains its story from a record: every number, date, name and quote 
 - **`proposed/`**: story text that waits for Pedro. `tools/fetch.py` does not copy it into `content/`, and no page reads it (the top level only: a folder or file named so deeper down is copied). It stays in the project's repo, where this repo's denylist does not read it. What he approves moves into the folder itself.
 - **`reviewed`** (`case.toml`, top level, a date): the day Pedro approved the text. Shown on the deep page, in the record under How it was built; absent, nothing is shown.
 
-## Two shapes (row T2a, 10 Dec 2026)
+## One shape (row LR1, 22 Dec 2026)
 
-A folder is in the **new shape** once its `case.toml` has `[[changes]]` or `[outcome].learned`. Until then it is read in the **old shape**, the contract as it stood before Bundle 14 (the end of this file), and it keeps publishing: nothing the new shape adds fails an old folder, and the pages show an old folder in the same five parts with none of the removed labels. Each project's T3 row (Bundles 15 to 21) moves its folder to the new shape.
+A folder has the shape below and no other. A `case.toml` with neither `[[changes]]` nor `[outcome].learned` is in the shape that stood before 10 Dec 2026: `tools/check.py` fails it on one line (`shape.old`) that says what to write, and a fetched folder keeps its last snapshot.
 
 ## The pages it makes
 
 Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/work/<id>/deep/`, joined by a tab bar. Row T2b. No page shows a verdict, a verdict bar, a ledger of held and needs-work decisions, "Not measured", a "Where it went wrong" heading, an evidence trail or a timeline.
 
-**The brief** (readable alone in a minute; at most about 300 words read from the folder in the new shape (`tools/coverage.py`, `SHEET_NEW_MAX_WORDS`, 300), 360 in the old; height within the budgets of `tests/test_coverage.py`, never past 2600 px at 412, 1900 at 1024, 1600 at 1280), its cells in this order: kind, `status`, the live link and the name; `why`, the opening passage, then `[outcome].result`; the four `[[stats]]`; the first three shots of `case.md`; The calls that shaped it, the three calls with `key = true`, each its title, a link to it on the deep page, and its `text`; What I took from it, `[outcome].learned`; the way into the deep dive. Row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: titles plus short text): the pilot's brief is 296 words. At every field's limit a brief would come to about 320, so the key calls' texts are kept short (`docs/CASE-PROMPT.md`). Every field it shows must read without the deep page: no "see below", no backlog codes or house words a stranger cannot place; `tools/coverage.py` lists any it finds.
+**The brief** (readable alone in a minute; at most about 300 words read from the folder (`tools/coverage.py`, `SHEET_MAX_WORDS`, 300); height within the budgets of `tests/test_coverage.py`, never past 2600 px at 412, 1900 at 1024, 1600 at 1280), its cells in this order: kind, `status`, the live link and the name; `why`, the opening passage, then `[outcome].result`; the four `[[stats]]`; the first three shots of `case.md`; The calls that shaped it, the three calls with `key = true`, each its title, a link to it on the deep page, and its `text`; What I took from it, `[outcome].learned`; the way into the deep dive. Row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: titles plus short text): the pilot's brief is 296 words. At every field's limit a brief would come to about 320, so the key calls' texts are kept short (`docs/CASE-PROMPT.md`). Every field it shows must read without the deep page: no "see below", no backlog codes or house words a stranger cannot place; `tools/coverage.py` lists any it finds.
 
-**The deep dive**, at most nine phone screens at 412 px in the new shape (`tests/test_coverage.py`, `NEW_DEEP_SCREENS`): the head (kind, status, name, `why`, the four stats, the links), the contents, the project's terrain, then five parts:
+**The deep dive**, at most nine phone screens at 412 px (`tests/test_coverage.py`, `DEEP_SCREENS`): the head (kind, status, name, `why`, the four stats, the links), the contents, the project's terrain, then five parts:
 
 1. **What I got**: What it is (`line`), `[outcome].result`, `[outcome].use` (Pedro's own line on use; absent, nothing is shown), and every shot of `case.md`, as one strip.
 2. **The calls that shaped it**: at most four `[[decisions]]`, the three key ones and the first other one, in the folder's order, each its title and its `text`.
-3. **How it was built**: `[role].me` (row T2e: the one field of `[role]` a new-shape page shows), the `loop` from `diagrams/loop.json` drawn with its roles' names only (row T2e: each `job` stays in the file), the text of `case.md` (any other diagram it names folds under the loop), then the dates and the repo's record (status, started, updated, reviewed when there is one, repository, commits, first and last commit). No diagram's `source` line and no commit hash on a new-shape page (`docs/TONE.md` rule 7); they stay in the folder.
+3. **How it was built**: `[role].me` (row T2e: the one field of `[role]` a page shows), the `loop` from `diagrams/loop.json` drawn with its roles' names only (row T2e: each `job` stays in the file), the text of `case.md` (any other diagram it names folds under the loop), then the dates and the repo's record (status, started, updated, reviewed when there is one, repository, commits, first and last commit). No diagram's `source` line and no commit hash on a page (`docs/TONE.md` rule 7); they stay in the folder.
 4. **What changed along the way**: the two or three `[[changes]]`, each its title and its `text`.
 5. **What I took from it**: `[outcome].learned`, then `[outcome].next` under its own label, Next.
 
@@ -60,7 +60,7 @@ A project whose repos are private cannot be fetched (the workflow has no token).
 
 `lead_figure = "<name>"` in `case.toml` names a file of `diagrams/`. On the deep page that diagram shows open in How it was built, in the loop's place, and the loop folds under it. For a case where the structure is the work: a system's architecture. Without the key the loop leads, as before. `tools/check.py` fails a name with no file. Row P3: the brief of such a case shows the same diagram in its own cell after the shots, with 130 words more than the 300 for its labels and caption, and a height limit of 900 px at 412.
 
-## case.toml (the new shape)
+## case.toml
 
     id = "groovebox"            # equals the id in sources.toml
     name = "Groovebox"
@@ -70,7 +70,7 @@ A project whose repos are private cannot be fetched (the workflow has no token).
     why = "The opening passage, first person."   # at most 60 words and three sentences; copied from docs/NARRATIVE.md
                                                   # a new folder with no passage yet starts it "Not written yet": no
                                                   # page shows it, check.py warns why.pending (row A5)
-    summary = "..."             # optional in the new shape: the pages open on the result; if present, the page's
+    summary = "..."             # optional: the pages open on the result; if present, the page's
                                 # description tag (at most 25 words; above 40 fails)
     status = "building"         # live, building, closed
     started = 2026-11-22
@@ -82,10 +82,10 @@ A project whose repos are private cannot be fetched (the workflow has no token).
     live = "https://..."
 
     [role]
-    me = "..."                  # what I owned; at most 25 words; the one [role] field a new-shape page shows
-    ai = "..."                  # optional in the new shape (row T2e: the loop's names say what the models did)
-    stack = "..."               # optional in the new shape (row T2e), shown on no new-shape page
-    state = "..."               # optional in the new shape (status says it)
+    me = "..."                  # what I owned; at most 25 words; the one [role] field a page shows
+    ai = "..."                  # optional (row T2e: the loop's names say what the models did)
+    stack = "..."               # optional (row T2e), shown on no page
+    state = "..."               # optional (status says it)
 
     [outcome]
     result = "What it does for me now."       # at most 30 words; opens the brief and What I got
@@ -93,7 +93,7 @@ A project whose repos are private cannot be fetched (the workflow has no token).
     learned = "..."             # required; at most 40 words; about the subject or about building with AI, not about
                                 # himself (docs/TONE.md rule 2)
     next = "..."                # optional; a thing not yet done, said once, as a plan (docs/TONE.md rule 5)
-    # evidence and not_measured: read when an old folder keeps them, shown on no page
+    # evidence and not_measured: a folder may keep them; shown on no page
 
     [[stats]]                   # exactly four; the first shows on the home (row R9)
     value = "16"
@@ -110,7 +110,7 @@ A project whose repos are private cannot be fetched (the workflow has no token).
     title = "Export records live."
     text = "One or two sentences that end in what changed."   # at most 50 words
 
-    [shows]                     # optional in the new shape; the home's method tiles read it
+    [shows]                     # optional; the home's method tiles read it
     strategy = "..."
 
     [method]                    # this project's column of the method page's table (row M1)
@@ -125,9 +125,9 @@ A project whose repos are private cannot be fetched (the workflow has no token).
     [cleared]                   # every person named or quoted other than Pedro
     people = []
 
-`[[timeline]]`, `[[orchestration]]`, `[[checks]]` and `[[evidence]]` are optional in the new shape and shown on no page; what leaves the page stays in the project's repo (`portfolio/notes.md` and its own docs), and the page does not link it as proof.
+`[[timeline]]`, `[[orchestration]]`, `[[checks]]` and `[[evidence]]` are optional and shown on no page; what leaves the page stays in the project's repo (`portfolio/notes.md` and its own docs), and the page does not link it as proof.
 
-## case.md (the new shape)
+## case.md
 
 Markdown, no HTML, at most 250 words and at most six shots (each file counted once); above either `tools/check.py` warns, and above 1,500 words it fails. No fixed headings: it is the text of How it was built, and its shots.
 
@@ -143,7 +143,7 @@ Markdown, no HTML, at most 250 words and at most six shots (each file counted on
 
 ## diagrams/<name>.json
 
-Every diagram has `kind`, `caption` and `source` (what it was read from, and when). The new shape requires one `loop` named `loop` (How it was built, and an old brief's chain); every other diagram is optional (row T2e, Pedro's pick of 10 Dec 2026, P-diagrams: the loop only), and `ia`, if there is one, is a `sitemap`. On a new-shape page the loop is drawn with its roles' `who` only, as a chain; each `job` stays in the file. Write each `who` so it reads alone.
+Every diagram has `kind`, `caption` and `source` (what it was read from, and when). One `loop` named `loop` is required (How it was built); every other diagram is optional (row T2e, Pedro's pick of 10 Dec 2026, P-diagrams: the loop only), and `ia`, if there is one, is a `sitemap`. On a page the loop is drawn with its roles' `who` only, as a chain; each `job` stays in the file. Write each `who` so it reads alone.
 
     sitemap    {"root": {"label", "note"?, "state"?: live|planned|cut, "children"?: [...]}}
     decision   {"tree": {"ask", "yes": node, "no": node}}   a node is another question or {"end", "note"?}
@@ -161,9 +161,3 @@ PNG or JPG, at most 1440 px wide and 300 KB. Phone screens at 720 px wide. A moc
 ## notes.md
 
 Dated lines a build chat adds when a session produced a decision worth telling. Not published. The design chat turns them into `case.md`, the calls and the changes of course.
-
-## The old shape (until the folder's T3 row lands)
-
-What an old folder holds and how the pages read it since row T2b. `tools/check.py` keeps the old rules for it: every key below required, 6 to 12 `[[decisions]]` with at least two `verdict = "needs work"` and exactly three `key = true`, each with `title`, `key`, `verdict` (held, needs work), `section` (a `## ` heading of `case.md`), `what`, `tradeoff`, `evidence` and `insight`; a key decision's `what` at most 25 words and `tradeoff` 20; `summary` at most 25 words (above 40 fails); `[role]` me, ai, stack, state; `[outcome]` result, evidence, `not_measured` (required, and "nothing" is not an answer; at most 30 words) and next; at least one `[[timeline]]` entry, two `[[orchestration]]` (role, model, why), one `[[checks]]` (name, what), the `[[evidence]]` trail (label, url) and `[shows]` (strategy, product, design, ai, planning, delivery). `case.md` has the fixed headings Problem, Strategy, Product, Leadership, Orchestration, Where it went wrong, in that order, up to two extra `##` sections after Strategy; a decision diagram in Strategy, the sitemap `ia` in Product, the `loop` in Orchestration; at most 1,500 words.
-
-The pages show an old folder in the same five parts (row T2b): the head keeps `summary` under `why`; What I got is What it is, `result` and its Product section; The calls that shaped it are four of its decisions (the three key ones and the first other), each its title and `what`; How it was built is `[role]`, the dates and the record, then its Problem, Strategy, Leadership, Orchestration (with the `[[orchestration]]` table and the `[[checks]]`) and extra sections, each under its own title; its "Where it went wrong" is shown under What changed along the way; it has no What I took from it (it has no `learned`, and its `next` alone is a plan, shown on no page). The brief keeps the stamp (the first key call's title round the ring, Key in the middle), `summary`, Who did what (`[role].me` and the loop's chain under FIG. 01) and ends on What I got (`result`); each key call shows its title and `what`. Shown on no page: every `verdict`, `tradeoff`, `evidence`, `insight` and `section`, the decisions past the four, `[outcome]` evidence, `not_measured` and `next`, `[[timeline]]`, `[[evidence]]`, and `[shows]` (the home's tiles only).

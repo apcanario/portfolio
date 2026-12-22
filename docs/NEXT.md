@@ -4,4 +4,5 @@ Paste:
   Read AGENTS.md. Work the next open bundle of docs/BACKLOG.md.
 Notes:
 - `test_the_five_passages_of_narrative_md` is red: one passage of docs/NARRATIVE.md has 63 words (ceiling 60). Pedro's text.
-- Lean clean-up, after the restructure run: rows LR1 to LR3 of docs/BACKLOG.md (`docs/lean-report.md`). LR1 and LR3 need Pedro's word.
+- Rows LR1 to LR3 (lean clean-up) are built: branch `restructure/H3`, pull request open. It needs a fresh reader before the merge, which deploys. Place: C-cloud | Model: Opus 5.5, a session that did not build it.
+- `tests/test_fetch.py` fails now and then on `main` too: it leaks a socket, and Python's warning lands in the text one test reads.

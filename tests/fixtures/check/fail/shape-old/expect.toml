@@ -1,0 +1,5 @@
+# Row LR1: the good folder as it stood in the shape before 10 Dec 2026: one finding, which says what to do.
+rule = "shape.old"
+file = "case.toml"
+line = 1
+level = "error"

@@ -8,7 +8,6 @@ import functools
 import html
 import http.server
 import json
-import os
 import pathlib
 import re
 import shutil
@@ -24,14 +23,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from _old import OLD, OLD_CASES, OLD_SITE  # noqa: E402  (row T4: the old shape is tested on a fixture)
 import coverage  # noqa: E402
 import viz  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
 # row A5: the folders with a written passage; a new folder's placeholder `why` is shown on no page
 WHY_CASES = [c for c in CASES if not build.why_pending(tomllib.loads((ROOT / "content" / c / "case.toml").read_text(encoding="utf-8")).get("why"))]
-OLD_WHY_CASES = [c for c in OLD_CASES if not build.why_pending(tomllib.loads((OLD / "content" / c / "case.toml").read_text(encoding="utf-8")).get("why"))]
 
 
 def built(root=ROOT):
@@ -41,47 +38,55 @@ def built(root=ROOT):
     return tmp, out
 
 
-# ---------------------------------------------------------------- the opening passage (row N2)
-
-def passages(root=ROOT):
-    """{id: passage} from docs/NARRATIVE.md, as written there (row N2: copied, never reworded)."""
-    md = (root / "docs" / "NARRATIVE.md").read_text(encoding="utf-8")
-    return dict(re.findall(r"^\*\*([\w-]+)\*\*[^\n]*\n\n> ([^\n]+)$", md, re.M))
+PILOT = ROOT / "tests" / "fixtures" / "pilot" / "content" / "groovebox"
 
 
-def cut_to(text, n):
-    """`text` up to the end of its n-th word, as tools/check.py counts words (the limit N3 brings `summary` to)."""
-    found = list(re.finditer(r"[\w’'\-]+", text))
-    return text if len(found) <= n else text[:found[n - 1].end()]
-
-
-def patched_root(tmp, summary_words=None, base=ROOT):
-    """A copy of the build's inputs under `tmp` (content/, design/, templates/, site.toml, cv.toml) with only `why`
-    of each folder replaced by its passage of docs/NARRATIVE.md, byte for byte; with `summary_words`, each `summary`
-    cut to that many words too. The repo's content/ is not touched."""
-    root = pathlib.Path(tmp) / "patched"
+def pilot_root(tmp):
+    """A copy of the build's inputs under `tmp` with content/groovebox/ replaced by the pilot fixture
+    (docs/archive/2026-12-10-groovebox-pilot.md), whose words do not move: what is measured in pixels or words is
+    measured on it. The habits and lessons of site.toml that quote today's groovebox are left out. The repo's content/ is
+    not touched."""
+    root = pathlib.Path(tmp) / "pilot"
     for name in ("content", "design", "templates"):
-        shutil.copytree(base / name, root / name)
-    for name in ("site.toml", "cv.toml"):
-        if (base / name).exists():
-            shutil.copyfile(base / name, root / name)
-    for pid, text in passages(base).items():
-        f = root / "content" / pid / "case.toml"
-        raw = f.read_text(encoding="utf-8")
-        raw, n = re.subn(r'^why = "[^"\n]*"$', lambda m: "why = " + json.dumps(text, ensure_ascii=False), raw,
-                         count=1, flags=re.M)
-        assert n == 1, pid
-        case = tomllib.loads(raw)
-        if summary_words:
-            short = cut_to(case["summary"], summary_words)
-            raw = raw.replace("summary = " + json.dumps(case["summary"], ensure_ascii=False),
-                              "summary = " + json.dumps(short, ensure_ascii=False), 1)
-            case = tomllib.loads(raw)
-            assert case["summary"] == short, pid
-        assert case["why"] == text, pid
-        f.write_text(raw, encoding="utf-8")
+        shutil.copytree(ROOT / name, root / name)
+    if (ROOT / "cv.toml").exists():
+        shutil.copyfile(ROOT / "cv.toml", root / "cv.toml")
+    site = (ROOT / "site.toml").read_text(encoding="utf-8")
+    site = re.sub(r'(?ms)^\[\[habits\]\]\n(?:(?!^\[).)*?^from = "groovebox / .*?(?=^\[|\Z)', "", site)
+    site = re.sub(r'(?m)^ *\{.*from = "groovebox / .*\n', "", site)
+    (root / "site.toml").write_text(site, encoding="utf-8")
+    shutil.rmtree(root / "content" / "groovebox", ignore_errors=True)
+    shutil.copytree(PILOT, root / "content" / "groovebox")
     return root
 
+
+def build_pilot(root, out):
+    """The site without the home's terrain, which takes minutes to lay out for a set of projects the cache does not
+    hold; nothing of the home is read or measured there."""
+    import topo
+    with mock.patch.object(topo, "home_terrain", lambda projects: ""):
+        build.build(root=root, out=out)
+
+
+def build_squares(tmp, out):
+    """The site with every case in site.toml's `featured`, so the home sets each as a row and a square (rows R9, R10):
+    five across, as many rows as they need. The terrain is the real home's, already in the cache."""
+    import topo
+    root = pathlib.Path(tmp) / "squares"
+    for name in ("content", "design", "templates"):
+        shutil.copytree(ROOT / name, root / name)
+    for name in ("site.toml", "cv.toml"):
+        if (ROOT / name).exists():
+            shutil.copyfile(ROOT / name, root / name)
+    text, n = re.subn(r"(?m)^featured = \[.*?\]", "featured = " + json.dumps(CASES), (root / "site.toml").read_text(encoding="utf-8"))
+    assert n == 1
+    (root / "site.toml").write_text(text, encoding="utf-8")
+    real = topo.home_terrain(build.terrain_input(build.load_projects(ROOT / "content", build.load_toml(ROOT / "site.toml"))))
+    with mock.patch.object(topo, "home_terrain", lambda projects: real):
+        build.build(root=root, out=out)
+
+
+# ---------------------------------------------------------------- the opening passage (row N2)
 
 def text_of(fragment):
     """What a reader is shown of an HTML fragment, normalised: an SVG's title and desc left out."""
@@ -91,127 +96,85 @@ def text_of(fragment):
 
 
 class Passage(unittest.TestCase):
-    """Row N2: `why` is the first text under the name, above `summary`, on the brief and in the deep page's head; the
+    """Row N2: `why` is the first text under the name, above the result, on the brief and in the deep page's head; the
     deep page's lead list keeps What it is and drops Why, so no `why` shows twice on a page; home, method, about and
-    CV show no `why`. On the folders as they are (the old one sentence, shown in the same place) and on a copy with
-    the five passages of docs/NARRATIVE.md patched in. The brief's word ceiling is 360 (320 before)."""
+    CV show no `why`."""
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.out = built(OLD)
-        cls.ptmp = tempfile.TemporaryDirectory()
-        cls.proot = patched_root(cls.ptmp.name, base=OLD)
-        cls.pout = pathlib.Path(cls.ptmp.name) / "site"
-        build.build(root=cls.proot, out=cls.pout)
-        cls.stmp = tempfile.TemporaryDirectory()
-        cls.sroot = patched_root(cls.stmp.name, summary_words=25, base=OLD)
-        cls.sout = pathlib.Path(cls.stmp.name) / "site"
-        build.build(root=cls.sroot, out=cls.sout)
+        cls.tmp, cls.out = built()
+        cls.cases = {pid: tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")) for pid in WHY_CASES}
 
     @classmethod
     def tearDownClass(cls):
-        for t in (cls.tmp, cls.ptmp, cls.stmp):
-            t.cleanup()
-
-    def sites(self):
-        return (("as they are", OLD, self.out), ("passages in", self.proot, self.pout))
-
-    def test_the_passages_are_read_as_written(self):
-        got = passages(OLD)
-        self.assertEqual(sorted(got), OLD_WHY_CASES)
-        for pid, text in got.items():
-            case = tomllib.loads((self.proot / "content" / pid / "case.toml").read_text(encoding="utf-8"))
-            self.assertEqual(case["why"], text, pid)
-            self.assertIn(f"> {text}\n", (OLD / "docs" / "NARRATIVE.md").read_text(encoding="utf-8"))
-        self.assertTrue(all(len(re.findall(r"[\w’'\-]+", t)) > 30 for t in got.values()))   # the passages, not a line
+        cls.tmp.cleanup()
 
     def test_why_leads_both_pages(self):
-        for label, root, out in self.sites():
-            for pid in OLD_WHY_CASES:
-                case = tomllib.loads((root / "content" / pid / "case.toml").read_text(encoding="utf-8"))
-                why = f'<p class="why">{build.inline(case["why"])}</p>'
-                summary = f'<p class="summary">{build.inline(case["summary"])}</p>'
-                brief = (out / "work" / pid / "index.html").read_text(encoding="utf-8")
-                sheet = brief[brief.index('id="brief"'):]
-                head = re.search(r'<section class="cell c-head">.*?</section>', sheet, re.S).group(0)
-                cell = re.search(r'<section class="cell c-summary">(.*?)</section>', sheet, re.S).group(1)
-                self.assertLess(sheet.index("</h1>"), sheet.index(why), f"{label} {pid}")
-                self.assertLess(sheet.index(why), sheet.index(summary), f"{label} {pid}")
-                self.assertNotIn('class="why"', head, f"{label} {pid}")
-                # the first text after the name: only the stamp (a drawing) comes between them
-                between = re.sub(r"<svg.*?</svg>", "", cell[:cell.index(why)], flags=re.S)
-                self.assertEqual(text_of(between), "", f"{label} {pid}")
-                deep = (out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
-                top = re.search(r'<section class="band deep-head" id="top">.*?</section>', deep, re.S).group(0)
-                self.assertRegex(top, r"</h1>\s*" + re.escape(why) + r"\s*" + re.escape(summary), f"{label} {pid}")
-                lead = re.search(r'<dl class="lead">(.*?)</dl>', deep, re.S).group(1)
-                self.assertEqual(re.findall(r"<dt>([^<]*)</dt>", lead), ["What it is"], f"{label} {pid}")
+        self.assertTrue(WHY_CASES)
+        for pid, case in self.cases.items():
+            why = f'<p class="why">{build.inline(case["why"])}</p>'
+            result = f'<p class="result">{build.inline(case["outcome"]["result"])}</p>'
+            brief = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
+            sheet = brief[brief.index('id="brief"'):]
+            head = re.search(r'<section class="cell c-head">.*?</section>', sheet, re.S).group(0)
+            cell = re.search(r'<section class="cell c-summary">(.*?)</section>', sheet, re.S).group(1)
+            self.assertLess(sheet.index("</h1>"), sheet.index(why), pid)
+            self.assertLess(sheet.index(why), sheet.index(result), pid)
+            self.assertNotIn('class="why"', head, pid)
+            self.assertEqual(text_of(cell[:cell.index(why)]), "", pid)   # the first text after the name
+            deep = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
+            top = re.search(r'<section class="band deep-head" id="top">.*?</section>', deep, re.S).group(0)
+            self.assertRegex(top, r"</h1>\s*" + re.escape(why) + r'\s*<ul class="stats">', pid)
+            lead = re.search(r'<dl class="lead">(.*?)</dl>', deep, re.S).group(1)
+            self.assertEqual(re.findall(r"<dt>([^<]*)</dt>", lead), ["What it is"], pid)
 
     def test_no_why_shows_twice(self):
         """No `why` text appears twice on a page: once on the brief, once on the deep page (its head), on no other."""
-        for label, root, out in self.sites():
-            others = {name: text_of((out / name / "index.html").read_text(encoding="utf-8"))
-                      for name in ("", "method", "about", "cv")}
-            for pid in OLD_WHY_CASES:
-                case = tomllib.loads((root / "content" / pid / "case.toml").read_text(encoding="utf-8"))
-                w = coverage.plain(case["why"])
-                for rel in ("index.html", "deep/index.html"):
-                    text = text_of((out / "work" / pid / rel).read_text(encoding="utf-8"))
-                    self.assertEqual(text.count(w), 1, f"{label} {pid} {rel}")
-                for name, text in others.items():
-                    self.assertNotIn(w, text, f"{label} {pid}: shown on /{name}")
-
-    def test_the_other_pages_do_not_change(self):
-        """Home, method, about and CV are built the same with the passages in as without them."""
-        for name in ("", "method", "about", "cv"):
-            a = (self.out / name / "index.html").read_text(encoding="utf-8")
-            b = (self.pout / name / "index.html").read_text(encoding="utf-8")
-            self.assertEqual(a, b, f"/{name}")
+        others = {name: text_of((self.out / name / "index.html").read_text(encoding="utf-8"))
+                  for name in ("", "method", "about", "cv")}
+        for pid, case in self.cases.items():
+            w = coverage.plain(case["why"])
+            for rel in ("index.html", "deep/index.html"):
+                text = text_of((self.out / "work" / pid / rel).read_text(encoding="utf-8"))
+                self.assertEqual(text.count(w), 1, f"{pid} {rel}")
+            for name, text in others.items():
+                self.assertNotIn(w, text, f"{pid}: shown on /{name}")
 
     def test_a_folder_without_why_shows_no_empty_passage(self):
         p = {"id": "x", "case": {"name": "x", "why": "  "}}
         self.assertEqual(build.case_common(p, {})["why"], "")
 
     def test_coverage_finds_why_on_both_pages(self):
-        for label, root, out in self.sites():
-            rows = [r for r in coverage.coverage(root, out)]
-            self.assertEqual([r for r in rows if r[2] == "MISSING"], [], label)
-            for pid in OLD_WHY_CASES:
-                self.assertIn((pid, "why", "shown", "brief and deep head"), rows, f"{label} {pid}")
+        rows = coverage.coverage(ROOT, self.out)
+        for pid in WHY_CASES:
+            self.assertIn((pid, "why", "shown", "brief and deep head"), rows, pid)
         # spoiled: the passage dropped from the brief, then from the deep head
-        site = pathlib.Path(self.ptmp.name) / "spoiled"
-        shutil.copytree(self.pout, site)
-        f = site / "work" / "rstr" / "index.html"
-        f.write_text(re.sub(r'<p class="why">.*?</p>', "", f.read_text(encoding="utf-8"), flags=re.S), encoding="utf-8")
-        missing = {(r[0], r[1]) for r in coverage.coverage(self.proot, site) if r[2] == "MISSING"}
-        self.assertEqual(missing, {("rstr", "why")})
-        shutil.copytree(self.pout / "work" / "rstr", site / "work" / "rstr", dirs_exist_ok=True)   # the brief back
-        f = site / "work" / "rstr" / "deep" / "index.html"
-        f.write_text(re.sub(r'<p class="why">.*?</p>', "", f.read_text(encoding="utf-8"), flags=re.S), encoding="utf-8")
-        missing = {(r[0], r[1]) for r in coverage.coverage(self.proot, site) if r[2] == "MISSING"}
-        self.assertEqual(missing, {("rstr", "why")})
-
-    def test_the_word_ceiling(self):
-        """The ceiling is 360 words read from the folder (PLAN §7, row N2), and it holds with the five passages in once
-        `summary` is at its limit of 25 words (row N3). With `summary` as it is today the counts go to stderr: the
-        ceiling is not asserted on them (rstr's 40-word summary takes it past)."""
-        self.assertEqual(coverage.SHEET_MAX_WORDS, 360)
-        counts = coverage.brief_words(self.sroot, self.sout)
-        self.assertEqual(set(counts), set(OLD_CASES))
-        for pid, n in counts.items():
-            self.assertLessEqual(n, coverage.SHEET_MAX_WORDS, f"{pid}: {n} words with the passage in")
-        today = coverage.brief_words(self.proot, self.pout)
-        sys.stderr.write("\nBrief words with the passages in (ceiling %d): summary at 25 words %s; summary as it is %s\n" % (
-            coverage.SHEET_MAX_WORDS, counts, today))
-        for pid in OLD_WHY_CASES:   # cutting `summary` only takes words away
-            self.assertLessEqual(counts[pid], today[pid])
+        pid = WHY_CASES[0]
+        for rel in ("index.html", "deep/index.html"):
+            site = pathlib.Path(self.tmp.name) / rel.replace("/", "-")
+            shutil.copytree(self.out, site)
+            f = site / "work" / pid / rel
+            f.write_text(re.sub(r'<p class="why">.*?</p>', "", f.read_text(encoding="utf-8"), flags=re.S), encoding="utf-8")
+            missing = {(r[0], r[1]) for r in coverage.coverage(ROOT, site) if r[2] == "MISSING"}
+            self.assertEqual(missing, {(pid, "why")}, rel)
 
 
 class Coverage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.out = built(OLD)
-        cls.rows = coverage.coverage(OLD, cls.out)
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = pilot_root(cls.tmp.name)
+        # one more fixture folder: every kept field and every diagram kind (tests/fixtures/check)
+        good = cls.root / "content" / "good"
+        shutil.copytree(ROOT / "tests" / "fixtures" / "check" / "good", good)
+        shutil.copyfile(ROOT / "tests" / "fixtures" / "check" / "pass" / "kept-fields" / "case.toml", good / "case.toml")
+        with (good / "case.md").open("a", encoding="utf-8") as fh:   # every diagram named, so the page shows it folded
+            fh.write("".join(f"\n```diagram\n{f.stem}\n```\n" for f in sorted((good / "diagrams").glob("*.json"))
+                             if f.stem != "loop"))
+        cls.out = pathlib.Path(cls.tmp.name) / "site"
+        build_pilot(cls.root, cls.out)
+        cls.rows = coverage.coverage(cls.root, cls.out)
+        cls.ids = sorted(d.name for d in (cls.root / "content").iterdir() if (d / "case.toml").exists())
 
     @classmethod
     def tearDownClass(cls):
@@ -222,15 +185,13 @@ class Coverage(unittest.TestCase):
         self.assertEqual(missing, [], "\n".join(f"{r[0]} {r[1]}: {r[3]}" for r in missing))
 
     def test_every_folder_is_covered(self):
-        self.assertTrue(OLD_CASES)
-        self.assertEqual(sorted({r[0] for r in self.rows}), OLD_CASES)
-        for pid in OLD_CASES:
+        self.assertEqual(sorted({r[0] for r in self.rows}), self.ids)
+        for pid in self.ids:
             fields = {r[1] for r in self.rows if r[0] == pid}
-            for must in ("summary", "role.me", "outcome.not_measured", "shows.delivery", "facts.commits"):
-                self.assertTrue(must in fields or (must == "summary" and "method.summary" in fields), f"{pid} {must}")
+            for must in ("role.me", "outcome.result", "outcome.learned", "facts.commits", "case.md (text)", "case.md (shots)"):
+                self.assertIn(must, fields, pid)
             self.assertTrue(any(f.startswith("diagrams/") for f in fields), pid)
             self.assertTrue(any(f.startswith("shots/") for f in fields), pid)
-            self.assertTrue(any(f.startswith("case.md ## ") for f in fields), pid)
 
     def test_not_shown_only_from_the_list(self):
         for pid, field, status, note in self.rows:
@@ -240,85 +201,47 @@ class Coverage(unittest.TestCase):
     def test_a_dropped_field_is_caught(self):
         """The check itself: a page that loses its role, a call, a story paragraph, What I took from it or a diagram
         fails, and so does a folded figure whose summary is gone (row R8)."""
-        site = pathlib.Path(self.tmp.name) / "broken"
-        shutil.copytree(self.out, site)
-        brief = site / "work" / "rlx" / "index.html"
-        text = brief.read_text(encoding="utf-8")
-        text = re.sub(r'<p class="me">.*?</p>', "", text, flags=re.S)
-        brief.write_text(text, encoding="utf-8")
-        deep = site / "work" / "rlx" / "deep" / "index.html"
-        text = deep.read_text(encoding="utf-8")
-        text = re.sub(r'<dl class="role">.*?</dl>', "", text, flags=re.S)
-        text = re.sub(r'<figure class="diagram" id="fig-ia".*?</figure>', "", text, flags=re.S)
-        case = tomllib.loads((OLD / "content" / "rlx" / "case.toml").read_text(encoding="utf-8"))
-        n, d = build.calls(case)[-1]
+        def missing(pid, edits):
+            site = pathlib.Path(self.tmp.name) / "broken"
+            shutil.rmtree(site, ignore_errors=True)
+            shutil.copytree(self.out, site)
+            for rel, pattern, put in edits:
+                f = site / "work" / pid / rel
+                text, n = re.subn(pattern, put, f.read_text(encoding="utf-8"), count=1, flags=re.S)
+                self.assertEqual(n, 1, pattern)
+                f.write_text(text, encoding="utf-8")
+            return {r[1] for r in coverage.coverage(self.root, site) if r[0] == pid and r[2] == "MISSING"}
+        deep, case = "deep/index.html", tomllib.loads((PILOT / "case.toml").read_text(encoding="utf-8"))
+        n, _ = build.calls(case)[-1]
         did = build.decision_id(case["decisions"], n)
-        text = re.sub(rf'<article class="decision call" id="{did}">.*?</article>', "", text, flags=re.S)
-        deep.write_text(text, encoding="utf-8")
-        missing = {r[1] for r in coverage.coverage(OLD, site) if r[0] == "rlx" and r[2] == "MISSING"}
-        self.assertIn("role.me", missing)
-        self.assertIn("role.ai", missing)             # How it was built opens on [role]
-        self.assertIn("diagrams/ia.json", missing)
-        self.assertIn(f"decisions[{n}].title", missing)
+        for edit, field in (((deep, r'<dl class="role">.*?</dl>', ""), "role.me"),
+                            ((deep, r'<figure class="diagram" id="fig-loop".*?</figure>', ""), "diagrams/loop.json"),
+                            ((deep, rf'<article class="decision call" id="{did}">.*?</article>', ""), f"decisions[{n}].title"),
+                            ((deep, r'<article class="decision change">.*?</article>', ""), "changes[0].text"),
+                            ((deep, r'<p class="learned">.*?</p>', ""), "outcome.learned"),
+                            (("index.html", r'<p class="learned">.*?</p>', ""), "outcome.learned"),
+                            (("index.html", r'<p class="result">.*?</p>', ""), "outcome.result"),
+                            ((deep, r"Four files in the repo", ""), "case.md (text)")):
+            with self.subTest(field=field, page=edit[0]):
+                self.assertIn(field, missing("groovebox", [edit]))
         # a folded figure whose summary is gone: its caption's first sentence is nowhere, so the figure is missing
-        gb = site / "work" / "groovebox" / "deep" / "index.html"
-        g = gb.read_text(encoding="utf-8")
-        g = re.sub(r'(<details class="fold" id="fig-fx-cap"[^>]*>)<summary>.*?</summary>', r"\1", g, flags=re.S)
-        gb.write_text(g, encoding="utf-8")
-        missing = {r[1] for r in coverage.coverage(OLD, site) if r[0] == "groovebox" and r[2] == "MISSING"}
-        self.assertEqual(missing, {"diagrams/fx-cap.json"})
+        self.assertEqual(missing("good", [(deep, r'(<details class="fold" id="fig-gate"[^>]*>)<summary>.*?</summary>', r"\1")]),
+                         {"diagrams/gate.json"})
 
     def test_what_left_the_page_is_listed_with_its_reason(self):
-        """Row T2b: an old folder's verdicts, evidence, trade-offs, insights, not_measured, timeline, [shows] and
-        evidence trail are each `not shown` with the reason, and so is every decision past the four calls."""
-        for pid in OLD_CASES:
-            rows = {r[1]: r for r in self.rows if r[0] == pid}
-            case = tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))
-            shown = {n for n, _ in build.calls(case)}
-            for n in range(len(case["decisions"])):
-                for k in ("verdict", "evidence", "tradeoff", "insight"):
-                    self.assertEqual(rows[f"decisions[{n}].{k}"][2], "not shown", f"{pid} {n} {k}")
-                self.assertEqual(rows[f"decisions[{n}].title"][2], "shown" if n in shown else "not shown", f"{pid} {n}")
-            for f in ("outcome.not_measured", "outcome.evidence", "outcome.next", "timeline[0].text", "evidence[0].url",
-                      "shows.ai"):
-                if f in rows:
-                    self.assertEqual(rows[f][2], "not shown", f"{pid} {f}")
+        """Row T2b: the verdicts, evidence, trade-offs, insights, not_measured, timeline, [shows] and evidence trail a
+        folder keeps are each `not shown` with the reason."""
+        rows = {r[1]: r for r in self.rows if r[0] == "good"}
+        for f in ("summary", "role.ai", "outcome.not_measured", "outcome.evidence", "timeline[0].text", "evidence[0].url",
+                  "orchestration[0].model", "checks[0].what", "shows.ai",
+                  *(f"decisions[1].{k}" for k in ("verdict", "section", "what", "tradeoff", "evidence", "insight"))):
+            self.assertEqual(rows[f][2], "not shown", f)
+        for n in range(4):
+            self.assertEqual(rows[f"decisions[{n}].title"][2], "shown", n)
 
-    def test_the_chain_is_counted(self):
-        """Row R6: coverage.py reads the labels of the brief's chain, a row of its own (every role's who, in order);
-        a role dropped from the drawing is missing. Row T2b took the verdict bar and the timeline off the pages."""
-        site = pathlib.Path(self.tmp.name) / "drawn"
-        shutil.copytree(self.out, site)
-        rows = {(r[1], r[3]): r[2] for r in coverage.coverage(OLD, site) if r[0] == "rstr"}
-        self.assertEqual(rows[("drawing: the loop's chain", "brief svg.viz-chain")], "shown")
-        self.assertFalse(any(f in ("drawing: the verdict bar", "drawing: the timeline") for f, _ in rows))
-        brief = site / "work" / "rstr" / "index.html"
-        b = brief.read_text(encoding="utf-8")
-        brief.write_text(re.sub(r'(<svg class="viz viz-loop viz-brief viz-chain viz-1".*?)<g class="box">.*?</g>', r"\1",
-                                b, count=1, flags=re.S), encoding="utf-8")
-        missing = {r[1] for r in coverage.coverage(OLD, site) if r[0] == "rstr" and r[2] == "MISSING"}
-        self.assertIn("drawing: the loop's chain", missing)
-
-    def test_the_chain_only_when_the_brief_draws_the_loop(self):
-        """Row R6 fix: build.brief_diagram_name falls back to another kind when the loop's phone drawing is wider
-        than viz.NARROW; the brief then draws no chain and coverage.py asks for none. Fallback case: every loop
-        reported wider than NARROW, the site built so; passing: no chain row and nothing missing; failing: the same
-        site read as if the brief drew the loop, where the chain is missing."""
-        real = build.phone_width
-        wide = lambda svg: viz.NARROW + 40 if "viz-loop" in svg else real(svg)   # noqa: E731
-        with mock.patch.object(build, "phone_width", wide):
-            tmp, out = built(OLD)
-            try:
-                self.assertTrue(all(coverage.brief_name(OLD / "content" / pid) != "loop" for pid in OLD_CASES))
-                rows = coverage.coverage(OLD, out)
-                self.assertFalse(any(r[1] == "drawing: the loop's chain" for r in rows))
-                self.assertEqual([r for r in rows if r[2] == "MISSING"], [])
-                with mock.patch.object(coverage, "brief_name", lambda folder: "loop"):
-                    missing = {(r[0], r[1]) for r in coverage.coverage(OLD, out) if r[2] == "MISSING"}
-                self.assertEqual({pid for pid, f in missing if f == "drawing: the loop's chain"}, set(OLD_CASES))
-            finally:
-                tmp.cleanup()
-        self.assertTrue(all(coverage.brief_name(OLD / "content" / pid) == "loop" for pid in OLD_CASES))
+    def test_a_decision_past_the_four_calls_is_not_shown(self):
+        case = {"decisions": [{"title": str(n), "key": n > 2} for n in range(6)]}
+        self.assertEqual([n for n in range(6) if coverage.call_reason(f"decisions[{n}].title", case)], [1, 2])
 
     def test_a_field_drawn_in_pieces_is_found_in_the_drawing(self):
         """A label broken between characters over two <text> lines is not in the page's text as written; check_field
@@ -467,22 +390,22 @@ class Provenance(unittest.TestCase):
 class Pages(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.out = built(OLD)
+        cls.tmp, cls.out = built()
         cls.home = (cls.out / "index.html").read_text(encoding="utf-8")
-        cls.site = tomllib.loads((OLD / "site.toml").read_text(encoding="utf-8"))
+        cls.site = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def test_home_counts_and_totals_come_from_the_data(self):
-        dirs = [d for d in (OLD / "content").iterdir() if d.is_dir()]
+        dirs = [d for d in (ROOT / "content").iterdir() if d.is_dir()]
         facts = [json.loads((d / "facts.json").read_text(encoding="utf-8")) for d in dirs if (d / "facts.json").exists()]
-        decisions = [x for pid in OLD_CASES for x in tomllib.loads(
-            (OLD / "content" / pid / "case.toml").read_text(encoding="utf-8")).get("decisions", [])]
+        decisions = [x for pid in CASES for x in tomllib.loads(
+            (ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")).get("decisions", [])]
         totals = dict((w, int(n)) for n, w in re.findall(r'<li><span class="value">(\d+)</span> ([a-z ]+)</li>', self.home))
         self.assertEqual(totals["projects"], len(dirs))
-        self.assertEqual(totals["case studies"], len(OLD_CASES))
+        self.assertEqual(totals["case studies"], len(CASES))
         self.assertEqual(totals["commits"], sum(f["commits"] for f in facts))
         # row T2b: no verdict on any page, so no count of decisions held or needing work
         self.assertEqual(set(totals), {"projects", "case studies", "commits"})
@@ -490,13 +413,13 @@ class Pages(unittest.TestCase):
         self.assertIn(f'<span class="big count">{len(dirs):02d}</span>', self.home)
 
     def test_home_rows_codes_and_first_stat(self):
-        shown = [p["id"] for p in build.load_projects(OLD / "content", self.site)]   # featured, then the rest
+        shown = [p["id"] for p in build.load_projects(ROOT / "content", self.site)]   # featured, then the rest
         for pid in self.site["featured"]:
             row = re.search(rf'<li class="project[^"]*" id="p-{re.escape(pid)}">(.*?)</li>', self.home, re.S).group(1)
             n = shown.index(pid) + 1
             self.assertIn(f'<span class="code">{n:02d} / {len(shown):02d}</span>', row)
-            if pid in OLD_CASES:
-                case = tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))
+            if pid in CASES:
+                case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
                 self.assertIn(f'href="work/{pid}/"', row)
                 self.assertIn(build.inline(case["stats"][0]["label"]), row)
                 self.assertNotIn(build.inline(case["stats"][1]["label"]), row)
@@ -504,16 +427,16 @@ class Pages(unittest.TestCase):
             else:
                 self.assertNotIn('href="work/', row)
                 self.assertIn("No case study yet", row)
-                facts = json.loads((OLD / "content" / pid / "facts.json").read_text(encoding="utf-8"))
+                facts = json.loads((ROOT / "content" / pid / "facts.json").read_text(encoding="utf-8"))
                 self.assertIn(f'<span class="value">{facts["commits"]}</span>', row)
 
     def test_home_row_shows_five_things_in_one_link_to_the_brief(self):
         """Row R9: a project's row is code, name, kind, its `line` and its first stat (value and label), nothing else
         from the folder, in one link, to the brief: no second link, none to the deep page. Source order: code, kind,
         name, line, stat, the order a phone shows them, so a screen reader reads the row as it is seen."""
-        for pid in OLD_CASES:
+        for pid in CASES:
             row = re.search(rf'<li class="project[^"]*" id="p-{re.escape(pid)}">(.*?)</li>', self.home, re.S).group(1)
-            case = tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))
+            case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             live = (case.get("links") or {}).get("live")   # row S2: a second link, to the app itself, when stated
             self.assertEqual(re.findall(r'<a\b[^>]*href="([^"]*)"', row), [f"work/{pid}/"] + ([live] if live else []), pid)
             self.assertNotIn("deep/", row, pid)
@@ -541,9 +464,9 @@ class Pages(unittest.TestCase):
 
     def test_case_pages_have_title_description_share_and_canonical(self):
         base = self.site["url"]
-        for pid in OLD_CASES:
+        for pid in CASES:
             found = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)',
-                               (OLD / "content" / pid / "case.md").read_text(encoding="utf-8"))
+                               (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8"))
             first = next((f for f in found if not re.match(r"(m|v1)-", f.split("/")[-1])), found[0])
             for rel, path in (("index.html", f"work/{pid}/"), ("deep/index.html", f"work/{pid}/deep/")):
                 page = (self.out / "work" / pid / rel).read_text(encoding="utf-8")
@@ -553,41 +476,6 @@ class Pages(unittest.TestCase):
                 self.assertEqual(img, f"{base}work/{pid}/{first}")   # both pages share the brief's first shot
                 self.assertNotRegex(img, r"/(m|v1)-[^/]+$", pid)
 
-    def test_case_order_brief_story_review_outcome_shows(self):
-        """Row T2b: the deep page is its head and contents, then the five parts in order; an old folder's Product
-        under What I got, its other sections under How it was built (Orchestration with the loop, then its table and
-        its checks), its "Where it went wrong" as What changed along the way."""
-        for pid in OLD_CASES:
-            page = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
-            ids = ["top", "contents", "what-i-got", "s-product", "calls", "how-it-was-built", "s-problem",
-                   "s-strategy", "s-leadership", "s-orchestration", "what-changed"]
-            pos = [page.index(f'id="{i}"') for i in ids]
-            self.assertEqual(pos, sorted(pos), pid)
-            orch = page[page.index('id="s-orchestration"'):page.index('id="what-changed"')]
-            self.assertIn('id="fig-loop"', orch)
-            role = orch.rindex("<th>Role</th>")
-            self.assertLess(orch.rindex('id="fig-loop"'), role, pid)
-            self.assertLess(role, orch.index('id="checks"'), pid)
-            self.assertNotIn('id="s-where-it-went-wrong"', page, pid)
-            # row T2b review: an old folder has no learned, so no What I took from it (its next alone is a plan)
-            self.assertNotIn('id="what-i-took"', page, pid)
-
-    def test_stamp_carries_the_first_key_call(self):
-        """Row T2b: an old brief's stamp is its first key call's title round the ring and the word Key in the middle,
-        never a verdict; a new-shape brief has none."""
-        for pid in OLD_CASES:
-            page = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
-            case = tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))
-            key = [d["title"] for d in case["decisions"] if d.get("key")]
-            m = re.search(r'<svg class="stamp".*?<textPath[^>]*>([^<]+)</textPath>.*?<text class="m"[^>]*>([^<]+)</text>',
-                          page, re.S)
-            if build.new_shape(case) or len(key[0]) + 3 > build.STAMP_RING:
-                self.assertIsNone(m, pid)
-                continue
-            self.assertEqual(m.group(2), "Key")
-            self.assertTrue(m.group(1).startswith(build.esc(key[0].rstrip("."))), pid)
-            self.assertEqual(page.count('<svg class="stamp"'), 1)
-
     def test_misplaced_summary_is_a_data_defect(self):
         # a fixture, not the real rlx (its summary is at the top level since F3's X3 fix)
         with tempfile.TemporaryDirectory() as tmp:
@@ -596,19 +484,12 @@ class Pages(unittest.TestCase):
             (root / "content" / "rlx" / "case.toml").write_text('id = "rlx"\n[method]\nsummary = "s"\n', encoding="utf-8")
             bad = coverage.defects(root)
             self.assertIn(("rlx", "content/rlx/case.toml", "method.summary"), [r[:3] for r in bad])
-        self.assertNotIn("method.summary", [r[2] for r in coverage.defects(OLD)])
+        self.assertNotIn("method.summary", [r[2] for r in coverage.defects(ROOT)])
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             (root / "content" / "x").mkdir(parents=True)
             (root / "content" / "x" / "case.toml").write_text('summary = "ok"\n[method]\nsummary = "m"\n', encoding="utf-8")
             self.assertEqual(coverage.defects(root), [])
-
-    def test_no_stamp_without_a_key_call(self):
-        p = {"id": "x", "case": {"decisions": [{"title": "A", "key": False}]}}
-        self.assertEqual(build.case_stamp(p), "")
-        p = {"id": "x", "case": {"decisions": [{"title": "A", "key": True, "verdict": "needs work"}]}}
-        self.assertIn(">Key</text>", build.case_stamp(p))
-
 
 # ---------------------------------------------------------------- in Chrome
 
@@ -621,59 +502,18 @@ except ImportError:   # pragma: no cover
 PHONE = (412, 915)      # the phone the brief is measured on
 TABLET_WIDE = (1024, 800)   # the laptop grid's narrowest width (row R4 fix: the diagram in its own column from here)
 LAPTOP = (1280, 800)    # the laptop screen
-# Row R7 (PLAN §7, the brief's second cut, 28 Nov 2026): the shots on the first screen, Who did what ([role].me and
-# the loop's chain), the key decisions as a ledger, the outcome without its evidence, the verdict bar in place of the
-# list of titles; [role]'s other fields, [shows] and the evidence on the deep page. The ceilings are PLAN §7's, the
-# hard limit no budget may be raised past without a new row: 2600 px at 412 (under three screens of 915), 1900 at
-# 1024, 1600 at 1280 (two screens of 800). Each budget below is the tallest brief measured after R7, in that face at
-# that size, plus 40 (tests/test_coverage.py, 28 Nov 2026, re-measured after R7's fixes: the key decisions' arrow,
-# the pager's number on one line):
-#   web fonts        412: 2366 (rstr)   1024: 1332 (groovebox)   1280: 1381 (wado-ryu)
-#   system fallback  412: 2383 (rstr)   1024: 1357 (groovebox)   1280: 1434 (wado-ryu)
-#   Liberation Sans  412: 2395 (rstr)   1024: 1362 (groovebox)   1280: 1439 (wado-ryu)
-# Re-measured 29 Nov 2026 after the Bundle 3 end-of-bundle pass (the verdict bar spans its cell, up to 432 px: about
-# 15 to 19 px taller at 412 and 1280), the same rule, tallest plus 40:
-#   web fonts        412: 2385   1024: 1334   1280: 1397
-#   system fallback  412: 2402   1024: 1360   1280: 1450
-#   Liberation Sans  412: 2414   1024: 1364   1280: 1455
-# so a brief that grows past its budget fails, and raising a budget is a decision made in this file.
-# Row N2 (29 Nov 2026): `why` leads the brief, above `summary`. Re-measured, the same rule, on the folders as they are
-# (the old one-sentence `why`) and on a copy with the five passages of docs/NARRATIVE.md patched in and each `summary`
-# as it is (the tallest case: N3 narrows `summary` to 25 words), the tallest of the two plus 40, and never past the
-# ceiling (where tallest plus 40 is past it, the budget is the ceiling):
-#   as they are      web 412: 2434 (groovebox)  1024: 1407 (groovebox)  1280: 1397 (wado-ryu)
-#                    system 412: 2442  1024: 1400  1280: 1450      Liberation 412: 2454  1024: 1404  1280: 1455
-#   passages in      web 412: 2521 (rstr)       1024: 1456 (rstr)       1280: 1446 (rstr)
-#                    system 412: 2563  1024: 1454  1280: 1450      Liberation 412: 2575  1024: 1458  1280: 1455
-# Row T2b (Bundle 14 review, 10 Dec 2026): the verdict bar, Not measured and the costs left the brief, so the budgets
-# above were about 1,000 px loose. Re-measured, the same rule (tallest of "as they are" and "passages in", plus 40),
-# Playwright's Chromium, for each shape apart. The old shape (the seven folders of content/):
-#   web 412: 2096 (groovebox, passages in)  1024: 1255 (rstr)  1280: 1250 (rstr)
-#   system 412: 2115  1024: 1251  1280: 1247      Liberation 412: 2122  1024: 1257  1280: 1252
-# The new shape (the groovebox pilot, tests/fixtures/pilot/; its shots fill the row from 1024 px, so it is taller at
-# 1280 than at 1024):
-#   web 412: 1491  1024: 1306  1280: 1428      system 412: 1486  1024: 1284  1280: 1425
-#   Liberation 412: 1491  1024: 1289  1280: 1430
-BUDGETS = {   # the old shape
-    "web fonts":       {412: 2136, 1024: 1295, 1280: 1290},
-    "system fallback": {412: 2155, 1024: 1291, 1280: 1287},
-    "Liberation Sans": {412: 2162, 1024: 1297, 1280: 1292},
-}
-# Row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls): the new brief shows each key call's text under its title.
-# The new shape re-measured, the same rule (the pilot, Playwright's Chromium, light and dark the same), plus 40:
+# The brief's height, the whole page: PLAN §7's ceilings, the hard limit no budget may be raised past without a new row
+# (2600 px at 412, under three screens of 915; 1900 at 1024; 1600 at 1280, two screens of 800). Each budget is the
+# tallest measured in that face at that size plus 40, so a brief that grows past it fails, and raising a budget is a
+# decision made in this file. Rows T2b and T2e: measured on the groovebox pilot (tests/fixtures/pilot/), Playwright's
+# Chromium, light and dark the same; its shots fill the row from 1024 px, so it is taller at 1280 than at 1024:
 #   web 412: 1729  1024: 1446  1280: 1530      system 412: 1724  1024: 1424  1280: 1527
 #   Liberation 412: 1729  1024: 1429  1280: 1532
-NEW_BUDGETS = {   # the new shape (rows T2b, T2e)
+BUDGETS = {
     "web fonts":       {412: 1769, 1024: 1486, 1280: 1570},
     "system fallback": {412: 1764, 1024: 1464, 1280: 1567},
     "Liberation Sans": {412: 1769, 1024: 1469, 1280: 1572},
 }
-
-
-def budget_for(pid, face, width, root=ROOT):
-    """The brief's budget for one folder: NEW_BUDGETS once it is in the new shape, BUDGETS until then."""
-    case = tomllib.loads((pathlib.Path(root) / "content" / pid / "case.toml").read_text(encoding="utf-8"))
-    return (NEW_BUDGETS if build.new_shape(case) else BUDGETS)[face][width]
 CEILINGS = {412: 2600, 1024: 1900, 1280: 1600}
 # The faces a brief is measured in: the web fonts; the system's fallback for them (every .woff2 request fails, so
 # theme.css's stacks fall through to Arial Narrow, Arial, sans-serif and the system monospace); Liberation Sans and
@@ -688,13 +528,17 @@ FACES = {
 
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Browser(unittest.TestCase):
-    """Rows R3, R4 and R7: each brief, the whole page from the top of the bar to the end of the pager, is within its
+    """Rows R3, R4 and R7: the pilot's brief, the whole page from the top of the bar to the end of the pager, is within its
     budget (BUDGETS: per face, at 412, 1024 and 1280 px) in both themes and in fallback faces too, and no budget is
     past its ceiling; no case page scrolls sideways at 360, 412, 768 or 1280 px."""
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.site = built(OLD)
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.site = pathlib.Path(cls.tmp.name) / "site"
+        build.build(root=ROOT, out=cls.site)
+        build_pilot(pilot_root(cls.tmp.name), cls.site / "pilot")
+        build_squares(cls.tmp.name, cls.site / "squares")
 
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a):
@@ -709,10 +553,9 @@ class Browser(unittest.TestCase):
         cls.srv.server_close()
         cls.tmp.cleanup()
 
-    def heights(self, width, height, scheme, face="web fonts"):
-        """{pid: the brief's page height} at one screen size in one of FACES, fonts and images loaded."""
+    def height(self, width, height, scheme, face="web fonts"):
+        """The pilot's brief's page height at one screen size in one of FACES, fonts and images loaded."""
         block, css = FACES[face]
-        out = {}
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME)
             try:
@@ -720,34 +563,29 @@ class Browser(unittest.TestCase):
                 page = ctx.new_page()
                 if block:
                     page.route("**/*.woff2", lambda r: r.abort())
-                for pid in OLD_CASES:
-                    page.goto(f"{self.base}/work/{pid}/")
-                    if css:
-                        page.add_style_tag(content=css)
-                    page.evaluate("""async () => { await document.fonts.ready; for (const i of document.images) i.loading = 'eager';
-                                     await Promise.all([...document.images].map(i => i.decode().catch(() => null))); }""")
-                    out[pid] = page.evaluate("document.documentElement.scrollHeight")
-                ctx.close()
+                page.goto(f"{self.base}/pilot/work/groovebox/")
+                if css:
+                    page.add_style_tag(content=css)
+                page.evaluate("""async () => { await document.fonts.ready; for (const i of document.images) i.loading = 'eager';
+                                 await Promise.all([...document.images].map(i => i.decode().catch(() => null))); }""")
+                return page.evaluate("document.documentElement.scrollHeight")
             finally:
                 b.close()
-        return out
 
     def within(self, size, faces):
         for face in faces:
             for scheme in ("light", "dark") if face == "web fonts" else ("light",):   # the scheme changes no metric
-                for pid, h in self.heights(*size, scheme, face).items():
-                    budget = budget_for(pid, face, size[0], root=OLD)
-                    self.assertLessEqual(h, budget, f"{pid} {scheme}, {face}: the brief is {h} px at {size[0]} px, "
-                                                    f"over its budget of {budget}")
+                h, budget = self.height(*size, scheme, face), BUDGETS[face][size[0]]
+                self.assertLessEqual(h, budget, f"{scheme}, {face}: the brief is {h} px at {size[0]} px, over its "
+                                                f"budget of {budget}")
 
     def test_budgets_under_their_ceilings(self):
         """No budget is past its ceiling, and every face has one at every measured width."""
-        for table in (BUDGETS, NEW_BUDGETS):
-            for face, sizes in table.items():
-                self.assertEqual(set(sizes), set(CEILINGS), face)
-                for width, budget in sizes.items():
-                    self.assertLessEqual(budget, CEILINGS[width], f"{face} at {width} px")
-            self.assertEqual(set(table), set(FACES))
+        self.assertEqual(set(BUDGETS), set(FACES))
+        for face, sizes in BUDGETS.items():
+            self.assertEqual(set(sizes), set(CEILINGS), face)
+            for width, budget in sizes.items():
+                self.assertLessEqual(budget, CEILINGS[width], f"{face} at {width} px")
 
     def test_brief_within_budget_on_a_phone(self):
         self.within(PHONE, ["web fonts"])
@@ -767,7 +605,7 @@ class Browser(unittest.TestCase):
     LH_LABEL = 1.6   # theme.css --lh-label, as the design states it: the small mono labels' line, 1.6 times their size
     RHYTHM_JS = """() => {
       const r = e => e.getBoundingClientRect(), cs = e => getComputedStyle(e);
-      const labels = [...document.querySelectorAll('.sheet :is(.stat-label, .c-head .kind, .c-who .me .label, .decisions.key p .label)')]
+      const labels = [...document.querySelectorAll('.sheet :is(.stat-label, .c-head .kind)')]
         .map(e => ({what: e.tagName + '.' + e.className, lh: parseFloat(cs(e).lineHeight), fs: parseFloat(cs(e).fontSize)}));
       const stats = [...document.querySelectorAll('.c-stats .stats li')].map(li =>
         r(li.querySelector('.stat-label')).top - r(li.querySelector('.value')).bottom);
@@ -775,9 +613,7 @@ class Browser(unittest.TestCase):
       const kids = [...tabs.children].map(k => ({what: k.className, top: r(k).top, bottom: r(k).bottom, fs: parseFloat(cs(k).fontSize)}));
       const pager = [...document.querySelectorAll('.sheet + .pager a')].map(a => ({pt: parseFloat(cs(a).paddingTop),
         pb: parseFloat(cs(a).paddingBottom), h: r(a).height, inner: a.scrollHeight}));
-      const fr = document.querySelector('.c-who .frame'), sv = fr && fr.querySelector('svg');
-      const fig = fr && {cw: fr.clientWidth, sw: fr.scrollWidth, fl: r(fr).left, fr: r(fr).right, sl: r(sv).left, sr: r(sv).right};
-      return {labels, stats, kids, tabsH: r(tabs).height, tabsSW: tabs.scrollWidth, tabsCW: tabs.clientWidth, pager, fig};
+      return {labels, stats, kids, tabsH: r(tabs).height, tabsSW: tabs.scrollWidth, tabsCW: tabs.clientWidth, pager};
     }"""
 
     def rhythm(self, widths):
@@ -789,7 +625,7 @@ class Browser(unittest.TestCase):
                 for width in widths:
                     ctx = b.new_context(viewport={"width": width, "height": 900})
                     page = ctx.new_page()
-                    for pid in OLD_CASES:
+                    for pid in CASES:
                         page.goto(f"{self.base}/work/{pid}/")
                         page.evaluate("document.fonts.ready.then(() => true)")
                         out[width, pid] = page.evaluate(self.RHYTHM_JS)
@@ -805,8 +641,7 @@ class Browser(unittest.TestCase):
         return cls._rhythm
 
     def test_small_labels_keep_the_label_line(self):
-        """--lh-label: every small mono label of the brief (the stat labels, the run-in labels, the kind, the role's
-        ME/AI/STACK/STATE) is set on a line 1.6 times its size, at every width."""
+        """--lh-label: every small mono label of the brief (the stat labels, the kind) is set on a line 1.6 times its size, at every width."""
         for (width, pid), m in self.measured().items():
             for lab in m["labels"]:
                 self.assertAlmostEqual(lab["lh"], self.LH_LABEL * lab["fs"], delta=0.5,
@@ -840,17 +675,6 @@ class Browser(unittest.TestCase):
                 self.assertEqual(a["pt"], a["pb"], f"{pid} at {width} px")
                 self.assertLessEqual(a["inner"], a["h"] + 0.5, f"{pid} at {width} px: the pager clips its words")
 
-    def test_brief_diagram_fits_its_frame(self):
-        """The brief's compact drawing fits its frame at every width from 320 px (nothing hidden, no scroll) and is
-        centred in it."""
-        for (width, pid), m in self.measured().items():
-            f = m["fig"]
-            self.assertIsNotNone(f, pid)
-            self.assertLessEqual(f["sw"], f["cw"], f"{pid} at {width} px: the frame scrolls ({f})")
-            self.assertTrue(f["sl"] >= f["fl"] - 0.5 and f["sr"] <= f["fr"] + 0.5, f"{pid} at {width} px: {f}")
-            self.assertAlmostEqual(f["sl"] - f["fl"], f["fr"] - f["sr"], delta=1.5,
-                                   msg=f"{pid} at {width} px: the drawing is not centred ({f})")
-
     LEDGER_MAX = 1500   # row R8: Decisions in review closed at most this tall at 412 px; row T2b: The calls that shaped it
 
     def test_the_calls_within_their_height(self):
@@ -864,7 +688,7 @@ class Browser(unittest.TestCase):
                 for scheme in ("light", "dark"):
                     ctx = b.new_context(viewport={"width": 412, "height": 915}, color_scheme=scheme)
                     page = ctx.new_page()
-                    for pid in OLD_CASES:
+                    for pid in CASES:
                         page.goto(f"{self.base}/work/{pid}/deep/")
                         page.evaluate("document.fonts.ready.then(() => true)")
                         h = page.evaluate("document.querySelector('#calls').getBoundingClientRect().height")
@@ -884,7 +708,7 @@ class Browser(unittest.TestCase):
     # each first stat a large number beside its label and sets the phone list's ceiling at 1250)
     # row G1 (Pedro, 6 Dec 2026: "projects will come"): the ceiling is per project, 250 px a row, so it was 1250 at five
     HOME_ROW_MAX = 250
-    HOME_ROWS_MAX = HOME_ROW_MAX * len(build.load_toml(OLD / "site.toml")["featured"])
+    HOME_ROWS_MAX = HOME_ROW_MAX * len(CASES)
     HOME_JS = """() => {
       const r = e => e.getBoundingClientRect(), band = document.querySelector('#work');
       const rows = [...band.querySelectorAll('ul.projects > li')];
@@ -915,7 +739,7 @@ class Browser(unittest.TestCase):
                         page = ctx.new_page()
                         if block:
                             page.route("**/*.woff2", lambda r: r.abort())
-                        page.goto(f"{self.base}/")
+                        page.goto(f"{self.base}/squares/")
                         if css:
                             page.add_style_tag(content=css)
                         page.evaluate("document.fonts.ready.then(() => true)")
@@ -940,7 +764,7 @@ class Browser(unittest.TestCase):
             m = self.home([412], ("light", "dark") if face == "web fonts" else ("light",), face)
             self.assertEqual(self.over_ceiling(m), [], face)
             for k, v in m.items():
-                self.assertEqual(v["n"], len(build.load_toml(OLD / "site.toml")["featured"]))
+                self.assertEqual(v["n"], len(CASES))
                 self.assertLess(v["rows"], v["band"])
                 seen[(face,) + k] = v
         sys.stderr.write("\nHome at 412 (ceiling %d): %s\n" % (self.HOME_ROWS_MAX, ", ".join(
@@ -969,9 +793,8 @@ class Browser(unittest.TestCase):
     SQUARE_WIDTHS = (1024, 1280, 1440, 1920, 2560)           # the projects are one row of square links
     FOLD_SLACK = 8        # px: the terrain's bottom edge within this of the fold
     SQUARE_SLACK = 1      # px: a square's width and height differ by at most this
-    PAGE_MAX_1440 = 2400  # px: the home at 1440 by 900 with one row of squares (3153 on 29 Nov 2026, before R10)
-    # row G1: each further row of five squares adds at most 300 px (a square is about 260 px wide at 1440)
-    PAGE_MAX_1440 += 300 * (-(-len(build.load_toml(OLD / "site.toml")["featured"]) // 5) - 1)
+    # row G1: the Work band at 1440 by 900 is at most 300 px a row of five squares (a square is about 260 px wide there)
+    WORK_MAX_1440 = 300 * -(-len(CASES) // 5)
     R10_JS = """() => {
       const R = e => e.getBoundingClientRect(), shown = e => e && getComputedStyle(e).display !== 'none';
       const hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
@@ -1011,7 +834,7 @@ class Browser(unittest.TestCase):
                         cut: lab.scrollHeight > lab.clientHeight + 1}};
       });
       return {fold: innerHeight, page: document.documentElement.scrollHeight, h1: R(h1).height / fs,
-              terrainBottom: terrain.bottom, workTop: work.top, heading: shown(document.querySelector('#work > h2')),
+              terrainBottom: terrain.bottom, workTop: work.top, workH: work.height, heading: shown(document.querySelector('#work > h2')),
               band: shown(document.querySelector('.stance-band')), square: shown(sq) ? [R(sq).left, R(sq).top, R(sq).width, R(sq).height] : null,
               first: squares.length ? R(document.querySelector('#work .project')).left : null, peaks, squares};
     }"""
@@ -1026,7 +849,7 @@ class Browser(unittest.TestCase):
                     for width, height in sizes:
                         ctx = b.new_context(viewport={"width": width, "height": height}, color_scheme=scheme)
                         page = ctx.new_page()
-                        page.goto(f"{self.base}/")
+                        page.goto(f"{self.base}/squares/")
                         page.evaluate("document.fonts.ready.then(() => true)")
                         if spoil:
                             page.evaluate(spoil)
@@ -1075,7 +898,7 @@ class Browser(unittest.TestCase):
             self.assertAlmostEqual(left, v["first"], delta=.5)
             self.assertAlmostEqual(side, v["squares"][0]["w"], delta=1)
             self.assertAlmostEqual(side, tall, delta=1)
-            self.assertEqual(len(v["peaks"]), len(build.load_toml(OLD / "site.toml")["featured"]))
+            self.assertEqual(len(v["peaks"]), len(CASES))
         sys.stderr.write("\nHome first screen (terrain end vs fold): %s\n" % ", ".join(
             f"{w}x{h} {s} {v['terrainBottom']:.1f}/{v['fold']}" for (w, h, s), v in sorted(m.items())))
 
@@ -1095,10 +918,10 @@ class Browser(unittest.TestCase):
         """Row R10: at 1024, 1280, 1440, 1920 and 2560 px, in both themes, the five projects are one row of squares
         (width and height within 1 px), each one link to the brief, with no text running out of a square or over
         another text of it; no Work heading; the arrow is drawn; a `line` longer than two lines is cut to two by a line
-        clamp (an ellipsis) and its whole text is in the page. At 1440 x 900 the page is at most 2400 px tall."""
+        clamp (an ellipsis) and its whole text is in the page. At 1440 x 900 the Work band is at most 300 px a row."""
         m = self.r10([(w, 900) for w in self.SQUARE_WIDTHS])
         self.assertEqual(self.square_faults(m), [])
-        lines = {pid: tomllib.loads((OLD / "content" / pid / "case.toml").read_text(encoding="utf-8"))["line"] for pid in OLD_CASES}
+        lines = {pid: tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))["line"] for pid in CASES}
         for (w, h, s), v in m.items():
             self.assertFalse(v["heading"], (w, s))
             tops = {round(q["w"]) for q in v["squares"]}
@@ -1108,12 +931,12 @@ class Browser(unittest.TestCase):
                 self.assertEqual(q["clamp"], 2)
                 self.assertLessEqual(q["lines"], 2)
                 self.assertIn(coverage.norm(q["line"]), [coverage.norm(coverage.plain(t)) for t in lines.values()])
-        heights = {s: v["page"] for (w, h, s), v in m.items() if w == 1440}
+        heights = {s: v["workH"] for (w, h, s), v in m.items() if w == 1440}
         for s, height in heights.items():
-            self.assertLessEqual(height, self.PAGE_MAX_1440, s)
-        sys.stderr.write("\nHome squares: %s; page at 1440 x 900: %s\n" % (
+            self.assertLessEqual(height, self.WORK_MAX_1440, s)
+        sys.stderr.write("\nHome squares: %s; Work at 1440 x 900: %s\n" % (
             ", ".join(f"{w} {s} {v['squares'][0]['w']:.1f}x{v['squares'][0]['h']:.1f}" for (w, h, s), v in sorted(m.items())),
-            ", ".join(f"{s} {x}" for s, x in sorted(heights.items()))))
+            ", ".join(f"{s} {x:.0f}" for s, x in sorted(heights.items()))))
 
     def test_the_square_check_catches_a_long_name(self):
         """The failing proof: a name many times as long, which no square holds, runs into the text above it; a square
@@ -1196,7 +1019,7 @@ class Browser(unittest.TestCase):
             try:
                 ctx = b.new_context(viewport={"width": 412, "height": 915})
                 page = ctx.new_page()
-                page.goto(f"{self.base}/")
+                page.goto(f"{self.base}/squares/")
                 page.evaluate("document.fonts.ready.then(() => true)")
                 side = page.evaluate("""() => [...document.querySelectorAll('#work .project .fact')].map(f => {
                   const v = f.querySelector('.value').getBoundingClientRect(), l = f.querySelector('.stat-label').getBoundingClientRect();
@@ -1230,7 +1053,7 @@ class Browser(unittest.TestCase):
                     for scheme in ("light", "dark"):
                         ctx = b.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme)
                         page = ctx.new_page()
-                        for path in [""] + [f"work/{pid}/{deep}" for pid in OLD_CASES for deep in ("", "deep/")]:
+                        for path in [""] + [f"work/{pid}/{deep}" for pid in CASES for deep in ("", "deep/")]:
                             page.goto(f"{self.base}/{path}")
                             page.evaluate("document.fonts.ready.then(() => true)")
                             sw = page.evaluate("document.documentElement.scrollWidth")
@@ -1242,151 +1065,86 @@ class Browser(unittest.TestCase):
 
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class PassageBrowser(unittest.TestCase):
-    """Row N2, in Chrome, on the folders as they are and on a copy with the five passages of docs/NARRATIVE.md patched
-    in (`summary` as it is: the tallest case): `why` is the first text under the name and above `summary` at each of
-    the five widths (WIDTHS) (under the name, or beside it in the head's row from 1024 px, where the summary
-    cell sits beside the head); at 412 x 915 the four stats end above the fold; with the passages in, each brief is
-    within its budget (BUDGETS, so under CEILINGS) at 412, 1024 and 1280 px, in both themes and in the fallback
-    faces."""
+    """Row N2, in Chrome, on every case: `why` is the first text under the name and above the result at each of the five
+    widths (WIDTHS) (under the name, or beside it in the head's row from 1024 px, where the opening cell sits beside the
+    head); at 412 x 915 the four stats end above the fold."""
 
     ORDER_JS = """() => {
       const R = e => e.getBoundingClientRect(), s = document.querySelector('.sheet');
-      const name = R(s.querySelector('.c-head h1')), why = R(s.querySelector('.why')), sum = R(s.querySelector('.summary'));
+      const name = R(s.querySelector('.c-head h1')), why = R(s.querySelector('.why')), res = R(s.querySelector('.result'));
       return {name: [name.left, name.right, name.top, name.bottom], why: [why.left, why.right, why.top, why.bottom],
-              sum: [sum.left, sum.right, sum.top, sum.bottom], stats: R(s.querySelector('.c-stats')).bottom + scrollY};
+              result: [res.left, res.right, res.top, res.bottom], stats: R(s.querySelector('.c-stats')).bottom + scrollY};
     }"""
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp, cls.real = built(OLD)
-        cls.ptmp = tempfile.TemporaryDirectory()
-        root = patched_root(cls.ptmp.name, base=OLD)
-        cls.patched = pathlib.Path(cls.ptmp.name) / "site"
-        build.build(root=root, out=cls.patched)
+        cls.tmp, cls.site = built()
 
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a):
                 pass
-        cls.srvs, cls.bases = [], {}
-        for label, site in (("as they are", cls.real), ("passages in", cls.patched)):
-            srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(site)))
-            threading.Thread(target=srv.serve_forever, daemon=True).start()
-            cls.srvs.append(srv)
-            cls.bases[label] = f"http://127.0.0.1:{srv.server_address[1]}"
+        cls.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(cls.site)))
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.srv.server_address[1]}"
 
     @classmethod
     def tearDownClass(cls):
-        for srv in cls.srvs:
-            srv.shutdown()
-            srv.server_close()
+        cls.srv.shutdown()
+        cls.srv.server_close()
         cls.tmp.cleanup()
-        cls.ptmp.cleanup()
 
-    def measure(self, label, sizes, schemes=("light",), face="web fonts", js=None):
-        """{(width, scheme, pid): js's result, or the page's height} on the briefs of one site."""
-        block, css = FACES[face]
+    def measure(self, sizes, scheme="light"):
+        """{(width, pid): ORDER_JS's result} on every brief with a passage."""
         out = {}
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME)
             try:
-                for scheme in schemes:
-                    for width, height in sizes:
-                        ctx = b.new_context(viewport={"width": width, "height": height}, color_scheme=scheme)
-                        page = ctx.new_page()
-                        if block:
-                            page.route("**/*.woff2", lambda r: r.abort())
-                        for pid in OLD_WHY_CASES:
-                            page.goto(f"{self.bases[label]}/work/{pid}/")
-                            if css:
-                                page.add_style_tag(content=css)
-                            page.evaluate("""async () => { await document.fonts.ready; for (const i of document.images) i.loading = 'eager';
-                                             await Promise.all([...document.images].map(i => i.decode().catch(() => null))); }""")
-                            out[width, scheme, pid] = page.evaluate(js or "document.documentElement.scrollHeight")
-                        ctx.close()
+                for width, height in sizes:
+                    ctx = b.new_context(viewport={"width": width, "height": height}, color_scheme=scheme)
+                    page = ctx.new_page()
+                    for pid in WHY_CASES:
+                        page.goto(f"{self.base}/work/{pid}/")
+                        page.evaluate("document.fonts.ready.then(() => true)")
+                        out[width, pid] = page.evaluate(self.ORDER_JS)
+                    ctx.close()
             finally:
                 b.close()
         return out
 
     def test_the_order_at_every_width(self):
-        for label in self.bases:
-            sizes = [(w, 915 if w < 600 else 800) for w in WIDTHS]
-            for (width, scheme, pid), m in self.measure(label, sizes, js=self.ORDER_JS).items():
-                at = f"{label} {pid} at {width} px"
-                (nl, nr, nt, nb), (wl, wr, wt, wb), (sl, sr, st, sb) = m["name"], m["why"], m["sum"]
-                under = wt >= nb - 0.5
-                beside = width >= 1024 and wl >= nr - 0.5 and wt < nb
-                self.assertTrue(under or beside, f"{at}: why {m['why']} is neither under nor beside the name {m['name']}")
-                self.assertGreaterEqual(st, wb - 0.5, f"{at}: the summary starts above the end of why")
+        for (width, pid), m in self.measure([(w, 915 if w < 600 else 800) for w in WIDTHS]).items():
+            at = f"{pid} at {width} px"
+            (_, nr, _, nb), (wl, _, wt, wb), (_, _, rt, _) = m["name"], m["why"], m["result"]
+            under = wt >= nb - 0.5
+            beside = width >= 1024 and wl >= nr - 0.5 and wt < nb
+            self.assertTrue(under or beside, f"{at}: why {m['why']} is neither under nor beside the name {m['name']}")
+            self.assertGreaterEqual(rt, wb - 0.5, f"{at}: the result starts above the end of why")
 
     def test_the_stats_end_above_the_fold(self):
-        for label in self.bases:
-            for scheme in ("light", "dark"):
-                got = self.measure(label, [PHONE], (scheme,), js=self.ORDER_JS)
-                for (_, _, pid), m in got.items():
-                    self.assertLessEqual(m["stats"], PHONE[1], f"{label} {pid} {scheme}: the stats end at "
-                                                               f"{m['stats']:.0f} px")
-                sys.stderr.write(f"\nStats' bottom at 412 x 915, {label}, {scheme}: " + ", ".join(
-                    f"{pid} {m['stats']:.0f}" for (_, _, pid), m in sorted(got.items())) + "\n")
-
-    def test_the_ceilings_hold_with_the_passages(self):
-        seen = {}
-        for face in FACES:
-            for scheme in ("light", "dark") if face == "web fonts" else ("light",):
-                for (width, _, pid), h in self.measure("passages in", (PHONE, TABLET_WIDE, LAPTOP), (scheme,), face).items():
-                    budget = budget_for(pid, face, width, root=OLD)
-                    self.assertLessEqual(budget, CEILINGS[width])
-                    self.assertLessEqual(h, budget, f"{pid} {scheme}, {face}: {h} px at {width} px with the passage in, "
-                                                    f"over its budget of {budget} (ceiling {CEILINGS[width]})")
-                    key = (face, width)
-                    seen[key] = max(seen.get(key, (0, "")), (h, f"{pid} {scheme}"))
-        sys.stderr.write("\nTallest brief with the passages in: " + "; ".join(
-            f"{f} {w}: {h} ({who})" for (f, w), (h, who) in sorted(seen.items())) + "\n")
+        for scheme in ("light", "dark"):
+            for (_, pid), m in self.measure([PHONE], scheme).items():
+                self.assertLessEqual(m["stats"], PHONE[1], f"{pid} {scheme}: the stats end at {m['stats']:.0f} px")
 
 
-if __name__ == "__main__":
-    unittest.main()
+# ---------------------------------------------------------------- the groovebox pilot (rows T2a, T2b)
 
-
-# ---------------------------------------------------------------- the new shape (rows T2a, T2b): the groovebox pilot
-
-PILOT = ROOT / "tests" / "fixtures" / "pilot" / "content" / "groovebox"
-# Row T2b (docs/TONE.md, its length table): a new-shape deep page is at most nine phone screens at 412 px (915 px a
-# screen), and its brief holds at most coverage.SHEET_NEW_MAX_WORDS (300 since row T2e) words read from the
-# folder. The brief's height budgets are NEW_BUDGETS above, under the CEILINGS of both shapes. At 1280 the builder holds the deep page to
-# nine screens of 800 too (not in the row; it costs nothing today).
-NEW_DEEP_SCREENS = 9
+# Row T2b (docs/TONE.md, its length table): a deep page is at most nine phone screens at 412 px (915 px a screen), and a
+# brief holds at most coverage.SHEET_MAX_WORDS words read from the folder. At 1280 the deep page is held to nine screens
+# of 800 too (not in the row; it costs nothing today).
+DEEP_SCREENS = 9
 SCREEN_H = {412: 915, 1280: 800}
 
 
-def pilot_root(tmp):
-    """A copy of the build's inputs under `tmp` with content/groovebox/ replaced by the pilot fixture (the new shape,
-    docs/archive/2026-12-10-groovebox-pilot.md). The repo's content/ is not touched."""
-    root = pathlib.Path(tmp) / "pilot"
-    for name in ("content", "design", "templates"):
-        shutil.copytree(OLD / name, root / name)
-    for name in ("site.toml", "cv.toml"):
-        if (OLD / name).exists():
-            shutil.copyfile(OLD / name, root / name)
-    shutil.rmtree(root / "content" / "groovebox")
-    shutil.copytree(PILOT, root / "content" / "groovebox")
-    return root
-
-
-def new_shape_ids(root):
-    return sorted(d.name for d in (pathlib.Path(root) / "content").iterdir() if (d / "case.toml").exists()
-                  and build.new_shape(tomllib.loads((d / "case.toml").read_text(encoding="utf-8"))))
-
-
 class Pilot(unittest.TestCase):
-    """Row T2b, done when: the groovebox pilot, put into a fixture folder, renders within the budgets; an old folder
-    still renders (the rest of content/ beside it). The fast half: the check, the fields, the words."""
+    """Row T2b, done when: the groovebox pilot, put into a fixture folder, renders within the budgets. The fast
+    half: the check, the fields, the words."""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.root = pilot_root(cls.tmp.name)
         cls.out = pathlib.Path(cls.tmp.name) / "site"
-        build.build(root=cls.root, out=cls.out)
+        build_pilot(cls.root, cls.out)
         cls.case = tomllib.loads((PILOT / "case.toml").read_text(encoding="utf-8"))
         cls.brief = (cls.out / "work" / "groovebox" / "index.html").read_text(encoding="utf-8")
         cls.deep = (cls.out / "work" / "groovebox" / "deep" / "index.html").read_text(encoding="utf-8")
@@ -1395,11 +1153,9 @@ class Pilot(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_the_pilot_is_in_the_new_shape_and_checks_with_warnings_only(self):
+    def test_the_pilot_checks_with_warnings_only(self):
         import check
-        self.assertTrue(build.new_shape(self.case))
-        self.assertEqual(new_shape_ids(self.root), ["groovebox"] + [p for p in new_shape_ids(OLD) if p != "groovebox"])
-        rep = check.check_folder(self.root / "content" / "groovebox", sources=check.source_ids(OLD / "sources.toml"))
+        rep = check.check_folder(self.root / "content" / "groovebox", sources=check.source_ids(ROOT / "sources.toml"))
         self.assertEqual([check.fmt(i) for i in rep.errors()], [])
 
     def test_every_field_is_on_a_page_or_listed(self):
@@ -1413,11 +1169,10 @@ class Pilot(unittest.TestCase):
 
     def test_the_brief_within_its_words(self):
         counts = coverage.brief_words(self.root, self.out)
-        for pid in new_shape_ids(self.root):
-            self.assertLessEqual(counts[pid], coverage.SHEET_NEW_MAX_WORDS, pid)
-        sys.stderr.write(f"\nPilot brief: {counts['groovebox']} words (at most {coverage.SHEET_NEW_MAX_WORDS})\n")
+        self.assertLessEqual(counts["groovebox"], coverage.SHEET_MAX_WORDS)
+        sys.stderr.write(f"\nPilot brief: {counts['groovebox']} words (at most {coverage.SHEET_MAX_WORDS})\n")
 
-    def test_the_brief_is_the_new_one(self):
+    def test_the_brief(self):
         """Result, stats, three shots, the three key calls (title and text, row T2e), learned; no Who did what, no
         stamp, no summary, no verdict, no "Not measured"."""
         b = self.brief
@@ -1472,15 +1227,14 @@ class Pilot(unittest.TestCase):
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class PilotBrowser(unittest.TestCase):
     """Row T2b, done when: the groovebox pilot renders within the budgets in both themes at 412 and 1280 px: its
-    brief within BUDGETS (web fonts) and its deep page within NEW_DEEP_SCREENS screens; and so does every other
-    folder of content/ already in the new shape."""
+    deep page within DEEP_SCREENS screens (its brief: Browser), and the brief keeps the rules of tools/sheet.py."""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.root = pilot_root(cls.tmp.name)
         cls.site = pathlib.Path(cls.tmp.name) / "site"
-        build.build(root=cls.root, out=cls.site)
+        build_pilot(cls.root, cls.site)
 
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a):
@@ -1495,7 +1249,7 @@ class PilotBrowser(unittest.TestCase):
         cls.srv.server_close()
         cls.tmp.cleanup()
 
-    def test_within_the_budgets(self):
+    def test_the_deep_page_within_its_screens(self):
         found = {}
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME)
@@ -1504,34 +1258,29 @@ class PilotBrowser(unittest.TestCase):
                     for scheme in ("light", "dark"):
                         ctx = b.new_context(viewport={"width": width, "height": SCREEN_H[width]}, color_scheme=scheme)
                         page = ctx.new_page()
-                        for pid in new_shape_ids(self.root):
-                            for rel in ("", "deep/"):
-                                page.goto(f"{self.base}/work/{pid}/{rel}")
-                                page.evaluate("""async () => { await document.fonts.ready;
-                                    for (const i of document.images) i.loading = 'eager';
-                                    await Promise.all([...document.images].map(i => i.decode().catch(() => null))); }""")
-                                found[(pid, rel or "brief", width, scheme)] = page.evaluate(
-                                    "document.documentElement.scrollHeight")
+                        page.goto(f"{self.base}/work/groovebox/deep/")
+                        page.evaluate("""async () => { await document.fonts.ready;
+                            for (const i of document.images) i.loading = 'eager';
+                            await Promise.all([...document.images].map(i => i.decode().catch(() => null))); }""")
+                        found[(width, scheme)] = page.evaluate("document.documentElement.scrollHeight")
                         ctx.close()
             finally:
                 b.close()
-        sys.stderr.write("\nNew-shape pages (px): %s\n" % found)
-        self.assertIn(("groovebox", "deep/", 412, "dark"), found)
-        for (pid, which, width, scheme), h in found.items():
-            if which == "brief":
-                self.assertLessEqual(h, budget_for(pid, "web fonts", width, self.root), f"{pid} brief {scheme} {width}")
-            else:
-                self.assertLessEqual(h, NEW_DEEP_SCREENS * SCREEN_H[width], f"{pid} deep {scheme} {width}")
+        for (width, scheme), h in found.items():
+            self.assertLessEqual(h, DEEP_SCREENS * SCREEN_H[width], f"{scheme} {width}")
 
     def test_the_sheet_rules_hold(self):
-        """tools/sheet.py's rules (order, fold, tall, blank, beside, small) on every new-shape brief at 412, 1024 and
+        """tools/sheet.py's rules (order, fold, tall, blank, beside, small) on the pilot's brief at 412, 1024 and
         1280 px (row T2b review: the shots row left its right third blank at 1280 before)."""
         import sheet
-        paths = [f"work/{pid}/" for pid in new_shape_ids(self.root)]
-        got = sheet.measure(self.site, paths, (412, 1024, 1280))
+        got = sheet.measure(self.site, ["work/groovebox/"], (412, 1024, 1280))
         bad = [(path, w, f) for (path, w), m in got.items() for f in sheet.findings(m, w, sheet.viewport(w))]
         self.assertEqual(bad, [])
         for (path, w), m in got.items():
             if w == 1280:
                 shots = next(c for c in m["cells"] if c["cls"].startswith("c-shots"))
                 self.assertLessEqual(shots["beside"], sheet.BESIDE_MAX, path)
+
+
+if __name__ == "__main__":
+    unittest.main()

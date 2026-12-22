@@ -26,10 +26,8 @@ The kinds and their data (docs/CONTRACT.md):
 
 Every diagram also carries "caption" and "source"; a diagram without either stops the build (VizError names it).
 
-Row R6 adds two drawings that no file of diagrams/ holds: render(name, loop, "brief") draws the loop as a chain
-(svg.viz-chain: the roles' who left to right, wrapping, the first an orange block, the return to the first), at most
-CHAIN_MAX_H units tall on the five folders. (Row R6's verdict bar, render_verdicts, and the timeline fed from
-case.toml left with row T2b: no page shows a verdict or the timeline.)
+Row T2e adds a drawing that no file of diagrams/ holds: render(name, loop, "names") draws the loop as a chain
+(svg.viz-names: the roles' who left to right, wrapping, the first an orange block, the return to the first).
 
 Every word a diagram draws is read from its data: a label, a note, a value as written, a state, or one of UI_WORDS
 (the yes and no of a decision branch, which are the data's own keys; the order number of a role or a step). Text is
@@ -39,9 +37,9 @@ character counts WIDE_EM, a combining mark or joiner nothing) and wrapped to its
 no label is clipped. A word too long for its box is broken between characters (never hyphenated, so every line is a
 piece of the data). A key a kind does not read stops the build, naming it.
 
-Each diagram is one or two <svg class="viz viz-<kind> viz-n|viz-w|viz-1"> with role="img", an aria-label and a
+Each diagram is one or two <svg class="viz viz-<kind> viz-n|viz-w"> with role="img", an aria-label and a
 <title> from the caption and a <desc> with its text in reading order. viz-n is the phone drawing (NARROW units, shown
-below 768 px), viz-w the wide one (WIDE units or wider, shown from 768 px), viz-1 a single drawing for both. 1 unit
+below 768 px), viz-w the wide one (WIDE units or wider, shown from 768 px). 1 unit
 draws as 1 px (width and height are set), so text keeps its size and a drawing wider than its frame scrolls inside it.
 
 Standard library only.
@@ -54,19 +52,14 @@ import unicodedata
 
 WIDE = 700        # the wide drawing, in units (px); a tree that needs more widens and its frame scrolls
 NARROW = 328      # the phone drawing: the frame of a figure on a 360 px phone is 332 px (14 px gutters); 4 px spare
-BRIEF_W = 288     # the brief's compact drawing: the frame of the brief's figure on a 320 px phone is 292 px; 4 px spare
+BRIEF_W = 288     # the width check.py measures the loop's chain at (diagram.chain): a frame on a 320 px phone is 292 px
 TIMELINE_N = 288  # the timeline's phone drawing: whole in the frame from 320 px; theme.css scales it up to its frame
 RING_W = 920      # row X31: the method page's loop as a ring of two columns; the frame of /method/'s figure is 944 px
                   # at 1024, so 1 unit is at least 1 px wherever it shows (theme.css: from 1024 px, scaled to its band)
-# The brief's compact drawing (render(..., mode="brief"), row R4 fix): per kind, the one field of each item it draws
-# (the step's name); every other field (a job, a note) stays on the deep page's full drawing. A kind not named here
-# has no compact drawing: in brief mode it draws its phone drawing alone.
-BRIEF_FIELDS = {"loop": ("roles", "who"), "flow": ("steps", "label")}
-MODES = ("full", "brief", "method", "names")
-# Row T2e (Pedro's pick of 10 Dec 2026, P-deep-words: "Trim the figure and role"): mode "names" draws the new-shape
+MODES = ("full", "method", "names")
+# Row T2e (Pedro's pick of 10 Dec 2026, P-deep-words: "Trim the figure and role"): mode "names" draws the
 # deep page's loop with the roles' names only, no job: the chain of row R6 at the phone width and at the wide width
-# (svg.viz-names, not svg.viz-chain: the brief's chain keeps its own height rule). A kind with no names drawing (all
-# but the loop) draws as in mode "full".
+# (svg.viz-names). A kind with no names drawing (all but the loop) draws as in mode "full".
 MONO = 0.62       # Space Mono advance in em (0.612), rounded up so a fallback mono face still fits
 BASE = 0.36       # a mono baseline below the middle of its line, in em (Academy's _BASE for Space Mono)
 
@@ -87,8 +80,7 @@ R_ON = ("t-on", 12, 0.0, 15)
 R_ONNOTE = ("t-onnote", 11, 0.0, 14)
 R_LEAD = ("t-lead", 12, 0.0, 15)     # a name on its orange block (the chain's first role)
 ROLES = (R_LABEL, R_NOTE, R_BODY, R_TAG, R_NUM, R_LINK, R_ON, R_ONNOTE, R_LEAD)
-# Row R6 (PLAN §5): the brief's loop is a chain at most CHAIN_MAX_H units tall at BRIEF_W wide (tests, the rule
-# pack's `diagram`, chainMax in verify.spec.ts).
+# Row R6 (PLAN §5): a loop's chain is at most CHAIN_MAX_H units tall at BRIEF_W wide (tools/check.py, diagram.chain).
 CHAIN_MAX_H = 260
 WIDE_EM = 1.1     # a wide (East Asian W/F) or emoji character, drawn by a fallback face: about 1 em, with a margin
 
@@ -707,36 +699,7 @@ def ring_draw(roles, Wd=RING_W):
     return Wd, y - GAP + 8, "".join(body)
 
 
-# ---------------------------------------------------------------- the brief's compact drawing
-
-def compact_draw(names, Wd, loop_back):
-    """The brief's compact drawing of a flow: one box per item, its order number and its name (no other field), top
-    to bottom, an arrow from each to the next; with loop_back, a return on the right from the last to the first. Wd
-    units wide (BRIEF_W: it fits the brief's frame from a 320 px phone), so it never scrolls."""
-    RAIL = 26 if loop_back else 0
-    BW = Wd - 16 - RAIL
-    x = 8
-    nw = tw("00", R_NUM) + 6
-    rows, y, GAP, PADV = [], 8, 14, 5
-    for k, name in enumerate(names):
-        lab = ORDINALS[k] if k < len(ORDINALS) else str(k + 1)
-        lines = wrap(name, R_LABEL, BW - 8 - nw - 8 - 8)
-        h = 2 * PADV + max(len(lines) * R_LABEL[3], R_NUM[3])
-        rows.append((lab, lines, y, h))
-        y += h + GAP
-    body = []
-    for k, (lab, lines, top, h) in enumerate(rows):
-        plate_svg, _ = num(lab, x + 8, top + PADV + (R_LABEL[3] - R_NUM[3]) / 2)
-        body.append(box(plate_svg + text(lines, R_LABEL, x + 8 + nw + 8, top + PADV), rect("node", x, top, BW, h)))
-        if k + 1 < len(rows):
-            body.append(arrow([(x + BW / 2, top + h), (x + BW / 2, rows[k + 1][2])]))
-    if loop_back and len(rows) > 1:
-        lt, lh = rows[-1][2], rows[-1][3]
-        ft, fh = rows[0][2], rows[0][3]
-        rx = x + BW + RAIL - 8
-        body.append(arrow([(x + BW, lt + lh / 2), (rx, lt + lh / 2), (rx, ft + fh / 2), (x + BW, ft + fh / 2)]))
-    return Wd, y - GAP + 8, "".join(body)
-
+# ---------------------------------------------------------------- the chain of names
 
 # The chain (row R6): the loop's roles by name, left to right, wrapping to as many rows as it needs; an arrow between
 # each pair (across a row, and from the end of a row down to the start of the next) and the return from the last to
@@ -774,7 +737,7 @@ def chain_layout(names, Wd=BRIEF_W):
     """The rows of the chain. The text width of a box is tried from the widest it may take down to five characters,
     one character at a time; of the drawings within CHAIN_MAX_H the one with the least height plus a line's height
     for every line of text wins (a name wraps only where that saves a row), then the fewest lines, then the widest
-    text; when none is within CHAIN_MAX_H, the shortest (tests and the rule pack report it)."""
+    text; when none is within CHAIN_MAX_H, the shortest (check.py reports it)."""
     step = R_LABEL[1] * MONO
     widest = Wd - CHAIN_X0 - 4 - 2 * CHAIN_PADX
     fits, short = None, None
@@ -834,18 +797,6 @@ def chain_draw(names, Wd=BRIEF_W):
     if dx >= 1:
         out = f'<g transform="translate({n(dx)} 0)">{out}</g>'
     return Wd, _chain_height(rows, back), out
-
-
-def brief(d, where):
-    """The compact drawing of a diagram whose kind is in BRIEF_FIELDS: its items' names, from the data, nothing else.
-    A loop is the chain (row R6); a flow the column of numbered boxes (row R4)."""
-    key, field = BRIEF_FIELDS[d["kind"]]
-    names = [it[field] for it in d[key]]
-    if d["kind"] == "loop":
-        w, h, b = chain_draw(names, BRIEF_W)
-        return [("viz-brief viz-chain viz-1", w, h, b)]
-    w, h, b = compact_draw(names, BRIEF_W, False)
-    return [("viz-brief viz-1", w, h, b)]
 
 
 # ---------------------------------------------------------------- flow
@@ -1744,10 +1695,9 @@ def check(name, data):
 def render(name, data, mode="full"):
     """diagrams/<name>.json, parsed -> the inline SVG of its drawings. mode "full" (the deep page, /method/): a phone
     one and a wide one. mode "method" (the method page's loop, row X31): those two and the ring, svg.viz-r, RING_W
-    units wide (ring_draw). mode "names" (the new-shape deep page's loop, row T2e): the chain of the roles' names at
-    NARROW and at WIDE units, svg.viz-names, its desc the names; any other kind as in "full". mode "brief" (the brief's one diagram): the compact drawing of BRIEF_FIELDS, a single
-    svg.viz-brief.viz-1 BRIEF_W units wide whose desc is the names it draws; a kind without one draws its phone
-    drawing alone. The data is checked in full either way, so the brief never draws what the deep page would refuse."""
+    units wide (ring_draw). mode "names" (the deep page's loop, row T2e): the chain of the roles' names at
+    NARROW and at WIDE units, svg.viz-names, its desc the names; any other kind as in "full". The data is checked
+    in full in every mode."""
     if mode not in MODES:
         fail(name, f"unknown mode {mode!r}; the modes are {', '.join(MODES)}")
     check(name, data)
@@ -1761,12 +1711,6 @@ def render(name, data, mode="full"):
         names = [r["who"] for r in data["roles"]]
         return "".join(svg("loop", f"viz-names {which}", *chain_draw(names, Wd), data, ". ".join(names))
                        for which, Wd in (("viz-n", NARROW), ("viz-w", WIDE)))
-    if mode == "brief":
-        if data["kind"] in BRIEF_FIELDS:
-            key, field = BRIEF_FIELDS[data["kind"]]
-            desc = ". ".join(it[field] for it in data[key])
-            return "".join(svg(data["kind"], which, w, h, body, data, desc) for which, w, h, body in brief(data, where))
-        drawings = [("viz-1",) + x[1:] for x in drawings if x[0] in ("viz-n", "viz-1")][:1]
     return "".join(svg(data["kind"], which, w, h, body, data) for which, w, h, body in drawings)
 
 

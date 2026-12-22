@@ -1,9 +1,9 @@
 """Row R7: the brief's sheet, measured in Chromium by tools/sheet.py. Each rule fails on a fixture that breaks it
 (tests/fixtures/sheet/fail-<rule>/) and passes on one that keeps it (pass/); on the built site, every brief keeps
 every rule at the five widths (tests/_browser.py, WIDTHS): the cells in their order, the stats and the first shot above the
-fold at 412 x 915, no cell over 640 px at 412 and Who did what at most 420, no blank area over 160 px at 1280 (the
+fold at 412 x 915, no cell over 640 px at 412 and a lead figure's at most 900, no blank area over 160 px at 1280 (the
 tallest uncovered stretch of a cell's content box, at its top, in its middle or at its foot, and of each column set
-beside another), no reading text under 14 px. The words read from the folder (at most 360; 320 before row N2) are counted
+beside another), no reading text under 14 px. The words read from the folder (at most 300) are counted
 by tools/coverage.py.
 Row X31: the rule band, on its fixtures (fail-band, fail-band-grid, pass-band) and on the built /method/ at 1024 to
 2560 px in both themes: no content band holds a blank area over 160 px tall and a quarter of its width wide.
@@ -42,7 +42,7 @@ def rules(measured, width):
 
 
 class Words(unittest.TestCase):
-    """At most 360 words (row N2; 320 before) read from the folder on each brief (PLAN §7), counted by coverage.sheet_words: every word of
+    """At most 300 words (130 more with a lead figure) read from the folder on each brief (PLAN §7), counted by coverage.sheet_words: every word of
     the sheet but the fixed ones of the page (build.UI, viz.UI_WORDS) and the numbers round them, and a drawing's
     title and desc (not drawn)."""
 
@@ -130,25 +130,30 @@ class Fixtures(unittest.TestCase):
                 for w in (412, 1280):
                     self.assertEqual({r for r, _ in got[w]}, by_width.get(w, set()), f"{case} at {w}: {got[w]}")
 
+    def test_each_tall_cell_is_named(self):
+        """At 412 a lead figure's cell over LEAD_MAX and any other over CELL_MAX, each by its name."""
+        said = [text.split()[0] for _, text in self.found("fail-tall", (412,))[412]]
+        self.assertEqual(said, ["c-lead", "c-key"])
+
     def test_the_blank_is_the_room_under_the_last_line(self):
         """The room under the lowest text, image or drawing of a cell, to its padding, is blank: the shots' cell of
-        fail-blank, beside a Who did what 400 px tall, holds about 400 - 150 (its image) - the heading; Who did what,
-        full to its foot, holds only the gap under its heading (its 16 px margin and the line's half-leading)."""
+        fail-blank, beside a lead figure 400 px tall, holds about 400 - 150 (its image) - the heading; the lead
+        figure's, full to its foot, holds only the gap under its heading (its 16 px margin and the line's half-leading)."""
         got = sheet.measure(FIX, ["fail-blank/"], (1280,), browser=self.browser)[("fail-blank/", 1280)]
         shots = next(c for c in got["cells"] if c["cls"] == "c-shots")
-        who = next(c for c in got["cells"] if c["cls"] == "c-who")
-        self.assertAlmostEqual(shots["height"], who["height"], delta=1)
+        lead = next(c for c in got["cells"] if c["cls"] == "c-lead")
+        self.assertAlmostEqual(shots["height"], lead["height"], delta=1)
         self.assertGreater(shots["blank"], sheet.BLANK_MAX)
-        self.assertLess(who["blank"], 30)
+        self.assertLess(lead["blank"], 30)
 
     def test_a_gap_in_the_middle_of_a_cell_is_blank(self):
         """R7 fix: the blank is the tallest stretch of the content box that nothing covers, not only the room under the
-        last line: fail-blank-mid's Who did what ends with its drawing, 200 px under its role."""
+        last line: fail-blank-mid's lead figure ends with its drawing, 200 px under its line."""
         got = sheet.measure(FIX, ["fail-blank-mid/"], (1280,), browser=self.browser)[("fail-blank-mid/", 1280)]
-        who = next(c for c in got["cells"] if c["cls"] == "c-who")
-        self.assertGreater(who["blank"], sheet.BLANK_MAX)
-        self.assertAlmostEqual(who["blank"], 200, delta=8)
-        self.assertEqual(who["where"], "the cell")
+        lead = next(c for c in got["cells"] if c["cls"] == "c-lead")
+        self.assertGreater(lead["blank"], sheet.BLANK_MAX)
+        self.assertAlmostEqual(lead["blank"], 200, delta=8)
+        self.assertEqual(lead["where"], "the cell")
         shots = next(c for c in got["cells"] if c["cls"] == "c-shots")
         self.assertLess(shots["blank"], sheet.BLANK_MAX)
 
@@ -175,10 +180,10 @@ class Fixtures(unittest.TestCase):
 
     def test_a_shorter_column_beside_a_taller_one_is_blank(self):
         """R7 fix: a block beside another (a flex row, a grid's items) holds the room of the row they share: in
-        fail-blank-column the outcome's line beside a drawing 250 px tall leaves its column blank under it, though the
+        fail-blank-column the line of What I took from it beside a drawing 250 px tall leaves its column blank under it, though the
         cell's lowest content is at its foot."""
         got = sheet.measure(FIX, ["fail-blank-column/"], (1280,), browser=self.browser)[("fail-blank-column/", 1280)]
-        out = next(c for c in got["cells"] if c["cls"] == "c-outcome")
+        out = next(c for c in got["cells"] if c["cls"] == "c-learned")
         self.assertGreater(out["blank"], sheet.BLANK_MAX)
         self.assertEqual(out["where"], "the column p")
 
@@ -215,19 +220,19 @@ class Site(unittest.TestCase):
             self.assertEqual(sheet.band_findings(bands, w), [], (w, scheme))
 
     def test_every_rule_measured_something(self):
-        """No rule passes on nothing: every brief has its nine cells, a first shot, three key decisions."""
+        """No rule passes on nothing: every brief has its cells, a first shot, three key decisions."""
         for (path, w), m in self.got.items():
             names = {c["cls"].split()[0] for c in m["cells"]}
             self.assertTrue(set(sheet.NEEDED) <= names, f"{path} {w}")
-            self.assertTrue(names & {"c-outcome", "c-learned"}, f"{path} {w}")
+            self.assertIn("c-learned", names, f"{path} {w}")
             self.assertIsNotNone(m["firstShot"], f"{path} {w}")
             self.assertEqual(len(m["decisions"]), 3, f"{path} {w}")
         self.assertIn(412, {w for _, w in self.got})
         self.assertIn(1440, {w for _, w in self.got})   # lean: WIDTHS ends at 1440
 
     def test_the_cells_link_their_parts_of_the_deep_page(self):
-        """Each key decision its entry, FIG. 01 the loop, the shots' count the Product section, Outcome and the bar
-        their parts: every href of the brief into deep/ lands on an id of the deep page."""
+        """Each key call its entry, the shots' count What I got, What I took from it its part, a lead figure its figure
+        and How it was built: every href of the brief into deep/ lands on an id of the deep page."""
         import re
         for pid in CASES:
             brief = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
@@ -236,11 +241,9 @@ class Site(unittest.TestCase):
             hrefs = re.findall(r'href="deep/#([^"]+)"', brief)
             case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             keys = [build.decision_id(case["decisions"], n) for n, d in enumerate(case["decisions"]) if d.get("key")]
-            # row T2b, an old folder; row T4, a new-shape one: no figure link, What I took from it in place of Product
-            want = set(keys) | ({"calls", "what-i-got", "what-i-took"} if build.new_shape(case)
-                                else {"fig-loop", "s-product", "calls", "what-i-got"})
+            want = set(keys) | {"calls", "what-i-got", "what-i-took"}
             lead = case.get("lead_figure")   # row P3: the lead figure's cell links its figure and its part
-            if build.new_shape(case) and isinstance(lead, str) and lead != "loop":
+            if isinstance(lead, str) and lead != "loop":
                 want |= {f"fig-{lead}", "how-it-was-built"}
             self.assertEqual(set(hrefs), want, pid)
             for h in hrefs:

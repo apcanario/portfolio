@@ -1,4 +1,0 @@
-rule = "md.extras"
-file = "case.md"
-line = 33
-level = "error"

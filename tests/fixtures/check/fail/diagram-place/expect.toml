@@ -1,0 +1,4 @@
+rule = "diagram.place"
+file = "case.toml"
+line = 9
+level = "error"

@@ -1,4 +1,4 @@
 rule = "image.mockup"
 file = "case.md"
-line = 22
+line = 1
 level = "error"

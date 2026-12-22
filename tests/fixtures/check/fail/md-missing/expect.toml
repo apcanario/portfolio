@@ -1,4 +1,0 @@
-rule = "md.missing"
-file = "case.md"
-line = 1
-level = "error"

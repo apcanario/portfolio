@@ -10,13 +10,12 @@ at each width (a screen 915 px tall at 412 and under 600 px, 800 px from 600), i
 cell's top, height and blank area (and where it is: the cell or a column), then every finding of the rules below.
 Exit 1 on any finding; 2 when Playwright or its Chromium is not installed. The same rules run in tests/test_sheet.py, on fixtures and on the built site.
 
-  order   the cells (.sheet > .cell) are those of ORDER, each once, every one of NEEDED among them (row T2b: Who did
-          what, What I got and What I took from it are a shape's), in ORDER's order in the page and on the screen:
+  order   the cells (.sheet > .cell) are those of ORDER, each once, every one of NEEDED among them (a lead figure
+          and What I took from it are there when the case has them), in ORDER's order in the page and on the screen:
           each starts below the one before it, or on the same line and to its right
   fold    at 412 x 915 the four stats end above the fold and the shots begin above it: the bottom of .c-stats and
           the top of the strip's first image are at most FOLD (915) px from the top of the page
-  tall    at 412 no cell is taller than CELL_MAX (640) px, and the Who did what cell (.c-who) is at most WHO_MAX
-          (420) px
+  tall    at 412 no cell is taller than CELL_MAX (640) px; the lead figure's (.c-lead) at most LEAD_MAX
   blank   at the widths of BLANK_WIDTHS (1280) no cell, and no call of the key calls' row, holds a blank
           area taller than BLANK_MAX (160) px: the tallest stretch of its content box (its padding left out) that no
           line of text, image or drawing covers, at its top, between two of them or under the last (an empty box is
@@ -27,7 +26,7 @@ Exit 1 on any finding; 2 when Playwright or its Chromium is not installed. The s
           Measured on the y axis (a blank to the side of a block is not); `--blank-widths` reports it at other widths
   beside  at the widths of BLANK_WIDTHS (1280) no cell leaves a blank wider than BESIDE_MAX (160) px beside its
           images and drawings: from the right edge of the rightmost of them (or of a line of text level with them,
-          if it runs further) to the right of the cell's content box (row T2b: the new brief's three shots left the
+          if it runs further) to the right of the cell's content box (row T2b: the three shots left the
           right third of their row empty at 1280, which blank, measured on the y axis only, did not see)
   small   no reading text of the sheet is under READ_MIN (14) px: a text set in the proportional face and not in
           capitals (the labels, the tags and the drawings' labels are Space Mono or capitals, and keep their 11 px)
@@ -52,15 +51,13 @@ import sys
 import threading
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# row T2b: the brief's cells in order. A new-shape brief has no Who did what and ends on What I took from it
-# (c-learned); an old one keeps Who did what and ends on What I got (c-outcome). No verdict bar.
-ORDER = ("c-head", "c-summary", "c-stats", "c-shots", "c-who", "c-lead", "c-key", "c-outcome", "c-learned", "deep-link")
+# the brief's cells in order; c-lead only in a case with `lead_figure` (row P3)
+ORDER = ("c-head", "c-summary", "c-stats", "c-shots", "c-lead", "c-key", "c-learned", "deep-link")
 NEEDED = ("c-head", "c-summary", "c-stats", "c-shots", "c-key", "deep-link")   # the cells every brief has
 FOLD = 915          # px: the phone's screen at 412 px wide
 PHONE = 412
 CELL_MAX = 640      # px: no cell of the brief taller at 412
 LEAD_MAX = 900      # px: the lead figure cell at 412 (row P3: one drawing and its caption)
-WHO_MAX = 420       # px: the Who did what cell at 412
 BLANK_MAX = 160     # px: the tallest blank area a cell may hold
 BLANK_WIDTHS = (1280,)
 BESIDE_MAX = 160    # px: row T2b, the widest blank a cell may leave beside its images and drawings (at BLANK_WIDTHS)
@@ -315,9 +312,6 @@ def findings(m, width, viewport_h, blank_widths=BLANK_WIDTHS):
                 continue
             if c["height"] > CELL_MAX + 0.5:
                 out.append(("tall", f"{c['cls']} is {c['height']:.0f} px tall, over {CELL_MAX}"))
-        who = by.get("c-who")
-        if who and who["height"] > WHO_MAX + 0.5:
-            out.append(("tall", f"c-who is {who['height']:.0f} px tall, over {WHO_MAX}"))
     if width in blank_widths:
         for c in cells:
             if c["blank"] > BLANK_MAX + 0.5:

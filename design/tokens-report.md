@@ -13,8 +13,6 @@ Every token starts as primitive. Accept or refuse each proposed semantic name by
 | `--quiet` | light | color | `#5E5B53` | color.text.quiet |
 | `--hi-fg` | light | color | `#161614` | color.text.hi-fg |
 | `--hi-bg` | light | color | `#FF5A1F` | color.background.hi-bg |
-| `--stamp-fg` | light | color | `#161614` | color.stroke.stamp-fg |
-| `--stamp-bg` | light | color | `#FF5A1F` | color.fill.stamp-bg |
 | `--x-edge` | light | color | `#161614` | color.stroke.x-edge |
 | `--topo-a` | light | number | `.5` | number.opacity.topo-a |
 | `--topo-ai` | light | number | `.9` | number.opacity.topo-ai |
@@ -53,8 +51,6 @@ Every token starts as primitive. Accept or refuse each proposed semantic name by
 | `--quiet` | dark | color | `#9A968B` | color.text.quiet |
 | `--hi-fg` | dark | color | `#FF5A1F` | color.text.hi-fg |
 | `--hi-bg` | dark | color | `transparent` | color.background.hi-bg |
-| `--stamp-fg` | dark | color | `#FF5A1F` | color.stroke.stamp-fg |
-| `--stamp-bg` | dark | color | `transparent` | color.fill.stamp-bg |
 | `--x-edge` | dark | color | `#131311` | color.stroke.x-edge |
 | `--topo-a` | dark | number | `.45` | number.opacity.topo-a |
 | `--topo-ai` | dark | number | `.85` | number.opacity.topo-ai |
@@ -63,8 +59,6 @@ Every token starts as primitive. Accept or refuse each proposed semantic name by
 | `--quiet` | dark | color | `#9A968B` | color.text.quiet |
 | `--hi-fg` | dark | color | `#FF5A1F` | color.text.hi-fg |
 | `--hi-bg` | dark | color | `transparent` | color.background.hi-bg |
-| `--stamp-fg` | dark | color | `#FF5A1F` | color.stroke.stamp-fg |
-| `--stamp-bg` | dark | color | `transparent` | color.fill.stamp-bg |
 | `--x-edge` | dark | color | `#131311` | color.stroke.x-edge |
 | `--topo-a` | dark | number | `.45` | number.opacity.topo-a |
 | `--topo-ai` | dark | number | `.85` | number.opacity.topo-ai |
@@ -106,8 +100,6 @@ Every token starts as primitive. Accept or refuse each proposed semantic name by
 | `--quiet` | print | color | `#5E5B53` | color.text.quiet |
 | `--hi-fg` | print | color | `#161614` | color.text.hi-fg |
 | `--hi-bg` | print | color | `#FF5A1F` | color.background.hi-bg |
-| `--stamp-fg` | print | color | `#161614` | color.stroke.stamp-fg |
-| `--stamp-bg` | print | color | `#FF5A1F` | color.fill.stamp-bg |
 | `--x-edge` | print | color | `#161614` | color.stroke.x-edge |
 | `--pad` | print | dimension | `0px` | dimension.space.pad |
 | `--gut` | print | string | `0px` | string.space.gut |

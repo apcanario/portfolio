@@ -399,9 +399,7 @@ class Gate(unittest.TestCase):
             long = lambda n: '"' + " ".join(["word"] * n) + '"'
             for old, new in (('me = "Owner of the fixture."', f"me = {long(26)}"),
                              ('result = "The checker has a passing folder."', f"result = {long(31)}"),
-                             ('not_measured = "Whether a real folder ever looks like this one."',
-                              f"not_measured = {long(31)}"),
-                             ('what = "A."\ntradeoff = "B."', f"what = {long(26)}\ntradeoff = {long(21)}"),
+                             ('text = "A second call."', f"text = {long(46)}"),
                              ('summary = "I wrote one folder that passes every rule, so each failing fixture changes '
                               'exactly one thing."', f"summary = {long(40)}"),
                              ('why = "The checker needs one folder that passes."', f"why = {long(61)}")):
@@ -424,7 +422,35 @@ class Gate(unittest.TestCase):
 
 
 class Shape(unittest.TestCase):
-    """Row T2a: the two shapes, and docs/TONE.md's list of words."""
+    """Row LR1: one shape, a folder in the older one fails on one line; docs/TONE.md's list of words."""
+
+    def test_an_old_folder_fails_on_one_line_that_says_what_to_do(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, expect = build(FIX / "fail" / "shape-old", tmp)
+            rep = run(folder, expect)
+            self.assertEqual([(i["level"], i["rule"]) for i in rep.items], [("error", "shape.old")])
+            line, = [check.fmt(i) for i in rep.items]
+            self.assertNotIn("\n", line)
+            for said in ("old shape", "[[changes]]", "[outcome].learned", "`text`", "docs/CONTRACT.md"):
+                self.assertIn(said, line)
+
+    def test_the_gate_leaves_an_old_folder_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            content = pathlib.Path(tmp) / "content"
+            content.mkdir()
+            build(FIX / "fail" / "shape-old", content)
+            r = subprocess.run([sys.executable, str(ROOT / "tools" / "gate.py"), "--content", str(content),
+                                "--to", str(pathlib.Path(tmp) / "out"), "--denylist", str(FIX / "denylist.txt"),
+                                "--sources", str(FIX / "sources.toml")], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("left out of the build: good", r.stdout)
+            self.assertIn("good: shape.old: the folder is in the old shape", r.stdout)
+
+    def test_what_makes_a_folder_old(self):
+        for case, old in (({}, True), ({"outcome": {"result": "x", "not_measured": "y"}}, True), ({"outcome": "x"}, True),
+                          ({"changes": []}, False), ({"outcome": {"learned": "x"}}, False)):
+            with self.subTest(case=case):
+                self.assertEqual(check.old_shape(case), old)
 
     def test_the_tone_list_is_tone_md(self):
         md = (ROOT / "docs" / "TONE.md").read_text(encoding="utf-8")
@@ -440,25 +466,6 @@ class Shape(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(bool(check.TONE.search(text)), hit)
 
-    def test_the_builder_reads_the_shape_as_the_check_does(self):
-        for case in ({}, {"changes": []}, {"outcome": {"learned": "x"}}, {"outcome": {"result": "x"}},
-                     {"outcome": "x"}, None):
-            with self.subTest(case=case):
-                self.assertEqual(check.new_shape(case), builder.new_shape(case))
-        self.assertTrue(check.new_shape({"changes": []}))
-        self.assertFalse(check.new_shape({"outcome": {"result": "x", "not_measured": "y"}}))
-
-    def test_old_fields_never_fail_an_old_folder(self):
-        """An old-shape folder that already uses a new key (use, learned is the switch) stays old and passes."""
-        with tempfile.TemporaryDirectory() as tmp:
-            folder, _ = build(FIX / "pass" / "base", tmp)
-            text = (folder / "case.toml").read_text(encoding="utf-8")
-            text = text.replace('next = "Nothing."', 'next = "Nothing."\nuse = "I use it."')
-            (folder / "case.toml").write_text(text, encoding="utf-8")
-            rep = run(folder, {})
-            self.assertEqual([i["rule"] for i in rep.items], ["ledger.missing"])   # step E4: the folder has no ledger
-
-
 class Content(unittest.TestCase):
     """The folders of content/ that hold a case study pass (C3's folders are skipped while they are being written)."""
 
@@ -471,8 +478,8 @@ class Content(unittest.TestCase):
                 self.assertEqual([check.fmt(i) for i in rep.errors()], [])
 
     def test_every_folder_builds_with_warnings_only(self):
-        """Row T2a: every folder of content/, in whichever shape it is today, passes with warnings only: the length,
-        tone and count rules the new shape brings warn and never fail. (R5's "no folder over a limit" pinned the
+        """Row T2a: every folder of content/ passes with warnings only: the length, tone and count rules warn and never
+        fail. (R5's "no folder over a limit" pinned the
         folders' words, which move with content; RUN.md: no test pins a figure that moves with content. Bundle 14
         replaced it with this.)"""
         soft = {"role.words", "decisions.words", "outcome.words", "why.words", "summary.words", "md.words",

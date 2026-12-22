@@ -15,7 +15,6 @@ from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from _old import OLD, OLD_CASES, OLD_SITE  # noqa: E402  (row T4: the old shape is tested on a fixture)
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 
@@ -53,6 +52,11 @@ def well_formed(html):
     return ok[0] and not stack
 
 
+def without_home_terrain():
+    """For a set of projects the terrain cache does not hold: laying it out takes minutes, and the test does not read it."""
+    return mock.patch.object(build.hook("topo"), "home_terrain", lambda projects: "")
+
+
 class TempDir(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -65,12 +69,12 @@ class TempDir(unittest.TestCase):
         """A copy of what the build reads: site.toml, content/, templates/, design/."""
         root = self.tmp / "repo"
         root.mkdir()
-        text = (OLD / "site.toml").read_text(encoding="utf-8")
+        text = (ROOT / "site.toml").read_text(encoding="utf-8")
         if not url:
             text = re.sub(r"(?m)^url\s*=.*\n", "", text)
         (root / "site.toml").write_text(text, encoding="utf-8")
         for d in ("content", "templates", "design"):
-            shutil.copytree(OLD / d, root / d)
+            shutil.copytree(ROOT / d, root / d)
         return root
 
 
@@ -144,10 +148,6 @@ class Markdown(unittest.TestCase):
         self.assertEqual(seen, ["ia"])
         self.assertEqual(html, "<p>Before.</p>\n<figure>ia</figure>\n<p>After.</p>")
 
-    def test_sections_split_at_h2_outside_fences(self):
-        parts = build.sections("## Problem\nA\n## Strategy\nB\n```\n## not a heading\n```\n")
-        self.assertEqual([t for t, _ in parts], ["Problem", "Strategy"])
-
     # review findings, F1
 
     def test_star_in_url_survives_emphasis(self):
@@ -183,16 +183,14 @@ class Markdown(unittest.TestCase):
 
     def test_an_unclosed_fence_stops_with_file_and_line(self):
         md = "## A\n\ntext\n\n```diagram\nia\n"
-        with self.assertRaises(ValueError) as e:
-            build.sections(md, source="content/x/case.md")
-        self.assertIn("content/x/case.md:5", str(e.exception))
-        with self.assertRaises(ValueError) as e:
-            build.render(md, source="content/x/case.md")
-        self.assertIn("content/x/case.md:5", str(e.exception))
+        for stop in (build.render, build.check_fences):
+            with self.assertRaises(ValueError) as e:
+                stop(md, source="content/x/case.md")
+            self.assertIn("content/x/case.md:5", str(e.exception))
+        build.check_fences("```\na\n```\n\n```diagram\nloop\n```\n")
 
-    def test_an_indented_h2_is_not_a_heading_in_either(self):
+    def test_an_indented_h2_is_not_a_heading(self):
         md = "## Real\n\n  ## indented\n\ntext"
-        self.assertEqual([t for t, _ in build.sections(md)], ["Real"])
         self.assertNotIn('<h2 id="indented">', build.render(md))
         self.assertIn("<p>## indented</p>", build.render(md))
 
@@ -204,7 +202,10 @@ class ContentIsData(TempDir):
         root = self.make_root()
         before = build.build(root=root, out=self.tmp / "a")
         shutil.copytree(root / "content" / "rlx", root / "content" / "rlx-copy")
-        after = build.build(root=root, out=self.tmp / "b")
+        facts = root / "content" / "rlx-copy" / "facts.json"   # begun before the home's Pace window, whose count is Pedro's text
+        facts.write_text(re.sub(r'("first_commit": ")\d{4}', r"\g<1>2020", facts.read_text(encoding="utf-8")), encoding="utf-8")
+        with without_home_terrain():
+            after = build.build(root=root, out=self.tmp / "b")
         self.assertEqual(len(after), len(before) + 2)   # its brief and its deep page (row R3)
         self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "index.html").exists())
         self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "deep" / "index.html").exists())
@@ -228,12 +229,13 @@ class ContentIsData(TempDir):
         root = self.make_root()
         (root / "content" / "facts-only").mkdir()
         (root / "content" / "facts-only" / "facts.json").write_text('{"commits": 3}', encoding="utf-8")
-        build.build(root=root, out=self.tmp / "s")
+        with without_home_terrain():
+            build.build(root=root, out=self.tmp / "s")
         self.assertFalse((self.tmp / "s" / "work" / "facts-only").exists())
 
     def test_a_missing_diagram_stops_the_build(self):
         root = self.make_root()
-        (root / "content" / "rlx" / "diagrams" / "ia.json").unlink()
+        (root / "content" / "rlx" / "case.md").write_text("```diagram\nnowhere\n```\n", encoding="utf-8")
         with self.assertRaises(FileNotFoundError):
             build.build(root=root, out=self.tmp / "s")
 
@@ -253,16 +255,15 @@ class ContentIsData(TempDir):
             case_terrain=lambda pid: f"<svg id=case-{pid}></svg>")
         viz = types.SimpleNamespace(render=lambda name, data, mode="full": f"<svg id=viz-{name}>{data['kind']}</svg>")
         with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz}[name]):
-            build.build(root=OLD, out=self.tmp / "s")
+            build.build(root=ROOT, out=self.tmp / "s")
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
         self.assertIn("<svg id=home>", home)
         self.assertIn("rlx", home.split("<svg id=home>")[1].split("</svg>")[0])
         case = (self.tmp / "s" / "work" / "rlx" / "deep" / "index.html").read_text(encoding="utf-8")
         self.assertIn("<svg id=case-rlx></svg>", case)     # the terrain and the diagrams are the deep page's (row R3)
-        self.assertIn("<svg id=viz-ia>sitemap</svg>", case)
+        self.assertIn("<svg id=viz-loop>loop</svg>", case)
         brief = (self.tmp / "s" / "work" / "rlx" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("<svg id=case-rlx>", brief)
-        self.assertIn("<svg id=viz-loop>loop</svg>", brief)   # row R7: the brief's FIG. 01, drawn by the viz hook
 
 
 # ---------------------------------------------------------------- share tags
@@ -318,21 +319,13 @@ def headings(page):
 
 
 class C1Fixes(TempDir):
-    def test_a_decision_naming_no_heading_still_builds(self):
-        """Row T2b: a decision's `section` placed its insight; no page shows an insight now, so a section that names
-        no heading no longer stops the build (check.py still reports it on an old folder, decisions.section)."""
-        root = self.make_root()
-        f = root / "content" / "rlx" / "case.toml"
-        f.write_text(f.read_text(encoding="utf-8").replace('section = "Product"', 'section = "Nowhere"', 1),
-                     encoding="utf-8")
-        self.assertTrue(build.build(root=root, out=self.tmp / "s"))
-
     def test_http_link_or_evidence_stops_the_build(self):
         root = self.make_root()
         f = root / "content" / "rlx" / "case.toml"
         text = f.read_text(encoding="utf-8")
         for old, new, key in (('live = "https://', 'live = "http://', "links.live"),
-                              ('url = "https://', 'url = "http://', "evidence[0].url")):
+                              ("[method]\n", '[[evidence]]\nlabel = "Plan"\nurl = "http://example.org"\n\n[method]\n',
+                               "evidence[0].url")):
             self.assertIn(old, text)
             f.write_text(text.replace(old, new, 1), encoding="utf-8")
             with self.assertRaises(ValueError) as e:
@@ -342,7 +335,7 @@ class C1Fixes(TempDir):
         f.write_text(text, encoding="utf-8")
 
     def test_one_h1_then_h2s_on_every_page(self):
-        build.build(root=OLD, out=self.tmp / "s")
+        build.build(root=ROOT, out=self.tmp / "s")
         for page in sorted((self.tmp / "s").rglob("index.html")):
             levels = headings(page.read_text(encoding="utf-8"))
             self.assertEqual(levels[0], 1, page)
@@ -365,9 +358,9 @@ class C1Fixes(TempDir):
         self.assertIn("`summary` is under [method]", text)
 
     def test_codes_follow_the_display_order(self):
-        build.build(root=OLD, out=self.tmp / "s")
-        site = build.load_toml(OLD / "site.toml")
-        projects = build.load_projects(OLD / "content", site)
+        build.build(root=ROOT, out=self.tmp / "s")
+        site = build.load_toml(ROOT / "site.toml")
+        projects = build.load_projects(ROOT / "content", site)
         ids = [p["id"] for p in projects]
         featured = [x for x in site["featured"] if x in ids]
         self.assertEqual(ids[:len(featured)], featured)
@@ -399,7 +392,7 @@ class C1Fixes(TempDir):
 
     def test_description_strips_markdown(self):
         self.assertEqual(build.plain("A **bold** [link](https://x.org) and *it* `code`."), "A bold link and it code.")
-        build.build(root=OLD, out=self.tmp / "s")
+        build.build(root=ROOT, out=self.tmp / "s")
         for page in (self.tmp / "s").rglob("index.html"):
             desc = re.search(r'<meta name="description" content="([^"]*)">', page.read_text(encoding="utf-8")).group(1)
             self.assertNotRegex(desc, r"\*|`|\]\(", page)

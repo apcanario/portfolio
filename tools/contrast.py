@@ -122,8 +122,6 @@ USES = [
     ("peak label (.topo text) on its knockout (rect.kb, row X30)", (".topo text", "fill"), [(".topo .kb", "fill")], 4.5),
     ("commit count (.topo text.v) on its plate (rect.vb)", (".topo text.v", "fill"), [(".topo .vb", "fill")], 4.5),
     ("theme switch", (".theme-switch", "color"), [(".theme-switch", "background")], 4.5),
-    ("stamp round text", (".stamp text", "fill"), [(".stamp .disc", "fill"), GROUND], 4.5),
-    ("stamp middle word", (".stamp text.m", "fill", ".stamp text"), [(".stamp .disc", "fill"), GROUND], 4.5),
     # diagrams (row C2, tools/viz.py): every text role on the box or plate it sits in
     ("diagram label in a box (.viz text on .viz .node)", (".viz text", "fill"), [(".viz .node", "fill"), GROUND], 4.5),
     ("diagram label on a connector plate (.viz .plate)", (".viz text", "fill"), [(".viz .plate", "fill")], 4.5),
@@ -142,7 +140,6 @@ USES = [
 # marks (non-text, 3:1): (what, mark, edge or None)
 MARKS = [
     ("peak cross (.topo .x)", (".topo .x", "stroke"), (".topo .xo", "stroke")),
-    ("stamp ring", (".stamp .ring", "stroke"), None),
     ("diagram arrowhead (.viz .head)", (".viz .head", "fill"), (".viz .head", "stroke")),
     ("diagram wire (.viz .wire)", (".viz .wire", "stroke"), None),
     ("diagram box edge (.viz .node)", (".viz .node", "stroke"), None),
@@ -284,8 +281,6 @@ def main(argv):
     print("cannot occur (measured, not counted)")
     for theme, what, r, why, guard in never:
         print(f"n/a  {theme:5} {what}: {r:.2f}:1. {why}. Guard: {guard}")
-    print("the stamp: on each case page with a held key decision (row C1); measured above from its rules and in"
-          " test_theme.Stamp from the rendered component")
     return 1 if bad else 0
 
 

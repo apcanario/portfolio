@@ -114,7 +114,7 @@ class Gate(unittest.TestCase):
         self.assertEqual(self.findings(), [])
 
     def test_the_folders_own_dates_need_no_record(self):
-        self.edit("case.toml", "updated = 2026-11-27", "updated = 2031-01-02\nreviewed = 2031-01-03\n"
+        self.edit("case.toml", "updated = 2026-12-10", "updated = 2031-01-02\nreviewed = 2031-01-03\n"
                   'last_read = "0123456789abcdef0123456789abcdef01234567"')
         self.assertEqual(self.findings(), [])
 

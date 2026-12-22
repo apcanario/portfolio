@@ -1,4 +1,4 @@
 rule = "decisions.verdict"
 file = "case.toml"
-line = 108
+line = 64
 level = "error"

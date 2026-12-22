@@ -9,13 +9,13 @@ One prompt creates or refreshes a project's `portfolio/` folder, so every projec
 
     Case study folder for the portfolio. Fable for the writing; no build agents needed. Read first, in full:
     portfolio/docs/TONE.md (the rule for every text the case publishes, and its length table),
-    portfolio/docs/CONTRACT.md (the new shape), portfolio/docs/NARRATIVE.md (the opening passage), and the worked
+    portfolio/docs/CONTRACT.md, portfolio/docs/NARRATIVE.md (the opening passage), and the worked
     example portfolio/docs/archive/2026-12-10-groovebox-pilot.md. Then, in this repo:
 
     1. Read the record: README, the plan or spec, the backlog, the changelog (all of it), the commit log, and
        portfolio/notes.md if it exists. If portfolio/case.toml and case.md exist, they are the story as approved:
        keep what still reads true and to TONE.md, and list each change in the reply.
-    2. Write or refresh portfolio/ to the contract, in the new shape: case.toml, case.md, the loop, shots.
+    2. Write or refresh portfolio/ to the contract: case.toml, case.md, the loop, shots.
        - Every number, date, name and quote comes from the record, and every stat names where it is recorded.
          What the record does not hold is left out. Nothing is rounded up. Tone changes what is chosen and how it
          is said, never the facts.

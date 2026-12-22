@@ -8,9 +8,9 @@ each file of shots/, each key of facts.json, and notes.md. Each is `shown` (foun
 contract puts it; the note says which page: brief or deep), `not shown` (listed in NOT_SHOWN with the reason), or
 `MISSING`. Row R8: every field is on the deep page, which stands without the brief; the brief's own fields are on
 the brief too. Row T2b: the deep page is five parts (#what-i-got, #calls, #how-it-was-built, #what-changed,
-#what-i-took) and the folder is read in its shape (build.new_shape): what leaves the pages (verdicts, evidence,
-trade-offs, insights, not_measured, the timeline, the evidence trail, [shows], the decisions past the four calls, a
-new folder's summary and orchestration) is `not shown` with its reason (NOT_SHOWN, shape_reason). Text counts only
+#what-i-took) and what left them (verdicts, evidence,
+trade-offs, insights, not_measured, the timeline, the evidence trail, [shows], the decisions past the four calls, the
+summary, the orchestration table) is `not shown` with its reason (NOT_SHOWN, call_reason). Text counts only
 where a reader can reach it (Page): inside a closed <details> with its own summary it does; under `hidden`, or in a
 <details> without a summary, it does not. A field the folder files
 in the wrong place (DEFECTS: the build reads it through a fallback) is also listed as a `data defect`, for the folder to
@@ -36,12 +36,16 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 import build  # noqa: E402
 
+ROLE_KEPT = ("row T2e (P-deep-words): a page shows [role].me; the loop's names say who else did what, and ai, stack and "
+             "state stay in the folder")
 # Fields kept off the case page on purpose: pattern (a field path, [] for any index, * for any key) -> reason.
 NOT_SHOWN = {
     "accent": "PLAN §6: projects are told apart by code and number, not by a colour of their own",
     "stats[].source": "CONTRACT: required for the record, not shown",
     "method.*": "shown on /method/, in the side-by-side table (row M1), not on the case page",
     "cleared.people": "an input of the publishing check (PLAN §4), not content",
+    "private": "row P1: an input of the publishing check: the repos are private, so no live link is asked for",
+    "lead_figure": "row P2: an input: the diagram that shows open in How it was built, and on the brief",
     "last_read": "step E4: the commit up to which the record was read; an input of the next read, not content",
     "facts.ref": "fetch input: the branch that was read",
     "facts.folder": "fetch flag: whether the repo has a portfolio/ folder",
@@ -52,22 +56,22 @@ NOT_SHOWN = {
     "outcome.not_measured": "row T2a: read, shown on no page (docs/TONE.md: a plan goes under next)",
     "decisions[].verdict": "row T2a: no verdict on a page (docs/TONE.md)",
     "decisions[].evidence": "row T2a: a call is a title and one text; its evidence stays in the repo",
-    "decisions[].tradeoff": "row T2a: a call is a title and one text (an old folder: what)",
+    "decisions[].tradeoff": "row T2a: a call is a title and one text",
     "decisions[].insight": "row T2a: a call is a title and one text; lessons go to /method/ ([[lessons]])",
-    "decisions[].section": "row T2a: an input of the old shape (where the insight went); no page uses it",
+    "decisions[].what": "row T2a: a call is a title and one text",
+    "decisions[].section": "row T2a: no page uses it",
     "timeline[].*": "row T2b: the deep page is five parts, with no timeline",
     "shows.*": "row T2b: shown on the home's method tiles, not on the case pages",
-    # rows_for uses these by shape (they match no field path)
-    "summary (new shape)": "row T2b: the new shape opens on the result (What I got); summary is the description tag",
+    "summary": "row T2b: the pages open on the result (What I got); summary is the description tag",
+    "method.summary": "the summary, misplaced (DEFECTS): the description tag",
+    "orchestration[].*": "row T2b: How it was built is [role], the loop and the case.md text",
+    "checks[].*": "row T2b: How it was built is [role], the loop and the case.md text",
+    "facts.head": "row T2b review: no commit hash on a page (docs/TONE.md rule 7)",
+    "role.ai": ROLE_KEPT, "role.stack": ROLE_KEPT, "role.state": ROLE_KEPT,
+    # rows_for uses these itself (they match no field path)
     "decisions (not a call)": "row T2a: a case shows at most four calls, the three key ones and the first other one",
-    "orchestration (new shape)": "row T2b: How it was built is [role], the loop and the case.md text",
-    "next (old shape)": "row T2b review: an old folder has no learned, and a plan alone is not What I took from it",
-    "head (new shape)": "row T2b review: no commit hash on a new-shape page (docs/TONE.md rule 7)",
-    "diagram source (new shape)": "row T2b review: a new-shape page prints no source line (docs/TONE.md rule 7)",
-    "role (new shape)": "row T2e (P-deep-words): a new-shape page shows [role].me; the loop's names say who else did "
-                        "what, and ai, stack and state stay in the folder",
-    "loop jobs (new shape)": "row T2e (P-deep-words): the loop on a new-shape page draws the roles' names only; each "
-                             "job stays in diagrams/loop.json",
+    "loop jobs": "row T2e (P-deep-words): the loop on a page draws the roles' names only; each job stays in "
+                 "diagrams/loop.json",
     # row A5: not a path pattern (it matches no field); rows_for uses it for a `why` that is still the placeholder
     "why (pending)": "a new folder's placeholder: the passage is not written yet (row A5)",
 }
@@ -112,18 +116,16 @@ class Page(HTMLParser):
         self.froms = set()   # data-from: the source path of a habit, kept in the link's attributes
         self.skip = 0
         self.unreachable = []
-        # the drawings (row R6): each svg.viz as {"cls", "texts": its <text> labels in order, "rects": rect classes}
+        # the drawings (row R6): each svg.viz as {"texts": its <text> labels in order}
         self.svgs, self._svg, self._in_text = [], 0, False
 
     def _drawing(self, tag, a, closed):
         if tag == "svg":
             if not self._svg and "viz" in (a.get("class") or "").split():
-                self.svgs.append({"cls": a.get("class", ""), "texts": [], "rects": []})
+                self.svgs.append({"texts": []})
                 self._svg = 0 if closed else 1
             elif self._svg and not closed:   # an svg inside a drawing
                 self._svg += 1
-        elif self._svg and tag == "rect":
-            self.svgs[-1]["rects"].append(a.get("class", ""))
         elif self._svg and tag == "text" and not closed:
             self._in_text = True
             self.svgs[-1]["texts"].append("")
@@ -195,10 +197,6 @@ class Page(HTMLParser):
     def of(self, eid):
         return norm(" ".join(self.by_id.get(eid, [])))
 
-    def drawings(self, cls):
-        """The drawings whose class names `cls` (viz-chain, viz-verdicts, viz-timeline)."""
-        return [d for d in self.svgs if cls in d["cls"].split()]
-
     def drawn(self):
         """Every label the page's drawings draw, joined without spaces: a label wrapped (or a word broken between
         characters) over several <text> lines reads here as written, so a field drawn only in a figure is found."""
@@ -256,25 +254,11 @@ def reason(path):
     return None
 
 
-def shape_reason(path, case):
-    """The reason a field is shown on no page in this folder's shape (row T2a/T2b), else None."""
-    new = build.new_shape(case)
+def call_reason(path, case):
+    """The reason a field of a decision past the four calls is shown on no page (row T2a), else None."""
     m = re.fullmatch(r"decisions\[(\d+)\]\.(\w+)", path)
     if m and int(m.group(1)) not in {n for n, _ in build.calls(case)}:
         return NOT_SHOWN["decisions (not a call)"]
-    if m and m.group(2) == "what" and new:
-        return NOT_SHOWN["decisions[].tradeoff"]   # a new-shape call shows its text; an old `what` it keeps is the repo's
-    if new and path in ("summary", "method.summary"):
-        return NOT_SHOWN["summary (new shape)"]
-    if new and re.fullmatch(r"(?:orchestration|checks)\[\d+\]\.\w+", path):
-        return NOT_SHOWN["orchestration (new shape)"]
-    if not new and path == "outcome.next":
-        return NOT_SHOWN["next (old shape)"]
-    if new and path == "facts.head":
-        return NOT_SHOWN["head (new shape)"]
-    m = re.fullmatch(r"role\.(\w+)", path)
-    if new and m and m.group(1) not in build.ROLE_NEW:
-        return NOT_SHOWN["role (new shape)"]
     return None
 
 
@@ -284,9 +268,8 @@ def check_field(path, value, case, pg, brief=None):
     T2b: the five parts, What I got (#what-i-got), The calls that shaped it (#calls), How it was built
     (#how-it-was-built), What changed along the way (#what-changed), What I took from it (#what-i-took)."""
     brief = brief or pg
-    new = build.new_shape(case)
     m = re.fullmatch(r"decisions\[(\d+)\]\.(\w+)", path)
-    if m:   # a call (shape_reason has left out the decisions that are not, and the fields no call shows)
+    if m:   # a call (call_reason has left out the decisions that are not, NOT_SHOWN the fields no call shows)
         n = int(m.group(1))
         d = case["decisions"][n]
         did = build.decision_id(case["decisions"], n)
@@ -294,7 +277,7 @@ def check_field(path, value, case, pg, brief=None):
         if m.group(2) == "key":   # the brief's three
             return (title in brief.of("key-decisions")) == bool(value), \
                 "brief key-decisions" if value else "not in brief key-decisions"
-        # the brief shows a key call's title and its text (`text`, an old folder's `what`; row T2e: the new brief's too)
+        # the brief shows a key call's title and its text (row T2e)
         in_brief = plain(str(value)) in brief.of("key-decisions") if d.get("key") else True
         return plain(str(value)) in pg.of(did) and did in pg.ids and in_brief, \
             f"deep {did}" + (", brief key-decisions" if d.get("key") else "")
@@ -309,14 +292,11 @@ def check_field(path, value, case, pg, brief=None):
         return value.isoformat()[:10] in pg.all(), "deep"
     if isinstance(value, list):
         return all(plain(str(v)) in pg.all() for v in value) and bool(value), "deep"
-    if path in ("why", "summary", "method.summary") or re.fullmatch(r"stats\[\d+\]\.\w+", path):
+    if path == "why" or re.fullmatch(r"stats\[\d+\]\.\w+", path):
         return plain(str(value)) in brief.of("brief") and plain(str(value)) in pg.of("top"), "brief and deep head"
-    if path == "role.me" and not new:   # an old brief's Who did what
-        return plain(str(value)) in brief.of("brief") and plain(str(value)) in pg.of("how-it-was-built"), \
-            "brief and deep how-it-was-built"
     if re.fullmatch(r"role\.\w+", path):
         return plain(str(value)) in pg.of("how-it-was-built"), "deep how-it-was-built"
-    if path == "outcome.result":   # the brief's opening (new) or its What I got (old); the deep page's What I got
+    if path == "outcome.result":   # the brief's opening; the deep page's What I got
         return plain(str(value)) in brief.of("brief") and plain(str(value)) in pg.of("what-i-got"), \
             "brief and deep what-i-got"
     if path == "outcome.use":
@@ -332,29 +312,6 @@ def check_field(path, value, case, pg, brief=None):
         return True, "deep"
     drawn = compact(plain(str(value)))   # a field drawn only in a figure
     return bool(drawn) and drawn in pg.drawn(), "deep drawing"
-
-
-def brief_name(folder):
-    """The diagram the folder's brief draws, by build.brief_diagram_name (the loop unless its phone drawing is wider
-    than viz.NARROW, when another kind stands in); None when none qualifies."""
-    viz = build.hook("viz")
-    md_file = folder / "case.md"
-    md = build.clean(md_file.read_text(encoding="utf-8")) if md_file.exists() else ""
-    return build.brief_diagram_name({"md": md}, build.check_diagrams({"dir": folder}, viz), viz)
-
-
-def drawing_rows(case, loop, pg, brief):
-    """Row R6: the brief's chain, checked label by label: every role's `who`, in order, and nothing else; required
-    while an old-shape brief draws the loop (`loop` is the loop's data then, None when there is no loop, the brief
-    draws another diagram, see brief_name, or the folder is in the new shape, whose brief has no figure: row T2b).
-    Row T2b took the verdict bar and the timeline off the pages. (field, found, where) each."""
-    out = []
-    if loop is not None:
-        names = [r.get("who", "") for r in loop.get("roles", [])]
-        chains = brief.drawings("viz-chain")
-        ok = len(chains) == 1 and compact("".join(chains[0]["texts"])) == compact("".join(names))
-        out.append(("drawing: the loop's chain", ok, "brief svg.viz-chain"))
-    return out
 
 
 def page_of(f):
@@ -375,14 +332,9 @@ def rows_for(folder, site_dir):
         why = reason(field) if not found else None
         rows.append((pid, field, "shown" if found else ("not shown" if why else "MISSING"), why or where))
 
-    misplaced = misplaced_summary(case)
     for path, value in walk(case, ""):
-        if path == "method.summary" and misplaced:
-            found, where = check_field(path, value, case, pg, brief)
-            add(path, found, "brief (as summary: case.toml files it under [method])")
-            continue
-        if reason(path) or shape_reason(path, case):
-            rows.append((pid, path, "not shown", reason(path) or shape_reason(path, case)))
+        if reason(path) or call_reason(path, case):
+            rows.append((pid, path, "not shown", call_reason(path, case) or reason(path)))
             continue
         if path == "why" and build.why_pending(value):   # row A5: the placeholder is not published
             rows.append((pid, path, "not shown", NOT_SHOWN["why (pending)"]))
@@ -392,45 +344,27 @@ def rows_for(folder, site_dir):
 
     md_file = folder / "case.md"
     md = build.clean(md_file.read_text(encoding="utf-8")) if md_file.exists() else ""
-    if build.new_shape(case):   # row T2b: its text is How it was built's, its shots What I got's
-        shot_md, text_md = build.split_shots(md)
-        rendered = build.render(text_md, diagram=lambda name: "")
-        lost = [t for t in texts_of(rendered) if t not in pg.of("how-it-was-built")]
-        add("case.md (text)", not lost, "how-it-was-built" + (f" (lost: {lost[0][:40]!r})" if lost else ""))
-        if shot_md:
-            lost = [t for t in texts_of(build.render(shot_md)) if t not in pg.of("what-i-got")]
-            add("case.md (shots)", not lost, "what-i-got" + (f" (lost: {lost[0][:40]!r})" if lost else ""))
-    for title, body in ([] if build.new_shape(case) else build.sections(md)):
-        # row T2b: an old section is its own band (s-<slug>), but "Where it went wrong" is What changed along the way
-        sid = "what-changed" if title == build.OLD_CHANGED else "s-" + build.slug(title)
-        head = (norm(title) in pg.of(sid) or title == build.OLD_CHANGED) and sid in pg.ids
-        rendered = build.render(body, diagram=lambda name: "")
-        lost = [t for t in texts_of(rendered) if t not in pg.of(sid)]
-        add(f"case.md ## {title or '(before the first heading)'}", head and not lost,
-            sid + (f" (lost: {lost[0][:40]!r})" if lost else ""))
+    # row T2b: its text is How it was built's, its shots What I got's
+    shot_md, text_md = build.split_shots(md)
+    lost = [t for t in texts_of(build.render(text_md, diagram=lambda name: "")) if t not in pg.of("how-it-was-built")]
+    add("case.md (text)", not lost, "how-it-was-built" + (f" (lost: {lost[0][:40]!r})" if lost else ""))
+    if shot_md:
+        lost = [t for t in texts_of(build.render(shot_md)) if t not in pg.of("what-i-got")]
+        add("case.md (shots)", not lost, "what-i-got" + (f" (lost: {lost[0][:40]!r})" if lost else ""))
 
     for f in sorted((folder / "diagrams").glob("*.json")) if (folder / "diagrams").is_dir() else []:
         data = json.loads(f.read_text(encoding="utf-8"))
         fid = f"fig-{f.stem}"
         # row R8: a folded figure's summary holds its caption's first sentence, its figcaption the rest
         caption = build.sentences(data.get("caption", "")) or [data.get("caption", "")]
-        ok = (fid in pg.ids and all(norm(c) in pg.of(fid) for c in caption)
-              and (build.new_shape(case) or norm(data.get("source", "")) in pg.of(fid)))
+        ok = fid in pg.ids and all(norm(c) in pg.of(fid) for c in caption)
         where = fid
-        if fid in brief.ids:
-            # the brief's one diagram (row R4): drawn there too, compact, under its caption by build.brief_caption
-            ok = ok and norm(build.brief_caption(data.get("caption", ""))) in brief.of(fid)
+        if case.get("lead_figure") == f.stem and f.stem != "loop":   # row P3: drawn on the brief too, with its caption
+            ok = ok and all(norm(c) in brief.of("lead") for c in caption)
             where = f"{fid}, and on the brief"
         add(f"diagrams/{f.name}", ok, where)
-        if build.new_shape(case) and data.get("kind") == "loop":   # row T2e: names drawn, jobs in the file
-            rows.append((pid, f"diagrams/{f.name} roles[].job", "not shown", NOT_SHOWN["loop jobs (new shape)"]))
-
-    loop_file = folder / "diagrams" / "loop.json"
-    loop = (json.loads(loop_file.read_text(encoding="utf-8"))
-            if loop_file.exists() and not build.new_shape(case) and brief_name(folder) == "loop"
-            else None)   # the chain is required only while the brief draws the loop (not when another kind stands in)
-    for field, found, where in drawing_rows(case, loop, pg, brief):
-        add(field, found, where)
+        if data.get("kind") == "loop":   # row T2e: names drawn, jobs in the file
+            rows.append((pid, f"diagrams/{f.name} roles[].job", "not shown", NOT_SHOWN["loop jobs"]))
 
     for f in sorted((folder / "shots").iterdir()) if (folder / "shots").is_dir() else []:
         add(f"shots/{f.name}", f"../shots/{f.name}" in pg.srcs, "deep img")
@@ -441,10 +375,10 @@ def rows_for(folder, site_dir):
         record = pg.of("how-it-was-built")   # row T2b: the repo's record closes How it was built
         for k, v in facts.items():
             field = f"facts.{k}"
-            if reason(field) or shape_reason(field, case):
-                rows.append((pid, field, "not shown", reason(field) or shape_reason(field, case)))
+            if reason(field):
+                rows.append((pid, field, "not shown", reason(field)))
                 continue
-            shown = {"head": str(v)[:7], "first_commit": str(v)[:10], "last_commit": str(v)[:10]}.get(k, str(v))
+            shown = {"first_commit": str(v)[:10], "last_commit": str(v)[:10]}.get(k, str(v))
             add(field, norm(shown) in record, "deep how-it-was-built")
 
     if (folder / "notes.md").exists():
@@ -489,25 +423,15 @@ def plain_term(word):
 
 
 def brief_fields(case):
-    """(field, text) for every data field the brief shows (CONTRACT, The pages it makes: the brief). Row T2b: the
-    new shape's brief is `why`, the result, the stats, the three key calls (title and text) and `learned`; an old
-    folder's keeps its summary, `[role].me` and its result, each key call its title and `what`."""
-    new = build.new_shape(case)
+    """(field, text) for every data field the brief shows (CONTRACT, The pages it makes: the brief): kind, `why`, the
+    stats, the three key calls (title and text), the result and `learned`."""
     why = "" if build.why_pending(case.get("why")) else case.get("why", "")   # row A5
     out = [("kind", case.get("kind", "")), ("why", why)]
-    if not new:
-        out += [("summary", case.get("summary", ""))]
     out += [(f"stats[{i}].{k}", s.get(k, "")) for i, s in enumerate(case.get("stats", [])) for k in ("value", "label")]
-    if not new:
-        out += [("role.me", case.get("role", {}).get("me", ""))]
     for i, d in build.calls(case):
         if d.get("key"):
-            out += [(f"decisions[{i}].title", d.get("title", "")),
-                    (f"decisions[{i}].{'text' if d.get('text') else 'what'}", build.call_text(d))]
-    out += [("outcome.result", case.get("outcome", {}).get("result", ""))]
-    if new:
-        out += [("outcome.learned", case.get("outcome", {}).get("learned", ""))]
-    return out
+            out += [(f"decisions[{i}].title", d.get("title", "")), (f"decisions[{i}].text", d.get("text", ""))]
+    return out + [(f"outcome.{k}", case.get("outcome", {}).get(k, "")) for k in ("result", "learned")]
 
 
 def hits(text):
@@ -542,9 +466,8 @@ def brief_report(root=ROOT, site_dir=None):
     hash. Each a dict: id, file, line, field, kind, words, and on_brief (whether the built brief at site_dir shows
     those words; None when there is no built brief). The words are the folder's; this lists them for the folder to
     fix, it changes nothing and fails nothing. The fields are the brief's data fields (brief_fields), the labels of
-    the shots the brief shows (the first three image lines of case.md) and the brief's one diagram (row R4: its caption
-    as the brief shows it, build.brief_caption, and every label of its data: the names the brief's compact drawing
-    draws and the rest the deep page's full drawing draws, on_brief saying which)."""
+    the shots the brief shows (the first three image lines of case.md) and its lead figure, when it names one (row P3: its caption
+    and every label of its data)."""
     root = pathlib.Path(root)
     out = []
     for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
@@ -570,13 +493,13 @@ def brief_report(root=ROOT, site_dir=None):
                     found.append((f"content/{folder.name}/case.md", n, f"shot {n_shot} label", kind, words))
                 if n_shot == build.BRIEF_SHOTS:
                     break
-        # the brief's one diagram (row R4): its caption as the brief shows it and every label of its data
-        name = brief_name(folder)
+        # the lead figure (row P3): its caption and every label of its data
+        name = build.lead_figure({"case": case, "dir": folder})
         if name:
             dfile = folder / "diagrams" / f"{name}.json"
             draw = dfile.read_text(encoding="utf-8")
             data = json.loads(draw)
-            texts = [("caption", build.brief_caption(data.get("caption", "")))]
+            texts = [("caption", data.get("caption", ""))]
 
             def leaves(v, path):
                 if isinstance(v, dict):
@@ -607,21 +530,19 @@ def brief_reading(root=ROOT):
 
 # ---------------------------------------------------------------- the brief's words (row R7)
 
-SHEET_MAX_WORDS = 360   # PLAN §7: the brief's sheet holds at most this many words read from the folder (row N2: 320
-#                         before; the opening passage in, fifteen words of `summary` out)
-SHEET_LEAD_WORDS = 130       # row P3: the allowance for a lead figure on a brief (its labels and caption)
-SHEET_NEW_MAX_WORDS = 300   # row T2b (docs/TONE.md, its length table): a brief in the new shape; 200 until row T2e
-#                             (Pedro's pick of 10 Dec 2026, P-brief-calls: the key calls show their texts, the cap
-#                             "about 300"; the pilot measures 296)
+SHEET_MAX_WORDS = 300       # docs/TONE.md, its length table: the words a brief's sheet reads from the folder; 200 until
+#                             row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: the key calls show their texts,
+#                             the cap "about 300"; the pilot measures 296)
+SHEET_LEAD_WORDS = 130      # row P3: the allowance for a lead figure on a brief (its labels and caption)
 
 
 def sheet_max_words(case):
-    """The brief's word ceiling for a folder: 300 once it is in the new shape (rows T2b, T2e), 360 until then."""
-    if build.new_shape(case):
-        # row P3: a brief that shows its lead figure carries the drawing's labels and caption on top of its prose
-        lead = case.get("lead_figure")
-        return SHEET_NEW_MAX_WORDS + (SHEET_LEAD_WORDS if isinstance(lead, str) and lead != "loop" else 0)
-    return SHEET_MAX_WORDS
+    """The brief's word ceiling for a folder; a brief that shows its lead figure carries the drawing's labels and caption
+    on top of its prose (row P3)."""
+    lead = case.get("lead_figure")
+    return SHEET_MAX_WORDS + (SHEET_LEAD_WORDS if isinstance(lead, str) and lead != "loop" else 0)
+
+
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
 COMPUTED_TEXT = re.compile(r"^[\d\W_]+$")   # counts, code numbers and the punctuation between them
 
@@ -855,8 +776,8 @@ def main(argv):
     most = {pid: sheet_max_words(tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")))
             for pid in counts}
     over = {pid: n for pid, n in counts.items() if n > most[pid]}
-    print("\nwords read from the folder on each brief (at most %d, %d in the new shape): %s" % (
-        SHEET_MAX_WORDS, SHEET_NEW_MAX_WORDS, ", ".join(f"{pid} {n}" for pid, n in counts.items())))
+    print("\nwords read from the folder on each brief (at most %d, %d more with a lead figure): %s" % (
+        SHEET_MAX_WORDS, SHEET_LEAD_WORDS, ", ".join(f"{pid} {n}" for pid, n in counts.items())))
     for pid, n in over.items():
         print(f"OVER: {pid}'s brief holds {n} words read from its folder, over {most[pid]}")
     print(f"\n{len(rows)} fields: {shown} shown, {len(rows) - shown - len(missing)} not shown with a reason, "

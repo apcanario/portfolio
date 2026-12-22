@@ -23,7 +23,9 @@ VENDOR = HERE / "vendor" / "tokens"
 FILE = "design-tokens.json"
 # Fonts a token file may name. `ours`: files of design/fonts/ to declare in systems.css. theme.css declares the rest.
 OURS = {"DM Sans": [("100 1000", "systems/dm-sans-latin-wght-normal.woff2")],
-        "Gentium Book Plus": [("400", "systems/gentium-book-plus-latin-400-normal.woff2")]}
+        "Gentium Book Plus": [("400", "systems/gentium-book-plus-latin-400-normal.woff2")],
+        "Anton": [("400", "systems/anton-latin-400-normal.woff2")],
+        "Newsreader": [("200 800", "systems/newsreader-latin-wght-normal.woff2")]}
 THEMES = ("Archivo", "Space Mono")
 INTRO = ("products have a token file in their repo that names type or sizes beside the colours. "
          "Each page is made from that file.")

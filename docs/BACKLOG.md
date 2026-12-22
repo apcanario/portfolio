@@ -292,6 +292,10 @@ Minutes: 20
 
 Section: Queue › Bundle 23 · R-T3, the review of the seven rewritten folders (after Pedro's look; one chat, this repo, read only in the project repos unless he says)
 
+### 105-a-changed-quote-in-one-project-must-not-stop-the · A changed quote in one project must not stop the whole deploy (S)
+
+On 22 Dec 2026 a new sentence in wado-ryu's case.toml stopped the build of the whole site: tools/build.py raises an error when a habit is not word for word in its source. Rule 5 of README.md says that a project that fails keeps its last good snapshot and the others still update.
+
 ## Inbox
 
 ### 002-f2-theme-and-terrain · F2 Theme and terrain (blocked by 050-look-now-at-the-pages-this-bundle-does-not-rebui)

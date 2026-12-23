@@ -1,112 +1,116 @@
-/* The switchboard, /systems/ and /systems/<look>/ (row PF5). tools/switchboard.py writes it to site/systems/board.css with
+/* The switchboard, /systems/ and /systems/<look>/ (rows PF5 and PF10). tools/switchboard.py writes it to site/systems/board.css with
    the dots of the looks; only those pages link it, beside theme.css. Tokens and bands are theme.css's.
 
-   The frame and the board are one page: the board has this site's ground, ink and rules, its captions and switches are
-   the site's mono labels, and it brings no colour, no radius and no shadow. Every colour on the page is a look's own.
-   While the script runs, the whole page follows the mode of the look (:root[data-theme]).
+   It is the board of the toolkit (its ui/gallery/, the page as Pedro knows it) in the frame of this site: the site's ground, ink, type and
+   rules, and no colour, radius or shadow of its own. Every colour on the page is a look's. While the script runs, the whole page follows the
+   mode of the look (:root[data-theme]).
 
-     .board        .board-head (h1, .label), #bar (#themes > .switch > .dots, #mode), #grid > .cap (the captions; the grid
-                   itself is in the shadow root: grid.css)
-     #look         .app (.app-text, .screens), .foundations (.groups > .group: .chips .faces .steps .lengths .tiles-list .curves)
+     .board-head   h1 and #ways (the links to the app of the look)
+     #bar          #themes > .looks (the apps; #playground and the playground systems) > .switch > .word .dots; #mode; #said
+     #grid         > .cap > .name (the grid itself is in the shadow root: grid.css)
+     #compare      one part in all looks: #compare-list > li > .one .cap
+     #library
+     #under        .app (.app-text, .screens), .foundations (.founds > .found)
      --foot        what the fixed bar covers at the foot of a phone: a toast of a look stays clear of it
+     --n --m --cols --rows --more   the numbers of the bar, from the pin (board_build.py, dots)
 
    The strip of screens scrolls sideways by design: verify.spec.ts names it. */
-/* the captions stand in the shadow root's slots, so a look's own --ink or --quiet would reach them: they take these */
-:root { --foot: calc(80px + env(safe-area-inset-bottom)); --board-ink: var(--ink); --board-quiet: var(--quiet); --board-mono: var(--mono); --board-sans: var(--sans); }
+
+/* a look's tokens are on #grid, the host, so its own --ink or --edge would reach the padding and the captions: they take these */
+:root {
+  --foot: calc((var(--rows) + var(--more)) * 44px + 27px + env(safe-area-inset-bottom));
+  --board-ink: var(--ink); --board-quiet: var(--quiet); --board-sans: var(--sans); --board-edge: var(--edge); --board-ground: var(--ground); --tray: color-mix(in srgb, var(--ink) 9%, var(--ground));
+  scroll-padding: calc(var(--bar-h) + 8px) 0 calc(var(--foot) + 8px);
+}
 :root[data-sheet-open] { overflow: hidden; }
 /* another look than the first was asked for: nothing is shown until it is there, or for three seconds */
-:root[data-wait] :is(#grid, #look) { visibility: hidden; animation: board-shown 0s 3s forwards; }
-@keyframes board-shown { to { visibility: visible; } }
+:root[data-wait] :is(#grid, #under) { opacity: 0; animation: board-shown 0s 3s forwards; }
+:root[data-wait] #themes .switch { color: var(--ink); background: none; }
+:root[data-wait] #themes .looks::before { opacity: 0; }
+:root:is([data-wait], [data-placed]) #themes .looks::before { transition: none; }
+@keyframes board-shown { to { opacity: 1; } }
+main { padding-bottom: var(--foot); }
+main [hidden] { display: none; }
 
-.board { padding-bottom: var(--s5); }
-.board-head { display: flex; align-items: center; gap: var(--s4); padding: var(--s1) var(--edge); }
+.board-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 52px; padding: 0 var(--edge); }
 .board-head h1 { margin: 0; font-size: 34px; line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
-.board-head .label { display: none; margin: 0; font-weight: 400; letter-spacing: .02em; color: var(--quiet); }
-/* the way to the app of the look, in the first view */
-.board-head .links { display: flex; gap: var(--s4); margin: 0 0 0 auto; }
+/* the app that the links go to; on a wide screen its switch is beside them */
+#of { flex: 1; margin: 0; font: 600 15px/44px var(--sans); white-space: nowrap; }
+.board-head .links { display: flex; gap: var(--s4); min-width: 114px; margin: 0; }   /* one link, two or none: nothing moves */
 .board-head .links li { border: 0; padding: 0; }
 .board-head .links li:is(.live, li) a { display: block; padding: 0; line-height: 44px; text-decoration: underline; text-underline-offset: 3px; background: none; color: var(--ink); }
-#grid { display: block; height: 1312px; }
-.cap { display: flex; align-items: baseline; gap: 8px; min-height: 18px; overflow: hidden; white-space: nowrap; color: var(--board-ink);
-  font: 700 11px/18px var(--board-mono); letter-spacing: .06em; text-transform: uppercase; }
-.cap span, .cap b { font: 400 12px/18px var(--board-sans); letter-spacing: 0; text-transform: none; color: var(--board-quiet); }
-.cap span { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
-:root:not([data-script]) .cap:has(b) span { display: none; }
-.cap noscript { margin-left: auto; }
 
-/* the switches: at the foot of a phone, under the thumb; over the grid from 720 px, where the toolkit's grid turns too */
-#bar { position: fixed; z-index: 9; inset: auto 0 0; display: flex; gap: var(--s2); background: var(--ground);
-  padding: 10px var(--edge) calc(10px + env(safe-area-inset-bottom)); border-top: var(--band-rule) solid var(--ink); }
-main { padding-bottom: var(--foot); }
-#themes { position: relative; flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  border: var(--row-rule) solid var(--ink); }
-/* the marker slides to the look */
-#themes[data-part]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(100% / var(--n)); background: var(--ink);
-  translate: calc(var(--i, 0) * 100%) 0; transition: translate .12s ease-out; }
-.switch { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--s2); min-width: 0; min-height: 54px; padding: 0 var(--s2);
-  border: 0; border-radius: 0; background: none; color: var(--ink); font: 700 13px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+/* ---------------------------------------------------------------- the grid */
+
+#grid { padding: 0 var(--board-edge) 16px; }
+.cap { all: initial; display: flex; justify-content: space-between; gap: 6px; height: 24px; font: 500 13px/16px var(--board-sans); color: var(--board-ink); white-space: nowrap; }
+.cap :is(span, b) { overflow: hidden; text-overflow: ellipsis; font-weight: 400; color: var(--board-quiet); }
+/* the name of a part shows it in all looks, the name of a look shows all its parts. The place to tap goes from the tile to the next one, and four small tiles are the sign */
+.name { position: relative; flex: none; height: 16px; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; text-decoration: underline 1px var(--board-quiet); text-underline-offset: 3px;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.switch + .switch { border-left: 1px solid var(--ink); }
-.switch[aria-checked="true"] { color: var(--ground); }
-.switch[aria-current] { background: var(--ink); color: var(--ground); }
+.name::after { content: ""; position: absolute; inset: -6px -16px -8px 0; min-width: 80px; }
+.name::before { --one: linear-gradient(currentColor, currentColor); content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px;
+  background: var(--one) 0 0 / 4px 4px, var(--one) 5px 0 / 4px 4px, var(--one) 0 5px / 4px 4px, var(--one) 5px 5px / 4px 4px; background-repeat: no-repeat; }
+@media (hover: hover) { .name:hover { text-decoration: underline 2px currentColor; } }
+
+/* ---------------------------------------------------------------- the switches: at the foot of a phone, under the thumb; from 720 px beside the title */
+
+#bar { --c: var(--cols); --r: var(--rows); --k: calc(var(--cols) - 1); --label: 88px; position: fixed; z-index: 9; inset: auto 0 0; display: grid;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--ground); border-top: var(--band-rule) solid var(--ink); }
+#bar > * { grid-area: 1 / 1; }
+#themes { display: grid; gap: 4px; min-width: 0; }
+.looks { position: relative; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); min-width: 0; background: var(--tray); }
+.looks + .looks { --c: var(--k); --name: var(--label); grid-template-columns: var(--name) repeat(var(--c), minmax(0, 1fr)); background: var(--ground); }
+#playground { grid-row: 1 / span var(--more); place-self: center start; padding-left: 4px; white-space: nowrap; font: 700 14px/16px var(--sans); }
+/* the plate slides under the look that is on */
+[data-on].looks::before { --at: var(--i, 0); content: ""; position: absolute; left: var(--name, 0px); top: 0; width: calc((100% - var(--name, 0px)) / var(--c)); height: 44px; background: var(--ink);
+  translate: calc(mod(var(--at), var(--c)) * 100%) calc(round(down, var(--at) / var(--c)) * 100%); transition: translate .12s ease-out; }
+@media (max-width: 639px) { #playground span { display: none; } }
+.switch { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none;
+  font: 600 14px/15px var(--sans); color: var(--ink); text-decoration: none; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.switch:is([aria-checked="true"], [aria-current]) { color: var(--ground); }
+.switch[aria-current] { background: var(--ink); }
+[data-on] .switch[aria-current] { background: none; }
 .switch kbd { display: none; }
-.dots { display: flex; border: 1px solid currentColor; }
-.dots i { width: 12px; height: 16px; }
-#mode { flex: none; width: 57px; display: grid; place-items: center; padding: 0; border: var(--row-rule) solid var(--ink); border-radius: 0; background: var(--ground); color: var(--ink);
-  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-#mode svg { width: 22px; height: 22px; transition: rotate .12s ease-out; }
-#mode[aria-pressed="true"] svg { rotate: 180deg; }
-:root:not([data-script]) #mode { display: none; }
-:is(.switch, #mode):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; }
-@media (hover: hover) { :is(.switch:not([aria-checked="true"], [aria-current]), #mode):hover { box-shadow: inset 0 0 0 2px var(--ink); } }
-/* a look that is on its way */
+.dots { display: flex; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--quiet); }
+.dots i + i { margin-left: -3px; }
 .switch[aria-busy] .dots { animation: board-wait .5s .15s ease-in-out infinite alternate; }
-.switch[aria-busy] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-@keyframes board-wait { to { opacity: .25; } }
-/* five looks and more: the name over its colours, each switch a cell. In two rows an odd last one takes the free place */
-#themes:has(> :nth-child(5)) { gap: 1px; background: var(--ink); }
-#themes:has(> :nth-child(5))::before { display: none; }
-#themes:has(> :nth-child(5)) .switch { flex-direction: column; gap: 5px; min-height: 46px; padding: 0 1px; border: 0; background: var(--ground); font-size: 11px; letter-spacing: 0; }
-#themes:has(> :nth-child(5)) .switch:is([aria-checked="true"], [aria-current]) { background: var(--ink); }
-#themes:has(> :nth-child(5)) .dots i { height: 8px; }
-#themes:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: span 2; }
-@media (max-width: 719px) { :root:has(#themes > :nth-child(5)) { --foot: calc(118px + env(safe-area-inset-bottom)); } }
-@media (max-width: 359px) { #grid { height: auto; min-height: 2620px; } }
-@media (min-width: 720px) {
-  :root { --foot: 0px; }
-  .board-head { min-height: 76px; }
-  .board-head h1 { font-size: clamp(44px, 4.6vw, 72px); line-height: .9; }
-  .board-head .links { margin: 0; }
-  /* the switches stand in the title's row and stay in view under the site's bar, wherever the reader is */
-  #bar { position: sticky; inset: calc(var(--bar-h) + var(--s2)) auto auto; width: fit-content; margin: -62px var(--edge) 14px auto; padding: 0; border: 0; }
-  #themes { flex: none; grid-template-columns: repeat(var(--cols), minmax(112px, auto)); background: var(--ground); }
-  .switch { min-height: 45px; padding: 0 var(--s3); }
-  #mode { width: 48px; }
-  .switch kbd { display: block; font: 400 11px/1 var(--mono); }
-  #grid { height: 1012px; }
-  :root:has(#themes > :nth-child(5)) #bar { width: auto; margin: 0 var(--edge) var(--s4); }
-  #themes:has(> :nth-child(5)) { flex: 1; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
-  #themes:has(> :nth-child(5)) .switch { font-size: 12px; }
-  #themes:has(> :nth-child(5)) kbd { display: none; }
-}
-@media (min-width: 900px) { .board-head .label { display: block; } }
-@media (min-width: 1000px) {
-  /* the board fills the first screen, and stops where a tile would be a hall */
-  #grid { height: clamp(644px, calc(100svh - var(--bar-h) - 104px), 860px); }
-  #themes:has(> :nth-child(5)) { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-  #themes:has(> :nth-child(5)) > :last-child:nth-child(odd) { grid-column: auto; }
-  :root:has(#themes > :nth-child(5)) #grid { height: clamp(644px, calc(100svh - var(--bar-h) - 168px), 860px); }
-}
-@media (min-width: 1440px) {
-  #themes:has(> :nth-child(5)) .switch { flex-direction: row; gap: var(--s2); font-size: 13px; }
-  #themes:has(> :nth-child(5)) .dots i { height: 16px; }
-}
-@media (min-width: 1700px) { #grid { height: clamp(700px, calc(100svh - var(--bar-h) - 112px), 960px); } }
-@media (prefers-reduced-motion: reduce) { #themes[data-part]::before, #mode svg { transition: none; } .switch[aria-busy] .dots { animation: none; opacity: .4; } }
+.switch[aria-busy] { text-decoration: underline 2px; text-underline-offset: 3px; }
+@keyframes board-wait { to { opacity: .2; } }
+#mode { position: relative; place-self: start end; width: calc(100% / var(--c)); height: 44px; margin: calc((var(--r) - 1) * 44px) 0 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink);
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#mode svg { width: 24px; height: 24px; transition: rotate .12s ease-out; }
+#mode[aria-pressed="true"] svg { rotate: 180deg; }
+@media (hover: hover) { :is(.switch:not([aria-checked="true"], [aria-current]), #mode, #compare-close):hover { box-shadow: inset 0 0 0 2px var(--ink); } }
+:is(.switch, #mode, .name, #compare-close):focus-visible { outline: 3px solid var(--board-ink); outline-offset: 2px; z-index: 1; }
+/* what did not load: over the bar, so nothing moves */
+#said { align-self: start; justify-self: center; max-width: 100%; margin: 0; translate: 0 calc(-100% - 20px); }
+#said:not(:empty) { padding: 12px 16px; background: var(--ink); color: var(--ground); font-size: 16px; line-height: 1.3; }
+@media (max-width: 359px) { #of { display: none; } #bar { --label: 80px; padding-inline: 6px; } :is(.switch, #playground) { font-size: 13px; } }
+/* a phone on its side: the apps in one row */
+@media (min-width: 640px) and (max-width: 719px) { :root { --foot: calc((1 + var(--more)) * 44px + 27px); } #bar { --c: calc(var(--n) + 1); --r: 1; --k: calc(var(--n) - 1); --label: 140px; } }
 
-/* ---------------------------------------------------------------- the app behind the look */
+/* ---------------------------------------------------------------- one part in all looks */
 
-#look .band > h2 { margin-bottom: 0; }
+[data-compare] :is(#grid, #library, #under) { display: none; }
+#compare { padding: 0 var(--edge) var(--s5); }
+#compare header { position: sticky; z-index: 8; top: var(--bar-h); background: var(--ground); display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: 0 0 var(--s3); }
+#compare h2 { margin: 0; padding: 0; border: 0; font: 800 24px/1.1 var(--sans); outline: 0; }
+#compare-close { min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; background: var(--tray); color: var(--ink); font: 600 15px/1 var(--sans); cursor: pointer; touch-action: manipulation; }
+#compare-list { display: grid; gap: 12px; margin: 0; padding: 0; max-width: none; list-style: none; }
+#compare-list li { display: grid; gap: 6px; max-width: none; margin: 0; padding: 0; border: 0; }
+.one { height: 220px; }
+.one p { padding: 16px; }
+[data-on] > .cap .name { padding: 0 6px 0 5px; background: var(--board-ink); color: var(--board-ground); font-weight: 700; text-decoration: none; }
+
+/* ---------------------------------------------------------------- the library, and the app behind the look */
+
+#library { border-top: var(--band-rule) solid var(--ink); }
+#library > p { max-width: 34em; margin: 0; font-size: max(var(--t-lead), 2.1vw); line-height: 1.35; text-wrap: pretty; }
+/* a swap does not pay for it while nobody sees it */
+#under { overflow-anchor: none; content-visibility: auto; contain-intrinsic-size: auto 1800px; }
+#under .band > h2 { margin-bottom: 0; }
 .app { padding-bottom: 0; }
 .app-text { padding: var(--s4) 0 var(--s5); }
 .app-text .kind { margin: 0; }
@@ -118,60 +122,112 @@ main { padding-bottom: var(--foot); }
 .app-text .links li.live a { border-color: var(--orange); padding: var(--s2) var(--s3); }
 .screens { --tall: calc(var(--shot) * 2.1); display: flex; gap: var(--s3); height: calc(var(--tall) + 40px + 2 * var(--s4)); padding: var(--s4) var(--edge) var(--s4) 0; margin-right: calc(var(--edge) * -1);
   overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-padding-left: 0; border-top: var(--row-rule) solid var(--ink); }
-:root:not([data-script]) .screens noscript { display: contents; }
 .screens figure { flex: none; margin: 0; scroll-snap-align: start; }
 .screens img { width: auto; height: var(--tall); max-width: none; border: var(--row-rule) solid var(--ink); }
 .screens figcaption { margin-top: var(--s2); }
 .screens:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 @media (min-width: 1024px) {
-  .app-row { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); }
+  .app-row { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 2.4fr); }
   .app-text { padding-right: var(--s5); }
-  .screens { --tall: 520px; scroll-padding-left: var(--s5); border-top: 0; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s5); }
+  .screens { --tall: 603px; scroll-padding-left: var(--s5); border-top: 0; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s5); }
 }
 
 /* ---------------------------------------------------------------- the foundations */
 
-.foundations { padding-bottom: var(--s4); }
+.foundations { min-height: calc(100svh - var(--bar-h) - var(--foot)); }   /* a short one: a reader who is there stays there */
 .foundations ul { list-style: none; margin: 0; padding: 0; max-width: none; }
-.foundations > .more-link { margin: var(--s2) 0 0; }
-.more-link a { display: inline-block; padding: 13px 0; }
-.group { padding: var(--s4) 0 var(--s5); border-bottom: var(--row-rule) solid var(--ink); }
-.group > h3 { margin: 0 0 var(--s4); font: 700 var(--t-label)/1.2 var(--mono); letter-spacing: .08em; }
-.group .none { margin: 0; color: var(--quiet); font-size: var(--t-small); }
-.group .name { display: block; font: 700 12px/1.4 var(--mono); overflow-wrap: anywhere; }
-.group code, .group .ratio { display: block; font: 400 12px/1.4 var(--mono); color: var(--quiet); overflow-wrap: anywhere; }
-.group summary { display: flex; align-items: center; min-height: 44px; margin-top: var(--s3); cursor: pointer; font: 700 12px/1.4 var(--mono); }
-.group summary::before { content: "+"; width: 1.6em; }
-.group details[open] > summary::before { content: "\2212"; }
-.group summary:focus-visible { outline: 3px solid var(--ink); }
-.chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4) var(--s2); }
-.chips svg { width: 100%; height: 84px; margin-bottom: var(--s2); border: 1px solid var(--quiet); }
-.faces { display: grid; gap: var(--s5) var(--s6); }
-.faces .glyphs { margin: 0 0 var(--s2); font-size: clamp(112px, 12vw, 200px); line-height: 1; }
-.faces .name { margin: 0 0 var(--s2); font-size: 14px; }
-.faces .name code { display: inline; margin-left: var(--s2); }
-.faces .alphabet { margin: 0; font-size: 20px; line-height: 1.35; overflow-wrap: anywhere; }
-.group .steps { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4) var(--s5); margin-top: var(--s5); }
-.steps li > span:first-child { display: block; line-height: 1.1; }
-.lengths, .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--s4); }
-.lengths svg, .times svg { height: 12px; margin-bottom: var(--s2); fill: var(--ink); }
-.times svg { width: 100%; background: linear-gradient(var(--quiet), var(--quiet)) 0 100% / 100% 1px no-repeat; }
-.tiles-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s4) var(--s3); }
-.tile { display: block; height: 72px; margin-bottom: var(--s2); border: 2px solid var(--ink); }
-.pit { display: grid; place-items: center; height: 96px; margin-bottom: var(--s2); }
-.pit i { width: 64%; height: 48px; }
-.curves { display: flex; flex-wrap: wrap; gap: var(--s4); }
-.times + .curves { margin-top: var(--s4); }
-.curves li { width: 104px; }
-.curves svg { width: 104px; height: 133px; fill: none; stroke: var(--ink); stroke-width: 3; }
-.curves .box { stroke: var(--quiet); stroke-width: 1; }
-@media (min-width: 768px) {
-  .chips { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .faces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.foundations li { min-width: 0; max-width: none; margin: 0; padding: 0; border: 0; }
+.founds { display: grid; gap: var(--s6); padding-top: var(--s4); font: 400 14px/1.35 var(--sans); }
+.found { min-width: 0; }
+.found h3 { margin: 0 0 var(--s3); font: 800 20px/1.2 var(--sans); }
+.found ul + ul { margin-top: var(--s4); }
+.found :is(.what, .value) { display: block; overflow-wrap: break-word; font: inherit; letter-spacing: 0; text-transform: none; }
+.found .what { font-weight: 600; }
+.found .value { padding: 0; text-decoration: none; background: none; color: var(--quiet); }
+.founds .chips, .founds .faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: var(--s4) 10px; background: none; border: 0; }
+.founds .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: var(--s4) 10px; background: none; border: 0; }
+.founds .tiles li { background: none; }
+.chip { display: flex; height: 44px; margin-bottom: 6px; border: 1px solid var(--quiet); }
+.chip i { flex: 1; }
+.face { display: block; font-size: 56px; line-height: 1.25; }
+.lines li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; align-items: center; min-height: 26px; padding: 2px 0; }
+.size { line-height: 1.2; overflow: hidden; }
+.gap { display: block; height: 8px; min-width: 1px; background: var(--ink); }
+.corner { display: block; height: 48px; margin-bottom: 6px; border: 2px solid var(--ink); }
+.raised { margin: 14px 14px 20px; border: 0; background: color-mix(in srgb, var(--ink) 20%, var(--ground)); }
+.curve { display: block; height: 76px; margin-bottom: 6px; fill: none; stroke: var(--ink); stroke-width: 3; }
+
+/* ---------------------------------------------------------------- from 720 px */
+
+@media (min-width: 720px) {
+  :root { --foot: 0px; --low: 0px; --high: 1088px; --bars: 0px; scroll-padding: calc(var(--bar-h) + 72px) 0 8px; }
+  main { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  main > * { grid-column: 1 / -1; min-width: 0; }
+  main > .board-head { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 10px 0 10px var(--edge); }
+  #of { display: none; }
+  .board-head h1 { font-size: 27px; line-height: 28px; }
+  .board-head .links { gap: var(--s3); min-width: 112px; min-height: 24px; }
+  .board-head .links li:is(.live, li) a { line-height: 24px; font-size: 12px; }
+  /* the title, the way to the app and the switches stay in view under the site's bar, wherever the reader is */
+  main > :is(.board-head, #bar) { position: sticky; z-index: 9; inset: var(--bar-h) auto auto; background: var(--ground); }
+  main > #bar { --c: var(--n); --k: calc(var(--n) - 2); --label: 148px; grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr) 48px; gap: 4px;
+    place-self: start stretch; margin: 0; padding: 10px var(--edge) 10px 12px; border: 0; }
+  /* the bar is in view already: the focus of a switch must not scroll the page for the scroll-padding */
+  :is(.switch, #mode, #ways a, #compare-close) { scroll-margin-block: -120px 120px; }
+  .switch { min-height: 52px; font-size: 13px; }
+  [data-on].looks::before { height: 52px; }
+  .looks + .looks :is(.switch) { min-height: 44px; }
+  .looks[data-on] + .looks::before, .looks + .looks[data-on]::before { height: 44px; }
+  #bar > #mode { grid-area: 1 / 2; width: 48px; height: 52px; margin: 0; background: var(--tray); }
+  #bar > #said { grid-column: 1 / -1; align-self: end; justify-self: end; translate: 0 calc(100% + 8px); }
+  /* on a very high screen the tiles stop: a part keeps its size, and a tile is not a hall */
+  #grid { display: grid; min-height: clamp(var(--low), 100vh - var(--bar-h) - 80px - var(--bars), var(--high)); min-height: clamp(var(--low), 100svh - var(--bar-h) - 80px - var(--bars), var(--high)); padding-bottom: 8px; }
+  #compare-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  #compare header { top: calc(var(--bar-h) + 72px + var(--bars)); }
+  #compare h2 { font-size: 32px; }
+  .founds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .found.colour { grid-column: 1 / -1; }
 }
-@media (min-width: 1024px) {
-  .colour > .chips { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .chips svg { height: 132px; }
-  .tiles-list { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+/* nine names need the line, and the playground systems take the next one */
+@media (min-width: 720px) and (max-width: 999px) { :root { --bars: calc(var(--more) * 48px); } }
+@media (min-width: 1000px) {
+  /* --low: in a lower tile the picture of a slider covers its number */
+  :root { --low: 744px; --high: 868px; }
+  /* one line: a cell has one width in both groups, and the name of the second one has two lines */
+  main > #bar { --k: var(--m); --label: 76px; }
+  #themes { display: flex; }
+  .looks { flex: var(--n) 1 0; }
+  #playground { white-space: normal; padding-left: 8px; font-size: 13px; }
+  .looks + .looks { flex: var(--m) 1 var(--label); }
+  .looks + .looks :is(.switch) { min-height: 52px; }
+  .looks[data-on] + .looks::before, .looks + .looks[data-on]::before { height: 52px; }
+  #compare-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .one { height: 230px; }
+  .founds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media print { #bar { display: none; } .screens { flex-wrap: wrap; height: auto; } }
+@media (min-width: 1000px) and (max-width: 1279px) { .switch, #playground { font-stretch: 88%; } }
+/* the hint of the key stands beside the dots: a name can be as wide as its cell */
+@media (min-width: 1280px) and (hover: hover) { .switch kbd { display: block; position: absolute; left: 5px; bottom: 8px; padding: 0; border: 0; background: none; font: 400 11px/1 var(--mono); color: inherit; } }
+@media (min-width: 1280px) {
+  .switch { font-size: 14px; }
+  /* the size of a tile of the board: nine apps are two rows, on one screen */
+  #compare-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .one { height: clamp(222px, (100svh - 300px) / 2, 280px); }
+}
+@media (min-width: 1440px) { main > #bar { --label: 160px; padding-left: var(--s4); }
+  main > .board-head { display: grid; grid-template-columns: 60px auto; align-content: start; }
+  .board-head h1 { grid-column: 1 / -1; }
+  .board-head #of { display: block; font-size: 13px; line-height: 24px; }
+  #playground { white-space: nowrap; font-size: 14px; } }
+@media (min-width: 1700px) {
+  /* the page takes the whole width, the site's bar with it */
+  :root { --low: 800px; --high: 968px; --gut: 0px; --pad: 48px; }
+  .switch, #playground { font-size: 16px; }
+  main > #bar { --label: 184px; }
+  .founds .chips { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { [data-on].looks::before, #mode svg { transition: none; } .switch[aria-busy] .dots { animation: none; opacity: .4; } }
+@media (forced-colors: active) { .dots i, .chip i, .corner, .gap, .name::before { forced-color-adjust: none; } .switch:is([aria-checked="true"], [aria-current]) { outline: 3px solid Highlight; outline-offset: -3px; } }
+@media print { #bar { display: none; } .screens { flex-wrap: wrap; height: auto; } .chip i, .gap { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+/* with no script, and on the page of one look, the switches are links: no mode switch and no keys */
+:root:not([data-mode]) :is(#mode, .switch kbd) { visibility: hidden; }

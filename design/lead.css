@@ -128,6 +128,7 @@
 
 .systems-band { padding-bottom: 0; }
 .systems-band > h2 { margin-bottom: 0; }
+.systems-band > .line { max-width: none; margin: var(--s4) 0 0; font-size: var(--t-lead); line-height: 1.35; text-wrap: pretty; }
 .systems-band > a { display: block; padding: var(--s4) 0; text-decoration: none; }
 .systems-band .strips { display: flex; gap: var(--s2); }
 .systems-band .system { flex: 1 1 0; min-width: 0; }
@@ -139,8 +140,9 @@
 @media (min-width: 768px) {
   .systems-band .strips { gap: var(--s4); }
   .systems-band svg { height: 72px; }
-  .systems-band .label { display: block; }
+  .systems-band .label { display: block; white-space: nowrap; }
 }
+@media (min-width: 768px) and (max-width: 1023px) { .systems-band .label { letter-spacing: 0; } }
 @media (min-width: 1440px) { .systems-band svg { height: 96px; } }
 
 /* ---------------------------------------------------------------- the reference, the thesis, the terrain */

@@ -299,6 +299,21 @@ https://github.com/apcanario/portfolio/tree/restructure/PF9/docs/plans/pf9
 You see: pictures and previews of the home and of the case
 Minutes: 10
 
+### 110-pf10-the-switchboard-on-systems-is-on-with-13-lo · PF10: the switchboard on /systems/ is on, with 13 looks (M · needs Pedro)
+
+Row of the restructure run (23 Dec 2026).
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the pull request of branch restructure/PF10, look, then Merge
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/PF10/docs/plans/pf10
+```
+You see: pictures, and systems.html, the page as one file
+Minutes: 10
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)

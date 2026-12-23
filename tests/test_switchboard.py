@@ -1,4 +1,4 @@
-"""Row PF5: /systems/ as the switchboard. The key is off in site.toml; these tests turn it on in a scratch build.
+"""Rows PF5 and PF10: /systems/ as the switchboard, in a scratch build of its own pages.
 
     python3 -m unittest tests.test_switchboard                  the pin, the pages, the weight
     BROWSER_TESTS=1 python3 -m unittest tests.test_switchboard  and the swap, the widths, no script
@@ -14,11 +14,10 @@ import sys
 import tempfile
 import threading
 import unittest
-from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _browser import CHROME  # noqa: E402
-from _switchboard import ROOT, build, make, many, switchboard  # noqa: E402
+from _switchboard import ROOT, build, make, switchboard  # noqa: E402
 import fetch  # noqa: E402
 
 BUDGET = 150_000   # bytes of the first view of /systems/, without fonts, as the host sends them (gzip)
@@ -33,7 +32,9 @@ class Site(unittest.TestCase):
         cls.out = pathlib.Path(cls.tmp.name) / "site"
         cls.pages = make(cls.out)
         cls.top = cls.out / "systems"
-        cls.looks = list(switchboard.pieces()["fronts"])
+        cls.board = switchboard.kit().read(switchboard.VENDOR, check=False)
+        cls.looks = list(cls.board.looks)
+        cls.apps = [n for n, k in cls.board.looks.items() if not k.invented]
         cls.index = (cls.top / "index.html").read_text(encoding="utf-8")
 
 
@@ -58,28 +59,24 @@ class Pinned(unittest.TestCase):
             spoil(ui)
             self.assertEqual(len(fetch.ui_differs(ui)), 1)
             with self.assertRaisesRegex(RuntimeError, "not the pinned file"):
-                switchboard.pieces(ui)
+                switchboard.kit(ui)
 
     def test_a_look_whose_case_is_not_a_source_stops_the_build(self):
-        parts = switchboard.pieces()
-        ui = self.copy()
-        app = ui / "fronts" / "ram" / "app.toml"
-        app.write_text('case = "nobody"\n' + app.read_text(encoding="utf-8"), encoding="utf-8")
-        parts["folders"]["ram"] = ui / "fronts" / "ram"
-        projects = [{"id": i} for i in ("esc", "ram")]
+        board = switchboard.kit().read(switchboard.VENDOR, check=False)
+        projects = [{"id": k.app["case"]} for k in board.looks.values() if "case" in k.app]
+        self.assertIsNone(switchboard.looks_of(board, ROOT, projects)["portfolio"])   # the site has no case of itself
+        board.looks["ram"].app["case"] = "nobody"
         with self.assertRaisesRegex(SystemExit, "nobody"):
-            switchboard.looks_of(parts, ROOT, {}, projects, None)
+            switchboard.looks_of(board, ROOT, projects)
+
+    def test_the_instruments_are_left_out(self):
+        self.assertFalse([p for p in switchboard.VENDOR.rglob("*") if "instruments" in p.parts])
 
 
 class Pages(Site):
-    def test_a_page_for_each_look_and_the_token_pages_of_the_rest(self):
+    def test_a_page_for_each_look_and_the_old_address_of_an_app(self):
         ids = {p.parent.name for p in self.pages}
-        self.assertLessEqual({"systems", *self.looks}, ids)
-        listed = re.findall(r'<h3><a href="([\w-]+)/">', self.index)
-        self.assertTrue(listed)
-        self.assertFalse(set(listed) & set(self.looks))
-        for pid in listed:
-            self.assertTrue((self.top / pid / "index.html").is_file())
+        self.assertLessEqual({"systems", "wado-ryu", *self.looks}, ids)
 
     def test_the_first_look_is_in_the_page_and_each_switch_is_a_link(self):
         for path, up in ((self.top / "index.html", ""), *((self.top / n / "index.html", "../") for n in self.looks)):
@@ -87,14 +84,27 @@ class Pages(Site):
             self.assertEqual(text.count('<template shadowrootmode="open">'), 1)
             self.assertEqual(re.findall(r'<a class="switch" href="([^"]+)"', text), [f"{up}{n}/" for n in self.looks])
             self.assertEqual(len(re.findall(r"<div data-cell=", text)), 12)
-            self.assertEqual(text.count(f"<noscript><b>{switchboard.NEEDS}</b></noscript>"), 2)
+            self.assertEqual(text.count("<noscript><b>needs JavaScript</b></noscript>"), 2)
 
-    def test_every_live_element_is_dressed_once(self):
+    def test_two_groups_and_only_an_app_has_a_way_to_it(self):
+        groups = re.findall(r'<div class="looks" role="group" aria-label="([^"]+)">(.*?)</div>', self.index, re.S)
+        self.assertEqual([g for g, _ in groups], ["Apps", "Playground systems"])
+        self.assertEqual(re.findall(r'data-value="([\w-]+)"', groups[1][1]), [n for n in self.looks if n not in self.apps])
         for name in self.looks:
-            front = switchboard.pieces()["fronts"][name]
-            for part, bare in switchboard.pieces()["cells"].items():
-                names = lambda text: sorted(re.findall(r'data-el="(\w+)"', text))
-                self.assertEqual(names(switchboard.dress(bare, front["markup"][part])), names(bare), f"{name} {part}")
+            text = (self.top / name / "index.html").read_text(encoding="utf-8")
+            ways = re.search(r'<ul class="links" id="ways"[^>]*>(.*?)</ul>', text)[1]
+            self.assertEqual("Live" in ways, name in self.apps, name)
+            self.assertEqual('id="app"' in text, name in self.apps and name != "portfolio", name)
+            self.assertNotRegex(re.sub(r"<[^>]+>", " ", text), r"(?i)\binvented\b|new for the gallery")
+
+    def test_every_look_has_its_foundations_with_no_style_attribute(self):
+        for name in self.looks:
+            under = json.loads((self.top / name / "look.json").read_text(encoding="utf-8"))["under"]
+            self.assertNotRegex(under, r"\sstyle=")
+            css = (self.top / name / "page.css").read_text(encoding="utf-8")
+            used = set(re.findall(r'class="(?:[\w-]+ )*(x\d+)"', under))
+            self.assertGreater(len(used), 5, name)
+            self.assertEqual(used, set(re.findall(rf"\.f-{name} \.(x\d+)\{{", css)), name)
 
     def test_the_exception_is_these_files_and_no_more(self):
         good = ["../theme.css", "board.css"]
@@ -118,7 +128,11 @@ class Pages(Site):
                 self.assertTrue((css.parent / ref).is_file(), ref)
 
     def test_the_library_text_is_the_keys_and_nothing_without_it(self):
-        self.assertNotIn('id="library"', self.index)
+        for text in build.load_toml(ROOT / "site.toml")["switchboard"]["library"]:
+            self.assertIn(build.inline(text), self.index)
+        with tempfile.TemporaryDirectory() as tmp:
+            make(tmp, library=[])
+            self.assertNotIn('id="library"', (pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as tmp:
             make(tmp, library=["One text.", "And one more."])
             text = (pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8")
@@ -141,9 +155,6 @@ class Browser(Site):
     def setUpClass(cls):
         super().setUpClass()
         from playwright.sync_api import sync_playwright
-        cls.nine = pathlib.Path(cls.tmp.name) / "nine"
-        with mock.patch.object(switchboard, "check_copy"):
-            make(cls.nine, vendor=many(pathlib.Path(cls.tmp.name) / "ui"))
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=cls.tmp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -164,7 +175,7 @@ class Browser(Site):
         page.add_init_script("window.moved=0;new PerformanceObserver(l=>{for(const e of l.getEntries())moved+=e.value}).observe({type:'layout-shift',buffered:true})")
         page.goto(self.base + address)
         if ready:
-            page.wait_for_selector("#themes[data-part]")
+            page.wait_for_selector("#themes [aria-checked=true]")
         return page
 
     def look(self, page, name):
@@ -172,28 +183,47 @@ class Browser(Site):
         page.wait_for_selector(f'#themes [value="{name}"][aria-checked="true"]')
         page.wait_for_timeout(80)
 
-    CELLS = """() => [...document.getElementById('grid').shadowRoot.querySelectorAll('[data-item]')].concat(document.getElementById('app'))
+    CELLS = """() => [...document.getElementById('grid').shadowRoot.querySelectorAll('[data-item]')].concat(document.getElementById('library'), document.getElementById('bar'))
         .map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, e.id ? 0 : r.height].map(Math.round) })"""
 
     def test_no_sideways_scroll_and_no_shift_between_looks_at_six_widths(self):
-        for site in ("site", "nine"):
-            for size in WIDTHS:
-                with self.subTest(site=site, width=size[0]):
-                    page = self.open(f"{site}/systems/", size)
-                    self.assertEqual(page.evaluate("[...document.querySelectorAll('.switch')].filter(s => { const b = s.getBoundingClientRect();"
-                                                   "return [...s.children, s].some(c => c.scrollWidth > c.clientWidth + 1 && c !== s) || s.scrollWidth > s.clientWidth"
-                                                   "|| [...s.children].some(c => c.getBoundingClientRect().right > b.right + .5) }).map(s => s.value)"), [])
-                    page.evaluate("document.fonts.ready")
-                    page.wait_for_timeout(100)
-                    self.assertLess(page.evaluate("moved"), .01)   # the site's own fonts come in, as on each page
-                    page.evaluate("moved = 0")
-                    before = page.evaluate(self.CELLS)
-                    for name in (*self.looks[1:], self.looks[0]):
-                        self.look(page, name)
-                        self.assertEqual(page.evaluate(self.CELLS), before)
-                        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), size[0])
-                    self.assertEqual(page.evaluate("moved"), 0)
-                    self.assertEqual(self.errors, [])
+        for size in WIDTHS:
+            with self.subTest(width=size[0]):
+                page = self.open(size=size)
+                self.assertEqual(page.evaluate("[...document.querySelectorAll('.switch')].filter(s => { const b = s.getBoundingClientRect();"
+                                               "return [...s.children].some(c => c.scrollWidth > c.clientWidth + 1 || c.getBoundingClientRect().right > b.right + .5) || s.scrollWidth > s.clientWidth"
+                                               "}).map(s => s.value)"), [])
+                page.evaluate("document.fonts.ready")
+                page.wait_for_timeout(100)
+                self.assertLess(page.evaluate("moved"), .01)   # the site's own fonts come in, as on each page
+                page.evaluate("moved = 0")
+                before = page.evaluate(self.CELLS)
+                for name in (*self.looks[1:], self.looks[0]):
+                    self.look(page, name)
+                    self.assertEqual(page.evaluate(self.CELLS), before, name)
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), size[0])
+                self.assertEqual(page.evaluate("moved"), 0)
+                self.assertEqual(self.errors, [])
+
+    def test_the_grid_takes_the_width(self):
+        for size in WIDTHS:
+            page = self.open(size=size)
+            box = page.evaluate("(() => { const r = document.getElementById('grid').shadowRoot.querySelector('[data-grid]').getBoundingClientRect(); return [r.left, innerWidth - r.right] })()")
+            self.assertLessEqual(max(box), 64, size)
+
+    def test_one_part_in_all_looks_and_the_way_back(self):
+        for size in ((390, 844), (1440, 900)):
+            page = self.open(size=size)
+            page.click('.cap[slot="slider"] .name')
+            page.wait_for_function("n => document.querySelectorAll('#compare-list .one').length === n && [...document.querySelectorAll('#compare-list .one')].every(o => o.shadowRoot.querySelector('[data-part=slider]'))", arg=len(self.looks))
+            self.assertFalse(page.locator("#grid").is_visible())
+            self.assertIn("part=slider", page.url)
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), size[0])
+            page.click('#compare-list .name[value="scifi"]')
+            page.wait_for_selector('#themes [value="scifi"][aria-checked="true"]')
+            self.assertTrue(page.locator("#grid").is_visible())
+            self.assertFalse(page.locator("#compare").is_visible())
+            self.assertEqual(self.errors, [])
 
     def test_the_swap_keeps_the_nodes_and_brings_the_app(self):
         page = self.open(size=(1280, 800))
@@ -206,10 +236,15 @@ class Browser(Site):
         page.wait_for_selector(f'#themes [value="{second}"][aria-checked="true"]')
         self.assertTrue(page.evaluate("kept.isConnected && kept.value === '17' && document.getElementById('grid').shadowRoot.activeElement.id === 'level'"))
         self.assertEqual(page.input_value("#level"), "71")
-        self.assertEqual(page.inner_text("#app .r"), f"02 / {len(self.looks):02d}")
+        page.wait_for_function("n => document.querySelector('#foundations .r').textContent === n", arg=second)
+        live = page.get_attribute("#ways .live a", "href")
+        self.assertIn(live, (self.top / second / "index.html").read_text(encoding="utf-8"))
         self.assertIn(f"theme={second}", page.url)
         self.look(page, first)
-        self.assertEqual(page.inner_text("#app .r"), f"01 / {len(self.looks):02d}")
+        page.wait_for_function("n => document.querySelector('#foundations .r').textContent === n", arg=first)
+        self.assertNotEqual(page.get_attribute("#ways .live a", "href"), live)
+        self.look(page, "minimal")
+        self.assertEqual(page.locator("#ways a:visible").count(), 0)
         self.assertEqual(self.errors, [])
 
     def test_the_mode_the_address_and_the_sheet(self):
@@ -221,10 +256,46 @@ class Browser(Site):
         page.click("#mode")
         self.assertEqual(page.evaluate(state), ["light", "light"])
         page.click('#grid [data-el="opener"][data-opens]')
-        page.click('#grid [data-el="next"]')   # the first look is not here yet: it loads, and the sheet stays open
-        page.wait_for_selector(f'#themes [value="{self.looks[0]}"][aria-checked="true"]')
+        page.click('#grid [data-el="next"]')   # that look is not here yet: it loads, and the sheet stays open
+        page.wait_for_selector(f'#themes [value="{self.looks[2]}"][aria-checked="true"]')
         self.assertTrue(page.evaluate("document.getElementById('grid').shadowRoot.querySelector('dialog').open"))
         self.assertEqual(self.errors, [])
+
+    def test_an_address_with_a_part_keeps_its_mode(self):
+        for mode in ("light", "dark"):
+            page = self.open(f"site/systems/?theme=ram&mode={mode}&part=button")
+            page.wait_for_selector('#themes [value="ram"][aria-checked="true"]')
+            page.wait_for_timeout(100)
+            self.assertEqual(page.evaluate("[document.documentElement.dataset.theme, document.querySelector('#compare-list .one').dataset.mode]"), [mode, mode])
+            self.assertIn(f"mode={mode}", page.url)
+
+    def test_no_other_look_is_seen_before_the_one_in_the_address(self):
+        page = self.open("site/systems/?theme=wado", ready=False)
+        page.goto("about:blank")
+        held = []
+        page.route("**/wado/look.json", lambda r: held.append(r))
+        page.goto(self.base + "site/systems/?theme=wado")
+        page.wait_for_selector("#themes[data-part]")
+        page.wait_for_timeout(200)
+        state = "() => [getComputedStyle(document.getElementById('grid')).opacity, document.documentElement.dataset.theme]"
+        self.assertEqual(page.evaluate(state), ["0", "light"])
+        for r in held:
+            r.continue_()
+        page.wait_for_selector('#themes [value="wado"][aria-checked="true"]')
+        self.assertEqual(page.evaluate(state), ["1", "light"])
+
+    def test_a_reader_at_the_foundations_stays_there(self):
+        for size in ((390, 844), (1440, 900)):
+            page = self.open(size=size)
+            page.evaluate("document.getElementById('foundations').scrollIntoView()")
+            page.wait_for_timeout(300)
+            top = lambda: page.evaluate("Math.round(document.getElementById('foundations').getBoundingClientRect().top)")
+            before = top()
+            for name in ("minimal", "wado", "esc"):
+                self.look(page, name)
+                page.wait_for_function("n => document.querySelector('#foundations .r').textContent === n", arg=name)
+                page.wait_for_timeout(100)
+                self.assertLessEqual(abs(top() - before), 2, name)
 
     def test_a_look_loads_when_its_switch_is_touched_and_the_first_view_is_in_the_budget(self):
         for size in ((390, 844), (1440, 900), (1920, 1080)):
@@ -260,8 +331,9 @@ class Browser(Site):
         page.wait_for_timeout(400)
         self.assertEqual(page.locator("[aria-busy]").count(), 0)
         self.assertEqual(page.get_attribute(f'#themes [value="{first}"]', "aria-checked"), "true")
-        page.click(f'#themes [value="{second}"]')
-        page.wait_for_url(f"**/systems/{second}/")
+        self.assertIn(second, page.inner_text("#said"))   # it says so, and a second press asks again
+        page.unroute(f"**/{second}/look.json")
+        self.look(page, second)
 
     def test_the_switches_stay_in_view(self):
         for size in WIDTHS:
@@ -280,7 +352,7 @@ class Browser(Site):
         page.click(f'a.switch[href="{self.looks[1]}/"]')
         page.wait_for_url(f"**/systems/{self.looks[1]}/")
         self.assertTrue(page.locator("#grid [data-el=button]").first.is_visible())
-        self.assertTrue(page.locator("#foundations .chips").is_visible())
+        self.assertTrue(page.locator("#foundations .chips").first.is_visible())
 
     def test_the_page_of_a_look_works_with_script(self):
         page = self.open(f"site/systems/{self.looks[1]}/", ready=False)

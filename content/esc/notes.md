@@ -144,3 +144,8 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-23: G11, session 3, what was cut: More stays a plain button. The shared part was tried in a copy; it changed twenty thousand measured values and repaired nothing.
 - 2026-12-23: G11, session 3: the look of esc's buttons, chips, sliders, cards and sheet now lives in one folder, apart from the page. Not one pixel moved: 388 screens equal at the first run.
 - 2026-12-23: G11, session 3, the second agent tried sixty screens made by chance and every kind of drag, and found nothing that a finger or an eye would notice.
+- 2026-12-22: PF2, the case was checked against its record for the first time. The texts that say more or less than the record wait for Pedro's yes; the page did not change (pull request #7, open).
+- 2026-12-23: G11 is live: esc is the first real app on the shared behaviour library, in three pull requests on one day (#8 `f7b7000`, #9 `056d1bf`, #10 `475ccd8`). No test on Pedro's phone is in the record yet.
+- 2026-12-23: what esc gave back: its pan became the first shared instrument of the toolkit, first in four looks and then in all 13, with esc's ring of eight fields round one low note (`apcanario/toolkit` `b9ce488`, `4d8adf3`). esc itself still uses its own pan.
+- 2026-12-23: the shared checks of the repo were renewed three times and the project template once, with no change of the app (#11, #13, #14, #15).
+- 2026-12-23: CL, what went wrong: those four merges had no line in the changelog, and the README still said that a release key was missing three days after it was made. A comparison of every merge with the record found both.

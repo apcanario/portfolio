@@ -45,6 +45,8 @@ NOT_SHOWN = {
     "method.*": "shown on /method/, in the side-by-side table (row M1), not on the case page",
     "cleared.people": "an input of the publishing check (PLAN §4), not content",
     "private": "row P1: an input of the publishing check: the repos are private, so no live link is asked for",
+    "show_started": "row PF9: a switch: whether the deep page says when the case started",
+    "started (switched off)": "row PF9: show_started = false: the deep page does not say when the case started",
     "lead_figure": "row P2: an input: the diagram that shows open in How it was built, and on the brief",
     "last_read": "step E4: the commit up to which the record was read; an input of the next read, not content",
     "facts.ref": "fetch input: the branch that was read",
@@ -349,6 +351,9 @@ def rows_for(folder, site_dir):
     for path, value in walk(case, ""):
         if reason(path) or call_reason(path, case):
             rows.append((pid, path, "not shown", call_reason(path, case) or reason(path)))
+            continue
+        if path == "started" and case.get("show_started") is False:
+            rows.append((pid, path, "not shown", NOT_SHOWN["started (switched off)"]))
             continue
         if path == "why" and build.why_pending(value):   # row A5: the placeholder is not published
             rows.append((pid, path, "not shown", NOT_SHOWN["why (pending)"]))

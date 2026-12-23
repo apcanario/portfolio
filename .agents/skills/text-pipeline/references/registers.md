@@ -70,6 +70,9 @@ A reviewer answers each line with yes or no. A "no" is a flag.
 5. Is it within the word limit of its field?
 6. Could only he have written it (one exact fact or one plain cause of his)?
 7. Is it free of row codes, file names and process words (`TONE.md` rule 7)?
+8. Is it free of every line that points at what is missing (no users, no reviews, not used yet, not tested, no number), unless his brief asks for that line? Is the claim still true without it? If not, make the claim smaller; never state the opposite.
+9. Is it short and sweet? The reader is an executive with two minutes (Pedro, 23 Dec 2026: "aimed at executives hiring an executive … just to show that i'm still able to execute very well, and i'm on top of the game. it needs to be short and sweet, not super exhaustive"). One thought that shows judgement, then stop. The page never says who it is for. The detail stays in the repos, for anyone technical who wants to check ("the meat on the bones is in the repos"): the page links the repo and does not explain the machinery.
+10. Is it free of a predictable beat (short clause, short clause, short clause), of counts for their own sake, and does it open with the problem?
 
 **(b) Store page**
 1. Is the title 30 characters or less, the short description 80 or less, the full description 4,000 or less?

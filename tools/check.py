@@ -235,7 +235,7 @@ ITEMS = {  # array of tables: required keys of each item
 # Keys a folder may carry: typed when present, never unknown. The summary (the page's description tag), `use`, `next`;
 # step E4's `last_read` (the commit up to which the record was read) and `reviewed` (the day Pedro approved the text);
 # and what the pages stopped showing with row T2a, which a folder may keep.
-OPTIONAL = {"outcome.use": S, "changes": L, "private": B, "lead_figure": S, "last_read": S, "reviewed": DATE,
+OPTIONAL = {"outcome.use": S, "changes": L, "private": B, "lead_figure": S, "show_started": B, "last_read": S, "reviewed": DATE,
             "summary": S, "role.ai": S, "role.stack": S, "role.state": S,
             "outcome.evidence": S, "outcome.not_measured": S, "outcome.next": S,
             "timeline": L, "orchestration": L, "checks": L, "evidence": L,

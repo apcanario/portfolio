@@ -61,7 +61,7 @@ A project whose repos are private cannot be fetched (the workflow has no token).
 
 ## The lead figure (row P2, 12 Dec 2026)
 
-`lead_figure = "<name>"` in `case.toml` names a file of `diagrams/`. On the deep page that diagram shows open in How it was built, in the loop's place, and the loop folds under it. For a case where the structure is the work: a system's architecture. Without the key the loop leads, as before. `tools/check.py` fails a name with no file. Row PF4: `method_figure` in `site.toml` names a case whose lead figure takes the loop's place on `/method/`. A case with no shot shows this figure on its large tile of the home (row PF9). Row P3: the brief of such a case shows the same diagram in its own cell after the shots, with 130 words more than the 300 for its labels and caption, and a height limit of 900 px at 412.
+`lead_figure = "<name>"` in `case.toml` names a file of `diagrams/`. On the deep page that diagram shows open in How it was built, in the loop's place, and the loop folds under it. For a case where the structure is the work: a system's architecture. Without the key the loop leads, as before. `tools/check.py` fails a name with no file. Row PF4: `method_figure` in `site.toml` names a case whose lead figure takes the loop's place on `/method/`. A case with no shot shows this figure on its large tile of the home (row PF9). `show_started = false` leaves the line "Started" out of the record on the deep page (row PF9); without the key it is there. Row P3: the brief of such a case shows the same diagram in its own cell after the shots, with 130 words more than the 300 for its labels and caption, and a height limit of 900 px at 412.
 
 ## The four texts, and Early results (row PF9, 23 Dec 2026)
 

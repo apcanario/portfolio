@@ -1,6 +1,6 @@
 # Portfolio: changelog
 
-## 2026-12-23 · Row PF9, part a: the new home and the case `pipeline` (pull request open, not merged)
+## 2026-12-23 · Row PF9, part a: the new home and the case `pipeline` (merged on Pedro's word, 23 December 2026)
 
 - Models: one Claude worker session of the restructure run, unattended; two fresh agents read pictures only, each as a busy executive, one after the other.
 - Order: Pedro approved every text of the home and of the case word for word on 23 December 2026. They are in `docs/plans/pf9/texts.txt`. The other cases, `/systems/` and the other texts of the site come in later pull requests.
@@ -16,6 +16,7 @@
 - Ruling: `[method]`, which the contract asks for, is cut from the approved texts, word for word; it is a tenth column on `/method/`. Cost if wrong: seven short lines.
 - Ruling: the four texts are on the brief only, and the calls' texts on the deep page only. Cost if wrong: two conditions.
 - Ruling: the names in the drawings ("feeds", "in sync", "drifts", "for review", "My green light") are cut from the texts, not approved one by one. Cost if wrong: two files.
+- After his look (23 December 2026): "yes, remove the start date and put the pages online". The deep page of `pipeline` no longer says when it started: `show_started = false`.
 - Not verified: a real phone, Safari and Firefox; a screen reader.
 
 ## 2026-12-22 · Row PF5: the switchboard on /systems/, behind a key that is off (pull request open, not merged)

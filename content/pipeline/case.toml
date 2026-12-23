@@ -12,6 +12,7 @@ status = "building"
 private = true              # no public address of its own; the code is linked
 lead_figure = "places"
 started = 2026-12-21
+show_started = false        # the deep page does not show it (Pedro, 23 December 2026)
 updated = 2026-12-23
 reviewed = 2026-12-23
 # in place of the four [[stats]]: four short texts, no figures (docs/CONTRACT.md, "The four texts")

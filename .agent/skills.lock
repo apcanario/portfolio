@@ -2,17 +2,17 @@
   "skills": {
     "case-refresh": {
       "SKILL.md": "db418849ea7f9beb61ad79c1ce42233ede3eaf097ef4d7083518392f3851cf55",
-      "references/compose.md": "b2d5c87884b5b6c4b9987f7fc04210f964548e44636ec463ab799f4fad5ad909",
+      "references/compose.md": "c9bafec1a5d084564c655ec24e1874d891067c268677a322f62ae24312dd9ba6",
       "references/ledger.md": "35eafeb66000a891125145ef937ec492d783f1bc0b1d00ebff2b729ce5698adf",
       "references/verify.md": "31b22bada62ac4d29879dcce70efef27dbb5457074534497c407f6c3bca688f1",
       "references/voice.md": "3ca426e0860b3ae81da5b48e7df27bb51b98cd2e192210997dbb4728a95d4b32"
     },
     "text-pipeline": {
-      "SKILL.md": "fa36df3532f5938043b4153e809b17234d420376925dd9c250bed018b77eae03",
+      "SKILL.md": "90a2815cc42c6aff693da5ae84c4ff50f1d6b5e056f50cc99ea31a712cb83ae1",
       "licenses/humanizer-LICENSE": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96",
       "licenses/lyndonkl-claude-LICENSE": "577596401ab93da25597bbb1fb82a2516bd170b7c95d7a93b337bd0e768d48b7",
       "references/humanizer.md": "c9eeeb780531b412312b4649be974920306daa8676568e1be7ba7fddf33cb5d5",
-      "references/registers.md": "8c7189d73c7ef1c7d4bea98656347bd33fb9756b2e91aac149dc0b6a18887c23",
+      "references/registers.md": "6e2bfd6ef16ea91191230d504c379a33e8e326f5e36d5c282136b3ca7431715b",
       "references/slop-detector-first-person.md": "340705d18f281b43c6ea12e03bf3bce6b1ef419f2eda81cc6a8bed1f22c6be44",
       "references/slop-detector.md": "8be1e12f1a4994c3c81501145a7d50f41f20f8814914126e993e4baf8f48caaa",
       "references/spoken-draft-cleanup.md": "91321ff1385023bc39caeb99ee3dc588405fd6dc05e1805ad5b3358243d88058",

@@ -69,8 +69,8 @@ name_employer = true    # H3: whether the about page names the employer. True si
 link_repos = true       # the five source repos are public
 
 
-# Outside work, a band of /about/ (row S3, 13 Dec 2026; Pedro: "paint me outside of the work if recruiters want to
-# know that I'm a curious person. The sports (all of them), the coaching, cinema, avid tolkien fan, car enthusiast,
+# Outside work, a band of /about/ (row S3, 13 Dec 2026; Pedro: "paint me outside of the work
+# ... a curious person. The sports (all of them), the coaching, cinema, avid tolkien fan, car enthusiast,
 # tech geek, mythology lover"). Each row is a `title` and a `text` in the first person, from what he has said about
 # himself (the vault and the assistant's memory); nothing about health. `outside_lead` is the band's first line.
 [[outside]]

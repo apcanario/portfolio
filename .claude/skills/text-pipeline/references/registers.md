@@ -9,7 +9,7 @@ His own rules win over this file: `about-me/voice.md` ("Prose on a page" and the
 | | (a) Portfolio | (b) Store page | (c) Page text in an app or a course |
 |---|---|---|---|
 | Targets | Case fields, the site, the CV | Play title, short and full description, a landing page | Screens, empty states, help, course pages |
-| Who reads | A person who hires, or a peer. Not in the repo. | A stranger who scrolls a store | The person who uses the thing, in the middle of a task |
+| Who reads | A busy reader who does not know the repo | A stranger who scrolls a store | The person who uses the thing, in the middle of a task |
 | What they decide | To read on, and to speak to him | To install or to pass, in seconds | What to do next |
 | Person | "I". Never "we". | "you" and the imperative. No "I". | "you". "I" only where the text is his own account. |
 | Sentence length | 12 to 25 words, then one of 10 or less. No sentence above 35. | 12 words at most. One promise in each. | 15 words at most. One instruction in each. |
@@ -70,6 +70,9 @@ A reviewer answers each line with yes or no. A "no" is a flag.
 5. Is it within the word limit of its field?
 6. Could only he have written it (one exact fact or one plain cause of his)?
 7. Is it free of row codes, file names and process words (`TONE.md` rule 7)?
+8. Is it free of every line that points at what is missing (no users, no reviews, not used yet, not tested, no number), unless his brief asks for that line? Is the claim still true without it? If not, make the claim smaller; never state the opposite.
+9. Is it short and sweet? The reader has two minutes. One thought that shows judgement, then stop. The page never says who it is for. The detail stays in the repos, for anyone technical who wants to check: the page links the repo and does not explain the machinery.
+10. Is it free of a predictable beat (short clause, short clause, short clause), of counts for their own sake, and does it open with the problem?
 
 **(b) Store page**
 1. Is the title 30 characters or less, the short description 80 or less, the full description 4,000 or less?
@@ -100,7 +103,7 @@ Opened on 22 Dec 2026. None of the four pages shows a date of its own.
 - Apple, Creating your product page ("The first sentence of your description is the most important"): https://developer.apple.com/app-store/product-page/
 
 Not opened (the hosts are not on this session's network list). Read only as a search summary on 22 Dec 2026, so no rule above rests on them alone:
-- Nielsen Norman Group, "5 Steps to Creating a UX-Design Portfolio" (a survey of 204 people who hire): https://www.nngroup.com/articles/ux-design-portfolios/ . The summary: they want the process, what was cut and why, and the value that the work produced.
+- Nielsen Norman Group, "5 Steps to Creating a UX-Design Portfolio" (a survey of 204 reviewers): https://www.nngroup.com/articles/ux-design-portfolios/ . The summary: they want the process, what was cut and why, and the value that the work produced.
 - GOV.UK, "Writing for GOV.UK": https://www.gov.uk/guidance/content-design/writing-for-gov-uk . The summary: plain English and the active voice. No sentence length was confirmed.
 - Not reached at all: m3.material.io, medium.com, lennysnewsletter.com, uxdesign.cc.
 

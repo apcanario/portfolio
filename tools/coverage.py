@@ -422,7 +422,7 @@ def coverage(root=ROOT, site_dir=None):
 POINTERS = re.compile(r"\b(?:see (?:below|above)|below|above|as (?:noted|shown) (?:earlier|later))\b|§", re.I)
 CODES = re.compile(r"\b(?:(?-i:(?!v\d))[A-Z]{1,2}\d{1,2}|session \d+)\b", re.I)   # a version (v2, v73) reads
 PLAIN_TERMS = {"A3", "A4", "A5", "MP3", "MP4", "H264"}
-# House words: true in the data, but a hiring manager meets them without the deep page's account of the method: the
+# House words: true in the data, but a reader meets them without the deep page's account of the method: the
 # backlog's rows and bundles, its Done-when lines and phases, a session's number, the design model's name, a smoke test.
 # Row R4 fix (the fresh review's list): a backlog, the packets a run chat stages, the vault, a branch and a pull
 # request, a Notes line and a should-fix grade.

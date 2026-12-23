@@ -1,5 +1,22 @@
 # Portfolio: changelog
 
+## 2026-12-23 · Row CL: the instruments on /systems/, and this record brought up to date (branch `restructure/CL`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent looked at the page and used it.
+- Order: Pedro looked at the handpans and the pads of the toolkit and said that they are great and look good. The page showed an older pin without them. For the record: "make sure that updating all changelogs, portfolio steps in all projects [...] is done as well, because we changed so much everywhere".
+- Built: the pin at the toolkit's `41ab68d`, without the line `leave`; the group Instruments after the grid of `/systems/` (handpan, touch pad, harmony pad, dial, number, fader with a meter) in all 13 looks, by day and by night, with one switch for the sound, off until a person turns it on. The words are the library's; no text is new.
+- Only `/systems/` changes: every other HTML page of the site is byte for byte the one before. Under `systems/` the files of the pin change too (`board.js`, `board.css`, `grid.css`, `look.json` and `instruments.js` of each look, `look.css` of esc, fantasy and eightbit, two fonts of eightbit).
+- Repaired: the rule pack found on the live site that `/systems/` changes between two pictures 600 ms apart under reduced motion. The new pin alone did not end it. Two causes. esc fades its panels in at the first style of the page, also under reduced motion: nothing fades until the load. And the board dresses the instruments under the fold 300 ms after the load, and the browser then paints parts of the tiles above again, a shade off (8 of 10 runs red): the group is not painted until a person does something or until it is in view. The rule on `/systems/` after that: green in 36 of 36 runs, half of them by day; the whole pack: 41 pages, 0 findings.
+- Repaired: the board hides the group until its drawings are here, and what is under it came up and went down again (a shift of 0.061 at 1440 px on a busy machine, limit 0.01). The rows of the group are named in `design/switchboard.css` now: 0.0004.
+- Repaired after the fresh look: a digit that plays the handpan no longer changes the look, and the switch of the sound stays in view. All points: `docs/plans/cl/review.md`.
+- On a phone: a finger that starts beside an instrument, between two or on the edge of a tile scrolls the page; one that starts in the middle plays, and the page stays.
+- Weight of the first view, gzip without fonts: 71 kB before, 96 kB now, of 150 allowed. A slow phone (CPU four times slower, 1.6 Mbit/s, 150 ms), median of five: the first picture after 1.10 s before and 1.03 s now; the switches work after 1.17 s before and 1.45 s now.
+- Tests: `test_the_instruments_are_left_out` asks the opposite now, because the instruments are in: every look draws every instrument. New: the group on the board alone, its place while it loads, play with a finger, a mouse and keys and no sound before it is asked for, the scroll beside an instrument, one instrument in all looks, nothing changes after the load. The budget counts `instruments.js` too. No limit is higher.
+- Ruling: the repairs are in this site's frame, not in the pinned copy, which nobody edits. Cost if wrong: they go when the toolkit has its own.
+- Ruling: until the first key, touch, move or scroll a screen reader finds the heading of the group and the switch of the sound, but not yet the six names. Cost if wrong: one attribute.
+- Ruling: three tiles in a line from 1128 px, at 1920 px too: an automatic number gives five and one alone. Cost if wrong: one line.
+- Not verified: a real phone, Safari and Firefox; how it sounds; a screen reader; the deploy; the live page, which this environment cannot reach.
+
 ## 2026-12-23 · Row PF10: the switchboard is on, with 13 looks (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent looked at the page and used it as a design director.

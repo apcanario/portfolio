@@ -12,7 +12,9 @@ ui/concepts/ has no app, so it has no link and no band of its own. The frame is 
     /systems/board.css       design/switchboard.css and the dots of the looks, linked by both beside theme.css
     /systems/grid.css        the library's rules and the tracks of the grid, inside the shadow root
     /systems/board.js        templates/switchboard.js, then the toolkit's board; parts.js: the library alone
-    /systems/<look>/look.css, look.json, page.css, fonts/   what one switch loads
+    /systems/<look>/look.css, look.json, page.css, instruments.js, fonts/   what one switch loads
+
+The instruments stand on /systems/ after the grid, put in by the board's script: with none, and on the page of one look, they are not there.
 
 The hard rule "theme.css is the only stylesheet" has one named exception, these pages: held() is its whole extent.
 """
@@ -205,6 +207,8 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         (top / n / "foundations.json").unlink()   # nothing here reads it
     with (top / "grid.css").open("a", encoding="utf-8") as f:   # Chromium draws a corner of esc's text field again, 2 of 255 off, after the first frame: on a layer of its own it is still
         f.write('[data-el="input"][type="text"]{will-change:transform}\n')
+        # a look fades a panel in when it comes (@starting-style), and the browser runs that at the first style of the page too: until the load nothing fades. templates/switchboard.js takes data-first away
+        f.write('@media (scripting:enabled){:host([data-first]) *,:host([data-first]) ::before,:host([data-first]) ::after{transition:none!important}}\n')
     ours = (root / "templates" / "switchboard.js").read_text(encoding="utf-8")
     (top / "board.js").write_text("".join(x.rstrip() + "\n" for x in ((top / "files.js").read_text(encoding="utf-8"), ours, kit_.script(board))), encoding="utf-8")
     (top / "files.js").unlink()   # it is in board.js: one request
@@ -220,8 +224,8 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         own = "" if still else f"{k.name}/"
         styles = f'<link rel="stylesheet" href="{up}grid.css"><link rel="stylesheet" href="{own}look.css" data-look="{k.name}">'
         return (f'<header class="board-head"><h1>{build.inline(h1)}</h1>{"" if still else f'<p id="of" aria-hidden="true">{esc(k.word)}</p>'}<ul class="links" id="ways" aria-label="{esc(name)}">{links(k.name, up + "../")}</ul></header>'
-                f'<div id="bar">{kit_.switches(board, k.name, lambda n: f"{up}{n}/")}</div>{kit_.grid(board, k, styles, "div")}'
-                f'{"" if still else COMPARE}{library}<div id="under">{under(k.name, up + "../", not still)}</div>')
+                f'<div id="bar">{kit_.switches(board, k.name, lambda n: f"{up}{n}/")}</div>{kit_.grid(board, k, styles, "div").replace('<div id="grid"', '<div id="grid"' + ("" if still else " data-first"), 1)}'
+                f'{"" if still else kit_.instruments(board) + COMPARE}{library}<div id="under">{under(k.name, up + "../", not still)}</div>')
 
     # /systems/
     data = json.loads(kit_.data(board))

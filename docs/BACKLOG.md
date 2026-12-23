@@ -562,6 +562,10 @@ Section: Proposed
 
 ## Done
 
+### 111-cl-the-instruments-on-systems-and-the-record-up · CL: the instruments on /systems/, and the record up to date (M · closed 2026-12-23)
+
+
+
 ### 107-pf5-the-switchboard-on-systems-behind-a-key · PF5: the switchboard on /systems/, behind a key (M · closed 2026-12-22)
 
 Row of the restructure run (22 Dec 2026). The key: [switchboard] in site.toml.

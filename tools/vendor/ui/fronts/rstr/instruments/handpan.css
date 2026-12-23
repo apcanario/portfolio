@@ -1,0 +1,14 @@
+/* rstr, the handpan: a poster that one plays. Nine flat discs in one ink, the large one in the other. A hit is a print that slips: the second ink comes under the edge of the disc as a thin crescent, from the side of the
+   hand, with one hairline round it, and it is in register again before the next beat. Nothing leaves the disc, so many notes at once are many clean discs.
+   From github.com/apcanario/rstr at 203f4c1. The disc: src/engine/graphics/disc.ts. The two inks and the third where they cross: graphics/overprint.ts. The hairline: graphics/rings.ts. The poster on its stage:
+   src/app/App.tsx:1123, src/app/app.css. The small data line: src/engine/graphics (each layout has it over a rule). The two palettes are in design/: Cobalt, and Klein by night. */
+.bed { background: var(--plate); --sheet: var(--swiss-paper); --type: var(--swiss-ink); --disk: var(--swiss-blue); --second: var(--swiss-red); --middle: var(--swiss-ink); --on-disk: var(--swiss-paper); --on-middle: var(--swiss-paper); }
+:host([data-mode="dark"]) .bed { --sheet: var(--klein); --type: var(--klein-ink); --disk: var(--klein-ink); --second: var(--klein-acid); --middle: var(--klein-acid); --on-disk: var(--klein); --on-middle: var(--klein); }
+.bed > .stage { position: absolute; inset: 0; border-radius: 0; padding: 0; }
+.print-of { position: absolute; inset: 6px; background: var(--sheet); }
+.inks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.headline { color: var(--type); font: 800 25px/1 var(--swiss); letter-spacing: -.045em; word-spacing: .08em; }
+.disk { display: grid; place-items: center; color: var(--on-disk); font: 400 max(12px, var(--pan) * .042)/1 var(--caption); }
+.disk[data-centre] { color: var(--on-middle); font-size: max(13px, var(--pan) * .05); }
+.disk:focus-visible { outline: 2.5px solid var(--type); outline-offset: 3px; }
+.disk:disabled { opacity: .5; cursor: default; }

@@ -8,7 +8,8 @@
      .board-head   h1 and #ways (the links to the app of the look)
      #bar          #themes > .looks (the apps; #playground and the playground systems) > .switch > .word .dots; #mode; #said
      #grid         > .cap > .name (the grid itself is in the shadow root: grid.css)
-     #compare      one part in all looks: #compare-list > li > .one .cap
+     #instruments  > header (h2, #sound), #played > .played-cap > .name (an instrument itself is in a shadow root of its own)
+     #compare      one part in all looks: #compare-list > li > .one .cap; of an instrument, #sound stands in its header
      #library
      #under        .app (.app-text, .screens), .foundations (.founds > .found)
      --foot        what the fixed bar covers at the foot of a phone: a toast of a look stays clear of it
@@ -24,7 +25,7 @@
 }
 :root[data-sheet-open] { overflow: hidden; }
 /* another look than the first was asked for: nothing is shown until it is there, or for three seconds */
-:root[data-wait] :is(#grid, #under) { opacity: 0; animation: board-shown 0s 3s forwards; }
+:root[data-wait] :is(#grid, #instruments, #under) { opacity: 0; animation: board-shown 0s 3s forwards; }
 :root[data-wait] #themes .switch { color: var(--ink); background: none; }
 :root[data-wait] #themes .looks::before { opacity: 0; }
 :root:is([data-wait], [data-placed]) #themes .looks::before { transition: none; }
@@ -43,7 +44,7 @@ main [hidden] { display: none; }
 /* ---------------------------------------------------------------- the grid */
 
 #grid { padding: 0 var(--board-edge) 16px; }
-.cap { all: initial; display: flex; justify-content: space-between; gap: 6px; height: 24px; font: 500 13px/16px var(--board-sans); color: var(--board-ink); white-space: nowrap; }
+:is(.cap, .played-cap) { all: initial; display: flex; justify-content: space-between; gap: 6px; height: 24px; font: 500 13px/16px var(--board-sans); color: var(--board-ink); white-space: nowrap; }
 .cap :is(span, b) { overflow: hidden; text-overflow: ellipsis; font-weight: 400; color: var(--board-quiet); }
 /* the name of a part shows it in all looks, the name of a look shows all its parts. The place to tap goes from the tile to the next one, and four small tiles are the sign */
 .name { position: relative; flex: none; height: 16px; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; text-decoration: underline 1px var(--board-quiet); text-underline-offset: 3px;
@@ -83,7 +84,7 @@ main [hidden] { display: none; }
 #mode svg { width: 24px; height: 24px; transition: rotate .12s ease-out; }
 #mode[aria-pressed="true"] svg { rotate: 180deg; }
 @media (hover: hover) { :is(.switch:not([aria-checked="true"], [aria-current]), #mode, #compare-close):hover { box-shadow: inset 0 0 0 2px var(--ink); } }
-:is(.switch, #mode, .name, #compare-close):focus-visible { outline: 3px solid var(--board-ink); outline-offset: 2px; z-index: 1; }
+:is(.switch, #mode, .name, #compare-close, #sound):focus-visible { outline: 3px solid var(--board-ink); outline-offset: 2px; z-index: 1; }
 /* what did not load: over the bar, so nothing moves */
 #said { align-self: start; justify-self: center; max-width: 100%; margin: 0; translate: 0 calc(-100% - 20px); }
 #said:not(:empty) { padding: 12px 16px; background: var(--ink); color: var(--ground); font-size: 16px; line-height: 1.3; }
@@ -91,9 +92,33 @@ main [hidden] { display: none; }
 /* a phone on its side: the apps in one row */
 @media (min-width: 640px) and (max-width: 719px) { :root { --foot: calc((1 + var(--more)) * 44px + 27px); } #bar { --c: calc(var(--n) + 1); --r: 1; --k: calc(var(--n) - 1); --label: 140px; } }
 
+/* ---------------------------------------------------------------- the instruments: after the parts, with the one switch of the sound */
+
+/* the size of a tile is here: no look moves the page. Between two tiles and beside them a finger scrolls the page */
+#instruments { --tile: max(340px, 100vw - 2 * var(--edge)); padding: 0 var(--edge) var(--s5); border-top: var(--band-rule) solid var(--ink); }
+#instruments > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) 0; position: sticky; z-index: 8; top: var(--bar-h); background: var(--ground); }   /* the switch of the sound stays in reach of the last tile */
+#instruments h2 { margin: 0; padding: 0; border: 0; font: 800 24px/1.1 var(--sans); }
+/* the rows are named, for six instruments: the board hides the group until the drawings of the look are here, and what is under it must not come up and go down again */
+#instruments[hidden] { display: block; }
+#played[data-held] { content-visibility: hidden; }
+#played { --across: 1; --down: 6; display: grid; grid-template: repeat(var(--down), calc(var(--tile) + 30px)) / repeat(var(--across), minmax(0, 1fr)); grid-auto-rows: calc(var(--tile) + 30px); gap: 16px; }
+#sound { min-width: 84px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; background: var(--tray); color: var(--ink); font: 600 15px/1 var(--sans); cursor: pointer; touch-action: manipulation; }
+#sound[aria-pressed="false"] { text-decoration: line-through; }
+#sound[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+@media (hover: hover) { #sound:hover { box-shadow: inset 0 0 0 2px var(--ink); } }
+@media (scripting: none) { #instruments { display: none; } }
+
 /* ---------------------------------------------------------------- one part in all looks */
 
-[data-compare] :is(#grid, #library, #under) { display: none; }
+[data-compare] :is(#grid, #library, #under, #played), [data-compare]:not([data-compare-played]) #instruments { display: none; }
+/* of an instrument: the switch of the sound stands beside the way back, and stays with it. A tile has the size that nine fields need under a finger */
+[data-compare] #instruments { position: sticky; z-index: 9; top: var(--bar-h); height: 44px; margin-bottom: -44px; padding-block: 0; border: 0; pointer-events: none; }
+[data-compare] #instruments > header { position: static; justify-content: flex-end; padding: 0; background: none; }
+[data-compare] #instruments h2 { display: none; }
+[data-compare] #sound { pointer-events: auto; }
+[data-compare-played] #compare header { padding-right: 96px; }
+[data-compare-played] #compare-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+[data-compare-played] .one { height: 360px; }
 #compare { padding: 0 var(--edge) var(--s5); }
 #compare header { position: sticky; z-index: 8; top: var(--bar-h); background: var(--ground); display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: 0 0 var(--s3); }
 #compare h2 { margin: 0; padding: 0; border: 0; font: 800 24px/1.1 var(--sans); outline: 0; }
@@ -182,8 +207,10 @@ main [hidden] { display: none; }
   #bar > #said { grid-column: 1 / -1; align-self: end; justify-self: end; translate: 0 calc(100% + 8px); }
   /* on a very high screen the tiles stop: a part keeps its size, and a tile is not a hall */
   #grid { display: grid; min-height: clamp(var(--low), 100vh - var(--bar-h) - 80px - var(--bars), var(--high)); min-height: clamp(var(--low), 100svh - var(--bar-h) - 80px - var(--bars), var(--high)); padding-bottom: 8px; }
+  #instruments { --tile: 440px; }
+  #played { --across: 2; --down: 3; }
   #compare-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  #compare header { top: calc(var(--bar-h) + 72px + var(--bars)); }
+  :is(#compare header, #instruments > header, [data-compare] #instruments) { top: calc(var(--bar-h) + 72px + var(--bars)); }
   #compare h2 { font-size: 32px; }
   .founds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .found.colour { grid-column: 1 / -1; }
@@ -205,6 +232,7 @@ main [hidden] { display: none; }
   .one { height: 230px; }
   .founds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+@media (min-width: 1128px) { #played { --across: 3; --down: 2; } }
 @media (min-width: 1000px) and (max-width: 1279px) { .switch, #playground { font-stretch: 88%; } }
 /* the hint of the key stands beside the dots: a name can be as wide as its cell */
 @media (min-width: 1280px) and (hover: hover) { .switch kbd { display: block; position: absolute; left: 5px; bottom: 8px; padding: 0; border: 0; background: none; font: 400 11px/1 var(--mono); color: inherit; } }

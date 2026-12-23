@@ -1,0 +1,4 @@
+rule = "early.shape"
+file = "case.toml"
+line = 86
+level = "error"

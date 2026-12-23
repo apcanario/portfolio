@@ -20,7 +20,7 @@ state = "Kept in tests/fixtures/check."
 
 [outcome]
 result = "The checker has a passing folder."
-learned = "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+learned = "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
 next = "Nothing."
 
 [[stats]]

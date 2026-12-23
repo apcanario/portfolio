@@ -284,6 +284,21 @@ Minutes: 20
 
 
 
+### 108-pf9-part-a-the-new-home-and-the-case-pipeline · PF9, part a: the new home and the case pipeline (M · needs Pedro)
+
+Row of the restructure run (23 Dec 2026). The texts are Pedro's, approved word for word that day.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the pull request of branch restructure/PF9, look, then Merge
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/PF9/docs/plans/pf9
+```
+You see: pictures and previews of the home and of the case
+Minutes: 10
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)
@@ -295,6 +310,10 @@ Section: Queue › Bundle 23 · R-T3, the review of the seven rewritten folders 
 ### 105-a-changed-quote-in-one-project-must-not-stop-the · A changed quote in one project must not stop the whole deploy (S)
 
 On 22 Dec 2026 a new sentence in wado-ryu's case.toml stopped the build of the whole site: tools/build.py raises an error when a habit is not word for word in its source. Rule 5 of README.md says that a project that fails keeps its last good snapshot and the others still update.
+
+### 109-method-counts-the-projects-in-two-places-and-ped · /method/ counts the projects in two places, and Pedro does not want them counted (S)
+
+
 
 ## Inbox
 

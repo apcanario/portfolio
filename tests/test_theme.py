@@ -117,12 +117,15 @@ class Peaks(unittest.TestCase):
         self.assertAlmostEqual(float(m.group(2)), oy, delta=0.1)
 
     def test_built_home_has_a_peak_per_project(self):
-        """Every built project has its peak with its code and its commit count (never a dash: all three have one)."""
+        """Every built project has its peak with its code and its commit count (never a dash: a case with no count has no peak,
+        row PF9)."""
         with tempfile.TemporaryDirectory() as tmp:
             build.build(root=ROOT, out=pathlib.Path(tmp) / "site")
             home = (pathlib.Path(tmp) / "site" / "index.html").read_text(encoding="utf-8")
-        projects = [d for d in sorted((ROOT / "content").iterdir()) if (d / "case.toml").exists()]
+        cases = [d for d in sorted((ROOT / "content").iterdir()) if (d / "case.toml").exists()]
+        projects = [d for d in cases if "commits" in json.loads((d / "facts.json").read_text(encoding="utf-8"))]
         self.assertTrue(projects)
+        self.assertEqual({d.name for d in cases} - {d.name for d in projects}, {"pipeline"})
         for start in ('<svg class="topo topo-home topo-n"', '<svg class="topo topo-home topo-w"'):
             svg = narrow(home[home.index(start):])
             for d in projects:
@@ -330,7 +333,7 @@ class Swell(unittest.TestCase):
             drawings[f"case-{pid}-n"], drawings[f"case-{pid}-w"] = drawings_of(topo.case_terrain(pid))
         site = build.load_toml(ROOT / "site.toml")
         drawn = build.terrain_input(build.load_projects(ROOT / "content", site))
-        self.assertEqual(len(drawn), sum(p.is_dir() for p in (ROOT / "content").iterdir()))
+        self.assertEqual({d.name for d in (ROOT / "content").iterdir() if d.is_dir()} - {p["id"] for p in drawn}, {"pipeline"})   # row PF9: no count, no peak
         self.assertTrue({"groovebox", "rstr"} <= {p["id"] for p in drawn})
         drawings["home-n"], drawings["home-w"] = drawings_of(drawn_home())
         for name, svg in drawings.items():

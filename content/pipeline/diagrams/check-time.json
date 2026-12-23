@@ -1,0 +1,10 @@
+{
+  "kind": "compare",
+  "caption": "One change in rstr, my poster app, went from almost an hour to 6 minutes, on a small sample of designs. Since the last repair, other changes take 8 to 10 minutes.",
+  "source": "approved by Pedro, 23 December 2026",
+  "rows": [
+    {"label": "First version", "value": 3509, "shown": "58 min 29 s"},
+    {"label": "New check, the same change", "value": 359, "shown": "5 min 59 s"},
+    {"label": "Other changes, the slowest", "value": 563, "shown": "9 min 23 s"}
+  ]
+}

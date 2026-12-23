@@ -25,10 +25,16 @@ import build  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import coverage  # noqa: E402
 import viz  # noqa: E402
+import _home  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
 # row A5: the folders with a written passage; a new folder's placeholder `why` is shown on no page
 WHY_CASES = [c for c in CASES if not build.why_pending(tomllib.loads((ROOT / "content" / c / "case.toml").read_text(encoding="utf-8")).get("why"))]
+
+
+# row PF9: the cases with four numbers; one with `notes` has four texts, and no shots
+STAT_CASES = [c for c in CASES if "stats" in tomllib.loads((ROOT / "content" / c / "case.toml").read_text(encoding="utf-8"))]
+SHOT_CASES = [c for c in CASES if (ROOT / "content" / c / "shots").is_dir()]
 
 
 def built(root=ROOT):
@@ -68,17 +74,31 @@ def build_pilot(root, out):
         build.build(root=root, out=out)
 
 
+def old_home(tmp):
+    """(root, site): the site with the home as it was before row PF9 (fixtures/home/off.toml), without its terrain: the
+    tests of that order read its rows and its bands."""
+    import topo
+    root = pathlib.Path(tmp) / "old"
+    for name in ("content", "design", "templates"):
+        shutil.copytree(ROOT / name, root / name)
+    shutil.copyfile(ROOT / "cv.toml", root / "cv.toml")
+    (root / "site.toml").write_text(_home.off_site((ROOT / "site.toml").read_text(encoding="utf-8")), encoding="utf-8")
+    with mock.patch.object(topo, "home_terrain", lambda projects: ""):
+        build.build(root=root, out=root / "site")
+    return root, root / "site"
+
+
 def build_squares(tmp, out):
     """The site with every case in site.toml's `featured`, so the home sets each as a row and a square (rows R9, R10):
-    five across, as many rows as they need. The terrain is the real home's, already in the cache."""
+    five across, as many rows as they need. The terrain is the real home's, already in the cache. A case with four
+    texts has no number for its square, so it is left out (row PF9: it stands on the new home alone)."""
     import topo
     root = pathlib.Path(tmp) / "squares"
     for name in ("content", "design", "templates"):
-        shutil.copytree(ROOT / name, root / name)
-    for name in ("site.toml", "cv.toml"):
-        if (ROOT / name).exists():
-            shutil.copyfile(ROOT / name, root / name)
-    text, n = re.subn(r"(?m)^featured = \[.*?\]", "featured = " + json.dumps(CASES), (root / "site.toml").read_text(encoding="utf-8"))
+        shutil.copytree(ROOT / name, root / name, ignore=lambda d, names: [n for n in names if n in CASES and n not in STAT_CASES])
+    shutil.copyfile(ROOT / "cv.toml", root / "cv.toml")
+    text, n = re.subn(r"(?m)^featured = \[.*?\]", "featured = " + json.dumps(STAT_CASES),
+                      _home.off_site((ROOT / "site.toml").read_text(encoding="utf-8")))
     assert n == 1
     (root / "site.toml").write_text(text, encoding="utf-8")
     real = topo.home_terrain(build.terrain_input(build.load_projects(ROOT / "content", build.load_toml(ROOT / "site.toml"))))
@@ -124,7 +144,8 @@ class Passage(unittest.TestCase):
             self.assertEqual(text_of(cell[:cell.index(why)]), "", pid)   # the first text after the name
             deep = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
             top = re.search(r'<section class="band deep-head" id="top">.*?</section>', deep, re.S).group(0)
-            self.assertRegex(top, r"</h1>\s*" + re.escape(why) + r'\s*<ul class="stats">', pid)
+            self.assertRegex(top, r"</h1>\s*" + re.escape(why) + (r'\s*<ul class="stats">' if pid in STAT_CASES else
+                                                                  r'\s*<ul class="links">'), pid)
             lead = re.search(r'<dl class="lead">(.*?)</dl>', deep, re.S).group(1)
             self.assertEqual(re.findall(r"<dt>([^<]*)</dt>", lead), ["What it is"], pid)
 
@@ -188,10 +209,11 @@ class Coverage(unittest.TestCase):
         self.assertEqual(sorted({r[0] for r in self.rows}), self.ids)
         for pid in self.ids:
             fields = {r[1] for r in self.rows if r[0] == pid}
-            for must in ("role.me", "outcome.result", "outcome.learned", "facts.commits", "case.md (text)", "case.md (shots)"):
+            for must in ("role.me", "outcome.result", "outcome.learned", "case.md (text)",
+                         *(("facts.commits", "case.md (shots)") if pid in SHOT_CASES or pid == "good" else ("notes", "early.lead"))):
                 self.assertIn(must, fields, pid)
             self.assertTrue(any(f.startswith("diagrams/") for f in fields), pid)
-            self.assertTrue(any(f.startswith("shots/") for f in fields), pid)
+            self.assertEqual(any(f.startswith("shots/") for f in fields), pid in SHOT_CASES or pid == "good", pid)
 
     def test_not_shown_only_from_the_list(self):
         for pid, field, status, note in self.rows:
@@ -391,8 +413,10 @@ class Pages(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp, cls.out = built()
-        cls.home = (cls.out / "index.html").read_text(encoding="utf-8")
-        cls.site = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
+        # the home's own tests here are of the order "today"; the new order's are tests/test_home_lead.py
+        root, site = old_home(cls.tmp.name)
+        cls.home = (site / "index.html").read_text(encoding="utf-8")
+        cls.site = tomllib.loads((root / "site.toml").read_text(encoding="utf-8"))
 
     @classmethod
     def tearDownClass(cls):
@@ -406,7 +430,7 @@ class Pages(unittest.TestCase):
         totals = dict((w, int(n)) for n, w in re.findall(r'<li><span class="value">(\d+)</span> ([a-z ]+)</li>', self.home))
         self.assertEqual(totals["projects"], len(dirs))
         self.assertEqual(totals["case studies"], len(CASES))
-        self.assertEqual(totals["commits"], sum(f["commits"] for f in facts))
+        self.assertEqual(totals["commits"], sum(f.get("commits", 0) for f in facts))
         # row T2b: no verdict on any page, so no count of decisions held or needing work
         self.assertEqual(set(totals), {"projects", "case studies", "commits"})
         self.assertTrue(decisions)
@@ -443,8 +467,9 @@ class Pages(unittest.TestCase):
             p = Texts()
             p.feed(row)
             shown = [coverage.norm(t) for _, t in p.out if t.strip()]
-            stat = case["stats"][0]
-            want = [None, case["kind"], case["name"], case["line"], stat["value"], stat["label"]]
+            want = [None, case["kind"], case["name"], case["line"]]
+            if pid in STAT_CASES:
+                want += [case["stats"][0]["value"], case["stats"][0]["label"]]
             if live:
                 want.append("Live")
             self.assertEqual(len(shown), len(want), f"{pid}: {shown}")
@@ -467,11 +492,14 @@ class Pages(unittest.TestCase):
         for pid in CASES:
             found = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)',
                                (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8"))
-            first = next((f for f in found if not re.match(r"(m|v1)-", f.split("/")[-1])), found[0])
+            first = next((f for f in found if not re.match(r"(m|v1)-", f.split("/")[-1])), found[0] if found else None)
             for rel, path in (("index.html", f"work/{pid}/"), ("deep/index.html", f"work/{pid}/deep/")):
                 page = (self.out / "work" / pid / rel).read_text(encoding="utf-8")
                 self.assertIn(f'<link rel="canonical" href="{base}{path}">', page)
                 self.assertRegex(page, r'<meta name="description" content="[^"]{20,}">')
+                if not first:   # row PF9: a case with no shot has no share image
+                    self.assertNotIn("og:image", page)
+                    continue
                 img = re.search(r'<meta property="og:image" content="([^"]+)">', page).group(1)
                 self.assertEqual(img, f"{base}work/{pid}/{first}")   # both pages share the brief's first shot
                 self.assertNotRegex(img, r"/(m|v1)-[^/]+$", pid)
@@ -764,7 +792,7 @@ class Browser(unittest.TestCase):
             m = self.home([412], ("light", "dark") if face == "web fonts" else ("light",), face)
             self.assertEqual(self.over_ceiling(m), [], face)
             for k, v in m.items():
-                self.assertEqual(v["n"], len(CASES))
+                self.assertEqual(v["n"], len(STAT_CASES))
                 self.assertLess(v["rows"], v["band"])
                 seen[(face,) + k] = v
         sys.stderr.write("\nHome at 412 (ceiling %d): %s\n" % (self.HOME_ROWS_MAX, ", ".join(
@@ -898,7 +926,7 @@ class Browser(unittest.TestCase):
             self.assertAlmostEqual(left, v["first"], delta=.5)
             self.assertAlmostEqual(side, v["squares"][0]["w"], delta=1)
             self.assertAlmostEqual(side, tall, delta=1)
-            self.assertEqual(len(v["peaks"]), len(CASES))
+            self.assertEqual(len(v["peaks"]), len(STAT_CASES))
         sys.stderr.write("\nHome first screen (terrain end vs fold): %s\n" % ", ".join(
             f"{w}x{h} {s} {v['terrainBottom']:.1f}/{v['fold']}" for (w, h, s), v in sorted(m.items())))
 
@@ -1123,6 +1151,8 @@ class PassageBrowser(unittest.TestCase):
     def test_the_stats_end_above_the_fold(self):
         for scheme in ("light", "dark"):
             for (_, pid), m in self.measure([PHONE], scheme).items():
+                if pid not in STAT_CASES:   # row PF9: four texts, read after the drawing; no number to see at once
+                    continue
                 self.assertLessEqual(m["stats"], PHONE[1], f"{pid} {scheme}: the stats end at {m['stats']:.0f} px")
 
 
@@ -1195,7 +1225,7 @@ class Pilot(unittest.TestCase):
     def test_the_deep_page_is_five_parts(self):
         d = self.deep
         parts = re.findall(r'<section class="band story" id="([\w-]+)"><h2>([^<]+)</h2>', d)
-        self.assertEqual(parts, [(a, t) for a, t in build.PARTS if a != "what-i-took"] + [("what-i-took", "What I took from it")])
+        self.assertEqual(parts, [(a, t) for a, t in build.PARTS if a != "early"])
         got = re.search(r'id="what-i-got">.*?</section>', d, re.S).group(0)
         self.assertEqual(len(re.findall(r'<img src="\.\./shots/', got)), 6)   # every shot of case.md, here
         self.assertNotIn('class="use"', got)    # no line from Pedro yet: nothing shown

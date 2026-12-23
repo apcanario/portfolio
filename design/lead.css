@@ -73,7 +73,7 @@
 @media (min-width: 1440px) {
   .opening { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
   .opening > .numbers { display: grid; }
-  .opening .numbers > li { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--s4);
+  .opening .numbers > li { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: var(--s4);
     padding: 0 var(--s4); border-top: 0; border-left: var(--row-rule) solid var(--ink); }
   .numbers .value { font-size: 112px; }
   .numbers .long { font-size: 42px; line-height: 1.2; }
@@ -90,6 +90,8 @@
   .leading > .project > a:not(.live) { grid-template-areas: "code kind" "name name" "line line" "fact fact" "shot shot"; }
   .leading > .project > a > .shot { grid-area: shot; display: block; margin-top: var(--rh-gap); aspect-ratio: 3 / 1;
     border: var(--row-rule) solid var(--ink); }
+  .leading > .project > a > .shot.drawn { display: grid; place-content: center; overflow: clip visible; aspect-ratio: auto; border: 0; }   /* the drawing whole: cut to a strip, it says nothing */
+  .leading .shot.drawn svg.viz { max-width: none; }
 }
 @media (min-width: 768px) {
   #leading > h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* still read aloud */
@@ -110,6 +112,10 @@
   .leading > .project .fact .stat-label { display: block; }
   .leading > .project .fact .stat-label { font-size: var(--t-label); }
   .leading > .project > a > .shot { display: block; margin-top: var(--s4); aspect-ratio: 16 / 10; border-top: var(--row-rule) solid var(--ink); }
+  /* a case with no shot: its lead figure, whole, in the phone's drawing, at the foot of the tile as the pictures are */
+  .leading > .project > a > .shot.drawn { display: grid; place-content: center; width: 100%; margin-top: auto; overflow: clip visible; }
+  .leading .shot.drawn svg.viz { display: none; }
+  .leading .shot.drawn svg.viz-n { display: block; max-width: none; zoom: 1; }   /* at its own size: only its empty sides pass a narrow tile */
 }
 @media (min-width: 1024px) {
   .leading > .project > a > :not(.shot) { margin-left: var(--s5); margin-right: var(--s5); }
@@ -153,7 +159,7 @@
     display: flex; flex-direction: column; }
   .with-quote > #reference > h2 { margin-right: calc(var(--s5) * -1); padding-right: var(--s5); }
   .with-quote > #reference > .quote { flex: 1; display: flex; flex-direction: column; font-size: clamp(30px, 2.5vw, 48px); line-height: 1.12; }
-  .with-quote > #reference footer { margin-top: auto; }
+  .with-quote > #reference footer { margin-top: var(--s5); }
   .with-quote > :is(.thesis-band, .terrain-band) { grid-column: 2; }
   .with-quote > .thesis-band { padding-left: var(--s6); }
   .with-quote > .thesis-band:last-child, .with-quote > .terrain-band:nth-child(2) { grid-row: 1 / span 2; }
@@ -164,6 +170,9 @@
 }
 @media (min-width: 1440px) { .with-quote .topo-w .lab { scale: 1.55; } }
 @media (min-width: 1920px) { .with-quote .topo-w .lab { scale: 1.2; } }
+
+/* the peaks by name alone: the commit counts stay in each link's own name (row PF9) */
+.products .topo-home :is(.v, .vb) { display: none; }
 
 /* ---------------------------------------------------------------- small tiles */
 
@@ -198,6 +207,9 @@
 @media (min-width: 1440px) {
   .small > .w1 { width: 100%; } .small > .w2 { width: 50%; } .small > .w3 { width: 33.333%; } .small > .w4 { width: 25%; }
   .small > .w5 { width: 20%; } .small > .w6 { width: 16.666%; } .small > .w7 { width: calc((100% - 40px) / 7); }
+  /* seven across: each number over its label, all seven on one line */
+  .small > .w7 .fact { display: block; min-height: 9.5em; margin-top: auto; padding-top: var(--s4); }
+  .small > .w7 .fact .value { display: inline-block; margin-bottom: var(--s2); }
   .small > .w7.w-first { width: calc((100% - 40px) / 7 + 40px); }   /* its deeper margin is no loss of room for its words */
   #more > .small > .w-end { border-right-color: transparent; }
   #more > .small > .w-first > :is(a:not(.live), .row) { padding-left: var(--pad); }
@@ -215,13 +227,13 @@
 @media (min-width: 1024px) and (max-width: 1439px) {
   .products ~ #about { grid-template-rows: auto auto auto 1fr; }
   .products ~ #about > .headline { grid-row: 2; margin-bottom: var(--s5); }
-  .products ~ #about > p:not(.headline) { grid-column: 2; grid-row: 2 / span 3; }
+  .products ~ #about > :is(p:not(.headline), .bio-text) { grid-column: 2; grid-row: 2 / span 3; }
   .products ~ #about > :is(dl, .links) { grid-column: 1; }
 }
 @media (min-width: 1440px) {
   .products ~ #about { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
   .products ~ #about > .headline { grid-row: 2 / span 2; }
-  .products ~ #about > p:not(.headline) { grid-column: 2; grid-row: 2 / span 2; }
+  .products ~ #about > :is(p:not(.headline), .bio-text) { grid-column: 2; grid-row: 2 / span 2; }
   .products ~ #about > :is(dl, .links) { grid-column: 3; }
   .products ~ #about > dl > :is(dt, dd):nth-child(-n+2) { border-top: 0; padding-top: 0; }
 }
@@ -232,7 +244,7 @@
 .case-figure > figure.diagram .frame { border-top: 0; padding-top: 0; }
 .case-figure > .links { margin: 0; }
 /* one column more for the case: the table's text is a step smaller while its columns are narrow, so no word breaks */
-@media (min-width: 1024px) and (max-width: 1439px) { .case-figure ~ #side-by-side table { font-size: calc(6px + .59vw); } }
+@media (min-width: 1024px) and (max-width: 1439px) { #side-by-side table { font-size: calc(6px + .59vw); } }
 @media (min-width: 1024px) {
   .case-figure { display: grid; grid-template-columns: minmax(700px, 3fr) minmax(0, 1fr); column-gap: var(--s6);   /* 700: viz.WIDE, so no label is under 11 px */
     grid-template-rows: auto auto 1fr; }

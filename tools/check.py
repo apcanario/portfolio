@@ -26,20 +26,21 @@ longer read (row LR1): a folder still in it fails on one finding, shape.old. The
   summary.words summary.under-method    the summary sits at the top level (X3) and has at most 25 words, the result
                               only (row N1): a warning above 25, an error above 40, so a fetched folder whose N3
                               row has not landed keeps publishing
-  why.words                   `why`, the opening passage (docs/NARRATIVE.md), has at most 60 words (warning)
+  why.words                   `why`, the opening passage (docs/NARRATIVE.md), has at most 65 words (warning)
   why.pending                 `why` is a new folder's placeholder (starts "Not written yet"): no page shows it
                               until the passage is written (warning; row A5)
   role.words decisions.words outcome.words
                               the other fields the brief shows within their limits in words (docs/CONTRACT.md, row
                               R5), counted as summary.words counts: [role].me 25; a call's `text` 45; [outcome].result
-                              30 and learned 40 (warning: a fetched folder over a limit still publishes; the brief's
+                              35 and learned 50 (warning: a fetched folder over a limit still publishes; the brief's
                               height budget is what stops a page). A word is a run
                               of letters, digits, apostrophes and hyphens (`words()`), so "1,500" and "3.5" are two
   stats.count stats.source    exactly four stats, each with a source
+  notes.count early.shape     the four texts in place of the stats, and the optional [early] (row PF9)
   decisions.count decisions.key decisions.verdict
                               more than four is a warning (the page shows the three key calls and the first other one);
                               exactly three key = true; a verdict, where a folder keeps one, is held|needs work
-  changes.count changes.words two or three [[changes]], each `text` at most 50 words, ending in what changed
+  changes.count changes.words two or three [[changes]], each `text` at most 65 words, ending in what changed
                               (warnings)
   tone.words                  no word of docs/TONE.md's list (TONE_WORDS: held, verdict, verified, not measured, needs
                               work, the record, row, bundle, evidence trail, failure ...) in a field a page shows or in
@@ -146,7 +147,9 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 MAX_WORDS, WARN_WORDS = 1500, 250
 MAX_SHOTS = 6
 SUMMARY_WORDS, SUMMARY_FAIL_WORDS = 25, 40   # row N1: a warning above 25, an error above 40 until every N3 lands
-WHY_WORDS = 60   # docs/CONTRACT.md: the opening passage; above it is a warning
+# row PF9 (23 Dec 2026): the limits below were raised to fit the texts Pedro approved for `pipeline`, once: the shorter
+# ones (60, 25, 30, 40, 45, 50) cut his sentences until they sounded like a machine.
+WHY_WORDS = 65   # docs/CONTRACT.md: the opening passage; above it is a warning
 WHY_PENDING = "Not written yet"   # row A5: a `why` that starts so is a placeholder; no page shows it
 
 
@@ -154,9 +157,9 @@ def why_pending(why):
     """Row A5: True when `why` is the placeholder a new folder carries until Pedro's passage is in NARRATIVE.md."""
     return isinstance(why, str) and why.strip().startswith(WHY_PENDING)
 # docs/CONTRACT.md: the limit in words of each other field the brief shows (row R5); above one is a warning.
-FIELD_WORDS = {"role.me": 25, "outcome.result": 30, "outcome.learned": 40}
-CALL_WORDS = 45      # row T2a: a call's `text`
-CHANGE_WORDS = 50    # row T2a: a change of course's `text`
+FIELD_WORDS = {"role.me": 45, "outcome.result": 35, "outcome.learned": 50}
+CALL_WORDS = 60      # row T2a: a call's `text`
+CHANGE_WORDS = 65    # row T2a: a change of course's `text`
 MAX_CALLS = 4        # row T2a: a case shows at most four calls
 CHANGES = (2, 3)     # row T2a: two or three changes of course
 
@@ -198,7 +201,7 @@ PEDRO = {"pedro", "pedro canário", "pedro canario", "me", "i", "myself"}
 
 RULES = ("shape.old", "toml.parse", "toml.required", "toml.type", "toml.unknown", "id.folder", "id.source", "status", "accent",
          "kind", "summary.words", "summary.under-method", "why.words", "role.words", "decisions.words",
-         "outcome.words", "stats.count", "stats.source", "decisions.count", "decisions.key",
+         "outcome.words", "stats.count", "stats.source", "notes.count", "early.shape", "decisions.count", "decisions.key",
          "decisions.verdict", "orchestration.count", "checks.count", "shows.sentence", "cleared.type",
          "cleared.quote", "cleared.unused", "cleared.cited", "md.missing", "md.html", "md.words", "md.diagram", "image.exists", "image.format",
          "image.width", "image.size", "image.alt", "image.title", "image.mockup", "image.version", "image.phone",
@@ -232,15 +235,18 @@ ITEMS = {  # array of tables: required keys of each item
 # Keys a folder may carry: typed when present, never unknown. The summary (the page's description tag), `use`, `next`;
 # step E4's `last_read` (the commit up to which the record was read) and `reviewed` (the day Pedro approved the text);
 # and what the pages stopped showing with row T2a, which a folder may keep.
-OPTIONAL = {"outcome.use": S, "changes": L, "private": B, "lead_figure": S, "last_read": S, "reviewed": DATE,
+OPTIONAL = {"outcome.use": S, "changes": L, "private": B, "lead_figure": S, "show_started": B, "last_read": S, "reviewed": DATE,
             "summary": S, "role.ai": S, "role.stack": S, "role.state": S,
             "outcome.evidence": S, "outcome.not_measured": S, "outcome.next": S,
             "timeline": L, "orchestration": L, "checks": L, "evidence": L,
+            "notes": L, "early": D, "early.lead": S, "early.close": S, "early.results": L,
             "shows": D, "shows.strategy": S, "shows.product": S, "shows.design": S, "shows.ai": S, "shows.planning": S,
             "shows.delivery": S}
 # Row P1 (12 Dec 2026): `private = true` says the project's repos are private and it has no public address. Such a
 # folder is local content (sources.toml, `local = true`) and needs no `links.live`; a link it does give is still https.
 PRIVATE_FREE = {"links.live"}
+NOTES = 4   # row PF9: a case with no [[stats]] may have `notes`, this many short texts, in their place
+EARLY = {"title": S, "number": S, "figure": S, "text": S, "open": B, "steps": L, "points": L}   # an item of early.results
 # what a call may keep beside its title, key and text (row T2a): read, shown on no page
 CALL_KEPT = {"verdict", "section", "what", "tradeoff", "evidence", "insight"}
 
@@ -773,6 +779,8 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
         v = get(case, path)
         if path in PRIVATE_FREE and case.get("private") is True and v in (KeyError, ""):
             continue  # row P1: a private project has no live address
+        if path == "stats" and v is KeyError and "notes" in case:
+            continue  # row PF9: the four texts stand in the place of the four numbers
         if v is KeyError:
             E(path if not parent else parent, "toml.required", f"required key `{path}` is missing")
         elif not type_ok(v, t):
@@ -787,7 +795,7 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
     for k in case:
         if k not in known_top:
             W(k, "toml.unknown", f"key `{k}` is not in docs/CONTRACT.md; the page does not read it")
-    for table in ("links", "role", "outcome", "shows", "method", "cleared"):
+    for table in ("links", "role", "outcome", "shows", "method", "cleared", "early"):
         t = case.get(table)
         if not isinstance(t, dict) or table == "links":
             continue
@@ -883,6 +891,13 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
         E("stats" if not stats else f"stats[{min(len(stats), 5) - 1}]", "stats.count",
           f"{len(stats)} [[stats]]; exactly four")
 
+    notes = case.get("notes")
+    if isinstance(notes, list) and (len(notes) != NOTES or not all(type_ok(t, S) for t in notes)):
+        E("notes", "notes.count", f"`notes` is a list of exactly {NOTES} texts")
+    if notes is not None and stats is not None:
+        E("notes", "notes.count", "a case has [[stats]] or `notes`, not both")
+    check_early(folder, case, E)
+
     ds = case.get("decisions")
     if isinstance(ds, list):
         at = f"decisions[{len(ds) - 1}]" if ds else "decisions"
@@ -917,6 +932,31 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
         if found:
             W(path, "tone.words", f"`{path}` says {', '.join(repr(w) for w in dict.fromkeys(found))}: a word "
               "docs/TONE.md keeps off the pages")
+
+
+def check_early(folder, case, E):
+    """Row PF9: [early], the optional last part of the deep page: `lead`, `close` and `results`, each result a title and
+    at least one of its figure (a file of diagrams/), text, steps ({label, text}) and points (texts)."""
+    e = case.get("early")
+    if not isinstance(e, dict):
+        return
+    for k in ("lead", "close", "results"):
+        if not e.get(k):
+            E("early", "early.shape", f"[early] has no `{k}`")
+    for n, r in enumerate(e["results"] if isinstance(e.get("results"), list) else []):
+        where = f"early.results[{n}]"
+        if not isinstance(r, dict):
+            E("early", "early.shape", f"{where} must be a table ([[early.results]])")
+            continue
+        bad = [k for k, v in r.items() if k not in EARLY or not type_ok(v, EARLY[k])]
+        steps, points = (r.get(k) if isinstance(r.get(k), list) else [] for k in ("steps", "points"))
+        ok = (all(isinstance(s, dict) and set(s) == {"label", "text"} and all(type_ok(v, S) for v in s.values()) for s in steps)
+              and all(type_ok(x, S) for x in points))
+        if bad or not ok or not r.get("title") or not any(r.get(k) for k in ("figure", "text", "steps", "points")):
+            E("early", "early.shape", f"{where} is a title and at least one of figure, text, steps ({{label, text}}) and "
+              f"points{': ' + ', '.join(bad) + ' is wrong' if bad else ''}")
+        elif r.get("figure") and not (folder / "diagrams" / f"{r['figure']}.json").exists():
+            E("early", "diagram.place", f"{where}.figure is {r['figure']!r}; diagrams/{r['figure']}.json does not exist")
 
 
 def all_strings(o, path=""):

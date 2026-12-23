@@ -2,6 +2,39 @@
 # Each text is the folder's own field, word for word; `ledger` lists the rows to read beside it.
 
 [[unit]]
+project = "pipeline"
+call = "Each project gets its own copy."
+situation = "I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system."
+situation_from = "why"
+decision = "The first plan was a shared plugin that every project would load. My long builds run in the cloud, though, where that plugin doesn't load, so now a tool copies the rules into each project and a script points out any copy that's different."
+decision_from = "decisions[0].text"
+result = "All of my projects share one process. Every gap found in one of them gets fixed in the process itself, so none of the others should ever have to deal with that problem."
+result_from = "outcome.result"
+ledger = ["e9d9b95e6afbeed9", "60372050cfa56099", "32061146ac5cde49", "9db6da2015f28184", "d80c273131cd0c3d", "60b82e6e9519f366"]
+
+[[unit]]
+project = "pipeline"
+call = "Every app is independent, and they all share one system."
+situation = "I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system."
+situation_from = "why"
+decision = "I decided on a shared kit of buttons and other parts, and ended up dropping it, because each app has its own look. The new library shares how a button works and leaves the rest to the app. Every app stays independent, and one place can sustain all of them."
+decision_from = "decisions[1].text"
+result = "All of my projects share one process. Every gap found in one of them gets fixed in the process itself, so none of the others should ever have to deal with that problem."
+result_from = "outcome.result"
+ledger = ["8154e3db9fc8a5e3", "46807ca575e4ef86", "31e027bf9024bc7f", "a369c84344b4e478", "31aeb79fd8ef590d", "1b336ae7026094dd"]
+
+[[unit]]
+project = "pipeline"
+call = "I plan the work, and agents build it."
+situation = "I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system."
+situation_from = "why"
+decision = "I plan the scope of the work and a team of agents sets out to build it. It only gets deployed when it looks and feels how it was planned and I've given the green light. If something raises a flag, other agents come in with a fresh perspective, so a hallucination has a much harder time getting through."
+decision_from = "decisions[2].text"
+result = "All of my projects share one process. Every gap found in one of them gets fixed in the process itself, so none of the others should ever have to deal with that problem."
+result_from = "outcome.result"
+ledger = ["bdc2b18c26f7b7aa", "03a17f7f0b2b1558", "c4f3a6858aea8a0d", "31e027bf9024bc7f", "a7343752c4b0d9c9", "db233e41c8d42a09"]
+
+[[unit]]
 project = "ram"
 call = "A no gets somewhere to go."
 situation = "I built it because I wanted something that made me limit myself when I plan my days, so that I didn't overschedule and overextend my mental capacity. I was taking on more in a day than a day can hold."

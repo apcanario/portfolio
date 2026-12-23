@@ -1,0 +1,4 @@
+rule = "notes.count"
+file = "case.toml"
+line = 12
+level = "error"

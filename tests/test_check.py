@@ -389,7 +389,7 @@ class Gate(unittest.TestCase):
 
     def test_a_folder_over_a_length_limit_still_publishes(self):
         """R5: the field limits warn; a fetched folder over every one of them stays in the build. N1: so does one
-        whose summary is over 25 words but not over 40, and whose why is over 60."""
+        whose summary is over 25 words but not over 40, and whose why is over 65."""
         import gate
         with tempfile.TemporaryDirectory() as tmp:
             content = pathlib.Path(tmp) / "content"
@@ -397,12 +397,12 @@ class Gate(unittest.TestCase):
             folder = build(FIX / "pass" / "base", content)[0]
             text = (folder / "case.toml").read_text(encoding="utf-8")
             long = lambda n: '"' + " ".join(["word"] * n) + '"'
-            for old, new in (('me = "Owner of the fixture."', f"me = {long(26)}"),
-                             ('result = "The checker has a passing folder."', f"result = {long(31)}"),
-                             ('text = "A second call."', f"text = {long(46)}"),
+            for old, new in (('me = "Owner of the fixture."', f"me = {long(46)}"),
+                             ('result = "The checker has a passing folder."', f"result = {long(36)}"),
+                             ('text = "A second call."', f"text = {long(61)}"),
                              ('summary = "I wrote one folder that passes every rule, so each failing fixture changes '
                               'exactly one thing."', f"summary = {long(40)}"),
-                             ('why = "The checker needs one folder that passes."', f"why = {long(61)}")):
+                             ('why = "The checker needs one folder that passes."', f"why = {long(66)}")):
                 self.assertIn(old, text)
                 text = text.replace(old, new)
             (folder / "case.toml").write_text(text, encoding="utf-8")

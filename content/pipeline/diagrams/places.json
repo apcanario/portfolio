@@ -1,0 +1,17 @@
+{
+  "kind": "states",
+  "caption": "The second brain feeds the product pipeline. The product pipeline keeps all of the projects in sync. Every drift goes back to the pipeline for review.",
+  "source": "approved by Pedro, 23 December 2026",
+  "states": [
+    {"id": "brain", "label": "Second brain"},
+    {"id": "pipeline", "label": "Product pipeline"},
+    {"id": "projects", "label": "My projects"},
+    {"id": "drift", "label": "Drift"}
+  ],
+  "moves": [
+    {"from": "brain", "to": "pipeline", "on": "feeds"},
+    {"from": "pipeline", "to": "projects", "on": "in sync"},
+    {"from": "projects", "to": "drift", "on": "drifts"},
+    {"from": "drift", "to": "pipeline", "on": "for review"}
+  ]
+}

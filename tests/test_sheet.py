@@ -223,9 +223,11 @@ class Site(unittest.TestCase):
         """No rule passes on nothing: every brief has its cells, a first shot, three key decisions."""
         for (path, w), m in self.got.items():
             names = {c["cls"].split()[0] for c in m["cells"]}
-            self.assertTrue(set(sheet.NEEDED) <= names, f"{path} {w}")
+            texts = path == "work/pipeline/"   # row PF9: four texts, the drawing and the early results, no shots
+            self.assertTrue(set(sheet.NEEDED) - ({"c-shots"} if texts else set()) <= names, f"{path} {w}")
+            self.assertEqual(texts, "c-early" in names, f"{path} {w}")
             self.assertIn("c-learned", names, f"{path} {w}")
-            self.assertIsNotNone(m["firstShot"], f"{path} {w}")
+            self.assertEqual(m["firstShot"] is None, texts, f"{path} {w}")
             self.assertEqual(len(m["decisions"]), 3, f"{path} {w}")
         self.assertIn(412, {w for _, w in self.got})
         self.assertIn(1440, {w for _, w in self.got})   # lean: WIDTHS ends at 1440
@@ -241,7 +243,9 @@ class Site(unittest.TestCase):
             hrefs = re.findall(r'href="deep/#([^"]+)"', brief)
             case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             keys = [build.decision_id(case["decisions"], n) for n, d in enumerate(case["decisions"]) if d.get("key")]
-            want = set(keys) | {"calls", "what-i-got", "what-i-took"}
+            want = set(keys) | {"calls", "what-i-took"} | ({"early"} if case.get("early") else set())
+            if (ROOT / "content" / pid / "shots").is_dir():
+                want.add("what-i-got")
             lead = case.get("lead_figure")   # row P3: the lead figure's cell links its figure and its part
             if isinstance(lead, str) and lead != "loop":
                 want |= {f"fig-{lead}", "how-it-was-built"}

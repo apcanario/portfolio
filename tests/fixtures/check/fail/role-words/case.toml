@@ -13,7 +13,7 @@ updated = 2026-12-10
 live = "https://example.org/good/"
 
 [role]
-me = "word word word word word word word word word word word word word word word word word word word word word word word word word word"
+me = "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
 ai = "Wrote nothing."
 stack = "TOML and markdown."
 state = "Kept in tests/fixtures/check."

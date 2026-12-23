@@ -49,7 +49,7 @@ class Keys(unittest.TestCase):
     def setUpClass(cls):
         cls._tmp = tempfile.TemporaryDirectory()
         cls.root = _home.make_root(cls._tmp.name)
-        cls.today = build.load_toml(ROOT / "site.toml")
+        cls.today = tomllib.loads(_home.off_site((ROOT / "site.toml").read_text(encoding="utf-8")))
         cls.on = build.load_toml(cls.root / "site.toml")
 
     @classmethod
@@ -69,7 +69,26 @@ class Keys(unittest.TestCase):
         with contextlib.redirect_stderr(self.said):
             return build.method_page(site, build.load_projects(self.root / "content", site), viz)
 
-    def test_the_repo_has_every_key_at_its_default(self):
+    def test_the_repo_has_the_new_home(self):
+        """Row PF9: the site's own keys: every text of [home] on the page as written, no link to /systems/, no count of
+        the projects, and the case with no shot shows its drawing."""
+        site = build.load_toml(ROOT / "site.toml")
+        projects = build.load_projects(ROOT / "content", site)
+        page = build.home(site, projects, None)
+        h = site["home"]
+        text = coverage.norm(re.sub(r"<[^>]+>", " ", page).replace("\u00a0", " "))
+        for said in (h["small"], h["main"], h["opening"], *(n["label"] for n in h["numbers"])):
+            self.assertIn(coverage.norm(build.esc(said)), text)
+        self.assertEqual(h["layout"], "lead")
+        self.assertNotIn("systems", site["nav"])
+        self.assertNotIn("systems/", page[page.index("<main>"):])
+        self.assertNotRegex(page, r"\d\d / \d\d")
+        self.assertEqual(re.findall(r'<li class="project" id="p-([\w-]+)">', page), site["featured"])
+        tile = re.search(r'id="p-pipeline".*?</li>', page, re.S).group(0)
+        self.assertIn('<span class="shot drawn" aria-hidden="true"><svg', tile)
+        self.assertNotIn("<title>", tile)
+
+    def test_the_old_home_has_every_key_at_its_default(self):
         self.assertEqual(self.today["home"], build.HOME)
         self.assertEqual(tuple(self.today["nav"]), build.NAV_TODAY)
         self.assertEqual(self.today["method_figure"], "")
@@ -120,7 +139,7 @@ class Keys(unittest.TestCase):
         self.assertNotIn("opening-text", self.draw(self.on, opening=""))
         self.assertNotIn('id="opening"', self.draw(self.on, opening="", numbers=[]))
         with self.assertRaises(SystemExit):
-            self.draw(self.on, opening="word " * 81)
+            self.draw(self.on, opening="word " * 91)
 
     def test_numbers(self):
         page = self.draw(self.on, numbers=[{"value": "666,260", "label": "of our own"},

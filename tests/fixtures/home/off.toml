@@ -1,0 +1,19 @@
+# Fixture (row PF9): every key of the home as it was before 23 December 2026, for the tests of the order "today".
+# tests/_home.py puts these in the place of the same keys of site.toml.
+counts = true
+order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx", "ram", "rdr", "esc", "brain"]
+featured = ["brain", "academy", "groovebox"]
+nav = ["method", "beliefs", "about", "cv"]
+method_figure = ""
+
+[home]
+layout = "today"
+small = ""
+main = ""
+opening = ""
+numbers = []
+pictures = {}
+systems = false
+pace = true
+totals = true
+method = true

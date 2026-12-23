@@ -1,0 +1,120 @@
+# The product pipeline: one process for all of the projects. Local content (sources.toml, `local = true`).
+# Every text a page shows is Pedro's, approved word for word on 23 December 2026: change none of them without his yes.
+# [method] is cut from the same texts, word for word; the names in the drawings and [early] `number` are taken from them.
+id = "pipeline"
+name = "Product pipeline"
+kind = "System"
+accent = "teal"
+line = "One process manages all of my projects, from idea to release. It's an orchestrator above all, fed by my second brain, and it keeps every project in check. It's always a work in progress too, because when a project drifts, the pipeline itself gets reviewed."
+why = "I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system."
+summary = "One process manages all of my projects, from idea to release."   # the page's description tag
+status = "building"
+private = true              # no public address of its own; the code is linked
+lead_figure = "places"
+started = 2026-12-21
+show_started = false        # the deep page does not show it (Pedro, 23 December 2026)
+updated = 2026-12-23
+reviewed = 2026-12-23
+# in place of the four [[stats]]: four short texts, no figures (docs/CONTRACT.md, "The four texts")
+notes = [
+  "My projects keep finding gaps, and the shared process picks them up and fixes them, which is what I built it for.",
+  "All of my projects share it, and they're kept in sync through a script that connects them all.",
+  "The first project that took it found a lot of gaps, and I used those fixes to start iterating on the process even as it was beginning.",
+  "Some projects were growing so fast that every change took longer and longer to get through its checks. I defined a single workflow for all of them, and some checks went from almost an hour to under 10 minutes.",
+]
+
+[links]
+toolkit = "https://github.com/apcanario/toolkit"
+
+[role]
+me = "I designed the system, planned how it would be built and set about building it with AI. I used all of the research and the reviews to cut what didn't fit, so that the finished result was as lean as possible."
+
+[outcome]
+result = "All of my projects share one process. Every gap found in one of them gets fixed in the process itself, so none of the others should ever have to deal with that problem."
+use = "I plan in bursts, on my laptop or on my phone, and then I run the sessions wherever I am, because the system is built so that it can run everywhere."
+learned = "As I add new projects, flaws in my systems appear. This is the current iteration, based on the workload I have at the moment, and I'm sure it will need to be revised as more projects and more challenges come my way. That's a normal part of the process."
+next = "The next idea I want to take from idea to release is a typeface generator."
+
+[[decisions]]
+title = "Each project gets its own copy."
+key = true
+text = "The first plan was a shared plugin that every project would load. My long builds run in the cloud, though, where that plugin doesn't load, so now a tool copies the rules into each project and a script points out any copy that's different."
+
+[[decisions]]
+title = "Every app is independent, and they all share one system."
+key = true
+text = "I decided on a shared kit of buttons and other parts, and ended up dropping it, because each app has its own look. The new library shares how a button works and leaves the rest to the app. Every app stays independent, and one place can sustain all of them."
+
+[[decisions]]
+title = "I plan the work, and agents build it."
+key = true
+text = "I plan the scope of the work and a team of agents sets out to build it. It only gets deployed when it looks and feels how it was planned and I've given the green light. If something raises a flag, other agents come in with a fresh perspective, so a hallucination has a much harder time getting through."
+
+[[decisions]]
+title = "A script has the facts."
+key = false
+text = "Everything that finds its way onto a page has to come from my own directions or notes, and a script checks that it does. If a review finds something I never defined, it doesn't go online until that's fixed."
+
+[[changes]]
+title = "The tests were too slow."
+text = "The tests before each deployment were becoming unbearably slow, so I set out to bring them down to about 10 minutes. In rstr, my poster app, the first version of the new check still took almost an hour, because its tests loop over many random designs. Now every project runs a small sample at each change and all the tests at night."
+
+[[changes]]
+title = "Agents can't rewrite their own rules."
+text = "An AI agent that's trying hard to pass a test can also change the test. So the rules of my projects sit behind a lock, and any change to them waits for my yes. I found out that the first version of that lock had never been running, so now every safeguard gets tried out before I rely on it."
+
+[early]
+lead = "These are the first results of the new process, read on 23 December 2026. They're promising."
+close = "I'll always be looking closely at the process, because a clean and lean process means clean and lean delivery. The more projects I add, the more these systems need to be kept in check and running smoothly."
+
+[[early.results]]
+title = "A shorter check."
+number = "58 min 29 s → 5 min 59 s"
+figure = "check-time"
+open = true
+
+[[early.results]]
+title = "A copy that falls behind gets found."
+text = "My projects carry copies of the instructions that my AI agents follow."
+steps = [
+  {label = "Before", text = "Nothing compared them. On 21 December, 16 differed, one of them in what it said."},
+  {label = "Now", text = "A script compares every copy. On 22 December it found one behind."},
+]
+
+[[early.results]]
+title = "One library, many looks."
+steps = [
+  {label = "Before", text = "Eight of nine projects built their own buttons, each from zero."},
+  {label = "Now", text = "One library holds how a button works. A new look on it takes an agent about an hour."},
+  {label = "Then", text = "The first app, esc, runs on it now, and a check of 388 screens found no visible change. It should make new apps easier to build and maintain."},
+]
+
+[[early.results]]
+title = "Texts that start with my words."
+steps = [
+  {label = "Draft", text = "I don't execute every part perfectly, but I know the process well enough to command AI on my behalf."},
+  {label = "What I said", text = "I would remove perfectly, I just need to say I don't execute every part of the process. [...] The perfectly creates expectations that need solving. And then I would go with \"but I've been through the process enough times to know how to command...\""},
+  {label = "Final text", text = "I don't execute every part of the process, but I've been through it enough times to know how to command AI on my behalf."},
+  {label = "Then", text = "AI drafts from my words, I correct the draft, and my corrections go into the notes that the next draft starts from. This one is for my home page."},
+]
+
+[[early.results]]
+title = "What I'm watching."
+points = [
+  "**Check times.** The target is 10 minutes for any change, in any project.",
+  "**The full tests.** They run at night, on every design in rstr.",
+  "**Projects out of step.** I want all of my projects on the same version of the process.",
+  "**The library.** Whether the next apps keep their own look too.",
+]
+
+[method]
+started_as = "a shared plugin that every project would load"
+first_working = "one agent ran through the list, starting a worker for each step"
+biggest_cut = "a shared kit of buttons and other parts"
+memory = "My second brain holds all of the rules"
+review = "other agents come in with a fresh perspective"
+judge = "a script checks that it does"
+my_test = "it looks and feels how it was planned"
+
+[cleared]
+people = []

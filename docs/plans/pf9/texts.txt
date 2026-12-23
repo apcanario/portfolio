@@ -1,0 +1,68 @@
+## home
+Senior Director of Product Management, User Experience Design, at Infios
+I'm a product executive who executes, from idea to release.
+I've created strategies, launched products and managed teams. I don't execute every part of the process, but I've been through it enough times to know how to command AI on my behalf. My career started in UX, the middle of that process, and I've spent it as the bridge between product management and product development. I still build in my free time, but not for the sake of it. Each project starts with a strategy and solves a problem, even a small, personal one. That keeps me sharp.
+second brain coordinates my memory, all my projects and their processes
+process that all of those projects share
+apps built in 30 days, in my free time
+I'm Senior Director of Product Management, User Experience Design, at Infios, where I look after product management and experience design for supply chain software, so order, warehouse and transport management, and lately the AI agents going into them. I took my first job in UX to pay the bills, while I was still finishing my master's thesis in type design. I never left, because I love technology. From there I built and ran a global design team, and moved into product strategy.
+That's also why I still build. I like to stay up to date with what's happening, and I believe a leader needs to know how to execute, and has to love at least part of it, to be able to relate to teams, partners and clients.
+## case
+Product pipeline
+One process manages all of my projects, from idea to release. It's an orchestrator above all, fed by my second brain, and it keeps every project in check. It's always a work in progress too, because when a project drifts, the pipeline itself gets reviewed.
+I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system.
+All of my projects share one process. Every gap found in one of them gets fixed in the process itself, so none of the others should ever have to deal with that problem.
+I designed the system, planned how it would be built and set about building it with AI. I used all of the research and the reviews to cut what didn't fit, so that the finished result was as lean as possible.
+My projects keep finding gaps, and the shared process picks them up and fixes them, which is what I built it for.
+All of my projects share it, and they're kept in sync through a script that connects them all.
+The first project that took it found a lot of gaps, and I used those fixes to start iterating on the process even as it was beginning.
+Some projects were growing so fast that every change took longer and longer to get through its checks. I defined a single workflow for all of them, and some checks went from almost an hour to under 10 minutes.
+Each project gets its own copy.
+The first plan was a shared plugin that every project would load. My long builds run in the cloud, though, where that plugin doesn't load, so now a tool copies the rules into each project and a script points out any copy that's different.
+Every app is independent, and they all share one system.
+I decided on a shared kit of buttons and other parts, and ended up dropping it, because each app has its own look. The new library shares how a button works and leaves the rest to the app. Every app stays independent, and one place can sustain all of them.
+I plan the work, and agents build it.
+I plan the scope of the work and a team of agents sets out to build it. It only gets deployed when it looks and feels how it was planned and I've given the green light. If something raises a flag, other agents come in with a fresh perspective, so a hallucination has a much harder time getting through.
+A script has the facts.
+Everything that finds its way onto a page has to come from my own directions or notes, and a script checks that it does. If a review finds something I never defined, it doesn't go online until that's fixed.
+The tests were too slow.
+The tests before each deployment were becoming unbearably slow, so I set out to bring them down to about 10 minutes. In rstr, my poster app, the first version of the new check still took almost an hour, because its tests loop over many random designs. Now every project runs a small sample at each change and all the tests at night.
+Agents can't rewrite their own rules.
+An AI agent that's trying hard to pass a test can also change the test. So the rules of my projects sit behind a lock, and any change to them waits for my yes. I found out that the first version of that lock had never been running, so now every safeguard gets tried out before I rely on it.
+I wanted a single product pipeline to manage everything from ideation to deployment, and software that gets built in a consistent way across all of my projects.
+So I planned it with AI first, deploying agents to do the research, until I had all of the necessary steps and no code. Then one agent ran through the list, starting a worker for each step.
+My second brain holds all of the rules and the pipeline carries them into each project. This is the thread that connects my brain all the way down to my projects. I don't have to hold everything I plan in my head at all times, so I can delegate and focus on what matters most, which is having ideas, creating the plans and getting a team of agents to execute them.
+I have a lot of ideas, and not all of them are good. What I can do is build systems with AI that take me from idea to product very quickly, and on a lot of ideas at the same time. The more of them I test, the faster I get to the good ones.
+The second brain feeds the product pipeline. The product pipeline keeps all of the projects in sync. Every drift goes back to the pipeline for review.
+I plan in bursts, on my laptop or on my phone, and then I run the sessions wherever I am, because the system is built so that it can run everywhere.
+As I add new projects, flaws in my systems appear. This is the current iteration, based on the workload I have at the moment, and I'm sure it will need to be revised as more projects and more challenges come my way. That's a normal part of the process.
+The next idea I want to take from idea to release is a typeface generator.
+Early results
+These are the first results of the new process, read on 23 December 2026. They're promising.
+A shorter check.
+58 min 29 s
+First version
+5 min 59 s
+New check, the same change
+9 min 23 s
+Other changes, the slowest
+One change in rstr, my poster app, went from almost an hour to 6 minutes, on a small sample of designs. Since the last repair, other changes take 8 to 10 minutes.
+A copy that falls behind gets found.
+My projects carry copies of the instructions that my AI agents follow.
+Before: Nothing compared them. On 21 December, 16 differed, one of them in what it said.
+Now: A script compares every copy. On 22 December it found one behind.
+One library, many looks.
+Before: Eight of nine projects built their own buttons, each from zero.
+Now: One library holds how a button works. A new look on it takes an agent about an hour.
+Then: The first app, esc, runs on it now, and a check of 388 screens found no visible change. It should make new apps easier to build and maintain.
+Texts that start with my words.
+Draft: I don't execute every part perfectly, but I know the process well enough to command AI on my behalf.
+What I said: I would remove perfectly, I just need to say I don't execute every part of the process. [...] The perfectly creates expectations that need solving. And then I would go with "but I've been through the process enough times to know how to command..."
+Final text: I don't execute every part of the process, but I've been through it enough times to know how to command AI on my behalf.
+Then: AI drafts from my words, I correct the draft, and my corrections go into the notes that the next draft starts from. This one is for my home page.
+What I'm watching.
+Check times. The target is 10 minutes for any change, in any project.
+The full tests. They run at night, on every design in rstr.
+Projects out of step. I want all of my projects on the same version of the process.
+The library. Whether the next apps keep their own look too.
+I'll always be looking closely at the process, because a clean and lean process means clean and lean delivery. The more projects I add, the more these systems need to be kept in check and running smoothly.

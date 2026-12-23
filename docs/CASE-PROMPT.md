@@ -19,7 +19,7 @@ One prompt creates or refreshes a project's `portfolio/` folder, so every projec
        - Every number, date, name and quote comes from the record, and every stat names where it is recorded.
          What the record does not hold is left out. Nothing is rounded up. Tone changes what is chosen and how it
          is said, never the facts.
-       - why is the opening passage, at most 60 words and three sentences. It is copied from
+       - why is the opening passage, at most 65 words and three sentences. It is copied from
          portfolio/docs/NARRATIVE.md, byte for byte, and never written or reworded by an agent. A project with no
          passage there keeps its why as it is, and the reply says so.
        - Talk, don't report: first person, active verbs, sentences of different lengths, no hedging, no hype. No
@@ -31,16 +31,16 @@ One prompt creates or refreshes a project's `portfolio/` folder, so every projec
        - loop: how a build chat runs here, from the process file, not from memory. It is the one diagram the
          contract requires; any other is optional. The page draws the roles' names only: write each name so it
          reads alone; each job stays in the file.
-       - [role]: me, what I owned, at most 25 words, is the one field the page shows. ai and stack are optional
+       - [role]: me, what I owned, at most 45 words, is the one field the page shows. ai and stack are optional
          and stay in the folder.
     3. The calls and the changes of course. Four calls at most, three marked key: each a title and two or three
-       sentences, at most 45 words, the call and why it mattered, no label on it. The brief shows the three key
+       sentences, at most 60 words, the call and why it mattered, no label on it. The brief shows the three key
        calls with their text, inside about 300 words for the whole brief: keep them short. Then two or three changes of
-       course, chosen because they changed the product: each a title and one or two sentences, at most 50 words,
+       course, chosen because they changed the product: each a title and one or two sentences, at most 65 words,
        that end in what changed. A lesson about the build process itself (a loosened test, a late merge, a branch
        rule) is not a change of course: list it in the reply for /method/'s What the process learned.
-    4. [outcome]: result, what it does for me now, at most 30 words; learned, what I took from it about the subject
-       or about building with AI, at most 40 words; next, a thing not yet done, said once, as a plan. use is my own
+    4. [outcome]: result, what it does for me now, at most 35 words; learned, what I took from it about the subject
+       or about building with AI, at most 50 words; next, a thing not yet done, said once, as a plan. use is my own
        line on how I use it: leave it out unless I gave it to you, word for word.
     5. Add the run-rule line to this repo's process file if it is not there: "A row that changes anything stated
        in portfolio/ updates it in the same commit; a decision worth telling goes into portfolio/notes.md."

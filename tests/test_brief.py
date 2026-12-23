@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import coverage  # noqa: E402
-from test_coverage import build_pilot, pilot_root  # noqa: E402
+from test_coverage import SHOT_CASES, STAT_CASES, build_pilot, pilot_root  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
@@ -156,13 +156,15 @@ class R3(unittest.TestCase):
             for k in ("evidence", "next", "not_measured"):   # rows R7, T2b: never on the brief
                 if c["outcome"].get(k):
                     self.assertNotIn(coverage.plain(c["outcome"][k]), pg.all(), f"{pid}: outcome.{k}")
-            self.assertEqual(html.count('<li><span class="value">'), 4, pid)   # the four stats
+            self.assertEqual(html.count('<li><span class="value">'), 4 if pid in STAT_CASES else 0, pid)   # the four stats
+            for t in c.get("notes", []):   # row PF9: or four texts
+                self.assertIn(coverage.plain(t), pg.of("notes"), pid)
             for k, v in c.get("shows", {}).items():
                 self.assertNotIn(coverage.plain(v), pg.all(), f"{pid} shows.{k}")
             self.assertNotIn(coverage.plain(c["role"]["me"]), pg.all(), pid)
             for d in c["decisions"]:
                 for k in ("title", "text"):
-                    if d.get("key"):
+                    if d.get("key") and (k == "title" or pid in STAT_CASES):   # row PF9: with four texts, the titles alone
                         self.assertIn(coverage.plain(d[k]), pg.of("key-decisions"), f"{pid} {k}")
                     else:
                         self.assertNotIn(coverage.plain(d[k]), pg.all(), f"{pid} {k}")
@@ -194,7 +196,7 @@ class R3(unittest.TestCase):
         """The strip's order is data-driven and stable: the shots that are not mockups (shots/m-*), then the mockups,
         each kind in case.md's order. A mockup is figure.mock with the word Mockup before its label; every shot is
         labelled by its title's part before `|`, the story's numbering off."""
-        for pid in CASES:
+        for pid in SHOT_CASES:
             md = (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8")
             lines = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)(?:\s+"((?:[^"\\]|\\.)*)")?', md)[:3]
             want = [l for l in lines if not build.is_mockup(l[0])] + [l for l in lines if build.is_mockup(l[0])]
@@ -224,7 +226,7 @@ class R3(unittest.TestCase):
         self.assertIn('<span class="mock-tag">Mockup</span> <span class="label">First</span>', figs[1][0])
 
     def test_deep_shots_load_from_beside_the_brief(self):
-        for pid in CASES:
+        for pid in SHOT_CASES:
             srcs = self.page(pid, True).srcs
             self.assertTrue(srcs, pid)
             for s in srcs:
@@ -248,7 +250,8 @@ class R3(unittest.TestCase):
             # each cell its part (rows R7, T2b): the shots' count What I got, the calls' heading the calls, What I took
             # from it its part; a lead figure's cell How it was built (row P3)
             lead = build.lead_figure({"case": self.cases[pid], "dir": ROOT / "content" / pid})
-            self.assertEqual(sorted(anchors), sorted(keys + ["what-i-got", "calls", "what-i-took"]
+            self.assertEqual(sorted(anchors), sorted(keys + ["calls", "what-i-took"] + (["what-i-got"] if pid in SHOT_CASES else [])
+                                                     + (["early"] if self.cases[pid].get("early") else [])
                                                      + (["how-it-was-built"] if lead else [])), pid)
             for h in links:
                 if "#fig-" in h:
@@ -458,7 +461,9 @@ class R8(unittest.TestCase):
             sec = re.search(r'<section class="band story" id="how-it-was-built">.*?</section>', text, re.S).group(0)
             lead = build.lead_figure({"case": self.cases[pid], "dir": folder})
             named = self.FOLDED if pid == "groovebox" else []
-            self.assertEqual(re.findall(r'<figure class="diagram" id="fig-([\w-]+)"', text), [lead or "loop"], pid)
+            self.assertEqual(re.findall(r'<figure class="diagram" id="fig-([\w-]+)"', sec), [lead or "loop"], pid)
+            early = [r["figure"] for _, r in build.early_results(self.cases[pid]) if r.get("figure")]   # row PF9
+            self.assertEqual(re.findall(r'<figure class="diagram" id="fig-([\w-]+)"', text), [lead or "loop"] + early, pid)
             fold = re.findall(r'<details class="fold" id="fig-([\w-]+)"[^>]*><summary><span class="fig-n">FIG\. '
                               r'(\d\d)</span> <span class="cap">([^<]*)</span></summary>', sec)
             self.assertEqual([n for n, _, _ in fold], (["loop"] if lead else []) + named, pid)
@@ -477,7 +482,7 @@ class R8(unittest.TestCase):
             text = self.deep(pid)
             head = re.search(r'<section class="band deep-head" id="top">.*?</section>', text, re.S).group(0)
             values = re.findall(r'<span class="value">', head)
-            self.assertEqual(len(values), 4, pid)
+            self.assertEqual(len(values), 4 if pid in STAT_CASES else 0, pid)
             for url in self.cases[pid].get("links", {}).values():
                 self.assertIn(f'href="{url}"', head, pid)
 

@@ -3,11 +3,13 @@ name = "good"
 kind = "Fixture"
 accent = "teal"
 line = "A fixture folder that meets every rule of the contract."
-why = "Word word word word word word word word word word word word word word word word word word word word. Word word word word word word word word word word word word word word word word word word word word. Word word word word word word word word word word word word word word word word word word word word."
+why = "The checker needs one folder that passes."
 summary = "I wrote one folder that passes every rule, so each failing fixture changes exactly one thing."
 status = "building"
 started = 2026-11-01
 updated = 2026-12-10
+
+notes = ["One text.", "Two texts.", "Three texts.", "Four texts."]
 
 [links]
 live = "https://example.org/good/"
@@ -22,26 +24,6 @@ state = "Kept in tests/fixtures/check."
 result = "The checker has a passing folder."
 learned = "A fixture that changes one thing at a time shows each rule on its own."
 next = "Nothing."
-
-[[stats]]
-value = "1"
-label = "folder"
-source = "this file"
-
-[[stats]]
-value = "4"
-label = "calls"
-source = "this file"
-
-[[stats]]
-value = "8"
-label = "diagram kinds"
-source = "diagrams/"
-
-[[stats]]
-value = "2"
-label = "shots"
-source = "shots/"
 
 [[decisions]]
 title = "One"
@@ -82,3 +64,14 @@ my_test = "None"
 
 [cleared]
 people = ["Ana Example"]
+
+[early]
+lead = "First."
+close = "Last."
+
+[[early.results]]
+title = "A title."
+number = "2"
+open = true
+steps = [{label = "Before", text = "None."}]
+points = ["**One.** Two."]

@@ -14,18 +14,22 @@ FIX = ROOT / "tests" / "fixtures" / "home"
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 
-KEYS = ("nav", "featured", "order", "method_figure")
+KEYS = ("nav", "featured", "order", "method_figure", "counts")
 
 
-def on_site(text, edit=None):
-    """site.toml's text with the fixture's keys in it. `edit` changes the fixture's own text first."""
-    on = (FIX / "on.toml").read_text(encoding="utf-8")
+def on_site(text, edit=None, keys="on.toml"):
+    """site.toml's text with the fixture's keys in it (`keys`: on.toml, or off.toml, the home before row PF9). `edit` changes the fixture's own text first."""
+    on = (FIX / keys).read_text(encoding="utf-8")
     on = edit(on) if edit else on
     top, table = on.split("[home]\n", 1)
     for k in KEYS:
         text = re.sub(rf"(?m)^{k} = .*\n", "", text)
     text = re.sub(r"(?ms)^\[home\]\n.*?(?=^\[|\Z)", "", text)
     return top + text + "\n[home]\n" + table
+
+
+def off_site(text):
+    return on_site(text, keys="off.toml")
 
 
 def make_root(tmp, edit=None, pipeline=True, six=True):

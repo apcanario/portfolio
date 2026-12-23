@@ -1,5 +1,23 @@
 # Portfolio: changelog
 
+## 2026-12-23 · Row PF9, part a: the new home and the case `pipeline` (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended; two fresh agents read pictures only, each as a busy executive, one after the other.
+- Order: Pedro approved every text of the home and of the case word for word on 23 December 2026. They are in `docs/plans/pf9/texts.txt`. The other cases, `/systems/` and the other texts of the site come in later pull requests.
+- Built: the keys of `[home]` on, `nav`, `featured`, `order`, `counts`; `[about].bio` in two paragraphs; `content/pipeline/` (case, ledger, allow file, three drawings); in the build `notes`, `[early]`, a brief with no shots, the drawing on a large tile, a phone drawing for a chain with one way back (`viz.states_column`), `shown` in a `compare`; the checks `notes.count` and `early.shape`. How it works: `docs/CONTRACT.md`, "The four texts, and Early results".
+- Proof: `python3 docs/plans/pf9/texts.py`: every text equals the approved one on the built page.
+- Pictures and previews: `docs/plans/pf9/`. What the two readers said: `docs/plans/pf9/readers.md`.
+- Limits raised, once: opening 80 to 90 words, `why` 60 to 65, `role.me` 25 to 45, `result` 30 to 35, `learned` 40 to 50, a call 45 to 60, a change 50 to 65.
+- Changed tests: the tests of the old home read `tests/fixtures/home/off.toml`, because the site's own keys are the new ones; the tests that ask four numbers, a shot or a commit count of every case ask four texts, a drawing or no peak of `pipeline`; the fixtures of the word limits have the new lengths. Two browser tests do not measure `pipeline`, because it has no numbers: the squares of the old home, and "the four numbers end above the fold". No test is skipped or removed.
+- Ruling: the second number of the home is "1, process that all of those projects share", not the approved "14, of those projects run on one shared process": he does not want projects counted. Cost if wrong: one line.
+- Ruling: `method_figure` stays off, because `/method/` is another text of the site. Cost if wrong: one key.
+- Ruling: no page says how many projects there are (`counts = false`), so each case page loses its "/ 09". `/method/` still counts them in two places. Cost if wrong: one key.
+- Ruling: the pipeline has no peak on the terrain: the texts give no commit count, and it is the process, not a project. Cost if wrong: one number in `facts.json`.
+- Ruling: `[method]`, which the contract asks for, is cut from the approved texts, word for word; it is a tenth column on `/method/`. Cost if wrong: seven short lines.
+- Ruling: the four texts are on the brief only, and the calls' texts on the deep page only. Cost if wrong: two conditions.
+- Ruling: the names in the drawings ("feeds", "in sync", "drifts", "for review", "My green light") are cut from the texts, not approved one by one. Cost if wrong: two files.
+- Not verified: a real phone, Safari and Firefox; a screen reader.
+
 ## 2026-12-22 · Row PF5: the switchboard on /systems/, behind a key that is off (pull request open, not merged)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent reviewed the pages and the diff as a design director, then the repairs.

@@ -17,6 +17,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _home  # noqa: E402
 
 
 def misplaced_summary_root(dest):
@@ -65,14 +67,15 @@ class TempDir(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def make_root(self, url=True):
-        """A copy of what the build reads: site.toml, content/, templates/, design/."""
+    def make_root(self, url=True, old=False):
+        """A copy of what the build reads: site.toml, content/, templates/, design/. `old`: with the home as it was
+        before row PF9 (tests/fixtures/home/off.toml)."""
         root = self.tmp / "repo"
         root.mkdir()
         text = (ROOT / "site.toml").read_text(encoding="utf-8")
         if not url:
             text = re.sub(r"(?m)^url\s*=.*\n", "", text)
-        (root / "site.toml").write_text(text, encoding="utf-8")
+        (root / "site.toml").write_text(_home.off_site(text) if old else text, encoding="utf-8")
         for d in ("content", "templates", "design"):
             shutil.copytree(ROOT / d, root / d)
         return root
@@ -199,8 +202,9 @@ class Markdown(unittest.TestCase):
 
 class ContentIsData(TempDir):
     def test_copying_a_folder_adds_a_page_and_a_home_row(self):
-        root = self.make_root()
-        before = build.build(root=root, out=self.tmp / "a")
+        root = self.make_root(old=True)
+        with without_home_terrain():
+            before = build.build(root=root, out=self.tmp / "a")
         shutil.copytree(root / "content" / "rlx", root / "content" / "rlx-copy")
         facts = root / "content" / "rlx-copy" / "facts.json"   # begun before the home's Pace window, whose count is Pedro's text
         facts.write_text(re.sub(r'("first_commit": ")\d{4}', r"\g<1>2020", facts.read_text(encoding="utf-8")), encoding="utf-8")
@@ -366,14 +370,16 @@ class C1Fixes(TempDir):
         self.assertEqual(ids[:len(featured)], featured)
         self.assertEqual([p["number"] for p in projects], list(range(1, len(projects) + 1)))
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
-        codes = [int(n) for n in re.findall(r'<li class="project[^"]*" id="p-[^"]+">.*?<span class="code">(\d+) / ', home)]
+        codes = [int(n) for n in re.findall(r'<li class="project[^"]*" id="p-[^"]+">.*?<span class="code">(\d+)', home)]
         self.assertEqual(codes, sorted(codes))
         self.assertEqual(codes[0], 1)
+        p = {"number": 2, "total": 9}
+        self.assertEqual([build.number(p), build.number({**p, "total": 0})], ["02 / 09", "02"])   # `counts` (row PF9)
         for p in projects:
             if p["page"]:
                 for rel in ("index.html", "deep/index.html"):
                     page = (self.tmp / "s" / "work" / p["id"] / rel).read_text(encoding="utf-8")
-                    self.assertIn(f'<span class="n">{p["number"]:02d} / {len(projects):02d}</span>', page)
+                    self.assertIn(f'<span class="n">{build.number(p)}</span>', page)
 
     def test_thesis_marked_with_stars(self):
         # a one-letter word is held to the next by a no-break space (row R2: no line ends on "I")
@@ -382,10 +388,11 @@ class C1Fixes(TempDir):
         self.assertEqual(build.thesis_html("I build the tools I can't find."),
                          "I\u00a0build the tools I\u00a0can&#x27;t <em>find.</em>")
         self.assertEqual(build.keep_short("a b cd e"), "a\u00a0b\u00a0cd e")
-        root = self.make_root()
+        root = self.make_root(old=True)
         f = root / "site.toml"
         f.write_text(f.read_text(encoding="utf-8").replace("the tools I", "the *tools* I", 1), encoding="utf-8")
-        build.build(root=root, out=self.tmp / "s")
+        with without_home_terrain():
+            build.build(root=root, out=self.tmp / "s")
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
         self.assertIn("I\u00a0build the <em>tools</em> I\u00a0can&#x27;t find.</h1>", home)
         self.assertIn('<meta name="description" content="I build the tools I can&#x27;t find.">', home)

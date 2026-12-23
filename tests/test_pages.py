@@ -182,7 +182,7 @@ class Confirmed(unittest.TestCase):
         self.assertIn("the pull line is here.", q)
         self.assertNotIn("First paragraph", q)
         self.assertIn('href="about/#references"', q)
-        self.assertLess(html.index('id="work"'), html.index('id="reference"'))   # under the projects
+        self.assertLess(html.index('id="leading"'), html.index('id="reference"'))   # under the projects
 
     def test_cv_names_the_referee_and_links_about(self):
         html = read(self.out, "cv/")
@@ -226,8 +226,13 @@ class About(unittest.TestCase):
 
     def test_from_site_toml(self):
         a = SITE["about"]
-        for key in ("headline", "bio", "location", "education"):
+        for key in ("headline", "location", "education"):
             self.assertIn(build.inline(a[key]), self.html, key)
+        ps = [p for p in a["bio"].split("\n\n") if p.strip()]
+        self.assertEqual(len(ps), 2)   # row PF9: a blank line starts a paragraph
+        for p in ps:
+            self.assertIn(f'<p class="bio">{build.inline(p.strip())}</p>', self.html)
+        self.assertEqual(build.bio_html({"bio": "One."}, "bio"), '<p class="bio">One.</p>')
         self.assertIn(f'href="{a["linkedin"]}"', self.html)
         self.assertIn(f"<h1 class=\"display\">{build.thesis_html(SITE['title'])}</h1>", self.html)   # row S4: one orange word
 
@@ -427,8 +432,8 @@ class CVPage(unittest.TestCase):
 
     def test_not_in_the_project_list(self):
         home = read(self.out)
-        work = re.search(r'<section class="band[^"]*" id="work">(.*?)</section>', home, re.S).group(1)
-        self.assertNotIn("cv/", work)
+        for band in ("leading", "more"):
+            self.assertNotIn("cv/", re.search(rf'<section class="band[^"]*" id="{band}">(.*?)</section>', home, re.S).group(1))
 
     def test_print_block(self):
         css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)

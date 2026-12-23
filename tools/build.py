@@ -365,6 +365,7 @@ UI = (
     # case: the five parts of the deep page (row T2b, docs/TONE.md) and their labels
     "What I got", "The calls that shaped it", "How it was built", "What changed along the way",
     "What I took from it", "What it is", "Next",
+    "Early results", "The code",   # row PF9: the optional sixth part, and the link of a case to its code
     "Status", "Started", "Updated", "Repository", "Commits", "First commit",
     "Last commit", "Previous",
     # aria-labels (not text nodes, kept here so every fixed word is in one list)
@@ -380,9 +381,13 @@ UI = (
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
 
 
+LINK_WORDS = {"toolkit": "The code"}   # row PF9
+
+
 def label_of(key):
-    """A data key as a label: `ai` -> AI, `not_measured` -> Not measured. The words are the key's own."""
-    return "AI" if key == "ai" else key.replace("_", " ").capitalize()
+    """A data key as a label: `ai` -> AI, `not_measured` -> Not measured. The words are the key's own, but for a link
+    whose key is a repo's name (LINK_WORDS)."""
+    return "AI" if key == "ai" else LINK_WORDS[key] if key in LINK_WORDS else key.replace("_", " ").capitalize()
 
 
 # ---------------------------------------------------------------- data
@@ -416,7 +421,7 @@ def load_projects(content, site):
     projects = display_order(projects, site)
     for n, p in enumerate(projects, 1):
         p["number"] = n
-        p["total"] = len(projects)
+        p["total"] = len(projects) if site.get("counts", True) else 0
     return projects
 
 
@@ -448,10 +453,13 @@ def commits_of(p):
 
 
 def terrain_input(projects):
-    """What topo.home_terrain receives: one dict per project, all read from its folder. `page` False: no link."""
+    """What topo.home_terrain receives: one dict per project, all read from its folder. `page` False: no link. A case
+    with no commit count has no peak (row PF9): a peak's height is its commits. `pipeline` is the first, the process and
+    not one of the projects."""
     return [{"id": p["id"], "code": short(p), "name": name_of(p), "kind": p["case"].get("kind", ""),
              "number": p["number"], "commits": commits_of(p), "page": p["page"],
-             "href": f"work/{p['id']}/" if p["page"] else None} for p in projects]
+             "href": f"work/{p['id']}/" if p["page"] else None} for p in projects
+            if commits_of(p) is not None or not p["page"]]
 
 
 # ---------------------------------------------------------------- templates
@@ -522,8 +530,9 @@ def page(site, title, description, root, body, path="", share=""):
 
 
 def number(p):
-    """`01 / 05`: the project's place in the display order (display_order), of all projects."""
-    return f"{p['number']:02d} / {p['total']:02d}"
+    """`01 / 05`: the project's place in the display order (display_order), of all projects. `counts = false` in
+    site.toml (row PF9): the place alone, so no page counts the projects."""
+    return f"{p['number']:02d}" + (f" / {p['total']:02d}" if p["total"] else "")
 
 
 def code(p):
@@ -610,6 +619,16 @@ def method_tiles(projects, featured):
             f'<ul class="tiles">{"".join(tiles)}</ul></section>') if tiles else ""
 
 
+def bio_html(a, cls=""):
+    """[about].bio: one paragraph as it was; more (a blank line between them, row PF9) in one div, so that the grid of
+    the band still places one block."""
+    ps = [" ".join(b.split()) for b in re.split(r"\n\s*\n", a.get("bio", "").strip())]
+    mark = f' class="{cls}"' if cls else ""
+    if len(ps) == 1:
+        return f'<p{mark}>{inline(a.get("bio", ""))}</p>'
+    return '<div class="bio-text">' + "".join(f"<p{mark}>{inline(p)}</p>" for p in ps) + "</div>"
+
+
 def about_html(site):
     a = site.get("about", {})
     if not a:
@@ -624,7 +643,7 @@ def about_html(site):
         link = link.replace("</ul>", f'<li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>') \
             if link else f'<ul class="links"><li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>'
     return ('<section class="band" id="about"><h2>About</h2>'
-            f'<p class="headline">{keep_short(inline(a.get("headline", "")))}</p><p>{inline(a.get("bio", ""))}</p>'
+            f'<p class="headline">{keep_short(inline(a.get("headline", "")))}</p>{bio_html(a)}'
             f'<dl>{meta}</dl>{link}</section>')
 
 NUMBER_WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
@@ -711,7 +730,7 @@ def suite_band(site):
 
 HOME = {"layout": "today", "small": "", "main": "", "opening": "", "numbers": [], "pictures": {}, "systems": False,
         "pace": True, "totals": True, "method": True}   # site.toml [home]: each key and its default, which is the home as it was
-MAIN_WORDS, OPENING_WORDS, LABEL_WORDS, VALUE_CHARS = 10, 80, 12, 8
+MAIN_WORDS, OPENING_WORDS, LABEL_WORDS, VALUE_CHARS = 10, 90, 12, 8   # the opening: 80 until row PF9; Pedro's has 89
 
 
 def home_conf(site):
@@ -820,15 +839,19 @@ def tile_classes(n):
     return [" ".join(c) for c in zip(*per)]
 
 
-def tile_shot(p, conf):
+def tile_shot(p, conf, viz=None):
     """The picture of a lead tile, decoration beside the tile's own words: the file of shots/ that [home].pictures
-    names for the project, else its share shot; "" without one."""
+    names for the project, else its share shot, else the lead figure of a case with no shot (row PF9); "" without one."""
     src, want = share_shot(p), conf["pictures"].get(p["id"])
     if want and (p["dir"] / "shots" / str(want)).is_file():
         src = f"work/{p['id']}/shots/{want}"
     elif want:
         warn(f"site.toml [home].pictures: {p['id']} has no shots/{want}; its first shot is shown")
     wh = image_size(p["dir"] / src.split("/", 2)[2]) if src else None
+    if not wh and viz and lead_figure(p):
+        svg = check_diagrams(p, viz)[lead_figure(p)][1]
+        svg = re.sub(r' role="img" aria-label="[^"]*"', "", SVG_SAID.sub("", svg))
+        return f'<span class="shot drawn" aria-hidden="true">{svg}</span>'
     return (f'<span class="shot"><img src="{esc(src)}" alt="" width="{wh[0]}" height="{wh[1]}" loading="lazy"></span>'
             if wh else "")
 
@@ -866,12 +889,14 @@ def lead_home(site, projects, topo, conf, entries):
     thesis = (f'<section class="band thesis-band"><h2 class="display">{thesis_html(site.get("thesis", ""))}</h2></section>'
               if conf["main"].strip() else "")
     quote = home_quote(site)
+    viz = hook("viz")
+    count = f' <span class="r">{len(featured):02d} / {len(projects):02d}</span>' if site.get("counts", True) else ""
     return fill(template("home-lead.html"), {
         "who": who_line(site, conf), "main": thesis_html(main), "fit": fit_class(main),
         "opening": f'<section class="band opening" id="opening">{text}{numbers}</section>' if text or numbers else "",
-        "lead": (f'<section class="band" id="leading"><h2>Work <span class="r">{len(featured):02d} / {len(projects):02d}</span></h2>'
+        "lead": (f'<section class="band" id="leading"><h2>Work{count}</h2>'
                  '<ul class="projects leading">'
-                 + "".join(project_row(p, site, shot=tile_shot(p, conf)) for p in featured) + "</ul></section>") if featured else "",
+                 + "".join(project_row(p, site, shot=tile_shot(p, conf, viz)) for p in featured) + "</ul></section>") if featured else "",
         "systems": systems_band(entries) if conf["systems"] else "",
         "quote": quote, "with_quote": " with-quote" if quote else "", "thesis": thesis,
         "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
@@ -1179,7 +1204,8 @@ def case_common(p, site):
 
 # The five parts of the deep page (row T2b, docs/TONE.md): (anchor, title), in order.
 PARTS = (("what-i-got", "What I got"), ("calls", "The calls that shaped it"), ("how-it-was-built", "How it was built"),
-         ("what-changed", "What changed along the way"), ("what-i-took", "What I took from it"))
+         ("what-changed", "What changed along the way"), ("what-i-took", "What I took from it"),
+         ("early", "Early results"))   # row PF9: only for a case with [early]
 
 
 def part_has(p):
@@ -1187,11 +1213,35 @@ def part_has(p):
     c = p["case"]
     out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
     return {"what-i-got": True, "calls": bool(calls(c)), "how-it-was-built": True,
-            "what-changed": bool(c.get("changes")), "what-i-took": bool(out.get("learned") or out.get("next"))}
+            "what-changed": bool(c.get("changes")), "what-i-took": bool(out.get("learned") or out.get("next")),
+            "early": bool(early_results(c))}
+
+
+def early_results(c):
+    """[(anchor, result)] of [early].results (row PF9): a case's first results, each a title and what stands under it."""
+    e = c.get("early", {}) if isinstance(c.get("early"), dict) else {}
+    return [("early-" + slug(plain(r.get("title", ""))), r) for r in e.get("results", []) if isinstance(r, dict)]
+
+
+def early_html(c, draw):
+    """The last part of the deep page, Early results (row PF9): `lead`, then each result as a native <details>, its
+    title and its `number` in sight, and in it its `figure`, `text`, `steps` (a label beside a text) and `points`; then
+    `close`. A result with open = true is open when the page opens."""
+    def one(anchor, r):
+        number = f' <span class="number">{esc(r["number"])}</span>' if r.get("number") else ""
+        inner = (draw(r["figure"]) if r.get("figure") else "") + (f'<p>{inline(r["text"])}</p>' if r.get("text") else "")
+        inner += dl([(esc(s["label"]), inline(s["text"])) for s in r.get("steps", [])], "steps") if r.get("steps") else ""
+        if r.get("points"):
+            inner += "<ul>" + "".join(f"<li>{inline(x)}</li>" for x in r["points"]) + "</ul>"
+        return (f'<details class="early" id="{esc(anchor)}"{" open" if r.get("open") is True else ""}>'
+                f'<summary><h3 class="cap">{inline(r["title"])}</h3>{number}</summary>{inner}</details>')
+    e = c["early"]
+    return (f'<p>{inline(e["lead"])}</p>' + "".join(one(a, r) for a, r in early_results(c)) + f'<p>{inline(e["close"])}</p>')
 
 
 def deep_parts(p):
-    """The parts of the deep page in order, as (anchor, title): the five of row T2b that the case has."""
+    """The parts of the deep page in order, as (anchor, title): the five of row T2b that the case has, and Early
+    results."""
     has = part_has(p)
     return [(a, t) for a, t in PARTS if has[a]]
 
@@ -1296,6 +1346,9 @@ def deep_body(p, prev, nxt, topo, viz, site):
         took += dl([("Next", inline(out.get("next", "")))], "next")
         story.append(band("what-i-took", "What I took from it", took))
 
+    if has["early"]:
+        story.append(band("early", "Early results", early_html(c, draw)))
+
     prev_a, next_a = pager(prev, nxt, "../../")
     plist = deep_parts(p)
     links = links_html(c.get("links", {}))
@@ -1303,7 +1356,8 @@ def deep_body(p, prev, nxt, topo, viz, site):
         **case_common(p, site),
         "tabs": case_tabs(p, "deep", "../"),
         "tabs_foot": case_tabs(p, "deep", "../", "Case (end)"),
-        "stats": stats_html(c),
+        # row PF9: the four texts are read once, on the brief
+        "stats": "" if c.get("notes") else f'<ul class="stats">{stats_html(c)}</ul>',
         "links": f'<ul class="links">{links}</ul>' if links else "",
         "part_count": f"{len(plist):02d}",
         "parts": "".join(f'<li><a href="#{a}"><span class="n">{n:02d}</span> {esc(t)}</a></li>'
@@ -1316,7 +1370,9 @@ def deep_body(p, prev, nxt, topo, viz, site):
 
 
 def stats_html(c):
-    """The four [[stats]], value and label, as both pages show them."""
+    """The four [[stats]], value and label, as both pages show them; the four texts of a case with `notes` (row PF9)."""
+    if c.get("notes"):
+        return "".join(f"<li><p>{inline(t)}</p></li>" for t in c["notes"])
     return "".join(f'<li><span class="value">{inline(s.get("value", ""))}</span> '
                    f'<span class="stat-label">{inline(s.get("label", ""))}</span></li>' for s in c.get("stats", []))
 
@@ -1337,7 +1393,9 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
     stats = stats_html(c)
     # row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: "Titles plus short text"): each key call's title, a link to
     # it on the deep page, and its text; the brief's ceiling is about 300 words (coverage.SHEET_MAX_WORDS)
-    keys = "".join(call_html(d, did, link=f"deep/#{did}") for n, d in calls(c) if d.get("key")
+    # row PF9: a case with `notes` has its words there, so its key calls are their titles alone, each the way to its text
+    notes = bool(c.get("notes"))
+    keys = "".join(call_html(d, did, link=f"deep/#{did}", text=not notes) for n, d in calls(c) if d.get("key")
                    for did in (decision_id(decisions, n),))
     figs = brief_shots(p)
     shots = ""
@@ -1378,15 +1436,23 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
         ending = ('<section class="cell c-learned" id="learned"><h2 class="sub">'
                   '<a class="to" href="deep/#what-i-took">What I took from it</a></h2>'
                   f'<p class="learned">{inline(out["learned"])}</p></section>')
+    early = early_results(c)
+    if early:   # row PF9: the way to the early results, and those with a number in sight
+        ending += ('<section class="cell c-early" id="early"><h2 class="sub">'
+                   '<a class="to" href="deep/#early">Early results</a></h2>'
+                   + "".join(f'<p><span class="value">{esc(r["number"])}</span> {inline(r["title"])}</p>'
+                             for _, r in early if r.get("number")) + "</section>")
+    facts = f'<section class="cell c-stats">\n    <ul class="stats">{stats}</ul>\n  </section>\n  {shots}\n  \n  {lead_cell}'
+    if notes:   # row PF9: the drawing first, so that the four texts do not run on from the opening
+        facts = f'{shots}{lead_cell}<section class="cell c-stats" id="notes"><ul class="notes">{stats}</ul></section>'
     return fill(template("case.html"), {
         **case_common(p, site),
         "tabs": case_tabs(p, "brief", ""),
         "result": result,
-        "stats": stats,
-        "lead": lead_cell,
+        "sheet": "sheet" + ("" if figs else " no-shots"),
+        "facts": facts,
         "key_decisions": keys,
         "links": f'<ul class="links">{links}</ul>' if links else "",
-        "shots": shots,
         "ending": ending,
         "deep_link": deep_link,
         "prev": prev_a,
@@ -1739,7 +1805,7 @@ def about_page(site, projects, cv, has_systems=False):
         band = f'<section class="band" id="references"><h2>References <span class="r">{len(refs):02d}</span></h2>{arts}</section>'
     body = fill(template("about.html"), {
         "name": thesis_html(site.get("title", "")), "terrain": page_terrain("about"),
-        "headline": keep_short(inline(a.get("headline", ""))), "bio": inline(a.get("bio", "")),
+        "headline": keep_short(inline(a.get("headline", ""))), "bio": bio_html(a, "bio"),
         "facts": dl(facts), "links": links, "repos": repos, "references": band, "outside": outside})
     title = " · ".join(x for x in ("About", site.get("title", "")) if x)
     return page(site, title, a.get("headline", "") or site.get("thesis", ""), root, body, path="about/",

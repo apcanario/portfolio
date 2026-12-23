@@ -47,7 +47,7 @@ Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/w
 
 A part the case has nothing for is left off the page and its contents. The tab bar is repeated at the foot, above the pager. Build-process lessons (a loosened test, a late merge, a branch rule) are not on a case page: they go to `/method/`, What the process learned (`[[lessons]]` in `site.toml`, row T2d), or nowhere.
 
-Fields above a limit make `tools/check.py` warn and never fail: a fetched folder over a limit still publishes. A word is counted as `tools/check.py` counts it (a run of letters, digits, apostrophes and hyphens, so "1,500" and "3.5" are two).
+Fields above a limit make `tools/check.py` warn and never fail: a fetched folder over a limit still publishes. The limits were raised once, on 23 Dec 2026 (row PF9): the shorter ones cut Pedro's sentences until they sounded like a machine. A word is counted as `tools/check.py` counts it (a run of letters, digits, apostrophes and hyphens, so "1,500" and "3.5" are two).
 
 ## The token file (row G3)
 
@@ -61,7 +61,17 @@ A project whose repos are private cannot be fetched (the workflow has no token).
 
 ## The lead figure (row P2, 12 Dec 2026)
 
-`lead_figure = "<name>"` in `case.toml` names a file of `diagrams/`. On the deep page that diagram shows open in How it was built, in the loop's place, and the loop folds under it. For a case where the structure is the work: a system's architecture. Without the key the loop leads, as before. `tools/check.py` fails a name with no file. Row PF4: `method_figure` in `site.toml` names a case whose lead figure takes the loop's place on `/method/`. Row P3: the brief of such a case shows the same diagram in its own cell after the shots, with 130 words more than the 300 for its labels and caption, and a height limit of 900 px at 412.
+`lead_figure = "<name>"` in `case.toml` names a file of `diagrams/`. On the deep page that diagram shows open in How it was built, in the loop's place, and the loop folds under it. For a case where the structure is the work: a system's architecture. Without the key the loop leads, as before. `tools/check.py` fails a name with no file. Row PF4: `method_figure` in `site.toml` names a case whose lead figure takes the loop's place on `/method/`. A case with no shot shows this figure on its large tile of the home (row PF9). Row P3: the brief of such a case shows the same diagram in its own cell after the shots, with 130 words more than the 300 for its labels and caption, and a height limit of 900 px at 412.
+
+## The four texts, and Early results (row PF9, 23 Dec 2026)
+
+Both are optional, and a case that has neither is as it was. `content/pipeline/` is the first with them.
+
+- **`notes`** (top level): exactly four short texts, in the place of `[[stats]]`; a case has one or the other. They are on the brief only, after the lead figure, and the key calls of such a brief are their titles alone, each a link to its text on the deep page, so that each text is read once.
+- **`[early]`**: a sixth part at the end of the deep page, Early results: `lead`, then `[[early.results]]`, then `close`. A result has a `title` and at least one of `figure` (a file of `diagrams/`), `text`, `steps` (`{label, text}`) and `points` (texts). Each one is closed until a tap, its title and its `number` (optional) in sight; `open = true` opens it with the page. The brief has a cell that leads there, with each result that has a `number`.
+- A brief with no shots leaves the shots' cell out, and the lead figure runs across it.
+- A case whose `facts.json` has no `commits` has no peak on the home's terrain: a peak's height is its commits.
+- `counts = false` in `site.toml`: a project's number is its place alone (`02`, not `02 / 10`), on every page.
 
 ## case.toml
 
@@ -70,7 +80,7 @@ A project whose repos are private cannot be fetched (the workflow has no token).
     kind = "Instrument"         # one word
     accent = "coral"            # coral orange teal blue violet yellow pink; on no page (PLAN §6)
     line = "What it is, one sentence."   # on the home's row; on the deep page as What it is
-    why = "The opening passage, first person."   # at most 60 words and three sentences; copied from docs/NARRATIVE.md
+    why = "The opening passage, first person."   # at most 65 words and three sentences; copied from docs/NARRATIVE.md
                                                   # a new folder with no passage yet starts it "Not written yet": no
                                                   # page shows it, check.py warns why.pending (row A5)
     summary = "..."             # optional: the pages open on the result; if present, the page's
@@ -85,15 +95,15 @@ A project whose repos are private cannot be fetched (the workflow has no token).
     live = "https://..."
 
     [role]
-    me = "..."                  # what I owned; at most 25 words; the one [role] field a page shows
+    me = "..."                  # what I owned; at most 45 words; the one [role] field a page shows
     ai = "..."                  # optional (row T2e: the loop's names say what the models did)
     stack = "..."               # optional (row T2e), shown on no page
     state = "..."               # optional (status says it)
 
     [outcome]
-    result = "What it does for me now."       # at most 30 words; opens the brief and What I got
+    result = "What it does for me now."       # at most 35 words; opens the brief and What I got
     use = "..."                 # Pedro's own line on use, never written by a chat; absent, nothing is shown
-    learned = "..."             # required; at most 40 words; about the subject or about building with AI, not about
+    learned = "..."             # required; at most 50 words; about the subject or about building with AI, not about
                                 # himself (docs/TONE.md rule 2)
     next = "..."                # optional; a thing not yet done, said once, as a plan (docs/TONE.md rule 5)
     # evidence and not_measured: a folder may keep them; shown on no page
@@ -103,15 +113,17 @@ A project whose repos are private cannot be fetched (the workflow has no token).
     label = "features built and deployed in under two days"
     source = "where the number is recorded"   # required; not shown
 
+    notes = ["...", "...", "...", "..."]   # top level, in the place of [[stats]] (The four texts)
+
     [[decisions]]               # the calls: at most four (above four check.py warns); exactly three with key = true
     title = "I steer, it plays."
     key = true
-    text = "Two or three sentences: the call and why."   # at most 45 words
+    text = "Two or three sentences: the call and why."   # at most 60 words
     # verdict, evidence, what, tradeoff, insight and section: read when a folder keeps them, shown on no page
 
     [[changes]]                 # two or three changes of course, chosen because they changed the product
     title = "Export records live."
-    text = "One or two sentences that end in what changed."   # at most 50 words
+    text = "One or two sentences that end in what changed."   # at most 65 words
 
     [shows]                     # optional; the home's method tiles read it
     strategy = "..."
@@ -155,7 +167,7 @@ Every diagram has `kind`, `caption` and `source` (what it was read from, and whe
     system     {"lanes": [{"name", "nodes": [{"id", "label"}]}], "edges": [{"from", "to", "label"?}]}
     states     {"states": [{"id", "label"}], "moves": [{"from", "to", "on"}]}
     timeline   {"events": [{"at", "text"}]}
-    compare    {"rows": [{"label", "value", "note"?}]}   all values numbers: bars to scale; any text value: a ruled table
+    compare    {"rows": [{"label", "value", "note"?}]}   all values numbers: bars to scale; any text value: a ruled table; `shown` in a row is its number as the bar says it ("5 min 59 s" for 359)
 
 ## shots/
 

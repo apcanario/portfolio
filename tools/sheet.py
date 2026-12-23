@@ -53,6 +53,8 @@ import threading
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # the brief's cells in order; c-lead only in a case with `lead_figure` (row P3)
 ORDER = ("c-head", "c-summary", "c-stats", "c-shots", "c-lead", "c-key", "c-learned", "deep-link")
+NOTES_ORDER = ("c-head", "c-summary", "c-lead", "c-stats", "c-key", "c-learned", "c-early", "deep-link")   # row PF9: a case
+#              with four texts in place of the stats and no shots: the lead figure stands between the opening and the texts
 NEEDED = ("c-head", "c-summary", "c-stats", "c-shots", "c-key", "deep-link")   # the cells every brief has
 FOLD = 915          # px: the phone's screen at 412 px wide
 PHONE = 412
@@ -289,15 +291,18 @@ def findings(m, width, viewport_h, blank_widths=BLANK_WIDTHS):
         return [("order", "no .sheet on the page")]
     cells = m["cells"]
     names = [c["cls"].split()[0] if c["cls"] else "" for c in cells]
-    if (names != sorted(names, key=lambda n: ORDER.index(n) if n in ORDER else -1) or len(set(names)) != len(names)
-            or not set(NEEDED) <= set(names) <= set(ORDER)):
-        out.append(("order", f"cells {names}, not in the order of {list(ORDER)} with each of {list(NEEDED)}"))
+    notes = "c-early" in names or ("c-shots" not in names and names.index("c-lead") < names.index("c-stats")
+                                   if {"c-lead", "c-stats"} <= set(names) else False)
+    order, needed = (NOTES_ORDER, tuple(n for n in NEEDED if n != "c-shots")) if notes else (ORDER, NEEDED)
+    if (names != sorted(names, key=lambda n: order.index(n) if n in order else -1) or len(set(names)) != len(names)
+            or not set(needed) <= set(names) <= set(order)):
+        out.append(("order", f"cells {names}, not in the order of {list(order)} with each of {list(needed)}"))
     for a, b in zip(cells, cells[1:]):
         if not (b["top"] > a["top"] + 0.5 or (abs(b["top"] - a["top"]) <= 0.5 and b["left"] > a["left"] + 0.5)):
             out.append(("order", f"{b['cls']} (top {b['top']:.0f}, left {b['left']:.0f}) is not below or right of "
                                  f"{a['cls']} (top {a['top']:.0f}, left {a['left']:.0f})"))
     by = {c["cls"].split()[0]: c for c in cells if c["cls"]}
-    if width == PHONE and viewport_h == FOLD:
+    if width == PHONE and viewport_h == FOLD and not notes:
         stats = by.get("c-stats")
         if not stats or stats["bottom"] > FOLD + 0.5:
             out.append(("fold", f"the stats end at {stats['bottom']:.0f} px, under the fold at {FOLD}" if stats

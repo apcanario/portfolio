@@ -1,0 +1,11 @@
+{
+  "kind": "loop",
+  "caption": "I plan the scope of the work and a team of agents sets out to build it.",
+  "source": "approved by Pedro, 23 December 2026",
+  "roles": [
+    {"who": "Me", "job": "I plan the scope of the work"},
+    {"who": "A team of agents", "job": "a team of agents sets out to build it"},
+    {"who": "Other agents", "job": "If something raises a flag, other agents come in with a fresh perspective"},
+    {"who": "My green light", "job": "It only gets deployed when it looks and feels how it was planned and I've given the green light"}
+  ]
+}

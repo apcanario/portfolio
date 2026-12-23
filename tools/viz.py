@@ -22,7 +22,8 @@ The kinds and their data (docs/CONTRACT.md):
   system     {"lanes": [{"name", "nodes": [{"id", "label"}]}], "edges": [{"from", "to", "label"?}]}
   states     {"states": [{"id", "label"}], "moves": [{"from", "to", "on"}]}
   timeline   {"events": [{"at", "text"}]}
-  compare    {"rows": [{"label", "value", "note"?}]}          numbers: bars to scale; any text value: a ruled table
+  compare    {"rows": [{"label", "value", "note"?, "shown"?}]}  numbers: bars to scale (`shown`: the value as the bar
+             says it, "5 min 59 s" for 359); any text value: a ruled table
 
 Every diagram also carries "caption" and "source"; a diagram without either stops the build (VizError names it).
 
@@ -243,7 +244,7 @@ def said(d):
     def walk(v, key=None):
         if isinstance(v, dict):
             for k, x in v.items():
-                if k not in ("kind", "caption", "source", "id", "from", "to"):
+                if k not in ("kind", "caption", "source", "id", "from", "to") and not (k == "value" and v.get("shown")):
                     walk(x, k)
         elif isinstance(v, list):
             for x in v:
@@ -1416,6 +1417,37 @@ def states_grid(sts, moves, Wd, where, per_row=4):
     return Wd, y + 8, "".join(out) + "".join(body)
 
 
+def states_column(sts, moves, Wd):
+    """Row PF9, the phone drawing of a chain: when the moves are one from each box to the next and one back, the boxes
+    stand in a column with a straight arrow in each gap, its trigger beside it, and the one way back runs up a rail at
+    the right, its trigger on it: no two lines cross. Any other set of moves: None (states_rail draws it)."""
+    idx = {s["id"]: k for k, s in enumerate(sts)}
+    steps = [(idx[m["from"]], idx[m["to"]], m["on"]) for m in moves]
+    down = {a: on for a, b, on in steps if b == a + 1}
+    back = [(a, b, on) for a, b, on in steps if b < a]
+    if len(sts) < 3 or sorted(down) != list(range(len(sts) - 1)) or len(back) != 1 or len(steps) != len(sts):
+        return None
+    a, b, said = back[0]
+    label = wrap(said, R_LINK, 84)
+    BW, GAP, rail = 150, 38, max(48, width(label, R_LINK) / 2 + 26)
+    x = (Wd - BW - rail - width(label, R_LINK) / 2) / 2
+    tops, y, body = [], 8, []
+    for k, s in enumerate(sts):
+        lab = wrap(s["label"], R_LABEL, BW - 16)
+        h = max(40, len(lab) * R_LABEL[3] + 18)
+        tops.append((y, h))
+        body.append(box(text(lab, R_LABEL, x + BW / 2, y + (h - len(lab) * R_LABEL[3]) / 2, "middle"), rect("node", x, y, BW, h)))
+        if k in down:
+            cx = x + BW / 2
+            body.append(arrow([(cx, y + h), (cx, y + h + GAP)]))
+            body.append(text(wrap(down[k], R_LINK, BW / 2 - 12), R_LINK, cx + 10, y + h + (GAP - R_LINK[3]) / 2))
+        y += h + GAP
+    (ta, ha), (tb, hb), rx = tops[a], tops[b], x + BW + rail
+    body.append(arrow([(x + BW, ta + ha / 2), (rx, ta + ha / 2), (rx, tb + hb / 2), (x + BW, tb + hb / 2)]))
+    body.append(plate(label, R_LINK, rx, (ta + ha / 2 + tb + hb / 2) / 2, 0, Wd))
+    return Wd, y - GAP + 8, "".join(body)
+
+
 def states_rail(sts, moves, Wd, where):
     """The phone rule for states: one column of boxes; each move leaves its box's right side, its trigger written
     above the exit, runs up or down a rail of its own and enters its target's right side under an orange head. Rails
@@ -1512,7 +1544,7 @@ def states(d, where):
             if m.get(k) not in ids:
                 fail(where, f'a move names an unknown state {m.get(k)!r}: {json.dumps(m, ensure_ascii=False)[:90]}')
         need(m, "on", where)
-    nw, nh, nb = states_rail(sts, [dict(m) for m in moves], NARROW, where)
+    nw, nh, nb = states_column(sts, moves, NARROW) or states_rail(sts, [dict(m) for m in moves], NARROW, where)
     try:
         ww, wh, wb = states_grid(sts, moves, WIDE, where)
     except VizError as e:
@@ -1583,7 +1615,7 @@ def value_text(v):
 def compare_bars(rows, Wd, phone):
     """Academy's compare: bars against the largest value, one per row; the largest (the peak) in orange. Wide: the
     label column at the left, wrapped at 240; phone: each label above its bar, the bar the drawing's width."""
-    vals = [value_text(r["value"]) for r in rows]
+    vals = [r.get("shown") or value_text(r["value"]) for r in rows]
     mx = max(r["value"] for r in rows) or 1
     VW = max(tw(v, R_NUM) for v in vals) + 14
     body, y = [], 8
@@ -1624,7 +1656,9 @@ def _bar(r, bar_x, top, bar_w, mx, peak, v):
     cls = "bar peak" if r["value"] == peak else "bar"
     s = rect("track", bar_x, top, bar_w, 14) + rect(cls, bar_x, top, wv, 14)
     x = bar_x + wv + 8                                  # Academy's _val_x: beyond the bar, or beyond the track
-    if x + tw(v, R_NUM) > bar_x + bar_w - 4:
+    if r.get("shown"):   # row PF9: a value written out stands beside its track, not in it
+        x = bar_x + bar_w + 8
+    elif x + tw(v, R_NUM) > bar_x + bar_w - 4:
         x = max(x, bar_x + bar_w + 6)
     return s + text([v], R_NUM, x, top)
 
@@ -1656,8 +1690,8 @@ def compare(d, where):
     if not rows:
         fail(where, "a compare needs rows")
     for r in rows:
-        only(r, ("label", "value", "note"), where, "a row")
-        need(r, "label", where), opt(r, "note", where)
+        only(r, ("label", "value", "note", "shown"), where, "a row")
+        need(r, "label", where), opt(r, "note", where), opt(r, "shown", where)
         v = r.get("value")
         if isinstance(v, bool) or not isinstance(v, (str, int, float)) or (isinstance(v, str) and not v.strip()):
             fail(where, f'the row {r["label"]!r} needs a value, a number or text')

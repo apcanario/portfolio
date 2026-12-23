@@ -1355,3 +1355,88 @@ figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--
   .cv-col li { font-size: 9.5pt; padding: 1pt 0; border-top-width: .75px; }
   .cv a { text-decoration: none; }
 }
+
+/* ---------------------------------------------------------------- a case with four texts, and Early results (row PF9)
+
+   .notes          ul in .c-stats, in the place of .stats: four short texts, set as reading text
+   .sheet.no-shots a brief with no shots: its lead figure runs across the sheet, the caption beside it from 1024 px
+   .c-early        the brief's way to the early results, with each number they have
+   details.early   one early result: summary (h3.cap, .number), then figure.diagram, p, dl.steps or ul */
+
+.notes { list-style: none; margin: 0; padding: 0; }
+.notes li { padding: var(--s4) var(--edge); max-width: none; }
+.notes li + li { border-top: var(--row-rule) solid var(--ink); }
+.notes p { margin: 0; font-size: 16px; line-height: 1.45; max-width: var(--measure); text-wrap: pretty; }
+.c-stats:has(> .notes) { padding: 0; }
+.c-early p { margin: 0; font-size: 15px; line-height: 1.38; }
+.c-early .value { display: block; width: fit-content; margin-bottom: var(--s2); font-size: 28px; line-height: 1.1; }
+.no-shots .c-key .decisions.key .decision { padding-top: var(--s3); padding-bottom: var(--s3); }
+.no-shots .c-key .decisions.key .decision:first-child { padding-top: 0; }
+.no-shots .c-key .decisions.key .decision:last-child { padding-bottom: 0; }
+.no-shots > .cell:not(.c-head, .c-summary, .c-stats) { padding-top: var(--s4); padding-bottom: var(--s5); }
+.no-shots > .c-summary { padding-bottom: var(--s5); }
+.no-shots .c-summary .why { margin-bottom: var(--s4); }
+@media (min-width: 768px) {
+  .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .notes li:nth-child(2) { border-top: 0; }
+  .notes li:nth-child(2n) { border-left: var(--row-rule) solid var(--ink); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sheet.no-shots { grid-template-areas: "head head" "summary summary" "who who" "stats stats" "key key" "end early" "deep deep";
+    grid-template-rows: none; }
+  .no-shots .c-early { grid-area: early; border-left: var(--row-rule) solid var(--ink); }
+  .no-shots .deep-link { border-left: 0; padding-left: var(--edge); }
+}
+@media (min-width: 1024px) {
+  .sheet.no-shots { grid-template-areas: "head summary summary" "who who who" "stats stats stats" "key key key" "end early deep";
+    grid-template-rows: none; }
+  .no-shots .c-early { grid-area: early; border-left: var(--row-rule) solid var(--ink); }
+  .no-shots .c-head, .no-shots .c-summary { padding-top: var(--s5); padding-bottom: var(--s6); }
+  .no-shots > .cell:not(.c-head, .c-summary, .c-stats) { padding-top: var(--s5); padding-bottom: var(--s6); }
+  .no-shots .c-lead { border-left: 0; padding-left: var(--pad); }
+  .no-shots .c-lead figure.diagram { display: grid; grid-template-columns: minmax(700px, 2fr) minmax(0, 1fr); column-gap: var(--s6); align-items: center; }
+  .no-shots .c-lead figure.diagram figcaption { margin: 0; font-size: var(--t-body); line-height: 1.45; }
+  .no-shots .c-key .decisions.key .decision:nth-child(n) { padding-top: 0; padding-bottom: 0; }
+  .notes li, .notes li:nth-child(odd) { padding: var(--s5); }
+  .notes li:nth-child(odd) { padding-left: var(--pad); }
+  .notes p { font-size: var(--t-body); }
+}
+@media (min-width: 1440px) {
+  .notes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .notes li { border-top: 0; }
+  .notes li + li { border-top: 0; border-left: var(--row-rule) solid var(--ink); }
+  .notes li:nth-child(3) { padding-left: var(--s5); }
+  .notes li:last-child { padding-right: var(--pad); }
+}
+
+/* on this page the two halves of a rule meet, one rule parts the role from the drawing, and a figure's number stands clear */
+main:has(> #early) > .story > :is(dl.meta, dl.next) { align-items: stretch; }
+main:has(> #early) > .story > dl.meta > :is(dt, dd) { padding-bottom: var(--s2); }
+main:has(> #early) > .story > dl.role > :is(dt, dd) { border-bottom: 0; }
+main:has(> #early) details.fold > summary .fig-n { margin-right: var(--s2); }
+details.early { border-top: var(--row-rule) solid var(--ink); }
+details.early:last-of-type { border-bottom: var(--row-rule) solid var(--ink); margin-bottom: var(--s4); }
+details.early > summary { display: flex; align-items: baseline; gap: var(--s3); cursor: pointer; list-style: none; padding: var(--s4) 0; }
+details.early > summary::-webkit-details-marker { display: none; }
+details.early > summary::before { content: "+"; order: 3; margin-left: auto; font: 700 18px/1.1 var(--mono); }
+details.early[open] > summary::before { content: "\2013"; }
+details.early > summary:hover .cap { text-decoration: underline; text-underline-offset: 3px; }
+details.early > figure.diagram { margin-bottom: var(--rh-row); }
+details.early > figure.diagram .frame { border-top: 0; padding-top: 0; }
+@media (min-width: 1024px) { .story:not(.cell) > details.early { margin-left: var(--rail); } }
+details.early > summary .cap { margin: 0; font-family: inherit; font-weight: 800; font-stretch: normal; letter-spacing: normal; text-transform: none; font-size: clamp(17px, 15px + .3vw, 22px); line-height: 1.25; }
+details.early > summary .number { margin-left: auto; font: 700 var(--t-label)/1.4 var(--mono); }
+details.early > summary:has(.number)::before { margin-left: 0; }
+details.early > :is(p, ul) { font-size: var(--t-body); line-height: 1.5; max-width: var(--measure); margin: 0 0 var(--s4); }
+details.early > ul { list-style: none; padding: 0; }
+details.early > dl.steps { display: grid; grid-template-columns: 1fr; margin: 0 0 var(--s5); max-width: var(--measure); }
+details.early > dl.steps > dd { margin: var(--rh-gap) 0 var(--s4); font-size: var(--t-body); line-height: 1.5; }
+details.early > dl.steps > dd:last-child { margin-bottom: 0; }
+@media (min-width: 768px) {
+  details.early > dl.steps { grid-template-columns: 7rem minmax(0, 1fr); max-width: calc(var(--measure) + 7rem); }
+  details.early > dl.steps > dd { margin-top: 0; }
+}
+.bio-text > p { max-width: var(--measure); }
+@media (min-width: 1024px) { .bio-text > p:last-child { margin-bottom: 0; } }
+/* six parts: three to a line, or all six, never five and one */
+@media (min-width: 560px) { .band > ol.parts:has(> li:nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

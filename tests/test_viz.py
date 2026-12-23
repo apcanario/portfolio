@@ -228,7 +228,9 @@ class Labels(unittest.TestCase):
             data = json.loads(f.read_text(encoding="utf-8"))
             for cls, root in drawings(render(data, str(f))):
                 drawn = "".join(t for _, t in texts(root)).replace(" ", "")
-                for v in strings({k: v for k, v in data.items() if k not in ("kind", "caption", "source")}):
+                # row PF9: a bar's `shown` is drawn in the place of its value
+                rows = {"rows": [{k: v for k, v in r.items() if k != "value" or "shown" not in r} for r in data["rows"]]} if "rows" in data else {}
+                for v in strings({k: v for k, v in {**data, **rows}.items() if k not in ("kind", "caption", "source")}):
                     if re.fullmatch(r"[a-z]+", v) and v not in ("planned", "cut"):
                         continue  # ids and the live state are not drawn
                     with self.subTest(f=str(f), drawing=cls, value=v):
@@ -608,7 +610,8 @@ class Page(unittest.TestCase):
                 md = build.clean((d / "case.md").read_text(encoding="utf-8"))
                 lead = build.lead_figure({"case": build.load_toml(d / "case.toml"), "dir": d}) or "loop"
                 named = re.findall(r"(?m)^```diagram\n([\w-]+)\n```", md)
-                names = list(dict.fromkeys([lead, "loop"] + named))
+                early = [r["figure"] for _, r in build.early_results(build.load_toml(d / "case.toml")) if r.get("figure")]   # row PF9
+                names = list(dict.fromkeys([lead, "loop"] + named + early))
                 svgs = (r'<svg class="viz viz-\2 (?:viz-names )?viz-n".*?</svg><svg class="viz viz-\2 (?:viz-names )?viz-w"'
                         r'.*?</svg></div>')
                 figs = re.findall(r'<figure class="diagram" id="fig-([\w-]+)" data-kind="(\w+)">'

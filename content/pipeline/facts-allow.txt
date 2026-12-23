@@ -1,0 +1,10 @@
+# Source of every line: approved by Pedro, 23 December 2026. The three plain numbers are the chart's times in seconds.
+# 58 min 29 s, 5 min 59 s and 9 min 23 s
+3509
+359
+563
+# the day the work started, and the link to the code
+2026-12-21
+https://github.com/apcanario/toolkit
+# the source line of the drawings, on no page
+Pedro

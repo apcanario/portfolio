@@ -68,6 +68,8 @@ NOT_SHOWN = {
     "checks[].*": "row T2b: How it was built is [role], the loop and the case.md text",
     "facts.head": "row T2b review: no commit hash on a page (docs/TONE.md rule 7)",
     "role.ai": ROLE_KEPT, "role.stack": ROLE_KEPT, "role.state": ROLE_KEPT,
+    # row PF9
+    "early.results[].open": "a switch: whether the result is open when the page opens",
     # rows_for uses these itself (they match no field path)
     "decisions (not a call)": "row T2a: a case shows at most four calls, the three key ones and the first other one",
     "loop jobs": "row T2e (P-deep-words): the loop on a page draws the roles' names only; each job stays in "
@@ -278,9 +280,21 @@ def check_field(path, value, case, pg, brief=None):
             return (title in brief.of("key-decisions")) == bool(value), \
                 "brief key-decisions" if value else "not in brief key-decisions"
         # the brief shows a key call's title and its text (row T2e)
-        in_brief = plain(str(value)) in brief.of("key-decisions") if d.get("key") else True
+        in_brief = (plain(str(value)) in brief.of("key-decisions")
+                    if d.get("key") and (m.group(2) == "title" or not case.get("notes")) else True)   # row PF9: titles alone
         return plain(str(value)) in pg.of(did) and did in pg.ids and in_brief, \
             f"deep {did}" + (", brief key-decisions" if d.get("key") else "")
+    if path == "notes":   # row PF9: the four texts are read once, on the brief
+        return all(plain(str(v)) in brief.of("notes") for v in value), "brief notes"
+    if path.startswith("early."):
+        n = re.match(r"early\.results\[(\d+)\]\.(title|number)$", path)   # on the brief too: a result with a number
+        titled = (plain(str(value)) in brief.of("early")
+                  if n and case["early"]["results"][int(n.group(1))].get("number") else True)
+        if path.endswith(".figure"):
+            return f"fig-{value}" in pg.ids, "deep early"
+        if isinstance(value, list):
+            return all(plain(str(v)) in pg.of("early") for v in value), "deep early"
+        return plain(str(value)) in pg.of("early") and titled, "deep early"
     m = re.fullmatch(r"changes\[(\d+)\]\.(\w+)", path)
     if m:
         return plain(str(value)) in pg.of("what-changed"), "deep what-changed"
@@ -428,6 +442,7 @@ def brief_fields(case):
     why = "" if build.why_pending(case.get("why")) else case.get("why", "")   # row A5
     out = [("kind", case.get("kind", "")), ("why", why)]
     out += [(f"stats[{i}].{k}", s.get(k, "")) for i, s in enumerate(case.get("stats", [])) for k in ("value", "label")]
+    out += [(f"notes[{i}]", t) for i, t in enumerate(case.get("notes", []))]
     for i, d in build.calls(case):
         if d.get("key"):
             out += [(f"decisions[{i}].title", d.get("title", "")), (f"decisions[{i}].text", d.get("text", ""))]
@@ -635,6 +650,7 @@ def brief_words(root=ROOT, site_dir=None):
 SITE_NOT_SHOWN = {
     "site.toml order": "an input: the order of the projects (build.display_order)",
     "site.toml featured": "an input: which projects the home lists (build.display_order)",
+    "site.toml counts": "a switch: whether a project's number says how many projects there are (row PF9)",
     "site.toml nav": "a switch: which pages the bar links, in order (row PF4)",
     "site.toml method_figure": "an input: which case's lead figure takes the loop's place on /method/ (row PF4)",
     "site.toml home.layout": "a switch: the order of the home (row PF4)",

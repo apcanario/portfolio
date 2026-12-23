@@ -19,7 +19,7 @@ stack = "TOML and markdown."
 state = "Kept in tests/fixtures/check."
 
 [outcome]
-result = "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+result = "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
 learned = "A fixture that changes one thing at a time shows each rule on its own."
 next = "Nothing."
 

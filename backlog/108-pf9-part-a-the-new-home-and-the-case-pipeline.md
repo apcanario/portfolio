@@ -2,7 +2,7 @@
 id: 108-pf9-part-a-the-new-home-and-the-case-pipeline
 type: code
 size: M
-state: waiting
+state: done
 blocked_by: []
 touches: site.toml, content/pipeline/, tools/, design/, templates/, tests/
 needs_pedro: Are the new home and the case Product pipeline right? Merge the pull request, which publishes them, or say what is wrong.
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: the approved texts are on the built pages word for word (docs/plans/pf9/texts.py) and Pedro has merged the pull request
 claim:
+closed: 2026-12-23
 ---
 
 # PF9, part a: the new home and the case pipeline

@@ -17,7 +17,7 @@
 - Ruling: three tiles in a line from 1128 px, at 1920 px too: an automatic number gives five and one alone. Cost if wrong: one line.
 - Not verified: a real phone, Safari and Firefox; how it sounds; a screen reader; the deploy; the live page, which this environment cannot reach.
 
-## 2026-12-23 · Row PF10: the switchboard is on, with 13 looks (pull request open, not merged)
+## 2026-12-23 · Row PF10: the switchboard is on, with 13 looks (merged, 4b8b9ca)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent looked at the page and used it as a design director.
 - Order: the page `/systems/` becomes the switchboard. Pedro: "the main attraction is the switchboard", a place where people "can see the same list of components in a neat sandbox grid and see the different themes live, with links to the apps that use them".
@@ -36,6 +36,10 @@
 - Ruling: from 1700 px the page takes the whole width, the site's bar with it, on `/systems/` only. Cost if wrong: one line.
 - Ruling: from 1000 px the grid is at least 744 px high, so on a screen 800 px high its last row goes under the fold: in a lower tile the picture of a slider covers its number (fantasy). Cost if wrong: one number.
 - Not verified: a real phone, Safari and Firefox; a screen reader; the deploy; the live links of the apps, which this environment cannot reach.
+
+## 2026-12-23 · The guard at v0.27.0, v0.28.0 and v0.28.1, and the newer project template (merged, f74c91c, 761cd08, 5812129 and 0fdd09c)
+
+- The files that the guard locks, copied from the toolkit: v0.27.0; v0.28.0, with which the check `gate` runs on several machines; v0.28.1, with which a slow download of the browser does not hold it. With the planning notes below came the newest skill copies and the project template (`.copier-answers.yml`). No page changes.
 
 ## 2026-12-23 · Planning notes tidied (no change to the site)
 
@@ -60,7 +64,7 @@
 - After his look (23 December 2026): "yes, remove the start date and put the pages online". The deep page of `pipeline` no longer says when it started: `show_started = false`.
 - Not verified: a real phone, Safari and Firefox; a screen reader.
 
-## 2026-12-22 · Row PF5: the switchboard on /systems/, behind a key that is off (pull request open, not merged)
+## 2026-12-22 · Row PF5: the switchboard on /systems/, behind a key that is off (merged, f9a4567)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent reviewed the pages and the diff as a design director, then the repairs.
 - Order (Pedro, 22 Dec 2026): "the idea for the gallery is to be a ui kit library, where people can see the same list of components in a neat sandbox grid and see the different themes live, with links to the apps that use them and a screen showcase section, but the main attraction is the "switchboard" with the live component grid", and "Make sure it scales to desktop well, the website needs to be responsive".
@@ -84,7 +88,7 @@
 - Not archived: the brief, because it comes from a private plan.
 - Not verified: a real phone, Safari and Firefox; a screen reader; the deploy with the key on.
 
-## 2026-12-22 · Row PF4: the home in a new order, behind keys that are off (pull request open, not merged)
+## 2026-12-22 · Row PF4: the home in a new order, behind keys that are off (merged, 13d4ea7)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent reviewed the pictures and the diff, then the repairs.
 - Order (Pedro, 22 Dec 2026): "The portfolio homepage and narrative should change [...] the portfolio should reflect that as an operational executive in the product space", and "Make sure it scales to desktop well, the website needs to be responsive". Structure only: no text about him is written here.
@@ -111,7 +115,7 @@
 
 - Copied by `sync_skills.py`: the skill now has registers (portfolio, store page, page text). No page changes.
 
-## 2026-12-22 · Restructure step G4, the custom properties come from design/tokens.json (pull request open, not merged)
+## 2026-12-22 · Restructure step G4, the custom properties come from design/tokens.json (merged, 5c8e6f2)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent reviewed the diff and the proof.
 - Built: `design/tokens.css`, the custom-property blocks, built from `design/tokens.json` by `tools/tokens.mjs` (`npm run tokens`) and committed; the same bytes as Style Dictionary 5.8.1 gives. `tools/build.py` writes `site/theme.css` as that file followed by `design/theme.css`; the Python build needs no Node. `design/theme.css` declares no custom property; `tests/test_tokens.py` holds that and the built file.
@@ -131,7 +135,7 @@
 - Repaired: the habit keeps its first sentence, still word for word in the source. The second one is no longer true. No other text changed.
 - Added to the board: one changed quote must not stop the deploy of every project.
 
-## 2026-12-22 · Restructure step P12, the shared pipeline (pull request open, not merged)
+## 2026-12-22 · Restructure step P12, the shared pipeline (merged, a12ef90)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.
 - Order (Pedro, 22 Dec 2026): "let's have a working pipeline first! that is propagated to all repos in the same way, with no drift, with the best scripts, skills and processes".
@@ -145,7 +149,7 @@
 - Built site: byte for byte the same as `main` (`diff -r`, 101 files).
 - Not done: `design/tokens.json` does not build `theme.css` (restructure step G4). `guard/ruleset.sh` is not applied and must not be: it would stop the daily push of the snapshots (board row 104).
 
-## 2026-12-22 · The deploy waits for the Pages artifact, and one flaky test (pull request open, not merged)
+## 2026-12-22 · The deploy waits for the Pages artifact, and one flaky test (merged, 74ce79a)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.
 - Built: a step in `.github/workflows/site.yml` between the upload and the deploy. It asks for the run's artifacts until `github-pages` is listed (limit 60 s, then a warning), then waits 5 s. Cause: run 51012007779, where `deploy-pages` found 0 artifacts 0.3 s after the upload.
@@ -154,7 +158,7 @@
 - Ruling: no `actions: read` in the workflow — the repo is public, so the job token can list artifacts — cost if wrong: the step waits 60 s, warns and deploys as before.
 - Not verified: the step with the job token on GitHub; it runs first at the merge.
 
-## 2026-12-22 · Restructure step H3, rows LR1 to LR3: the lean deletions (pull request open, not merged)
+## 2026-12-22 · Restructure step H3, rows LR1 to LR3: the lean deletions (merged, 1cb2faf)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer: the pull request waits for one. The brief is not archived here, as for step D3.
 - LR2: `shows_order`, `runin`, `first_sentence`, `case_page`, `deep_sections`, `accessible_text`, `_Accessible` and the `.runin` rules are gone.
@@ -170,14 +174,14 @@
 - Size: code 13,939 to 12,896 non-blank lines; `theme.css` 1,500 to 1,440; fixtures 544 to 377 files. Fast suite, four processes: 23 s to 20 s with the terrain cache warm; 344 s to 297 s cold.
 - Found, not fixed: `tests/test_fetch.py` leaks a socket, so one test fails now and then, on `main` too.
 
-## 2026-12-22 · Row G3: ram and Wado-Ryū join /systems/ (pull request open, not merged)
+## 2026-12-22 · Row G3: ram and Wado-Ryū join /systems/ (merged, 7aacdd1)
 
 - Models: the worker session of the G3 entries below, on the run conductor's request.
 - Built: the toolkit pin moved to `3409c3a` (v0.21.1): a type scale from the token names, a pair's ground is "surface", a long list of pairs folds. Anton and Newsreader (OFL, `@fontsource` 5.3.1, latin) added in `design/fonts/systems/` for ram's page. `tools/fetch.py` run: `design-tokens.json` for ram and wado-ryu, a newer one for grv. Its `facts.json` changes are left to the site workflow, so that no older page changes.
 - Checks: the built site differs from `main` only under `systems/` and `fonts/systems/`; rule pack and tests in the pull request.
 - Screenshots: `docs/archive/2026-12-22-g3f-*.png`.
 
-## 2026-12-22 · Restructure step H2, the lean report, and the newer `case-refresh` copy (pull request open, not merged)
+## 2026-12-22 · Restructure step H2, the lean report, and the newer `case-refresh` copy (merged, 8ae807b)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer. The brief is not archived here, as for step D3.
 - Built: `docs/lean-report.md` (toolkit `lean/report.py`) with a hand check of every finding of priority 20 or more; rows LR1 to LR3; `code_lines = 14634` in `.agent/profile.toml`. No code changed.
@@ -185,14 +189,14 @@
 - Built: `case-refresh` synced from the vault (second commit of the pull request).
 - Checks: `check.py` and `check.py --site site` clean; fast suite 404 tests, 48 skipped, 1 failure (the known `test_the_five_passages_of_narrative_md`); the sites of `main` (`3becaa9`) and the branch are equal (`diff -r`, 95 files each). Not run: the browser tests and the rule pack (no change to `tools/`, `design/` or `templates/`). Every changed path is in the workflow's `paths-ignore`, so the merge starts no deploy.
 
-## 2026-12-22 · Row G3: the rule pack green again, and a deploy filter (pull request open, not merged)
+## 2026-12-22 · Row G3: the rule pack green again, and a deploy filter (merged, 3becaa9)
 
 - Models: the worker session of the G3 entry below, on the run conductor's request.
 - Built: the toolkit pin moved to `d3c229a` (v0.20.1): a showcase paragraph holds at most 72 characters. On `main` the rule pack failed on GitHub with 24 findings (81 characters, limit 80) on `/systems/academy/` and `/systems/groovebox/`; here it had passed by one character.
 - Built: `.github/workflows/site.yml` has `paths-ignore` on push: `docs/**`, `portfolio/**`, `.agent/**`, `.agents/**`, `.claude/**`, `AGENTS.md`, `CLAUDE.md`. `design/**` and other Markdown still deploy. Checked: the built site is byte for byte the same with those folders removed.
 - What this costs: `test_check.py` and `test_coverage.py` read `docs/NARRATIVE.md` (and one test `docs/TONE.md`). A push of those files alone starts no run, so the tests read them at the next run: a push that is not filtered, or the daily one.
 
-## 2026-12-22 · Row G3, /systems/: one page for each token file (pull request open, not merged)
+## 2026-12-22 · Row G3, /systems/: one page for each token file (merged, 79f9969 and ea57552)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents, no fresh reviewer.
 - Built: `tools/fetch.py` keeps each fetched source's `design/tokens.json` as `content/<id>/design-tokens.json`; `tools/systems.py` and the pinned `tools/vendor/tokens/` make `/systems/` and `/systems/<id>/` for academy, grv and rlx (the three sources with such a file on main today); one link, on `/about/` under Repos. DM Sans and Gentium Book Plus (OFL, `@fontsource` 5.3.1, latin) added in `design/fonts/systems/`. `tests/test_systems.py`.
@@ -205,14 +209,14 @@
 - `esc` added (`186162b`): page built, not listed (no font, no size). Six of its ten declared pairs are under 4.5 and the page says so. Screenshots: `docs/archive/2026-12-22-g3d-*.png`.
 - Conductor's ruling: no page that no link reaches, so rlx and esc get no page until their files name a font or a size (this replaces "built, not linked" above). Screenshot: `docs/archive/2026-12-22-g3e-rdr-390-light.png`.
 
-## 2026-12-22 · The fact gate at its newer commit (same pull request as D3 and G2, not merged)
+## 2026-12-22 · The fact gate at its newer commit (same pull request as D3 and G2, merged, cf0e43a)
 
 - Models: the same worker session as steps D3 and G2, on the run conductor's request.
 - Built: `tools/vendor/narrative/` and the toolkit pin of `package.json` and its lock moved to `apcanario/toolkit` `a3b7bc5`; `tools/check.py` no longer walks the parsed `case.toml` a second time (the gate reads it with `tomllib`), the walk over `diagrams/` stays; `docs/CONTRACT.md`, "The gate does not see", rewritten from the toolkit's `narrative/README.md`.
 - Checks: the three sha256 sums match; `tests/test_ledger.py` passes, every planted TOML form included; a `case.toml` that does not parse is still `toml.parse` with its line; the sites of `main` (`1fa423e`) and the branch are equal (`diff -r`, 86 files each); `npm run verify` 23 pages, 0 findings; browser suite 393 tests, 1 failure, the known `test_the_five_passages_of_narrative_md`.
 - Found, not fixed: `check.py` passes no years to the gate for `diagrams/`, so there a date without a year passes on that day of any year. `CONTRACT.md` says so.
 
-## 2026-12-22 · Restructure step G2, the token file (pull request open, not merged)
+## 2026-12-22 · Restructure step G2, the token file (merged, cf0e43a)
 
 - Models: the same worker session as step D3 below.
 - Built: `design/tokens.json` and `design/tokens-report.md`, written by `tokens/extract.py` of `apcanario/toolkit` (`5b60cc0`) from `design/theme.css`: 30 sets, 95 token entries, 56 hard-coded values with no token. `modules = ["tokens"]` in `.agent/profile.toml`. No CSS, script, template or page text changed; nothing reads the new file at build time.
@@ -220,7 +224,7 @@
 - Checks: `extract.py --check` passes; the `light`, `dark` and `print` sets equal the declarations of their blocks in `theme.css` (both dark blocks).
 - Left as the extractor wrote it: `--hi-bg` and `--stamp-bg` are type `color` in `light` and type `string` (`transparent`) in `dark`. No semantic names accepted; the report only proposes them.
 
-## 2026-12-22 · Restructure step D3, the standard set of the shared process (pull request open, not merged)
+## 2026-12-22 · Restructure step D3, the standard set of the shared process (merged, cf0e43a)
 
 - Models: one Claude worker session, unattended, no agents. The brief is not archived here: it quotes a private repo and this one is public.
 - Built: `.agent/profile.toml`, `AGENTS.md` (the router text word for word, then where this repo's rules are), `CLAUDE.md` (`@AGENTS.md`), `docs/NEXT.md`, the `SessionStart` hook that prints it, the skills `text-pipeline` and `case-refresh` with `.agent/skills.lock`, `.agent/check_skills_lock.py`; in `docs/RUN.md` the line "Close of a row: write `docs/NEXT.md`" and the exception to router rule 7.
@@ -231,7 +235,7 @@
 - Read before the copy: both skills hold no private fact that this repo does not already publish.
 - No deploy filter exists in `.github/workflows/site.yml`, so none was extended and a merge starts a deploy.
 
-## 2026-12-22 · Restructure step E4, the site is ready for a project with an evidence ledger (pull request open, not merged)
+## 2026-12-22 · Restructure step E4, the site is ready for a project with an evidence ledger (merged, 9b24af8)
 
 - Models: one Claude worker session, unattended, no agents. Brief: `docs/archive/2026-12-22-E4-brief.md`.
 - Built: the toolkit's fact gate, copied to `tools/vendor/narrative/` (commit `a63d329`, sha256 per file in `PIN.toml`); `check.py` runs it on any folder with a `ledger.jsonl` (rules `ledger.missing`, `ledger.fact`, `ledger.gate`; optional keys `last_read`, `reviewed`); `fetch.py` never copies `portfolio/proposed/`; the deep page shows `reviewed` in the repo's record; `docs/CONTRACT.md`, `docs/CASE-PROMPT.md`; `tests/test_ledger.py`.
@@ -248,7 +252,7 @@
 - Found, not fixed: besides the known `test_the_five_passages_of_narrative_md`, `test_theme.Swell.test_the_swell_stays_visible` fails on `main` at `2cea9cc` (0.025, floor 0.03).
 - Not checked: the deploy run of `main`; the fetch of a real project with a ledger (none exists).
 
-## 2026-12-22 · Restructure step C3, the toolkit rule pack replaces tools/verify.py (the built site is byte-equal; pull request open, not merged)
+## 2026-12-22 · Restructure step C3, the toolkit rule pack replaces tools/verify.py (the built site is byte-equal; merged, b5e2366)
 
 - Models: one Claude worker session, unattended, no agents. Step C3 of the vault's `system/restructure/`.
 - Built: `package.json` (`"type": "module"`) with `toolkit` pinned to commit `2c44153` (v0.11.0; first built on `62ccb01`, v0.5.0) and `@playwright/test` 1.66.1, `package-lock.json`, `verify.config.ts`, `verify.spec.ts` (theme switch, `rhythm` 16, `chainMax` 260, knockout `svg.topo text`; every rule but `targets`). `site.yml`: after the deploy, on a code, design or template change (now also the pack's config and `package*.json`): Node 22, `npm ci`, `npx playwright install --with-deps chromium`, `npm run verify`.
@@ -277,7 +281,7 @@
 - Decided: no fix to the pack, no new tag. Rejected: switching anything in this step (C3 does it).
 - Not checked: the pack on the workflow's Linux Chromium; a second timing of the pack.
 
-## 2026-12-21 · Row W1, the Suite band built (on Pedro's "Agreed", 20 Dec 2026, 23:43; not pushed, so not live)
+## 2026-12-21 · Row W1, the Suite band built (on Pedro's "Agreed", 20 Dec 2026, 23:43; pushed on 21 Dec 2026, 428d95c)
 
 - Models: Claude Opus 5.5 main chat, no agents.
 - Pedro asked what I suggested on the open points; I said drop P2 (the rows already say what each app is; P3 says "different enough in their approach") and keep ram out (he did not name it; ram has a goal, the suite has none). He answered "Agreed". So the band is the title "Suite", P1 and P3 of `docs/archive/2026-12-20-W1-fresh-review.md`, word for word; P2 dropped.

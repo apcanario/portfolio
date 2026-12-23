@@ -1,5 +1,9 @@
 # Portfolio: changelog
 
+## 2026-12-23 · Planning notes tidied (no change to the site)
+
+- `docs/RESEARCH.md` is gone; the format is in `docs/CONTRACT.md` and `docs/TONE.md`.
+
 ## 2026-12-23 · Row PF9, part a: the new home and the case `pipeline` (merged on Pedro's word, 23 December 2026)
 
 - Models: one Claude worker session of the restructure run, unattended; two fresh agents read pictures only, each as a busy executive, one after the other.
@@ -309,7 +313,7 @@
 - Tests brought to the new rules: the terrain pages now include the three; the home's peak budget counts projects, not leaders; the about head has its orange word; a copied folder lands in the following list; the checker's print-block test still finds one print block (the terrain's print rule is inside it).
 - Passed: `check.py`, `build.py`, `check.py --site site`, the fast suite, `verify.py` (21 pages, five widths, both themes, 0 failures), the browser tests of the home, the pages, the theme, the sheets and the build (158; the CV prints on one A4). Not run: the browser tests of the case pages' passages and the pilot. Looked at by the chat: home at 412, 820 and 1280; beliefs, about and CV at 412 and 1280.
 
-## 2026-12-13 · Row S3: the bio names Infios, and "Outside work" on /about/ (from Pedro: "Then change the bio! And use your extensive memory of me to paint me outside of the work if recruiters want to know that I'm a curious person. The sports (all of them), the coaching, cinema, avid tolkien fan, car enthusiast, tech geek, mythology lover, etc etc. curate as relevant or needed")
+## 2026-12-13 · Row S3: the bio names Infios, and "Outside work" on /about/ (from Pedro: "Then change the bio! And use your extensive memory of me to paint me outside of the work ... a curious person. The sports (all of them), the coaching, cinema, avid tolkien fan, car enthusiast, tech geek, mythology lover, etc etc. curate as relevant or needed")
 
 - Models: Claude Fable 5.2, one chat, no agents.
 - `site.toml` `[about]`: the bio opens "By day I'm Senior Director of Product Management, User Experience Design, at Infios."; `name_employer = true`, so /about/ states Employer: Infios. `denylist.txt` holds no employer entry, so no deploy stops.
@@ -326,7 +330,7 @@
 ## 2026-12-13 · Row S2: who he is on the first screen, three cases lead, live links on every row, /beliefs/, four references (from Pedro, Personal Assistant chat: "Agree, but outside of the second brain app, all the others have public github pages where the apps are live, link them!!!!" and "here you have real references from colleagues and former bosses you can add!!!")
 
 - Models: Claude Fable 5.2, one chat, no agents, no fresh reviewer.
-- From the research of the same day (`docs/RESEARCH.md`, third table), Pedro agreed four changes and added two.
+- From the research of the same day, Pedro agreed four changes and added two.
 - **First screen.** The home's hero carries the name and the about headline over the thesis (`site.toml` `hero_who = true`; `.hero > .who`).
 - **Three lead.** `site.toml` `lead = 3`: the first three of `featured` (second brain, Academy, grv) lead; the five after them carry the class `follow` and, on a phone, leave their `line` out (code, kind, name, stat and the live link stay). From 768 px the squares are as they were. This keeps Pedro's rule of 27 Nov (all on the home, one click away).
 - **Live links.** Every home row of a project that states `[links].live` has a second link, "Live", to the app itself (seven of eight; the second brain is private and has none). It sits on the code's line, left of the row's arrow, so no row grew. On a case page the Live link of the head is an orange block. This ends row R9's "one link per row", on Pedro's word.
@@ -337,17 +341,17 @@
 - Tests: the home row test allows the second link; the reference tests build an "all unconfirmed" copy of the data to prove an unconfirmed one reaches no page; the hero test allows the name line. `tools/coverage.py` accounts for the new fields and the new page.
 - Passed: `check.py`, `build.py`, `check.py --site site`, the fast suite, `verify.py` (21 pages, five widths, both themes, 0 failures), the browser tests of the home, method, about, CV, theme and sheets (121, the CV still prints on one A4). Not run: the browser tests of the case pages' passages and the pilot fixture. Looked at by the chat: home at 360, 412, 600 and 1280; /beliefs/, /about/ and a case page at 412. Shot: `docs/archive/2026-12-13-s2-shot-home-412-dark.png`.
 
-## 2026-12-13 · Research only: portfolio sites, what reviewers do with them (from Pedro: "do further research on portfolio websites both from top thought leaders and insights from companies and recruiters to see what needs further work")
+## 2026-12-13 · Research only: portfolio sites, what reviewers do with them (from Pedro: "do further research on portfolio websites ... to see what needs further work")
 
 - Models: Claude Fable 5.2, one chat (Personal Assistant Project), no agents.
-- `docs/RESEARCH.md` gains a third table: nine findings, each with its source and where the site stands today (holds, half, gap). Nothing on the site changed.
+- Nine findings, each with its source and where the site stands today (holds, half, gap). Nothing on the site changed.
 - Gaps found, for Pedro to rule on: no name or headline on the phone's first screen; eight cases at equal weight where reviewers open three; no contact address; no page of what he believes; nothing that moves; no confirmed reference.
 
 ## 2026-12-12 · Row S1: the pace on the home, the about, the CV, the method's opening, and a review of every folder (from Pedro, in the Personal Assistant chat: "Really showcase the fact that all of this has been built in 20 days ... while still working needs to be first and foremost, but in a way that fits an executive level that also wants to showcase that I am not just a suit.")
 
 - Models: Claude Fable 5.2, one chat (the Personal Assistant Project), no agents, no fresh reviewer.
 - Read first: every folder of `content/`, `site.toml`, `cv.toml`, `docs/reference/profile.md` (his LinkedIn of 27 Nov), the templates, the built site at 412 px in dark, and the vault's notes on what he wants the portfolio to do.
-- Research: what people who hire senior product and strategy leaders look for (search firms, investors, recruiters; eight sources). Written into `docs/RESEARCH.md` as a second table, each finding with what it decides on the site. The short of it: the "executive builder" (runs the function, still builds; the test is an idea taken to production alone), judgement as the deliverable, systems thinking, curiosity shown by personal experiment.
+- Research: how readers at leadership level read a site like this one (eight sources), and what each finding decides on it.
 - Built, the home: the **Pace band** between the stance and Work. "20 days. Five apps and this site, each taken from a first message to something I use. Built after hours, around a full-time job." Under it FIG. 02, one bar per project from its first commit to its last on the window's axis; a project that began before the window is an outline from the left edge; this site has its own bar. `site.toml` `[pace]` (since 22 Nov, grv's first commit; until 12 Dec; site_started 27 Nov, this file's first entry) and each `facts.json`; `tools/build.py` `pace_band` computes the days (20) and the count that began inside (5: grv, rstr, rlx, ram, rdr) and stops the build if the sentence or the caption states another number. Bars are SVG rects (no page carries a style attribute). `templates/home.html`, `design/theme.css` (one block, "row S1").
 - Built, the words: `/about/` and the home's about band have a new headline, "Product strategy leader who still builds. Enterprise AI and UX in supply chain.", and a new bio in the first person: the day job, the path from type design to product strategy, "A strategy nobody can use is a slide deck, so I keep building", who wrote the code and who made the calls. `/cv/`: the summary says the same facts in plain words and ends on "I still build"; one skill added (building products with AI agents; a second skill and a longer summary pushed the CV to two printed pages, so they were cut back until the print test passed). `/method/`: a second line under the argument, `method_note` in `site.toml`.
 - Folders: academy `kind` "School" (was two words, the one warning `check.py` gave) and `[shows].delivery` brought up to its own stats (nine finished, four more designed, six weeks); wado-ryu `[role].me` "Everything but the code: the plan, the structure, the content, the look, and the testing on my phone." (was six job titles). Each pushed to its own repo with a changelog entry there (`apcanario/learning` 373ecd7, `apcanario/wado-ryu` 674c63a) and copied here. brain, groovebox, rlx, ram and rdr were read against `docs/TONE.md` and left as they are: rewritten on 10 to 12 Dec in his words, they already do the job.
@@ -380,7 +384,7 @@
 - Passed: `check.py` 0 errors, `build.py`, `check.py --site site` 0, fast suite 382 OK (61 skipped). Screenshots: `docs/archive/2026-12-12-brain-v3-shot-*-412-dark.png`.
 - Not checked: the browser tier and `verify.py`, though `tools/` changed; light theme; other widths. Open for Pedro: the home's plate says "Shared with the world for free", and brain is private.
 
-## 2026-12-12 · Row P1, fourth part: the foundation and the architecture (from Pedro: "You lack that sort of foundational explanation ... how the repos work together ... That's where we are going to show to recruiters that I know how to build system architecture ... If I plug this into any AI, it will know me exactly as I am. That's the part you're missing, is that the color, the narrative.")
+## 2026-12-12 · Row P1, fourth part: the foundation and the architecture (from Pedro: "You lack that sort of foundational explanation ... how the repos work together ... That's where we are going to show that I know how to build system architecture ... If I plug this into any AI, it will know me exactly as I am. That's the part you're missing, is that the color, the narrative.")
 
 - Models: Claude Fable 5.2, the same chat, no agents. No fresh review.
 - Built, in `content/brain/`: the passage, now from Pedro's words of this message (`docs/NARRATIVE.md`, "brain"; the one a chat put together earlier is replaced). The line, result, `[role].me` and what he took from it now say: he fed it on purpose for months, to hand over the remembering; the knowledge was never the gap, the architecture was. The four calls are the architecture: a hub that is cheap to read, with the chats in a second repo cloned only when needed; every project in its own repo under the same rules; any AI, any model; it keeps itself current. A second diagram, `diagrams/architecture.json` (kind `system`: agent, hub, archive, project repos), folded under the loop on the deep page. `case.md` opens on the months of feeding and then walks the repos.
@@ -866,9 +870,9 @@ Not checked: contrast of orange text at small sizes in both themes (F2 measures 
 
 Design chat, Fable 5.2, no agents.
 
-Pedro: define a page structure that shows the projects as case studies for a product strategist and orchestrator; research what works with interviewers; decide the format, how it is replicated and what each project must provide. Then his LinkedIn profile and earlier site as reference.
+Pedro: define a page structure that shows the projects as case studies for a product strategist and orchestrator; research what works; decide the format, how it is replicated and what each project must provide. Then his LinkedIn profile and earlier site as reference.
 
-- Research (`docs/RESEARCH.md`): eight findings from hiring managers' accounts and two surveys, each with the decision it drove. The gap it exposed: outcome is the weakest part of all five projects.
+- Research: eight findings from reviewers' accounts and two surveys, each with the decision it drove. The gap it exposed: outcome is the weakest part of all five projects.
 - Format (`docs/CONTRACT.md`, PLAN §1, §5, §7): a brief that stands alone (result, role, four numbers, three key decisions with trade-offs, link), then Problem, Strategy, Product, Leadership, Orchestration, Where it went wrong, then Decisions in review, Outcome, What this shows and the evidence trail. New in `case.toml`: `summary`, `[outcome]` with a required `not_measured`, `[[orchestration]]`, `[[checks]]`, `[[decisions]]` (verdict, trade-off, evidence, insight, the section its insight shows in), `[[evidence]]`. New diagram kind `decision`. `site.toml` features three projects on the home.
 - Replication (`docs/CASE-PROMPT.md`): one prompt, run in each project's repo, creates or refreshes the folder. A decision counts as held only if the record shows it surviving a later test.
 - rlx's folder is in `apcanario/4rk4d3` (`portfolio/`, its row PF1) and is the reference; `examples/` is removed. Its test for shipped files needed `portfolio` added to what it leaves out.

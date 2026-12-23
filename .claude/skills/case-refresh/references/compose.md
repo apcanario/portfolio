@@ -28,8 +28,8 @@ Each uses only the rows that back it. The limits are in the files named.
 
 | Output | Reader | Where its shape is set |
 |---|---|---|
-| Brief | A recruiter, one minute | `CONTRACT.md`, "The brief"; `TONE.md`, length table |
-| Deep dive | A hiring manager, five minutes | `CONTRACT.md`, "The deep dive"; `TONE.md`, length table |
+| Brief | A busy reader, one minute | `CONTRACT.md`, "The brief"; `TONE.md`, length table |
+| Deep dive | A reader who stays, five minutes | `CONTRACT.md`, "The deep dive"; `TONE.md`, length table |
 | Release note | A user of the app | the repo's own changelog rule; one change per line, what it does for the user |
 | README status | The next agent or a visitor of the repo | the repo's `README.md`: state, last change, live link |
 | CV line | `/cv/` on the portfolio | one line: the result and his part; the story bank of step E8 when it exists |

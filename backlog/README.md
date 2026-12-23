@@ -88,7 +88,7 @@ P1 to P7: PLAN §11.
 
 **Lean rows (restructure step H2, 22 Dec 2026)**
 
-LR1 to LR3 are BUILT (22 Dec 2026, pull request open): `docs/CHANGELOG.md`; the deleted tests, each with what covers its rule now, are in `docs/lean-report.md`.
+LR1 to LR3 are BUILT (22 Dec 2026, merged): `docs/CHANGELOG.md`; the deleted tests, each with what covers its rule now, are in `docs/lean-report.md`.
 
 **Proposed**
 

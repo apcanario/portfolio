@@ -15,24 +15,40 @@ import './toast.js';
 import { mount } from './core.js';
 
 const FACES = 600, LATE = 10_000, PAUSE = 300, SLOW = 1000, READ = 8000; // ms: how long a look waits for its faces, a person for a look, what is under the grid for a pause; when a slow look is said, and how long words stay
-const { lib, frame, fronts } = JSON.parse(document.getElementById('fronts').textContent), hook = globalThis.switchboard ?? {};
+const { lib, frame, fronts, played } = JSON.parse(document.getElementById('fronts').textContent), hook = globalThis.switchboard ?? {};
 const page = document.documentElement, host = document.getElementById('grid'), grid = host.shadowRoot, bar = document.getElementById('themes'), items = bar.getElementsByClassName('switch');
 const names = Object.keys(fronts);
 /** What the address asked for, before the board writes its own. */
 export const asked = new URLSearchParams(location.search);
 const sheetOf = css => { const s = new CSSStyleSheet(); s.replaceSync(css); return s; };
 const template = html => { const t = document.createElement('template'); t.innerHTML = html; return t; };
-const ALWAYS = [lib, frame].map(sheetOf);
+const ALWAYS = [lib, frame].map(sheetOf), PLAYED = sheetOf(played?.css ?? '');
 // while the look changes nothing moves: the grid cuts in one frame
 const CUT = sheetOf(':host, *, *::before, *::after, *::backdrop { transition: none !important; animation: none !important; }');
 
 // ---- the looks
 // the page comes dressed: this is the CSS of that look, and what the page has when there is no script
 const still = grid.querySelector('[data-look]'), dressed = still.dataset.look;
-function take(name, { css, markup, under }) {
+/** The instruments of the library: their CSS, and the bare markup of each. */
+export const instruments = played ?? { css: '', bare: {} };
+/** The place of a field is for each field but the one in the centre, that of a lane for each lane and that of a finger for each finger, so the markup of a look has it as often as the part has them: also not at all.
+    What a look has of its own (a canvas) is no place. */
+function spread(html, bare) {
+  const own = template(html), live = template(bare).content;
+  for (const at of ['field', 'lane', 'finger'].map(name => `[data-el="${name}"]:not([data-centre])`)) {
+    const one = own.content.querySelector(at), many = live.querySelectorAll(at).length;
+    for (let i = 1; one && i < many; i++) one.after(one.cloneNode(true));
+    if (!many) one?.remove();
+  }
+  for (const el of own.content.querySelectorAll('[data-el]')) if (!live.querySelector(`[data-el="${el.dataset.el}"]`)) el.removeAttribute('data-el');
+  return own;
+}
+function take(name, { css, markup, under, instruments: own }) {
   const front = fronts[name];
   front.markup = Object.fromEntries(Object.entries(markup).map(([part, html]) => [part, template(html)]));
   front.under = under;
+  front.worn = {};
+  for (const [part, { html, css }] of Object.entries(own ?? {})) if (instruments.bare[part]) { front.markup[part] = spread(html, instruments.bare[part]); front.worn[part] = sheetOf(css); }
   front.sheet = sheetOf(css);
 }
 for (const name of names) if (fronts[name].markup) take(name, { css: still.textContent, ...fronts[name] });
@@ -75,6 +91,8 @@ export function dress(one, name) {
   for (const old of stamped) old.remove();
 }
 export const sheets = name => [...ALWAYS, fronts[name].sheet];
+/** The sheets of an instrument in a look, or nothing when the look does not draw it. */
+export const worn = (name, part) => fronts[name].worn?.[part] && [PLAYED, ...sheets(name), fronts[name].worn[part]];
 export const invented = name => !!fronts[name].invented;
 /** The page does not scroll behind an open sheet of this root. */
 export const lock = root => { for (const sheet of root.querySelectorAll('dialog')) new MutationObserver(() => page.toggleAttribute('data-sheet-open', sheet.open)).observe(sheet, { attributeFilter: ['open'] }); };
@@ -189,6 +207,8 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 
 // Each face is ready before the first tap needs it, and so is each look. A browser pays one time for each new kind of paint (letters cut by a
 // gradient, a dashed line, a blur), and the first tap would wait for it: so the page draws a look one time on a copy that nobody sees or reaches.
+// Its light is under half a step of a screen (.001 of 255), and it lies over the page: under it, the browser gives each tile a layer of its own as long as the copy is there, and a
+// gradient is a step of colour another. With .01 and under the page all tiles changed a second after the load.
 const drawn = () => new Promise(done => requestAnimationFrame(() => setTimeout(done))), warmed = new Set([dressed]);
 async function warm(list) {
   list = list.filter(name => !warmed.has(name) && name !== now.theme);
@@ -197,7 +217,7 @@ async function warm(list) {
   const away = document.createElement('div'), root = away.attachShadow({ mode: 'closed' });
   away.inert = true;
   away.ariaHidden = 'true';
-  away.style.cssText = `position:fixed;inset:0 auto auto 0;z-index:-1;width:${host.clientWidth}px;height:100%;overflow:hidden;opacity:.01;pointer-events:none`;
+  away.style.cssText = `position:fixed;inset:0 auto auto 0;z-index:9;width:${host.clientWidth}px;height:100%;overflow:hidden;opacity:.001;pointer-events:none`;
   root.append(grid.querySelector('[data-grid]').cloneNode(true));
   const copies = cellsOf(root);
   document.body.append(away);
@@ -213,4 +233,4 @@ async function warm(list) {
 const here = names.filter(name => fronts[name].sheet);
 Promise.all(here.map(faces)).then(() => warm(here));
 // the look that the page came with, as data: a swap back to it needs no network
-load(dressed).catch(() => {});
+load(dressed).then(() => { if (now.theme === dressed) for (const follow of after) follow(false); }, () => {});

@@ -34,6 +34,21 @@
     // the board says it
     failed() { ready(); page.dataset.theme = page.dataset.mode; },
   });
+  // the page comes complete: what a look fades in when it comes does not fade in with the page (grid.css)
+  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('grid').removeAttribute('data-first'))), { once: true });
+  // the board dresses the instruments under the fold a moment after the load, and the browser then paints parts of the tiles above again, a shade off:
+  // the group is not painted until a person does something, or until it is in view. Its place is kept, and its heading is there from the start
+  const played = document.getElementById('played');
+  if (played && played.getBoundingClientRect().top > innerHeight) {
+    const types = ['scroll', 'wheel', 'pointermove', 'pointerdown', 'keydown', 'focusin'], how = { capture: true, passive: true };
+    const free = () => { played.removeAttribute('data-held'); seen.disconnect(); for (const type of types) removeEventListener(type, free, how); };
+    const seen = new IntersectionObserver(list => { if (list.at(-1).isIntersecting) free(); });
+    played.dataset.held = '';
+    seen.observe(played);
+    for (const type of types) addEventListener(type, free, how);
+  }
+  // a digit that plays a field of the handpan is not the key of a look too
+  document.querySelector('main').addEventListener('keydown', e => { if (e.defaultPrevented && /^\d$/.test(e.key)) e.stopPropagation(); });
   // the screens load when the strip is in view, and from the first scroll on when it comes near
   const nearer = rootMargin => new IntersectionObserver((seen, self) => {
     for (const { isIntersecting, target } of seen) if (isIntersecting) { self.unobserve(target); target.innerHTML = target.querySelector('noscript').textContent.replaceAll(' loading="lazy"', ''); }

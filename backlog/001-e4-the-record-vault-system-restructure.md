@@ -14,6 +14,6 @@ claim:
 
 # E4 The record (vault system/restructure/)
 
-**E4 The record (vault `system/restructure/`).** BUILT 22 Dec 2026, pull request open: ledger, fact gate in `check.py`, `proposed/` unpublished, `reviewed` date. No project has a ledger yet; that is step E6.
+**E4 The record (vault `system/restructure/`).** BUILT 22 Dec 2026, merged: ledger, fact gate in `check.py`, `proposed/` unpublished, `reviewed` date. No project has a ledger yet; that is step E6.
 
 Section: Queue

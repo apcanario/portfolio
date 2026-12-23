@@ -1,0 +1,20 @@
+/* grv, the handpan: eight round caps with a lamp in a well of the rig, and the dial in the middle. A hit lights the lamp of its cap, and a thin ring of the colour of the instrument runs out in the cap while the note rings.
+   The dial points at the cap, and its ticks are the level of all that sounds. A note of the app has the ring and no lamp.
+   From github.com/apcanario/groovebox at 8d42b19. The dial: src/ui/components.tsx:216 (DialFace), src/style.css:842. The caps and their lamps: src/ui/tabs/DeskPads.tsx:66, src/style.css:2002. One instrument has one colour
+   (docs/SPEC.md 8.12): here that of layer 1. */
+.rig { --c: var(--purple); }
+.rig > .vibe { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.bed { background: var(--body); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .28), inset 0 0 0 1.5px var(--track); }
+.knob { display: grid; place-items: center; border: 0; background: var(--key); color: var(--ink); box-shadow: 0 2px 3px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.cap { grid-area: 1 / 1; position: relative; font-size: calc(var(--size) * .33); font-weight: 600; line-height: 1; letter-spacing: -.02em; } .oct-of { margin-left: 1px; font-size: max(11px, .6em); font-weight: 400; letter-spacing: 0; color: var(--mut); }
+.knob:not([data-centre]) .cap { translate: 0 12%; }
+.knob > .led { position: absolute; left: 50%; top: 17%; width: 6px; height: 6px; margin: 0 0 0 -3px; border-radius: 50%; }
+.ring-of, .dial-of { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .ring { fill: none; stroke: var(--c); stroke-width: 4; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; rotate: -90deg; transform-origin: 50% 50%; }
+.knob[data-centre] { background: none; box-shadow: none; --to: 0; } .knob[data-centre] .cap { font-size: calc(var(--size) * .22); } .dial-of { inset: -4%; width: 108%; height: 108%; }
+.dial-of .disc { fill: var(--key); } .dial-of .ring { stroke-width: 3; }
+.dial-of .point { stroke-width: 3.6; transform-origin: 39px 39px; transform: rotate(var(--to)); transition: transform var(--wipe) ease-out; } .dial-of .lit { stroke: var(--orange); stroke-width: 2.4; opacity: 0; }
+.knob[data-down]:not([data-centre]) { box-shadow: inset 0 2px 5px rgba(0, 0, 0, .45), inset 0 0 0 2px var(--c); } .knob[data-down] .disc { stroke: var(--c); stroke-width: 2.5; }
+@media (hover: hover) { .knob:hover:not(:disabled, [data-down], [data-centre]) { box-shadow: inset 0 0 0 2px var(--led); } }
+.knob:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+.knob:disabled { --ink: var(--mut); background: none; box-shadow: inset 0 0 0 1.5px var(--track); color: var(--mut); cursor: default; }
+@media (prefers-reduced-motion: reduce) { .dial-of .point { transition: none; } }

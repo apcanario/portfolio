@@ -91,7 +91,7 @@ P1 to P7: PLAN §11.
 
 **Lean rows (restructure step H2, 22 Dec 2026)**
 
-LR1 to LR3 are BUILT (22 Dec 2026, pull request open): `docs/CHANGELOG.md`; the deleted tests, each with what covers its rule now, are in `docs/lean-report.md`.
+LR1 to LR3 are BUILT (22 Dec 2026, merged): `docs/CHANGELOG.md`; the deleted tests, each with what covers its rule now, are in `docs/lean-report.md`.
 
 **Proposed**
 
@@ -284,21 +284,6 @@ Minutes: 20
 
 
 
-### 108-pf9-part-a-the-new-home-and-the-case-pipeline · PF9, part a: the new home and the case pipeline (M · needs Pedro)
-
-Row of the restructure run (23 Dec 2026). The texts are Pedro's, approved word for word that day.
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: open the pull request of branch restructure/PF9, look, then Merge
-Paste:
-```
-https://github.com/apcanario/portfolio/tree/restructure/PF9/docs/plans/pf9
-```
-You see: pictures and previews of the home and of the case
-Minutes: 10
-
 ### 110-pf10-the-switchboard-on-systems-is-on-with-13-lo · PF10: the switchboard on /systems/ is on, with 13 looks (M · needs Pedro)
 
 Row of the restructure run (23 Dec 2026).
@@ -306,12 +291,12 @@ Row of the restructure run (23 Dec 2026).
 #### For Pedro
 Device: phone
 App: Chrome
-Button: open the pull request of branch restructure/PF10, look, then Merge
+Button: open the page, look, then reply in a new chat on apcanario/portfolio
 Paste:
 ```
-https://github.com/apcanario/portfolio/tree/restructure/PF10/docs/plans/pf10
+https://apcanario.github.io/portfolio/systems/
 ```
-You see: pictures, and systems.html, the page as one file
+You see: the switchboard. It was merged on 23 Dec 2026 (4b8b9ca)
 Minutes: 10
 
 ## Ready
@@ -561,6 +546,25 @@ Section: Proposed
 Section: Proposed
 
 ## Done
+
+### 111-cl-the-instruments-on-systems-and-the-record-up · CL: the instruments on /systems/, and the record up to date (M · closed 2026-12-23)
+
+
+
+### 108-pf9-part-a-the-new-home-and-the-case-pipeline · PF9, part a: the new home and the case pipeline (M · closed 2026-12-23)
+
+Row of the restructure run (23 Dec 2026). The texts are Pedro's, approved word for word that day.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the pull request of branch restructure/PF9, look, then Merge
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/PF9/docs/plans/pf9
+```
+You see: pictures and previews of the home and of the case
+Minutes: 10
 
 ### 107-pf5-the-switchboard-on-systems-behind-a-key · PF5: the switchboard on /systems/, behind a key (M · closed 2026-12-22)
 
@@ -860,7 +864,7 @@ Section: Queue › Bundle 7 · the opening passage (built 29 Nov 2026; one chat;
 
 ### 001-e4-the-record-vault-system-restructure · E4 The record (vault system/restructure/)
 
-**E4 The record (vault `system/restructure/`).** BUILT 22 Dec 2026, pull request open: ledger, fact gate in `check.py`, `proposed/` unpublished, `reviewed` date. No project has a ledger yet; that is step E6.
+**E4 The record (vault `system/restructure/`).** BUILT 22 Dec 2026, merged: ledger, fact gate in `check.py`, `proposed/` unpublished, `reviewed` date. No project has a ledger yet; that is step E6.
 
 Section: Queue
 

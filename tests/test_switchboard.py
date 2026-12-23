@@ -6,6 +6,7 @@
 import functools
 import gzip
 import http.server
+import io
 import json
 import pathlib
 import re
@@ -69,8 +70,11 @@ class Pinned(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "nobody"):
             switchboard.looks_of(board, ROOT, projects)
 
-    def test_the_instruments_are_left_out(self):
-        self.assertFalse([p for p in switchboard.VENDOR.rglob("*") if "instruments" in p.parts])
+    def test_every_look_of_the_copy_draws_every_instrument(self):
+        board = switchboard.kit().read(switchboard.VENDOR, check=False)
+        self.assertGreater(len(board.played), 0)
+        for name, k in board.looks.items():
+            self.assertEqual(list(k.played), list(board.played), name)
 
 
 class Pages(Site):
@@ -85,6 +89,12 @@ class Pages(Site):
             self.assertEqual(re.findall(r'<a class="switch" href="([^"]+)"', text), [f"{up}{n}/" for n in self.looks])
             self.assertEqual(len(re.findall(r"<div data-cell=", text)), 12)
             self.assertEqual(text.count("<noscript><b>needs JavaScript</b></noscript>"), 2)
+
+    def test_the_instruments_are_on_the_board_alone_and_silent(self):
+        self.assertEqual(re.findall(r'<h3 class="played-cap" slot="([\w-]+)"', self.index), list(self.board.played))
+        self.assertIn('<button id="sound" type="button" aria-pressed="false">', self.index)
+        for name in self.looks:
+            self.assertNotIn('id="instruments"', (self.top / name / "index.html").read_text(encoding="utf-8"))
 
     def test_two_groups_and_only_an_app_has_a_way_to_it(self):
         groups = re.findall(r'<div class="looks" role="group" aria-label="([^"]+)">(.*?)</div>', self.index, re.S)
@@ -140,7 +150,7 @@ class Pages(Site):
 
     def test_the_first_view_is_in_the_budget(self):
         first = self.looks[0]
-        files = ["index.html", "../theme.css", "board.css", "grid.css", "board.js", *(f"{first}/{f}" for f in ("page.css", "look.css", "look.json"))]
+        files = ["index.html", "../theme.css", "board.css", "grid.css", "board.js", *(f"{first}/{f}" for f in ("page.css", "look.css", "look.json", "instruments.js"))]
         self.assertLessEqual(sum(len(gzip.compress((self.top / f).read_bytes())) for f in files), BUDGET)
 
 
@@ -183,7 +193,7 @@ class Browser(Site):
         page.wait_for_selector(f'#themes [value="{name}"][aria-checked="true"]')
         page.wait_for_timeout(80)
 
-    CELLS = """() => [...document.getElementById('grid').shadowRoot.querySelectorAll('[data-item]')].concat(document.getElementById('library'), document.getElementById('bar'))
+    CELLS = """() => [...document.getElementById('grid').shadowRoot.querySelectorAll('[data-item]')].concat(['instruments', 'played', 'library', 'bar'].map(id => document.getElementById(id)))
         .map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, e.id ? 0 : r.height].map(Math.round) })"""
 
     def test_no_sideways_scroll_and_no_shift_between_looks_at_six_widths(self):
@@ -219,6 +229,7 @@ class Browser(Site):
             self.assertFalse(page.locator("#grid").is_visible())
             self.assertIn("part=slider", page.url)
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), size[0])
+            self.assertFalse(page.locator("#instruments").is_visible())
             page.click('#compare-list .name[value="scifi"]')
             page.wait_for_selector('#themes [value="scifi"][aria-checked="true"]')
             self.assertTrue(page.locator("#grid").is_visible())
@@ -343,12 +354,125 @@ class Browser(Site):
             self.assertGreaterEqual(box["y"], 0)
             self.assertLessEqual(box["y"] + box["height"], size[1])
 
+    # the instruments: each has a shadow root of its own, in that of #played
+    PART = "c => [...document.getElementById('played').shadowRoot.querySelectorAll('div')].map(d => d.shadowRoot?.querySelector(`[data-cell=\"${c}\"]`)).find(Boolean)"
+
+    def test_the_group_of_the_instruments_keeps_its_place_until_its_drawings_are_here(self):
+        for size in WIDTHS:
+            page = self.open(size=size, ready=False)
+            page.goto("about:blank")
+            held = []
+            page.route("**/esc/look.json", lambda r: held.append(r))
+            page.goto(self.base + "site/systems/")
+            page.wait_for_timeout(300)
+            box = "(() => { const b = document.getElementById('instruments').getBoundingClientRect(); return [b.y, b.height].map(Math.round) })()"
+            before = page.evaluate(box)
+            for r in held:
+                r.continue_()
+            page.evaluate("document.getElementById('played').scrollIntoView()")
+            page.wait_for_function("n => [...document.getElementById('played').shadowRoot.children].filter(e => e.style.display === 'grid').length === n", arg=len(self.board.played))
+            page.evaluate("scrollTo(0, 0)")
+            self.assertEqual(page.evaluate(box), before, size)
+
+    def test_the_instruments_play_with_a_finger_a_mouse_and_keys_and_are_silent_until_asked(self):
+        value = f"([c, el]) => +({self.PART})(c).querySelector(`[data-el=\"${{el}}\"]`).value"
+        for size, touch in (((390, 844), True), ((1440, 900), False)):
+            page = self.open(size=size, has_touch=touch)
+            page.evaluate("() => { window.made = 0; const Real = AudioContext; window.AudioContext = class extends Real { constructor(o) { super(o); made++; } } }")
+            page.locator("#instruments").scroll_into_view_if_needed()
+            field = page.locator('#played [data-cell="handpan"] [data-el="field"]').nth(4)
+            field.tap() if touch else field.click()
+            self.assertIsNotNone(field.get_attribute("data-hit"))
+            page.keyboard.press("5")   # it plays the fifth field, and the look stays
+            page.wait_for_timeout(200)
+            self.assertEqual(page.get_attribute(f'#themes [value="{self.looks[0]}"]', "aria-checked"), "true")
+            for cell, el, key in (("touch-pad", "x", "ArrowRight"), ("harmony-pad", "x", "ArrowRight"), ("dial", "input", "ArrowUp"), ("number-drag", "input", "ArrowUp"), ("fader", "input", "ArrowUp")):
+                box = page.locator(f'#played [data-cell="{cell}"] [data-el="surface"]')
+                box.evaluate("e => e.scrollIntoView({ block: 'center' })")
+                at = box.bounding_box()
+                was = page.evaluate(value, [cell, el])
+                x, y = at["x"] + at["width"] * .3, at["y"] + at["height"] * .5
+                page.mouse.move(x, y)
+                page.mouse.down()
+                page.mouse.move(x + 12, y - 30, steps=4)
+                page.mouse.up()
+                moved = page.evaluate(value, [cell, el])
+                self.assertNotEqual(moved, was, cell)
+                page.locator(f'#played [data-cell="{cell}"] [data-el="{el}"]').focus()
+                page.keyboard.press(key)
+                self.assertNotEqual(page.evaluate(value, [cell, el]), moved, cell)
+            self.assertEqual(page.evaluate("made"), 0)
+            self.assertLess(page.locator("#sound").bounding_box()["y"], 260)   # in reach at the last tile too
+            page.click("#sound")
+            self.assertEqual([page.evaluate("made"), page.get_attribute("#sound", "aria-pressed")], [1, "true"])
+            self.assertEqual(self.errors, [])
+
+    def test_a_finger_scrolls_the_page_beside_an_instrument_and_plays_on_it(self):
+        page = self.open(has_touch=True, is_mobile=True)
+        cdp = page.context.new_cdp_session(page)
+
+        def swipe(x, y):
+            page.wait_for_function("() => new Promise(done => { const at = scrollY; setTimeout(() => done(scrollY === at), 150) })")   # the swipe before it runs out
+            before = page.evaluate("scrollY")
+            for kind, dy in (("touchStart", 0), *(("touchMove", -20 * i) for i in range(1, 9)), ("touchEnd", None)):
+                cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if dy is None else [{"x": x, "y": y + dy}]})
+                page.wait_for_timeout(16)
+            page.wait_for_timeout(150)
+            return page.evaluate("scrollY") - before
+        for cell in self.board.played:
+            part = page.locator(f'#played [data-cell="{cell}"]')
+            part.evaluate("e => e.scrollIntoView({ block: 'center' })")
+            tile = part.bounding_box()
+            self.assertGreater(swipe(tile["x"] + 4, tile["y"] + 200), 60, cell)   # the edge of the tile
+            part.evaluate("e => e.scrollIntoView({ block: 'center' })")
+            on = part.locator('[data-el="field"]').first if cell == "handpan" else part.locator('[data-el="surface"]')
+            box = on.bounding_box()
+            self.assertEqual(swipe(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2), 0, cell)
+        self.assertEqual(self.errors, [])
+
+    def test_one_instrument_in_all_looks_has_the_sound_beside_the_way_back(self):
+        for size in ((390, 844), (768, 1024), (1440, 900)):
+            page = self.open(size=size)
+            self.assertIsNotNone(page.get_attribute("#played", "data-held"))   # under the fold it is not painted until a person does something
+            page.keyboard.press("Shift")
+            self.assertIsNone(page.get_attribute("#played", "data-held"))
+            page.click('.played-cap[slot="handpan"] .name')
+            page.wait_for_function("n => [...document.querySelectorAll('#compare-list .one')].filter(o => o.shadowRoot?.querySelector('[data-part=handpan]')).length === n", arg=len(self.looks))
+            page.evaluate("scrollTo(0, 900)")
+            page.wait_for_timeout(100)
+            sound, back = page.locator("#sound").bounding_box(), page.locator("#compare-close").bounding_box()
+            self.assertEqual(round(sound["y"]), round(back["y"]), size)
+            self.assertGreaterEqual(sound["x"], back["x"] + back["width"])
+            page.click("#sound")
+            page.click("#compare-close")
+            self.assertTrue(page.locator("#played").is_visible())
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), size[0])
+            self.assertEqual(self.errors, [])
+
+    def test_nothing_changes_on_the_screen_after_the_load(self):
+        from PIL import Image, ImageChops
+        for scheme in ("light", "dark"):
+            for size in ((390, 844), (1440, 900)):
+                page = self.open(size=size, color_scheme=scheme, reduced_motion="reduce")
+                page.evaluate("document.fonts.ready.then(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))")
+                shots = [Image.open(io.BytesIO(page.screenshot())).convert("RGB")]
+                for _ in range(3):
+                    page.wait_for_timeout(600)
+                    shots.append(Image.open(io.BytesIO(page.screenshot())).convert("RGB"))
+                    # a busy browser paints parts of a tile again: gradients 2 of 255 off, and about 150 dots on the edge of thin lines. A fade is over 1000 dots
+                    dots = sum(ImageChops.difference(shots[-2], shots[-1]).convert("L").histogram()[4:])
+                    self.assertLess(dots, 300, (scheme, size))
+                self.assertIsNone(page.get_attribute("#grid", "data-first"))   # and a panel that a person opens fades in as before
+                page.click('#grid [data-part="tabs"] [value="week"]')
+                self.assertGreater(page.evaluate("document.getElementById('grid').shadowRoot.getAnimations().length"), 0)
+
     def test_with_no_script_the_grid_is_there_and_the_switches_are_links(self):
         page = self.open(ready=False, java_script_enabled=False)
         for part in ("button", "slider", "toast"):
             box = page.locator(f'#grid [data-item="{part}"]').bounding_box()
             self.assertGreater(min(box["width"], box["height"]), 100)
         self.assertEqual(page.locator("#grid .cap noscript b").count(), 2)
+        self.assertFalse(page.locator("#instruments").is_visible())   # with no script nothing plays
         page.click(f'a.switch[href="{self.looks[1]}/"]')
         page.wait_for_url(f"**/systems/{self.looks[1]}/")
         self.assertTrue(page.locator("#grid [data-el=button]").first.is_visible())

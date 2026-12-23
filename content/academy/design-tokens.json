@@ -4,115 +4,21 @@
       "format": "2025.10 subset",
       "targets": [
         {
-          "set": "light",
+          "set": "dark",
           "at": [],
           "selector": ":root"
         },
         {
-          "set": "dark",
+          "set": "light",
           "at": [
             "@media (prefers-color-scheme:light)"
           ],
           "selector": ":root:not([data-theme=\"dark\"])"
         },
         {
-          "set": "root-data-theme-light",
+          "set": "light-toggle",
           "at": [],
           "selector": ":root[data-theme=\"light\"]"
-        },
-        {
-          "set": "prefers-reduced-motion-no-preference-supports-animation-timing-function-linear-clamp-0-1-1-1-calc-50-12-0-harea-w",
-          "at": [
-            "@media (prefers-reduced-motion:no-preference)",
-            "@supports (animation-timing-function:linear(clamp(0, 1, 1), 1 calc(50% * .12), 0))"
-          ],
-          "selector": ".harea-w"
-        },
-        {
-          "set": "ct-t1",
-          "at": [],
-          "selector": ".ct-t1"
-        },
-        {
-          "set": "ct-t2",
-          "at": [],
-          "selector": ".ct-t2"
-        },
-        {
-          "set": "ct-t3",
-          "at": [],
-          "selector": ".ct-t3"
-        },
-        {
-          "set": "ct-t4",
-          "at": [],
-          "selector": ".ct-t4"
-        },
-        {
-          "set": "ct-t5",
-          "at": [],
-          "selector": ".ct-t5"
-        },
-        {
-          "set": "ct-t6",
-          "at": [],
-          "selector": ".ct-t6"
-        },
-        {
-          "set": "topo-l",
-          "at": [],
-          "selector": ".topo-l"
-        },
-        {
-          "set": "viz-t1",
-          "at": [],
-          "selector": ".viz-t1"
-        },
-        {
-          "set": "viz-t2",
-          "at": [],
-          "selector": ".viz-t2"
-        },
-        {
-          "set": "viz-t3",
-          "at": [],
-          "selector": ".viz-t3"
-        },
-        {
-          "set": "viz-t4",
-          "at": [],
-          "selector": ".viz-t4"
-        },
-        {
-          "set": "viz-t5",
-          "at": [],
-          "selector": ".viz-t5"
-        },
-        {
-          "set": "viz-t6",
-          "at": [],
-          "selector": ".viz-t6"
-        },
-        {
-          "set": "max-width-767-98px-viz-scroll",
-          "at": [
-            "@media (max-width:767.98px)"
-          ],
-          "selector": ".viz-scroll"
-        },
-        {
-          "set": "min-width-768px-viz-matrix-viz-wide-viz-scroll",
-          "at": [
-            "@media (min-width:768px)"
-          ],
-          "selector": ".viz-matrix.viz-wide .viz-scroll"
-        },
-        {
-          "set": "max-width-767-98px-viz-scroll-data-altn",
-          "at": [
-            "@media (max-width:767.98px)"
-          ],
-          "selector": ".viz-scroll[data-altn]"
         },
         {
           "set": "min-width-768px",
@@ -136,11 +42,12 @@
           "selector": ":root"
         }
       ],
-      "pairs": []
+      "pairs": [],
+      "base": "dark"
     }
   },
   "sets": {
-    "light": {
+    "dark": {
       "primitive": {
         "bg": {
           "$type": "color",
@@ -155,7 +62,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#0a0a0c"
+              "css": "#0a0a0c",
+              "name": "color.background.bg"
             }
           }
         },
@@ -172,7 +80,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#131316"
+              "css": "#131316",
+              "name": "color.background.card"
             }
           }
         },
@@ -189,7 +98,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#1e1e24"
+              "css": "#1e1e24",
+              "name": "color.border.line"
             }
           }
         },
@@ -206,7 +116,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#2a2a32"
+              "css": "#2a2a32",
+              "name": "color.border.line-2"
             }
           }
         },
@@ -223,7 +134,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#ececf1"
+              "css": "#ececf1",
+              "name": "color.text.fg"
             }
           }
         },
@@ -240,7 +152,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#9a9aa6"
+              "css": "#9a9aa6",
+              "name": "color.text.muted"
             }
           }
         },
@@ -257,7 +170,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#6b6b78"
+              "css": "#6b6b78",
+              "name": "color.text.dim"
             }
           }
         },
@@ -274,7 +188,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#ff6b6b"
+              "css": "#ff6b6b",
+              "name": "color.accent.red"
             }
           }
         },
@@ -291,7 +206,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#f4a261"
+              "css": "#f4a261",
+              "name": "color.accent.orange"
             }
           }
         },
@@ -308,7 +224,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#2a9d8f"
+              "css": "#2a9d8f",
+              "name": "color.accent.teal"
             }
           }
         },
@@ -325,7 +242,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#457b9d"
+              "css": "#457b9d",
+              "name": "color.accent.blue"
             }
           }
         },
@@ -342,7 +260,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#9b5de5"
+              "css": "#9b5de5",
+              "name": "color.accent.purple"
             }
           }
         },
@@ -359,7 +278,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#e9c46a"
+              "css": "#e9c46a",
+              "name": "color.accent.gold"
             }
           }
         },
@@ -376,7 +296,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#000"
+              "css": "#000",
+              "name": "color.text.on-accent"
             }
           }
         },
@@ -385,7 +306,8 @@
           "$value": 0.85,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".85"
+              "css": ".85",
+              "name": "number.opacity.topo-r"
             }
           }
         },
@@ -394,7 +316,8 @@
           "$value": 0.4,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".4"
+              "css": ".4",
+              "name": "number.stroke-opacity.topo-rh"
             }
           }
         },
@@ -403,6 +326,11 @@
           "$value": {
             "value": 280,
             "unit": "px"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "dimension.height.relief-h"
+            }
           }
         },
         "topo-a": {
@@ -410,7 +338,8 @@
           "$value": 0.16,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".16"
+              "css": ".16",
+              "name": "number.opacity.topo-a"
             }
           }
         },
@@ -419,7 +348,8 @@
           "$value": 0.62,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".62"
+              "css": ".62",
+              "name": "number.opacity.topo-p"
             }
           }
         },
@@ -428,7 +358,8 @@
           "$value": 0.62,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".62"
+              "css": ".62",
+              "name": "number.opacity.topo-s"
             }
           }
         },
@@ -437,7 +368,8 @@
           "$value": 0.1,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".1"
+              "css": ".1",
+              "name": "number.scale.topo-grow"
             }
           }
         },
@@ -446,6 +378,11 @@
           "$value": {
             "value": 6,
             "unit": "s"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "duration.animation.topo-breath"
+            }
           }
         },
         "bar-bg": {
@@ -462,7 +399,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(10,10,12,.94)"
+              "css": "rgba(10,10,12,.94)",
+              "name": "color.background.bar-bg"
             }
           }
         },
@@ -480,7 +418,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(255,255,255,.05)"
+              "css": "rgba(255,255,255,.05)",
+              "name": "color.background.hover"
             }
           }
         },
@@ -498,7 +437,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(0,0,0,.55)"
+              "css": "rgba(0,0,0,.55)",
+              "name": "color.background.scrim"
             }
           }
         },
@@ -516,7 +456,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(0,0,0,.5)"
+              "css": "rgba(0,0,0,.5)",
+              "name": "color.shadow.shadow"
             }
           }
         },
@@ -533,13 +474,19 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#0e0e11"
+              "css": "#0e0e11",
+              "name": "color.background.code"
             }
           }
         },
         "sans": {
           "$type": "string",
-          "$value": "\"DM Sans\",system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
+          "$value": "\"DM Sans\",system-ui,-apple-system,Segoe UI,Roboto,sans-serif",
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "font.family.sans"
+            }
+          }
         },
         "mono": {
           "$type": "fontFamily",
@@ -552,7 +499,8 @@
           ],
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "\"Space Mono\",ui-monospace,SFMono-Regular,Menlo,monospace"
+              "css": "\"Space Mono\",ui-monospace,SFMono-Regular,Menlo,monospace",
+              "name": "font.family.mono"
             }
           }
         },
@@ -566,7 +514,8 @@
           ],
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "\"Gentium Book Plus\",Georgia,\"Times New Roman\",serif"
+              "css": "\"Gentium Book Plus\",Georgia,\"Times New Roman\",serif",
+              "name": "font.family.serif"
             }
           }
         },
@@ -575,42 +524,82 @@
           "$value": {
             "value": 56,
             "unit": "px"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "dimension.height.bar"
+            }
           }
         },
         "viz-1": {
           "$value": "{primitive.red}",
-          "$type": "color"
+          "$type": "color",
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "color.series.viz-1"
+            }
+          }
         },
         "viz-2": {
           "$value": "{primitive.orange}",
-          "$type": "color"
+          "$type": "color",
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "color.series.viz-2"
+            }
+          }
         },
         "viz-3": {
           "$value": "{primitive.teal}",
-          "$type": "color"
+          "$type": "color",
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "color.series.viz-3"
+            }
+          }
         },
         "viz-4": {
           "$value": "{primitive.blue}",
-          "$type": "color"
+          "$type": "color",
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "color.series.viz-4"
+            }
+          }
         },
         "viz-5": {
           "$value": "{primitive.purple}",
-          "$type": "color"
+          "$type": "color",
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "color.series.viz-5"
+            }
+          }
         },
         "viz-6": {
           "$value": "{primitive.gold}",
-          "$type": "color"
+          "$type": "color",
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "color.series.viz-6"
+            }
+          }
         },
         "stepbar": {
           "$type": "dimension",
           "$value": {
             "value": 54,
             "unit": "px"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "dimension.height.stepbar"
+            }
           }
         }
       }
     },
-    "dark": {
+    "light": {
       "primitive": {
         "bg": {
           "$type": "color",
@@ -625,7 +614,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#e8e4dc"
+              "css": "#e8e4dc",
+              "name": "color.background.bg"
             }
           }
         },
@@ -642,7 +632,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#f0ede6"
+              "css": "#f0ede6",
+              "name": "color.background.card"
             }
           }
         },
@@ -659,7 +650,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#d7d1c5"
+              "css": "#d7d1c5",
+              "name": "color.border.line"
             }
           }
         },
@@ -676,7 +668,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#c4bdae"
+              "css": "#c4bdae",
+              "name": "color.border.line-2"
             }
           }
         },
@@ -693,7 +686,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#1b1915"
+              "css": "#1b1915",
+              "name": "color.text.fg"
             }
           }
         },
@@ -710,7 +704,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#4a463f"
+              "css": "#4a463f",
+              "name": "color.text.muted"
             }
           }
         },
@@ -727,7 +722,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#5e5950"
+              "css": "#5e5950",
+              "name": "color.text.dim"
             }
           }
         },
@@ -744,7 +740,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#bd0000"
+              "css": "#bd0000",
+              "name": "color.accent.red"
             }
           }
         },
@@ -761,7 +758,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#9c4500"
+              "css": "#9c4500",
+              "name": "color.accent.orange"
             }
           }
         },
@@ -778,7 +776,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#006b5e"
+              "css": "#006b5e",
+              "name": "color.accent.teal"
             }
           }
         },
@@ -795,7 +794,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#0062a0"
+              "css": "#0062a0",
+              "name": "color.accent.blue"
             }
           }
         },
@@ -812,7 +812,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#7400fe"
+              "css": "#7400fe",
+              "name": "color.accent.purple"
             }
           }
         },
@@ -829,7 +830,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#7c5800"
+              "css": "#7c5800",
+              "name": "color.accent.gold"
             }
           }
         },
@@ -846,7 +848,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#f5f2eb"
+              "css": "#f5f2eb",
+              "name": "color.text.on-accent"
             }
           }
         },
@@ -855,7 +858,8 @@
           "$value": 0.16,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".16"
+              "css": ".16",
+              "name": "number.opacity.topo-a"
             }
           }
         },
@@ -864,7 +868,8 @@
           "$value": 0.6,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".6"
+              "css": ".6",
+              "name": "number.opacity.topo-p"
             }
           }
         },
@@ -873,7 +878,8 @@
           "$value": 0.6,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".6"
+              "css": ".6",
+              "name": "number.opacity.topo-s"
             }
           }
         },
@@ -882,7 +888,8 @@
           "$value": 0.8,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".8"
+              "css": ".8",
+              "name": "number.opacity.topo-r"
             }
           }
         },
@@ -891,7 +898,8 @@
           "$value": 0.45,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".45"
+              "css": ".45",
+              "name": "number.stroke-opacity.topo-rh"
             }
           }
         },
@@ -909,7 +917,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(232,228,220,.94)"
+              "css": "rgba(232,228,220,.94)",
+              "name": "color.background.bar-bg"
             }
           }
         },
@@ -927,7 +936,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(40,30,10,.06)"
+              "css": "rgba(40,30,10,.06)",
+              "name": "color.background.hover"
             }
           }
         },
@@ -945,7 +955,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(20,18,14,.35)"
+              "css": "rgba(20,18,14,.35)",
+              "name": "color.background.scrim"
             }
           }
         },
@@ -963,7 +974,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(40,30,10,.18)"
+              "css": "rgba(40,30,10,.18)",
+              "name": "color.shadow.shadow"
             }
           }
         },
@@ -980,13 +992,14 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#e4dfd5"
+              "css": "#e4dfd5",
+              "name": "color.background.code"
             }
           }
         }
       }
     },
-    "root-data-theme-light": {
+    "light-toggle": {
       "primitive": {
         "bg": {
           "$type": "color",
@@ -1001,7 +1014,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#e8e4dc"
+              "css": "#e8e4dc",
+              "name": "color.background.bg"
             }
           }
         },
@@ -1018,7 +1032,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#f0ede6"
+              "css": "#f0ede6",
+              "name": "color.background.card"
             }
           }
         },
@@ -1035,7 +1050,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#d7d1c5"
+              "css": "#d7d1c5",
+              "name": "color.border.line"
             }
           }
         },
@@ -1052,7 +1068,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#c4bdae"
+              "css": "#c4bdae",
+              "name": "color.border.line-2"
             }
           }
         },
@@ -1069,7 +1086,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#1b1915"
+              "css": "#1b1915",
+              "name": "color.text.fg"
             }
           }
         },
@@ -1086,7 +1104,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#4a463f"
+              "css": "#4a463f",
+              "name": "color.text.muted"
             }
           }
         },
@@ -1103,7 +1122,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#5e5950"
+              "css": "#5e5950",
+              "name": "color.text.dim"
             }
           }
         },
@@ -1120,7 +1140,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#bd0000"
+              "css": "#bd0000",
+              "name": "color.accent.red"
             }
           }
         },
@@ -1137,7 +1158,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#9c4500"
+              "css": "#9c4500",
+              "name": "color.accent.orange"
             }
           }
         },
@@ -1154,7 +1176,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#006b5e"
+              "css": "#006b5e",
+              "name": "color.accent.teal"
             }
           }
         },
@@ -1171,7 +1194,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#0062a0"
+              "css": "#0062a0",
+              "name": "color.accent.blue"
             }
           }
         },
@@ -1188,7 +1212,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#7400fe"
+              "css": "#7400fe",
+              "name": "color.accent.purple"
             }
           }
         },
@@ -1205,7 +1230,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#7c5800"
+              "css": "#7c5800",
+              "name": "color.accent.gold"
             }
           }
         },
@@ -1222,7 +1248,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#f5f2eb"
+              "css": "#f5f2eb",
+              "name": "color.text.on-accent"
             }
           }
         },
@@ -1231,7 +1258,8 @@
           "$value": 0.16,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".16"
+              "css": ".16",
+              "name": "number.opacity.topo-a"
             }
           }
         },
@@ -1240,7 +1268,8 @@
           "$value": 0.6,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".6"
+              "css": ".6",
+              "name": "number.opacity.topo-p"
             }
           }
         },
@@ -1249,7 +1278,8 @@
           "$value": 0.6,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".6"
+              "css": ".6",
+              "name": "number.opacity.topo-s"
             }
           }
         },
@@ -1258,7 +1288,8 @@
           "$value": 0.8,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".8"
+              "css": ".8",
+              "name": "number.opacity.topo-r"
             }
           }
         },
@@ -1267,7 +1298,8 @@
           "$value": 0.45,
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": ".45"
+              "css": ".45",
+              "name": "number.stroke-opacity.topo-rh"
             }
           }
         },
@@ -1285,7 +1317,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(232,228,220,.94)"
+              "css": "rgba(232,228,220,.94)",
+              "name": "color.background.bar-bg"
             }
           }
         },
@@ -1303,7 +1336,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(40,30,10,.06)"
+              "css": "rgba(40,30,10,.06)",
+              "name": "color.background.hover"
             }
           }
         },
@@ -1321,7 +1355,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(20,18,14,.35)"
+              "css": "rgba(20,18,14,.35)",
+              "name": "color.background.scrim"
             }
           }
         },
@@ -1339,7 +1374,8 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "rgba(40,30,10,.18)"
+              "css": "rgba(40,30,10,.18)",
+              "name": "color.shadow.shadow"
             }
           }
         },
@@ -1356,154 +1392,10 @@
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#e4dfd5"
+              "css": "#e4dfd5",
+              "name": "color.background.code"
             }
           }
-        }
-      }
-    },
-    "prefers-reduced-motion-no-preference-supports-animation-timing-function-linear-clamp-0-1-1-1-calc-50-12-0-harea-w": {
-      "primitive": {
-        "hw": {
-          "$type": "string",
-          "$value": "calc(100% / var(--n,4))"
-        },
-        "hs": {
-          "$type": "string",
-          "$value": "clamp(0, 2 - var(--n,4), 1)"
-        }
-      }
-    },
-    "ct-t1": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-1}",
-          "$type": "color"
-        }
-      }
-    },
-    "ct-t2": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-2}",
-          "$type": "color"
-        }
-      }
-    },
-    "ct-t3": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-3}",
-          "$type": "color"
-        }
-      }
-    },
-    "ct-t4": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-4}",
-          "$type": "color"
-        }
-      }
-    },
-    "ct-t5": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-5}",
-          "$type": "color"
-        }
-      }
-    },
-    "ct-t6": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-6}",
-          "$type": "color"
-        }
-      }
-    },
-    "topo-l": {
-      "primitive": {
-        "d": {
-          "$type": "number",
-          "$value": 0,
-          "$extensions": {
-            "com.apcanario.toolkit": {
-              "css": "0"
-            }
-          }
-        }
-      }
-    },
-    "viz-t1": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-1}",
-          "$type": "color"
-        }
-      }
-    },
-    "viz-t2": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-2}",
-          "$type": "color"
-        }
-      }
-    },
-    "viz-t3": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-3}",
-          "$type": "color"
-        }
-      }
-    },
-    "viz-t4": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-4}",
-          "$type": "color"
-        }
-      }
-    },
-    "viz-t5": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-5}",
-          "$type": "color"
-        }
-      }
-    },
-    "viz-t6": {
-      "primitive": {
-        "c": {
-          "$value": "{primitive.viz-6}",
-          "$type": "color"
-        }
-      }
-    },
-    "max-width-767-98px-viz-scroll": {
-      "primitive": {
-        "stick-m": {
-          "$type": "string",
-          "$value": "var(--stick,0px)"
-        }
-      }
-    },
-    "min-width-768px-viz-matrix-viz-wide-viz-scroll": {
-      "primitive": {
-        "stick-m": {
-          "$type": "string",
-          "$value": "var(--stick,0px)"
-        }
-      }
-    },
-    "max-width-767-98px-viz-scroll-data-altn": {
-      "primitive": {
-        "stick-m": {
-          "$type": "string",
-          "$value": "var(--stickn,0px)"
         }
       }
     },
@@ -1514,6 +1406,11 @@
           "$value": {
             "value": 340,
             "unit": "px"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "dimension.height.relief-h"
+            }
           }
         }
       }
@@ -1525,6 +1422,11 @@
           "$value": {
             "value": 240,
             "unit": "px"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "dimension.width.side"
+            }
           }
         }
       }
@@ -1533,11 +1435,21 @@
       "primitive": {
         "side": {
           "$type": "string",
-          "$value": "clamp(240px,18vw,300px)"
+          "$value": "clamp(240px,18vw,300px)",
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "dimension.width.side"
+            }
+          }
         },
         "toc": {
           "$type": "string",
-          "$value": "clamp(200px,16vw,280px)"
+          "$value": "clamp(200px,16vw,280px)",
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "name": "dimension.width.toc"
+            }
+          }
         }
       }
     }

@@ -341,7 +341,8 @@ class C1Fixes(TempDir):
     def test_one_h1_then_h2s_on_every_page(self):
         build.build(root=ROOT, out=self.tmp / "s")
         for page in sorted((self.tmp / "s").rglob("index.html")):
-            levels = headings(page.read_text(encoding="utf-8"))
+            # row PF10: a <template> is the grid of a look, whose tiles come between the captions, which are the h2s
+            levels = headings(re.sub(r"<template.*?</template>", "", page.read_text(encoding="utf-8"), flags=re.S))
             self.assertEqual(levels[0], 1, page)
             self.assertEqual(levels.count(1), 1, page)
             for a, b in zip(levels, levels[1:]):

@@ -309,7 +309,7 @@ def take_ui(tmp, pin):
         for line in git("ls-tree", "-r", "-l", commit, cwd=clone).splitlines():
             meta, name = line.split("\t", 1)
             mode, _, sha, size = meta.split()
-            if not any(fnmatch.fnmatchcase(name, p) for p in patterns):
+            if not any(fnmatch.fnmatchcase(name, p) for p in patterns) or any(fnmatch.fnmatchcase(name, p) for p in pin.get("leave", [])):
                 continue
             if mode not in ("100644", "100755") or int(size) > MAX_FILE:
                 raise FetchError(f"{name} is not a plain file of at most {MAX_FILE} bytes")
@@ -317,17 +317,6 @@ def take_ui(tmp, pin):
                                        timeout=GIT_TIMEOUT).stdout
         return out
     files = {n.removeprefix("ui/"): data for n, data in blobs(pin["take"]).items()}
-    # the token CSS of each look: the one thing the board build asks Node for
-    tools = pathlib.Path(tmp) / "tokens"
-    for name, data in blobs(["tokens/*"]).items():
-        path = tools / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-    for name in [n for n in files if fnmatch.fnmatchcase(n, "fronts/*/design/tokens.json")]:
-        source, built = tools / "tokens.json", tools / "tokens.css"
-        source.write_bytes(files[name])
-        subprocess.run(["node", tools / "tokens" / "build.mjs", source, built], check=True, capture_output=True, timeout=GIT_TIMEOUT)
-        files[f"built/{name.split('/')[1]}.css"] = built.read_bytes()
     return files, commit
 
 

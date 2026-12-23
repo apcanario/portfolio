@@ -6,7 +6,7 @@ stance = "Built for me. Shared with the world for free, except the one that hold
 order = ["academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
 featured = ["brain", "pipeline", "groovebox"]   # the large tiles; the order is Pedro's (23 Dec 2026)
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
-nav = ["method", "about", "cv"]   # the bar's links, in order, of: method, systems, beliefs, about, cv. "systems" goes in after "method" when its new page is there; a page left out stays built, and /about/ links /beliefs/
+nav = ["method", "systems", "about", "cv"]   # the bar's links, in order, of: method, systems, beliefs, about, cv; a page left out stays built, and /about/ links /beliefs/
 hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
 method_note = "It's the job I do at work, at the size of one person: set the direction, write the brief, keep the reviewer independent, and cut what doesn't earn its place."   # row S1, 12 Dec 2026: the second line of /method/'s opening
 method_loop = "rstr"   # the project whose diagrams/loop.json /method/ draws: rstr, whose loop (thin main chat; builder, reviewer, fixer, viewer) is the current method of docs/RUN.md. rlx's is v1's. Any id with a loop.json.
@@ -48,7 +48,7 @@ numbers = [
   {value = "6", label = "apps built in 30 days, in my free time"},
 ]
 pictures = {brain = "map.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot
-systems = false    # true: the Systems band, the way to /systems/ (with the page's new form)
+systems = true     # true: the Systems band, the way to /systems/
 pace = false       # true: the Pace band
 totals = false     # true: the Totals band
 method = false     # true: the Method tiles
@@ -265,11 +265,14 @@ from = "rlx"
 ground = "sand"
 text = "ink"
 
-# /systems/ as the switchboard (row PF5, 22 Dec 2026): one grid of live parts and one switch per app. The parts and the
-# looks are the toolkit's, pinned in tools/vendor/ui/PIN.toml. false: /systems/ and its token pages as they were.
+# /systems/ as the switchboard (rows PF5 and PF10, 23 Dec 2026): one grid of live parts and one switch per look. The parts
+# and the looks are the toolkit's, pinned in tools/vendor/ui/PIN.toml. false: /systems/ and its token pages as they were
+# (then take "systems" out of `nav` and set [home].systems = false).
 [switchboard]
-on = false
-library = []   # how the library is managed, one text per paragraph. Pedro's words: none is written by a build chat; empty, the band is not there
+on = true
+# Two drafts that wait for Pedro's yes (row PF10): the line of the home's Systems band, and how the library is managed, one text per paragraph.
+line = "The same list of components, shown live in each app's own design system."
+library = ["There's one library underneath every design system on this page, so a button always works the same way and each app still looks like itself. I keep adding to it as I build, and it should make creating new apps much simpler."]
 
 # The home's Suite band (row W1), under Work and above Pace. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word

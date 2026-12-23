@@ -266,7 +266,8 @@ class About(unittest.TestCase):
                 self.assertIn(f'href="https://github.com/{repo}"', self.html)
         with tempfile.TemporaryDirectory() as tmp:
             _, out = build_in(tmp, site_edit=lambda t: t.replace("link_repos = true", "link_repos = false"))
-            self.assertNotIn('id="repos"', read(out, "about/"))
+            self.assertNotIn("<h2>Repos</h2>", read(out, "about/"))   # row PF10: the band stays for its link to /systems/
+            self.assertNotIn('class="links repos"', read(out, "about/"))
 
 
 class Method(unittest.TestCase):

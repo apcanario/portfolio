@@ -1718,7 +1718,8 @@ def check_folds(site, rep, pages=None):
     files = sorted(site.rglob("*.html"))
     trees = {page_url(site, f): (f, tree_of(f)) for f in files}
     for url, (f, root) in trees.items():
-        nodes = list(root.walk())
+        # what is in a <template> is a look of the switchboard, a pinned file (row PF10): its class names are its own
+        nodes = [n for n in root.walk() if not any(a.tag == "template" for a in n.ancestors())]
         # site.figures: a section shows one figure open; the others fold, each summary its figure number
         for sec in (n for n in nodes if n.tag == "section"):
             open_figs = [n for n in sec.walk() if n.tag == "figure" and "diagram" in n.classes() and not folded(n)

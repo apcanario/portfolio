@@ -666,6 +666,7 @@ SITE_NOT_SHOWN = {
     "site.toml home.pictures": "an input: which shot each large tile shows",
     "site.toml home.numbers[].from": "an input: the case's number the home shows",
     "site.toml switchboard.on": "a switch: /systems/ is the switchboard (row PF5)",
+    "site.toml switchboard.line": "the line of the home's Systems band when the switchboard is on (row PF10)",
     "site.toml switchboard.library": "how the library is managed, on /systems/ when the switchboard is on (row PF5)",
     "site.toml method_loop": "an input: which project's loop.json /method/ draws (its code heads the band)",
     "site.toml hero_who": "a switch: the name and headline over the home's thesis (row S2)",

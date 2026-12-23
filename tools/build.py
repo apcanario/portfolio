@@ -856,19 +856,23 @@ def tile_shot(p, conf, viz=None):
             if wh else "")
 
 
-def systems_band(entries):
-    """The way into /systems/: one link, a strip of each system's own colours, its name under it from 768 px."""
-    if not entries:
+def systems_band(entries, site):
+    """The way into /systems/: one link, a strip of each system's own colours, its name under it from 768 px. With the
+    switchboard on (row PF10): its line, and the looks of the apps; without it, the token files."""
+    import switchboard
+    board = switchboard.conf(site)
+    shown = switchboard.strips() if board["on"] else [(name_of(e["p"]), e["facts"]["swatches"]) for e in entries]
+    if not shown:
         return ""
 
-    def strip(e):
-        c = e["facts"]["swatches"]
-        bars = "".join(f'<rect x="{i}" width="1" height="1" fill="{esc(x)}"/>' for i, x in enumerate(c))
-        return (f'<span class="system"><svg viewBox="0 0 {len(c)} 1" preserveAspectRatio="none" aria-hidden="true">'
-                f'{bars}</svg><span class="label">{esc(name_of(e["p"]))}</span></span>')
-    shown = [e for e in entries if e["facts"]["swatches"]]
-    return (f'<section class="band systems-band" id="systems"><h2>Systems <span class="r">{len(entries):02d}</span></h2>'
-            f'<a href="systems/"><span class="strips">{"".join(map(strip, shown))}</span>'
+    def strip(name, colours):
+        bars = "".join(f'<rect x="{i}" width="1" height="1" fill="{esc(x)}"/>' for i, x in enumerate(colours))
+        return (f'<span class="system"><svg viewBox="0 0 {len(colours)} 1" preserveAspectRatio="none" aria-hidden="true">'
+                f'{bars}</svg><span class="label">{esc(name)}</span></span>')
+    count = "" if board["on"] else f' <span class="r">{len(entries):02d}</span>'
+    line = f'<p class="line">{inline(board["line"])}</p>' if board["on"] and board["line"] else ""
+    return (f'<section class="band systems-band" id="systems"><h2>Systems{count}</h2>{line}'
+            f'<a href="systems/"><span class="strips">{"".join(strip(*s) for s in shown if s[1])}</span>'
             '<span class="go">Design systems</span></a></section>')
 
 
@@ -897,7 +901,7 @@ def lead_home(site, projects, topo, conf, entries):
         "lead": (f'<section class="band" id="leading"><h2>Work{count}</h2>'
                  '<ul class="projects leading">'
                  + "".join(project_row(p, site, shot=tile_shot(p, conf, viz)) for p in featured) + "</ul></section>") if featured else "",
-        "systems": systems_band(entries) if conf["systems"] else "",
+        "systems": systems_band(entries, site) if conf["systems"] else "",
         "quote": quote, "with_quote": " with-quote" if quote else "", "thesis": thesis,
         "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
         "small": f'<section class="band" id="more"><ul class="projects small">{small}</ul></section>' if small else "",

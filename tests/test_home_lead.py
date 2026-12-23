@@ -70,8 +70,7 @@ class Keys(unittest.TestCase):
             return build.method_page(site, build.load_projects(self.root / "content", site), viz)
 
     def test_the_repo_has_the_new_home(self):
-        """Row PF9: the site's own keys: every text of [home] on the page as written, no link to /systems/, no count of
-        the projects, and the case with no shot shows its drawing."""
+        """Row PF9: the site's own keys: every text of [home] on the page as written, no count of the projects, and the case with no shot shows its drawing."""
         site = build.load_toml(ROOT / "site.toml")
         projects = build.load_projects(ROOT / "content", site)
         page = build.home(site, projects, None)
@@ -80,8 +79,11 @@ class Keys(unittest.TestCase):
         for said in (h["small"], h["main"], h["opening"], *(n["label"] for n in h["numbers"])):
             self.assertIn(coverage.norm(build.esc(said)), text)
         self.assertEqual(h["layout"], "lead")
-        self.assertNotIn("systems", site["nav"])
-        self.assertNotIn("systems/", page[page.index("<main>"):])
+        self.assertEqual(site["nav"], ["method", "systems", "about", "cv"])
+        band = re.search(r'<section class="band systems-band".*?</section>', page, re.S).group(0)   # row PF10
+        self.assertIn(build.inline(site["switchboard"]["line"]), band)
+        self.assertEqual(re.findall(r'href="([^"]+)"', band), ["systems/"])
+        self.assertNotRegex(re.sub(r"<[^>]+>|&#x27;", " ", band), r"\d")
         self.assertNotRegex(page, r"\d\d / \d\d")
         self.assertEqual(re.findall(r'<li class="project" id="p-([\w-]+)">', page), site["featured"])
         tile = re.search(r'id="p-pipeline".*?</li>', page, re.S).group(0)
@@ -175,12 +177,13 @@ class Keys(unittest.TestCase):
 
     def test_systems(self):
         entry = {"p": {"id": "x", "case": {"name": "Named"}}, "facts": {"swatches": ["#112233", "#445566"]}}
-        page = self.draw(self.on, entries=[entry])
+        off = {**self.on, "switchboard": {"on": False}}   # row PF10: the band of the token files
+        page = self.draw(off, entries=[entry])
         band = re.search(r'<section class="band systems-band".*?</section>', page, re.S).group(0)
         self.assertEqual(re.findall(r'href="([^"]+)"', band), ["systems/"])
         self.assertEqual(re.findall(r'fill="([^"]+)"', band), ["#112233", "#445566"])
         self.assertNotIn("systems-band", self.draw(self.on, entries=[entry], systems=False))
-        self.assertNotIn("systems-band", self.draw(self.on), "no system, no band")
+        self.assertNotIn("systems-band", self.draw(off), "no system, no band")
 
     def test_pace_totals_and_method_in_both_orders(self):
         for key in ("pace", "totals", "method"):

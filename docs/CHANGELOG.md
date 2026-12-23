@@ -1,5 +1,25 @@
 # Portfolio: changelog
 
+## 2026-12-23 · Row PF10: the switchboard is on, with 13 looks (pull request open, not merged)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent looked at the page and used it as a design director.
+- Order: the page `/systems/` becomes the switchboard. Pedro: "the main attraction is the switchboard", a place where people "can see the same list of components in a neat sandbox grid and see the different themes live, with links to the apps that use them".
+- Built: the pin at the toolkit's `2e4ca1a`, with `ui/concepts/`; `[switchboard] on = true` and its key `line`; `systems` in `nav`; the home's Systems band; `tools/switchboard.py` and `design/switchboard.css` written again round the functions that the toolkit's board now has (two groups of switches, one part in all looks, the foundations of every look from the pin). The parts of row PF5 that did the same are gone (`dress`, `foundations`, `pieces`, the Node step of `fetch.py --ui`).
+- Two texts are drafts that wait for Pedro's yes: `[switchboard].line` and `.library`.
+- Weight: the first view of `/systems/` is about 75 kB gzip without fonts, of 150 allowed (303 kB raw). A look comes when its switch is touched.
+- A change of look, in a Chromium with no graphics card: 42 ms median and 86 ms at worst at 1440 px, 25 and 43 ms at 390 px. The first press on a look, which loads it from this machine: 94 to 218 ms at 1440 px (scifi alone is over 200), 35 to 80 ms at 390 px. On a phone four times slower with a mobile line: 121 ms median, 207 ms at worst, and 395 to 526 ms for the first press.
+- Pictures and the page as one file: `docs/plans/pf10/`. What the director found and what was done: `docs/plans/pf10/director.md`.
+- Changed tests. `test_switchboard`: 13 real looks in the place of nine made from ram; a look that did not load says so and can be asked for again (before: its own page opened); new tests for the groups, the links, the foundations, the width, one part in all looks, the place of the reader, an address with a part or a look. `test_home_lead`: the site has the Systems band and the link; the old band is drawn with the switchboard off. `test_systems`: the old pages are built with the switchboard off. `test_build`: the order of the headings is read without the `<template>` of the grid. `test_pages`: with no repo links the band stays for its link to `/systems/`. No test is skipped or removed without another in its place.
+- `tools/check.py`: the folds of a page are read without what is in a `<template>`, because a look has class names of its own.
+- Ruling: the band App of row PF5 stays under the library's text, with the screens of the case, because Pedro asked for "a screen showcase section". Cost if wrong: one call.
+- Ruling: the look `portfolio` has no case, so its link goes to the home. Cost if wrong: one line.
+- Ruling: "Records" of the toolkit's page, and its line under the playground systems, are left out: counts, and a text that is not Pedro's. Cost if wrong: one line each.
+- Ruling: a page of the switchboard may have `style=""` inside the shadow root, because the pinned drawings place their parts with it. Cost if wrong: one regular expression.
+- Ruling: `/systems/wado-ryu/` and `/systems/groovebox/` stay at their old addresses, with no link to them. Cost if wrong: one line.
+- Ruling: from 1700 px the page takes the whole width, the site's bar with it, on `/systems/` only. Cost if wrong: one line.
+- Ruling: from 1000 px the grid is at least 744 px high, so on a screen 800 px high its last row goes under the fold: in a lower tile the picture of a slider covers its number (fantasy). Cost if wrong: one number.
+- Not verified: a real phone, Safari and Firefox; a screen reader; the deploy; the live links of the apps, which this environment cannot reach.
+
 ## 2026-12-23 · Planning notes tidied (no change to the site)
 
 - `docs/RESEARCH.md` is gone; the format is in `docs/CONTRACT.md` and `docs/TONE.md`.

@@ -28,6 +28,13 @@ class Pages(unittest.TestCase):
             shutil.copytree(ROOT / d, cls.root / d)
         for f in ("site.toml", "sources.toml", "cv.toml"):
             shutil.copy(ROOT / f, cls.root / f)
+        # row PF10: these are the pages with the switchboard off, as they were
+        top = cls.root / "site.toml"
+        text = top.read_text(encoding="utf-8")
+        for on, off in (("[switchboard]\non = true", "[switchboard]\non = false"), ('"method", "systems", ', '"method", '), ("systems = true ", "systems = false ")):
+            assert text.count(on) == 1, on
+            text = text.replace(on, off)
+        top.write_text(text, encoding="utf-8")
         # a private project and a broken file get no page
         kept = next((cls.root / "content").glob("*/" + systems.FILE))
         shutil.copy(kept, cls.root / "content" / "brain" / systems.FILE)

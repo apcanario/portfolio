@@ -24,7 +24,8 @@
         // attributes alone: a new node here makes the browser work out the styles of the whole page again
         [...ways.children].forEach((item, i) => { const to = fronts[theme].ways[i]; item.hidden = !to; if (to) item.firstElementChild.href = to; });
         ways.ariaLabel = fronts[theme].app;
-        name.firstChild.data = fronts[theme].ways[0] ? fronts[theme].name : '\u00a0';
+        // an app with no public address (rcl) has its case alone: its name stays. A playground system has neither
+        name.firstChild.data = fronts[theme].ways.some(Boolean) ? fronts[theme].name : '\u00a0';
       }
       if (theme !== asked) return ready();
       // with a part in the address the board keeps the mode of the look that the page came with

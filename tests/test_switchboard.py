@@ -103,7 +103,11 @@ class Pages(Site):
         for name in self.looks:
             text = (self.top / name / "index.html").read_text(encoding="utf-8")
             ways = re.search(r'<ul class="links" id="ways"[^>]*>(.*?)</ul>', text)[1]
-            self.assertEqual("Live" in ways, name in self.apps, name)
+            # an app may have no public address (its case says so): then it has no Live link, and its case is there
+            case = self.board.looks[name].app.get("case")
+            live = build.load_toml(ROOT / "content" / case / "case.toml").get("links", {}).get("live") if case else True
+            self.assertEqual("Live" in ways, name in self.apps and bool(live), name)
+            self.assertEqual(">Case<" in ways, bool(case), name)
             self.assertEqual('id="app"' in text, name in self.apps and name != "portfolio", name)
             self.assertNotRegex(re.sub(r"<[^>]+>", " ", text), r"(?i)\binvented\b|new for the gallery")
 
@@ -257,6 +261,12 @@ class Browser(Site):
         self.look(page, "minimal")
         self.assertEqual(page.locator("#ways a:visible").count(), 0)
         self.assertEqual(self.errors, [])
+
+    def test_an_app_with_no_public_address_keeps_its_name_beside_its_case(self):
+        page = self.open()
+        self.look(page, "rcl")
+        self.assertEqual(page.inner_text("#of"), "rcl")
+        self.assertEqual(page.eval_on_selector_all("#ways li:not([hidden]) a", "a => a.map(x => x.getAttribute('href'))"), ["../work/brain/"])
 
     def test_the_mode_the_address_and_the_sheet(self):
         second = self.looks[1]

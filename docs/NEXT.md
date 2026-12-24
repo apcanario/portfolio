@@ -4,7 +4,7 @@ Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
 - The queue is `backlog/`. `python3 .agent/board.py next` shows what waits for Pedro.
-- The pull request of branch `restructure/CL` puts the instruments on `/systems/`; its merge deploys. All earlier pull requests of the restructure run are merged.
+- The pull request of branch `restructure/PIN-rcl` puts rcl, the tenth app look, on `/systems/`; its merge deploys.
 - A change of the guard files needs the label `guard-change` from a person.
 - Do not run `guard/ruleset.sh` for this repo: it stops the daily snapshot push of `site.yml` (row 104).
 - A value is changed in `design/tokens.json`, then `npm run tokens`; never in `design/tokens.css` or `theme.css` (step G4).

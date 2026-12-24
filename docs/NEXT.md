@@ -1,4 +1,4 @@
-NEXT: Pedro reads `docs/plans/stack/page.html` on his phone (`backlog/114-stack-...`: the new page `/stack/`) and says yes or what is wrong; then the pull request of branch `restructure/STACK` is merged, which deploys. The map on `/method/` (`backlog/114-method-2-...`) is on `main`. After that the folders of groovebox, rlx and wado-ryu go into their repos (`docs/plans/pf9b/README.md`).
+NEXT: the folders of groovebox, rstr, wado-ryu and the others are in their repos; `python3 .agent/board.py next` shows what waits for Pedro. `/stack/` (`backlog/114-stack-...`) and the map on `/method/` are online. When a repo changes what `/stack/` says, read `docs/plans/stack/README.md`, "When a number is old".
 Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, one fresh Opus 5.5 reviewer (docs/RUN.md)
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.

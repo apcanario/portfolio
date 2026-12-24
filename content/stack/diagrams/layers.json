@@ -1,7 +1,7 @@
 {
   "kind": "layers",
-  "caption": "An app, taken apart. On its first day the next app will have about 240 lines of code to make its own. The 4,000 or so under them come ready, and most of those are tools that nobody using the app ever sees.",
-  "source": "counted in an app that the template made, toolkit dfc03b6, 24 December 2026",
+  "caption": "An app, taken apart. fnt, the newest one, started with about 210 lines of code to make its own. The 4,000 or so under them came ready, and most of those are tools that nobody using the app ever sees.",
+  "source": "counted in fnt 61b02c5, the first commit from the template, 24 December 2026",
   "groups": [
     {"name": "Its own", "layers": [
       {"label": "Idea", "note": "what it's for"},

@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row 114, STACK-2: the facts of `/stack/` that got old on the same day (branch `restructure/STACK-2`)
+
+- Models: one Claude worker session of the restructure run, unattended, no agents.
+- Order: Pedro said yes to `/stack/`; it is online. Correct only facts that a merge of today changed, with no new claim and nothing in his voice.
+- Changed: who runs on the library, the engines and Vite; Copier (`fnt`, public, started from the template); the caption of the layers, which was a forecast and is now counted on the first commit of `fnt` (214 lines to make its own, 3,983 ready); Wado-Ryū Handbook (built with Vite, opens with no network, three outside packages and not four, 11.5 MB online and not 11.2, since its fonts and its offline worker are its own files now).
+- The ledger reads the newest `main` of each repo. Its script now also asks that `random.js` is one file in all apps that take it, that four apps build with Vite, and that `fnt` keeps each "every project".
+- Not changed: "In my next app, the orange part is what I'll work on", which is Pedro's.
+- `fnt` has no page here, so its name links nothing.
+
 ## 2026-12-24 · Row 114, STACK: a new page `/stack/`, what the products are made of (branch `restructure/STACK`)
 
 - Models: one Claude worker session of the restructure run, unattended; two fresh agents as readers that build software, three as readers that do not, one as a lead of a product team, one that read two pages of Microsoft.

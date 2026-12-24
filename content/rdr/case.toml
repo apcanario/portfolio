@@ -1,3 +1,4 @@
+# Texts of row PF9b of apcanario/portfolio, 24 Dec 2026: Pedro approved `why`, `[role].me`, `[outcome].learned` and the lines named there word for word.
 # Row T3g of apcanario/portfolio (11 Dec 2026): the new shape of portfolio/docs/CONTRACT.md, to portfolio/docs/TONE.md.
 # `why` and `[outcome].use` are Pedro's own words, dictated 11 Dec 2026, cleaned of voice-to-text noise and approved by him: no chat rewords either.
 # The folder as it stood before is docs/archive/2026-12-11-portfolio-before-t3g/.
@@ -10,20 +11,20 @@ why = "After making grv I found it a bit too tied to genre. I wanted something m
 summary = "A self-playing phone instrument with two sides: melody rings, and chords I write that glide."
 status = "live"
 started = 2026-12-08
-updated = 2026-12-11
+updated = 2026-12-24
 
 [links]
 live = "https://apcanario.github.io/rdr/"
 
 [role]
-me = "Direction and judgement: the model, the controls, the look, what was cut. Every sound judged by my ears, on my phone."
+me = "The idea came from similar apps that show the notes as blips on a radar. I liked that look and wanted to make it my own. The first versions sounded a bit like a theremin to me, so I thought of a trackpad that lets me play it like one. AI wrote the formulas, and I judged every sound by ear, on my phone."
 ai = "Claude Fable 5.2 for the first version, the research and the bloom side's design; Claude Sonnet 5.5 and Opus 5.5 chats and agents for later tasks, the bloom side built by six Opus agents in sequence."
 stack = "Plain JavaScript modules and the Web Audio API. No framework, no runtime dependency, no build step. Capacitor wraps it as an Android APK; GitHub Pages serves the same page."
 
 [outcome]
 result = "An instrument that plays itself on my phone: slow melodies from dots on turning rings, over chords that glide into each other. A second side plays chords I write."
 use = "Sometimes I just hit play and fiddle with a few settings. I've done 30 to 40 minute car trips where I set it and just listen. It's very relaxing, a smooth sequence of chord progressions that are non-linear."
-learned = "When a version looks better and sounds worse, the ear decides. Tests can prove the maths of a sound, never the sound. And the lesson of the last project became a rule here before it could repeat."
+learned = "Unlike grv, I wanted this app as small as possible, so it's light to load and easy to develop. New ideas kept coming, and I cut everything that wasn't necessary."
 
 [[stats]]
 value = "77 min"
@@ -48,7 +49,7 @@ source = "package.json: Capacitor only, as a dev dependency; README.md, How it i
 [[decisions]]
 title = "Understand it, don't copy it."
 key = true
-text = "I asked how a plugin I liked makes its melodies and chords. Research first, then the maths as formulas and rules, before any code. rdr shares no code, name, look or presets with it."
+text = "I asked how a plugin I liked makes its melodies and chords. Research first, then the maths as formulas and rules, before the engine was written. rdr shares no code, name, look or presets with it."
 
 [[decisions]]
 title = "Lean, as a rule."
@@ -58,7 +59,7 @@ text = "grv had grown too big. So before anything is added here: a new number in
 [[decisions]]
 title = "Engines with no memory."
 key = true
-text = "Melody, harmony and drum are each a function of settings and time. No memory, no sound, no screen. Every later feature landed beside the engines, not inside them."
+text = "Melody, harmony and drum are each a function of settings and time. No memory, no sound, no screen. The effects, the restyle and the touch pad left them alone. The bass note added 8 lines."
 
 [[decisions]]
 title = "Chords drive, the melody stays free."
@@ -67,7 +68,7 @@ text = "A chord only changes which notes a ring may play. Rings, dots, spread an
 
 [[changes]]
 title = "Shapes looked better and sounded worse."
-text = "The first engine put one dot on each ring. I asked for shapes: better to look at, more chaotic to hear. So I proposed a third model: a few rings, a dot or two on each, and one Spread control from clockwork to chimes. It replaced four controls."
+text = "The first engine put one dot on each ring. I asked for shapes: better to look at, more chaotic to hear. So I proposed another model: a few rings, a dot or two on each, and one Spread control from clockwork to chimes. It replaced four controls."
 
 [[changes]]
 title = "The status line had to go."
@@ -75,12 +76,12 @@ text = "A line under the rings said what was playing. It changed length as it pl
 
 [[changes]]
 title = "A flip side, two days later."
-text = "I wanted chord glides I could write myself, and asked for them as a second side, not a replacement. It's one button from the rings, on the same screen and the same sound engine. The rings stayed as they were."
+text = "I wanted chord glides I could write myself, and asked for them as a second side, not a replacement. One button cycles rings, pad and chords, on the same screen and the same sound engine. The rings stayed as they were."
 
 [shows]
 strategy = "Kept a new project lean by writing down why the last one was not."
 product = "Turned a reference plugin into its own instrument by understanding the maths, not copying the product."
-design = "Chose between versions by ear, and set the look in one brief."
+design = "Chose melody versions by ear, and picked the tablet layout from mockups before any build."
 ai = "Kept every sound decision with the only judge that can hear."
 planning = "A rule for what gets in, written before the app could grow."
 delivery = "From a question to an app on the phone, with its repo, in one night."
@@ -90,7 +91,7 @@ started_as = "A question about how a music plugin works"
 first_working = "27 minutes, a bench around the first engine"
 biggest_cut = "Shapes, and four controls replaced by one"
 memory = "Spec, history, changelog, an archive of every version"
-review = "None by a second model; tests for the maths, measurements for the sound engine"
+review = "Tests for the maths, measurements for the sound engine"
 judge = "npm test, a byte-identical archive replay"
 my_test = "Listening on my phone, with headphones"
 

@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row PIN-rcl: rcl on the switchboard, the tenth app look (branch `restructure/PIN-rcl`)
+
+- Models: one Claude worker session of the restructure run, unattended.
+- Order: the library has a tenth app look, so the site shows it.
+- Built: the pin at the toolkit's `e119476`. `/systems/` has rcl with its 12 parts and six instruments, among the apps; its case is `brain`. It has no public address, so it has a Case link alone. No text is new: the line of the look's `app.toml` is on no page.
+- The toolkit's page took ten apps into its bar; this site's frame has its own CSS, so the same went into `design/switchboard.css`: the apps fill two rows on a phone and the mode switch stands at the end of the row of the playground; small changes at 320 px, 720 to 799 px and 1000 to 1099 px, where a name did not fit its cell.
+- `templates/switchboard.js`: the name beside the title was shown only with a Live link. It is shown with any link, so rcl keeps its name.
+- Only the home (the Systems band has rcl's dots) and `/systems/` change. `/systems/wado-ryu/` and `/systems/groovebox/` are as before.
+- Weight of the first view of `/systems/`, gzip without fonts: 89.1 kB before, 89.4 kB now (the same count on both builds; fonts not in it). The look rcl, when its switch is touched: 16 kB and 60 kB of fonts.
+- Tests: one test asked a Live link for each app. It now asks it of each app with a public address, and a Case link of each app with a case. New: rcl keeps its name beside its one link.
+- Pictures: `docs/plans/pin-rcl/`.
+- Ruling: rcl has no key of its own (the toolkit's keys are 1 to 9). Cost if wrong: a change in the toolkit.
+- Not verified: a real phone, Safari and Firefox; how it sounds; a screen reader; the deploy; the live page.
+
 ## 2026-12-23 · Row CL: the instruments on /systems/, and this record brought up to date (branch `restructure/CL`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent looked at the page and used it.

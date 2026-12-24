@@ -1,3 +1,4 @@
+# Texts of row PF9b of apcanario/portfolio, 24 Dec 2026: Pedro approved `why`, `[role].me`, `[outcome].learned` and the lines named there word for word.
 # Row P1 of apcanario/esc (20 Dec 2026): the new shape of apcanario/portfolio docs/CONTRACT.md, to its docs/TONE.md.
 # `why` and `[outcome].use` are Pedro's own words (portfolio/why.md), cut and joined on his order of 20 Dec 2026, 21:48.
 # He read both on 20 Dec 2026, 22:04: "That's fine."
@@ -16,15 +17,14 @@ updated = 2026-12-24
 live = "https://apcanario.github.io/esc/"
 
 [role]
-me = "Direction and judgement: the purpose, the scope, the look, what was cut. Every sound and scene judged by me, on my phone."
+me = "I decided what it's for and what to leave out of it, and AI wrote the code. AI can't hear, though, so testing the sound was always going to be up to me and my phone."
 ai = "Claude Fable 5.2 for the research, the first four versions, the plans and the last melody work; a thin Claude Sonnet 5.5 chat with one Claude Opus 5.5 agent for each task in between; Gemini wrote two briefs for the melody."
 stack = "Plain JavaScript modules, the Web Audio API and Canvas 2D. No framework, no runtime dependency, no build step. Capacitor wraps it as an Android APK; GitHub Pages serves the same page."
 
 [outcome]
 result = "A handpan that plays itself on my phone over rain, birds, river, leaves or waves, with a pad to play along, four guided breathing cards and six scenes."
 use = "I do a lot of breath work, and I also try to use visualization techniques. If I have a screen on me, I look at abstract moving pictures so that I can refocus myself, or if I have something in my hands that I can fidget with, I use that."
-learned = "No model can hear, so the melody took three engines. What worked was describing how a player's two hands move. And research cut features before they were built: of the frequency ideas, only slow breathing stayed."
-next = "A release on the Play Store, free. It needs a signing key and a release build."
+learned = "All the tests had passed, but when I played it on my phone the melodies weren't what I wanted. So I took Claude's formulas to Gemini. It understood my references and gave Claude a new foundation, much closer to what I was trying to achieve. That opened my eyes to having more than one AI on the same project, for the breadth of opinions."
 
 [[stats]]
 value = "27"
@@ -37,9 +37,9 @@ label = "from the first question to a version that played"
 source = "docs/HISTORY.md, Numbers from part one: 14:27 to about 15:29, 20 Dec 2026"
 
 [[stats]]
-value = "73"
-label = "tests of the maths, and none that can hear"
-source = "docs/CHANGELOG.md, 0.27: npm test 73 of 73"
+value = "101"
+label = "tests of the maths, the design values and the shared parts"
+source = "npm test at 2bb4dfb, run on 24 Dec 2026: 101 of 101"
 
 [[stats]]
 value = "0"
@@ -54,7 +54,7 @@ text = "I asked for frequency therapy if it was proven. The research found mixed
 [[decisions]]
 title = "One breath clock."
 key = true
-text = "One clock drives the melody, the swell of the nature sounds, the scenes and the breathing guide. So breath work is the same engine with the guide on, not a second app inside the app."
+text = "One clock drives the melody, the scenes and the breathing guide. The nature recordings don't follow it. Only the synthesised waves do. So breath work is the same engine with the guide on, not a second app inside the app."
 
 [[decisions]]
 title = "No deep breath for panic."
@@ -68,15 +68,15 @@ text = "Free: no price, no ads, no purchases, no account, and nothing leaves the
 
 [[changes]]
 title = "It's not just the handpan."
-text = "About an hour and a half in, I said what it was for: an instant anxiety relief source, not just the handpan. A soundscape app became four things at once: sound for the ears, a pad for the hands, breathing, and scenes for the eyes."
+text = "About an hour and a half in, I asked for breathing exercises and a view where the controls disappear. A soundscape app became four things at once: sound for the ears, a pad for the hands, breathing, and scenes for the eyes."
 
 [[changes]]
 title = "A simple fix, not a circuit board."
 text = "The first Breathe offered five patterns, lengths and switches. Someone in panic needs a simple fix, not a circuit board. So Breathe now asks one question, What do you need?, and shows four cards. One tap starts one."
 
 [[changes]]
-title = "The melody took three tries."
-text = "On my phone the first melodies were too slow and not consistent. I took the problem to a second AI, twice, and brought back its briefs. The engine now plays as three hands on 16th notes: a left hand, a melody that answers, and two-hand strikes."
+title = "The melody got three hands."
+text = "An hour in, the pan already played itself. On my phone, though, the melodies were too slow and not consistent, so I took them to a second AI, twice, and brought back its briefs. The engine now plays as three hands on 16th notes: a left hand, a melody that answers, and two-hand strikes."
 
 [shows]
 strategy = "Named the purpose late and rebuilt the scope around it the same day."
@@ -91,7 +91,7 @@ started_as = "A research question about handpan music and frequency claims"
 first_working = "62 minutes, a first version that played"
 biggest_cut = "The frequency features; five breath patterns became four cards"
 memory = "Spec, history, changelog, notes, an archive of each version"
-review = "None by a second model; tests for the maths, a 60 s sound check for clicks"
+review = "A second AI helped with the melodies; tests for the maths, a 60 s sound check for clicks"
 judge = "npm test and the page check script"
 my_test = "Listening and looking on my phone"
 

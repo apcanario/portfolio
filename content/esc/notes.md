@@ -161,3 +161,6 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-24: ESC-2, the one repair: with a keyboard no key got out of See. A key brings the controls back now, and the focus is on the eye again (`test/front/cases.mjs`, "see: a keyboard gets out").
 - 2026-12-24: ESC-2, a fresh agent with a real browser found what frozen time could not: on the slide view a band sounded two times when a finger lifted late near its edge (`docs/archive/2026-12-24-esc-2/reader.md`). Repaired, with a check that holds it.
 - 2026-12-24: ESC-2, half a pixel: on the pan branch the pictures of 168 states differ at the rims of the fields, because the library places a field and the browser rounds, where esc moved it with a transform. Nobody sees it; the proof did.
+- 2026-12-24: ESC-3, Pedro said yes to the pan of the library the same day: a finger that slides plays the next field, and keys play. The notes of the app did not move: 4,078 of them are equal to the record of before (`npm run front -- --only run`).
+- 2026-12-24: ESC-3, one part did not fit the final form of the guides: the tenths of a slider are more for a slider, on the same element, and the form asks for a part with its own name. It was said, not bent (`docs/CHANGELOG.md`).
+

@@ -1,7 +1,7 @@
 {
   "kind": "loop",
   "caption": "How an esc chat works a task. The first four versions and the last melody work were one chat with no agents.",
-  "source": "docs/RUN.md, docs/HISTORY.md and docs/CHANGELOG.md, 20 Dec 2026",
+  "source": "docs/RUN.md, AGENTS.md, docs/HISTORY.md and docs/CHANGELOG.md, read at 070c8f4 on 24 Dec 2026",
   "roles": [
     {
       "who": "Me",
@@ -21,7 +21,7 @@
     },
     {
       "who": "Deploy",
-      "job": "A push publishes the page and builds the APK"
+      "job": "A merge to main publishes the page and builds the APK"
     }
   ]
 }

@@ -13,7 +13,8 @@
 - Decided: only tools that are in use. The idea page and the three directions of the template are not on the page: no project has used them yet.
 - Rejected: two numbers that a builder found wrong or unfair, "4 → 1" (three copies are live) and "21.7 kB → 8 kB" (a dialog against a library). `docs/plans/stack/readers.md` has the rest.
 - Also in this pull request, as a commit of its own: on About, "I've been part of many product releases at Jscrambler, Critical TechWorks and Infios.", approved by Pedro word for word, at the end of the first paragraph, after the sentence on the design team and product strategy.
-- Tests changed, each said here: `test_coverage` and `test_theme` count as projects the folders that have a case or facts; `test_systems` lets `/stack/` link `/systems/`; `test_theme` knows that `/stack/` has a terrain; `test_viz` knows nine kinds. New: `tests/test_stack.py`.
+- Tests changed, each said here: `test_coverage` and `test_theme` count as projects the folders that have a case or facts; `test_systems` lets `/stack/` link `/systems/`; `test_theme` knows that `/stack/` has a terrain; `test_viz` knows nine kinds; `test_build` leaves the map out as it does the one of `/method/`. New: `tests/test_stack.py`.
+- Repaired, not of this page: `test_a_changed_sentence_in_a_project_does_not_stop_the_build` was red on `main` since the new folder of rlx is in its project: it asked that the folder is still another one. It changes a sentence of such a folder now, so all three are still a change.
 - Found, not repaired: a note of `/method/` whose project is left out by `tools/gate.py` stops the whole build (`method_page`).
 - Not checked: a real phone, Safari and Firefox; the facts of Astro and Eleventy beyond the toolkit's plan.
 

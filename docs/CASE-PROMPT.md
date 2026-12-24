@@ -38,7 +38,7 @@ One prompt creates or refreshes a project's `portfolio/` folder, so every projec
        calls with their text, inside about 300 words for the whole brief: keep them short. Then two or three changes of
        course, chosen because they changed the product: each a title and one or two sentences, at most 65 words,
        that end in what changed. A lesson about the build process itself (a loosened test, a late merge, a branch
-       rule) is not a change of course: list it in the reply for /method/'s What the process learned.
+       rule) is not a change of course, and it goes on no page: list it in the reply.
     4. [outcome]: result, what it does for me now, at most 35 words; learned, what I took from it about the subject
        or about building with AI, at most 50 words; next, a thing not yet done, said once, as a plan. use is my own
        line on how I use it: leave it out unless I gave it to you, word for word.
@@ -46,8 +46,8 @@ One prompt creates or refreshes a project's `portfolio/` folder, so every projec
        in portfolio/ updates it in the same commit; a decision worth telling goes into portfolio/notes.md."
        If the repo's checks list its shipped files, add portfolio/ to what they leave out, and run them.
     6. Fetch and rebase before the push. Commit portfolio/ and the process line, push.
-    7. Reply with: what changed in the story, the four calls and the changes of course, the process lessons for
-       /method/, anything the record could not support, and what only Pedro can write or confirm (use, and any
+    7. Reply with: what changed in the story, the four calls and the changes of course, the process lessons,
+       anything the record could not support, and what only Pedro can write or confirm (use, and any
        line in his voice).
 
 The portfolio repo's daily fetch picks the folder up. `python3 tools/check.py content/<id>` there is the judge of the shape (its warnings name what is over a limit or off the tone); Pedro is the judge of the story.

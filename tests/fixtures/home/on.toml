@@ -1,9 +1,8 @@
-# Fixture (row PF4): every key of the new home and method at its new value. tests/_home.py puts these in the place of
+# Fixture (row PF4): every key of the new home at its new value. tests/_home.py puts these in the place of
 # the same keys of site.toml. The main line and the opening are placeholders: the words come later, from Pedro.
 nav = ["method", "systems", "about", "cv"]
 featured = ["pipeline", "brain", "groovebox"]
 order = ["academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]
-method_figure = "pipeline"
 
 [home]
 layout = "lead"

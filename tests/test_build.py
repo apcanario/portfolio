@@ -377,7 +377,7 @@ class C1Fixes(TempDir):
         p = {"number": 2, "total": 9}
         self.assertEqual([build.number(p), build.number({**p, "total": 0})], ["02 / 09", "02"])   # `counts` (row PF9)
         for p in projects:
-            if p["page"]:
+            if p["page"] and p["href"].startswith("work/"):   # row 113: the method case has no page of its own
                 for rel in ("index.html", "deep/index.html"):
                     page = (self.tmp / "s" / "work" / p["id"] / rel).read_text(encoding="utf-8")
                     self.assertIn(f'<span class="n">{build.number(p)}</span>', page)

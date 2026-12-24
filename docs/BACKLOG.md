@@ -314,6 +314,21 @@ https://github.com/apcanario/portfolio/tree/restructure/PF9b/docs/plans/pf9b
 You see: each sentence that you have not read, with the old one and the reason
 Minutes: 15
 
+### 113-method-method-is-one-story-the-pipeline-s-approv · METHOD: /method/ is one story, the pipeline's approved texts; the lists and the page of beliefs go (M · needs Pedro)
+
+Row of the restructure run (24 Dec 2026). Pedro, 24 December: the page of method is the pipeline, one story, with no list of lessons, habits or beliefs; what is worth keeping of the beliefs stands as a few notes beside the story.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page page.html, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/METHOD/docs/plans/method
+```
+You see: a picture of the whole new page, the three notes with their sources, and what went out
+Minutes: 10
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)
@@ -321,10 +336,6 @@ Minutes: 15
 **R-T3 A fresh review of T3a to T3g and T4.** One fresh Opus 5.5 reviewer that saw none of the writing reads each folder against its repo's record, `docs/TONE.md` and `docs/CONTRACT.md`, and T4's test changes against `docs/RUN.md` ("tests stay lean"). Known before it starts, from the T3a and T3b review of 11 Dec (`apcanario/groovebox`, `docs/archive/2026-12-11-t3a-t3b-review.md`): groovebox's and rstr's `case.md` share the sentence "I designed with the most capable model", and their `[role].me` open alike (TONE rule 8). Done when: its findings are listed for Pedro, a fix in a project repo waits for his word, and the browser tests and `verify.py` pass on the seven new pages.
 
 Section: Queue › Bundle 23 · R-T3, the review of the seven rewritten folders (after Pedro's look; one chat, this repo, read only in the project repos unless he says)
-
-### 105-a-changed-quote-in-one-project-must-not-stop-the · A changed quote in one project must not stop the whole deploy (S)
-
-On 22 Dec 2026 a new sentence in wado-ryu's case.toml stopped the build of the whole site: tools/build.py raises an error when a habit is not word for word in its source. Rule 5 of README.md says that a project that fails keeps its last good snapshot and the others still update.
 
 ### 109-method-counts-the-projects-in-two-places-and-ped · /method/ counts the projects in two places, and Pedro does not want them counted (S)
 
@@ -588,6 +599,12 @@ Row of the restructure run (22 Dec 2026). The key: [switchboard] in site.toml.
 ### 106-pf4-the-home-in-a-new-order-behind-keys · PF4: the home in a new order, behind keys (M · closed 2026-12-22)
 
 Row of the restructure run (22 Dec 2026). Structure only: the main line, the opening and the case pipeline come later, from Pedro. The keys: site.toml, nav, method_figure and [home].
+
+### 105-a-changed-quote-in-one-project-must-not-stop-the · A changed quote in one project must not stop the whole deploy (S · closed 2026-12-24)
+
+On 22 Dec 2026 a new sentence in wado-ryu's case.toml stopped the build of the whole site: tools/build.py raises an error when a habit is not word for word in its source. Rule 5 of README.md says that a project that fails keeps its last good snapshot and the others still update.
+
+Closed by row 113 (24 Dec 2026): the habits and the lessons are gone, so no page quotes a project's folder under a check. `tests/test_pages.py`, `test_a_changed_sentence_in_a_project_does_not_stop_the_build`, builds the site with the three folders of `docs/plans/pf9b/` whose sentences changed.
 
 ### 101-x8-word-in-site-toml-s-thesis-marks-the-orange-w · X8 word in site.toml's thesis marks the orange word
 

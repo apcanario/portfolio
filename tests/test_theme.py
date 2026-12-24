@@ -202,10 +202,10 @@ def built_site():
 
 def terrain_pages(pages):
     """The pages that carry a terrain: the home and each case's deep page (PLAN §6; row R3 keeps the brief to its length
-    limits, so its terrain is the deep page's). Row S4 (13 Dec 2026): /about/, /beliefs/ and /cv/ carry their own
+    limits, so its terrain is the deep page's). Row S4 (13 Dec 2026): /about/ and /cv/ carry their own
     (build.page_terrain). The briefs and /method/ have none."""
-    return {k: v for k, v in pages.items() if k == "index.html" or (k.startswith("work/") and "/deep/" in k)
-            or k in ("about/index.html", "beliefs/index.html", "cv/index.html")}
+    return {k: v for k, v in pages.items() if (k == "index.html" or (k.startswith("work/") and "/deep/" in k)
+            or k in ("about/index.html", "cv/index.html")) and 'http-equiv="refresh"' not in v}   # row 113: not an address that moved
 
 
 def built_ids():
@@ -516,7 +516,7 @@ class Uses(unittest.TestCase):
                 self.assertEqual(rest.strip(), "", f"{name}: something besides the drawing in a terrain band")
             for hero in re.findall(r'<section class="band hero[^"]*">(.*?)</section>', text, re.S):
                 self.assertNotIn("topo", hero, name)
-            self.assertEqual(text.count('class="terrain"'), 1 if name in terrain_pages({name: ""}) else 0, name)
+            self.assertEqual(text.count('class="terrain"'), 1 if name in terrain_pages({name: text}) else 0, name)
 
     def test_no_orange_on_orange(self):
         """An orange word or number (.hi, .value, .fig-n, em in a headline) inside .block is covered by the .block

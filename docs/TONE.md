@@ -20,7 +20,7 @@ A portfolio of experiments by someone who knew what he was looking for and made 
 4. **A change of course is welcome; a verdict is not.** Something that went wrong is told in one or two sentences that end in what he changed. No labels on decisions. Two or three changes of course a case, chosen because they changed the product.
 5. **Say how it is known, not what is unmeasured.** "I use it" is evidence for a tool built for one person. A thing not yet done is said once, under what is next, as a plan.
 6. **Nothing invented.** Every number, date and quote still comes from the project's record. Tone changes what is chosen and how it is said, never the facts. A line about use is Pedro's own or it is not written.
-7. **The reader is not in the repo.** No row codes, no file names, no "the record", no process words. Build-process detail (a loosened test, a late merge, a branch rule) belongs on `/method/`, as a lesson about the process, or nowhere.
+7. **The reader is not in the repo.** No row codes, no file names, no "the record", no process words. Build-process detail (a loosened test, a late merge, a branch rule) belongs nowhere on the site (until 24 Dec 2026 it went to `/method/`, as a lesson about the process; Pedro took that list out, row 113).
 8. **No template.** No two cases open or close the same way (as NARRATIVE rule 5).
 
 ## Words that do not appear on a page

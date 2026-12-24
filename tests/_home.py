@@ -1,5 +1,5 @@
 """The site with every key of row PF4 on: a copy of what the build reads, site.toml with the keys of
-fixtures/home/on.toml in the place of its own, and the fixture case `pipeline`.
+fixtures/home/on.toml in the place of its own and without its [method], and the fixture case `pipeline`.
 
     python3 tests/_home.py <folder> [--quick]     builds it into <folder> (for npm run verify and for pictures)
 """
@@ -14,7 +14,13 @@ FIX = ROOT / "tests" / "fixtures" / "home"
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 
-KEYS = ("nav", "featured", "order", "method_figure", "counts")
+KEYS = ("nav", "featured", "order", "counts")
+
+
+def no_method(text):
+    """site.toml without [method], its parts and its notes (row 113): the site then has no /method/, and the case that
+    table names is a case like the others, with its two pages."""
+    return re.sub(r"(?ms)^\[\[?method(?:\.\w+)?\]\]?\n.*?(?=^\[(?!\[?method)|\Z)", "", text)
 
 
 def on_site(text, edit=None, keys="on.toml"):
@@ -25,6 +31,7 @@ def on_site(text, edit=None, keys="on.toml"):
     for k in KEYS:
         text = re.sub(rf"(?m)^{k} = .*\n", "", text)
     text = re.sub(r"(?ms)^\[home\]\n.*?(?=^\[|\Z)", "", text)
+    text = no_method(text)
     return top + text + "\n[home]\n" + table
 
 
@@ -32,16 +39,13 @@ def off_site(text):
     return on_site(text, keys="off.toml")
 
 
-def make_root(tmp, edit=None, pipeline=True, six=True):
+def make_root(tmp, edit=None, pipeline=True):
     root = pathlib.Path(tmp) / "repo"
     for d in ("content", "templates", "design"):
         shutil.copytree(ROOT / d, root / d)
     for f in ("cv.toml", "sources.toml"):
         shutil.copyfile(ROOT / f, root / f)
     text = on_site((ROOT / "site.toml").read_text(encoding="utf-8"), edit)
-    if six:   # the lessons band with six of today's lessons
-        head, body, tail = re.search(r"(?sm)\A(.*?^lessons = \[\n)(.*?)(^\]\n.*)\Z", text).groups()
-        text = head + "".join(body.splitlines(True)[:6]) + tail
     (root / "site.toml").write_text(text, encoding="utf-8")
     if pipeline:
         shutil.rmtree(root / "content" / "pipeline", ignore_errors=True)

@@ -45,7 +45,7 @@ Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/w
 4. **What changed along the way**: the two or three `[[changes]]`, each its title and its `text`.
 5. **What I took from it**: `[outcome].learned`, then `[outcome].next` under its own label, Next.
 
-A part the case has nothing for is left off the page and its contents. The tab bar is repeated at the foot, above the pager. Build-process lessons (a loosened test, a late merge, a branch rule) are not on a case page: they go to `/method/`, What the process learned (`[[lessons]]` in `site.toml`, row T2d), or nowhere.
+A part the case has nothing for is left off the page and its contents. The tab bar is repeated at the foot, above the pager. Build-process lessons (a loosened test, a late merge, a branch rule) are not on a case page, and since row 113 (24 Dec 2026) on no page: the list What the process learned of `/method/` is gone.
 
 Fields above a limit make `tools/check.py` warn and never fail: a fetched folder over a limit still publishes. The limits were raised once, on 23 Dec 2026 (row PF9): the shorter ones cut Pedro's sentences until they sounded like a machine. A word is counted as `tools/check.py` counts it (a run of letters, digits, apostrophes and hyphens, so "1,500" and "3.5" are two).
 
@@ -61,7 +61,11 @@ A project whose repos are private cannot be fetched (the workflow has no token).
 
 ## The lead figure (row P2, 12 Dec 2026)
 
-`lead_figure = "<name>"` in `case.toml` names a file of `diagrams/`. On the deep page that diagram shows open in How it was built, in the loop's place, and the loop folds under it. For a case where the structure is the work: a system's architecture. Without the key the loop leads, as before. `tools/check.py` fails a name with no file. Row PF4: `method_figure` in `site.toml` names a case whose lead figure takes the loop's place on `/method/`. A case with no shot shows this figure on its large tile of the home (row PF9). `show_started = false` leaves the line "Started" out of the record on the deep page (row PF9); without the key it is there. Row P3: the brief of such a case shows the same diagram in its own cell after the shots, with 130 words more than the 300 for its labels and caption, and a height limit of 900 px at 412.
+`lead_figure = "<name>"` in `case.toml` names a file of `diagrams/`. On the deep page that diagram shows open in How it was built, in the loop's place, and the loop folds under it. For a case where the structure is the work: a system's architecture. Without the key the loop leads, as before. `tools/check.py` fails a name with no file. A case with no shot shows this figure on its large tile of the home (row PF9). `show_started = false` leaves the line "Started" out of the record on the deep page (row PF9); without the key it is there. Row P3: the brief of such a case shows the same diagram in its own cell after the shots, with 130 words more than the 300 for its labels and caption, and a height limit of 900 px at 412.
+
+## The case of `/method/` (row 113, 24 Dec 2026)
+
+`[method] case = "<id>"` in `site.toml` names one case whose texts are the page `/method/`. That case has no brief and no deep page: `/work/<id>/` and `/work/<id>/deep/` send the browser to `/method/`, and so does each address of `moved`. The table gives the order and holds no text: `opening` and each entry of a part's `body` name a field of the folder, a sentence of a field, a paragraph of `case.md`, a call or a change (with `fold`: closed until a tap), an early result or a diagram (`tools/build.py`, `method_item`). What no entry names is on no page; `tools/coverage.py` lists it. `[[method.note]]`: at most five notes, each a `text`, the project it is `from` and the entry it stands `beside`. A project's folder is not quoted on `/method/` under a check: a sentence that changes in a folder stops no build. Without the table the site has no `/method/`.
 
 ## The four texts, and Early results (row PF9, 23 Dec 2026)
 
@@ -128,7 +132,7 @@ Both are optional, and a case that has neither is as it was. `content/pipeline/`
     [shows]                     # optional; the home's method tiles read it
     strategy = "..."
 
-    [method]                    # this project's column of the method page's table (row M1)
+    [method]                    # optional since row 113 (24 Dec 2026): the table of /method/ is gone; shown on no page
     started_as = "..."
     first_working = "..."
     biggest_cut = "..."

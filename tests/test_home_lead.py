@@ -1,4 +1,4 @@
-"""Row PF4: the home in its new order, the bar's list, a case's lead figure on /method/, and the story bank. Each key of
+"""Row PF4: the home in its new order, the bar's list, and the story bank. Each key of
 site.toml is off in the repo; here each one is turned on with tests/fixtures/home (tests/_home.py), whose case
 `pipeline`, main line and opening are placeholders. The browser class runs with BROWSER_TESTS=1."""
 import contextlib
@@ -43,7 +43,7 @@ def order_of(html, *marks):
 
 
 class Keys(unittest.TestCase):
-    """Each key alone: the home and the method page drawn from data in memory, with no terrain."""
+    """Each key alone: the home drawn from data in memory, with no terrain."""
 
     @classmethod
     def setUpClass(cls):
@@ -62,12 +62,6 @@ class Keys(unittest.TestCase):
         self.said = io.StringIO()
         with contextlib.redirect_stderr(self.said):
             return build.home(site, projects, None, entries)
-
-    def method(self, **top):
-        site = {**self.today, **top}
-        self.said = io.StringIO()
-        with contextlib.redirect_stderr(self.said):
-            return build.method_page(site, build.load_projects(self.root / "content", site), viz)
 
     def test_the_repo_has_the_new_home(self):
         """Row PF9: the site's own keys: every text of [home] on the page as written, no count of the projects, and the case with no shot shows its drawing."""
@@ -93,17 +87,18 @@ class Keys(unittest.TestCase):
     def test_the_old_home_has_every_key_at_its_default(self):
         self.assertEqual(self.today["home"], build.HOME)
         self.assertEqual(tuple(self.today["nav"]), build.NAV_TODAY)
-        self.assertEqual(self.today["method_figure"], "")
         self.assertFalse(build.wants_lead_css(self.today))
 
     def test_no_key_is_the_same_as_the_defaults(self):
-        bare = {k: v for k, v in self.today.items() if k not in ("home", "nav", "method_figure")}
+        bare = {k: v for k, v in self.today.items() if k not in ("home", "nav")}
         self.assertEqual(self.draw(bare), self.draw(self.today))
         self.assertEqual(build.nav_of(bare, True), build.nav_of(self.today, True))
 
     def test_nav(self):
-        self.assertEqual([w for _, w in build.nav_of(self.on, True)], ["Method", "Systems", "About", "CV"])
-        self.assertEqual([w for _, w in build.nav_of(self.on, False)], ["Method", "About", "CV"], "no /systems/, no link")
+        with_method = {**self.on, "method": {"case": "pipeline"}}
+        self.assertEqual([w for _, w in build.nav_of(with_method, True)], ["Method", "Systems", "About", "CV"])
+        self.assertEqual([w for _, w in build.nav_of(with_method, False)], ["Method", "About", "CV"], "no /systems/, no link")
+        self.assertEqual([w for _, w in build.nav_of(self.on, True)], ["Systems", "About", "CV"], "no [method], no /method/, no link")
         with self.assertRaises(SystemExit):
             build.nav_of({"nav": ["blog"]}, True)
 
@@ -197,17 +192,6 @@ class Keys(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.draw(self.today, **bad)
 
-    def test_method_figure(self):
-        page = self.method(method_figure="pipeline")
-        band = re.search(r'<section class="band case-figure".*?</section>', page, re.S).group(0)
-        self.assertIn('id="fig-stages"', band)
-        links = re.search(r'<ul class="links">.*?</ul>', band).group(0)
-        self.assertIn("../work/pipeline/", links)
-        self.assertNotIn('id="loop"', page)
-        self.assertIn('id="loop"', self.method())
-        self.assertIn('id="loop"', self.method(method_figure="academy"), "a case with no lead figure: the loop stays")
-        self.assertIn("method_figure", self.said.getvalue())
-
     def test_rows_of_tiles(self):
         self.assertEqual(build.tile_rows(7, 4), [4, 3])
         self.assertEqual(build.tile_rows(7, 3), [3, 2, 2])
@@ -244,10 +228,9 @@ class Built(unittest.TestCase):
 
     def test_every_text_node_is_accounted_for(self):
         ui = {coverage.norm(s) for s in build.UI} | {coverage.norm(w) for w in viz.UI_WORDS}
-        ui |= {coverage.norm(build.label_of(k)) for k in build.METHOD_KEYS}
         ui.add(coverage.norm(build.initials(build.load_toml(self.root / "site.toml")["title"])))
         text = corpus(self.root, [d.name for d in (self.root / "content").iterdir() if d.is_dir()])
-        for path in ("", "method/"):
+        for path in ("",):
             p = Texts()
             p.feed(read(self.out, path))
             self.assertEqual([n for _, n in p.out if not allowed(n, text, ui)], [], path)
@@ -255,11 +238,6 @@ class Built(unittest.TestCase):
     def test_every_field_of_site_toml_is_shown_or_has_its_reason(self):
         rows = coverage.site_rows(self.root, self.out)
         self.assertEqual([r for r in rows if r[2] == "MISSING"], [])
-
-    def test_the_beliefs_page_stays_and_about_links_it(self):
-        self.assertTrue((self.out / "beliefs" / "index.html").is_file())
-        self.assertNotIn("beliefs/", re.search(r'<nav class="bar-nav".*?</nav>', read(self.out)).group(0))
-        self.assertIn('href="../beliefs/"', read(self.out, "about/"))
 
     def test_the_built_site_and_the_fixture_case_pass_the_checks(self):
         self.assertEqual(check.check_site(self.out, root=ROOT).errors(), [])
@@ -325,7 +303,7 @@ MEASURE = """() => {
 
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Responsive(unittest.TestCase):
-    """The home and /method/ with every key on, at six widths; and the home with the longest figures and shortest labels."""
+    """The home with every key on, at six widths (the real /method/: tests/test_pages.py); and the home with the longest figures and shortest labels."""
 
     @classmethod
     def setUpClass(cls):
@@ -341,7 +319,7 @@ class Responsive(unittest.TestCase):
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=CHROME)
             page = browser.new_page(reduced_motion="reduce")
-            for path in ("", "method/"):
+            for path in ("",):
                 page.goto(f"http://127.0.0.1:{server.server_port}/{path}")
                 page.evaluate("document.fonts.ready")
                 for w in WIDTHS:

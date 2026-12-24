@@ -42,7 +42,7 @@ ROLE_KEPT = ("row T2e (P-deep-words): a page shows [role].me; the loop's names s
 NOT_SHOWN = {
     "accent": "PLAN §6: projects are told apart by code and number, not by a colour of their own",
     "stats[].source": "CONTRACT: required for the record, not shown",
-    "method.*": "shown on /method/, in the side-by-side table (row M1), not on the case page",
+    "method.*": "row 113: the table of the projects side by side is gone; a folder may keep [method], shown on no page",
     "cleared.people": "an input of the publishing check (PLAN §4), not content",
     "private": "row P1: an input of the publishing check: the repos are private, so no live link is asked for",
     "show_started": "row PF9: a switch: whether the deep page says when the case started",
@@ -59,7 +59,7 @@ NOT_SHOWN = {
     "decisions[].verdict": "row T2a: no verdict on a page (docs/TONE.md)",
     "decisions[].evidence": "row T2a: a call is a title and one text; its evidence stays in the repo",
     "decisions[].tradeoff": "row T2a: a call is a title and one text",
-    "decisions[].insight": "row T2a: a call is a title and one text; lessons go to /method/ ([[lessons]])",
+    "decisions[].insight": "row T2a: a call is a title and one text",
     "decisions[].what": "row T2a: a call is a title and one text",
     "decisions[].section": "row T2a: no page uses it",
     "timeline[].*": "row T2b: the deep page is five parts, with no timeline",
@@ -117,7 +117,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         # stack: [tag, id, hides] (hides: the element hides what is inside it from every reader)
         self.stack, self.text, self.by_id, self.hrefs, self.srcs, self.ids = [], [], {}, set(), set(), set()
-        self.froms = set()   # data-from: the source path of a habit, kept in the link's attributes
+        self.froms = set()   # data-from: the project of a note of /method/, kept in the link's attributes
         self.skip = 0
         self.unreachable = []
         # the drawings (row R6): each svg.viz as {"texts": its <text> labels in order}
@@ -405,12 +405,90 @@ def rows_for(folder, site_dir):
     return rows
 
 
+METHOD_OUT = "row 113: no entry of site.toml [method] names it, so it is on no page (the story says it once)"
+METHOD_INPUT = "row 113: /method/ is the story alone: no record, no dates, no status, no kind"
+
+
+def method_named(site):
+    """What site.toml [method] names of its case: {field path or "case.md N" or "diagrams/<name>": the entry}."""
+    conf = site.get("method", {})
+    said = ([conf["opening"]] if conf.get("opening") else []) + [e for p in conf.get("part", []) for e in p.get("body", [])]
+    named = {}
+    for e in said:
+        how, path, para, sentence = build.METHOD_ITEM.fullmatch(e.strip()).groups()
+        named[f"diagrams/{path}" if how in ("figure", "drawing") else f"case.md {para}" if path == "case.md" else path] = e
+    for p in conf.get("part", []):
+        if "title" in p:
+            named[p["title"]] = "title"
+    return named
+
+
+def method_rows(folder, site_dir, site):
+    """The fields of the case whose texts are /method/ (row 113): what an entry of site.toml [method] names is on
+    /method/, word for word, or MISSING; what no entry names is `not shown`. The case has no page of its own."""
+    pid = folder.name
+    pg = page_of(site_dir / "method" / "index.html")
+    case = tomllib.loads((folder / "case.toml").read_text(encoding="utf-8"))
+    named = method_named(site)
+    rows = []
+
+    def said(path):
+        """The entry that names this leaf: itself, or a table it is in (decisions[2] for decisions[2].text)."""
+        while path:
+            if path in named:
+                return named[path]
+            path = re.sub(r"(?:\.\w+|\[\d+\])$", "", path) if re.search(r"[.\[]", path) else ""
+        return None
+
+    for path, value in walk(case, ""):
+        entry = said(path)
+        if re.fullmatch(r"links\.\w+", path):
+            rows.append((pid, path, "shown" if value in pg.hrefs else "MISSING", "method/ href"))
+        elif entry and isinstance(value, bool):
+            rows.append((pid, path, "not shown", "a switch, not content"))
+        elif entry:
+            texts = value if isinstance(value, list) else [value]
+            m = re.search(r" sentence (\d+)$", entry)
+            if m:
+                texts = [build.sentences(value)[int(m.group(1)) - 1]]
+            found = f"fig-{value}" in pg.ids if path.endswith(".figure") else all(plain(str(v)) in pg.all() for v in texts)
+            rows.append((pid, path, "shown" if found else "MISSING", f"method/ ({entry})"))
+        else:
+            why = reason(path) if reason(path) and pattern(path) not in ("summary",) else None
+            rows.append((pid, path, "not shown", why or (METHOD_INPUT if isinstance(value, bool) or hasattr(value, "isoformat")
+                                                         or path in ("id", "kind", "status") else METHOD_OUT)))
+    proj = {"id": pid, "dir": folder, "case": case, "md": build.clean((folder / "case.md").read_text(encoding="utf-8"))
+            if (folder / "case.md").exists() else ""}
+    for n, text in enumerate(build.md_paragraphs(proj), 1):
+        if f"case.md {n}" in named:
+            rows.append((pid, f"case.md {n}", "shown" if plain(text) in pg.all() else "MISSING", "method/"))
+        else:
+            rows.append((pid, f"case.md {n}", "not shown", METHOD_OUT))
+    for f in sorted((folder / "diagrams").glob("*.json")) if (folder / "diagrams").is_dir() else []:
+        data = json.loads(f.read_text(encoding="utf-8"))
+        entry = named.get(f"diagrams/{f.stem}") or next((e for p, e in named.items() if build.field(case, p) and isinstance(build.field(case, p), dict) and build.field(case, p).get("figure") == f.stem), None)
+        if not entry:
+            rows.append((pid, f"diagrams/{f.name}", "not shown", METHOD_OUT))
+            continue
+        ok = f"fig-{f.stem}" in pg.ids and (entry.startswith("drawing ") or norm(data.get("caption", "")) in pg.of(f"fig-{f.stem}"))
+        rows.append((pid, f"diagrams/{f.name}", "shown" if ok else "MISSING", f"method/ fig-{f.stem}"))
+        if data.get("kind") == "loop":
+            rows.append((pid, f"diagrams/{f.name} roles[].job", "not shown", NOT_SHOWN["loop jobs"]))
+    if (folder / "facts.json").exists():
+        for k in json.loads((folder / "facts.json").read_text(encoding="utf-8")):
+            rows.append((pid, f"facts.{k}", "not shown", reason(f"facts.{k}") or METHOD_INPUT))
+    if (folder / "notes.md").exists():
+        rows.append((pid, "notes.md", "not shown", NOT_SHOWN["notes.md"]))
+    return rows
+
+
 def coverage(root=ROOT, site_dir=None):
     root = pathlib.Path(root)
     site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
+    site = tomllib.loads((root / "site.toml").read_text(encoding="utf-8"))
     rows = []
     for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
-        rows += rows_for(folder, site_dir)
+        rows += method_rows(folder, site_dir, site) if folder.name == build.method_id(site) else rows_for(folder, site_dir)
     return rows
 
 
@@ -643,7 +721,7 @@ def brief_words(root=ROOT, site_dir=None):
     out = {}
     for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
         f = site_dir / "work" / folder.name / "index.html"
-        if f.exists():
+        if f.exists() and 'http-equiv="refresh"' not in f.read_text(encoding="utf-8"):   # row 113: a moved address is no brief
             out[folder.name] = sheet_words(f.read_text(encoding="utf-8"), ui)[0]
     return out
 
@@ -657,7 +735,6 @@ SITE_NOT_SHOWN = {
     "site.toml featured": "an input: which projects the home lists (build.display_order)",
     "site.toml counts": "a switch: whether a project's number says how many projects there are (row PF9)",
     "site.toml nav": "a switch: which pages the bar links, in order (row PF4)",
-    "site.toml method_figure": "an input: which case's lead figure takes the loop's place on /method/ (row PF4)",
     "site.toml home.layout": "a switch: the order of the home (row PF4)",
     "site.toml home.systems": "a switch: whether the home has the Systems band",
     "site.toml home.pace": "a switch: whether the home has the Pace band",
@@ -668,7 +745,13 @@ SITE_NOT_SHOWN = {
     "site.toml switchboard.on": "a switch: /systems/ is the switchboard (row PF5)",
     "site.toml switchboard.line": "the line of the home's Systems band when the switchboard is on (row PF10)",
     "site.toml switchboard.library": "how the library is managed, on /systems/ when the switchboard is on (row PF5)",
-    "site.toml method_loop": "an input: which project's loop.json /method/ draws (its code heads the band)",
+    "site.toml method.case": "an input: the case whose texts are /method/ (row 113)",
+    "site.toml method.moved": "an input: the addresses of before that lead to /method/",
+    "site.toml method.opening": "an input: the entry of the case that opens /method/",
+    "site.toml method.part[].id": "an input: the anchor of a part of /method/",
+    "site.toml method.part[].title": "an input: the field of the case that heads the part",
+    "site.toml method.part[].body": "an input: the entries of the case that the part shows, in order",
+    "site.toml method.note[].beside": "an input: the entry a note of /method/ stands beside",
     "site.toml hero_who": "a switch: the name and headline over the home's thesis (row S2)",
     "site.toml pace.since": "an input: the first day of the home's Pace window (the band's head shows it as a date)",
     "site.toml pace.until": "an input: the last day of the home's Pace window (the band's head shows it as a date)",
@@ -686,7 +769,7 @@ def site_rows(root=ROOT, site_dir=None):
     root = pathlib.Path(root)
     site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
     pages = {}
-    for name in ("", "method/", "about/", "cv/", "beliefs/"):
+    for name in ("", "method/", "about/", "cv/"):
         f = site_dir / name / "index.html"
         pg = Page()
         if f.exists():
@@ -756,26 +839,14 @@ def site_rows(root=ROOT, site_dir=None):
             add("site.toml", path, text_on("", value), "home #suite")
         elif path == "suite.text":
             add("site.toml", path, all(text_on("", t) for t in value), "home #suite")
-        elif re.fullmatch(r"beliefs\[\d+\]\.(title|text)", path):   # row S2: /beliefs/
-            add("site.toml", path, text_on("beliefs/", value), "beliefs/")
-        elif re.fullmatch(r"beliefs\[\d+\]\.from", path):
-            add("site.toml", path, any(h.endswith(f"work/{value}/") for h in pages["beliefs/"].hrefs), "beliefs/ href")
         elif re.fullmatch(r"outside\[\d+\]\.(title|text)", path):   # row S3: /about/ #outside
             add("site.toml", path, text_on("about/", value), "about/ #outside")
-        elif path == "method_note":   # row S1: the second line of /method/'s opening
-            add("site.toml", path, text_on("method/", value), "method/ argument")
-        elif path == "lessons" and value == []:   # row T2d: none moved yet; /method/ shows no band
-            rows.append(("site.toml", path, "not shown", "empty: no lesson has moved to /method/ yet (row T2d)"))
-        elif re.fullmatch(r"lessons\[\d+\]\.from", path):   # the reader sees the project's name; the id is the link's
-            add("site.toml", path, value in pages["method/"].froms, "method/ #lessons data-from")
-        elif path.startswith("lessons["):
-            add("site.toml", path, text_on("method/", value), "method/ #lessons")
-        elif re.fullmatch(r"habits\[\d+\]\.from", path):   # the reader sees the project's name; the path is the link's
-            add("site.toml", path, value in pages["method/"].froms, "method/ #habits data-from")
-        elif re.fullmatch(r"habits\[\d+\]\.kind", path):
-            add("site.toml", path, value == "lesson" and text_on("method/", "Lesson learnt"), "method/ #habits label")
-        elif path.startswith("habits["):
-            add("site.toml", path, text_on("method/", value), "method/ #habits")
+        elif re.fullmatch(r"method\.note\[\d+\]\.text", path):   # row 113: the notes of /method/
+            add("site.toml", path, text_on("method/", value), "method/ note")
+        elif re.fullmatch(r"method\.note\[\d+\]\.from", path):   # the reader sees the project's name; the id is the link's
+            add("site.toml", path, value in pages["method/"].froms, "method/ note data-from")
+        elif re.fullmatch(r"method\.part\[\d+\]\.label", path):
+            add("site.toml", path, text_on("method/", value), "method/ part head")
         else:
             add("site.toml", path, False, "")
 

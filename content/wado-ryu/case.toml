@@ -1,3 +1,4 @@
+# Texts of row PF9b of apcanario/portfolio, 24 Dec 2026: Pedro approved `why`, `[role].me`, `[outcome].learned` and the lines named there word for word.
 # Row T3e of apcanario/portfolio (11 Dec 2026): the new shape of portfolio/docs/CONTRACT.md, to portfolio/docs/TONE.md.
 # `why` is the passage of portfolio/docs/NARRATIVE.md and `[outcome].use` is Pedro's own line (11 Dec 2026): no chat rewords either.
 # The folder as it stood before is archive/2026-12-11-portfolio-before-t3e/.
@@ -6,25 +7,25 @@ name = "Wado-Ryū Handbook"
 kind = "Handbook"
 accent = "orange"
 line = "A bilingual training reference for the students and instructors of AWIKP, the Portuguese Wado-Ryū association."
-why = "I've been practicing traditional and competitive karate for almost 30 years, which gave me a fair idea of what a student and a coach look for in a reference, and where to check the parts I wasn't sure of. AI built the site."
+why = "I needed one place for my karate style's syllabus, because there wasn't a single source of truth about many things. I've been practising for almost 30 years, so I gathered the documents and asked the masters around me if what I had was correct. With AI, I built the site from that."
 summary = "The whole syllabus of my karate style in one bilingual page that opens on a phone in a dojo."
-status = "closed"
+status = "live"
 started = 2026-05-20
-updated = 2026-12-22
+updated = 2026-12-24
 
 [links]
 live = "https://apcanario.github.io/wado-ryu/"
 
 [role]
-me = "Everything but the code: the plan, the structure, the content, the look, and the testing on my phone."
+me = "I planned it and chose what goes in it and how it looks, with drills that I gathered from multiple coaches, myself included. AI built it from there, and I tested it on my phone."
 ai = "Claude wrote the code and did the extraction, translation and refactoring, under my plan, prompts and rules."
-stack = "One HTML file and one token stylesheet. React from a CDN, hash routing, embedded images, GitHub Pages. No bundler, no backend."
+stack = "One page, built with Vite. React, hash routing, embedded images, an offline copy on the phone, GitHub Pages. No backend."
 
 [outcome]
 result = "The whole Suzuki-lineage syllabus, a sport kumite drill library, conditioning and a glossary in one place, in English and Portuguese, on a phone."
 use = "I reference it in my training, and I've given it to other people. Colleagues of mine from other countries already use it in their schools."
-learned = "When the foundation is useful by itself, ship the foundation. And a file too big for the model to read made me write the plan, the prompts and the rules down first. Every project since starts that way."
-next = "Nothing planned. If it reopens: an offline layer, then the session generator it was meant to feed."
+learned = "I had planned a generator to go with the handbook, but the handbook was already useful without it, so I put it online. Later the file got too big for AI to read, which made me write down the plan and the rules, and every project since has started that way."
+next = "Its pictures and texts move into files of their own."
 
 [[stats]]
 value = "2 days"
@@ -32,39 +33,34 @@ label = "from a voice-note idea to a live site"
 source = "planning chats of 20 May 2026; first commit 22 May 2026 (git log)"
 
 [[stats]]
-value = "74"
-label = "numbered versions shipped across 14 planned phases"
-source = "the live app's version; docs/PLAN.md, Phase Status; archive/html-versions/"
+value = "75"
+label = "the version that is live today. The first one online was version 42"
+source = "the footer of site/index.html at 5b5b03a, 24 Dec 2026; git log for version 42"
 
 [[stats]]
-value = "468"
-label = "exercises in 12 categories, plus 88 sport kumite drills"
-source = "README.md"
+value = "88"
+label = "sport kumite drills, beside 69 strength and mobility exercises"
+source = "README.md at 5b5b03a: 88 drills; 13 movement patterns and 10 body zones with 3 exercises each"
 
 [[stats]]
 value = "€0"
-label = "budget. One HTML file, no bundler, no backend"
+label = "budget, and no backend to run"
 source = "README.md; .github/workflows/deploy.yml"
 
 [[decisions]]
 title = "Ship the library, not the generator."
 key = true
-text = "I set out to build a session generator for kumite coaches. A generator is only as good as its tagged library, so I designed the library first, then shipped it as the product. The generator became a later layer on the same data."
+text = "I set out to build a session generator for kumite coaches. The generator isn't built: it's only as good as its tagged library, so I designed the library first, then shipped it as the product."
 
 [[decisions]]
 title = "One source, checked with the people who teach it."
 key = true
-text = "There was no single source of truth for the syllabus, so I gathered the documents and built one. Where I wasn't sure, I asked the masters around me, and they confirmed the content was correct."
+text = "I gathered the documents and built one source. Where I wasn't sure, I asked the masters around me, and they confirmed the content was correct."
 
 [[decisions]]
-title = "One HTML file."
+title = "One page, and nothing to run."
 key = true
-text = "A karate association won't maintain a build pipeline. A file that opens in a browser will still open in ten years. It grew from 257 KB to 11 MB and outgrew the model's context. I'd choose it again."
-
-[[decisions]]
-title = "Write the operating model down."
-key = false
-text = "A plan with every phase, a prompt for each written before it ran, and rules that cannot be broken. The file too big to read made me formalise what I would otherwise have improvised. The constraint taught the method."
+text = "A karate association won't maintain a server. So the handbook and its pictures are one page with the few files it needs, and nothing else goes online. It grew from 257 KB to 11 MB and outgrew the model's context. I'd choose it again."
 
 [[changes]]
 title = "It was never a business."
@@ -76,11 +72,11 @@ text = "The first prototype led with the exercise compendium, because that was t
 
 [[changes]]
 title = "A stop for the design debt."
-text = "At version 57 I counted 510 inline style objects and one card style pasted 45 times. I stopped for three versions with no new feature and rebuilt it from tokens and five components. Fifteen more versions shipped on that base."
+text = "By version 57 the handbook covered the whole syllabus in two languages, but its styles were written by hand in hundreds of places. I stopped for three versions with no new feature and rebuilt it from tokens and five components. Fifteen more versions came after it."
 
 [[checks]]
 name = "Rules that cannot be broken"
-what = "Never load the full file; one script per change with exact string anchors; stop and flag when a source conflicts with existing content; archive every shipped version."
+what = "Never load the full content file; change one exact place at a time; stop and flag when a source conflicts with existing content; keep every shipped version."
 
 [[checks]]
 name = "A phone, in my hand"
@@ -93,10 +89,10 @@ what = "WCAG AA in dark and light, re-checked at v60, v72 and v73."
 [shows]
 strategy = "Dropped the business framing, saw that the data layer was the product, and shipped that first."
 product = "Four constraints chosen for the people who will own it, and scope cut to what the audience uses."
-design = "Information architecture reordered on evidence, a token-based system retrofitted mid-flight, and accessibility as a release gate."
-ai = "Written constraints, a repeatable edit pattern, escalation rules for source conflicts, an archive of every version."
-planning = "Fourteen phases with prompts written in advance, and version targets re-mapped when interludes shifted them."
-delivery = "Idea to a live, bilingual, sourced product in days, then three weeks of maintenance releases."
+design = "Information architecture reordered on evidence, a token-based system retrofitted mid-flight, and contrast checked in both themes."
+ai = "Written constraints, a repeatable edit pattern, escalation rules for source conflicts, an archive of 37 versions."
+planning = "Thirteen phases in one plan, and version targets re-mapped when interludes shifted them."
+delivery = "Idea to a live, bilingual, sourced product in days, then three weeks of releases and two repairs in December."
 
 [method]
 started_as = "A voice note about a different product"

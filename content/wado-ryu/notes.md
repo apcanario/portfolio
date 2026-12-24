@@ -15,3 +15,8 @@ Not published.
 - 2026-12-23, measured: the page is not offline. GitHub Pages lets a browser keep it for ten minutes; after that, a new tab with no network gives an error. The README had said "fully offline once loaded". The icon face alone is 5.4 MB for 43 icons.
 - 2026-12-23, facts for the next rewrite, not changed in `case.toml` and `case.md` because pull request 10 holds them: the version is 75 now, not 74, and there is an automated test of the whole page.
 - 2026-12-24, measured: the deploy sends two files, 11.2 MB. Until today it sent the whole repo, 217 files and 383 MB, with 42 old copies of the page and three PDF files at public addresses. The page did not change by one byte.
+- 2026-12-24: the page is built now (Vite), in three source files, and it works with no network after the first visit. The case still says "React from a CDN", "No bundler" and names an offline layer as what comes next: no longer true (pull request 10 holds the case).
+- 2026-12-24, measured: a first visit is 7.7 MB on the wire, 13.7 MB before. 5.3 MB of the difference is one icon face, cut from every icon of Google to the 43 in use.
+- 2026-12-24: a worker on a phone cannot be taken back with a revert. The way back was written and tried before the merge: a second worker that deletes the first one and itself.
+- 2026-12-24: the author's own tests of the update path were green. A fresh reader then broke it in eleven ways, among them an empty page on a bad network. Each one is a test now.
+- 2026-12-24: the texts of row PF9b are in, with five corrections by Pedro of the same day (the build, the offline copy, "maintain a server" for "maintain a build pipeline"). They answer the notes of 23 and 24 December above that name pull request 10.

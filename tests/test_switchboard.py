@@ -436,8 +436,15 @@ class Browser(Site):
         page = self.open(has_touch=True, is_mobile=True)
         cdp = page.context.new_cdp_session(page)
 
+        def still():
+            page.wait_for_function("() => new Promise(done => { const at = scrollY; setTimeout(() => done(scrollY === at), 150) })")
+
+        def centre(part):
+            still()   # the swipe before it runs out: a place that is measured in that time is not the place that the finger finds
+            part.evaluate("e => e.scrollIntoView({ block: 'center' })")
+            still()
+
         def swipe(x, y):
-            page.wait_for_function("() => new Promise(done => { const at = scrollY; setTimeout(() => done(scrollY === at), 150) })")   # the swipe before it runs out
             before = page.evaluate("scrollY")
             for kind, dy in (("touchStart", 0), *(("touchMove", -20 * i) for i in range(1, 9)), ("touchEnd", None)):
                 cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if dy is None else [{"x": x, "y": y + dy}]})
@@ -446,11 +453,11 @@ class Browser(Site):
             return page.evaluate("scrollY") - before
         for cell in self.board.played:
             part = page.locator(f'#played [data-cell="{cell}"]')
-            part.evaluate("e => e.scrollIntoView({ block: 'center' })")
+            centre(part)
             tile = part.bounding_box()
             # the edge of the tile. The radar, the bloom and the thread take the finger on the whole tile (docs/plans/docs-host/README.md, "For the toolkit"): there it is the margin of the page
             self.assertGreater(swipe(4 if cell in ("radar", "bloom", "thread") else tile["x"] + 4, tile["y"] + tile["height"] * .55), 60, cell)
-            part.evaluate("e => e.scrollIntoView({ block: 'center' })")
+            centre(part)
             if cell in ("queued-switch", "strip"):   # a tap is all that they take: a finger that moves scrolls the page
                 self.assertGreater(swipe(tile["x"] + tile["width"] / 2, part.bounding_box()["y"] + tile["height"] / 2), 60, cell)
                 continue

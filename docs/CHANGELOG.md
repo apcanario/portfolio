@@ -1,5 +1,17 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row 114, METHOD-2: `/method/` has a topographic map between its parts (branch `restructure/METHOD-2`)
+
+- Models: one Claude worker session of the restructure run, unattended; two fresh agents as design directors, which saw pictures only.
+- Order: Pedro, 24 December: "Add a bit of topo illustrations in the method page as separators or something so it's not so boring." It replaced a first order for three directions; none of the three was built.
+- Built: `tools/route.py`, one terrain cut into four sheets with one route, from idea (0) to release (100). A sheet stands under the name, between the parts and before the links; `site.toml` `[method]` `route` turns it on. The orange line is drawn over a dashed plan: once when the page opens, then with the scroll. CSS only, no script. No text of the page changed. One new fixed text, the plate "Height: idea 0, release 100.", is in `build.UI`.
+- Repaired on the way: the wires of the two drawings recalculated styles 60 times a second also when nobody saw them. They sleep now (`content-visibility`), and a sleeping drawing keeps its height.
+- Decided: each sheet is one drawing for phones and one for wide screens, as on the home. The heights are read from the drawn ground, and tests hold that. The two drawings of the pipeline stay as they were.
+- Rejected: a mark on `offset-path` (it needs a style in the page; hard rule 3). To take the flag out, or to move the labels off the summit, as one director asked (`docs/plans/method-2/README.md`).
+- Tests: new `tests/test_route.py`. Changed, each said here: `tests/test_theme.py` said that `/method/` has no terrain, and now expects eight drawings and four bands; `tests/test_build.py` gives its replaced hooks an empty `route`.
+- Checks: `check.py`, the build, all tests with the browser tests, and the rule pack (39 pages, five widths, both themes, 0 findings). Weight: 20.7 kB more with gzip. First picture on a slow phone (model: 1.6 Mbit/s, 150 ms, processor four times slower, median of seven): 836 ms before, 876 ms now. Work of a still page: 40 ms a second before, 0.1 ms now.
+- Not checked: a real phone, Safari and Firefox. The repairs after the second director were not judged again.
+
 ## 2026-12-24 · Row 113, METHOD: `/method/` is one story; the lists and the page of beliefs are gone (branch `restructure/METHOD`)
 
 - Models: one Claude worker session of the restructure run, unattended; two fresh agents as readers, which saw pictures only.

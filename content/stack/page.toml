@@ -362,6 +362,6 @@ source = "Microsoft Learn, Code signing options for Windows app developers and S
 
 [[part.facts]]
 label = "Ready to install"
-text = "These two, and fnt."
+text = "rdr, rlx and fnt."
 projects = ["rdr", "rlx"]
 source = "manifest.webmanifest of rdr and of 4rk4d3"

@@ -61,8 +61,8 @@ def item(text, source, label=""):
 
 
 def main():
-    own = [item(PAGE["opening"], "Your dictation of 24 December 2026, made into text. It waits for your yes.", "The opening")]
-    own += [item(x["lead"], "New. From your opening (\u201cwhat I really want to work on\u201d) and from the template. It says \u201cmy next app\u201d, because no app has started from the template yet.",
+    own = [item(PAGE["opening"], "Your dictation of 24 December 2026, made into text. You said yes on 24 December 2026.", "The opening")]
+    own += [item(x["lead"], "From your opening (\u201cwhat I really want to work on\u201d) and from the template. You said yes on 24 December 2026.",
                  x["title"]) for x in PAGE["part"] if x.get("lead")]
     own += [item(s["does"], "Your sentence, approved on 23 December 2026 for the pipeline. Here word for word.", s["title"])
             for x in PAGE["part"] for s in x.get("stages", []) if " I've " in s["does"]]
@@ -82,10 +82,10 @@ def main():
     figures = "".join(f'<figure>{f"<figcaption>{e(t)}</figcaption>" if t else ""}<img alt="{e(alt)}" src="data:image/jpeg;base64,{b}"></figure>' for t, alt, b in pictures())
     style = STYLE.replace("</style>", "h3{font-size:17px;margin:22px 0 8px;color:#f4a261}li.c .k:first-child{color:#e9c46a}</style>")
     text = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Stack page</title>'
-            f'{style}</head><body><h1>The Stack page</h1><p>A new page, linked from the end of Method and from About. Answer \u201cyes\u201d, or say what is wrong. Nothing is online before the merge.</p>'
+            f'{style}</head><body><h1>The Stack page</h1><p>A new page, linked from the end of Method and from About. You said yes on 24 December 2026. The facts are of that afternoon (row STACK-2).</p>'
             f'<h2>1. The page</h2><p>On the site the drawing comes apart when it is reached, and your finger can put it together again.</p>{figures}'
             f'<h2>2. In your voice</h2><p>These sentences speak for you. No others do.</p><ul>{"".join(own)}</ul>'
-            f'<h2>3. The numbers</h2><ul>{numbers}</ul><h2>4. What describes the stacks</h2><p>New too, and not in your voice.</p>{"".join(rest)}</body></html>\n')
+            f'<h2>3. The numbers</h2><ul>{numbers}</ul><h2>4. What describes the stacks</h2><p>Not in your voice.</p>{"".join(rest)}</body></html>\n')
     out = pathlib.Path(__file__).with_name("page.html")
     out.write_text(text, encoding="utf-8")
     print(out.relative_to(ROOT), len(text) // 1000, "kB")

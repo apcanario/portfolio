@@ -52,4 +52,6 @@ It said that the page hardly brags. Not followed: Websites, Apps and Desktop as 
 
 After the third that does not build software: "Kept lean" stood twice more under "How it stays lean", and is "Outside code" now; the line under the map says that a tool opens. No reader read the page after the last repairs.
 
+Row STACK-2, the same day: `fnt` started from the template, grv, RSTR and Academy took shared files, and the handbook got a build. The lines about them were corrected; the tables above say what was true before that.
+
 Left for Pedro, because the words are his: "tech debt" and "sustainable" (twice) in the opening; the first builder asks which stack is meant by "universal".

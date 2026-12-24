@@ -15,25 +15,26 @@ import subprocess
 import sys
 
 AT = {
-    "toolkit": "dfc03b64b79723741acc22853647214eebed6eef", "esc": "070c8f4f66d0bae6b2f1522121329b854da16ec0",
-    "rdr": "e4bb2af45bfb4c6a6632e9f17fc5ae531ba11271", "ram": "43c04fc8b167547f848e550932a31d17f08ccd2e",
-    "groovebox": "762b969ada3b9705ae4d0f9d84266d56e28f35d5", "rstr": "652497fc23a98bef79840ddc5f158407baed62aa",
-    "4rk4d3": "08ea394aa69d5d7c75dc204ff916582129dc8af4", "wado-ryu": "5b5b03a7be6d7bd61f2477cafe17dc9df9fad533",
-    "learning": "9daef92fcc3b67c4e252292aa9aaf2428e6627dd", "portfolio": "c4f70db41a82f074e91a27b1f2de7736529dc231",
+    "toolkit": "ea899ada5eedfcd25eabf8a51f95ebad1b4e77c6", "esc": "34944952a486800b9df159db8bf2ea8862340749",
+    "rdr": "d49cbd01ada77704f6b871506e8d1d47930027d6", "ram": "184c77c10c8731a1318ccc9c235843d6a30b63ae",
+    "groovebox": "52dfc4d965671802031b1bf5cdee9c74bd092221", "rstr": "a8109bb5dd19ab3e590b6d2227046e24e204913f",
+    "4rk4d3": "6c3e56f20735491f9eaa97f5e7bfe620d9797a7f", "wado-ryu": "d5f06cda1428456d0e844edb1c94acecfc46485d",
+    "learning": "14e41d2dcd57bfa2309ab8c5b542ed238b1a14bf", "portfolio": "c4f70db41a82f074e91a27b1f2de7736529dc231",
+    "fnt": "46f281f7826c6f254dd1c9730ca803f004be26cc",
 }
 APPS = ("esc", "rdr", "ram", "groovebox", "rstr", "4rk4d3", "wado-ryu")
-ALL = (*APPS, "learning", "portfolio")
+ALL = (*APPS, "learning", "portfolio", "fnt")
 # what the page says of every project, or of some: (what, the paths that prove it, the repos)
 HAS = [
     ("a task board, one file for each task", ("backlog/README.md", "backlog/"), ALL),
     ("the lock of Copier, .copier-answers.yml", (".copier-answers.yml",), ALL),
     ("the gate and GitHub Actions to run it", (".agent/gate.toml", ".github/workflows/gate.yml"), ALL),
-    ("Tokens: one file, design/tokens.json", ("design/tokens.json",), [r for r in ALL if r != "rstr"]),
+    ("Tokens: one file, design/tokens.json", ("design/tokens.json",), [r for r in ALL if r not in ("rstr", "fnt")]),
     ("a monthly update by Dependabot", (".github/dependabot.yml",), ALL),
     ("all of the tests at night", (".github/workflows/full-nightly.yml",), ("ram", "groovebox", "rstr", "learning")),
     ("a written spec", ("docs/SPEC.md", "docs/V2.md"), ("esc", "rdr", "ram", "4rk4d3", "groovebox", "rstr")),
-    ("a lean report", ("docs/lean-report.md",), [r for r in ALL if r != "wado-ryu"]),
-    ("a type check with TypeScript", ("tsconfig.json", "tsconfig.check.json"), [r for r in APPS if r != "wado-ryu"]),
+    ("a lean report", ("docs/lean-report.md",), [r for r in ALL if r not in ("wado-ryu", "fnt")]),
+    ("a type check with TypeScript", ("tsconfig.json", "tsconfig.check.json"), [r for r in (*APPS, "fnt") if r != "wado-ryu"]),
     ("Capacitor, for Android", ("capacitor.config.json", "capacitor.config.ts", "android-app/capacitor.config.json"), ("esc", "rdr", "ram", "groovebox", "4rk4d3")),
 ]
 PLAN = "docs/plans/2026-12-23-stacks.md"
@@ -120,6 +121,10 @@ LINES = [
     ("toolkit", "ui/lib/README.md", "One library that knows what a part does"),
     ("toolkit", "release/README.md", "One release path for every repo."),
     ("toolkit", "release/README.md", "|`release.yml` builds, tags `vX.Y.Z`, publishes the GitHub Release."),
+    ("fnt", "README.md", "Make a whole Latin typeface with sliders"),
+    ("fnt", "docs/record.md", "| 2026-12-24 | The repo starts from the template (FNT-0)"),
+    ("wado-ryu", "docs/CHANGELOG.md", "- Done: Vite 8.4.5 builds"),
+    ("wado-ryu", "docs/CHANGELOG.md", "## 24 Dec 2026 · The page is built, and opens with no network"),
     ("esc", "AGENTS.md", "|No framework, no runtime dependency, no build step."),
     ("ram", "README.md", "|Stack: plain HTML, CSS and ES modules in `www/` (no framework, no bundler)"),
     ("ram", "docs/CHANGELOG.md", "- **Proofs.** `npm run front`: 318 states"),
@@ -177,17 +182,29 @@ def main(src):
         raise SystemExit(f"not one version of the guard: {guards}")
     for repo, version in guards.items():
         measured(f"{repo}: the shared checks of the toolkit at version {version}", repo, ".agent/guard.lock")
-    for repo, path in (("esc", "lib/lock.json"), ("rdr", "lib/lock.json"), ("ram", "www/lib/lock.json"),
-                       ("esc", "engines/lock.json"), ("4rk4d3", "engines/lock.json")):
+    dice = set()
+    for repo, path in (("esc", "lib/lock.json"), ("rdr", "lib/lock.json"), ("ram", "www/lib/lock.json"), ("groovebox", "src/lib/lock.json"),
+                       ("rstr", "src/lib/lock.json"), ("learning", "kit/lib/lock.json"), ("fnt", "lib/lock.json"),
+                       ("esc", "engines/lock.json"), ("rdr", "engines/lock.json"), ("4rk4d3", "engines/lock.json"),
+                       ("groovebox", "src/engines/lock.json"), ("rstr", "src/engines/lock.json"), ("fnt", "engines/lock.json")):
         lock = json.loads(show(repo, path))
+        dice |= {lock["files"]["random.js"]} if "random.js" in lock["files"] else set()
         measured(f"{repo} runs on files of the toolkit, {lock['path']}: {', '.join(sorted(lock['files']))}", repo, path)
-    for repo in ("rdr", "4rk4d3"):
-        m = json.loads(show(repo, "manifest.webmanifest"))
+    if len(dice) != 1:
+        raise SystemExit(f"random.js is not one file in the apps that take it: {dice}")
+    for repo, path in (("groovebox", "package.json"), ("rstr", "package.json"), ("wado-ryu", "package.json"), ("fnt", "package.json")):
+        if "vite" not in json.loads(show(repo, path))["devDependencies"]:
+            raise SystemExit(f"{repo} does not build with Vite")
+    measured("Built with Vite: grv, RSTR, Wado-Ryū Handbook, fnt", "toolkit", "package.json of each repo, devDependencies")
+    measured("Wado-Ryū Handbook, all that the deploy sends: 13 files, 11,514,190 bytes, 11.5 MB; its script with the 167 pictures is 11,247,551 bytes, "
+             "11 MB. It ships 3 outside packages: React, ReactDOM and marked", "wado-ryu", "npm ci && npm run build, the sum of dist/; src/app.jsx, its imports")
+    for repo, path in (("rdr", "manifest.webmanifest"), ("4rk4d3", "manifest.webmanifest"), ("fnt", "public/manifest.webmanifest")):
+        m = json.loads(show(repo, path))
         measured(f"{m['name']} can be installed from the browser: a manifest with display {m['display']}", repo, "manifest.webmanifest")
-    measured("Counted on 24 December 2026. A new app on its first day: 242 lines of code to make its own, about 240 (12 files), and 3,978 lines that come ready, about 4,000 "
-             "(47 files): tools for checks, board and release 3,366, library 407, template 142, engines 63", "toolkit",
-             "copier 9.19.1, kind=app, engines sound-start and stage, look none; lines that are not blank, of index.html, src/, public/ and "
-             "tests/ against all others but documents, records, design notes and package-lock.json")
+    measured("Counted on 24 December 2026. fnt on its first commit from the template: 214 lines of code to make its own, about 210 (12 files), and 3,983 "
+             "lines that came ready, about 4,000 (46 files): tools for checks, board and release 3,366, library 407, template 159, engines 51", "fnt",
+             "commit 61b02c5; lines that are not blank, of index.html, src/, public/ and tests/ against all others but documents, records, design "
+             "notes and package-lock.json")
     for what, paths, repos in HAS:
         for repo in repos:
             there = [p for p in paths if git(repo, "ls-tree", "--name-only", AT[repo], p).strip()]

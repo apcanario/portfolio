@@ -80,7 +80,7 @@ source = "toolkit, design/README.md; ui/lib/README.md"
 [[part.stages.tools]]
 name = "Tokens"
 use = "Keep an app's colours and sizes in one file."
-where = "Every project here but RSTR."
+where = "Every project here but RSTR and fnt."
 why = "The styles are made from that file, so a shared colour changes in one place."
 keep = "No package. A check fails when the styles and the file don't match."
 source = "toolkit, tokens/README.md; design/tokens.json of each"
@@ -88,7 +88,7 @@ source = "toolkit, tokens/README.md; design/tokens.json of each"
 [[part.stages.tools]]
 name = "Library"
 use = "Knows how a slider, a sheet or a set of tabs works, with no look of its own."
-where = "esc, rdr and ram use some of its parts."
+where = "esc, rdr, ram, grv, RSTR, fnt and Academy use some of its parts."
 why = "Each app draws its own look over the same behaviour."
 lost = "Zag.js, for these basic parts. It keeps its own record of what is open or chosen, beside the browser's, and brings a build step to the apps that have none."
 keep = "All of its basic parts are 8 kB, compressed into one file."
@@ -129,7 +129,7 @@ source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2; tsconfig files of ea
 [[part.stages.tools]]
 name = "Vite"
 use = "Turns the source files into the ones that a browser gets."
-where = "grv, RSTR and each new app."
+where = "grv, RSTR, Wado-Ryū Handbook, fnt and each new app."
 why = "It's what grv and RSTR already had."
 keep = "No visitor ever downloads it."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, For Pedro, point 3"
@@ -155,17 +155,17 @@ source = "toolkit, docs/plans/2026-12-23-stacks.md, For Pedro, point 2, and part
 [[part.stages.tools]]
 name = "Engines"
 use = "Do one small job each, with no look: a clock for the sound, a canvas, a vibration, random numbers."
-where = "esc, rdr and rlx."
-why = "Four apps had each written the same random numbers. esc and rlx now share one file."
+where = "esc, rdr, rlx, grv, RSTR and fnt."
+why = "Four apps had each written the same random numbers. All of them now share one file."
 keep = "No package. One goes in only after it has worked in a real app."
-source = "toolkit, engines/README.md; CHANGELOG.md, step EN; engines/lock.json of esc, rdr and 4rk4d3"
+source = "toolkit, engines/README.md; CHANGELOG.md, step EN; engines/lock.json of each app: random.js is the same file"
 
 [[part.stages.tools]]
 name = "Copier"
 use = "Brings a change of the shared setup to each project, and writes the first version of a new one."
-where = "Every project, for the changes. The next app will be the first to start from it."
+where = "Every project, for the changes. fnt, a typeface generator, was the first app to start from it, on 24 December 2026."
 why = "An update never writes over the app's own code."
-source = "toolkit, template/README.md; .copier-answers.yml of each: adopt"
+source = "toolkit, template/README.md; .copier-answers.yml of each: adopt; fnt, docs/record.md"
 
 [[part.stages]]
 id = "release"
@@ -274,11 +274,11 @@ source = "measured: the files that sw.js of 4rk4d3 keeps for offline; content/rs
 
 [[part.numbers]]
 value = "0 packages"
-text = "esc, rdr, ram and rlx send no outside code to a browser, so there is none to keep up to date. RSTR sends one package, grv three and Wado-Ryū Handbook four."
+text = "esc, rdr, ram and rlx send no outside code to a browser, so there is none to keep up to date. RSTR sends one package, grv and Wado-Ryū Handbook three each."
 source = "package.json of each app, dependencies; toolkit, docs/plans/2026-12-23-stacks.md, part 6"
 
 [[part.numbers]]
-value = "383 MB → 11.2 MB"
+value = "383 MB → 11.5 MB"
 text = "The files that Wado-Ryū Handbook puts online, before and after its old versions and source files came off the site."
 source = "wado-ryu, docs/CHANGELOG.md, 24 December 2026"
 
@@ -322,7 +322,7 @@ source = "toolkit, docs/plans/2026-12-23-stacks.md, the start, point 6; engines/
 
 [[part.facts]]
 label = "The apps today"
-text = "esc, rdr, ram and rlx are plain JavaScript files. grv and RSTR are on TypeScript and Vite already, with Preact for the screens. Wado-Ryū Handbook is one React page."
+text = "esc, rdr, ram and rlx are plain JavaScript files. grv and RSTR are on TypeScript and Vite already, with Preact for the screens. Wado-Ryū Handbook is one React page, built with Vite. fnt, the newest, is on TypeScript and Vite with no framework."
 projects = ["esc", "rdr", "ram", "rlx", "groovebox", "rstr", "wado-ryu"]
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, the table of the groups"
 
@@ -338,7 +338,7 @@ source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Lost"
 
 [[part.folds]]
 title = "The exception: Wado-Ryū Handbook"
-text = "Every page in it keeps its address, but it's all one file of 11 MB, because its 167 pictures are written into it. The first step of splitting it up is done, and after each step it has to look the same as before."
+text = "Every page in it keeps its address, and it opens with no network since 24 December 2026, but its 167 pictures are still written into one file of 11 MB. The first two steps of splitting it up are done, and after each step it has to look the same as before."
 source = "wado-ryu, docs/CHANGELOG.md, 24 December 2026; toolkit, docs/plans/2026-12-23-stacks.md, part 6"
 
 [[part]]
@@ -362,5 +362,6 @@ source = "Microsoft Learn, Code signing options for Windows app developers and S
 
 [[part.facts]]
 label = "Ready to install"
+text = "These two, and fnt."
 projects = ["rdr", "rlx"]
 source = "manifest.webmanifest of rdr and of 4rk4d3"

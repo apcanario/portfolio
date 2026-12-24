@@ -2,7 +2,7 @@
 id: 114-stack-a-page-stack-what-the-products-are-made-of
 type: code
 size: M
-state: waiting
+state: done
 blocked_by: []
 touches: tools/build.py, tools/check.py, tools/viz.py, templates/stack.html, templates/stack.js, design/theme.css, content/stack/, tests/, docs/plans/stack/
 needs_pedro: Is the new /stack/ right? Read docs/plans/stack/page.html: yes, or what is wrong.
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: /stack/ stands as docs/plans/stack/page.html shows it, linked from /method/ and /about/; each text is held to its ledger; all tests and the rule pack pass; Pedro has answered page.html
 claim:
+closed: 2026-12-24
 ---
 
 # STACK: a page /stack/, what the products are made of and how they stay lean

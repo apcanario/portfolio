@@ -329,6 +329,21 @@ https://github.com/apcanario/portfolio/tree/restructure/METHOD/docs/plans/method
 You see: a picture of the whole new page, the three notes with their sources, and what went out
 Minutes: 10
 
+### 114-stack-a-page-stack-what-the-products-are-made-of · STACK: a page /stack/, what the products are made of and how they stay lean (M · needs Pedro)
+
+Row of the restructure run (24 Dec 2026). Pedro, 24 December: a page on how the tech stacks work and how they are kept lean, the other side of the coin of the pipeline.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page page.html, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/STACK/docs/plans/stack
+```
+You see: pictures of the whole page, the sentences in your voice, then each number and line with its source
+Minutes: 10
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)

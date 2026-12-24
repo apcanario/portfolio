@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row 114, STACK: a new page `/stack/`, what the products are made of (branch `restructure/STACK`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reader that builds software, two as readers that do not, one that read two pages of Microsoft.
+- Order: Pedro, 24 December: a page on "how all of our tech stacks work, especially for websites, apps, desktop apps, etc., how everything is built and how we are keeping things lean, because that's the other side of the coin of the pipeline".
+- Built: `/stack/`: his opening, a drawing of an app in layers, four numbers, then Websites, Apps, Desktop and What they share. Linked from the end of `/method/` and from Repos on `/about/`. Not in the bar: at 360 px it has no room for a fifth word, and the page belongs beside Method.
+- The record of a page: `content/stack/page.toml`, `diagrams/` and `ledger.jsonl` (`docs/CONTRACT.md`). It is no project: no tile, no peak, no number. `tools/check.py` holds it to the fact gate; a missing ledger is an error there. Each line of the ledger is copied from a public repo at a named commit, or measured on it (`docs/plans/stack/ledger.py`).
+- The drawing: a ninth kind in `tools/viz.py`, `layers`. A slider, a tap or a finger that goes sideways takes it apart (`templates/stack.js`); it opens once when it comes into view, not at all with less motion, and with no script it is drawn apart, with no slider.
+- In Pedro's voice: the opening (his dictation) and one line of two sentences over the drawing. All other lines describe. Each waits for his yes: `docs/plans/stack/page.html`.
+- Decided: the numbers come right after the drawing, because a reader of two minutes stops there. No page counts his projects, so the page says "every project on this page has the same version" and no number.
+- Rejected: two numbers that the builder found wrong or unfair, "4 → 1" (three copies are live) and "21.7 kB → 8 kB" (a dialog against a library). `docs/plans/stack/readers.md` has the rest.
+- Tests changed, each said here: `test_coverage` and `test_theme` count as projects the folders that have a case or facts; `test_systems` lets `/stack/` link `/systems/`; `test_viz` knows nine kinds. New: `tests/test_stack.py`.
+- Found, not repaired: a note of `/method/` whose project is left out by `tools/gate.py` stops the whole build (`method_page`).
+- Not checked: a real phone, Safari and Firefox; the facts of Astro and Eleventy beyond the toolkit's plan.
+
 ## 2026-12-24 · Row 113, METHOD: `/method/` is one story; the lists and the page of beliefs are gone (branch `restructure/METHOD`)
 
 - Models: one Claude worker session of the restructure run, unattended; two fresh agents as readers, which saw pictures only.

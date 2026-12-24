@@ -20,14 +20,14 @@ id = "lean"
 title = "How it stays lean"
 
 [[part.numbers]]
-value = "0 packages"
-text = "That's how much of other people's code esc, rdr, ram and rlx send to a browser. RSTR sends one package, grv three and Wado-Ryū Handbook four."
-source = "package.json of each app, dependencies; toolkit, docs/plans/2026-12-23-stacks.md, part 6"
+value = "145 kB"
+text = "All of rlx, an arcade: two games, their home screen and everything they need to run with no network. A single picture on this site, a poster on RSTR's page, weighs more."
+source = "measured: the files that sw.js of 4rk4d3 keeps for offline; content/rstr/shots/poster-photocopy.jpg"
 
 [[part.numbers]]
-value = "145 kB"
-text = "All of rlx: two games, their home screen and everything they need to run with no network. The picture of one poster on RSTR's page here weighs more."
-source = "measured: the files that sw.js of 4rk4d3 keeps for offline; content/rstr/shots/poster-photocopy.jpg"
+value = "0 packages"
+text = "esc, rdr, ram and rlx send no outside code to a browser, so there is none to keep up to date. RSTR sends one package, grv three and Wado-Ryū Handbook four."
+source = "package.json of each app, dependencies; toolkit, docs/plans/2026-12-23-stacks.md, part 6"
 
 [[part.numbers]]
 value = "383 MB → 11.2 MB"
@@ -36,7 +36,7 @@ source = "wado-ryu, docs/CHANGELOG.md, 24 December 2026"
 
 [[part.numbers]]
 value = "18 min → 7 min"
-text = "How long grv's tests take when a change touches everything, now that several machines share the work. No test was dropped."
+text = "How long the tests of grv, an instrument, take when a change touches everything. Several machines share the work now, and no test was dropped."
 source = "groovebox, portfolio/notes.md, 23 December 2026: 412 s"
 
 [[part]]

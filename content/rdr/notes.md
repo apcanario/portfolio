@@ -41,3 +41,6 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-24: the canvas had no keys and no names. Now native buttons and ranges lie over the drawing, so the trigger points and the stages work with a keyboard. The keys of the pad stay off until Pedro says yes (`plate.js`).
 - 2026-12-24: the proof caught what an eye cannot: the edge of one button had other pixels on one kind of screen, by at most 8 steps of 255 (`plate.css`, `docs/CHANGELOG.md`).
 - 2026-12-24: it did not make the app smaller. The code of the app went from 1,032 to 1,081 lines, and 562 lines of parts ship with it (`docs/CHANGELOG.md`).
+- 2026-12-24: the touch pad got its keys, on Pedro's yes, with one condition: a touch stays exactly as it was. A key that is held is a finger that is held. The proof: 249 pictures, 21 long runs and 105 of 106 old cases without a changed letter (`docs/CHANGELOG.md`, row RDR-3; `tests/front/record/`).
+- 2026-12-24: the shared part could do it from the start, with no change. The two ranges were only hidden, and waited for the yes (`plate.js`, `lib/lock.json`).
+- 2026-12-24: a second agent that had not built it looked for a note that stays on. It found one way, a key that goes up under another name, and six smaller faults; all seven were repaired the same day (`docs/CHANGELOG.md`, `tests/front/plants.mjs`).

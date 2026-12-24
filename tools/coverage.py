@@ -747,6 +747,7 @@ SITE_NOT_SHOWN = {
     "site.toml switchboard.library": "how the library is managed, on /systems/ when the switchboard is on (row PF5)",
     "site.toml method.case": "an input: the case whose texts are /method/ (row 113)",
     "site.toml method.moved": "an input: the addresses of before that lead to /method/",
+    "site.toml method.route": "an input: the map between the parts of /method/ (tools/route.py, row METHOD-2)",
     "site.toml method.opening": "an input: the entry of the case that opens /method/",
     "site.toml method.part[].id": "an input: the anchor of a part of /method/",
     "site.toml method.part[].title": "an input: the field of the case that heads the part",

@@ -1186,8 +1186,49 @@ svg.viz-w { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .part .viz .wire { stroke-dasharray: 6 4; animation: wire-run 1.2s linear infinite; }
+  .part svg.viz:has(.wire) { content-visibility: auto; height: revert-layer; }   /* the wires sleep when nobody sees them; a sleeping drawing keeps the height that it states itself */
 }
 @keyframes wire-run { to { stroke-dashoffset: -10; } }
+
+/* the map of /method/ (tools/route.py, row METHOD-2): .route-band, one sheet of it between two parts (.first-sheet
+   under the name, .last-sheet before the links), as tall as its drawing asks, so a line leaves one sheet where it
+   enters the next; under 412 px the sides are cropped and nothing gets smaller. On its svg.topo-route: .thread, the
+   route, over .case, its edge (as a peak's cross: ink in light, ground in dark); .way, an idea or an agent beside it
+   (dashed, .halo keeps the contours off it; .track has two lines, .bed the ground between them); .start .stop .flag .gate, its marks; text.m, the height of the line it stands on;
+   .walker, the dot that goes along the route while it is drawn (a dash of no length with a round cap), seen only then.
+   Still, or with no script: the whole route. */
+.terrain-band.route-band .terrain { height: auto; }
+.route-band svg.topo { position: relative; inset: auto; left: 50%; translate: -50%; width: max(100%, 412px); max-width: none; height: auto; }
+.topo-route :is(.case, .thread, .walker, .way, .stop, .flag, .gate, .start) { fill: none; stroke: var(--ink); stroke-width: calc(1.5px * var(--lab)); }
+.topo-route .case { stroke: var(--x-edge); stroke-width: calc(5px * var(--lab)); }
+.topo-route .thread { stroke: var(--orange); stroke-width: calc(2.8px * var(--lab)); }
+.topo-route .halo { fill: none; stroke: var(--ground); stroke-width: calc(5px * var(--lab)); }
+.topo-route .way:not(.track) { stroke-dasharray: 4 3; }
+.topo-route .track { stroke-width: calc(5px * var(--lab)); }
+.topo-route .bed { fill: none; stroke: var(--ground); stroke-width: calc(2.2px * var(--lab)); }
+.topo-route .arrow { fill: var(--ink); }
+.topo-route .start { fill: var(--ground); }
+.topo-route .flag { fill: var(--ink); }
+.topo-route .gate { stroke-width: calc(4px * var(--lab)); }
+.topo-route text.m { font-weight: 400; }
+.topo-route .walker { visibility: hidden; stroke: var(--orange); stroke-width: calc(9px * var(--lab)); stroke-linecap: round; stroke-dasharray: 0 2; }
+.topo-route .walker.rim { stroke: var(--ink); stroke-width: calc(13px * var(--lab)); }
+@media (prefers-reduced-motion: no-preference) {
+  .topo-route :is(.case, .thread) { stroke-dasharray: 1; }
+  .first-sheet :is(.case, .thread) { animation: route-draw 2.6s .3s ease-in-out both; }
+  .first-sheet .walker { animation: route-walk 2.6s .3s ease-in-out both; }
+  @supports (animation-timeline: view()) {
+    /* the head of the route stays between the middle of the screen and a little under it, so it goes down the page as
+       the finger does; the last sheet is drawn as the whole of it comes on the screen, for the page ends under it */
+    .route-band:not(.first-sheet) { view-timeline: --sheet block; view-timeline-inset: 48% 34%; }
+    .route-band.last-sheet { view-timeline-inset: auto; }
+    .route-band:not(.first-sheet) :is(.case, .thread) { animation: route-draw linear both; animation-timeline: --sheet; }
+    .route-band:not(.first-sheet) .walker { animation: route-walk linear both; animation-timeline: --sheet; }
+    .route-band.last-sheet :is(.case, .thread, .walker) { animation-range: entry 45% entry calc(100% + 48px); }
+  }
+}
+@keyframes route-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes route-walk { from { stroke-dashoffset: 0; visibility: visible; } to { stroke-dashoffset: -1; visibility: visible; } }
 
 .reference { padding: var(--s3) 0; border-top: var(--row-rule) solid var(--ink); }
 .reference:first-of-type { border-top: 0; padding-top: 0; }

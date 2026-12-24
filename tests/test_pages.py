@@ -29,7 +29,7 @@ import coverage  # noqa: E402
 import viz  # noqa: E402
 from test_coverage import Texts, allowed, corpus_strings  # noqa: E402
 
-PAGES = ("method/", "about/", "cv/")
+PAGES = ("process/", "about/", "cv/")
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 CV = tomllib.loads((ROOT / "cv.toml").read_text(encoding="utf-8"))
 THEME = contrast.theme_css(ROOT)
@@ -297,7 +297,7 @@ class Method(unittest.TestCase):
     def test_every_entry_is_the_folders_text_word_for_word(self):
         case = self.p["case"]
         paras = build.md_paragraphs(self.p)
-        entries = [self.conf["opening"]] + [e for part in self.conf["part"] for e in part["body"]]
+        entries = [e for part in self.conf["part"] for e in part["body"]]
         self.assertEqual(len(entries), len(set(entries)), "no entry twice: the story says a thing once")
         for e in entries:
             how, path, para, sentence = build.METHOD_ITEM.fullmatch(e).groups()
@@ -322,8 +322,7 @@ class Method(unittest.TestCase):
         self.assertEqual([i for i, _ in ids], [part["id"] for part in self.conf["part"]])
         for (_, head), part in zip(ids, self.conf["part"]):
             self.assertEqual(head, build.esc(part["label"]) if "label" in part else build.inline(build.field(self.p["case"], part["title"])))
-        self.assertLess(self.html.index('class="argument"'), self.html.index('class="band story part"'))
-        self.assertIn(f'<p class="argument">{build.inline(build.md_paragraphs(self.p)[int(self.conf["opening"].split()[1]) - 1])}</p>', self.html)
+        self.assertNotIn('class="argument"', self.html)   # row HUB: the opening is on /process/ (tests/test_process.py), and said once
 
     def test_a_fold_is_closed_and_its_title_is_in_sight(self):
         for e in (e for part in self.conf["part"] for e in part["body"] if e.startswith("fold ")):
@@ -360,7 +359,7 @@ class Method(unittest.TestCase):
     def test_an_entry_that_names_nothing_stops_the_build(self):
         for bad in ("outcome.evidence", "figure nope", "case.md 99", "why sentence 9", "fold why"):
             with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit):
-                build_in(tmp, site_edit=lambda t, b=bad: t.replace('opening = "case.md 4"', f'opening = "{b}"'))
+                build_in(tmp, site_edit=lambda t, b=bad: t.replace('body = ["why", ', f'body = ["{b}", '))
 
     def test_no_list_of_lessons_habits_or_beliefs(self):
         for key in ("lessons", "habits", "beliefs", "method_loop", "method_figure", "method_note"):
@@ -426,7 +425,9 @@ class Method(unittest.TestCase):
             _, out = build_in(tmp, site_edit=_home.no_method)
             self.assertFalse((out / "method").exists())
             self.assertFalse((out / "beliefs").exists())
-            self.assertNotIn("method/", re.search(r'<nav class="bar-nav".*?</nav>', read(out)).group(0))
+            self.assertFalse((out / "process").exists())   # row HUB: its opening is a text of that case
+            for gone in ("method/", "process/"):
+                self.assertNotIn(gone, re.search(r'<nav class="bar-nav".*?</nav>', read(out)).group(0))
             self.assertIn('<nav class="band tabs"', read(out, f"work/{self.pid}/"))
             self.assertIn('id="early"', read(out, f"work/{self.pid}/deep/"))
         with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, "no project with a case.toml"):
@@ -503,7 +504,7 @@ class Every(unittest.TestCase):
             self.assertIn(f'<a href="../{path}" aria-current="page">', html)
             for other in PAGES:
                 self.assertIn(f'href="../{other}"', html)
-        self.assertIn('<nav class="bar-nav" aria-label="Pages"><a href="./method/">Method</a>', read(self.out))
+        self.assertIn('<nav class="bar-nav" aria-label="Pages"><a href="./process/">Process</a>', read(self.out))
 
     def test_no_external_request(self):
         for path in PAGES:

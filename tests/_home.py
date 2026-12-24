@@ -18,9 +18,10 @@ KEYS = ("nav", "featured", "order", "counts")
 
 
 def no_method(text):
-    """site.toml without [method], its parts and its notes (row 113): the site then has no /method/, and the case that
-    table names is a case like the others, with its two pages."""
-    return re.sub(r"(?ms)^\[\[?method(?:\.\w+)?\]\]?\n.*?(?=^\[(?!\[?method)|\Z)", "", text)
+    """site.toml without [method], its parts and its notes (row 113), and without [process], whose opening is a text of that
+    case (row HUB): the site then has no /method/ and no /process/, and the case that table names is a case like the
+    others, with its two pages."""
+    return re.sub(r"(?ms)^\[\[?(?:method|process)(?:\.\w+)?\]\]?\n.*?(?=^\[(?!\[?(?:method|process))|\Z)", "", text)
 
 
 def on_site(text, edit=None, keys="on.toml"):

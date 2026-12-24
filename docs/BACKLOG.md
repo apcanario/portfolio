@@ -588,6 +588,21 @@ Section: Proposed
 
 ## Done
 
+### 115-hub-one-place-for-method-stack-and-systems · HUB: one place for Method, Stack and Systems (M · closed 2026-12-24)
+
+Row of the restructure run (24 Dec 2026). First hand-over: the proposal, `docs/plans/hub/`. The chosen one is built after his answer.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page page.html, then reply in a new chat on apcanario/portfolio: 1 or 2, and yes or the words to change
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/HUB/docs/plans/hub
+```
+You see: both proposals as a site that works in a frame, then each new sentence apart
+Minutes: 5
+
 ### 114-stack-a-page-stack-what-the-products-are-made-of · STACK: a page /stack/, what the products are made of and how they stay lean (M · closed 2026-12-24)
 
 Row of the restructure run (24 Dec 2026). Pedro, 24 December: a page on how the tech stacks work and how they are kept lean, the other side of the coin of the pipeline.

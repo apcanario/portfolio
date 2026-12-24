@@ -374,6 +374,7 @@ UI = (
     "CV", "Pages", "From", "Contact", "Employer",
     "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To maintain",   # row STACK: a stage and its tools on /stack/
     "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
+    "Process",   # row HUB: /process/, the bar's word for Method, Stack and Systems
     "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
 )
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
@@ -491,10 +492,11 @@ def initials(title):
     return "".join(w[0] for w in title.split() if w[:1].isalpha()).upper()
 
 
-NAV_WORDS = {"method": "Method", "systems": "Systems", "about": "About", "cv": "CV"}
+NAV_WORDS = {"process": "Process", "method": "Method", "systems": "Systems", "about": "About", "cv": "CV"}
 NAV_TODAY = ("method", "about", "cv")   # the bar's page links (PLAN §7); site.toml `nav` names others
 NAV = [("method/", "Method"), ("about/", "About"), ("cv/", "CV")]   # set by build(): the links of this site
 HAS_SYSTEMS = False   # set by build(): the site has /systems/
+PROCESS = None      # set by build(): what process_of() gives; None: the site has no /process/ (row HUB)
 HAS_STACK = False   # set by build(): the site has /stack/ (row STACK: content/stack/page.toml)
 
 
@@ -504,19 +506,25 @@ def nav_of(site, has_systems):
     ids = site.get("nav", list(NAV_TODAY))
     if not isinstance(ids, list) or not set(map(str, ids)) <= set(NAV_WORDS):
         raise SystemExit(f"site.toml nav: a list of {', '.join(NAV_WORDS)}")
-    has = {"method": bool(method_id(site)), "systems": has_systems}
+    has = {"process": bool(site.get("process")) and bool(method_id(site)), "method": bool(method_id(site)), "systems": has_systems}
     return [(f"{i}/", NAV_WORDS[i]) for i in ids if has.get(i, True)]
 
 
 def nav_html(root, path):
-    """The bar's links to /method/, /about/ and /cv/; the page the reader is on is marked aria-current."""
-    cur = ' aria-current="page"'
-    return "".join(f'<a href="{root}{href}"{cur if path == href else ""}>{word}</a>' for href, word in NAV)
+    """The bar's links (site.toml `nav`); the page the reader is on is marked aria-current. Process is marked "true" on the
+    pages under it: Method, Stack and Systems, and the page of each look (row HUB)."""
+    under = {w["id"] for w in PROCESS["ways"]} if PROCESS else set()
+
+    def cur(href):
+        return ' aria-current="page"' if path == href else ' aria-current="true"' if href == "process/" and path.split("/")[0] in under else ""
+    return "".join(f'<a href="{root}{href}"{cur(href)}>{word}</a>' for href, word in NAV)
 
 
 def page(site, title, description, root, body, path="", share=""):
     """`path` and `share` are relative to the site root. og:url, og:image and the canonical link are absolute,
     from site.toml's `url`; with no `url` they are left out, never emitted relative."""
+    if PROCESS and path in [f'{w["id"]}/' for w in PROCESS["ways"]]:   # row HUB: the switch at the top of the three pages
+        body = hook("process").switch(PROCESS["ways"], path.rstrip("/")) + body
     base = site.get("url", "").strip()
     tags = ""
     if base:
@@ -730,7 +738,7 @@ def suite_band(site):
 # ---------------------------------------------------------------- home, the new order (row PF4)
 
 HOME = {"layout": "today", "small": "", "main": "", "opening": "", "numbers": [], "pictures": {}, "systems": False,
-        "pace": True, "totals": True, "method": True}   # site.toml [home]: each key and its default, which is the home as it was
+        "process": False, "pace": True, "totals": True, "method": True}   # site.toml [home]: each key and its default, which is the home as it was
 MAIN_WORDS, OPENING_WORDS, LABEL_WORDS, VALUE_CHARS = 10, 90, 12, 8   # the opening: 80 until row PF9; Pedro's has 89
 
 
@@ -877,9 +885,14 @@ def systems_band(entries, site):
             '<span class="go">Design systems</span></a></section>')
 
 
+def process_band():
+    """The way to Method, Stack and Systems on the home (row HUB): the drawing of /process/, a caption for each row."""
+    return f'<section class="band hub bare" id="process"><h2>Process</h2>{hook("process").rows(PROCESS["ways"], PROCESS["words"], PROCESS["counts"], "caption", "", 3)}</section>'
+
+
 def lead_home(site, projects, topo, conf, entries):
     """The home in the order of row PF4: the small line and the main line, the opening beside the numbers, the
-    `featured` projects as large tiles, the Systems band, one reference, the thesis over the terrain and the other
+    `featured` projects as large tiles, the Process band (or the Systems band), one reference, the thesis over the terrain and the other
     projects as small tiles, the suite, then Pace, Totals and Method where their keys ask for them, and About."""
     by_id = {p["id"]: p for p in projects}
     featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
@@ -902,7 +915,7 @@ def lead_home(site, projects, topo, conf, entries):
         "lead": (f'<section class="band" id="leading"><h2>Work{count}</h2>'
                  '<ul class="projects leading">'
                  + "".join(project_row(p, site, shot=tile_shot(p, conf, viz)) for p in featured) + "</ul></section>") if featured else "",
-        "systems": systems_band(entries, site) if conf["systems"] else "",
+        "systems": process_band() if conf["process"] and PROCESS else systems_band(entries, site) if conf["systems"] else "",
         "quote": quote, "with_quote": " with-quote" if quote else "", "thesis": thesis,
         "terrain": topo.home_terrain(terrain_input(projects)) if topo else "",
         "small": f'<section class="band" id="more"><ul class="projects small">{small}</ul></section>' if small else "",
@@ -1823,6 +1836,41 @@ def stack_page(site, projects, viz, rec):
                 share=site_share(site, projects))
 
 
+# ---------------------------------------------------------------- process (row HUB, 24 Dec 2026)
+
+def process_of(site, has_systems, stack):
+    """site.toml [process] with what the site has: {"ways", "words", "counts", "opening"}. A page that the site does not have
+    is no way. None with no [process], or with no [method], whose case holds the opening."""
+    conf = site.get("process")
+    if not conf or not method_id(site) or not hook("process"):
+        return None
+    words, stages = conf.get("words", []), stack["case"]["part"][0].get("stages", []) if stack else []
+    if len(words) != 6 or stack and len(stages) != 6:
+        raise SystemExit("site.toml [process] words: six, one for each stage of content/stack/page.toml")
+    line, ways = site.get("switchboard", {}).get("line", ""), []
+    for w in conf.get("way", []):
+        if w.get("id") not in ("method", "stack", "systems"):
+            raise SystemExit(f"site.toml [[process.way]]: id is method, stack or systems, not {w.get('id')!r}")
+        w = {"says": line, **w} if w["id"] == "systems" else w
+        for key in ("name", "says", "caption"):
+            if not isinstance(w.get(key), str) or not w[key].strip():
+                raise SystemExit(f"site.toml [[process.way]] {w['id']}: no {key}")
+        if {"method": True, "stack": bool(stack), "systems": has_systems}[w["id"]]:
+            ways.append(w)
+    return {"ways": ways, "words": words, "counts": [len(s["tools"]) for s in stages], "opening": conf.get("opening", "")}
+
+
+def process_page(site, projects):
+    """/process/: the opening, an entry of the case that [method] names, word for word, then the three rows."""
+    p = method_case(site, projects)
+    opening = method_item(p, PROCESS["opening"], None, "site.toml: process.opening")
+    return page(site, " · ".join(x for x in ("Process", site.get("title", "")) if x), html.unescape(re.sub(r"<[^>]+>", "", opening)), "../",
+                fill(template("process.html"), {
+                    "opening": opening.replace("<p>", '<p class="argument">', 1),
+                    "rows": hook("process").rows(PROCESS["ways"], PROCESS["words"], PROCESS["counts"], "says", "../", 2)}),
+                path="process/", share=site_share(site, projects))
+
+
 # ---------------------------------------------------------------- about (row M1)
 
 def employer(cv):
@@ -1945,7 +1993,7 @@ def build(root=ROOT, out=None):
     """Write the site to `out` (default root/site). Returns the list of page paths written."""
     root = pathlib.Path(root)
     out = pathlib.Path(out) if out else root / "site"
-    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK
+    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, PROCESS
     saved, ROOT = ROOT, root
     try:
         site = load_toml(root / "site.toml")
@@ -1959,6 +2007,7 @@ def build(root=ROOT, out=None):
         NAV = nav_of(site, HAS_SYSTEMS)
         stack = stack_record(root / "content")
         HAS_STACK = bool(stack)
+        PROCESS = process_of(site, HAS_SYSTEMS, stack)
 
         if out.exists():
             shutil.rmtree(out)
@@ -1990,7 +2039,8 @@ def build(root=ROOT, out=None):
             (d / "deep" / "index.html").write_text(deep, encoding="utf-8")
             written += [d / "index.html", d / "deep" / "index.html"]
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
-        for slug_, html_ in (*((("method", method_page(site, projects, viz)),) if method else ()),
+        for slug_, html_ in (*((("process", process_page(site, projects)),) if PROCESS else ()),
+                             *((("method", method_page(site, projects, viz)),) if method else ()),
                              *((("stack", stack_page(site, projects, viz, stack)),) if stack else ()),
                              ("about", about_page(site, projects, cv, HAS_SYSTEMS)), ("cv", cv_page(site, cv, projects))):
             (out / slug_).mkdir()

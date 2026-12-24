@@ -19,7 +19,7 @@ note_source = "tools/ridge.py"
 
 [[part.stages]]
 id = "ideation"
-title = "Ideation"
+title = "Idea"
 does = "An idea is dictated, mostly on the phone, and kept as a note."
 hands = "a note in plain text, beside everything that was decided before."
 source = "content/brain/case.toml, outcome.use and line"
@@ -42,7 +42,7 @@ source = "content/brain/case.toml: line, decisions, changes[0]"
 
 [[part.stages]]
 id = "strategy"
-title = "Product strategy"
+title = "Plan"
 does = "The idea is researched, cut down and put in order. In ram, a review of the plan found that the app couldn't have heard its user, and that was fixed on paper."
 hands = "the spec, and small tasks that each say when they're done."
 source = "content/pipeline/, approved on 23 December 2026: case.md 2, role.me; toolkit, board/README.md"
@@ -72,7 +72,7 @@ source = "toolkit, board/README.md"
 
 [[part.stages]]
 id = "design"
-title = "Design"
+title = "Look"
 does = "The spec gets a look, drawn for that app over parts that already work."
 hands = "the look as files, beside the spec and the tasks."
 source = "toolkit, design/README.md; ui/lib/README.md"
@@ -104,7 +104,7 @@ source = "toolkit, ui/lib/README.md; portfolio/notes.md, S2; portfolio, docs/CON
 
 [[part.stages]]
 id = "development"
-title = "Development"
+title = "Build"
 does = "Agents take a task and build it, and other agents check it."
 hands = "a change with its tests, waiting for a yes."
 source = "content/pipeline/, approved on 23 December 2026: decisions[2]; toolkit, guard/README.md"

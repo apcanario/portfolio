@@ -1,5 +1,5 @@
 """Row STACK: /stack/ is the texts of content/stack/page.toml, each held to its ledger; the page needs no script; it is reached
-from /method/ and /about/ and not from the bar; without its folder nothing of it is left.
+from /process/, /method/ and /about/ and not from the bar; without its folder nothing of it is left.
 
 Standard library only, but the two browser tests: python3 -m unittest discover -s tests
 """
@@ -146,7 +146,7 @@ class Stack(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             _, out = build_in(tmp, content_edit=lambda c: shutil.rmtree(c / "stack"))
             self.assertFalse((out / "stack").exists())
-            for path in ("method/", "about/"):
+            for path in ("", "process/", "method/", "about/"):   # row HUB: its row and its place in the switch go too
                 self.assertNotIn("stack/", read(out, path))
 
 

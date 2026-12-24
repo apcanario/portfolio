@@ -1,5 +1,29 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row HUB: `/process/`, one word in the bar for Method, Stack and Systems (branch `restructure/HUB`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reader of the built site.
+- Order: Pedro chose the first of the two proposals, a page of its own, and approved the sentences, the captions and the six stage names as written.
+- Built: `/process/`, his opening of `/method/` word for word and one line of six stages drawn three times (`tools/process.py`, `templates/process.html`), each row the way to its page; the bar is Process, About, CV; one switch at the top of `/method/`, `/stack/` and `/systems/`; the Process band on the home in the place of the Systems band (`[home].process`). All texts stand once in `site.toml` `[process]`; what Systems says is `[switchboard].line`. The search text of `/process/` is the opening.
+- The stages of `/stack/` are Idea, Plan, Look, Build, Release, Upkeep: a commit of its own, with a test that holds the two lists together. The line of the ledger that names them, and its script, say the same.
+- Decided: Process is marked in the bar on each page under it, with the pages of the looks. The switch stands on the three pages alone. A page that the site does not have is no row and no word of the switch; with no `[method]` there is no `/process/`.
+- No address or anchor changed (`tests/test_process.py`). The site has no `sitemap.xml`, and none was added.
+- Tests changed, each said here: `test_pages` takes `/process/` for `/method/` as a page of the bar, and `/method/` has no opening; `test_home_lead` expects the Process band and the new `nav`; `test_systems` keeps the bar and lists two more pages that link Systems; `test_stack` looks for a dead link on two more pages; `test_build` gives its replaced hooks the new one; `test_route` measures the sleep of the drawings at the end of the page, since at the top one is in sight now. New: `tests/test_process.py`.
+- Out: the scripts that wrote the proposal (`docs/plans/hub/`); its page stays.
+- The reader: `docs/plans/hub/README.md`.
+- Not checked: a real phone; WebKit and Firefox, which are not in this container.
+
+## 2026-12-24 · Row HUB: a proposal for one place for Method, Stack and Systems (branch `restructure/HUB`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reader.
+- Order: one word in the menu for Method, Stack and Systems, a switch on the three pages, the hub on the start page; two proposals at most, for Pedro's yes before anything is built.
+- Made: `docs/plans/hub/page.html`, both proposals as pages that work in a frame, and what writes it (`make.py`, `hub.py`, `hub.css`, `page.template`). The site, its texts and its tests did not change.
+- The drawing: one line of six stages (idea, plan, look, build, release, upkeep), drawn three times: the way of an idea, a layer for each tool, one button from a sketch to three apps. Each row is the way to its page.
+- Decided: a page of its own, `/process/`, is the first choice. The first plan was the top of `/method/`; the reader tapped Process, came to a page called Method and asked if that was wrong.
+- Rejected: a list of the six stages with short labels and the names of the tools. It told `/stack/` a second time.
+- Checked: the proposal pages at 320, 360, 390, 412 and 1440 px, no sideways scroll and no cut label; dark, and light at 390 px; each way in the frame of `page.html` tapped by a script, no request to another host.
+- Not checked: a real phone, Safari and Firefox; the repairs after the reader were not read again. The tests of the site and the rule pack did not run, since only `docs/` and `backlog/` changed.
+
 ## 2026-12-24 · Row 114, STACK-2: the facts of `/stack/` that got old on the same day (branch `restructure/STACK-2`)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents.

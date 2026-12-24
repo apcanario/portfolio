@@ -3,6 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
+- Row HUB: `/process/` is built, in the pull request of branch `restructure/HUB`; its merge deploys. Pedro approved its words on 24 December 2026: they are in `site.toml` `[process]` (what Systems says: `[switchboard].line`). A stage of `/stack/` and its word there have one name; a test holds that.
 - The queue is `backlog/`. `python3 .agent/board.py next` shows what waits for Pedro.
 - The pull request of branch `restructure/PIN-rcl` puts rcl, the tenth app look, on `/systems/`; its merge deploys.
 - A change of the guard files needs the label `guard-change` from a person.
@@ -13,5 +14,5 @@ Notes:
 - The map of `/method/` is `tools/route.py` (row 114). A new part of `[method]` needs one more sheet there; the build says so. Another page can take it with a drawing of its own in `SPECS`.
 - `/method/` (row 113) is those texts in the order of `site.toml` `[method]`; that table holds no text. The three notes are his sentences too. `/work/pipeline/` and `/beliefs/` lead to `/method/`.
 - `/stack/` (row 114) is `content/stack/`. Its opening and its `lead` are Pedro's; its numbers are true at the commits in `docs/plans/stack/ledger.py` (how to read again: the `README.md` there).
-- Two texts in `site.toml` `[switchboard]` (`line`, `library`) are drafts until Pedro says yes. A new look or instrument: a change of the pin (`docs/CONTRACT.md`, "The token file").
+- One text in `site.toml` `[switchboard]` (`library`) is a draft until Pedro says yes. A new look or instrument: a change of the pin (`docs/CONTRACT.md`, "The token file").
 - For the toolkit, found on the way: `docs/plans/cl/review.md`, points 3, 4, 7, 9, 10 and 11.

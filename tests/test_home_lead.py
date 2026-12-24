@@ -13,6 +13,7 @@ import tempfile
 import threading
 import tomllib
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -67,16 +68,17 @@ class Keys(unittest.TestCase):
         """Row PF9: the site's own keys: every text of [home] on the page as written, no count of the projects, and the case with no shot shows its drawing."""
         site = build.load_toml(ROOT / "site.toml")
         projects = build.load_projects(ROOT / "content", site)
-        page = build.home(site, projects, None)
+        with mock.patch.object(build, "PROCESS", build.process_of(site, True, build.stack_record(ROOT / "content"))):
+            page = build.home(site, projects, None)
         h = site["home"]
         text = coverage.norm(re.sub(r"<[^>]+>", " ", page).replace("\u00a0", " "))
         for said in (h["small"], h["main"], h["opening"], *(n["label"] for n in h["numbers"])):
             self.assertIn(coverage.norm(build.esc(said)), text)
         self.assertEqual(h["layout"], "lead")
-        self.assertEqual(site["nav"], ["method", "systems", "about", "cv"])
-        band = re.search(r'<section class="band systems-band".*?</section>', page, re.S).group(0)   # row PF10
-        self.assertIn(build.inline(site["switchboard"]["line"]), band)
-        self.assertEqual(re.findall(r'href="([^"]+)"', band), ["systems/"])
+        self.assertEqual(site["nav"], ["process", "about", "cv"])
+        self.assertNotIn("systems-band", page)   # row HUB: the Process band is in its place
+        band = re.search(r'<section class="band hub bare".*?</section>', page, re.S).group(0)
+        self.assertEqual(re.findall(r'href="([^"]+)"', band), ["method/", "stack/", "systems/"])
         self.assertNotRegex(re.sub(r"<[^>]+>|&#x27;", " ", band), r"\d")
         self.assertNotRegex(page, r"\d\d / \d\d")
         self.assertEqual(re.findall(r'<li class="project" id="p-([\w-]+)">', page), site["featured"])
@@ -99,6 +101,9 @@ class Keys(unittest.TestCase):
         self.assertEqual([w for _, w in build.nav_of(with_method, True)], ["Method", "Systems", "About", "CV"])
         self.assertEqual([w for _, w in build.nav_of(with_method, False)], ["Method", "About", "CV"], "no /systems/, no link")
         self.assertEqual([w for _, w in build.nav_of(self.on, True)], ["Systems", "About", "CV"], "no [method], no /method/, no link")
+        hub = {**with_method, "nav": ["process", "about", "cv"], "process": {"opening": "case.md 4"}}   # row HUB
+        self.assertEqual(build.nav_of(hub, True), [("process/", "Process"), ("about/", "About"), ("cv/", "CV")])
+        self.assertEqual([w for _, w in build.nav_of({**hub, "process": {}}, True)], ["About", "CV"], "no [process], no /process/, no link")
         with self.assertRaises(SystemExit):
             build.nav_of({"nav": ["blog"]}, True)
 

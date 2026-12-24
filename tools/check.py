@@ -1499,7 +1499,7 @@ def check_ledger(folder, rep):
         path, line, message = (m.group(1), int(m.group(2)), m.group(3)) if m else (folder, 1, finding)
         rep.error(path, line, "ledger.fact", f"{message} (not in ledger.jsonl or facts-allow.txt)", folder)
     for w in warnings:
-        rep.warn(folder / "case.toml", 1, "ledger.fact", w.removeprefix("WARNING: "), folder)
+        rep.warn(texts[0], 1, "ledger.fact", w.removeprefix("WARNING: "), folder)
 
 
 PAGE_FILE = "page.toml"   # row STACK: the record of a page that is no project (docs/CONTRACT.md, "The record of a page")

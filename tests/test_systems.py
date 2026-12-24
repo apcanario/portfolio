@@ -85,7 +85,7 @@ class Pages(unittest.TestCase):
     def test_the_way_in_is_one_link_on_about(self):
         linking = [str(p.relative_to(self.out)) for p in self.out.rglob("*.html")
                    if "systems" not in p.relative_to(self.out).parts and "systems/" in p.read_text(encoding="utf-8")]
-        self.assertEqual(sorted(linking), ["about/index.html", "method/index.html"])   # row 113: /method/ ends on the way to Systems
+        self.assertEqual(sorted(linking), ["about/index.html", "method/index.html", "stack/index.html"])   # row 113: /method/ ends on the way to Systems; row STACK: /stack/ too
 
     def test_the_built_site_passes_the_denylist(self):
         self.assertEqual(check.check_site(self.out).errors(), [])

@@ -20,6 +20,11 @@ id = "lean"
 title = "How it stays lean"
 
 [[part.numbers]]
+value = "0 packages"
+text = "That's how much of other people's code esc, rdr, ram and rlx send to a browser. RSTR sends one package, grv three and Wado-Ryū Handbook four."
+source = "package.json of each app, dependencies; toolkit, docs/plans/2026-12-23-stacks.md, part 6"
+
+[[part.numbers]]
 value = "145 kB"
 text = "All of rlx: two games, their home screen and everything they need to run with no network. The picture of one poster on RSTR's page here weighs more."
 source = "measured: the files that sw.js of 4rk4d3 keeps for offline; content/rstr/shots/poster-photocopy.jpg"
@@ -31,18 +36,8 @@ source = "wado-ryu, docs/CHANGELOG.md, 24 December 2026"
 
 [[part.numbers]]
 value = "18 min → 7 min"
-text = "The check of a change that touches all of grv, now that it runs on several machines. No test was dropped."
+text = "How long grv's tests take when a change touches everything, now that several machines share the work. No test was dropped."
 source = "groovebox, portfolio/notes.md, 23 December 2026: 412 s"
-
-[[part.numbers]]
-value = "21.7 kB → 8 kB"
-text = "The closest outside library needs the first number for its dialog alone. The second is every basic part of the shared one."
-source = "toolkit, docs/plans/2026-12-22-ui-library.md; measured: ui/lib/*.js"
-
-[[part.numbers]]
-value = "4 → 1"
-text = "Four apps had each written the same random number generator. Now there's one, it gives the same numbers, and esc and rlx already run on it."
-source = "toolkit, CHANGELOG.md, step EN; engines/lock.json of esc and 4rk4d3"
 
 [[part]]
 id = "websites"
@@ -50,12 +45,12 @@ title = "Websites"
 
 [[part.facts]]
 label = "Made of"
-text = "HTML and CSS. When a site has many pages, a small Python program writes them."
+text = "HTML and CSS. When a site has many pages, a Python program writes them."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, parts 1 and 2"
 
 [[part.facts]]
 label = "Why"
-text = "A page to read needs no framework, and its own program changes only when the site needs it to."
+text = "These pages are for reading and need no framework. The program that writes them changes only when the site needs it to."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2: no upstream that breaks and no lock-in"
 
 [[part.facts]]
@@ -64,57 +59,58 @@ text = "This site is built with plain Python and no outside package. Academy use
 source = "portfolio, README.md, hard rule 2; learning, requirements.txt"
 
 [[part.facts]]
-label = "Built this way"
+label = "The sites"
 projects = ["academy", "site"]
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 1"
 
 [[part.folds]]
-title = "What lost: Astro and Eleventy"
-text = "Astro had two major versions in 2026, and the next Eleventy is an alpha with one main maintainer. Either one would be a second set of tools to keep up with. Leaving them out means looking after two small programs of my own, and the plan is for the two to share the part that draws the figures."
-source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2 and part 5"
+title = "Not chosen: Astro and Eleventy"
+text = "Either one would be a second set of tools to keep up with, and those change every year. The price is two programs to look after, one for this site and one for Academy, and the plan is for them to share the part that draws the figures."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Site, and part 5; the review at its start, point 2"
 
 [[part]]
 id = "apps"
 title = "Apps"
 
 [[part.facts]]
-label = "Made of"
-text = "TypeScript and Vite for a new app, with the browser's own buttons and fields and no framework. Capacitor turns the same files into an Android app."
+label = "A new app"
+text = "TypeScript and Vite, with the browser's own buttons and fields and no framework. Capacitor can turn the same files into an Android app."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2"
 
 [[part.facts]]
 label = "Why"
-text = "TypeScript catches a mistake before any test runs, and a screen goes in as it was drawn."
-source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2: Lost"
+text = "TypeScript catches a mistake before any test runs, and every new app has the same tools as the last one."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Lost, and part 8, question 1"
 
 [[part.facts]]
 label = "Kept lean"
-text = "On the web, esc, rdr, ram and rlx ship no outside package at all. RSTR ships one, and grv ships three."
-source = "package.json of each app: dependencies"
+text = "What only one app needs stays in that app, and an outside package goes in only where the work is large."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, the start, point 6; engines/README.md, rule 2"
 
 [[part.facts]]
-label = "Built this way"
+label = "The apps today"
+text = "esc, rdr, ram and rlx are plain JavaScript files. grv and RSTR are on TypeScript and Vite already, with Preact for the screens. Wado-Ryū Handbook is one React page."
 projects = ["esc", "rdr", "ram", "rlx", "groovebox", "rstr", "wado-ryu"]
-source = "toolkit, docs/plans/2026-12-23-stacks.md, part 1"
+source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, the table of the groups"
 
 [[part.folds]]
-title = "What lost: Preact, for new apps"
-text = "It's small and well looked after, and it stays in grv and RSTR. A new app does without it, because every part of a screen would have to be written a second time in its own language."
-source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2: Lost"
-
-[[part.folds]]
-title = "What lost: no build step"
-text = "Plain files live the longest, and esc, rdr, ram and rlx stay that way. A new app gets a build step, so that TypeScript can check the code and an outside package can come in on the day one is needed."
-source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2: Lost"
-
-[[part.folds]]
-title = "What lost: rewriting the older apps"
-text = "An app keeps the stack it has. A rewrite would change every line, and nobody using the app would see a difference. The shared parts go in instead, and pictures from before and after show that the app looks the same."
+title = "Not chosen: rewriting the older apps"
+text = "An app keeps the stack it has. A rewrite would change every line, with a lot of risk and nothing for the person using it to see. The shared parts go in instead, and pictures from before and after show that the app looks the same."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2; ram, docs/CHANGELOG.md, RAM-2"
 
 [[part.folds]]
+title = "Not chosen: Preact, for new apps"
+text = "It's small and well looked after, and it stays in grv and RSTR. A new app does without it, because its look is drawn in HTML and Preact would need all of that written a second time."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Lost"
+
+[[part.folds]]
+title = "Not chosen: plain files, for new apps"
+text = "esc, rdr, ram and rlx stay on them. A new app gets a build step, so that TypeScript can check the code and an outside package can come in on the day one is needed."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Lost"
+
+[[part.folds]]
 title = "The exception: Wado-Ryū Handbook"
-text = "It works on any phone and all of its addresses stay, but it's one React page of 11 MB, because its 167 pictures are written into it. It's being split up in steps, and after each step it has to look the same as before."
+text = "Every page in it keeps its address, but it's all one file of 11 MB, because its 167 pictures are written into it. The first step of splitting it up is done, and after each step it has to look the same as before."
 source = "wado-ryu, docs/CHANGELOG.md, 24 December 2026; toolkit, docs/plans/2026-12-23-stacks.md, part 6"
 
 [[part]]
@@ -129,15 +125,15 @@ source = "manifest.webmanifest of rdr and of 4rk4d3"
 [[part.facts]]
 label = "Why"
 text = "It's the same files as on the phone, so there's nothing more to look after."
-source = "the web app and the installed one are one deploy: rdr, tools/build.mjs"
+source = "one deploy for both: rdr, tools/build.mjs; 4rk4d3, README.md"
 
 [[part.facts]]
 label = "Parked"
-text = "A native desktop app. For a person in Europe, signing one costs $150 to $300 a year, and Windows can still warn people about it at first."
+text = "A native desktop app. For a person in Europe, signing one for Windows costs $150 to $300 a year, and Windows can still warn people about it at first."
 source = "Microsoft Learn, Code signing options for Windows app developers and SmartScreen reputation, read 24 December 2026"
 
 [[part.facts]]
-label = "Built this way"
+label = "Ready to install"
 projects = ["rdr", "rlx"]
 source = "manifest.webmanifest of rdr and of 4rk4d3"
 
@@ -152,41 +148,30 @@ source = "toolkit, engines/README.md, rule 5; gate/README.md, Files from the too
 
 [[part.facts]]
 label = "In step"
-text = "All of these have the same version of the shared checks today."
-projects = ["groovebox", "rstr", "academy", "wado-ryu", "rlx", "ram", "rdr", "esc", "site"]
+text = "Every project on this page has the same version of the shared checks."
 source = ".agent/guard.lock of each: toolkit 0.28.1"
 
 [[part.folds]]
-title = "Template"
-text = "It asks what the new project is and writes a first version that already runs: a page that installs, opens offline and has its tests."
-source = "toolkit, template/README.md, New product and A new app"
+title = "Template and release"
+text = "The template asks what the new project is and writes a first version that already runs, installs and opens offline. When a new version of an app is merged, it's built, numbered and put on GitHub."
+source = "toolkit, template/README.md, New product and A new app; release/README.md, A release"
 
 [[part.folds]]
-title = "Gate"
-text = "It looks at which files changed and runs only the tests that they can break. A change that only touches the documents runs none."
-source = "toolkit, gate/README.md"
+title = "Gate and guard"
+text = "The gate looks at which files changed, and a change that only touches the documents runs no test. The guard looks for leaked passwords and keys, and it stops a change to the shared rules until somebody has looked at it."
+source = "toolkit, gate/README.md; guard/README.md"
 
 [[part.folds]]
-title = "Guard"
-text = "Before anything goes in, it looks for leaked passwords and keys, and it stops a change to the shared rules until somebody has looked at it."
-source = "toolkit, guard/README.md"
-
-[[part.folds]]
-title = "Library"
-text = "It knows how a button, a slider or a sheet works, and it has no look of its own, so each app draws one. esc, rdr and ram run on it. An npm package lost, because it hides the files."
-source = "toolkit, ui/lib/README.md; portfolio/notes.md, G11; lib/lock.json of esc and rdr, www/lib/lock.json of ram"
-
-[[part.folds]]
-title = "Tokens"
-text = "The colours, sizes and fonts of an app sit in one file. The styles are made from that file, and a check fails when the two don't match."
-source = "toolkit, tokens/README.md"
+title = "Library and tokens"
+text = "The library knows how a slider, a sheet or a set of tabs works, and it has no look of its own, so each app draws one. All of its basic parts are 8 kB, compressed, and esc, rdr and ram use some of them. The tokens are an app's colours and sizes in one file, and a check fails when the styles don't match it."
+source = "toolkit, ui/lib/README.md; measured: ui/lib/*.js; lib/lock.json of esc and rdr, www/lib/lock.json of ram; tokens/README.md"
 
 [[part.folds]]
 title = "Engines"
-text = "Small pieces with no look: a clock for the sound, a canvas, a vibration, a way to keep the screen on. One goes in only after it has worked in a real app."
-source = "toolkit, engines/README.md, the table and rule 2"
+text = "Small pieces with no look: a clock for the sound, a canvas, a vibration, a way to keep the screen on. One goes in only after it has worked in a real app. The first was the code that rolls the dice: four apps had written the same one, and esc and rlx now share it."
+source = "toolkit, engines/README.md, the table and rule 2; CHANGELOG.md, step EN; engines/lock.json of esc and 4rk4d3"
 
 [[part.folds]]
-title = "Release"
-text = "The version and its notes go in as one change. When that's merged, the app is built, numbered and published."
-source = "toolkit, release/README.md, A release"
+title = "Not chosen: an outside library"
+text = "Zag.js came closest. It would have kept a second copy of what an app already knows, and brought a build step to the apps that have none."
+source = "toolkit, docs/plans/2026-12-22-ui-library.md, The base"

@@ -129,7 +129,7 @@ class Record(unittest.TestCase):
         self.assertEqual(self.rules(), set())
 
     def test_each_fault_is_found(self):
-        for edit, rule in ((("page.toml", "145 kB", "146 kB"), "ledger.fact"), (("diagrams/layers.json", "3,978", "4,978"), "ledger.fact"),
+        for edit, rule in ((("page.toml", "145 kB", "146 kB"), "ledger.fact"), (("diagrams/layers.json", "about 240", "about 340"), "ledger.fact"),
                            (("page.toml", '["rdr", "rlx"]', '["rdr", "rlxx"]'), "page.project"), (("page.toml", 'drawing = "layers"', 'drawing = "nope"'), "page.shape"),
                            (("page.toml", 'title = "Desktop"', ""), "page.shape"), (("page.toml", "https://github.com", "http://github.com"), "link.https"),
                            (("diagrams/layers.json", '"label": "Idea"', '"name": "Idea"'), "diagram.shape"), (("page.toml", "opening = ", "opening "), "toml.parse")):

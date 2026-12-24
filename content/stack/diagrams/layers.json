@@ -1,6 +1,6 @@
 {
   "kind": "layers",
-  "caption": "An app, taken apart. On its first day a new app has 242 lines of code of its own. The 3,978 under them come ready, and most of those are checks that nobody using the app ever sees.",
+  "caption": "An app, taken apart. On its first day a new app has about 240 lines of code to make its own. The 4,000 or so under them come ready, and most of those are tools that nobody using the app ever sees.",
   "source": "counted in an app that the template made, toolkit dfc03b6, 24 December 2026",
   "groups": [
     {"name": "Its own", "layers": [
@@ -12,10 +12,10 @@
     {"name": "Shared", "layers": [
       {"label": "Library", "note": "how a button works"},
       {"label": "Engines", "note": "clock, canvas, vibration"},
-      {"label": "Tokens", "note": "one file for the styles"},
+      {"label": "Tokens", "note": "colours in one file"},
       {"label": "Template", "note": "a first page that runs"},
-      {"label": "Gate", "note": "the tests it needs"},
-      {"label": "Guard", "note": "the rules for a change"},
+      {"label": "Gate", "note": "which tests to run"},
+      {"label": "Guard", "note": "what may go in"},
       {"label": "Release", "note": "the way out"}
     ]}
   ]

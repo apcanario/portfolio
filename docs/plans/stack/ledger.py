@@ -42,7 +42,12 @@ LINES = [
     ("toolkit", PLAN, "7. **wado-ryu: refactor"),
     ("toolkit", "README.md", "Always pin a full commit id"),
     ("toolkit", "docs/plans/2026-12-22-ui-library.md", "3. **The base is our own `kit.js`,**"),
-    ("toolkit", "portfolio/notes.md", "- **Decision:** a copy with a lock. Lost, later: an npm package"),
+    ("toolkit", "docs/plans/2026-12-22-ui-library.md", "**1. The base: our own `kit.js`"),
+    ("toolkit", PLAN, "2. **Site: your own Python generator stays**"),
+    ("toolkit", PLAN, "6. **Outside packages only where the work is large**"),
+    ("toolkit", PLAN, "1. **Each new app on TypeScript and Vite"),
+    ("toolkit", PLAN, "| Preact screens | groovebox, rstr |"),
+    ("toolkit", PLAN, "**Offline today is by luck.**"),
     ("toolkit", "CHANGELOG.md", "- `engines/random/`, the first one:"),
     ("toolkit", "engines/README.md", "2. **When it may enter.**"),
     ("toolkit", "engines/README.md", "5. **Into an app** only with"),
@@ -122,8 +127,8 @@ def main(src):
     for repo in ("rdr", "4rk4d3"):
         m = json.loads(show(repo, "manifest.webmanifest"))
         measured(f"{m['name']} can be installed from the browser: a manifest with display {m['display']}", repo, "manifest.webmanifest")
-    measured("A new app on its first day: 242 lines of code of its own (12 files) and 3,978 lines that come ready (47 files): checks and "
-             "release 3,366, library 407, template 142, engines 63", "toolkit",
+    measured("Counted on 24 December 2026. A new app on its first day: 242 lines of code to make its own, about 240 (12 files), and 3,978 lines that come ready, about 4,000 "
+             "(47 files): tools for checks, board and release 3,366, library 407, template 142, engines 63", "toolkit",
              "copier 9.19.1, kind=app, engines sound-start and stage, look none; lines that are not blank, of index.html, src/, public/ and "
              "tests/ against all others but documents, records, design notes and package-lock.json")
     for page, text in (

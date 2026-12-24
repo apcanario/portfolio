@@ -3,7 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
-- Row HUB: `docs/plans/hub/page.html` waits for Pedro's choice (1 or 2) and his yes to each new sentence. Then build that one: its `README.md` says what goes where.
+- Row HUB: `/process/` is built, in a draft pull request of branch `restructure/HUB`. It waits for Pedro's yes to the words: three sentences, three captions, six stage names. All of them are in `site.toml` `[process]` (what Systems says: `[switchboard].line`). The four stage names of `/stack/` are a commit of their own; without his yes, revert that commit alone.
 - The queue is `backlog/`. `python3 .agent/board.py next` shows what waits for Pedro.
 - The pull request of branch `restructure/PIN-rcl` puts rcl, the tenth app look, on `/systems/`; its merge deploys.
 - A change of the guard files needs the label `guard-change` from a person.

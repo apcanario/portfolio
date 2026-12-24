@@ -1,38 +1,31 @@
-"""The hub of the process as HTML and SVG, for the proposal page (make.py). After the yes it moves to tools/ and templates/.
+#!/usr/bin/env python3
+"""The hub of the process (row HUB, 24 Dec 2026): one way to Method, Stack and Systems. Standard library and topo.py.
 
-switch(here, up)            the three words at the top of /method/, /stack/ and /systems/, the page the reader is on marked
-rows(tools, looks, hrefs)   the hub: one line of six stages, drawn three times, each row a way to its page. With `says` the
-                            sentence of each page, else (the start page) a caption of each drawing
+  switch(ways, here)      the words at the top of the pages of `ways`, the one the reader is on marked
+  rows(ways, words, counts, key, up, level)
+                          one line of stages, drawn once for each page, each row a way to its page: on /process/ with what
+                          the page says (key "says"), in the start page's band with a caption of the drawing ("caption")
 
-The numbers of tools come from content/stack/page.toml, the colours of the buttons from the token files of the looks. No word
-stands in an SVG, so a narrow phone makes no letter smaller."""
+`ways` is [{"id", "name", "says", "caption"}] and `words` the names of the stages: site.toml [process] holds each text once.
+`counts` is the number of tools of each stage, from content/stack/page.toml: a layer for each. BUTTON is the ground and the
+sign of one button in three apps, colours of their own tokens (tests/test_process.py holds them to the pin). No word stands
+in a drawing, so a narrow phone makes no letter smaller. theme.css paints it (.trio, .hub, .sign)."""
+import functools
 import html
-import math
-import pathlib
 import random
-import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools"))
-import topo  # noqa: E402
+import topo
 
-e = lambda s: html.escape(str(s), quote=True)
-PAGES = (("method", "Method"), ("stack", "Stack"), ("systems", "Systems"))
-WORDS = ("Idea", "Plan", "Look", "Build", "Release", "Upkeep")
-STAGES = ("ideation", "strategy", "design", "development", "release", "upkeep")
-SAYS = {"method": "Who does what between me and the agents, until I give the green light.",
-        "stack": "What my websites and apps are made of, and what they share.",
-        "systems": "One list of components, shown live in each app's own design system."}
-CAPTIONS = {"method": "How. From a lot of ideas to one release.",
-            "stack": "With what. One layer for each tool.",
-            "systems": "What it looks like. One button, from sketch to app."}
-W, COL = 362, 362 / 6
+BUTTON = {"esc": ("#c6ffee", "#0b3558"), "wado": ("#c41230", "#f7f5f0"), "grv": ("#e67d45", "#2b2a27")}
+e = functools.partial(html.escape, quote=True)
+W, COL = 362, 362 / 6      # the drawing's width at 390 px, and one stage of it
 cx = lambda i: COL * (i + .5)
 n = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
 
 
-def switch(here, up="../"):
+def switch(ways, here):
     return ('<nav class="band trio" aria-label="Process">' + "".join(
-        f'<a href="{up}{i}/"{" aria-current=page" if i == here else ""}>{w}</a>' for i, w in PAGES) + "</nav>")
+        f'<a href="../{w["id"]}/"{" aria-current=" + chr(34) + "page" + chr(34) if w["id"] == here else ""}>{e(w["name"])}</a>' for w in ways) + "</nav>")
 
 
 def svg(h, inner, cls=""):
@@ -44,7 +37,10 @@ def cross(x, y, r=3):
     return f'<path class="ink" d="M{n(x - r)} {n(y - r)}l{2 * r} {2 * r}m0 {-2 * r}l{-2 * r} {2 * r}"/>'
 
 
+@functools.lru_cache(maxsize=None)
 def method_sign(h=92):
+    """Many ideas, most of them cut; the route of one, with agents on both sides of the build and a gate before the release; what
+    drifts goes back to the plan."""
     rng = random.Random(7)
     turn = lambda: rng.uniform(0, 6.283)
     peaks = [(cx(4), 24, 1, 44, turn(), turn()), (cx(1), 86, .5, 40, turn(), turn()), (cx(2) + 10, 4, .4, 34, turn(), turn()), (4, 0, .4, 30, turn(), turn()),
@@ -69,7 +65,9 @@ def slab(x, y, a=20, b=7, t=3):
             f'<path class="slab" d="M{n(x - a)} {n(y)}L{n(x)} {n(y + b)}L{n(x + a)} {n(y)}M{n(x)} {n(y + b)}v{t}"/>')
 
 
-def stack_sign(counts, h=84):
+def stack_sign(counts):
+    """A layer for each tool; the drawing is as tall as its highest pile."""
+    h = max(84, 9 * max(counts) + 15)
     return svg(h, "".join(slab(cx(i), h - 14 - 9 * k) for i, c in enumerate(counts) for k in range(c)), "s-stack")
 
 
@@ -101,17 +99,13 @@ def button(i, x, y, looks, k=1.0):
     return out
 
 
-def systems_sign(looks, h=72):
+def systems_sign(h=72):
+    looks = list(BUTTON.values())
     return svg(h, "".join(button(i, cx(i), h / 2, looks) for i in range(6)), "s-systems")
 
 
-def signs_of(counts, looks):
-    return {"method": method_sign(), "stack": stack_sign(counts), "systems": systems_sign(looks)}
-
-
-def rows(counts, looks, hrefs, says=True):
-    signs = signs_of(counts, looks)
-    words = f'<ol class="six" aria-hidden="true">{"".join(f"<li>{w}</li>" for w in WORDS)}</ol>'
-    out = "".join(f'<li><a href="{hrefs[i]}"{" class=down" if hrefs[i].startswith("#") else ""}><h3>{w}</h3>'
-                  f'<p>{e((SAYS if says else CAPTIONS)[i])}</p>{words}{signs[i]}</a></li>' for i, w in PAGES)
-    return f'<section class="band hub{"" if says else " bare"}" id="process"><h2>Process</h2><ul class="three">{out}</ul></section>'
+def rows(ways, words, counts, key, up, level):
+    sign = {"method": method_sign, "stack": lambda: stack_sign(counts), "systems": systems_sign}
+    six = f'<ol class="six" aria-hidden="true">{"".join(f"<li>{e(w)}</li>" for w in words)}</ol>'
+    return '<ul class="three">' + "".join(
+        f'<li><a href="{up}{w["id"]}/"><h{level}>{e(w["name"])}</h{level}><p>{e(w[key])}</p>{six}{sign[w["id"]]()}</a></li>' for w in ways) + "</ul>"

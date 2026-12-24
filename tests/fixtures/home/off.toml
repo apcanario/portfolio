@@ -13,6 +13,7 @@ opening = ""
 numbers = []
 pictures = {}
 systems = false
+process = false
 pace = true
 totals = true
 method = true

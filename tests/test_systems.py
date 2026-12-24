@@ -31,9 +31,9 @@ class Pages(unittest.TestCase):
         # row PF10: these are the pages with the switchboard off, as they were
         top = cls.root / "site.toml"
         text = top.read_text(encoding="utf-8")
-        for on, off in (("[switchboard]\non = true", "[switchboard]\non = false"), ('"method", "systems", ', '"method", '), ("systems = true ", "systems = false ")):
-            assert text.count(on) == 1, on
-            text = text.replace(on, off)
+        on = "[switchboard]\non = true"
+        assert text.count(on) == 1, on
+        text = text.replace(on, "[switchboard]\non = false")
         top.write_text(text, encoding="utf-8")
         # a private project and a broken file get no page
         kept = next((cls.root / "content").glob("*/" + systems.FILE))
@@ -82,10 +82,10 @@ class Pages(unittest.TestCase):
         for u in urls:
             self.assertTrue((self.out / "systems" / u.replace("%20", " ")).is_file(), u)
 
-    def test_the_way_in_is_one_link_on_about(self):
+    def test_the_ways_in(self):
         linking = [str(p.relative_to(self.out)) for p in self.out.rglob("*.html")
                    if "systems" not in p.relative_to(self.out).parts and "systems/" in p.read_text(encoding="utf-8")]
-        self.assertEqual(sorted(linking), ["about/index.html", "method/index.html", "stack/index.html"])   # row 113: /method/ ends on the way to Systems; row STACK: /stack/ too
+        self.assertEqual(sorted(linking), ["about/index.html", "index.html", "method/index.html", "process/index.html", "stack/index.html"])   # row 113: /method/ ends on the way to Systems; row STACK: /stack/ too; row HUB: /process/ and the band of the home
 
     def test_the_built_site_passes_the_denylist(self):
         self.assertEqual(check.check_site(self.out).errors(), [])

@@ -428,6 +428,7 @@ def method_rows(folder, site_dir, site):
     /method/, word for word, or MISSING; what no entry names is `not shown`. The case has no page of its own."""
     pid = folder.name
     pg = page_of(site_dir / "method" / "index.html")
+    opens = site.get("process", {}).get("opening")   # row HUB: the entry that opens /process/
     case = tomllib.loads((folder / "case.toml").read_text(encoding="utf-8"))
     named = method_named(site)
     rows = []
@@ -460,7 +461,9 @@ def method_rows(folder, site_dir, site):
     proj = {"id": pid, "dir": folder, "case": case, "md": build.clean((folder / "case.md").read_text(encoding="utf-8"))
             if (folder / "case.md").exists() else ""}
     for n, text in enumerate(build.md_paragraphs(proj), 1):
-        if f"case.md {n}" in named:
+        if opens == f"case.md {n}":
+            rows.append((pid, opens, "shown" if plain(text) in page_of(site_dir / "process" / "index.html").all() else "MISSING", "process/"))
+        elif f"case.md {n}" in named:
             rows.append((pid, f"case.md {n}", "shown" if plain(text) in pg.all() else "MISSING", "method/"))
         else:
             rows.append((pid, f"case.md {n}", "not shown", METHOD_OUT))
@@ -736,6 +739,9 @@ SITE_NOT_SHOWN = {
     "site.toml counts": "a switch: whether a project's number says how many projects there are (row PF9)",
     "site.toml nav": "a switch: which pages the bar links, in order (row PF4)",
     "site.toml home.layout": "a switch: the order of the home (row PF4)",
+    "site.toml home.process": "a switch: whether the home has the Process band (row HUB)",
+    "site.toml process.opening": "an input: the entry of the case that opens /process/",
+    "site.toml process.way[].id": "an input: the page a row of /process/ leads to",
     "site.toml home.systems": "a switch: whether the home has the Systems band",
     "site.toml home.pace": "a switch: whether the home has the Pace band",
     "site.toml home.totals": "a switch: whether the home has the Totals band",
@@ -743,7 +749,6 @@ SITE_NOT_SHOWN = {
     "site.toml home.pictures": "an input: which shot each large tile shows",
     "site.toml home.numbers[].from": "an input: the case's number the home shows",
     "site.toml switchboard.on": "a switch: /systems/ is the switchboard (row PF5)",
-    "site.toml switchboard.line": "the line of the home's Systems band when the switchboard is on (row PF10)",
     "site.toml switchboard.library": "how the library is managed, on /systems/ when the switchboard is on (row PF5)",
     "site.toml method.case": "an input: the case whose texts are /method/ (row 113)",
     "site.toml method.moved": "an input: the addresses of before that lead to /method/",
@@ -770,7 +775,7 @@ def site_rows(root=ROOT, site_dir=None):
     root = pathlib.Path(root)
     site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
     pages = {}
-    for name in ("", "method/", "about/", "cv/"):
+    for name in ("", "process/", "method/", "about/", "cv/"):
         f = site_dir / name / "index.html"
         pg = Page()
         if f.exists():
@@ -842,6 +847,13 @@ def site_rows(root=ROOT, site_dir=None):
             add("site.toml", path, all(text_on("", t) for t in value), "home #suite")
         elif re.fullmatch(r"outside\[\d+\]\.(title|text)", path):   # row S3: /about/ #outside
             add("site.toml", path, text_on("about/", value), "about/ #outside")
+        elif path == "process.words":   # row HUB: /process/ and the home's band
+            add("site.toml", path, all(text_on(q, w) for w in value for q in ("", "process/")), "process/, home #process")
+        elif re.fullmatch(r"process\.way\[\d+\]\.(name|says)", path) or path == "switchboard.line":
+            on = "process/" if site.get("process") else ""   # with no /process/ the line is in the home's Systems band
+            add("site.toml", path, text_on(on, value), on or "home #systems")
+        elif re.fullmatch(r"process\.way\[\d+\]\.caption", path):
+            add("site.toml", path, text_on("", value), "home #process")
         elif re.fullmatch(r"method\.note\[\d+\]\.text", path):   # row 113: the notes of /method/
             add("site.toml", path, text_on("method/", value), "method/ note")
         elif re.fullmatch(r"method\.note\[\d+\]\.from", path):   # the reader sees the project's name; the id is the link's

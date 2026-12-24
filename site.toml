@@ -6,11 +6,11 @@ stance = "Built for me. Shared with the world for free, except the one that hold
 order = ["academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
 featured = ["brain", "pipeline", "groovebox"]   # the large tiles; the order is Pedro's (23 Dec 2026)
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
-nav = ["method", "systems", "about", "cv"]   # the bar's links, in order, of: method, systems, about, cv; a page left out stays built
+nav = ["process", "about", "cv"]   # the bar's links, in order, of: process, method, systems, about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
 hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
 # The home's new order (row PF4; on since row PF9, 23 Dec 2026). The texts are Pedro's, approved word for word that day:
 # none is written or changed by a build chat. tests/fixtures/home/on.toml has every key on, off.toml every key as before. With layout "lead": the small line and the main
-# line, the opening beside the numbers, the `featured` projects as large tiles, Systems, one reference, the thesis over
+# line, the opening beside the numbers, the `featured` projects as large tiles, Process, one reference, the thesis over
 # the terrain, the other projects as small tiles in `order`, Suite, and About. The stance is not on the new home.
 [home]
 layout = "lead"    # "today": the order before
@@ -25,7 +25,8 @@ numbers = [
   {value = "6", label = "apps built in 30 days, in my free time"},
 ]
 pictures = {brain = "map.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot
-systems = true     # true: the Systems band, the way to /systems/
+process = true     # true: the Process band, the way to Method, Stack and Systems (row HUB)
+systems = false    # true: the Systems band, the way to /systems/, where the Process band is off
 pace = false       # true: the Pace band
 totals = false     # true: the Totals band
 method = false     # true: the Method tiles
@@ -148,10 +149,37 @@ text = "I worked with Pedro at Jscrambler before and during their Series A round
 home = false
 confirmed = true
 
+# /process/ (row HUB, 24 Dec 2026): the way to Method, Stack and Systems. `opening` is an entry of the case that [method]
+# names, Pedro's text word for word. `words` are the six stages of the drawing, in the order of the stages of
+# content/stack/page.toml. Each [[process.way]] is a page: its `name`, what it `says` on /process/, and the `caption` of its
+# drawing in the start page's band. Each text stands here once; what Systems says is [switchboard] `line`.
+# The two `says`, the three captions and the six words are drafts that wait for Pedro's yes.
+# Delete the table and the site has no /process/ (then name the pages in `nav` and give [method] its `opening` back).
+[process]
+opening = "case.md 4"
+words = ["Idea", "Plan", "Look", "Build", "Release", "Upkeep"]
+
+[[process.way]]
+id = "method"
+name = "Method"
+says = "Who does what between me and the agents, until I give the green light."
+caption = "How. From a lot of ideas to one release."
+
+[[process.way]]
+id = "stack"
+name = "Stack"
+says = "What my websites and apps are made of, and what they share."
+caption = "With what. One layer for each tool."
+
+[[process.way]]
+id = "systems"
+name = "Systems"
+caption = "What it looks like. One button, from sketch to app."
+
 # /method/ (row 113, 24 Dec 2026). Pedro, that day: the page is the pipeline method, one thing, "the way that I interact
 # with AI then feeds the pipeline"; no list of lessons, habits or beliefs. The page's body is the texts of the case
 # `case`, which Pedro approved word for word on 23 December 2026: this table holds no text of the story, only its
-# order. `opening` and each entry of a `body` name what the case's folder holds (tools/build.py, method_item):
+# order. `opening` (none today: it opens /process/, row HUB) and each entry of a `body` name what the case's folder holds (tools/build.py, method_item):
 # a field, "<field> sentence N", "case.md N" (a paragraph), a call or a change (with "fold": closed until a tap),
 # "early.results[N]", "figure <name>" and "drawing <name>" (the diagram without its caption). A part's head is `title`,
 # a field of the case, or `label`, one of the build's fixed words. What no entry names is on no page.
@@ -160,7 +188,6 @@ confirmed = true
 [method]
 case = "pipeline"
 moved = ["beliefs/"]
-opening = "case.md 4"
 route = "method"          # the map between the parts (tools/route.py, row METHOD-2); without the line the page has none
 
 [[method.part]]
@@ -209,8 +236,8 @@ text = "ink"
 # (then take "systems" out of `nav` and set [home].systems = false).
 [switchboard]
 on = true
-# Two drafts that wait for Pedro's yes (row PF10): the line of the home's Systems band, and how the library is managed, one text per paragraph.
-line = "The same list of components, shown live in each app's own design system."
+# Two drafts that wait for Pedro's yes (row PF10): the line of Systems on /process/ and in the search text of /systems/, and how the library is managed, one text per paragraph.
+line = "One list of components, shown live in each app's own design system."
 library = ["There's one library underneath every design system on this page, so a button always works the same way and each app still looks like itself. I keep adding to it as I build, and it should make creating new apps much simpler."]
 
 # The home's Suite band (row W1), under Work and above Pace. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;

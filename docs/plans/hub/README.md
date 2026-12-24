@@ -1,17 +1,15 @@
 # HUB: one place for Method, Stack and Systems (24 December 2026)
 
-A proposal. Nothing of the site is changed yet.
+The proposal that Pedro read, and why the page is as it is. He chose the first one on 24 December 2026; it is built (`docs/PLAN.md`, `/process/`).
 
 - `page.html`: for Pedro's phone. Both proposals as pages that work in a frame, then each new sentence and word apart. One file, nothing from outside.
-- `make.py` writes it from the built site and `page.template`. `hub.py` draws the hub, `hub.css` has its rules. After the yes they move to `tools/`, `templates/` and `design/theme.css`.
-
-    python3 tools/build.py && python3 docs/plans/hub/make.py        (needs pillow)
+- What wrote it is gone: the drawing is `tools/process.py` now, its rules are in `design/theme.css`, its texts in `site.toml` `[process]`.
 
 ## The drawing
 Six stages, one line: idea, plan, look, build, release, upkeep. It is drawn three times, and each row is the way to its page.
 - **Method:** many ideas, most of them cut; agents on both sides of the build; the green light before the release; what drifts goes back to the plan.
 - **Stack:** one layer for each tool, counted from `content/stack/page.toml`.
-- **Systems:** one button, from a sketch to three apps. Its colours are in the tokens of esc, wado and grv, and `make.py` stops when they are not.
+- **Systems:** one button, from a sketch to three apps. Its colours are in the tokens of esc, wado and grv (`tests/test_process.py`).
 
 ## The two proposals
 1. **`/process/`, a page of its own (first choice).** The opening of `/method/` moves there word for word, then the drawing. The menu word, the title and the content agree, and Process leads back up from the three pages.

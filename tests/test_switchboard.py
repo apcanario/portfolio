@@ -77,6 +77,12 @@ class Pinned(unittest.TestCase):
             self.assertEqual(list(k.played), list(board.played), name)
 
 
+class Script(unittest.TestCase):
+    def test_only_the_comments_that_have_lines_of_their_own_go(self):
+        js = "// one\nconst a = 'x'; // stays\n  /* two\n     lines */\n/** three */\nconst b = `\n// text\n`;\n    // four\nconst c = 1 / 2;\n"
+        self.assertEqual(switchboard.uncommented(js), "const a = 'x'; // stays\nconst b = `\n// text\n`;\nconst c = 1 / 2;\n")
+
+
 class Pages(Site):
     def test_a_page_for_each_look_and_the_old_address_of_an_app(self):
         ids = {p.parent.name for p in self.pages}
@@ -411,6 +417,15 @@ class Browser(Site):
                 page.locator(f'#played [data-cell="{cell}"] [data-el="{el}"]').focus()
                 page.keyboard.press(key)
                 self.assertNotEqual(page.evaluate(value, [cell, el]), moved, cell)
+            for cell, el, state in (("step-grid", "step", "aria-pressed"), ("queued-switch", "switch", None), ("radar", "mark", "aria-pressed"), ("thread", "turn", None)):   # and those that a tap plays
+                one, said = page.locator(f'#played [data-cell="{cell}"] [data-el="{el}"]').nth(0 if el == "turn" else 1), page.locator(f'#played [data-cell="{cell}"]')
+                one.evaluate("e => e.scrollIntoView({ block: 'center' })")
+                read = lambda: one.get_attribute(state) if state else said.inner_text()
+                was = read()
+                at = one.bounding_box()   # the drawing of a radar lies over its marks and takes the finger for them
+                (page.touchscreen.tap if touch else page.mouse.click)(at["x"] + at["width"] / 2, at["y"] + at["height"] / 2)
+                page.wait_for_timeout(100)
+                self.assertNotEqual(read(), was, cell)
             self.assertEqual(page.evaluate("made"), 0)
             self.assertLess(page.locator("#sound").bounding_box()["y"], 260)   # in reach at the last tile too
             page.click("#sound")
@@ -433,10 +448,13 @@ class Browser(Site):
             part = page.locator(f'#played [data-cell="{cell}"]')
             part.evaluate("e => e.scrollIntoView({ block: 'center' })")
             tile = part.bounding_box()
-            self.assertGreater(swipe(tile["x"] + 4, tile["y"] + 200), 60, cell)   # the edge of the tile
+            # the edge of the tile. The radar, the bloom and the thread take the finger on the whole tile (docs/plans/docs-host/README.md, "For the toolkit"): there it is the margin of the page
+            self.assertGreater(swipe(4 if cell in ("radar", "bloom", "thread") else tile["x"] + 4, tile["y"] + tile["height"] * .55), 60, cell)
             part.evaluate("e => e.scrollIntoView({ block: 'center' })")
-            on = part.locator('[data-el="field"]').first if cell == "handpan" else part.locator('[data-el="surface"]')
-            box = on.bounding_box()
+            if cell in ("queued-switch", "strip"):   # a tap is all that they take: a finger that moves scrolls the page
+                self.assertGreater(swipe(tile["x"] + tile["width"] / 2, part.bounding_box()["y"] + tile["height"] / 2), 60, cell)
+                continue
+            box = part.locator(f'[data-el="{ {"handpan": "field", "step-grid": "step", "sphere": "grip", "thread": "years"}.get(cell, "surface") }"]').first.bounding_box()
             self.assertEqual(swipe(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2), 0, cell)
         self.assertEqual(self.errors, [])
 

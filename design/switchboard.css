@@ -99,10 +99,12 @@ main [hidden] { display: none; }
 #instruments { --tile: max(340px, 100vw - 2 * var(--edge)); padding: 0 var(--edge) var(--s5); border-top: var(--band-rule) solid var(--ink); }
 #instruments > header { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) 0; position: sticky; z-index: 8; top: var(--bar-h); background: var(--ground); }   /* the switch of the sound stays in reach of the last tile */
 #instruments h2 { margin: 0; padding: 0; border: 0; font: 800 24px/1.1 var(--sans); }
-/* the rows are named, for six instruments: the board hides the group until the drawings of the look are here, and what is under it must not come up and go down again */
+/* the rows are named, for the twelve tiles and the strip, which is low and as wide as the page (LOW in board_instruments.js of the pin): the board hides the group until the
+   drawings of the look are here, and what is under it must not come up and go down again. --above: the rows of tiles before the strip; --after: those after it. With three in a row the
+   last two tiles fill the row above the strip (dense) */
 #instruments[hidden] { display: block; }
 #played[data-held] { content-visibility: hidden; }
-#played { --across: 1; --down: 6; display: grid; grid-template: repeat(var(--down), calc(var(--tile) + 30px)) / repeat(var(--across), minmax(0, 1fr)); grid-auto-rows: calc(var(--tile) + 30px); gap: 16px; }
+#played { --across: 1; --above: 10; --row: calc(var(--tile) + 30px); --after: repeat(2, var(--row)); display: grid; grid-template: repeat(var(--above), var(--row)) 130px var(--after) / repeat(var(--across), minmax(0, 1fr)); grid-auto-rows: var(--row); grid-auto-flow: dense; gap: 16px; }
 #sound { min-width: 84px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; background: var(--tray); color: var(--ink); font: 600 15px/1 var(--sans); cursor: pointer; touch-action: manipulation; }
 #sound[aria-pressed="false"] { text-decoration: line-through; }
 #sound[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
@@ -120,6 +122,7 @@ main [hidden] { display: none; }
 [data-compare-played] #compare header { padding-right: 96px; }
 [data-compare-played] #compare-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 [data-compare-played] .one { height: 360px; }
+[data-compare="strip"] .one { height: 100px; }
 #compare { padding: 0 var(--edge) var(--s5); }
 #compare header { position: sticky; z-index: 8; top: var(--bar-h); background: var(--ground); display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: 0 0 var(--s3); }
 #compare h2 { margin: 0; padding: 0; border: 0; font: 800 24px/1.1 var(--sans); outline: 0; }
@@ -209,7 +212,7 @@ main [hidden] { display: none; }
   /* on a very high screen the tiles stop: a part keeps its size, and a tile is not a hall */
   #grid { display: grid; min-height: clamp(var(--low), 100vh - var(--bar-h) - 80px - var(--bars), var(--high)); min-height: clamp(var(--low), 100svh - var(--bar-h) - 80px - var(--bars), var(--high)); padding-bottom: 8px; }
   #instruments { --tile: 440px; }
-  #played { --across: 2; --down: 3; }
+  #played { --across: 2; --above: 5; --after: var(--row); }
   #compare-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   :is(#compare header, #instruments > header, [data-compare] #instruments) { top: calc(var(--bar-h) + 72px + var(--bars)); }
   #compare h2 { font-size: 32px; }
@@ -236,7 +239,7 @@ main [hidden] { display: none; }
   .one { height: 230px; }
   .founds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (min-width: 1128px) { #played { --across: 3; --down: 2; } }
+@media (min-width: 1128px) { #played { --across: 3; --above: 4; --after: ; } }
 @media (min-width: 1000px) and (max-width: 1279px) { .switch, #playground { font-stretch: 88%; } }
 @media (min-width: 1000px) and (max-width: 1099px) { .switch { letter-spacing: -.04em; } }
 /* the hint of the key stands beside the dots: a name can be as wide as its cell */

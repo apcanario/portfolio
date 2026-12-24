@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row DOCS-HOST: the library's documentation at `systems/library/`, and 13 instruments on `/systems/` (branch `restructure/DOCS-HOST`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reader of the hidden folder.
+- Order: the documentation of the component library is online at an address that nothing links to, so that Pedro can open it on his phone and find faults.
+- Built: `tools/library.py` writes the folder with `write_site()` of the pin, after the site (`build.main()`; `build.build()`, which the tests call many times, does not). The pin is the toolkit's `8a11e9a` and takes `ui/docs/`, the engines' JSON and the changelog too. Hard rule 3 has one more named exception, this folder.
+- Checked by: `tools/check.py --site` runs `docs/check.py` of the pin (`site.library`) and stops when another file of the site names the address (`site.hidden`). Both stop a deploy. The rule pack and the folds of row R8 leave the folder out; the denylist reads it.
+- `/systems/` has seven instruments more: Step grid, Queued switch, Radar, Bloom, Strip, Sphere, Thread. `design/switchboard.css` keeps their place: twelve tiles, and the strip, which is low and as wide as the page. From 1128 px the last two tiles stand in the row above the strip, so no hole is left.
+- `board.js` goes out without the comments that have lines of their own: 66 kB to 49 kB with gzip. All its other tokens are the same (compared with a parser).
+- Measured, before and after: the build 1.2 s and 1.8 s with the terrain cache; `check.py --site` 0.9 s and 2.5 s; the site 9.5 MB in 240 files and 15.6 MB in 858. `/systems/` on a slow phone (1.6 Mbit/s, processor four times slower, middle of five): first picture 1.16 s and 1.12 s, the switches work after 1.35 s and 1.82 s, 304 kB and 330 kB.
+- Looked at: the instruments in all 14 looks, light and dark, at 390 px; three looks at 768 and 1440 px; the strip in all looks.
+- Tests changed, each said here: `test_switchboard` plays a step, a switch, a mark of the radar and the thread too, and knows which instrument holds a finger where. For the radar, the bloom and the thread it swipes on the margin of the page, not on the edge of the tile: they take the finger on the whole tile, a fault for the toolkit. New: `tests/test_library.py`.
+- The new words on `/systems/`, the reader and the list for the toolkit: `docs/plans/docs-host/README.md`. No fault of the documentation is repaired here.
+- Not checked: a real phone; WebKit and Firefox; the pages of the documentation in a browser test of this repo.
+
 ## 2026-12-24 · Row HUB: `/process/`, one word in the bar for Method, Stack and Systems (branch `restructure/HUB`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reader of the built site.

@@ -344,6 +344,21 @@ https://github.com/apcanario/portfolio/tree/restructure/METHOD-2/docs/plans/meth
 You see: the page now and before, live, and pictures of both
 Minutes: 5
 
+### 116-docs-host-the-library-s-documentation-at-an-addr · DOCS-HOST: the library's documentation at an address that nothing links to (M · needs Pedro)
+
+Row of the restructure run (24 Dec 2026). What checks what, the new words on `/systems/` and the faults for the toolkit: `docs/plans/docs-host/README.md`.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the address after the merge, then reply in a new chat on apcanario/portfolio: ok, or the faults
+Paste:
+```
+https://apcanario.github.io/portfolio/systems/library/
+```
+You see: the first page of the documentation, then a page for each part with the part live
+Minutes: 15
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)

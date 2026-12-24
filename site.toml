@@ -38,7 +38,7 @@ lessons = [
 [home]
 layout = "lead"    # "today": the order before
 small = "Senior Director of Product Management, User Experience Design, at Infios"   # the small line over the headline; empty: [about].headline
-main = "I'm a product executive who executes, from idea to release."   # the main line, at most 10 words, one word marked with *stars* or the last in orange; empty: the thesis is the headline
+main = "I'm a product strategist who executes, from idea to release."   # the main line, at most 10 words, one word marked with *stars* or the last in orange; empty: the thesis is the headline
 # the opening passage, at most 90 words; empty: no passage
 opening = "I've created strategies, launched products and managed teams. I don't execute every part of the process, but I've been through it enough times to know how to command AI on my behalf. My career started in UX, the middle of that process, and I've spent it as the bridge between product management and product development. I still build in my free time, but not for the sake of it. Each project starts with a strategy and solves a problem, even a small, personal one. That keeps me sharp."
 # two or three: {from = "academy / stats[0]"} (a case's number under the case's own label) or {value = "12", label = "..."}; a label has at most 12 words
@@ -55,7 +55,7 @@ method = false     # true: the Method tiles
 
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
-headline = "Product strategy leader who still builds. Enterprise AI and UX in supply chain."   # 12 Dec 2026 (row S1): was "Strategic product leader. Product strategy, enterprise AI and UX in supply chain."
+headline = "Strategist who takes products from idea to release."   # Pedro's, word for word (row PF9b, 24 Dec 2026); the same line is in cv.toml
 # Pedro's, approved word for word on 23 Dec 2026 (row PF9); a blank line starts a new paragraph. Before: git history.
 bio = """
 I'm Senior Director of Product Management, User Experience Design, at Infios, where I look after product management and experience design for supply chain software, so order, warehouse and transport management, and lately the AI agents going into them. I took my first job in UX to pay the bills, while I was still finishing my master's thesis in type design. I never left, because I love technology. From there I built and ran a global design team, and moved into product strategy.

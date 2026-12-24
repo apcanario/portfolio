@@ -1,0 +1,15 @@
+# New lines for portfolio/facts-allow.txt, row PF9b, 24 Dec 2026. Needed when the folder has its ledger; with no ledger the check does not read them.
+# The name of the handbook: the record has it in headings only.
+Wado-Ryū Handbook
+# `line`: the country and the style side by side.
+Portuguese Wado-Ryū
+# [outcome].result: the name of the lineage.
+Suzuki-lineage
+# `started`: the day of the planning chats, which are not in the repo.
+2026-05-20
+# The budget: Pedro is the only source.
+€0
+# [method].biggest_cut, on the page before this row.
+SEO
+# The first word of "Decide the phase" in diagrams/loop.json: a verb.
+Decide

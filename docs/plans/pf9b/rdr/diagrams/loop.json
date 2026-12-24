@@ -1,0 +1,23 @@
+{
+  "kind": "loop",
+  "caption": "How an rdr chat works a task. The first version was one design chat; the bloom side was six tasks, one agent each.",
+  "source": "docs/RUN.md, docs/HISTORY.md, docs/CHANGELOG.md and README.md, read at db0bd61 on 24 Dec 2026",
+  "roles": [
+    {
+      "who": "Me",
+      "job": "The brief, every call, the listening on my phone"
+    },
+    {
+      "who": "Chat",
+      "job": "One task: archives the version, changes the app, keeps the records"
+    },
+    {
+      "who": "Tests",
+      "job": "Proves the maths: timing, chords, glides; never the sound"
+    },
+    {
+      "who": "Deploy",
+      "job": "A merge to main publishes the site and builds the APK"
+    }
+  ]
+}

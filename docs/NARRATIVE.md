@@ -28,9 +28,9 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 
 > There's no good way to jam on an Android phone, and I was tired of scrolling, so I asked for the tool I wish I had during all those years when I was writing and producing music. AI wrote every line of the code.
 
-**wado-ryu** (opening from Pedro's words; the rest a draft he agreed)
+**wado-ryu** (Pedro approved it word for word in December 2026, row PF9b)
 
-> I've been practicing traditional and competitive karate for almost 30 years, which gave me a fair idea of what a student and a coach look for in a reference, and where to check the parts I wasn't sure of. AI built the site.
+> I needed one place for my karate style's syllabus, because there wasn't a single source of truth about many things. I've been practising for almost 30 years, so I gathered the documents and asked the masters around me if what I had was correct. With AI, I built the site from that.
 
 **rlx** (a draft he agreed)
 
@@ -40,17 +40,17 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 
 > Most of what I want to learn isn't sold as a course in the shape I need. I don't know these subjects yet, which is the point, so I set the questions and the sourcing rules, and AI drafts and checks each unit.
 
-**ram** (Pedro's words, dictated 11 Dec 2026 and cleaned of voice-to-text noise; the opening is his own)
+**ram** (Pedro approved it word for word in December 2026, row PF9b. It does not say what the AI's part was, rule 6: `[role].me` does)
 
-> I built it because I wanted something that made me limit myself when I plan my days, so that I didn't overschedule and overextend my mental capacity. I was taking on more in a day than a day can hold.
+> My system of managing my days was failing, and I was trying to tackle everything at once. Then I saw a video of somebody looking at life like the RAM slots in a computer, and every day you choose how you fill them, but they run out. For me right now, I think 4 is the number I'm working with.
 
 **rdr** (Pedro's words, dictated 11 Dec 2026 and cleaned of voice-to-text noise; he approved the text)
 
 > After making grv I found it a bit too tied to genre. I wanted something more experimental: pure sound waves, blooming chords and sound driven by maths, with no genre and no song structure to fit into. Sound for the sake of sound.
 
-**brain** (the second brain. Pedro's words, dictated 12 Dec 2026 in the Personal Assistant chat and cleaned of voice-to-text noise: "gathering this massive database of myself", "dump some of my secondary executive function", "free my brain space to focus on some things that I really want", "If I plug this into any AI, it will know me exactly as I am". The opening is turned round so that it does not begin as the wado-ryu passage does (rule 5). The last sentence is a draft. It replaces the passage a chat put together earlier that day. Not yet agreed word for word: his to change)
+**brain** (the second brain. Pedro approved it word for word in December 2026, row PF9b)
 
-> For a while now I've been gathering this database of myself, on purpose: a second brain I could hand some of my secondary executive function to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it; I fed it the answers.
+> For a while now I've been gathering this database of myself, on purpose: a second brain I could hand the remembering to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it and I fed it the answers.
 
 **esc** (Pedro's words of 20 Dec 2026, 16:21 and 21:48, cut and joined by the Learning Project chat on his order, "you can try to extract it from this"; changed only: "anxiety attacks or panic attacks" to "anxiety or panic attacks", "usually are" to "are usually". He read it on 20 Dec 2026, 22:04: "That's fine." It does not say what the AI's part was, rule 6)
 

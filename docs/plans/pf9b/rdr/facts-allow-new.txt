@@ -1,0 +1,13 @@
+# New lines for portfolio/facts-allow.txt, row PF9b, 24 Dec 2026. Needed when the folder has its ledger; with no ledger the check does not read them.
+# [role].stack, on no page: AGENTS.md, Stack, and README.md have these words.
+Plain JavaScript
+Web Audio API
+GitHub Pages
+# The first word of [outcome].learned, approved by Pedro.
+Unlike
+# The third change, "two days later": 8 to 10 December.
+two days
+# [method].first_working: 00:19 to 00:46 in docs/HISTORY.md.
+27 minutes
+# The day the loop's source was read again.
+24 Dec 2026

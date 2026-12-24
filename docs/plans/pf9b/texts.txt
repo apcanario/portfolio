@@ -1,0 +1,33 @@
+brain | line | One second brain that coordinates my memory and all of my projects and processes. It's all plain text, so I can plug any AI into it.
+brain | outcome.result | Everything I'd otherwise have to remember sits in one place, from my journal and my training to the notes on all of my projects. When I ask for something, the AI knows which project I mean and where I left off, so I can delegate the remembering.
+brain | role.me | I designed how it all fits together, so that any AI knows where things live and what to read first, and every project follows the same rules.
+brain | outcome.next | My second brain feeds the pipeline, and the pipeline keeps my projects in check. What I want next is to upgrade it once and have all of them receive the update without any major incidents.
+brain | why | For a while now I've been gathering this database of myself, on purpose: a second brain I could hand the remembering to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it and I fed it the answers.
+ram | line | A day planner for what I say yes to and what I say no to. The no's are captured for the days when they become a yes.
+ram | why | My system of managing my days was failing, and I was trying to tackle everything at once. Then I saw a video of somebody looking at life like the RAM slots in a computer, and every day you choose how you fill them, but they run out. For me right now, I think 4 is the number I'm working with.
+ram | role.me | I took an idea from a video, and with AI I built the app that I needed, not the apps that were available to me.
+ram | outcome.learned | Dictation has been the way to match the speed of AI. Writing the planning just did not match the speed of my thoughts. With dictation, AI is able to capture it.
+ram | decision Outside Claude, on purpose. | Capture is not a chat with Claude, because Claude pulls me into building things, and not everything needs to be AI. The dictation uses a very cheap AI model, but another person could just write the item. Ideally it works offline and is free.
+ram | case.md | Voice-to-text capture is good nowadays. I wanted an engine that captures the idea of what I'm saying and distils it into a simple sentence.
+ram | case.md | The agent that reviews the work has never seen it being built, so it comes in with fresh eyes. I fix what's critical first, and every serious finding gets fixed.
+ram | case.md | Each slot has a colour because it allows the app to be visual. It allows me to start creating a muscle memory, so at a glance I can look at the app and say, today is all about work, sport and family. Every colour was measured against black text.
+groovebox | role.me | I spent years writing and producing music, so I know what I want to hear. I decide what comes first and AI builds it, but a new melody only goes in when I've listened to it and picked it.
+groovebox | outcome.learned | Touch on a phone always comes with a bit of delay, which is a problem when you're trying to make music. So the sequencer plays the notes and I steer, and that way the delay doesn't get in the way.
+rstr | role.me | I leaned on my experience as a graphic and type designer to set the requirements and choose the styles. AI wrote the spec and the code from there, and I'm still the one who judges the posters by eye.
+rstr | outcome.learned | Years of learning what makes good graphic design can be baked into an app, as rules for the grid, the fonts and the colours. People don't need to know the basics, they can just shuffle ideas until they find what they like.
+rdr | role.me | The idea came from similar apps that show the notes as blips on a radar. I liked that look and wanted to make it my own. The first versions sounded a bit like a theremin to me, so I thought of a trackpad that lets me play it like one. AI wrote the formulas, and I judged every sound by ear, on my phone.
+rdr | outcome.learned | Unlike grv, I wanted this app as small as possible, so it's light to load and easy to develop. New ideas kept coming, and I cut everything that wasn't necessary.
+esc | role.me | I decided what it's for and what to leave out of it, and AI wrote the code. AI can't hear, though, so testing the sound was always going to be up to me and my phone.
+esc | outcome.learned | All the tests had passed, but when I played it on my phone the melodies weren't what I wanted. So I took Claude's formulas to Gemini. It understood my references and gave Claude a new foundation, much closer to what I was trying to achieve. That opened my eyes to having more than one AI on the same project, for the breadth of opinions.
+rlx | role.me | I picked the look, played each version and told AI how it felt in my hand. I was also the one cutting, because most of the games it built didn't need to be there.
+rlx | outcome.learned | With AI I had five games within two days of having the idea, and by then I was overthinking it. So I went back to just one, Bricks, and added Pool.
+rlx | decision Nothing on screen but the game. | My phone had nothing on it that wasn't a feed, and I didn't want to build one more thing to chase. So there are no points, no buttons and no settings, and to go home I just use Android's back gesture.
+academy | role.me | I choose what I want to learn and set the rules that AI has to follow when it writes. I have the last word on every course, and then I'm the student who sits down and reads it.
+academy | outcome.learned | AI will write a lesson on anything, and it can put a real source next to something that source never says. That's hard to spot when I'm still learning the subject, so an agent that didn't write the unit checks it for me.
+wado-ryu | why | I needed one place for my karate style's syllabus, because there wasn't a single source of truth about many things. I've been practising for almost 30 years, so I gathered the documents and asked the masters around me if what I had was correct. With AI, I built the site from that.
+wado-ryu | role.me | I planned it and chose what goes in it and how it looks, with drills that I gathered from multiple coaches, myself included. AI built it from there, and I tested it on my phone.
+wado-ryu | outcome.learned | I had planned a generator to go with the handbook, but the handbook was already useful without it, so I put it online. Later the file got too big for AI to read, which made me write down the plan and the rules, and every project since has started that way.
+home | main | I'm a product strategist who executes, from idea to release.
+home | thesis | I build the tools I can't find.
+about | headline | Strategist who takes products from idea to release.
+cv | headline | Strategist who takes products from idea to release.

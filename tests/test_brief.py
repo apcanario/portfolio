@@ -22,7 +22,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import coverage  # noqa: E402
 from test_coverage import SHOT_CASES, STAT_CASES, build_pilot, pilot_root  # noqa: E402
 
-CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
+# the case of site.toml [method] has no brief and no deep page: its texts are /method/ (row 113, tests/test_pages.py)
+CASES = sorted(d.name for d in (ROOT / "content").iterdir()
+               if (d / "case.toml").exists() and d.name != build.method_id(tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))))
 SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 
 
@@ -292,8 +294,8 @@ class R3(unittest.TestCase):
             for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
                 pager = [a for a in self.page(pid, deep).a if a["class"] in ("prev", "next")]
                 self.assertTrue(pager, path)
-                for a in pager:
-                    self.assertIn(self.resolve(path, a["href"])[0], briefs, f"{path}: {a['href']}")
+                for a in pager:   # row 113: the neighbour of the method case links /method/
+                    self.assertIn(self.resolve(path, a["href"])[0], briefs | {self.out / "method" / "index.html"}, f"{path}: {a['href']}")
         # the method page points to the brief, unless a link targets a part of the deep page (PLAN §7)
         deeps = {self.out / "work" / pid / "deep" / "index.html" for pid in CASES}
         method = parse(self.out / "method" / "index.html")

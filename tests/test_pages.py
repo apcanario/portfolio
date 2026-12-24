@@ -1,6 +1,6 @@
-"""Row M1: /method/, /about/ and /cv/. Each page's content comes from the data (site.toml, cv.toml, the projects'
-case.toml); a reference reaches no page before Pedro confirms it (H4); empty contact and no employer stay off the
-page; a project with no [method] is a ruled gap; the CV has its print rules and prints on one A4 page.
+"""Row M1: /about/ and /cv/; row 113: /method/. Each page's content comes from the data (site.toml, cv.toml, the
+projects' folders); a reference reaches no page before Pedro confirms it (H4); empty contact and no employer stay off the
+page; /method/ is the texts of one case in the order of site.toml [method]; the CV has its print rules and prints on one A4 page.
 
 Standard library only (the print test needs Playwright and Chrome, and is skipped without them):
 python3 -m unittest discover -s tests
@@ -22,6 +22,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
+import _home  # noqa: E402
 import build  # noqa: E402
 import contrast  # noqa: E402
 import coverage  # noqa: E402
@@ -46,10 +47,6 @@ def make_root(tmp, site_edit=None, content_edit=None):
     if content_edit:
         content_edit(root / "content")
     return root
-
-
-# site.toml's `lessons`, empty (`lessons = []`) or an array of inline tables closed by a line that is `]` (row T4)
-LESSONS_RE = r"(?ms)^lessons = \[\]\n|^lessons = \[\n.*?^\]\n"
 
 
 def build_in(tmp, **edits):
@@ -102,7 +99,7 @@ class LeadFigure(unittest.TestCase):
             f = d / "case.toml"
             if f.exists():
                 lead = tomllib.loads(f.read_text(encoding="utf-8")).get("lead_figure")
-                if lead and lead != "loop":
+                if lead and lead != "loop" and d.name != build.method_id(SITE):   # row 113: that case has no deep page
                     leads[d.name] = lead
         if not leads:
             self.skipTest("no case names a lead figure")
@@ -153,7 +150,7 @@ class Unconfirmed(unittest.TestCase):
 
     def test_no_placeholder_text(self):
         for page in PAGES + ("",):
-            self.assertNotRegex(read(self.out, page).casefold(), r"coming soon|to come|tbd|placeholder", page)
+            self.assertNotRegex(read(self.out, page).casefold(), r"coming soon|to come(?! from)|tbd|placeholder", page)
 
 
 class Confirmed(unittest.TestCase):
@@ -270,143 +267,171 @@ class About(unittest.TestCase):
             self.assertNotIn('class="links repos"', read(out, "about/"))
 
 
+PF9B = ROOT / "docs" / "plans" / "pf9b"
+
+
 class Method(unittest.TestCase):
+    """Row 113: /method/ is one story, the texts of the case that site.toml [method] names, word for word and in that
+    table's order, with at most five notes beside it. The case has no page of its own: its two addresses and each
+    address of `moved` lead to /method/. No list of lessons, habits or beliefs, and no link from a sentence of a
+    project's folder to the build."""
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.root, cls.out = build_in(cls.tmp.name)
         cls.html = read(cls.out, "method/")
+        cls.conf = SITE["method"]
+        cls.pid = cls.conf["case"]
         cls.projects = build.load_projects(ROOT / "content", SITE)
+        cls.p = next(p for p in cls.projects if p["id"] == cls.pid)
+        cls.text = coverage.norm(re.sub(r"<[^>]+>", " ", cls.html))
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_loop_is_the_chosen_projects_loop_json(self):
-        pid = SITE["method_loop"]
-        data = json.loads((ROOT / "content" / pid / "diagrams" / "loop.json").read_text(encoding="utf-8"))
-        fig = re.search(r'<figure class="diagram" id="fig-loop"[^>]*data-project="([^"]+)"', self.html)
-        self.assertEqual(fig.group(1), pid)
-        self.assertIn(build.esc(data["caption"]), self.html)
-        self.assertIn(build.esc(data["source"]), self.html)
-        for r in data["roles"]:
-            self.assertIn(build.esc(r["who"]), self.html)
-        with tempfile.TemporaryDirectory() as tmp:
-            _, out = build_in(tmp, site_edit=lambda t: re.sub(r'(?m)^method_loop = "[^"]+"', 'method_loop = "academy"', t))
-            self.assertIn('data-project="academy"', read(out, "method/"))
+    def said(self, value):
+        return coverage.norm(re.sub(r"<[^>]+>", " ", build.inline(value)))
 
-    def test_habits_lettered_and_sourced(self):
-        band = re.search(r'<section class="band" id="habits">.*?</section>', self.html, re.S).group(0)   # row T4: the
-        letters = re.findall(r'<span class="letter value">([^<]+)</span>', band)   # lessons band numbers its own
-        self.assertEqual(letters, [h["letter"] for h in SITE["habits"]])
-        self.assertEqual(letters, list("ABCDEFGHI")[:len(letters)])
+    def test_every_entry_is_the_folders_text_word_for_word(self):
+        case = self.p["case"]
+        paras = build.md_paragraphs(self.p)
+        entries = [self.conf["opening"]] + [e for part in self.conf["part"] for e in part["body"]]
+        self.assertEqual(len(entries), len(set(entries)), "no entry twice: the story says a thing once")
+        for e in entries:
+            how, path, para, sentence = build.METHOD_ITEM.fullmatch(e).groups()
+            with self.subTest(entry=e):
+                if how in ("figure", "drawing"):
+                    self.assertIn(f'id="fig-{path}"', self.html)
+                    caption = json.loads((self.p["dir"] / "diagrams" / f"{path}.json").read_text(encoding="utf-8"))["caption"]
+                    fig = re.search(rf'<figure class="diagram" id="fig-{path}".*?</figure>', self.html, re.S).group(0)
+                    self.assertEqual("<figcaption>" in fig, how == "figure")
+                    if how == "figure":
+                        self.assertIn(build.esc(caption), fig)
+                    continue
+                v = paras[int(para) - 1] if path == "case.md" else build.field(case, path)
+                if sentence:
+                    v = build.sentences(v)[int(sentence) - 1]
+                for t in ([v] if isinstance(v, str) else
+                          [v["title"], *([v["text"]] if v.get("text") else []), *(s["text"] for s in v.get("steps", [])), *v.get("points", [])]):
+                    self.assertIn(self.said(t), self.text)
+
+    def test_the_parts_in_the_order_of_site_toml(self):
+        ids = re.findall(r'<section class="band story part" id="([\w-]+)"><h2 class="say">(.*?)</h2>', self.html)
+        self.assertEqual([i for i, _ in ids], [part["id"] for part in self.conf["part"]])
+        for (_, head), part in zip(ids, self.conf["part"]):
+            self.assertEqual(head, build.esc(part["label"]) if "label" in part else build.inline(build.field(self.p["case"], part["title"])))
+        self.assertLess(self.html.index('class="argument"'), self.html.index('class="band story part"'))
+        self.assertIn(f'<p class="argument">{build.inline(build.md_paragraphs(self.p)[int(self.conf["opening"].split()[1]) - 1])}</p>', self.html)
+
+    def test_a_fold_is_closed_and_its_title_is_in_sight(self):
+        for e in (e for part in self.conf["part"] for e in part["body"] if e.startswith("fold ")):
+            v = build.field(self.p["case"], e.split()[1])
+            self.assertRegex(self.html, r'<details class="early call" id="[\w-]+"><summary><h3 class="cap">'
+                             + re.escape(build.inline(v["title"])) + "</h3></summary><p>" + re.escape(build.inline(v["text"])) + "</p></details>")
+
+    def test_the_notes(self):
+        notes = self.conf["note"]
+        self.assertLessEqual(len(notes), 5)
+        asides = re.findall(r'<aside class="note">(.*?)</aside>', self.html, re.S)
+        self.assertEqual(len(asides), len(notes))
         by_id = {p["id"]: p for p in self.projects}
-        for h in SITE["habits"]:
-            pid, _, path = (x.strip() for x in h["from"].partition("/"))
-            src = build.field(by_id[pid]["case"], path)
-            self.assertIn(" ".join(h["text"].split()), " ".join(src.split()), h["letter"])
-            self.assertIn(build.inline(h["text"]), self.html)
+        for x, got in zip(sorted(notes, key=lambda x: self.html.index(build.inline(x["text"]))), asides):
+            self.assertEqual(got, f'<p>{build.inline(x["text"])}</p><p class="from"><span class="label">From</span> '
+                             f'<a href="../work/{x["from"]}/" data-from="{x["from"]}">{build.esc(build.name_of(by_id[x["from"]]))}</a></p>')
+            self.assertNotRegex(got, r"<h\d|\d\d?\.|<li")   # a remark: no head, no number, no list
+            self.assertTrue((self.out / "work" / x["from"] / "index.html").is_file())
+        # each stands in the .beside of its entry, after it
+        for block in re.findall(r'<div class="beside">(.*?)</aside></div>', self.html, re.S):
+            self.assertRegex(block, r'^(?:<p>|<figure )')
+        self.assertEqual(self.html.count('<div class="beside">'), len({x["beside"] for x in notes}))
+        for word in ("belief", "principle", "habit", "rule of", "lesson"):
+            self.assertNotIn(f">{word}", re.sub(r"<p>.*?</p>", "", self.html.casefold()))
 
-    def test_a_habit_not_in_its_source_stops_the_build(self):
-        for edit, msg in ((lambda t: t.replace("Managing AI is managing a budget.", "Managing AI is easy."), "not the words"),
-                          (lambda t: t.replace('from = "academy / decisions[2].text"', 'from = "nope / x"'), "no project"),
-                          (lambda t: t.replace('from = "academy / decisions[2].text"', 'from = "academy / decisions[99].text"'),
-                           "no text field")):
-            with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, msg):
-                build_in(tmp, site_edit=edit)
+    def test_a_sixth_note_or_a_note_beside_nothing_stops_the_build(self):
+        one = '\n[[method.note]]\ntext = "A remark."\nfrom = "rlx"\nbeside = "%s"\n'
+        for add, msg in ((one % "why" * 2, "at most five"), (one % "outcome.evidence", "is not one entry"),
+                         (one.replace('"rlx"', '"nope"') % "why", "not a project")):
+            with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, msg):
+                build_in(tmp, site_edit=lambda t, a=add: t.replace("\n# /systems/<id>/ (row G3)", a + "\n# /systems/<id>/ (row G3)"))
 
-    def test_habit_from_names_the_project_and_keeps_the_path(self):
-        by_id = {p["id"]: p for p in self.projects}
-        for h in SITE["habits"]:
-            pid = h["from"].partition("/")[0].strip()
-            a = re.search(r'<a href="\.\./work/' + re.escape(pid) + r'/" title="' + re.escape(build.esc(h["from"]))
-                          + r'" data-from="[^"]+">([^<]+)</a>', self.html)
-            self.assertTrue(a, h["letter"])
-            self.assertEqual(a.group(1), build.esc(build.name_of(by_id[pid])))
-        self.assertNotIn(">academy / ", self.html)
+    def test_an_entry_that_names_nothing_stops_the_build(self):
+        for bad in ("outcome.evidence", "figure nope", "case.md 99", "why sentence 9", "fold why"):
+            with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit):
+                build_in(tmp, site_edit=lambda t, b=bad: t.replace('opening = "case.md 4"', f'opening = "{b}"'))
 
-    def test_a_needs_work_source_is_a_lesson(self):
-        lessons = [h for h in SITE["habits"] if h.get("kind") == "lesson"]
-        self.assertEqual(self.html.count("Lesson learnt"), len(lessons))
-        by_id = {p["id"]: p for p in self.projects}
-        for h in SITE["habits"]:
-            pid, _, path = (x.strip() for x in h["from"].partition("/"))
-            if path.startswith("decisions["):
-                d = build.field(by_id[pid]["case"], path.rpartition(".")[0])
-                self.assertEqual(d.get("verdict") == "needs work", h.get("kind") == "lesson", h["letter"])
-        if lessons:   # row T4: no new-shape call has a verdict, so today no habit is a lesson learnt; the old shape's
-            with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, "needs-work decision"):   # rule
-                build_in(tmp, site_edit=lambda t: t.replace('kind = "lesson"', ''))   # is held by test_build on the fixture
+    def test_no_list_of_lessons_habits_or_beliefs(self):
+        for key in ("lessons", "habits", "beliefs", "method_loop", "method_figure", "method_note"):
+            self.assertNotIn(key, SITE)
+        for mark in ('id="habits"', 'id="lessons"', 'id="side-by-side"', 'id="loop"', 'class="habits', "<table", "<ol"):
+            self.assertNotIn(mark, self.html)
+        self.assertNotIn("beliefs/", "".join(read(self.out, p) for p in ("", "about/", "cv/", "method/")))
 
-    def test_side_by_side_is_each_method(self):
-        table = re.search(r'<div class="table side">(.*?)</div>', self.html, re.S).group(1)
-        heads = re.findall(r'<th scope="col"><span class="code">([^<]+)</span> ([^<]+)</th>', table)
-        self.assertEqual([h[1] for h in heads], [build.esc(build.name_of(p)) for p in self.projects])
-        rows = re.findall(r'<tr><th scope="row">([^<]+)</th>(.*?)</tr>', table, re.S)
-        self.assertEqual([r[0] for r in rows], [build.label_of(k) for k in build.METHOD_KEYS])
-        for (label, cells), key in zip(rows, build.METHOD_KEYS):
-            tds = re.findall(r'<td( class="gap")? data-label="[^"]+"( data-gap="[^"]+")?>(.*?)</td>', cells)
-            self.assertEqual(len(tds), len(self.projects))
-            for (gap, said, text), p in zip(tds, self.projects):
-                v = p["case"].get("method", {}).get(key) if p["page"] else None
-                if v:
-                    self.assertEqual((gap, said, text), ("", "", build.inline(v)), f"{p['id']} {key}")
-                else:   # empty: the words a phone shows in its place are the home's, in data-gap, only with no case study
-                    want = "" if p["page"] else ' data-gap="No case study yet"'
-                    self.assertEqual((gap, said, text), (' class="gap"', want, ""), f"{p['id']} {key}")
+    def test_the_addresses_of_before_lead_to_method(self):
+        moved = build.moved_addresses(SITE, self.projects)
+        self.assertEqual(moved, [f"work/{self.pid}/", f"work/{self.pid}/deep/", *self.conf["moved"]])
+        self.assertIn("beliefs/", moved)
+        for path in moved:
+            page = read(self.out, path)
+            up = "../" * path.count("/")
+            self.assertIn(f'<meta http-equiv="refresh" content="0; url={up}method/">', page, path)
+            self.assertIn(f'<a href="{up}method/">Method</a>', page, path)
+            self.assertIn(f'<link rel="canonical" href="{SITE["url"]}method/">', page, path)
+            self.assertTrue((self.out / path / up / "method" / "index.html").resolve().is_file(), path)
+            self.assertEqual((self.out / path / up).resolve(), self.out.resolve(), path)
 
-    def test_a_project_without_method_is_a_ruled_gap(self):
-        def drop(content):
-            f = content / "academy" / "case.toml"
-            f.write_text(re.sub(r"(?ms)^\[method\]\n.*?(?=^\[|\Z)", "", f.read_text(encoding="utf-8")), encoding="utf-8")
+    def test_the_case_is_reached_from_the_home_and_from_the_list_of_work(self):
+        home = read(self.out)
+        self.assertRegex(home, rf'<li class="project[^"]*" id="p-{self.pid}"><a href="method/">')
+        self.assertNotIn(f'href="work/{self.pid}/"', home)
+        pages = [p for p in self.projects if p["page"]]
+        n = pages.index(self.p)
+        for q, rel in ((pages[n - 1], "next"), (pages[n + 1], "prev")):
+            for deep, up in (("", "../../"), ("deep/", "../../../")):
+                page = read(self.out, f"work/{q['id']}/{deep}")
+                self.assertIn(f'<a class="{rel}" rel="{rel}" href="{up}method/">', page, (q["id"], deep))
+        self.assertIn('<a href="../systems/">Design systems</a>', self.html)
+
+    def test_no_link_of_any_page_is_dead(self):
+        for f in self.out.rglob("index.html"):
+            for href in re.findall(r'<a\b[^>]*\bhref="([^"#:?]+)(?:[#?][^"]*)?"', f.read_text(encoding="utf-8")):
+                target = (f.parent / href).resolve()
+                self.assertTrue((target / "index.html").is_file() or target.is_file(), f"{f.relative_to(self.out)}: {href}")
+
+    def test_a_changed_sentence_in_a_project_does_not_stop_the_build(self):
+        """Rows 105 and 113: no page quotes a project's folder under a check any more. The three folders of
+        docs/plans/pf9b/ whose new texts took out a sentence that a habit quoted (groovebox, rlx, wado-ryu) go into a
+        copy of content/: the site builds, and /method/ is the same page."""
+        ids = ("groovebox", "rlx", "wado-ryu")
+
+        def put(content):
+            for pid in ids:
+                self.assertNotEqual((PF9B / pid / "case.toml").read_text(encoding="utf-8"), (content / pid / "case.toml").read_text(encoding="utf-8"))
+                shutil.copytree(PF9B / pid, content / pid, dirs_exist_ok=True)
         with tempfile.TemporaryDirectory() as tmp:
-            root, out = build_in(tmp, content_edit=drop)
-            self.assertNotIn("method", tomllib.loads((root / "content/academy/case.toml").read_text(encoding="utf-8")))
-            html = read(out, "method/")
-            n = [p["id"] for p in self.projects].index("academy")
-            for _, cells in re.findall(r'<tr><th scope="row">([^<]+)</th>(.*?)</tr>', html, re.S):
-                tds = re.findall(r'<td( class="gap")? data-label="[^"]+"( data-gap="[^"]+")?>(.*?)</td>', cells)
-                self.assertEqual(tds[n], (' class="gap"', "", ""))
+            _, out = build_in(tmp, content_edit=put)
+            self.assertEqual(read(out, "method/"), self.html)
+            for pid in ids:
+                self.assertTrue((out / "work" / pid / "deep" / "index.html").is_file())
 
-    def test_the_argument_and_no_limits(self):
-        """Row T2d: the page opens on the argument, its count the projects with a case study; no "Limits", no
-        not_measured and no needs-work count of any project."""
-        cases = [p for p in self.projects if p["page"]]
-        head = re.search(r'<section class="band hero page-head">.*?</section>', self.html, re.S).group(0)
-        self.assertIn('<p class="argument">One way of building, one common tool, <span class="n">'
-                      f'{len(cases)}</span> products in different fields.</p>', head)
-        self.assertNotIn('id="limits"', self.html)
-        for gone in ("Limits", "Not measured", "Needs work", "need work"):
-            self.assertNotIn(f">{gone}<", self.html)
-        for p in cases:
-            nm = p["case"].get("outcome", {}).get("not_measured")
-            if nm:
-                self.assertNotIn(build.inline(nm), self.html, p["id"])
-
-    def test_what_the_process_learned(self):
-        """Row T2d: site.toml [[lessons]] as What the process learned, each its title, text and a link to the project
-        it left; none, no band; a lesson without a project stops the build."""
-        if not SITE.get("lessons"):
-            self.assertNotIn('id="lessons"', self.html)
-        else:   # row T4: each lesson of site.toml is on the page, with its project
-            band = re.search(r'<section class="band" id="lessons">.*?</section>', self.html, re.S).group(0)
-            for x in SITE["lessons"]:
-                self.assertIn(f"<h3>{build.inline(x['title'])}</h3><p>{build.inline(x['text'])}</p>", band, x["title"])
-                self.assertIn(f'data-from="{x["from"]}"', band)
-        pid = next(p["id"] for p in self.projects if p["page"])
-        add = ('lessons = [{title = "A lesson title", text = "The lesson, said once.", from = "%s"}]\n' % pid)
+    def test_without_the_table_no_method_page_and_the_case_has_its_pages(self):
         with tempfile.TemporaryDirectory() as tmp:
-            _, out = build_in(tmp, site_edit=lambda t: re.sub(LESSONS_RE, add, t))
-            html = read(out, "method/")
-            band = re.search(r'<section class="band" id="lessons">.*?</section>', html, re.S).group(0)
-            self.assertIn("<h2>What the process learned", band)
-            self.assertIn("<h3>A lesson title</h3><p>The lesson, said once.</p>", band)
-            self.assertIn(f'href="../work/{pid}/" data-from="{pid}"', band)
-            self.assertLess(html.index('id="side-by-side"'), html.index('id="lessons"'))
-        for bad, msg in (('{title = "T", text = "X", from = "nope"}', "no project"), ('{title = "T", from = "%s"}' % pid,
-                                                                                       "has no text")):
-            with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, msg):
-                build_in(tmp, site_edit=lambda t, b=bad: re.sub(LESSONS_RE, f"lessons = [{b}]\n", t))
+            _, out = build_in(tmp, site_edit=_home.no_method)
+            self.assertFalse((out / "method").exists())
+            self.assertFalse((out / "beliefs").exists())
+            self.assertNotIn("method/", re.search(r'<nav class="bar-nav".*?</nav>', read(out)).group(0))
+            self.assertIn('<nav class="band tabs"', read(out, f"work/{self.pid}/"))
+            self.assertIn('id="early"', read(out, f"work/{self.pid}/deep/"))
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, "no project with a case.toml"):
+            build_in(tmp, site_edit=lambda t: t.replace('case = "pipeline"', 'case = "nope"'))
+
+    def test_the_wires_move_only_when_motion_is_welcome(self):
+        css = THEME
+        rule = ".part .viz .wire { stroke-dasharray: 6 4; animation: wire-run"
+        self.assertEqual(css.count("animation: wire-run"), 1)
+        block = css[css.rindex("@media", 0, css.index(rule)):css.index(rule)]
+        self.assertIn("(prefers-reduced-motion: no-preference)", block)
 
 
 class CVPage(unittest.TestCase):
@@ -484,14 +509,16 @@ class Every(unittest.TestCase):
                 self.assertNotRegex(url, r"^(https?:)?//", f"{path}: {url}")
 
     def test_every_text_node_is_accounted_for(self):
-        parts = list(corpus_strings(SITE)) + list(corpus_strings(CV)) + [build.label_of(k) for k in build.METHOD_KEYS]
+        parts = list(corpus_strings(SITE)) + list(corpus_strings(CV))
         for d in (self.root / "content").iterdir():
             if (d / "case.toml").exists():
                 parts += corpus_strings(tomllib.loads((d / "case.toml").read_text(encoding="utf-8")))
             if (d / "facts.json").exists():
                 parts += corpus_strings(json.loads((d / "facts.json").read_text(encoding="utf-8")))
-            if (d / "diagrams" / "loop.json").exists():
-                parts += corpus_strings(json.loads((d / "diagrams" / "loop.json").read_text(encoding="utf-8")))
+            for f in sorted((d / "diagrams").glob("*.json")) if (d / "diagrams").is_dir() else []:   # row 113: /method/ draws its case's
+                parts += corpus_strings(json.loads(f.read_text(encoding="utf-8")))
+            if (d / "case.md").exists():
+                parts.append((d / "case.md").read_text(encoding="utf-8"))
             parts.append(d.name)
         text = "\n".join(coverage.plain(p) for p in parts)
         ui = {coverage.norm(s) for s in build.UI} | {coverage.norm(w) for w in viz.UI_WORDS}
@@ -507,7 +534,7 @@ class Every(unittest.TestCase):
         rows = coverage.site_rows(self.root, self.out)
         self.assertEqual([r for r in rows if r[2] == "MISSING"], [])
         fields = {r[1] for r in rows}
-        for f in ("about.bio", "habits[0].text", "summary", "role[0].title", "certificate[0].name"):
+        for f in ("about.bio", "method.note[0].text", "summary", "role[0].title", "certificate[0].name"):
             self.assertIn(f, fields)
 
     def test_templates_words_are_ui(self):

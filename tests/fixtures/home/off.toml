@@ -3,8 +3,7 @@
 counts = true
 order = ["groovebox", "rstr", "academy", "wado-ryu", "rlx", "ram", "rdr", "esc", "brain"]
 featured = ["brain", "academy", "groovebox"]
-nav = ["method", "beliefs", "about", "cv"]
-method_figure = ""
+nav = ["method", "about", "cv"]
 
 [home]
 layout = "today"

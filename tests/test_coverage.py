@@ -28,8 +28,11 @@ import viz  # noqa: E402
 import _home  # noqa: E402
 
 CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
+# row 113: the case of site.toml [method] has no brief and no deep page on the site: its texts are /method/ (tests/test_pages.py).
+# In the fixture sites (pilot_root, old_home, build_squares, tests/_home.py) there is no [method], and it is a case like the others.
+PAGED = [c for c in CASES if c != build.method_id(tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8")))]
 # row A5: the folders with a written passage; a new folder's placeholder `why` is shown on no page
-WHY_CASES = [c for c in CASES if not build.why_pending(tomllib.loads((ROOT / "content" / c / "case.toml").read_text(encoding="utf-8")).get("why"))]
+WHY_CASES = [c for c in PAGED if not build.why_pending(tomllib.loads((ROOT / "content" / c / "case.toml").read_text(encoding="utf-8")).get("why"))]
 
 
 # row PF9: the cases with four numbers; one with `notes` has four texts, and no shots
@@ -50,16 +53,14 @@ PILOT = ROOT / "tests" / "fixtures" / "pilot" / "content" / "groovebox"
 def pilot_root(tmp):
     """A copy of the build's inputs under `tmp` with content/groovebox/ replaced by the pilot fixture
     (docs/archive/2026-12-10-groovebox-pilot.md), whose words do not move: what is measured in pixels or words is
-    measured on it. The habits and lessons of site.toml that quote today's groovebox are left out. The repo's content/ is
-    not touched."""
+    measured on it. site.toml is without its [method]. The repo's content/ is not touched."""
     root = pathlib.Path(tmp) / "pilot"
     for name in ("content", "design", "templates"):
         shutil.copytree(ROOT / name, root / name)
     if (ROOT / "cv.toml").exists():
         shutil.copyfile(ROOT / "cv.toml", root / "cv.toml")
     site = (ROOT / "site.toml").read_text(encoding="utf-8")
-    site = re.sub(r'(?ms)^\[\[habits\]\]\n(?:(?!^\[).)*?^from = "groovebox / .*?(?=^\[|\Z)', "", site)
-    site = re.sub(r'(?m)^ *\{.*from = "groovebox / .*\n', "", site)
+    site = _home.no_method(site)   # row 113: here every folder is a case with its two pages
     (root / "site.toml").write_text(site, encoding="utf-8")
     shutil.rmtree(root / "content" / "groovebox", ignore_errors=True)
     shutil.copytree(PILOT, root / "content" / "groovebox")
@@ -384,17 +385,17 @@ class Provenance(unittest.TestCase):
     def test_every_text_node_is_accounted_for(self):
         every = [d.name for d in (ROOT / "content").iterdir() if d.is_dir()]
         self.assertEqual(self.unexplained(self.out / "index.html", every), [], "home")
-        for pid in CASES:
+        for pid in PAGED:
             self.assertEqual(self.unexplained(self.out / "work" / pid / "index.html", {pid}), [], pid)
             self.assertEqual(self.unexplained(self.out / "work" / pid / "deep" / "index.html", {pid}), [], f"{pid} deep")
 
     def test_an_invented_word_is_caught(self):
-        page = self.out / "work" / CASES[0] / "index.html"
+        page = self.out / "work" / PAGED[0] / "index.html"
         text = page.read_text(encoding="utf-8")
         page.write_text(text.replace('<div class="decisions key">', '<p>Award-winning</p><div class="decisions key">'),
                         encoding="utf-8")
         try:
-            self.assertEqual(self.unexplained(page, {CASES[0]}), ["Award-winning"])
+            self.assertEqual(self.unexplained(page, {PAGED[0]}), ["Award-winning"])
         finally:
             page.write_text(text, encoding="utf-8")
 
@@ -458,7 +459,7 @@ class Pages(unittest.TestCase):
         """Row R9: a project's row is code, name, kind, its `line` and its first stat (value and label), nothing else
         from the folder, in one link, to the brief: no second link, none to the deep page. Source order: code, kind,
         name, line, stat, the order a phone shows them, so a screen reader reads the row as it is seen."""
-        for pid in CASES:
+        for pid in PAGED:
             row = re.search(rf'<li class="project[^"]*" id="p-{re.escape(pid)}">(.*?)</li>', self.home, re.S).group(1)
             case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             live = (case.get("links") or {}).get("live")   # row S2: a second link, to the app itself, when stated
@@ -489,7 +490,7 @@ class Pages(unittest.TestCase):
 
     def test_case_pages_have_title_description_share_and_canonical(self):
         base = self.site["url"]
-        for pid in CASES:
+        for pid in PAGED:
             found = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)',
                                (ROOT / "content" / pid / "case.md").read_text(encoding="utf-8"))
             first = next((f for f in found if not re.match(r"(m|v1)-", f.split("/")[-1])), found[0] if found else None)
@@ -653,7 +654,7 @@ class Browser(unittest.TestCase):
                 for width in widths:
                     ctx = b.new_context(viewport={"width": width, "height": 900})
                     page = ctx.new_page()
-                    for pid in CASES:
+                    for pid in PAGED:
                         page.goto(f"{self.base}/work/{pid}/")
                         page.evaluate("document.fonts.ready.then(() => true)")
                         out[width, pid] = page.evaluate(self.RHYTHM_JS)
@@ -716,7 +717,7 @@ class Browser(unittest.TestCase):
                 for scheme in ("light", "dark"):
                     ctx = b.new_context(viewport={"width": 412, "height": 915}, color_scheme=scheme)
                     page = ctx.new_page()
-                    for pid in CASES:
+                    for pid in PAGED:
                         page.goto(f"{self.base}/work/{pid}/deep/")
                         page.evaluate("document.fonts.ready.then(() => true)")
                         h = page.evaluate("document.querySelector('#calls').getBoundingClientRect().height")
@@ -1081,7 +1082,7 @@ class Browser(unittest.TestCase):
                     for scheme in ("light", "dark"):
                         ctx = b.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme)
                         page = ctx.new_page()
-                        for path in [""] + [f"work/{pid}/{deep}" for pid in CASES for deep in ("", "deep/")]:
+                        for path in [""] + [f"work/{pid}/{deep}" for pid in PAGED for deep in ("", "deep/")]:
                             page.goto(f"{self.base}/{path}")
                             page.evaluate("document.fonts.ready.then(() => true)")
                             sw = page.evaluate("document.documentElement.scrollWidth")

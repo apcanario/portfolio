@@ -1539,8 +1539,17 @@ def check_page(folder, rep, sources, viz):
                 for pid in x.get("projects", []):
                     if sources is not None and pid not in sources | {"site"}:
                         rep.error(f, line_of(lines, f"{at}.facts[{k}]"), "page.project", f"{pid!r} is no id of sources.toml", folder)
-        if "lead" in part:
-            ask(part, "lead", at)
+        for key in ("lead", "note"):
+            if key in part:
+                ask(part, key, at)
+        for k, stage in enumerate(part.get("stages", [])):   # the line of the work: each stage with its tools
+            for key in ("id", "title", "does", "hands", "source"):
+                ask(stage, key, f"{at}.stages[{k}]")
+            if not stage.get("tools"):
+                rep.error(f, line_of(lines, f"{at}.stages[{k}]"), "page.shape", f"`{at}.stages[{k}]` has no tools", folder)
+            for m, tool in enumerate(stage.get("tools", [])):
+                for key in ("name", "use", "where", "why", "source"):
+                    ask(tool, key, f"{at}.stages[{k}].tools[{m}]")
         if "drawing" in part and not (folder / "diagrams" / f"{part['drawing']}.json").is_file():
             rep.error(f, line_of(lines, at), "page.shape", f"diagrams/{part['drawing']}.json does not exist", folder)
     for path, s in all_strings(page):

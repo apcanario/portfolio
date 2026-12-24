@@ -371,6 +371,7 @@ UI = (
     "Scroll",
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
     "CV", "Pages", "From", "Contact", "Employer",
+    "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To keep",   # row STACK: a stage and its tools on /stack/
     "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
     "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
 )
@@ -1757,7 +1758,8 @@ def stack_record(content):
 def stack_page(site, projects, viz, rec):
     """/stack/ (row STACK; Pedro, 24 Dec 2026: how the tech stacks work and how they are kept lean, "the other side of the
     coin of the pipeline"). All of its texts are content/stack/page.toml's (docs/CONTRACT.md, "The record of a page"): the
-    opening, then each [[part]]: `lead`, `drawing`, `facts` (a label beside a text or projects), `numbers`, `folds`. A
+    opening, then each [[part]]: `stages` (the line of the work: the map of tools/ridge.py over it, then each stage with what
+    it does, its tools, each closed until a tap, and what it hands over), `lead`, `drawing`, `facts` (a label beside a text or projects), `numbers`, `folds`. A
     project is shown with its name and its kind and links its page; one that the site does not have now is left out, so a
     folder that fails its check stops no build. The drawing's slider is in the page only when a script runs."""
     root, c = "../", rec["case"]
@@ -1775,9 +1777,23 @@ def stack_page(site, projects, viz, rec):
                 out.append(f'<li><a href="{root}{esc(q["href"])}">{esc(name_of(q))}</a> <span class="kind">{esc(q["case"].get("kind", ""))}</span></li>')
         return f'<ul class="among">{"".join(out)}</ul>' if out else ""
 
+    def tool(x):
+        said = [(word, inline(x[key])) for word, key in (("Does", "use"), ("Where", "where"), ("Why", "why"), ("Not chosen", "lost"), ("Before", "before"), ("To keep", "keep")) if x.get(key)]
+        return f'<details class="tool"><summary>{esc(x["name"])}</summary>{dl(said, "facts")}</details>'
+
+    def stage(x):
+        return (f'<li id="stage-{esc(x["id"])}"><h3>{inline(x["title"])}</h3><p>{inline(x["does"])}</p><div class="tools">{"".join(map(tool, x["tools"]))}</div>'
+                f'<p class="hands"><span class="label">Hands over</span> {inline(x["hands"])}</p></li>')
+
     bands = []
     for part in c["part"]:
-        inner = f'<p>{inline(part["lead"])}</p>' if part.get("lead") else ""
+        inner = f'<p>{inline(part[key])}</p>' if (key := next((k for k in ("lead", "note") if part.get(k)), "")) else ""
+        if part.get("stages"):
+            land = hook("ridge")
+            if land:
+                bands.append('<section class="band terrain-band ridge-band"><div class="terrain">'
+                             + land.ridge([(s["id"], s["title"], len(s["tools"])) for s in part["stages"]]) + '</div></section>')
+            inner += f'<ol class="stages">{"".join(map(stage, part["stages"]))}</ol>'
         if part.get("drawing"):
             inner += draw(part["drawing"]).replace("<figcaption>", '<div class="pull" hidden><span>Together</span><input type="range" '
                                                    'min="0" max="100" value="100" aria-label="Apart"><span>Apart</span></div><figcaption>', 1)

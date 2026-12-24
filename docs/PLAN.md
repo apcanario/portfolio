@@ -153,6 +153,7 @@ The totals on the home are computed from the projects' data. No page of the site
     design/lead.css         the rules of the new home and the case figure, joined to the stylesheet when a key asks (row PF4)
     design/switchboard.css  the frame of /systems/ with the switchboard on (row PF5), written to systems/board.css
     content/stack/          the texts, the drawing and the ledger of /stack/ (row STACK; docs/CONTRACT.md, "The record of a page")
+    tools/ridge.py          the map of the stages on /stack/, on the primitives of tools/topo.py
     templates/stack.js      what takes the drawing of /stack/ apart
     templates/switchboard.js  what loads a look and runs the toolkit's board there
     tools/switchboard.py    /systems/ as the switchboard, from the pin in tools/vendor/ui/

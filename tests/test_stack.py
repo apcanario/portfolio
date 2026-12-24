@@ -56,7 +56,12 @@ class Stack(unittest.TestCase):
     def test_every_text_of_the_record_is_on_the_page_and_no_source_is(self):
         said = [PAGE["title"], PAGE["opening"]]
         for part in PAGE["part"]:
-            said += [part["title"], part.get("lead", "")]
+            said += [part["title"], part.get("lead", ""), part.get("note", "")]
+            for stage in part.get("stages", []):
+                said += [stage[k] for k in ("title", "does", "hands")]
+                for x in stage["tools"]:
+                    said += [x.get(k, "") for k in ("name", "use", "where", "why", "lost", "before", "keep")]
+                    self.assertNotIn(coverage.norm(x["source"]), self.text)
             for x in part.get("facts", []) + part.get("folds", []) + part.get("numbers", []):
                 said += [x.get(k, "") for k in ("label", "title", "value", "text")]
                 self.assertNotIn(coverage.norm(x["source"]), self.text)
@@ -71,6 +76,42 @@ class Stack(unittest.TestCase):
         p = Texts()
         p.feed(self.html)
         self.assertEqual([n for _, n in p.out if not allowed(n, "\n".join(coverage.plain(x) for x in parts), ui)], [])
+
+    def test_the_map_has_a_peak_for_each_stage_as_high_as_it_has_tools(self):
+        """Its peaks stand in the order of the work and link the stages under the map; the number on a peak is that of
+        the tools that open there. Both drawings, the phone's and the wide one."""
+        stages = [s for part in PAGE["part"] for s in part.get("stages", [])]
+        want = [(f"#stage-{s['id']}", str(len(s["tools"]))) for s in stages]
+        for cls in ("topo-n", "topo-w"):
+            svg = re.search(rf'<svg class="topo topo-ridge {cls}".*?</svg>', self.html, re.S).group(0)
+            self.assertEqual(re.findall(r'<a class="pk" href="([^"]+)".*?<text class="v"[^>]*>(\d+)</text>', svg, re.S), want, cls)
+        for s in stages:
+            li = re.search(rf'<li id="stage-{s["id"]}">.*?</li>', self.html, re.S).group(0)
+            self.assertEqual(re.findall(r'<details class="tool"><summary>(.*?)</summary>', li), [build.esc(x["name"]) for x in s["tools"]])
+            self.assertNotIn("<details class=\"tool\" open", li)
+
+    def test_a_higher_peak_has_more_tools(self):
+        import ridge
+        at = {}
+        with mock.patch.object(topo, "_lines", lambda peaks, *a, **k: at.setdefault(len(at), [p[2] for p in peaks[:3]]) and ([], [], "")):
+            for size, cls in ((ridge.NARROW, "topo-n"), (ridge.WIDE, "topo-w")):
+                ridge.one([("a", "A", 2), ("b", "B", 7), ("c", "C", 4)], size, cls)
+        for a, b, c in at.values():
+            self.assertLess(a, c)
+            self.assertLess(c, b)
+
+    def test_the_labels_of_the_map_stay_on_a_phone_of_320_px(self):
+        import ridge
+        svg = re.search(r'<svg class="topo topo-ridge topo-n".*?</svg>', self.html, re.S).group(0)
+        boxes = [tuple(map(float, m)) for m in re.findall(r'<rect class="[kv]b" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"', svg)]
+        self.assertTrue(boxes)
+        for x, y, w, h in boxes:
+            self.assertGreaterEqual(x, ridge.SEEN)
+            self.assertLessEqual(x + w, ridge.NARROW[0] - ridge.SEEN)
+            self.assertLessEqual(y + h, ridge.NARROW[1])
+
+    def test_no_sentence_claims_what_the_page_shows(self):
+        self.assertNotRegex(self.text, r"\b(?:dominion|master(?:y|ed)?|experts?|expertise|proficien\w+|passionate|skilled)\b")
 
     def test_the_projects_link_their_pages(self):
         by_id = {p["id"]: p for p in build.load_projects(ROOT / "content", SITE)}
@@ -131,7 +172,7 @@ class Record(unittest.TestCase):
     def test_each_fault_is_found(self):
         for edit, rule in ((("page.toml", "145 kB", "146 kB"), "ledger.fact"), (("diagrams/layers.json", "about 240", "about 340"), "ledger.fact"),
                            (("page.toml", '["rdr", "rlx"]', '["rdr", "rlxx"]'), "page.project"), (("page.toml", 'drawing = "layers"', 'drawing = "nope"'), "page.shape"),
-                           (("page.toml", 'title = "Desktop"', ""), "page.shape"), (("page.toml", "https://github.com", "http://github.com"), "link.https"),
+                           (("page.toml", 'title = "Desktop"', ""), "page.shape"), (("page.toml", 'use = "Keep an app', 'uses = "Keep an app'), "page.shape"), (("page.toml", "https://github.com", "http://github.com"), "link.https"),
                            (("diagrams/layers.json", '"label": "Idea"', '"name": "Idea"'), "diagram.shape"), (("page.toml", "opening = ", "opening "), "toml.parse")):
             with self.subTest(edit[1]):
                 self.assertIn(rule, self.rules(edit))

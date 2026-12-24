@@ -203,9 +203,9 @@ def built_site():
 def terrain_pages(pages):
     """The pages that carry a terrain: the home and each case's deep page (PLAN §6; row R3 keeps the brief to its length
     limits, so its terrain is the deep page's). Row S4 (13 Dec 2026): /about/ and /cv/ carry their own
-    (build.page_terrain). The briefs and /method/ have none."""
+    (build.page_terrain), /stack/ the map of its stages (row STACK, tools/ridge.py). The briefs and /method/ have none."""
     return {k: v for k, v in pages.items() if (k == "index.html" or (k.startswith("work/") and "/deep/" in k)
-            or k in ("about/index.html", "cv/index.html")) and 'http-equiv="refresh"' not in v}   # row 113: not an address that moved
+            or k in ("about/index.html", "cv/index.html", "stack/index.html")) and 'http-equiv="refresh"' not in v}   # row 113: not an address that moved
 
 
 def built_ids():

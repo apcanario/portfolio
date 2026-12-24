@@ -33,16 +33,17 @@ def pictures():
     out = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for title, width, scale, theme, how in (("Phone, 412 px, dark", 412, 2, "dark", ""), ("The drawing, together", 412, 2, "dark", "shut"),
-                                                ("Phone, light, each row open", 412, 2, "light", "open"), ("Wide, 1440 px, dark", 1440, 1, "dark", "")):
+        for title, width, scale, theme, how in (("Phone, 412 px, dark", 412, 2, "dark", ""), ("Phone, two tools open", 412, 2, "dark", "tools"), ("The drawing, together", 412, 2, "dark", "shut"),
+                                                ("Phone, light", 412, 1, "light", ""), ("Wide, 1440 px, dark", 1440, 1, "dark", "")):
             page = browser.new_context(viewport={"width": width, "height": 900}, device_scale_factor=scale, color_scheme=theme,
                                        reduced_motion="reduce").new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/stack/")
-            if how == "open":
-                page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
             if how == "shut":
                 page.locator(".pull input").fill("0")
                 shot = page.locator("#taken-apart").screenshot()
+            elif how == "tools":
+                page.evaluate("for (const n of [0, 1]) document.querySelectorAll('#stage-development .tool')[n].open = true")
+                shot = page.locator("#stage-development").screenshot()
             else:
                 shot = page.screenshot(full_page=True)
             image = Image.open(io.BytesIO(shot)).convert("RGB")
@@ -61,10 +62,16 @@ def item(text, source, label=""):
 
 def main():
     own = [item(PAGE["opening"], "Your dictation of 24 December 2026, made into text. It waits for your yes.", "The opening")]
-    own += [item(x["lead"], "New. From your opening (\u201cwhat I really want to work on\u201d) and from the template, which writes the rest on the first day.",
+    own += [item(x["lead"], "New. From your opening (\u201cwhat I really want to work on\u201d) and from the template. It says \u201cmy next app\u201d, because no app has started from the template yet.",
                  x["title"]) for x in PAGE["part"] if x.get("lead")]
     rest = [f'<h3>{e(FIGURE["groups"][0]["name"])} and shared: the drawing</h3><ul>{item(FIGURE["caption"], FIGURE["source"])}</ul>']
     for part in PAGE["part"]:
+        for s in part.get("stages", []):
+            rows = [item(f'{s["does"]} It hands over {s["hands"]}', s["source"], "The stage")]
+            for x in s["tools"]:
+                said = " ".join(f"{word}: {x[key]}" for word, key in (("Where", "where"), ("Why", "why"), ("Not chosen", "lost"), ("Before", "before"), ("To keep", "keep")) if x.get(key))
+                rows.append(item(f'{x["use"]} {said}', x["source"], x["name"]))
+            rest.append(f'<h3>{e(s["title"])}</h3><ul>{"".join(rows)}</ul>')
         rows = [item(x.get("text") or "Links: " + ", ".join(x["projects"]), x["source"], x.get("label") or x.get("title"))
                 for x in part.get("facts", []) + part.get("folds", [])]
         if rows:

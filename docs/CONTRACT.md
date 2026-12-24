@@ -71,8 +71,9 @@ A project whose repos are private cannot be fetched (the workflow has no token).
 
 A page that is no project keeps its texts in a folder of `content/` with `page.toml` in the place of `case.toml`. The one today is `content/stack/`, the page `/stack/`. It is no project: no tile, no peak, no number, not in `sources.toml`. Without the folder the site has no `/stack/` and no page links it.
 
-- `page.toml`: `title`, `summary` (the description tag), `opening`, `[links]`, then `[[part]]`, each with `id`, `title` and any of `lead` (a line in Pedro's voice), `drawing` (a file of `diagrams/`), `numbers` (`value`, `text`), `facts` (`label` beside a `text`, `projects` or both) and `folds` (`title`, `text`; closed until a tap). `projects` are ids of `sources.toml`, or `site` for this repo; one that the site does not have at the moment is left out.
-- Each fact, fold and number has a `source`: where it was read. It is on no page.
+- `page.toml`: `title`, `summary` (the description tag), `opening`, `[links]`, then `[[part]]`, each with `id`, `title` and any of `lead` (a line in Pedro's voice), `note` (a line that explains), `stages`, `drawing` (a file of `diagrams/`), `numbers` (`value`, `text`), `facts` (`label` beside a `text`, `projects` or both) and `folds` (`title`, `text`; closed until a tap). `projects` are ids of `sources.toml`, or `site` for this repo; one that the site does not have at the moment is left out.
+- `stages`: the line of the work. A stage has `id`, `title`, `does`, `hands` (what it gives to the next) and `tools`; a tool has `name`, `use`, `where`, `why` and, where a source says it, `lost` (what was not chosen, and why), `before` (what stood there first) and `keep` (what it costs to look after). `tools/ridge.py` draws the map over them: a peak for each stage, as high as it has tools. "Every project" in `where` is held by `HAS` in the ledger's script.
+- Each stage, tool, fact, fold and number has a `source`: where it was read. It is on no page.
 - `ledger.jsonl` is required, and the fact gate reads `page.toml` and `diagrams/` against it. For `/stack/` it is written by `docs/plans/stack/ledger.py`: each line word for word from a public repo at a commit that the script names, or measured on it.
 - Pedro's words are `opening` and each `lead`: no agent rewords them. The rest describes, in short lines.
 

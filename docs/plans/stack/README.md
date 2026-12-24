@@ -2,7 +2,7 @@
 
 - `page.html`: the page for Pedro's phone, which he reads before the merge. Pictures of the whole page, the sentences in his voice, the numbers and all other lines, each with its source. Made by `page.py` from the built site.
 - `ledger.py`: writes `content/stack/ledger.jsonl` from clones of the public repos, at the commits that it names.
-- `readers.md`: the three readers, and what was repaired after each.
+- `readers.md`: the five readers, and what was repaired after each.
 
 The page is data: `content/stack/page.toml` and `content/stack/diagrams/layers.json`. To change a text, change those (`docs/CONTRACT.md`, "The record of a page").
 

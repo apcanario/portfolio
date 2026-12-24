@@ -19,8 +19,23 @@ AT = {
     "rdr": "e4bb2af45bfb4c6a6632e9f17fc5ae531ba11271", "ram": "43c04fc8b167547f848e550932a31d17f08ccd2e",
     "groovebox": "762b969ada3b9705ae4d0f9d84266d56e28f35d5", "rstr": "652497fc23a98bef79840ddc5f158407baed62aa",
     "4rk4d3": "08ea394aa69d5d7c75dc204ff916582129dc8af4", "wado-ryu": "5b5b03a7be6d7bd61f2477cafe17dc9df9fad533",
-    "learning": "9daef92fcc3b67c4e252292aa9aaf2428e6627dd",
+    "learning": "9daef92fcc3b67c4e252292aa9aaf2428e6627dd", "portfolio": "c4f70db41a82f074e91a27b1f2de7736529dc231",
 }
+APPS = ("esc", "rdr", "ram", "groovebox", "rstr", "4rk4d3", "wado-ryu")
+ALL = (*APPS, "learning", "portfolio")
+# what the page says of every project, or of some: (what, the paths that prove it, the repos)
+HAS = [
+    ("a task board, one file for each task", ("backlog/README.md", "backlog/"), ALL),
+    ("the lock of Copier, .copier-answers.yml", (".copier-answers.yml",), ALL),
+    ("the gate and GitHub Actions to run it", (".agent/gate.toml", ".github/workflows/gate.yml"), ALL),
+    ("Tokens: one file, design/tokens.json", ("design/tokens.json",), [r for r in ALL if r != "rstr"]),
+    ("a monthly update by Dependabot", (".github/dependabot.yml",), ALL),
+    ("all of the tests at night", (".github/workflows/full-nightly.yml",), ("ram", "groovebox", "rstr", "learning")),
+    ("a written spec", ("docs/SPEC.md", "docs/V2.md"), ("esc", "rdr", "ram", "4rk4d3", "groovebox", "rstr")),
+    ("a lean report", ("docs/lean-report.md",), [r for r in ALL if r != "wado-ryu"]),
+    ("a type check with TypeScript", ("tsconfig.json", "tsconfig.check.json"), [r for r in APPS if r != "wado-ryu"]),
+    ("Capacitor, for Android", ("capacitor.config.json", "capacitor.config.ts", "android-app/capacitor.config.json"), ("esc", "rdr", "ram", "groovebox", "4rk4d3")),
+]
 PLAN = "docs/plans/2026-12-23-stacks.md"
 # (repo, file, the start of a line's words or a piece of it): the whole line goes in, or the piece alone with "|" before it
 LINES = [
@@ -39,7 +54,45 @@ LINES = [
     ("toolkit", PLAN, "| learning, portfolio | **stay**"),
     ("toolkit", PLAN, "| 167 JPEG pictures as base64 text"),
     ("toolkit", PLAN, "Addresses stay because the router"),
+    ("toolkit", PLAN, "3. **App, for each new one"),
     ("toolkit", PLAN, "7. **wado-ryu: refactor"),
+    ("toolkit", PLAN, "| Deploy | GitHub Pages by Actions"),
+    ("toolkit", PLAN, "**Android: stay on Capacitor"),
+    ("toolkit", "board/README.md", "One Markdown file per item"),
+    ("toolkit", "board/README.md", "- `add` writes only the item file"),
+    ("toolkit", "design/README.md", "There is no shared look"),
+    ("toolkit", "portfolio/notes.md", "- **Decision:** it judges pixels, not only styles"),
+    ("toolkit", "portfolio/notes.md", "- **Changed:** a program opens each part of a look"),
+    ("toolkit", "guard/README.md", "The same rules in every repo, in three layers."),
+    ("toolkit", "guard/README.md", "- Tools: `sh scripts/guard/tools.sh`"),
+    ("toolkit", "guard/README.md", "- Over 10 minutes of wait"),
+    ("toolkit", "guard/README.md", "- Dependabot (monthly"),
+    ("toolkit", PLAN, "**Tests. Lost: `node:test`"),
+    ("portfolio", "content/ram/case.md", "One design chat produced"),
+    ("toolkit", "workflows/README.md", "- `full-nightly.yml`"),
+    ("toolkit", "docs/plans/2026-12-23-split-gate.md", "|They are free in a public repo."),
+    ("toolkit", "drift/README.md", "How far is each repo from the standard?"),
+    ("toolkit", "lean/README.md", "Shows the code a repo could lose"),
+    ("toolkit", "lean/README.md", "Versions are pinned at the top"),
+    ("toolkit", "lean/README.md", '- "Unused" is a claim to check'),
+    ("toolkit", "engines/README.md", "4. **Version.**"),
+    ("toolkit", "template/README.md", "**In an app** an update brings"),
+    ("4rk4d3", "README.md", "GitHub Pages serves `main`"),
+    ("portfolio", "docs/PLAN.md", "The shared rule pack ("),
+    ("portfolio", "content/brain/case.toml", "line = "),
+    ("portfolio", "content/brain/case.toml", "use = "),
+    ("portfolio", "content/brain/case.toml", 'text = "The rules live in the repo'),
+    ("portfolio", "content/brain/case.toml", 'text = "After a change, the agent updates'),
+    ("portfolio", "content/brain/case.toml", 'text = "My first try was an API on a home server'),
+    ("portfolio", "content/brain/case.toml", "|Claude: one chat to plan the six steps"),
+    ("portfolio", "content/pipeline/case.md", "So I planned it with AI first"),
+    ("portfolio", "content/pipeline/case.toml", 'text = "I plan the scope of the work'),
+    ("portfolio", "content/pipeline/case.toml", 'line = "One process manages'),
+    ("portfolio", "content/esc/case.toml", "|Gemini wrote two briefs for the melody"),
+    ("portfolio", "content/esc/case.toml", "|research cut features before they were built"),
+    ("portfolio", "docs/plans/pf9b/texts.txt", "ram | outcome.learned | Dictation"),
+    ("portfolio", "docs/plans/pf9b/texts.txt", "ram | case.md | The agent that reviews"),
+    ("portfolio", "docs/CONTRACT.md", "**The switchboard (rows PF5 and PF10"),
     ("toolkit", "README.md", "Always pin a full commit id"),
     ("toolkit", "docs/plans/2026-12-22-ui-library.md", "3. **The base is our own `kit.js`,**"),
     ("toolkit", "docs/plans/2026-12-22-ui-library.md", "**1. The base: our own `kit.js`"),
@@ -78,8 +131,10 @@ MICROSOFT = "https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/"
 
 
 def main(src):
+    here = pathlib.Path(__file__).resolve().parents[3]
+
     def git(repo, *args, raw=False):
-        out = subprocess.run(["git", "-C", str(src / repo), *args], capture_output=True, check=True).stdout
+        out = subprocess.run(["git", "-C", str(here if repo == "portfolio" else src / repo), *args], capture_output=True, check=True).stdout
         return out if raw else out.decode("utf-8")
 
     def show(repo, path, raw=False):
@@ -131,6 +186,16 @@ def main(src):
              "(47 files): tools for checks, board and release 3,366, library 407, template 142, engines 63", "toolkit",
              "copier 9.19.1, kind=app, engines sound-start and stage, look none; lines that are not blank, of index.html, src/, public/ and "
              "tests/ against all others but documents, records, design notes and package-lock.json")
+    for what, paths, repos in HAS:
+        for repo in repos:
+            there = [p for p in paths if git(repo, "ls-tree", "--name-only", AT[repo], p).strip()]
+            if not there:
+                raise SystemExit(f"{repo} has not {what}: none of {paths}")
+        measured(f"{what[0].upper() + what[1:]}: {', '.join(repos)}", "toolkit", "the file is there at the commit of each repo: " + ", ".join(paths))
+    for repo in ALL:
+        if not any("playwright" in show(repo, p) for p in ("package.json", "requirements.txt", "kit/package.json") if git(repo, "ls-tree", "--name-only", AT[repo], p).strip()):
+            raise SystemExit(f"{repo} does not name Playwright")
+    measured(f"Playwright: {', '.join(ALL)}", "toolkit", "package.json, requirements.txt or kit/package.json of each repo names it")
     for page, text in (
             ("code-signing-options", "Individual developers are currently limited to the USA and Canada."),
             ("code-signing-options", "OV certificate: Typically $150–300/year depending on the CA and certificate tier"),
@@ -139,9 +204,8 @@ def main(src):
         row(text, MICROSOFT + page, "Microsoft Learn, on signing a Windows app; read 24 December 2026")
     row("The desktop today is an installable web app. A native shell is parked, because signing for a person in Europe costs $150 to $300 a "
         "year and gives no trust on the first day.", "the order for this page, 24 December 2026; the price is Microsoft's", "")
-    row("The parts of the page: Websites, Apps, Desktop, what they share. The layers of the drawing, its own: idea, look, sound, data. Shared: Library, Engines, Tokens, Template, "
+    row("The stages of the work: Ideation, Product strategy, Design, Development, Release, Upkeep. The parts of the page: Websites, Apps, Desktop, what they share. The layers of the drawing, its own: idea, look, sound, data. Shared: Library, Engines, Tokens, Template, "
         "Gate, Guard, Release. The products: Academy, Wado-Ryū Handbook, RSTR, grv, esc, rdr, ram, rlx.", "content/*/case.toml, name; toolkit, README.md", "")
-    here = pathlib.Path(__file__).resolve().parents[3]
     rule = "The build is Python standard library."
     if rule not in (here / "README.md").read_text(encoding="utf-8"):
         raise SystemExit("portfolio README.md: hard rule 2 is another one")

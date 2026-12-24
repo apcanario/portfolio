@@ -9,11 +9,258 @@ opening = "I work on a lot of projects at the same time, so I keep my tech stack
 [links]
 toolkit = "https://github.com/apcanario/toolkit"
 
+# the line of the work: a peak on the map for each stage, as high as it has tools (tools/ridge.py)
+[[part]]
+id = "line"
+title = "From idea to upkeep"
+note = "Each peak is a stage of the work, and it stands as high as the number of tools in it. A tool opens when you tap it."
+note_source = "tools/ridge.py"
+
+[[part.stages]]
+id = "ideation"
+title = "Ideation"
+does = "An idea gets said out loud and kept."
+hands = "a note in plain text, beside everything that was decided before."
+source = "content/brain/case.toml, outcome.use and line"
+
+[[part.stages.tools]]
+name = "Dictation"
+use = "Gets an idea down as fast as it comes."
+where = "The second brain, and ram."
+why = "Writing a plan is slower than thinking it."
+source = "content/brain/case.toml, outcome.use; ram, outcome.learned, approved on 23 December 2026"
+
+[[part.stages.tools]]
+name = "Second brain"
+use = "Keeps the notes, the decisions and where each project was left, all in plain text."
+where = "Every project has its notes there."
+why = "Any AI can read plain text."
+before = "A server at home, with six repos and a chat bot."
+keep = "A weekly task keeps it current."
+source = "content/brain/case.toml: line, decisions, changes[0]"
+
+[[part.stages]]
+id = "strategy"
+title = "Product strategy"
+does = "The idea is researched, cut down and put in order."
+hands = "small tasks, each with a line that says when it's done."
+source = "content/pipeline/, approved on 23 December 2026: case.md 2, role.me; toolkit, board/README.md"
+
+[[part.stages.tools]]
+name = "Research agents"
+use = "Read up on a question before the plan is set."
+where = "The pipeline that all the projects share, and esc."
+why = "In esc, research cut features before they were built."
+source = "content/pipeline/, approved on 23 December 2026: case.md 2; content/esc/case.toml, outcome.learned"
+
+[[part.stages.tools]]
+name = "Written spec"
+use = "Says what a product does, in one file that agents read before they build."
+where = "esc, rdr, ram, rlx, grv and RSTR."
+why = "In ram, a review of the plan found that the app couldn't have heard its user. That was fixed on paper."
+source = ".agent/profile.toml of each, paths.spec; content/ram/case.md"
+
+[[part.stages.tools]]
+name = "Task board"
+use = "Keeps one small file for each task, beside the code."
+where = "Every project."
+why = "Two agents can add a task at the same time and nothing clashes."
+lost = "Backlog.md, a ready-made board. Its method came along and its code didn't."
+keep = "Python alone, no package."
+source = "toolkit, board/README.md"
+
+[[part.stages]]
+id = "design"
+title = "Design"
+does = "The look is drawn for each app, over parts that already work."
+hands = "the look as files, with its values and its drawings."
+source = "toolkit, design/README.md; ui/lib/README.md"
+
+[[part.stages.tools]]
+name = "Tokens"
+use = "Keep an app's colours and sizes in one file."
+where = "Every project here but RSTR."
+why = "The styles are made from that file, so a shared colour changes in one place."
+keep = "No package. A check fails when the styles and the file don't match."
+source = "toolkit, tokens/README.md; design/tokens.json of each"
+
+[[part.stages.tools]]
+name = "Library"
+use = "Knows how a slider, a sheet or a set of tabs works, with no look of its own."
+where = "esc, rdr and ram use some of its parts."
+why = "Each app draws its own look over the same behaviour."
+lost = "Zag.js, for these basic parts. It keeps a second copy of what an app already knows, and brings a build step to the apps that have none."
+keep = "All of its basic parts are 8 kB, compressed into one file."
+source = "toolkit, ui/lib/README.md; docs/plans/2026-12-22-ui-library.md, The base; measured: ui/lib/*.js"
+
+[[part.stages.tools]]
+name = "Board of looks"
+use = "Shows every part in every look, live, on one page."
+where = "Systems, on this site."
+why = "A program opens each part of a look, by day and by night, and says if it's complete and easy to read."
+keep = "This site has a copy of one version, and moves when it's told to."
+source = "toolkit, ui/lib/README.md; portfolio/notes.md, S2; portfolio, docs/CONTRACT.md, The switchboard"
+
+[[part.stages]]
+id = "development"
+title = "Development"
+does = "Agents build it, and other agents check it."
+hands = "a change with its tests, ready to be looked at."
+source = "content/pipeline/, approved on 23 December 2026: decisions[2]; toolkit, guard/README.md"
+
+[[part.stages.tools]]
+name = "AI agents"
+use = "Write the code, and review it."
+where = "Every project. Claude builds, and Gemini wrote two briefs for the melody of esc."
+why = "When another agent reviews the work, it has never seen it being built."
+keep = "The rules are plain text in each project, so any AI can read them."
+source = "content/pipeline/, approved on 23 December 2026; content/esc/case.toml, role.ai; content/ram/case.md; content/brain/case.toml, decisions[2]"
+
+[[part.stages.tools]]
+name = "TypeScript"
+use = "Finds a wrong name or a wrong value before any test runs."
+where = "grv, RSTR and each new app. It also reads esc, rdr, ram and rlx, which stay plain JavaScript."
+why = "It stops an agent's mistake early."
+lost = "JavaScript on its own, for new apps."
+keep = "One package that no visitor ever downloads."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2; tsconfig files of each app"
+
+[[part.stages.tools]]
+name = "Vite"
+use = "Turns the source files into the ones that a browser gets."
+where = "grv, RSTR and each new app."
+why = "It's what grv and RSTR already had."
+keep = "No visitor ever downloads it."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, For Pedro, point 3"
+
+[[part.stages.tools]]
+name = "Vitest"
+use = "Runs the tests of the code itself, with no page."
+where = "grv, RSTR and each new app."
+why = "The tests of grv and RSTR were already written for it."
+lost = "The test runner that comes with Node, for new apps. The plain ones keep it."
+keep = "No visitor ever downloads it."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Tests"
+
+[[part.stages.tools]]
+name = "Python"
+use = "Writes the pages of a site, and runs the checks that all the projects share."
+where = "This site, Academy and the shared checks."
+why = "This site needs nothing more than what comes with it."
+lost = "Astro and Eleventy, a second set of tools to follow."
+keep = "Two programs to look after, one for this site and one for Academy."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, For Pedro, point 2, and part 2, Site; portfolio, README.md, hard rule 2; toolkit, gate/README.md"
+
+[[part.stages.tools]]
+name = "Engines"
+use = "Do one small job each, with no look: a clock for the sound, a canvas, a vibration, random numbers."
+where = "esc, rdr and rlx."
+why = "Four apps had each written the same random numbers. esc and rlx now share one file."
+keep = "No package. One goes in only after it has worked in a real app."
+source = "toolkit, engines/README.md; CHANGELOG.md, step EN; engines/lock.json of esc, rdr and 4rk4d3"
+
+[[part.stages.tools]]
+name = "Copier"
+use = "Brings a change of the shared setup to each project, and writes the first version of a new one."
+where = "Every project, for the changes. The next app will be the first to start from it."
+why = "An update never writes over the app's own code."
+source = "toolkit, template/README.md; .copier-answers.yml of each: adopt"
+
+[[part.stages]]
+id = "release"
+title = "Release"
+does = "An app goes online after the checks and a yes."
+hands = "something that people can open."
+source = "content/pipeline/, approved on 23 December 2026: decisions[2]; toolkit, release/README.md"
+
+[[part.stages.tools]]
+name = "Gate"
+use = "Finds out which tests a change needs."
+where = "Every project."
+why = "A change that only touches the documents runs none."
+keep = "Python alone, no package."
+source = "toolkit, gate/README.md"
+
+[[part.stages.tools]]
+name = "Guard"
+use = "Looks for leaked passwords and keys, and flags any change to the shared rules."
+where = "Every project."
+why = "It runs on GitHub, on each change before it goes in."
+keep = "Three outside programs, each fixed at one version."
+source = "toolkit, guard/README.md, the layers, and What did not run"
+
+[[part.stages.tools]]
+name = "Playwright"
+use = "Opens the pages in a real browser and tests them there."
+where = "Every project."
+why = "In ram it holds 318 states of the app against how they looked before a change."
+keep = "One package and a browser."
+source = "package.json, requirements.txt or kit/package.json of each; ram, docs/CHANGELOG.md, RAM-2"
+
+[[part.stages.tools]]
+name = "GitHub Actions"
+use = "Runs the checks and the builds, and for ram, grv, RSTR and Academy all of the tests at night."
+where = "Every project."
+why = "Its machines are free for a public project."
+source = "toolkit, guard/README.md; workflows/README.md; full-nightly.yml of the four; docs/plans/2026-12-23-split-gate.md"
+
+[[part.stages.tools]]
+name = "GitHub Pages"
+use = "Puts the sites and the web apps online."
+where = "Every project."
+why = "They are plain files, so there's no server to look after."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Deploy; portfolio, README.md, hard rule 2"
+
+[[part.stages.tools]]
+name = "Capacitor"
+use = "Turns a web app into an Android app."
+where = "esc, rdr, ram, rlx and grv."
+why = "The same files run on the web and on the phone."
+lost = "Its newest version, for now. It changes the whole Android build, so it comes to all the apps at once, later."
+source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Android; capacitor.config of each app"
+
+[[part.stages]]
+id = "upkeep"
+title = "Upkeep"
+does = "What falls behind gets found."
+hands = "a new task, back on the board."
+source = "content/pipeline/, approved on 23 December 2026: line; toolkit, guard/README.md, Times"
+
+[[part.stages.tools]]
+name = "Drift page"
+use = "Shows on one page which project has fallen behind the shared files."
+where = "Every project."
+why = "Each one has its own copy, and a check finds a copy that was edited by hand."
+lost = "An npm package, because it hides the files."
+keep = "Python alone, no package."
+source = "toolkit, drift/README.md; engines/README.md, rules 4 and 5; portfolio/notes.md, G11"
+
+[[part.stages.tools]]
+name = "Lean report"
+use = "Finds code that nothing uses, or that was written twice."
+where = "esc, rdr, ram, rlx, grv, RSTR, Academy and this site."
+why = "It only points. A test has to prove that something can go."
+keep = "It adds no package to the project that it reads."
+source = "toolkit, lean/README.md; docs/lean-report.md of each"
+
+[[part.stages.tools]]
+name = "Dependabot"
+use = "Brings newer versions of the outside steps that run on GitHub."
+where = "Every project."
+why = "Each step is fixed at one version until then."
+keep = "One change a month, and it waits for a yes."
+source = "toolkit, guard/README.md, Limits; .github/dependabot.yml of each"
+
 [[part]]
 id = "taken-apart"
 title = "Taken apart"
-lead = "When I start something new, the orange part is what I work on. The rest is already there."
+lead = "In my next app, the orange part is what I'll work on. The rest is already there."
 drawing = "layers"
+
+[[part.facts]]
+label = "In step"
+text = "Every project on this page has the same version of the shared checks."
+source = ".agent/guard.lock of each: toolkit 0.28.1"
 
 [[part]]
 id = "lean"
@@ -36,7 +283,7 @@ source = "wado-ryu, docs/CHANGELOG.md, 24 December 2026"
 
 [[part.numbers]]
 value = "18 min → 7 min"
-text = "How long the tests of grv, an instrument, take when a change touches everything. Several machines share the work now, and no test was dropped."
+text = "The tests of grv, an instrument, for a change that touches everything, before and after several machines shared the work. That was one run, and no test was dropped."
 source = "groovebox, portfolio/notes.md, 23 December 2026: 412 s"
 
 [[part]]
@@ -44,17 +291,12 @@ id = "websites"
 title = "Websites"
 
 [[part.facts]]
-label = "Made of"
-text = "HTML and CSS. When a site has many pages, a Python program writes them."
+label = "Ends as"
+text = "Pages of HTML and CSS. When a site has many of them, a Python program writes them."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, parts 1 and 2"
 
 [[part.facts]]
-label = "Why"
-text = "These pages are for reading and need no framework. The program that writes them changes only when the site needs it to."
-source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2: no upstream that breaks and no lock-in"
-
-[[part.facts]]
-label = "Kept lean"
+label = "Outside code"
 text = "This site is built with plain Python and no outside package. Academy uses one, to read its lessons."
 source = "portfolio, README.md, hard rule 2; learning, requirements.txt"
 
@@ -63,27 +305,17 @@ label = "The sites"
 projects = ["academy", "site"]
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 1"
 
-[[part.folds]]
-title = "Not chosen: Astro and Eleventy"
-text = "Either one would be a second set of tools to keep up with, and those change every year. The price is two programs to look after, one for this site and one for Academy, and the plan is for them to share the part that draws the figures."
-source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Site, and part 5; the review at its start, point 2"
-
 [[part]]
 id = "apps"
 title = "Apps"
 
 [[part.facts]]
-label = "A new app"
-text = "TypeScript and Vite, with the browser's own buttons and fields and no framework. Capacitor can turn the same files into an Android app."
+label = "Ends as"
+text = "A web app, and for most of them an Android app made from the same files. A new one starts on TypeScript and Vite, with the browser's own buttons and no framework."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2"
 
 [[part.facts]]
-label = "Why"
-text = "TypeScript catches a mistake before any test runs, and every new app has the same tools as the last one."
-source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Lost, and part 8, question 1"
-
-[[part.facts]]
-label = "Kept lean"
+label = "Outside code"
 text = "What only one app needs stays in that app, and an outside package goes in only where the work is large."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, the start, point 6; engines/README.md, rule 2"
 
@@ -94,18 +326,13 @@ projects = ["esc", "rdr", "ram", "rlx", "groovebox", "rstr", "wado-ryu"]
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, the table of the groups"
 
 [[part.folds]]
-title = "Not chosen: rewriting the older apps"
+title = "Why the older apps aren't rewritten"
 text = "An app keeps the stack it has. A rewrite would change every line, with a lot of risk and nothing for the person using it to see. The shared parts go in instead, and pictures from before and after show that the app looks the same."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2; ram, docs/CHANGELOG.md, RAM-2"
 
 [[part.folds]]
 title = "Not chosen: Preact, for new apps"
 text = "It's small and well looked after, and it stays in grv and RSTR. A new app does without it, because its look is drawn in HTML and Preact would need all of that written a second time."
-source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Lost"
-
-[[part.folds]]
-title = "Not chosen: plain files, for new apps"
-text = "esc, rdr, ram and rlx stay on them. A new app gets a build step, so that TypeScript can check the code and an outside package can come in on the day one is needed."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Lost"
 
 [[part.folds]]
@@ -118,13 +345,13 @@ id = "desktop"
 title = "Desktop"
 
 [[part.facts]]
-label = "Made of"
-text = "The web app, installed from the browser."
+label = "Ends as"
+text = "The same web app, installed from the browser."
 source = "manifest.webmanifest of rdr and of 4rk4d3"
 
 [[part.facts]]
 label = "Why"
-text = "It's the same files as on the phone, so there's nothing more to look after."
+text = "There's nothing more to look after than on the phone."
 source = "one deploy for both: rdr, tools/build.mjs; 4rk4d3, README.md"
 
 [[part.facts]]
@@ -136,42 +363,3 @@ source = "Microsoft Learn, Code signing options for Windows app developers and S
 label = "Ready to install"
 projects = ["rdr", "rlx"]
 source = "manifest.webmanifest of rdr and of 4rk4d3"
-
-[[part]]
-id = "shared"
-title = "What they share"
-
-[[part.facts]]
-label = "How"
-text = "Each project holds its own copy of the shared files, and a check finds any copy that was edited by hand."
-source = "toolkit, engines/README.md, rule 5; gate/README.md, Files from the toolkit in an app"
-
-[[part.facts]]
-label = "In step"
-text = "Every project on this page has the same version of the shared checks."
-source = ".agent/guard.lock of each: toolkit 0.28.1"
-
-[[part.folds]]
-title = "Template and release"
-text = "The template asks what the new project is and writes a first version that already runs, installs and opens offline. When a new version of an app is merged, it's built, numbered and put on GitHub."
-source = "toolkit, template/README.md, New product and A new app; release/README.md, A release"
-
-[[part.folds]]
-title = "Gate and guard"
-text = "The gate looks at which files changed, and a change that only touches the documents runs no test. The guard looks for leaked passwords and keys, and it stops a change to the shared rules until somebody has looked at it."
-source = "toolkit, gate/README.md; guard/README.md"
-
-[[part.folds]]
-title = "Library and tokens"
-text = "The library knows how a slider, a sheet or a set of tabs works, and it has no look of its own, so each app draws one. All of its basic parts are 8 kB, compressed, and esc, rdr and ram use some of them. The tokens are an app's colours and sizes in one file, and a check fails when the styles don't match it."
-source = "toolkit, ui/lib/README.md; measured: ui/lib/*.js; lib/lock.json of esc and rdr, www/lib/lock.json of ram; tokens/README.md"
-
-[[part.folds]]
-title = "Engines"
-text = "Small pieces with no look: a clock for the sound, a canvas, a vibration, a way to keep the screen on. One goes in only after it has worked in a real app. The first was the code that rolls the dice: four apps had written the same one, and esc and rlx now share it."
-source = "toolkit, engines/README.md, the table and rule 2; CHANGELOG.md, step EN; engines/lock.json of esc and 4rk4d3"
-
-[[part.folds]]
-title = "Not chosen: an outside library"
-text = "Zag.js came closest. It would have kept a second copy of what an app already knows, and brought a build step to the apps that have none."
-source = "toolkit, docs/plans/2026-12-22-ui-library.md, The base"

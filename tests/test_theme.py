@@ -516,7 +516,7 @@ class Uses(unittest.TestCase):
                 self.assertEqual(rest.strip(), "", f"{name}: something besides the drawing in a terrain band")
             for hero in re.findall(r'<section class="band hero[^"]*">(.*?)</section>', text, re.S):
                 self.assertNotIn("topo", hero, name)
-            self.assertEqual(text.count('class="terrain"'), 1 if name in terrain_pages({name: ""}) else 0, name)
+            self.assertEqual(text.count('class="terrain"'), 1 if name in terrain_pages({name: text}) else 0, name)
 
     def test_no_orange_on_orange(self):
         """An orange word or number (.hi, .value, .fig-n, em in a headline) inside .block is covered by the .block

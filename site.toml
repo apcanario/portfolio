@@ -170,7 +170,7 @@ body = ["decisions[2].text", "drawing loop", "outcome.use", "fold decisions[3]",
 [[method.part]]
 id = "pipeline"
 title = "summary"
-body = ["why", "outcome.result", "figure places", "case.md 3", "case.md 2", "role.me sentence 2", "fold decisions[0]", "fold decisions[1]", "fold changes[0]"]
+body = ["why", "case.md 2", "role.me sentence 2", "case.md 3", "figure places", "outcome.result sentence 2", "fold decisions[0]", "fold decisions[1]", "fold changes[0]"]
 
 [[method.part]]
 id = "early"
@@ -178,24 +178,19 @@ label = "Early results"
 body = ["early.lead", "early.results[0]", "early.results[1]", "early.results[2]", "early.results[4]", "outcome.learned", "outcome.next"]
 
 # The notes of /method/: at most five (the build stops at a sixth), each a remark in the first person beside the
-# entry `beside`, with the project it is `from`. No title, no number, and no sentence that tells a reader what to do.
-# The first three are Pedro's sentences word for word, approved on 24 December 2026 (docs/plans/pf9b/texts.txt:
-# groovebox role.me, ram case.md, rlx role.me). The fourth is new, written by the build chat from rlx's [shows].ai
-# ("stopped a runaway loop and set its limits") and the belief that stood here before; Pedro's to change or delete.
+# entry `beside`, with the project it is `from` (the page shows that project's name and kind). No title, no number, and
+# no sentence that tells a reader what to do. All three are Pedro's sentences word for word, approved on 24 December
+# 2026 (docs/plans/pf9b/texts.txt: rdr role.me, its last sentence; ram case.md; rlx role.me, its last sentence).
+# No note is written by a build chat.
 [[method.note]]
-text = "I decide what comes first and AI builds it, but a new melody only goes in when I've listened to it and picked it."
-from = "groovebox"
+text = "AI wrote the formulas, and I judged every sound by ear, on my phone."
+from = "rdr"
 beside = "decisions[2].text"
 
 [[method.note]]
 text = "The agent that reviews the work has never seen it being built, so it comes in with fresh eyes."
 from = "ram"
 beside = "drawing loop"
-
-[[method.note]]
-text = "Before a loop like this starts, I write down its scope and where it stops. One ran with neither once, so I stopped it and set its limits."
-from = "rlx"
-beside = "case.md 2"
 
 [[method.note]]
 text = "I was also the one cutting, because most of the games it built didn't need to be there."

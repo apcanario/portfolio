@@ -339,7 +339,8 @@ class Method(unittest.TestCase):
         by_id = {p["id"]: p for p in self.projects}
         for x, got in zip(sorted(notes, key=lambda x: self.html.index(build.inline(x["text"]))), asides):
             self.assertEqual(got, f'<p>{build.inline(x["text"])}</p><p class="from"><span class="label">From</span> '
-                             f'<a href="../work/{x["from"]}/" data-from="{x["from"]}">{build.esc(build.name_of(by_id[x["from"]]))}</a></p>')
+                             f'<a href="../work/{x["from"]}/" data-from="{x["from"]}">{build.esc(build.name_of(by_id[x["from"]]))}</a>'
+                             f' <span class="kind">{build.esc(by_id[x["from"]]["case"]["kind"])}</span></p>')
             self.assertNotRegex(got, r"<h\d|\d\d?\.|<li")   # a remark: no head, no number, no list
             self.assertTrue((self.out / "work" / x["from"] / "index.html").is_file())
         # each stands in the .beside of its entry, after it
@@ -351,7 +352,7 @@ class Method(unittest.TestCase):
 
     def test_a_sixth_note_or_a_note_beside_nothing_stops_the_build(self):
         one = '\n[[method.note]]\ntext = "A remark."\nfrom = "rlx"\nbeside = "%s"\n'
-        for add, msg in ((one % "why" * 2, "at most five"), (one % "outcome.evidence", "is not one entry"),
+        for add, msg in ((one % "why" * (6 - len(self.conf["note"])), "at most five"), (one % "outcome.evidence", "is not one entry"),
                          (one.replace('"rlx"', '"nope"') % "why", "not a project")):
             with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, msg):
                 build_in(tmp, site_edit=lambda t, a=add: t.replace("\n# /systems/<id>/ (row G3)", a + "\n# /systems/<id>/ (row G3)"))

@@ -1,5 +1,20 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row 113, METHOD: `/method/` is one story; the lists and the page of beliefs are gone (branch `restructure/METHOD`)
+
+- Models: one Claude worker session of the restructure run, unattended; two fresh agents as readers, which saw pictures only.
+- Order: Pedro, 24 December: "I don't want a list like we have right now, which almost looks like the 10 commandments of my work philosophy. It should just be the pipeline method. [...] It's all one thing." Of the beliefs: "too preachy [...] they should be like scattered notes on the page as we go".
+- Built: `/method/` is the texts of `content/pipeline/`, which he approved word for word on 23 December, in an order that `site.toml` `[method]` gives: the opening; "I plan the work, and agents build it."; "One process manages all of my projects, from idea to release."; Early results. The calls and the results but one are closed until a tap. The wires of the two drawings run toward their arrowheads, and stand still when less motion is asked for. Three notes stand beside the story, each a sentence of his own of 24 December (rdr, ram, rlx) with its project. No sentence on the page was written here.
+- Old addresses: `/work/pipeline/`, `/work/pipeline/deep/` and `/beliefs/` send the browser to `/method/`. The home's tile and previous and next link `/method/`.
+- Gone, with their code, tests and data: the twelve lessons, the nine habits and the check that held each to a sentence of a project's folder, the six beliefs and their page, the loop of rstr on `/method/` with the ring drawing (`viz.ring_draw`, mode "method"), the table of the projects side by side, the two opening lines of the old page, `method_loop`, `method_figure` and `method_note`. `[method]` in a `case.toml` is optional now and on no page.
+- Decided: the table is out, because the story is about one process and not about ten projects. One note that the worker wrote, on the scope and the stop of a loop, is out again: it was the only new sentence and a reader found that it broke the story.
+- Rejected: the rule `band` of `tools/sheet.py` (row X31) with its three fixtures and two tests. It measured the ring and the grids of the old page. The new page is set as a deep page is, its head in the rail, and the rule calls the rail under the head blank. Pedro's to ask back.
+- Tests changed, each said here: `tests/test_pages.py` class Method is new (the entries word for word, the order, the notes, the old addresses, no dead link on any page, the build with the three changed folders of `docs/plans/pf9b/`); the placeholder test lets "to come from" pass; the fixture sites of `tests/_home.py` and `tests/test_coverage.py` have no `[method]`, so the pipeline's folder is still tested there as a case with four texts and early results; `verify.spec.ts` leaves the three moved addresses out of the rule pack, since such a page is gone before it is measured.
+- Row 105 is closed by this row: a changed sentence in a project stops no build.
+- Words, counted as the site counts them: before, 1,521 on `/method/`, 207 on `/beliefs/` and 362 on the brief, 2,090 together (and 1,387 on the deep page); now 1,233 with every fold open.
+- For Pedro: `docs/plans/method/page.html`. The readers: `docs/plans/method/readers.md`.
+- After the merge: groovebox, rlx and wado-ryu can take their folders of `docs/plans/pf9b/` (its `README.md`).
+
 ## 2026-12-24 · Row PF9b: the approved texts of all cases, the facts read again (branch `restructure/PF9b`)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents.

@@ -963,7 +963,8 @@ class Browser(unittest.TestCase):
         shots = os.environ.get("VIZ_SHOTS")
         seen = set()
         cases = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists())
-        pages = {**{pid: f"work/{pid}/deep/" for pid in cases}, "kept": "kept/"}   # the deep page has the diagrams
+        method = build.method_id(build.load_toml(ROOT / "site.toml"))   # row 113: that case's diagrams are on /method/
+        pages = {**{pid: "method/" if pid == method else f"work/{pid}/deep/" for pid in cases}, "kept": "kept/"}   # the deep page has the diagrams
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME)
             try:

@@ -1025,7 +1025,7 @@ def diagram_html(p, viz):
     """The ```diagram blocks of one case page, numbered FIG. 01, 02 ... in the order the page shows them. Every file
     of diagrams/ was checked and drawn by check_diagrams before this (CONTRACT.md: every diagram has a caption and a
     source). The frame is a labelled group; it takes the keyboard only when its drawing is wider than it.
-    `render_one(name, folded=False)`: a folded figure (row R8) is a native <details class="fold"> whose summary is
+    `render_one(name, folded=False, bare=False)`: a folded figure (row R8) is a native <details class="fold"> whose summary is
     its figure number and its caption's first sentence; opening it shows the drawing and the rest of the caption. Its
     id (fig-<name>) is on the <details>, so nothing inside a closed one is an anchor.
     Row T2e: a loop is drawn with its roles' names only (viz mode "names"), no job. No page prints a diagram's source
@@ -1035,15 +1035,18 @@ def diagram_html(p, viz):
     if viz:
         drawn = {k: (d, viz.render(k, d, "names") if d.get("kind") == "loop" else svg) for k, (d, svg) in drawn.items()}
 
-    def render_one(name, folded=False):
+    def render_one(name, folded=False, bare=False):
         f = p["dir"] / "diagrams" / f"{name}.json"
         if name not in drawn:
             raise FileNotFoundError(f"{p['id']}: case.md names diagram {name!r}, {f} does not exist")
         data, svg = drawn[name]
-        count[0] += 1
-        fig = f"FIG. {count[0]:02d}"
         tab = ' tabindex="0"' if scrolls(svg, viz) else ""
         kind = esc(data.get("kind", ""))
+        if bare:   # row 113: the drawing alone, with no number and no caption under it: the text beside it says it
+            return (f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{kind}"><div class="frame" role="group"{tab} '
+                    f'aria-label="{esc(data["caption"])}">{svg}</div></figure>')
+        count[0] += 1
+        fig = f"FIG. {count[0]:02d}"
         frame = f'<div class="frame" role="group"{tab} aria-label="{fig}">{svg}</div>'
         if folded:
             first, rest = fold_caption(data["caption"])
@@ -1635,8 +1638,7 @@ def method_item(p, said, draw, where):
     if how in ("figure", "drawing"):
         if not (p["dir"] / "diagrams" / f"{path}.json").exists():
             raise SystemExit(f"{where}: {said!r}: content/{p['id']}/diagrams/{path}.json does not exist")
-        html_ = draw(path)
-        return re.sub(r"<figcaption>.*?</figcaption>", "", html_, flags=re.S) if how == "drawing" else html_
+        return draw(path, bare=how == "drawing")
     if path == "case.md":
         ps = md_paragraphs(p)
         if not para or not 1 <= int(para) <= len(ps):
@@ -1669,7 +1671,7 @@ def method_page(site, projects, viz):
     site.toml [method] names the case and gives the order (`opening`, then each [[method.part]]: its `title`, a field
     of the case, or its `label`, one of the fixed words, and its `body`, entries as method_item reads them). What the
     table leaves out is on no page. [[method.note]]: at most five remarks, each a `text`, the project it is `from`
-    and the entry it stands `beside`. The page ends on the case's links and the way to Systems."""
+    (shown with its name and its kind) and the entry it stands `beside`. The page ends on the case's links and the way to Systems."""
     root = "../"
     p = method_case(site, projects)
     conf, c = site["method"], p["case"]
@@ -1697,7 +1699,8 @@ def method_page(site, projects, viz):
     def note(x):
         q = by_id[x["from"]]
         return (f'<aside class="note"><p>{inline(x["text"])}</p><p class="from"><span class="label">From</span> '
-                f'<a href="{root}{esc(q["href"])}" data-from="{esc(q["id"])}">{esc(name_of(q))}</a></p></aside>')
+                f'<a href="{root}{esc(q["href"])}" data-from="{esc(q["id"])}">{esc(name_of(q))}</a>'
+                + (f' <span class="kind">{esc(q["case"]["kind"])}</span>' if q["case"].get("kind") else "") + '</p></aside>')
 
     bands = []
     for n, part in enumerate(parts):

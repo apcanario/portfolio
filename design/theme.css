@@ -1161,12 +1161,22 @@ svg.viz-w { display: none; }
 .note p { margin: 0 0 var(--s1); font-size: var(--t-small); line-height: 1.4; }
 .note .from { margin: 0; font: 400 var(--t-label)/1.4 var(--mono); letter-spacing: .04em; }
 .note .from .label { margin-right: var(--s1); }
+.note .from .kind { margin-left: var(--s1); color: var(--quiet); text-transform: uppercase; }
+/* a result's figures keep one line on the narrowest phone: they go under its title */
+.part details.early > summary:has(.number) { flex-wrap: wrap; row-gap: var(--s1); }
+.part details.early > summary .number { white-space: nowrap; }
+@media (max-width: 479px) {
+  .part details.early > summary:has(.number)::before { order: 2; margin-left: auto; }
+  .part details.early > summary .number { order: 3; flex-basis: 100%; margin-left: 0; }
+}
 .band.ways { padding-bottom: 0; }
 .band.ways > .links { margin: 0; max-width: none; }
 .band.ways > .links li:first-child { border-top: 0; }
 .moved .display a { text-decoration-thickness: .06em; text-underline-offset: .08em; }
 @media (min-width: 1024px) {
-  .band > h2.say { float: left; width: calc(var(--rail) - var(--s6)); margin-top: .1em; font-size: clamp(26px, 10px + 1.7vw, 44px); }
+  /* the head stays beside its part while the part is read: the rail is not left empty on the screen */
+  .band > h2.say { float: left; position: sticky; top: calc(var(--s7) + var(--s5)); width: calc(var(--rail) - var(--s6)); margin-top: .1em;
+    font-size: clamp(26px, 10px + 1.7vw, 44px); }
   .part > .beside { margin-left: var(--rail); }
 }
 @media (min-width: 1280px) {

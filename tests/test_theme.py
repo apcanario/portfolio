@@ -203,9 +203,10 @@ def built_site():
 def terrain_pages(pages):
     """The pages that carry a terrain: the home and each case's deep page (PLAN §6; row R3 keeps the brief to its length
     limits, so its terrain is the deep page's). Row S4 (13 Dec 2026): /about/ and /cv/ carry their own
-    (build.page_terrain). The briefs have none; the map of /method/ has its own tests (tests/test_route.py)."""
+    (build.page_terrain), /stack/ the map of its stages (row STACK, tools/ridge.py). The briefs have none; the map of
+    /method/ has its own tests (tests/test_route.py)."""
     return {k: v for k, v in pages.items() if (k == "index.html" or (k.startswith("work/") and "/deep/" in k)
-            or k in ("about/index.html", "cv/index.html")) and 'http-equiv="refresh"' not in v}   # row 113: not an address that moved
+            or k in ("about/index.html", "cv/index.html", "stack/index.html")) and 'http-equiv="refresh"' not in v}   # row 113: not an address that moved
 
 
 def built_ids():
@@ -333,7 +334,8 @@ class Swell(unittest.TestCase):
             drawings[f"case-{pid}-n"], drawings[f"case-{pid}-w"] = drawings_of(topo.case_terrain(pid))
         site = build.load_toml(ROOT / "site.toml")
         drawn = build.terrain_input(build.load_projects(ROOT / "content", site))
-        self.assertEqual({d.name for d in (ROOT / "content").iterdir() if d.is_dir()} - {p["id"] for p in drawn}, {"pipeline"})   # row PF9: no count, no peak
+        self.assertEqual({d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists() or (d / "facts.json").exists()} - {p["id"] for p in drawn},
+                         {"pipeline"})   # row PF9: no count, no peak; row STACK: content/stack/ is no project
         self.assertTrue({"groovebox", "rstr"} <= {p["id"] for p in drawn})
         drawings["home-n"], drawings["home-w"] = drawings_of(drawn_home())
         for name, svg in drawings.items():

@@ -424,7 +424,7 @@ class Pages(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_home_counts_and_totals_come_from_the_data(self):
-        dirs = [d for d in (ROOT / "content").iterdir() if d.is_dir()]
+        dirs = [d for d in (ROOT / "content").iterdir() if (d / "case.toml").exists() or (d / "facts.json").exists()]   # row STACK: content/stack/ is no project
         facts = [json.loads((d / "facts.json").read_text(encoding="utf-8")) for d in dirs if (d / "facts.json").exists()]
         decisions = [x for pid in CASES for x in tomllib.loads(
             (ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")).get("decisions", [])]

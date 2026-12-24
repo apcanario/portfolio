@@ -403,13 +403,18 @@ class Method(unittest.TestCase):
     def test_a_changed_sentence_in_a_project_does_not_stop_the_build(self):
         """Rows 105 and 113: no page quotes a project's folder under a check any more. The three folders of
         docs/plans/pf9b/ whose new texts took out a sentence that a habit quoted (groovebox, rlx, wado-ryu) go into a
-        copy of content/: the site builds, and /method/ is the same page."""
+        copy of content/: the site builds, and /method/ is the same page. A folder that is in its project by now (rlx since
+        24 December 2026) is the same as its copy there, so a sentence of it is changed here."""
         ids = ("groovebox", "rlx", "wado-ryu")
 
         def put(content):
             for pid in ids:
-                self.assertNotEqual((PF9B / pid / "case.toml").read_text(encoding="utf-8"), (content / pid / "case.toml").read_text(encoding="utf-8"))
+                f = content / pid / "case.toml"
+                before = f.read_text(encoding="utf-8")
                 shutil.copytree(PF9B / pid, content / pid, dirs_exist_ok=True)
+                if f.read_text(encoding="utf-8") == before:
+                    f.write_text(re.sub(r'(?m)^learned = "', 'learned = "Another sentence. ', before, count=1), encoding="utf-8")
+                self.assertNotEqual(f.read_text(encoding="utf-8"), before)
         with tempfile.TemporaryDirectory() as tmp:
             _, out = build_in(tmp, content_edit=put)
             self.assertEqual(read(out, "method/"), self.html)

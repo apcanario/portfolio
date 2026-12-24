@@ -67,6 +67,16 @@ A project whose repos are private cannot be fetched (the workflow has no token).
 
 `[method] case = "<id>"` in `site.toml` names one case whose texts are the page `/method/`. That case has no brief and no deep page: `/work/<id>/` and `/work/<id>/deep/` send the browser to `/method/`, and so does each address of `moved`. The table gives the order and holds no text: `opening` and each entry of a part's `body` name a field of the folder, a sentence of a field, a paragraph of `case.md`, a call or a change (with `fold`: closed until a tap), an early result or a diagram (`tools/build.py`, `method_item`). What no entry names is on no page; `tools/coverage.py` lists it. `[[method.note]]`: at most five notes, each a `text`, the project it is `from` and the entry it stands `beside`. A project's folder is not quoted on `/method/` under a check: a sentence that changes in a folder stops no build. Without the table the site has no `/method/`.
 
+## The record of a page (row STACK, 24 Dec 2026)
+
+A page that is no project keeps its texts in a folder of `content/` with `page.toml` in the place of `case.toml`. The one today is `content/stack/`, the page `/stack/`. It is no project: no tile, no peak, no number, not in `sources.toml`. Without the folder the site has no `/stack/` and no page links it.
+
+- `page.toml`: `title`, `summary` (the description tag), `opening`, `[links]`, then `[[part]]`, each with `id`, `title` and any of `lead` (a line in Pedro's voice), `note` (a line that explains), `stages`, `drawing` (a file of `diagrams/`), `numbers` (`value`, `text`), `facts` (`label` beside a `text`, `projects` or both) and `folds` (`title`, `text`; closed until a tap). `projects` are ids of `sources.toml`, or `site` for this repo; one that the site does not have at the moment is left out.
+- `stages`: the line of the work. A stage has `id`, `title`, `does`, `hands` (what it gives to the next) and `tools`; a tool has `name`, `use`, `where`, `why` and, where a source says it, `lost` (what was not chosen, and why), `before` (what stood there first) and `keep` (what it costs to look after). `tools/ridge.py` draws the map over them: a peak for each stage, as high as it has tools. "Every project" in `where` is held by `HAS` in the ledger's script.
+- Each stage, tool, fact, fold and number has a `source`: where it was read. It is on no page.
+- `ledger.jsonl` is required, and the fact gate reads `page.toml` and `diagrams/` against it. For `/stack/` it is written by `docs/plans/stack/ledger.py`: each line word for word from a public repo at a commit that the script names, or measured on it.
+- Pedro's words are `opening`, each `lead`, and on `/stack/` what Release `does` (from `content/pipeline/`): no agent rewords them. The rest describes, in short lines.
+
 ## The four texts, and Early results (row PF9, 23 Dec 2026)
 
 Both are optional, and a case that has neither is as it was. `content/pipeline/` is the first with them.
@@ -171,6 +181,7 @@ Every diagram has `kind`, `caption` and `source` (what it was read from, and whe
     system     {"lanes": [{"name", "nodes": [{"id", "label"}]}], "edges": [{"from", "to", "label"?}]}
     states     {"states": [{"id", "label"}], "moves": [{"from", "to", "on"}]}
     timeline   {"events": [{"at", "text"}]}
+    layers     {"groups": [{"name", "layers": [{"label", "note"?}]}]}   top to bottom; the first group is what is its own
     compare    {"rows": [{"label", "value", "note"?}]}   all values numbers: bars to scale; any text value: a ruled table; `shown` in a row is its number as the bar says it ("5 min 59 s" for 359)
 
 ## shots/

@@ -201,7 +201,7 @@ main:has(> .tabs) :is(.code, .kind, .label, .at, .source, .unit, .stat-label) { 
 
 main { display: block; }
 .band { position: relative; padding: 0 var(--edge) var(--s5); border-bottom: var(--band-rule) solid var(--ink); }
-.band > p, .band > ul:not(.projects):not(.stats):not(.totals):not(.tiles), .band > ol, .band > dl, .band > blockquote,
+.band > p, .band > ul:not(.projects):not(.stats):not(.totals):not(.tiles, .weights), .band > ol, .band > dl, .band > blockquote,
 .band > aside, .band > h3, .band > h4, dd, figcaption, .band > ul:not([class]) > li, .band > ol:not([class]) > li { max-width: var(--measure); }
 .band > h3 { max-width: 24em; }
 /* the band's head: a mono bar ruled edge to edge */
@@ -1188,6 +1188,65 @@ svg.viz-w { display: none; }
   .part .viz .wire { stroke-dasharray: 6 4; animation: wire-run 1.2s linear infinite; }
   .part svg.viz:has(.wire) { content-visibility: auto; height: revert-layer; }   /* the wires sleep when nobody sees them; a sleeping drawing keeps the height that it states itself */
 }
+/* /stack/ (row STACK) is set as /method/ is. dl.facts: a label beside its text, ul.among the projects it names; ul.weights:
+   a number over what it says; .pull: the slider under the drawing of the layers, there only while a script runs. */
+.band.story.part > :is(dl.facts, .weights) { margin: 0; max-width: none; }
+.part > dl.facts > :is(dt, dd):first-child, .part > dl.facts > dt:first-child + dd { border-top: 0; padding-top: 0; }
+.part > dl.facts dd { font-size: var(--t-body); line-height: 1.45; }
+.part > dl.facts dd > p { margin: 0; max-width: var(--measure); }
+.part > dl.facts + details.early { margin-top: var(--s3); }
+.among { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+p + .among { margin-top: var(--s2); }
+.among .kind { font: 400 var(--t-label)/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--quiet); }
+.weights { list-style: none; padding: 0; display: grid; gap: var(--s5); }
+.weights .value { margin: 0 0 var(--s1); font: 900 clamp(30px, 24px + 1.6vw, 48px)/1 var(--sans); font-stretch: 72%; white-space: nowrap; text-transform: none; }
+.weights p:not(.value) { margin: 0; max-width: var(--measure); font-size: var(--t-body); line-height: 1.45; }
+@media (min-width: 768px) { .weights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s5); } }
+/* the map of the stages (tools/ridge.py): as tall as its drawing asks, its labels at one size; .thread the way from peak to
+   peak over .edge. ol.stages: h3, what the stage does, .tools (details.tool: a name on a plate; open, it takes a line of
+   its own), p.hands what it gives to the next */
+.terrain-band.ridge-band .terrain { height: auto; }
+.ridge-band svg.topo { position: relative; inset: auto; left: 50%; translate: -50%; width: max(100%, 412px); max-width: none; height: auto; }
+.topo-ridge :is(.thread, .edge) { fill: none; stroke: var(--orange); stroke-width: 2.8px; stroke-linejoin: round; }
+.topo-ridge .edge { stroke: var(--x-edge); stroke-width: 5px; }
+.topo-ridge text { font-size: 12px; letter-spacing: 0; stroke: none; }
+.topo-ridge .lab { scale: 1; }
+@media (min-width: 768px) and (max-width: 1279px) { .topo-ridge.topo-w .lab { scale: 1.45; } }
+.band > ol.stages { list-style: none; margin: 0; padding: 0; max-width: none; }
+.stages > li { padding: var(--s5) 0; border-top: var(--row-rule) solid var(--ink); scroll-margin-top: calc(var(--bar-h) + var(--s2)); }
+.stages > li:first-child { border-top: 0; padding-top: 0; }
+.stages > li:last-child { padding-bottom: 0; }
+.stages h3 { margin: 0 0 var(--s1); font-size: clamp(24px, 20px + .6vw, 34px); }
+.stages > li > p { margin: 0; max-width: var(--measure); font-size: var(--t-body); line-height: 1.45; }
+.part > p + ol.stages { margin-top: var(--s5); }
+.stages .hands .label { margin-right: var(--s1); font: 700 var(--t-label)/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.stages .hands .label::before { content: "\2193  "; }
+.tools { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s3) 0; }
+.tool > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3);
+  border: var(--row-rule) solid var(--ink); font: 700 clamp(13px, 12px + .1vw, 15px)/1.2 var(--mono); }
+.tool > summary::-webkit-details-marker { display: none; }
+.tool > summary::after { content: "+"; }
+.tool[open] > summary::after { content: "\2013"; }
+.tool > summary:hover { background: var(--ink); color: var(--ground); }
+.tool[open] { flex: 1 0 100%; border: var(--row-rule) solid var(--ink); }
+.tool[open] > summary { border: 0; background: var(--ink); color: var(--ground); }
+.tool > dl.facts { margin: 0; padding: var(--s3); max-width: none; }
+.tool dt { border-top: 0; padding-top: 0; }
+.tool dd { border-top: 0; padding-top: 0; margin: 0 0 var(--s3); font-size: var(--t-small); line-height: 1.4; }
+.tool dd:last-child { margin-bottom: 0; padding-bottom: 0; }
+@media (min-width: 1024px) { .band.part > ol.stages { margin-left: var(--rail); } }
+#fig-layers .frame { cursor: pointer; touch-action: pan-y; }
+.pull { display: flex; align-items: center; gap: var(--s3); max-width: var(--measure); margin: var(--s2) 0 var(--s3);
+  font: 700 var(--t-label)/1.4 var(--mono); }
+.pull[hidden] { display: none; }
+.pull input { flex: 1; min-width: 0; height: 44px; margin: 0; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.pull input::-webkit-slider-runnable-track { height: 3px; background: var(--ink); }
+.pull input::-moz-range-track { height: 3px; background: var(--ink); }
+.pull input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10.5px; border: 1.5px solid var(--x-edge);
+  border-radius: 0; background: var(--orange); }
+.pull input::-moz-range-thumb { width: 24px; height: 24px; box-sizing: border-box; border: 1.5px solid var(--x-edge); border-radius: 0; background: var(--orange); }
+.pull input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (min-width: 1024px) { .band.story.part > :is(dl.facts, .weights) { margin-left: var(--rail); } }
 @keyframes wire-run { to { stroke-dashoffset: -10; } }
 
 /* the map of /method/ (tools/route.py, row METHOD-2): .route-band, one sheet of it between two parts (.first-sheet

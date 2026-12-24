@@ -372,6 +372,8 @@ UI = (
     "Scroll",
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
     "CV", "Pages", "From", "Contact", "Employer",
+    "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To maintain",   # row STACK: a stage and its tools on /stack/
+    "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
     "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
 )
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
@@ -493,6 +495,7 @@ NAV_WORDS = {"method": "Method", "systems": "Systems", "about": "About", "cv": "
 NAV_TODAY = ("method", "about", "cv")   # the bar's page links (PLAN §7); site.toml `nav` names others
 NAV = [("method/", "Method"), ("about/", "About"), ("cv/", "CV")]   # set by build(): the links of this site
 HAS_SYSTEMS = False   # set by build(): the site has /systems/
+HAS_STACK = False   # set by build(): the site has /stack/ (row STACK: content/stack/page.toml)
 
 
 def nav_of(site, has_systems):
@@ -1733,7 +1736,8 @@ def method_page(site, projects, viz):
         bands = [sheets[0], *(x for pair in zip(bands, sheets[1:]) for x in pair)]
 
     opening = method_item(p, conf["opening"], draw, "site.toml: method.opening") if conf.get("opening") else ""
-    links = links_html(c.get("links", {})) + (f'<li><a href="{root}systems/">Design systems</a></li>' if HAS_SYSTEMS else "")
+    links = (links_html(c.get("links", {})) + (f'<li><a href="{root}stack/">Stack</a></li>' if HAS_STACK else "")
+             + (f'<li><a href="{root}systems/">Design systems</a></li>' if HAS_SYSTEMS else ""))
     body = fill(template("method.html"), {
         "opening": opening.replace("<p>", '<p class="argument">', 1),
         "parts": "".join(bands),
@@ -1741,6 +1745,81 @@ def method_page(site, projects, viz):
     })
     title = " · ".join(x for x in ("Method", site.get("title", "")) if x)
     return page(site, title, c.get("summary") or site.get("thesis", ""), root, body, path="method/",
+                share=site_share(site, projects))
+
+
+# ---------------------------------------------------------------- stack (row STACK, 24 Dec 2026)
+
+SITE_REPO = "https://github.com/apcanario/portfolio"
+
+
+def stack_record(content):
+    """content/stack/ as method_page's case is: a folder whose diagrams can be drawn; None with no page.toml (then the
+    site has no /stack/, and no page links it)."""
+    d = content / "stack"
+    if not (d / "page.toml").is_file():
+        return None
+    return {"id": "stack", "dir": d, "case": load_toml(d / "page.toml"), "md": "", "facts": {}}
+
+
+def stack_page(site, projects, viz, rec):
+    """/stack/ (row STACK; Pedro, 24 Dec 2026: how the tech stacks work and how they are kept lean, "the other side of the
+    coin of the pipeline"). All of its texts are content/stack/page.toml's (docs/CONTRACT.md, "The record of a page"): the
+    opening, then each [[part]]: `stages` (the line of the work: the map of tools/ridge.py over it, then each stage with what
+    it does, its tools, each closed until a tap, and what it hands over), `lead`, `drawing`, `facts` (a label beside a text or projects), `numbers`, `folds`. A
+    project is shown with its name and its kind and links its page; one that the site does not have now is left out, so a
+    folder that fails its check stops no build. The drawing's slider is in the page only when a script runs."""
+    root, c = "../", rec["case"]
+    by_id = {q["id"]: q for q in projects if q["page"]}
+    check_https(rec)
+    draw = diagram_html(rec, viz)
+
+    def among(ids):
+        out = []
+        for pid in ids:
+            if pid == "site":
+                out.append(f'<li><a href="{SITE_REPO}">this site</a></li>')
+            elif pid in by_id:
+                q = by_id[pid]
+                out.append(f'<li><a href="{root}{esc(q["href"])}">{esc(name_of(q))}</a> <span class="kind">{esc(q["case"].get("kind", ""))}</span></li>')
+        return f'<ul class="among">{"".join(out)}</ul>' if out else ""
+
+    def tool(x):
+        said = [(word, inline(x[key])) for word, key in (("Does", "use"), ("Where", "where"), ("Why", "why"), ("Not chosen", "lost"), ("Before", "before"), ("To maintain", "keep")) if x.get(key)]
+        return f'<details class="tool"><summary>{esc(x["name"])}</summary>{dl(said, "facts")}</details>'
+
+    def stage(x):
+        return (f'<li id="stage-{esc(x["id"])}"><h3>{inline(x["title"])}</h3><p>{inline(x["does"])}</p><div class="tools">{"".join(map(tool, x["tools"]))}</div>'
+                f'<p class="hands"><span class="label">Hands over</span> {inline(x["hands"])}</p></li>')
+
+    bands = []
+    for part in c["part"]:
+        inner = f'<p>{inline(part[key])}</p>' if (key := next((k for k in ("lead", "note") if part.get(k)), "")) else ""
+        if part.get("stages"):
+            land = hook("ridge")
+            if land:
+                bands.append('<section class="band terrain-band ridge-band"><div class="terrain">'
+                             + land.ridge([(s["id"], s["title"], len(s["tools"])) for s in part["stages"]]) + '</div></section>')
+            inner += f'<ol class="stages">{"".join(map(stage, part["stages"]))}</ol>'
+        if part.get("drawing"):
+            inner += draw(part["drawing"]).replace("<figcaption>", '<div class="pull" hidden><span>Together</span><input type="range" '
+                                                   'min="0" max="100" value="100" aria-label="Apart"><span>Apart</span></div><figcaption>', 1)
+        if part.get("numbers"):
+            inner += '<ul class="weights">' + "".join(f'<li><p class="value">{esc(x["value"])}</p><p>{inline(x["text"])}</p></li>'
+                                                      for x in part["numbers"]) + "</ul>"
+        if part.get("facts"):
+            inner += dl([(esc(x["label"]), (f'<p>{inline(x["text"])}</p>' if x.get("text") else "") + among(x.get("projects", [])))
+                         for x in part["facts"]], "facts")
+        inner += "".join(f'<details class="early call" id="{esc(slug(plain(x["title"])))}"><summary><h3 class="cap">{inline(x["title"])}</h3></summary>'
+                         f'<p>{inline(x["text"])}</p></details>' for x in part.get("folds", []))
+        bands.append(f'<section class="band story part" id="{esc(part["id"])}"><h2 class="say">{inline(part["title"])}</h2>{inner}</section>')
+    links = (links_html(c.get("links", {})) + (f'<li><a href="{root}method/">Method</a></li>' if method_id(site) else "")
+             + (f'<li><a href="{root}systems/">Design systems</a></li>' if HAS_SYSTEMS else ""))
+    body = fill(template("stack.html"), {
+        "title": esc(c["title"]), "opening": f'<p class="argument">{inline(c["opening"])}</p>', "parts": "".join(bands),
+        "links": f'<nav class="band ways" aria-label="{esc(c["title"])}"><ul class="links">{links}</ul></nav>',
+        "script": template("stack.js").strip()})
+    return page(site, " · ".join(x for x in (c["title"], site.get("title", "")) if x), c["summary"], root, body, path="stack/",
                 share=site_share(site, projects))
 
 
@@ -1772,7 +1851,8 @@ def about_page(site, projects, cv, has_systems=False):
         if lis:
             repos = f'<section class="band" id="repos"><h2>Repos</h2><ul class="links repos">{lis}</ul></section>'
     if has_systems:   # row G3: the one way into /systems/
-        link = f'<p class="more-link"><a href="{root}systems/">Design systems</a></p>'
+        link = (f'<p class="more-link"><a href="{root}systems/">Design systems</a></p>'
+                + (f'<p class="more-link"><a href="{root}stack/">Stack</a></p>' if HAS_STACK else ""))
         repos = (repos.replace("</section>", link + "</section>") if repos
                  else f'<section class="band" id="repos">{link}</section>')
     # row S3 (13 Dec 2026): "Outside work", site.toml [[outside]], each a title and a text; no rows, no band
@@ -1865,7 +1945,7 @@ def build(root=ROOT, out=None):
     """Write the site to `out` (default root/site). Returns the list of page paths written."""
     root = pathlib.Path(root)
     out = pathlib.Path(out) if out else root / "site"
-    global ROOT, NAV, HAS_SYSTEMS
+    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK
     saved, ROOT = ROOT, root
     try:
         site = load_toml(root / "site.toml")
@@ -1877,6 +1957,8 @@ def build(root=ROOT, out=None):
         entries = systems.load(root, site, projects)
         HAS_SYSTEMS = bool(entries) or bool(site.get("switchboard", {}).get("on"))   # row PF5
         NAV = nav_of(site, HAS_SYSTEMS)
+        stack = stack_record(root / "content")
+        HAS_STACK = bool(stack)
 
         if out.exists():
             shutil.rmtree(out)
@@ -1909,6 +1991,7 @@ def build(root=ROOT, out=None):
             written += [d / "index.html", d / "deep" / "index.html"]
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
         for slug_, html_ in (*((("method", method_page(site, projects, viz)),) if method else ()),
+                             *((("stack", stack_page(site, projects, viz, stack)),) if stack else ()),
                              ("about", about_page(site, projects, cv, HAS_SYSTEMS)), ("cv", cv_page(site, cv, projects))):
             (out / slug_).mkdir()
             (out / slug_ / "index.html").write_text(html_, encoding="utf-8")

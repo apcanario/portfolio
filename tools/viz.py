@@ -24,6 +24,7 @@ The kinds and their data (docs/CONTRACT.md):
   timeline   {"events": [{"at", "text"}]}
   compare    {"rows": [{"label", "value", "note"?, "shown"?}]}  numbers: bars to scale (`shown`: the value as the bar
              says it, "5 min 59 s" for 359); any text value: a ruled table
+  layers     {"groups": [{"name", "layers": [{"label", "note"?}]}]}  top to bottom; the first group is what is its own
 
 Every diagram also carries "caption" and "source"; a diagram without either stops the build (VizError names it).
 
@@ -66,7 +67,7 @@ BASE = 0.36       # a mono baseline below the middle of its line, in em (Academy
 STATES = ("live", "planned", "cut")
 ORDINALS = tuple(f"{n:02d}" for n in range(1, 100))
 UI_WORDS = frozenset(("yes", "no") + ORDINALS)   # the only words a diagram draws that are not a value of its data
-KINDS_DOC = ("sitemap", "decision", "loop", "flow", "system", "states", "timeline", "compare")
+KINDS_DOC = ("sitemap", "decision", "loop", "flow", "system", "states", "timeline", "compare", "layers")
 
 # text roles: (class, size px, letter-spacing em, line height). Nothing is drawn under 11 px (MIN_TEXT): 1 unit is 1 px.
 MIN_TEXT = 11
@@ -274,7 +275,8 @@ def opt(o, key, where):
 
 FRAME_KEYS = ("kind", "caption", "source")
 TOP_KEYS = {"sitemap": ("root",), "decision": ("tree",), "loop": ("roles",), "flow": ("steps",),
-            "system": ("lanes", "edges"), "states": ("states", "moves"), "timeline": ("events",), "compare": ("rows",)}
+            "system": ("lanes", "edges"), "states": ("states", "moves"), "timeline": ("events",), "compare": ("rows",),
+            "layers": ("groups",)}
 
 
 def only(o, allowed, where, what):
@@ -1648,8 +1650,76 @@ def compare(d, where):
 
 # ---------------------------------------------------------------- render
 
+# ---------------------------------------------------------------- layers (row STACK)
+
+LAYER = {NARROW: dict(w=112, h=34, t=7, pitch=36, x=134, note=None), WIDE: dict(w=190, h=48, t=9, pitch=40, x=236, note=370)}
+LAYER_HEAD = 24   # the room of a group's name over its first layer
+LAYER_SHUT = 2    # the gap between two slabs when the pile is together
+
+
+def slab(cls, x, y, w, h, t):
+    """A flat block seen from a corner: its top, then its two near sides."""
+    def face(*pts):
+        return f'<path class="{cls}" d="M' + " L".join(f"{n(a)},{n(b)}" for a, b in pts) + ' Z"/>'
+    left, right, far, near = (x, y + h / 2), (x + w, y + h / 2), (x + w / 2, y), (x + w / 2, y + h)
+    down = lambda p: (p[0], p[1] + t)
+    return face(left, near, down(near), down(left)) + face(near, right, down(right), down(near)) + face(far, right, near, left)
+
+
+def layers_draw(groups, Wd):
+    """A pile taken apart: a slab for each layer, top to bottom, its label (and its note) at its right corner, each
+    group's name over its first. The first group's slabs are orange. The drawing is the pile apart; every g.layer
+    carries in data-shut how far it moves down for the pile to stand together, which is all a script needs."""
+    g = LAYER[Wd]
+    rows, y = [], 4.0
+    for k, group in enumerate(groups):
+        y += LAYER_HEAD
+        for j, layer in enumerate(group["layers"]):
+            rows.append((k, layer, y, group["name"] if j == 0 else ""))
+            y += g["pitch"]
+    H = y - g["pitch"] + g["h"] + g["t"] + 6
+    step = g["t"] + LAYER_SHUT
+    first = (H - (step * (len(rows) - 1) + g["h"] + g["t"])) / 2   # the pile stands in the middle of the drawing
+    out = []
+    for i, (k, layer, top, name) in enumerate(rows):
+        mid = top + g["h"] / 2
+        room = Wd - g["x"]
+        words = [text([name], R_TAG, g["x"], mid - R_LABEL[3] - LAYER_HEAD + 1)] if name else []
+        label, note = wrap(layer["label"], R_LABEL, room), layer.get("note", "")
+        if g["note"]:
+            words.append(text(label, R_LABEL, g["x"], mid - R_LABEL[3] / 2))
+            words.append(text(wrap(note, R_NOTE, Wd - g["note"]), R_NOTE, g["note"], mid - R_NOTE[3] / 2) if note else "")
+        else:
+            words.append(text(label, R_LABEL, g["x"], mid - (R_LABEL[3] if note else R_LABEL[3] / 2)))
+            words.append(text(wrap(note, R_NOTE, room), R_NOTE, g["x"], mid) if note else "")
+        line = wire([(4 + g["w"], mid), (g["x"] - 6, mid)], "rule")
+        out.append(f'<g class="layer" data-shut="{n(first + i * step - top)}"><g class="names">{line}{"".join(words)}</g>'
+                   f'{slab("node" if k else "lead", 4, top, g["w"], g["h"], g["t"])}</g>')
+    return Wd, H, "".join(reversed(out))   # the lowest first, so that each slab lies over the one under it
+
+
+def layers(d, where):
+    groups = need(d, "groups", where, list)
+    if len(groups) < 2:
+        fail(where, "layers needs two groups or more: what is its own, then what is shared")
+    for k, group in enumerate(groups):
+        at = f"{where}: groups[{k}]"
+        only(group, ("name", "layers"), at, "a group")
+        need(group, "name", at)
+        for j, layer in enumerate(need(group, "layers", at, list)):
+            only(layer, ("label", "note"), f"{at}.layers[{j}]", "a layer")
+            need(layer, "label", f"{at}.layers[{j}]")
+            opt(layer, "note", f"{at}.layers[{j}]")
+    for Wd, g in LAYER.items():   # a label or a note on two lines would touch the next layer's
+        for layer in (x for group in groups for x in group["layers"]):
+            for key, role, room in (("label", R_LABEL, (g["note"] or Wd) - g["x"]), ("note", R_NOTE, Wd - (g["note"] or g["x"]))):
+                if tw(layer.get(key, ""), role) > room:
+                    fail(where, f"{key} {layer[key]!r} is wider than its line ({room} units)")
+    return [("viz-n", *layers_draw(groups, NARROW)), ("viz-w", *layers_draw(groups, WIDE))]
+
+
 KINDS = {"sitemap": sitemap, "decision": decision, "loop": loop, "flow": flow, "system": system, "states": states,
-         "timeline": timeline, "compare": compare}
+         "timeline": timeline, "compare": compare, "layers": layers}
 
 
 def check(name, data):

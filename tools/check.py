@@ -92,6 +92,11 @@ tools/vendor/narrative/ (PIN.toml). facts-allow.txt beside the ledger holds what
                               ledger that the text it replaces had and the new text dropped (warning)
   ledger.gate                 the gate cannot run: a copy differs from PIN.toml, or the ledger does not parse
 
+The record of a page (row STACK): a folder with page.toml and no case.toml holds the texts of one page that is no project.
+  page.shape page.project     the texts, facts, folds and numbers it needs, each but the opening and a lead with its
+                              source; a project it names is an id of sources.toml, or "site"
+  (diagram.*, link.https, tone.words and ledger.* as for a case; no loop is asked for, and a missing ledger is an error)
+
 Across the folders checked (two or more; the default run checks every folder of content/):
   why.opening                 no two projects' `why` begin with the same two words, case and the apostrophe's form
                               ignored (warning, on the later folder's `why`, naming the earlier one: NARRATIVE.md
@@ -196,7 +201,7 @@ VERDICTS = ("held", "needs work")
 # accent tokens of its own today (PLAN §6: orange is the one accent); when it declares `--accent-<name>` tokens, those
 # names are the list instead.
 CONTRACT_ACCENTS = ("coral", "orange", "teal", "blue", "violet", "yellow", "pink")
-KINDS = ("sitemap", "decision", "loop", "flow", "system", "states", "timeline", "compare")
+KINDS = ("sitemap", "decision", "loop", "flow", "system", "states", "timeline", "compare", "layers")
 PEDRO = {"pedro", "pedro canário", "pedro canario", "me", "i", "myself"}
 
 RULES = ("shape.old", "toml.parse", "toml.required", "toml.type", "toml.unknown", "id.folder", "id.source", "status", "accent",
@@ -1266,6 +1271,12 @@ def shape(kind, d, err):
                 v = r.get("value")
                 if isinstance(v, bool) or not isinstance(v, (int, float, str)) or (isinstance(v, str) and not v.strip()):
                     err(r, "value" if "value" in r else None, f"rows[{n}] needs a \"value\": a number or text")
+    elif kind == "layers":
+        for n, g in enumerate(lst(d, "groups", "a layers diagram")):
+            if obj(g, d["groups"], n, f"groups[{n}]"):
+                need(g, "name", f"groups[{n}]")
+                for m, x in enumerate(lst(g, "layers", f"groups[{n}]")):
+                    obj(x, g["layers"], m, f"groups[{n}].layers[{m}]") and need(x, "label", f"groups[{n}].layers[{m}]")
 
 
 def viz_module():
@@ -1277,7 +1288,7 @@ def viz_module():
         return None
 
 
-def check_diagrams(folder, rep, viz):
+def check_diagrams(folder, rep, viz, case=True):
     d = folder / "diagrams"
     files = sorted(d.glob("*.json")) if d.is_dir() else []
     kinds = {}
@@ -1321,6 +1332,8 @@ def check_diagrams(folder, rep, viz):
             else:
                 if f.stem == "loop" and kind == "loop":
                     check_chain(f, data, rep, folder, viz)
+    if not case:   # the record of a page (row STACK): no loop is asked of it
+        return
     unread = {k for k, v in kinds.items() if v is None}
     # row T2a: the loop is the one required diagram
     if kinds.get("loop") != "loop" and "loop" not in unread:
@@ -1449,7 +1462,7 @@ def check_ledger(folder, rep):
     try:
         gate = fact_gate()
         allow_path = allow_f if allow_f.is_file() else None
-        texts = [p for p in (folder / "case.toml", folder / "case.md") if p.is_file()]
+        texts = [p for p in (folder / "case.toml", folder / "case.md", folder / PAGE_FILE) if p.is_file()]
         # a staged .<id>.new is in no commit: the text it replaces is content/<id>/'s, for the dropped-number warning
         old = folder.parent / folder_id(folder)
         previous = [old / p.name for p in texts if (old / p.name).is_file()] if old.name != folder.name else []
@@ -1486,7 +1499,73 @@ def check_ledger(folder, rep):
         path, line, message = (m.group(1), int(m.group(2)), m.group(3)) if m else (folder, 1, finding)
         rep.error(path, line, "ledger.fact", f"{message} (not in ledger.jsonl or facts-allow.txt)", folder)
     for w in warnings:
-        rep.warn(folder / "case.toml", 1, "ledger.fact", w.removeprefix("WARNING: "), folder)
+        rep.warn(texts[0], 1, "ledger.fact", w.removeprefix("WARNING: "), folder)
+
+
+PAGE_FILE = "page.toml"   # row STACK: the record of a page that is no project (docs/CONTRACT.md, "The record of a page")
+
+
+def check_page(folder, rep, sources, viz):
+    """A folder with page.toml and no case.toml: the texts of one page, each held to its ledger as a case's are."""
+    f = folder / PAGE_FILE
+    text = read_text(f)
+    lines = toml_lines(text)
+    try:
+        page = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        m = re.search(r"line (\d+)", str(e))
+        rep.error(f, int(m.group(1)) if m else 1, "toml.parse", f"{PAGE_FILE} does not parse: {e}", folder)
+        return rep
+
+    def ask(o, key, path):
+        if not _txt(o, key):
+            rep.error(f, line_of(lines, path), "page.shape", f"`{path}` needs `{key}`: non-empty text", folder)
+
+    for key in ("title", "summary", "opening"):
+        ask(page, key, key)
+    parts = page.get("part")
+    if not isinstance(parts, list) or not parts:
+        rep.error(f, 1, "page.shape", "at least one [[part]]", folder)
+        parts = []
+    for n, part in enumerate(parts):
+        at = f"part[{n}]"
+        ask(part, "id", at), ask(part, "title", at)
+        for list_, keys in (("facts", ("label", "source")), ("folds", ("title", "text", "source")), ("numbers", ("value", "text", "source"))):
+            for k, x in enumerate(part.get(list_, [])):
+                for key in keys:
+                    ask(x, key, f"{at}.{list_}[{k}]")
+                if list_ == "facts" and not _txt(x, "text") and not x.get("projects"):
+                    rep.error(f, line_of(lines, f"{at}.facts[{k}]"), "page.shape", f"`{at}.facts[{k}]` has a text, projects or both", folder)
+                for pid in x.get("projects", []):
+                    if sources is not None and pid not in sources | {"site"}:
+                        rep.error(f, line_of(lines, f"{at}.facts[{k}]"), "page.project", f"{pid!r} is no id of sources.toml", folder)
+        for key in ("lead", "note"):
+            if key in part:
+                ask(part, key, at)
+        for k, stage in enumerate(part.get("stages", [])):   # the line of the work: each stage with its tools
+            for key in ("id", "title", "does", "hands", "source"):
+                ask(stage, key, f"{at}.stages[{k}]")
+            if not stage.get("tools"):
+                rep.error(f, line_of(lines, f"{at}.stages[{k}]"), "page.shape", f"`{at}.stages[{k}]` has no tools", folder)
+            for m, tool in enumerate(stage.get("tools", [])):
+                for key in ("name", "use", "where", "why", "source"):
+                    ask(tool, key, f"{at}.stages[{k}].tools[{m}]")
+        if "drawing" in part and not (folder / "diagrams" / f"{part['drawing']}.json").is_file():
+            rep.error(f, line_of(lines, at), "page.shape", f"diagrams/{part['drawing']}.json does not exist", folder)
+    for path, s in all_strings(page):
+        words_ = [m.group(0) for m in TONE.finditer(s)] if not path.endswith(".source") else []
+        if words_:
+            rep.warn(f, line_of(lines, path), "tone.words", f"`{path}` says {', '.join(words_)} (docs/TONE.md)", folder)
+        for m in URL.finditer(s):
+            if m.group(1).lower() != "https":
+                rep.error(f, line_of(lines, path), "link.https", f"`{path}` links {m.group(0)!r}; every link is https", folder)
+    check_diagrams(folder, rep, viz, case=False)
+    if not (folder / "ledger.jsonl").is_file():
+        rep.error(f, 1, "ledger.missing", "no ledger.jsonl: a page's texts are held to one", folder)
+        return rep
+    check_ledger_denylist(folder, rep)
+    check_ledger(folder, rep)
+    return rep
 
 
 def check_folder(folder, rep=None, denylist=None, sources=None, root=ROOT, viz=True, fid=None):
@@ -1514,6 +1593,8 @@ def _check_folder(folder, rep, terms, sources, root, viz, fid):
             scan_file(p, terms, rep, folder)
     scan_names(folder, terms, rep, folder)
 
+    if (folder / PAGE_FILE).is_file() and not toml_f.exists():
+        return check_page(folder, rep, sources, viz)
     if not toml_f.exists():
         if md_f.exists() or (folder / "diagrams").exists() or (folder / "shots").exists():
             rep.error(toml_f, 1, "toml.required", "the folder has a case study but no case.toml", folder)

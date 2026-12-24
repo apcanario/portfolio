@@ -35,7 +35,7 @@ method = false     # true: the Method tiles
 headline = "Strategist who takes products from idea to release."   # Pedro's, word for word (row PF9b, 24 Dec 2026); the same line is in cv.toml
 # Pedro's, approved word for word on 23 Dec 2026 (row PF9); a blank line starts a new paragraph. Before: git history.
 bio = """
-I'm Senior Director of Product Management, User Experience Design, at Infios, where I look after product management and experience design for supply chain software, so order, warehouse and transport management, and lately the AI agents going into them. I took my first job in UX to pay the bills, while I was still finishing my master's thesis in type design. I never left, because I love technology. From there I built and ran a global design team, and moved into product strategy.
+I'm Senior Director of Product Management, User Experience Design, at Infios, where I look after product management and experience design for supply chain software, so order, warehouse and transport management, and lately the AI agents going into them. I took my first job in UX to pay the bills, while I was still finishing my master's thesis in type design. I never left, because I love technology. From there I built and ran a global design team, and moved into product strategy. I've been part of many product releases at Jscrambler, Critical TechWorks and Infios.
 
 That's also why I still build. I like to stay up to date with what's happening, and I believe a leader needs to know how to execute, and has to love at least part of it, to be able to relate to teams, partners and clients."""
 location = "Porto, Portugal"

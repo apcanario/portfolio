@@ -6,31 +6,8 @@ stance = "Built for me. Shared with the world for free, except the one that hold
 order = ["academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
 featured = ["brain", "pipeline", "groovebox"]   # the large tiles; the order is Pedro's (23 Dec 2026)
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
-nav = ["method", "systems", "about", "cv"]   # the bar's links, in order, of: method, systems, beliefs, about, cv; a page left out stays built, and /about/ links /beliefs/
+nav = ["method", "systems", "about", "cv"]   # the bar's links, in order, of: method, systems, about, cv; a page left out stays built
 hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
-method_note = "It's the job I do at work, at the size of one person: set the direction, write the brief, keep the reviewer independent, and cut what doesn't earn its place."   # row S1, 12 Dec 2026: the second line of /method/'s opening
-method_loop = "rstr"   # the project whose diagrams/loop.json /method/ draws: rstr, whose loop (thin main chat; builder, reviewer, fixer, viewer) is the current method of docs/RUN.md. rlx's is v1's. Any id with a loop.json.
-method_figure = ""   # row PF4: the id of a case with a `lead_figure`: that figure takes the loop's place on /method/, with a link to the case and one to Systems. Empty: the loop. New: "pipeline"
-# What the process learned, on /method/ (row T2d): the lessons about the process that leave the case pages, each a
-# [[lessons]] row with `title`, `text` (one or two sentences) and `from` (the id of the project it left). Each T3 row
-# moves its project's lessons here, in Pedro's words or the project's own; none is written by the build chat. Empty
-# until then: /method/ shows no band. Row T4 (11 Dec 2026): twelve lessons (a number that fills the band's rows at two, three and four across), each the title and the insight of a decision
-# its project's old folder marked for more work, in that folder's own words (a first sentence where the second named a row).
-lessons = [
-  {title = "An unattended loop with no stop rule", text = "Any agent loop on a paid resource needs its scope and its stop condition written before it starts.", from = "rlx"},
-  {title = "Store work before the store account", text = "Prepare the release when the release is possible. The research was worth doing early; the assets were not.", from = "rlx"},
-  {title = "A known failure pushed on my word", text = "A known failure needs a date, not a later.", from = "groovebox"},
-  {title = "Plans wait on a branch while a build runs", text = "A fix made once, at night, is not yet a rule.", from = "groovebox"},
-  {title = "A design chat with no second reader", text = "Every build row gets a fresh reviewer; the plan those rows are built from got none.", from = "rstr"},
-  {title = "A task closed with its font checks never run", text = "A check marked skipped is a check that failed quietly.", from = "rstr"},
-  {title = "Expensive audits before the cost was understood", text = "Estimate the cost of a review process before making it a rule.", from = "academy"},
-  {title = "A page that passed every check and failed on sight", text = "A checker verifies the spec. For anything visual, my look belongs before the release, not after.", from = "academy"},
-  {title = "The records outgrew their readers", text = "A record needs an archive rule from the start, or the memory becomes the cost.", from = "academy"},
-  {title = "The design system came at v58", text = "Name the components as soon as the second one looks like the first.", from = "wado-ryu"},
-  {title = "Parked counts on screen", text = "A rule stated once in conversation did not reach every screen. It is now written in the spec as a rule, not a preference.", from = "ram"},
-  {title = "Each version overwrote the last", text = "Save each version when it is made. Rebuilding the past is slower and proves less.", from = "rdr"},
-]
-
 # The home's new order (row PF4; on since row PF9, 23 Dec 2026). The texts are Pedro's, approved word for word that day:
 # none is written or changed by a build chat. tests/fixtures/home/on.toml has every key on, off.toml every key as before. With layout "lead": the small line and the main
 # line, the opening beside the numbers, the `featured` projects as large tiles, Systems, one reference, the thesis over
@@ -110,63 +87,6 @@ title = "And the rest"
 text = "Then there's Magic: The Gathering, cooking and watches. I don't really drop hobbies, I just keep adding them."
 
 
-# The habits on /method/, lettered A to I (row M1). Each is read from one field of a project's case.toml: `from` is
-# "<id> / <field path>", and `text` is that field's own words, verbatim (the build fails if it is not a substring of
-# the field). Row T4 (11 Dec 2026): the T3 rewrites moved the fields the habits quoted, so A, D, E and F quote a call's `text` that carries the same sentence, B and C quote groovebox's `[role].ai` (C's words changed there: "work package", "tasks", "the changelog" for "bundle", "rows", "the records"), and the old H (a stop rule before the loop) is the first of the [[lessons]]; the old I is H, and a new I quotes rdr's lean rule (nine again: the band's grid fills its rows at three across). `name` is a short label for it. `kind = "lesson"` marks one quoted from a needs-work decision (the build requires it). Drafted by row M1 from the data on 27 Nov 2026; Pedro vetoes.
-[[habits]]
-letter = "A"
-name = "Split the models by cost"
-text = "Managing AI is managing a budget. The saving came from what the expensive model stopped reading."
-from = "academy / decisions[2].text"
-
-[[habits]]
-letter = "B"
-name = "A reviewer who did not see the build"
-text = "The reviewer has not seen the build, so no model marks its own work."
-from = "groovebox / role.ai"
-
-[[habits]]
-letter = "C"
-name = "A thin run chat"
-text = "One thin chat per work package: it reads the rules and the tasks, never the source, launches one agent at a time, runs the scripts and keeps the changelog."
-from = "groovebox / role.ai"
-
-[[habits]]
-letter = "D"
-name = "Write the operating model down"
-text = "The file too big to read made me formalise what I would otherwise have improvised. The constraint taught the method."
-from = "wado-ryu / decisions[3].text"
-
-[[habits]]
-letter = "E"
-name = "Veto, not approve"
-text = "My approval was the bottleneck. A veto keeps the control and removes the wait."
-from = "academy / decisions[3].text"
-
-[[habits]]
-letter = "F"
-name = "A rule stated as an absence"
-text = "A rule stated as an absence is easy to check and hard to erode. Each addition has to argue against it."
-from = "rlx / decisions[0].text"
-
-[[habits]]
-letter = "G"
-name = "Contrast is measured"
-text = "Every piece must reach a set ratio on its ground in light and dark. A colour that fails is moved until it passes."
-from = "rlx / checks[1].what"
-
-[[habits]]
-letter = "H"
-name = "Tested on a phone, in my hand"
-text = "Every phase was tested on a phone before the next began."
-from = "wado-ryu / checks[1].what"
-
-[[habits]]
-letter = "I"
-name = "Lean, as a rule"
-text = "So before anything is added here: a new number in an existing formula goes in. A new formula becomes a new module, or it waits."
-from = "rdr / decisions[1].text"
-
 # References from https://www.pedrocanario.info/recommendations (read 27 Nov 2026, row M1). Name, role and link as that
 # page gives them; the roles are from 2024 and name the company's earlier brand. Nothing of a reference is published
 # (about band, home quote, CV referee line) until Pedro sets confirmed = true (H4: still willing, current title).
@@ -228,36 +148,59 @@ text = "I worked with Pedro at Jscrambler before and during their Series A round
 home = false
 confirmed = true
 
-# What I believe, /beliefs/ (row S2, 13 Dec 2026; Pedro agreed the six on 13 Dec). Each is drawn from a lesson or a
-# call already on the site; `from` is the project it cost something in.
-[[beliefs]]
-title = "A strategy nobody can use is a slide deck."
-text = "So I build. Everything on this site started as a problem of mine and ended as something I use."
+# /method/ (row 113, 24 Dec 2026). Pedro, that day: the page is the pipeline method, one thing, "the way that I interact
+# with AI then feeds the pipeline"; no list of lessons, habits or beliefs. The page's body is the texts of the case
+# `case`, which Pedro approved word for word on 23 December 2026: this table holds no text of the story, only its
+# order. `opening` and each entry of a `body` name what the case's folder holds (tools/build.py, method_item):
+# a field, "<field> sentence N", "case.md N" (a paragraph), a call or a change (with "fold": closed until a tap),
+# "early.results[N]", "figure <name>" and "drawing <name>" (the diagram without its caption). A part's head is `title`,
+# a field of the case, or `label`, one of the build's fixed words. What no entry names is on no page.
+# The case has no page of its own: /work/<case>/ and its deep page lead to /method/, and so does each address of `moved`.
+# Delete the table and the site has no /method/.
+[method]
+case = "pipeline"
+moved = ["beliefs/"]
+opening = "case.md 4"
 
-[[beliefs]]
-title = "AI adds. The job is to subtract."
-text = "Ask an AI for a game and it gives you points, buttons and settings. I took them out until only the game was left."
+[[method.part]]
+id = "with-ai"
+title = "decisions[2].title"
+body = ["decisions[2].text", "drawing loop", "outcome.use", "fold decisions[3]", "fold changes[1]", "early.results[3]"]
+
+[[method.part]]
+id = "pipeline"
+title = "summary"
+body = ["why", "outcome.result", "figure places", "case.md 3", "case.md 2", "role.me sentence 2", "fold decisions[0]", "fold decisions[1]", "fold changes[0]"]
+
+[[method.part]]
+id = "early"
+label = "Early results"
+body = ["early.lead", "early.results[0]", "early.results[1]", "early.results[2]", "early.results[4]", "outcome.learned", "outcome.next"]
+
+# The notes of /method/: at most five (the build stops at a sixth), each a remark in the first person beside the
+# entry `beside`, with the project it is `from`. No title, no number, and no sentence that tells a reader what to do.
+# The first three are Pedro's sentences word for word, approved on 24 December 2026 (docs/plans/pf9b/texts.txt:
+# groovebox role.me, ram case.md, rlx role.me). The fourth is new, written by the build chat from rlx's [shows].ai
+# ("stopped a runaway loop and set its limits") and the belief that stood here before; Pedro's to change or delete.
+[[method.note]]
+text = "I decide what comes first and AI builds it, but a new melody only goes in when I've listened to it and picked it."
+from = "groovebox"
+beside = "decisions[2].text"
+
+[[method.note]]
+text = "The agent that reviews the work has never seen it being built, so it comes in with fresh eyes."
+from = "ram"
+beside = "drawing loop"
+
+[[method.note]]
+text = "Before a loop like this starts, I write down its scope and where it stops. One ran with neither once, so I stopped it and set its limits."
 from = "rlx"
+beside = "case.md 2"
 
-[[beliefs]]
-title = "The builder never checks its own work."
-text = "Every unit of the Academy is checked by an agent that never saw it written. The first audit failed 23 of 91 sampled claims. That number made the rule."
-from = "academy"
-
-[[beliefs]]
-title = "A check that was skipped is a check that failed."
-text = "I closed a task with its font checks never run. Nothing warned me. A skipped check fails quietly."
-from = "rstr"
-
-[[beliefs]]
-title = "A checker verifies the spec. My eyes verify the product."
-text = "A page passed every check and failed on sight. For anything visual, my look belongs before the release, not after."
-from = "academy"
-
-[[beliefs]]
-title = "Write the stop rule before the loop starts."
-text = "An agent loop on a paid resource needs its scope and its stop condition written first. I learned it from a loop that had neither."
+[[method.note]]
+text = "I was also the one cutting, because most of the games it built didn't need to be there."
 from = "rlx"
+beside = "role.me sentence 2"
 
 # /systems/<id>/ (row G3): where a token file does not say which colour is the ground, the two names that paint the page.
 # The page says that they were chosen for it.

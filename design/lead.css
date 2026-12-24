@@ -1,5 +1,5 @@
-/* The home in its new order and the case figure of /method/ (row PF4). tools/contrast.py theme_css() joins this file
-   to theme.css only when site.toml asks for one of them ([home].layout = "lead", method_figure), so a site with every
+/* The home in its new order (row PF4). tools/contrast.py theme_css() joins this file
+   to theme.css only when site.toml asks for it ([home].layout = "lead"), so a site with every
    key at its default has the stylesheet it had. When the new home is the only one, these rules move into theme.css.
    Tokens and components are theme.css's; no custom property is declared here.
 
@@ -11,7 +11,6 @@
    .products       the reference, the thesis and the terrain; beside each other from 1280 px
    ul.small        the small tiles: tN, dN, wN is how many share the tile's row from 768, 1024 and 1440 px,
                    t-first, t-end (and d-, w-) the first and the last of its row (build.tile_rows: every row full, no tile alone)
-   .case-figure    figure.diagram and ul.links
 
    @clamp .leading .line */
 
@@ -238,22 +237,4 @@
   .products ~ #about > :is(p:not(.headline), .bio-text) { grid-column: 2; grid-row: 2 / span 2; }
   .products ~ #about > :is(dl, .links) { grid-column: 3; }
   .products ~ #about > dl > :is(dt, dd):nth-child(-n+2) { border-top: 0; padding-top: 0; }
-}
-
-/* ---------------------------------------------------------------- /method/: a case's lead figure */
-
-.case-figure > figure.diagram { margin-bottom: var(--s4); }
-.case-figure > figure.diagram .frame { border-top: 0; padding-top: 0; }
-.case-figure > .links { margin: 0; }
-/* one column more for the case: the table's text is a step smaller while its columns are narrow, so no word breaks */
-@media (min-width: 1024px) and (max-width: 1439px) { #side-by-side table { font-size: calc(6px + .59vw); } }
-@media (min-width: 1024px) {
-  .case-figure { display: grid; grid-template-columns: minmax(700px, 3fr) minmax(0, 1fr); column-gap: var(--s6);   /* 700: viz.WIDE, so no label is under 11 px */
-    grid-template-rows: auto auto 1fr; }
-  .case-figure > h2 { grid-column: 1 / -1; }
-  .case-figure > figure.diagram { display: contents; }
-  .case-figure > figure.diagram > .frame { grid-column: 1; grid-row: 2 / span 2; border: 0; padding: 0; }
-  .case-figure > figure.diagram > figcaption { grid-column: 2; margin: 0 0 var(--s4); }
-  .case-figure > .links { grid-column: 2; }
-  .case-figure > figure.diagram svg.viz-w { zoom: 1; width: 100%; }
 }

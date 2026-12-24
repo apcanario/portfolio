@@ -2,7 +2,7 @@
 """Build the site: content/ + templates/ + site.toml + design/tokens.css + design/theme.css -> site/.
 
 Pages: /, /work/<id>/ (the brief), /work/<id>/deep/ (the deep dive), /method/, /about/ and /cv/ (index.html in each
-folder; the last three are row M1's, the two case pages row R3's), and /systems/ with /systems/<id>/ (row G3,
+folder; the last three are row M1's, /method/ as it is now row 113's, the two case pages row R3's), and /systems/ with /systems/<id>/ (row G3,
 tools/systems.py, from each source's token file). Shots are copied next to the brief (the deep page
 reads them from ../shots/); design/fonts/ is copied to site/fonts/. Links are relative, so
 the site works under any base path (GitHub Pages serves it under /portfolio/).
@@ -21,11 +21,8 @@ dive). The folder has one shape (row LR1; tools/check.py fails a folder still in
 The brief, readable alone in a minute: kind, name, why, the result, the four stats, the first three shots, the three
 key calls (title and text), What I took from it, the way into the deep dive. The deep dive: the head and its contents,
 the terrain, then five parts, What I got, The calls that shaped it, How it was built, What changed along the way, What I
-took from it. No verdict, bar, ledger, "Not measured", evidence trail or timeline on any page. Previous and next on both link the neighbours' briefs. Method: the
-argument it opens on (row T2d, the count of case studies computed), the loop (one project's loop.json, site.toml
-`method_loop`), the habits (site.toml [[habits]], each checked against the field it quotes), the projects side by
-side from each [method] (a gap where a project states nothing), What the process learned (site.toml [[lessons]];
-no band while there is none). About: site.toml [about], the repos, the references. CV: cv.toml. A reference
+took from it. No verdict, bar, ledger, "Not measured", evidence trail or timeline on any page. Previous and next on both link the neighbours' briefs. Method (row 113): one story, the texts of the case that site.toml [method] names, in the order that table gives, with at most
+five notes beside it; that case has no page of its own, and its two addresses lead to /method/. About: site.toml [about], the repos, the references. CV: cv.toml. A reference
 ([[references]]) reaches a page only with confirmed = true (H4). Fixed words are build.UI; what each folder's fields
 become is tools/coverage.py.
 
@@ -358,7 +355,7 @@ UI = (
     "Education", "Pace", "days.", "Site",   # row S1: the Pace band
     "Outside work",   # row S3: a band of /about/
     "More work",   # row S4: the head of the home's following projects
-    "What I believe", "Beliefs", "In full", "Live",   # row S2: /beliefs/, a reference's link to its whole, a live app
+    "In full", "Live",   # row S2: a reference's link to its whole, a live app
     # case: brief (rows R3, R7) and the tab bar
     "Case", "Case (end)", "Brief", "Me",
     "Deep dive", "Shots", "of", "shots", "Mockup", "parts", "words", "Contents",
@@ -373,10 +370,8 @@ UI = (
     # the cue over a sideways strip (case pages, theme.css .gallery-cue)
     "Scroll",
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
-    "CV", "Pages", "The loop", "Habits", "Side by side", "From", "Lesson learnt", "Contact", "Employer",
+    "CV", "Pages", "From", "Contact", "Employer",
     "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
-    # /method/ (row T2d): the argument it opens on, around the computed count, and the band of site.toml [[lessons]]
-    "One way of building, one common tool,", "products in different fields.", "What the process learned",
 )
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
 
@@ -421,6 +416,8 @@ def load_projects(content, site):
     projects = display_order(projects, site)
     for n, p in enumerate(projects, 1):
         p["number"] = n
+        # row 113: the case of site.toml [method] has no page of its own; every way to it leads to /method/
+        p["href"] = "method/" if p["page"] and p["id"] == method_id(site) else f"work/{p['id']}/"
         p["total"] = len(projects) if site.get("counts", True) else 0
     return projects
 
@@ -458,7 +455,7 @@ def terrain_input(projects):
     not one of the projects."""
     return [{"id": p["id"], "code": short(p), "name": name_of(p), "kind": p["case"].get("kind", ""),
              "number": p["number"], "commits": commits_of(p), "page": p["page"],
-             "href": f"work/{p['id']}/" if p["page"] else None} for p in projects
+             "href": p["href"] if p["page"] else None} for p in projects
             if commits_of(p) is not None or not p["page"]]
 
 
@@ -491,8 +488,8 @@ def initials(title):
     return "".join(w[0] for w in title.split() if w[:1].isalpha()).upper()
 
 
-NAV_WORDS = {"method": "Method", "systems": "Systems", "beliefs": "Beliefs", "about": "About", "cv": "CV"}
-NAV_TODAY = ("method", "beliefs", "about", "cv")   # the bar's page links (PLAN §7); site.toml `nav` names others
+NAV_WORDS = {"method": "Method", "systems": "Systems", "about": "About", "cv": "CV"}
+NAV_TODAY = ("method", "about", "cv")   # the bar's page links (PLAN §7); site.toml `nav` names others
 NAV = [("method/", "Method"), ("about/", "About"), ("cv/", "CV")]   # set by build(): the links of this site
 HAS_SYSTEMS = False   # set by build(): the site has /systems/
 
@@ -503,7 +500,7 @@ def nav_of(site, has_systems):
     ids = site.get("nav", list(NAV_TODAY))
     if not isinstance(ids, list) or not set(map(str, ids)) <= set(NAV_WORDS):
         raise SystemExit(f"site.toml nav: a list of {', '.join(NAV_WORDS)}")
-    has = {"beliefs": bool(site.get("beliefs")), "systems": has_systems}
+    has = {"method": bool(method_id(site)), "systems": has_systems}
     return [(f"{i}/", NAV_WORDS[i]) for i in ids if has.get(i, True)]
 
 
@@ -583,7 +580,7 @@ def project_row(p, site, short_row=False, follow=False, shot="", extra=""):
         url = (c.get("links") or {}).get("live", "")
         live = (f'<a class="live" href="{esc(url)}">Live</a>'
                 if isinstance(url, str) and url.startswith("https://") else "")
-        return (f'<li class="{cls}" id="p-{pid}"><a href="work/{pid}/">'
+        return (f'<li class="{cls}" id="p-{pid}"><a href="{esc(p["href"])}">'
                 f'<span class="code">{number(p)}</span><span class="kind">{esc(c.get("kind", ""))}</span>'
                 f'<h3>{esc(name_of(p))}</h3>{line}{fact}{shot}</a>{live}</li>')
     # facts.json only: code, id, commit count, the fixed note, and the public repo when site.toml links repos
@@ -755,7 +752,7 @@ def home_conf(site):
 
 def wants_lead_css(site):
     """True when a page needs design/lead.css: with every key at its default the stylesheet is the one it was."""
-    return home_conf(site)["layout"] == "lead" or bool(site.get("method_figure"))
+    return home_conf(site)["layout"] == "lead"
 
 
 def warn(text):
@@ -1188,7 +1185,8 @@ def pager(prev, nxt, up):
     def one(q, rel, word):
         if not q:
             return ""
-        return (f'<a class="{rel}" rel="{rel}" href="{up}{esc(q["id"])}/">'
+        href = f"{up}../{q['href']}" if q["href"] != f"work/{q['id']}/" else f"{up}{q['id']}/"   # row 113: the method case
+        return (f'<a class="{rel}" rel="{rel}" href="{esc(href)}">'
                 f'<span class="code">{word} · <span class="n">{number(q)}</span></span> {esc(name_of(q))}</a>')
     return one(prev, "prev", "Previous"), one(nxt, "next", "Next")
 
@@ -1231,16 +1229,20 @@ def early_html(c, draw):
     """The last part of the deep page, Early results (row PF9): `lead`, then each result as a native <details>, its
     title and its `number` in sight, and in it its `figure`, `text`, `steps` (a label beside a text) and `points`; then
     `close`. A result with open = true is open when the page opens."""
-    def one(anchor, r):
-        number = f' <span class="number">{esc(r["number"])}</span>' if r.get("number") else ""
-        inner = (draw(r["figure"]) if r.get("figure") else "") + (f'<p>{inline(r["text"])}</p>' if r.get("text") else "")
-        inner += dl([(esc(s["label"]), inline(s["text"])) for s in r.get("steps", [])], "steps") if r.get("steps") else ""
-        if r.get("points"):
-            inner += "<ul>" + "".join(f"<li>{inline(x)}</li>" for x in r["points"]) + "</ul>"
-        return (f'<details class="early" id="{esc(anchor)}"{" open" if r.get("open") is True else ""}>'
-                f'<summary><h3 class="cap">{inline(r["title"])}</h3>{number}</summary>{inner}</details>')
     e = c["early"]
-    return (f'<p>{inline(e["lead"])}</p>' + "".join(one(a, r) for a, r in early_results(c)) + f'<p>{inline(e["close"])}</p>')
+    return (f'<p>{inline(e["lead"])}</p>' + "".join(early_one(a, r, draw) for a, r in early_results(c))
+            + f'<p>{inline(e["close"])}</p>')
+
+
+def early_one(anchor, r, draw):
+    """One early result (row PF9), on the deep page and on /method/."""
+    number = f' <span class="number">{esc(r["number"])}</span>' if r.get("number") else ""
+    inner = (draw(r["figure"]) if r.get("figure") else "") + (f'<p>{inline(r["text"])}</p>' if r.get("text") else "")
+    inner += dl([(esc(s["label"]), inline(s["text"])) for s in r.get("steps", [])], "steps") if r.get("steps") else ""
+    if r.get("points"):
+        inner += "<ul>" + "".join(f"<li>{inline(x)}</li>" for x in r["points"]) + "</ul>"
+    return (f'<details class="early" id="{esc(anchor)}"{" open" if r.get("open") is True else ""}>'
+            f'<summary><h3 class="cap">{inline(r["title"])}</h3>{number}</summary>{inner}</details>')
 
 
 def deep_parts(p):
@@ -1532,10 +1534,8 @@ def home_quote(site):
             '<p class="more-link"><a href="about/#references">About</a></p></section>')
 
 
-# ---------------------------------------------------------------- beliefs (row S2)
-
 def page_terrain(name):
-    """Row S4 (13 Dec 2026, Pedro: the beliefs, about and CV pages "look like afterthoughts. No illustrations or
+    """Row S4 (13 Dec 2026, Pedro: the about and CV pages "look like afterthoughts. No illustrations or
     animations, no color highlights"): a page's own terrain band, the drawing a deep page has, seeded by the page's
     name. Not printed (theme.css)."""
     topo = hook("topo")
@@ -1543,52 +1543,58 @@ def page_terrain(name):
             f'{topo.case_terrain("page:" + name)}</div></section>') if topo else ""
 
 
-def beliefs_page(site, projects):
-    """Row S2 (13 Dec 2026): /beliefs/, "What I believe": site.toml [[beliefs]], each a `title` (the belief), a
-    `text` (what it cost or where it showed) and, optionally, `from`, the id of the project it comes from, linked.
-    The list is set as the method's lessons are (ol.habits.lessons). No [[beliefs]], no page and no link in the bar."""
-    root = "../"
-    by_id = {p["id"]: p for p in projects}
-    items = site.get("beliefs", [])
-    for n, x in enumerate(items):
-        where = f"site.toml: beliefs[{n}]"
-        for key in ("title", "text"):
-            if not isinstance(x.get(key), str) or not x[key].strip():
-                raise ValueError(f"{where} has no {key}")
-        if x.get("from") and (x["from"] not in by_id or not by_id[x["from"]]["page"]):
-            raise ValueError(f"{where}: from = {x['from']!r} is not a project with a case study")
+# ---------------------------------------------------------------- method (row 113, 24 Dec 2026)
 
-    def item(n, x):
-        pid = x.get("from", "")
-        src = (f'<p class="from"><span class="label">From</span> <a href="{root}work/{esc(pid)}/" '
-               f'data-from="{esc(pid)}">{esc(name_of(by_id[pid]))}</a></p>') if pid else ""
-        return (f'<li><span class="letter value">{n:02d}</span><div><h3>{inline(x["title"])}</h3>'
-                f'<p>{inline(x["text"])}</p>{src}</div></li>')
-    # row S4: the head has its orange word, the page its own terrain (topo.case_terrain, seeded by the page's name),
-    # and the first belief stands alone on an orange block
-    first, rest = (items[0], items[1:]) if items else (None, [])
-    lead = ""
-    if first:
-        pid = first.get("from", "")
-        src = (f'<p class="from"><span class="label">From</span> <a href="{root}work/{esc(pid)}/" '
-               f'data-from="{esc(pid)}">{esc(name_of(by_id[pid]))}</a></p>') if pid else ""
-        lead = (f'<section class="band block belief-lead"><span class="code">01</span>'
-                f'<p class="display">{inline(first["title"])}</p><p>{inline(first["text"])}</p>{src}</section>')
-    body = (f'<section class="band hero page-head"><h1 class="display">{thesis_html("What I believe")}</h1></section>'
-            + page_terrain("beliefs") + lead +
-            f'<section class="band" id="beliefs"><h2>Beliefs <span class="r">{len(items):02d}</span></h2>'
-            f'<ol class="habits lessons">{"".join(item(n, x) for n, x in enumerate(rest, 2))}</ol></section>')
-    title = " · ".join(x for x in ("What I believe", site.get("title", "")) if x)
-    return page(site, title, site.get("thesis", ""), root, body, path="beliefs/", share=site_share(site, projects))
+METHOD_ITEM = re.compile(r"(?:(fold|figure|drawing) )?(\S+?)(?: (\d+)| sentence (\d+))?")
 
 
-# ---------------------------------------------------------------- method (row M1)
+def method_id(site):
+    """The id of the case whose texts are /method/ (site.toml [method] `case`); "" with no [method]."""
+    m = site.get("method")
+    return m.get("case", "") if isinstance(m, dict) and isinstance(m.get("case"), str) else ""
 
-METHOD_KEYS = ("started_as", "first_working", "biggest_cut", "memory", "review", "judge", "my_test")   # CONTRACT order
+
+def method_case(site, projects):
+    """The project of [method] `case`; None with no [method]: the site then has no /method/. A `case` that is no
+    project with a case.toml stops the build."""
+    if "method" not in site:
+        return None
+    p = next((p for p in projects if p["page"] and p["id"] == method_id(site)), None)
+    if not p:
+        raise SystemExit("site.toml [method]: `case` names the project whose texts are /method/; "
+                         f"{site['method'].get('case') if isinstance(site['method'], dict) else site['method']!r} is no project with a case.toml")
+    return p
+
+
+def moved_addresses(site, projects):
+    """The addresses of before that lead to /method/: the two pages of its case, and [method] `moved`."""
+    p = method_case(site, projects)
+    if not p:
+        return []
+    more = site["method"].get("moved", [])
+    if not isinstance(more, list) or not all(isinstance(x, str) and re.fullmatch(r"(?:[\w-]+/)+", x) for x in more):
+        raise SystemExit('site.toml [method] moved: a list of addresses, each as "beliefs/"')
+    return [f"work/{p['id']}/", f"work/{p['id']}/deep/", *more]
+
+
+def moved_page(site, path):
+    """The page at an address of before: it sends the browser on to /method/ at once, and shows the link for a
+    reader whose browser does not."""
+    root = "../" * path.count("/")
+    base = site.get("url", "").strip()
+    base = base if base.endswith("/") or not base else base + "/"
+    head = (f'<meta http-equiv="refresh" content="0; url={root}method/">\n<meta name="robots" content="noindex">'
+            + (f'\n<link rel="canonical" href="{esc(base)}method/">' if base else ""))
+    body = (f'<section class="band hero page-head moved"><h1 class="display"><a href="{root}method/">Method</a></h1>'
+            '</section>')
+    title = " · ".join(x for x in ("Method", site.get("title", "")) if x)
+    return fill(template("base.html"), {
+        "title": esc(title), "description": esc(plain(site.get("thesis", ""))), "root": root, "body": body,
+        "share": head, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path)})
 
 
 def field(case, path):
-    """The value at a field path of a case.toml (`decisions[2].insight`, `outcome.not_measured`); None if absent."""
+    """The value at a field path of a case.toml (`decisions[2].text`, `outcome.use`); None if absent."""
     v = case
     for part in path.split("."):
         m = re.fullmatch(r"(\w+)(?:\[(\d+)\])?", part)
@@ -1603,158 +1609,129 @@ def field(case, path):
     return v
 
 
-def check_habits(site, projects):
-    """Every [[habits]] row names a project and a field (`from = "<id> / <path>"`) and its text is that field's own
-    words. A habit with no source, or with words the source does not hold, stops the build."""
-    by_id = {p["id"]: p for p in projects}
-    for n, h in enumerate(site.get("habits", [])):
-        where = f"site.toml: habits[{n}] ({h.get('letter', '')})"
-        for key in ("letter", "name", "text", "from"):
-            if not isinstance(h.get(key), str) or not h[key].strip():
-                raise ValueError(f"{where} has no {key}")
-        pid, _, path = (x.strip() for x in h["from"].partition("/"))
-        if pid not in by_id or not by_id[pid]["page"]:
-            raise ValueError(f"{where}: from names {pid!r}, which is no project with a case.toml")
-        src = field(by_id[pid]["case"], path)
-        if not isinstance(src, str):
-            raise ValueError(f"{where}: from names {path!r}, which is no text field of content/{pid}/case.toml")
-        if " ".join(h["text"].split()) not in " ".join(src.split()):
-            raise ValueError(f"{where}: its text is not the words of {h['from']}; a habit quotes its source")
-        if h.get("kind", "habit") not in ("habit", "lesson"):
-            raise ValueError(f"{where}: kind is {h['kind']!r}; a habit's kind is \"habit\" or \"lesson\"")
-        if path.startswith("decisions[") and h.get("kind") != "lesson":
-            d = field(by_id[pid]["case"], path.rpartition(".")[0])
-            if isinstance(d, dict) and d.get("verdict") == "needs work":
-                raise ValueError(f"{where}: {h['from']} is a needs-work decision; mark it kind = \"lesson\"")
+def md_paragraphs(p):
+    """The paragraphs of case.md's text, in order (its shots and its diagram blocks are not text)."""
+    text = re.sub(r"(?ms)^```.*?^```\s*$", "", split_shots(p["md"])[1])
+    return [" ".join(b.split()) for b in re.split(r"\n\s*\n", text) if b.strip() and not b.lstrip().startswith("#")]
 
 
-def check_lessons(site, projects):
-    """Row T2d: every [[lessons]] row of site.toml has a title, a text and `from`, the id of a project with a case
-    study (the project whose case page the lesson left). A row without one stops the build."""
-    by_id = {p["id"]: p for p in projects}
-    lessons = site.get("lessons", [])
-    if not isinstance(lessons, list):
-        raise ValueError("site.toml: lessons is a list ([[lessons]])")
-    for n, x in enumerate(lessons):
-        where = f"site.toml: lessons[{n}]"
-        for key in ("title", "text", "from"):
-            if not isinstance(x, dict) or not isinstance(x.get(key), str) or not x[key].strip():
-                raise ValueError(f"{where} has no {key}")
-        pid = x["from"].strip()
-        if pid not in by_id or not by_id[pid]["page"]:
-            raise ValueError(f"{where}: from names {pid!r}, which is no project with a case.toml")
-
-
-def method_loop(site, projects):
-    """The project whose diagrams/loop.json the method page draws: site.toml's `method_loop`, else the first project
-    in display order that has one. None if no project has one."""
-    want = site.get("method_loop")
-    for p in sorted(projects, key=lambda p: p["id"] != want):
-        if (p["dir"] / "diagrams" / "loop.json").exists():
-            return p
-    return None
-
-
-def figure_case(site, projects):
-    """The project whose lead figure leads /method/ in the loop's place (site.toml `method_figure`); None with no
-    key, and, with a warning, when that project has no page or no `lead_figure`: the loop then stays."""
-    want = site.get("method_figure", "")
-    if not want:
-        return None
-    p = next((p for p in projects if p["id"] == want and p["page"] and lead_figure(p)), None)
-    if not p:
-        warn(f"site.toml method_figure: {want!r} is no case with a lead_figure; /method/ shows the loop")
-    return p
-
-
-def case_figure(p, viz, root, has_systems):
-    """/method/'s figure band from a case: its lead figure, its caption, a link to the case and one to Systems."""
-    ways = [(f"work/{p['id']}/", esc(name_of(p)))] + ([("systems/", "Design systems")] if has_systems else [])
-    links = "".join(f'<li><a href="{root}{esc(href)}">{word}</a></li>' for href, word in ways)
-    return (f'<section class="band case-figure" id="figure"><h2>{esc(name_of(p))} <span class="r">'
-            f'<span class="n">{number(p)}</span></span></h2>{diagram_html(p, viz)(lead_figure(p))}'
-            f'<ul class="links">{links}</ul></section>')
+def method_item(p, said, draw, where):
+    """One entry of a part's `body` (site.toml [[method.part]]) as HTML. An entry names what the case's folder holds
+    and never a text of its own:
+      "<field>"               a text field of case.toml, as a paragraph ("why", "outcome.use", "decisions[2].text")
+      "<field> sentence N"    its Nth sentence alone
+      "case.md N"             the Nth paragraph of case.md
+      "<table>"               a call or a change ("decisions[0]", "changes[1]"): its title over its text
+      "fold <table>"          the same, closed until a tap, its title in sight
+      "early.results[N]"      an early result, as on a deep page: closed unless it has open = true
+      "figure <name>"         a diagram of diagrams/, with its caption
+      "drawing <name>"        the diagram alone: the text beside it says what its caption says
+    An entry that names nothing stops the build."""
+    c = p["case"]
+    m = METHOD_ITEM.fullmatch(said.strip()) if isinstance(said, str) else None
+    if not m:
+        raise SystemExit(f"{where}: {said!r} is no entry (tools/build.py, method_item)")
+    how, path, para, sentence = m.groups()
+    if how in ("figure", "drawing"):
+        if not (p["dir"] / "diagrams" / f"{path}.json").exists():
+            raise SystemExit(f"{where}: {said!r}: content/{p['id']}/diagrams/{path}.json does not exist")
+        html_ = draw(path)
+        return re.sub(r"<figcaption>.*?</figcaption>", "", html_, flags=re.S) if how == "drawing" else html_
+    if path == "case.md":
+        ps = md_paragraphs(p)
+        if not para or not 1 <= int(para) <= len(ps):
+            raise SystemExit(f"{where}: {said!r}: case.md has {len(ps)} paragraphs")
+        return f"<p>{inline(ps[int(para) - 1])}</p>"
+    v = field(c, path)
+    if isinstance(v, str) and v.strip() and not how and not para:
+        if sentence:
+            parts = sentences(v)
+            if not 1 <= int(sentence) <= len(parts):
+                raise SystemExit(f"{where}: {said!r}: the field has {len(parts)} sentences")
+            v = parts[int(sentence) - 1]
+        return f"<p>{inline(v)}</p>"
+    if isinstance(v, dict) and isinstance(v.get("title"), str) and not para and not sentence:
+        anchor = slug(plain(v["title"]))
+        if path.startswith("early.results[") and not how:
+            return early_one("early-" + anchor, v, draw)
+        if isinstance(v.get("text"), str):
+            if how == "fold":
+                return (f'<details class="early call" id="{esc(anchor)}"><summary><h3 class="cap">{inline(v["title"])}</h3>'
+                        f'</summary><p>{inline(v["text"])}</p></details>')
+            return (f'<article class="decision call" id="{esc(anchor)}"><h3>{inline(v["title"])}</h3>'
+                    f'<p>{inline(v["text"])}</p></article>')
+    raise SystemExit(f"{where}: {said!r} names no text, call, result or diagram of content/{p['id']}/")
 
 
 def method_page(site, projects, viz):
+    """/method/ (row 113; Pedro, 24 Dec 2026: one story, how he works with AI and how that feeds the pipeline that all
+    projects share; no list of lessons, habits or beliefs). Its body is the texts of one case, word for word:
+    site.toml [method] names the case and gives the order (`opening`, then each [[method.part]]: its `title`, a field
+    of the case, or its `label`, one of the fixed words, and its `body`, entries as method_item reads them). What the
+    table leaves out is on no page. [[method.note]]: at most five remarks, each a `text`, the project it is `from`
+    and the entry it stands `beside`. The page ends on the case's links and the way to Systems."""
     root = "../"
-    fig_case = figure_case(site, projects) if viz else None
-    lp = method_loop(site, projects)
-    loop, loop_from = "", ""
-    if lp and not fig_case:
-        data, svg = check_diagrams(lp, viz)["loop"]
-        # row X31: with the ring (svg.viz-r, viz.ring_draw) that fills the band from 1024 px
-        svg = viz.render("loop", data, "method") if viz else svg
-        tab = ' tabindex="0"' if scrolls(svg, viz) else ""
-        loop = (f'<figure class="diagram" id="fig-loop" data-kind="loop" data-project="{esc(lp["id"])}">'
-                f'<div class="frame" role="group"{tab} aria-label="FIG. 01">{svg}</div>'
-                f'<figcaption><span class="fig-n">FIG. 01</span> {esc(data["caption"])}'
-                f' <span class="source">Source: {esc(data["source"])}</span></figcaption></figure>')
-        name = (f'<a href="{root}work/{esc(lp["id"])}/">{esc(short(lp))}</a>' if lp["page"] else esc(short(lp)))
-        loop_from = f'<span class="n">{number(lp)}</span> {name}'
+    p = method_case(site, projects)
+    conf, c = site["method"], p["case"]
+    by_id = {q["id"]: q for q in projects}
+    check_https(p)
+    check_fences(p["md"], source=f"content/{p['id']}/case.md")
+    draw = diagram_html(p, viz)
+    parts = conf.get("part", [])
+    if not isinstance(parts, list) or not parts:
+        raise SystemExit("site.toml [method]: at least one [[method.part]]")
+    notes = conf.get("note", [])
+    if not isinstance(notes, list) or len(notes) > 5:
+        raise SystemExit("site.toml [[method.note]]: at most five notes")
+    entries = [e for part in parts for e in part.get("body", [])]
+    for n, x in enumerate(notes):
+        where = f"site.toml: method.note[{n}]"
+        for key in ("text", "from", "beside"):
+            if not isinstance(x.get(key), str) or not x[key].strip():
+                raise SystemExit(f"{where} has no {key}")
+        if x["from"] not in by_id or not by_id[x["from"]]["page"]:
+            raise SystemExit(f"{where}: from = {x['from']!r} is not a project with a case study")
+        if entries.count(x["beside"]) != 1:
+            raise SystemExit(f"{where}: beside = {x['beside']!r} is not one entry of a part's body")
 
-    check_habits(site, projects)
-    by_id = {p["id"]: p for p in projects}
+    def note(x):
+        q = by_id[x["from"]]
+        return (f'<aside class="note"><p>{inline(x["text"])}</p><p class="from"><span class="label">From</span> '
+                f'<a href="{root}{esc(q["href"])}" data-from="{esc(q["id"])}">{esc(name_of(q))}</a></p></aside>')
 
-    def habit(h):
-        pid = h["from"].partition("/")[0].strip()
-        # a habit drawn from a needs-work decision is a lesson learnt, not a practised habit: said on the page
-        kind = ('<p class="kind"><span class="label">Lesson learnt</span></p>' if h.get("kind") == "lesson" else "")
-        return (f'<li{" class=\"lesson\"" if kind else ""}><span class="letter value">{esc(h["letter"])}</span>'
-                f'<div><h3>{inline(h["name"])}</h3>{kind}<p>{inline(h["text"])}</p>'
-                f'<p class="from"><span class="label">From</span> '
-                f'<a href="{root}work/{esc(pid)}/" title="{esc(h["from"])}" data-from="{esc(h["from"])}">'
-                f'{esc(name_of(by_id[pid]))}</a></p></div></li>')
-    habits = "".join(habit(h) for h in site.get("habits", []))
+    bands = []
+    for n, part in enumerate(parts):
+        where = f"site.toml: method.part[{n}]"
+        pid = part.get("id")
+        if not isinstance(pid, str) or not re.fullmatch(r"[a-z][a-z0-9-]*", pid):
+            raise SystemExit(f"{where}: id is a short name in small letters")
+        if "label" in part:
+            if part["label"] not in UI:
+                raise SystemExit(f"{where}: label {part['label']!r} is none of the fixed words (build.UI)")
+            title = esc(part["label"])
+        else:
+            title = field(c, str(part.get("title", "")))
+            if not isinstance(title, str) or not title.strip():
+                raise SystemExit(f"{where}: title names a text field of content/{p['id']}/case.toml")
+            title = inline(title)
+        inner = []
+        for said in part.get("body", []):
+            html_ = method_item(p, said, draw, where)
+            beside = "".join(note(x) for x in notes if x["beside"] == said)
+            inner.append(f'<div class="beside">{html_}{beside}</div>' if beside else html_)
+        bands.append(f'<section class="band story part" id="{esc(pid)}"><h2 class="say">{title}</h2>'
+                     f'{"".join(inner)}</section>')
 
-    head = "".join(f'<th scope="col"><span class="code">{number(p)}</span> {esc(name_of(p))}</th>' for p in projects)
-    rows = []
-    for key in METHOD_KEYS:
-        tds = []
-        for p in projects:
-            v = p["case"].get("method", {}).get(key) if p["page"] else None
-            lab = f"{number(p)} {short(p)}"
-            if isinstance(v, str) and v.strip():
-                tds.append(f'<td data-label="{esc(lab)}">{inline(v)}</td>')
-            else:   # no case study, or no such key in its [method]: a ruled gap, never a value. With no case study,
-                # data-gap carries the home's own words for it, shown in place of the rule on a phone (theme.css td.gap)
-                gap = "" if p["page"] else ' data-gap="No case study yet"'
-                tds.append(f'<td class="gap" data-label="{esc(lab)}"{gap}></td>')
-        rows.append(f'<tr><th scope="row">{label_of(key)}</th>{"".join(tds)}</tr>')
-    table = ('<div class="table side"><table><thead><tr><th scope="col"><span class="code">Method</span></th>'
-             f'{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
-
-    # row T2d: the page opens on the argument, its count computed (the projects with a case study), and "Limits"
-    # (each project's not_measured and needs-work count) becomes What the process learned: site.toml [[lessons]],
-    # the lessons about the process that leave the case pages, each moved there by its project's T3 row. No list,
-    # no band. No per-project "not measured" list.
-    cases = [p for p in projects if p["page"]]
-    argument = (f'<p class="argument">One way of building, one common tool, <span class="n">{len(cases)}</span> '
-                'products in different fields.</p>'
-                + (f'<p class="argument note">{inline(site["method_note"])}</p>' if site.get("method_note") else "")
-                ) if cases else ""
-    check_lessons(site, projects)
-
-    def lesson(n, x):
-        pid = x["from"].strip()
-        return (f'<li><span class="letter value">{n:02d}</span><div><h3>{inline(x["title"])}</h3><p>{inline(x["text"])}</p>'
-                f'<p class="from"><span class="label">From</span> <a href="{root}work/{esc(pid)}/" '
-                f'data-from="{esc(pid)}">{esc(name_of(by_id[pid]))}</a></p></div></li>')
-    lessons = site.get("lessons", [])
-    lessons_band = ('<section class="band" id="lessons"><h2>What the process learned <span class="r">'
-                    f'{len(lessons):02d}</span></h2><ol class="habits lessons">'
-                    + "".join(lesson(n, x) for n, x in enumerate(lessons, 1)) + "</ol></section>") if lessons else ""
-
+    opening = method_item(p, conf["opening"], draw, "site.toml: method.opening") if conf.get("opening") else ""
+    links = links_html(c.get("links", {})) + (f'<li><a href="{root}systems/">Design systems</a></li>' if HAS_SYSTEMS else "")
     body = fill(template("method.html"), {
-        "argument": argument,
-        "figure": case_figure(fig_case, viz, root, HAS_SYSTEMS) if fig_case else (
-            f'<section class="band" id="loop">\n  <h2>The loop <span class="r">{loop_from}</span></h2>\n  {loop}\n</section>'),
-        "habits": habits, "habit_count": f'{len(site.get("habits", [])):02d}',
-        "table": table, "project_count": f"{len(projects):02d}",
-        "lessons": lessons_band,
+        "opening": opening.replace("<p>", '<p class="argument">', 1),
+        "parts": "".join(bands),
+        "links": f'<nav class="band ways" aria-label="{esc(name_of(p))}"><ul class="links">{links}</ul></nav>' if links else "",
     })
     title = " · ".join(x for x in ("Method", site.get("title", "")) if x)
-    return page(site, title, site.get("thesis", ""), root, body, path="method/", share=site_share(site, projects))
+    return page(site, title, c.get("summary") or site.get("thesis", ""), root, body, path="method/",
+                share=site_share(site, projects))
 
 
 # ---------------------------------------------------------------- about (row M1)
@@ -1799,8 +1776,6 @@ def about_page(site, projects, cv, has_systems=False):
                + "".join(f'<li><span class="letter value">{n:02d}</span><div><h3>{inline(x["title"])}</h3>'
                          f'<p>{inline(x["text"])}</p></div></li>' for n, x in enumerate(rows_out, 1))
                + '</ol></section>') if rows_out else ""
-    if site.get("beliefs") and "beliefs/" not in dict(NAV):   # row PF4: out of the bar, the page keeps a way in
-        outside += '<section class="band"><p class="more-link"><a href="../beliefs/">What I believe</a></p></section>'
     refs = references(site)
     band = ""
     if refs:
@@ -1907,11 +1882,14 @@ def build(root=ROOT, out=None):
         written = [out / "index.html"]
         (out / "index.html").write_text(home(site, projects, topo, entries), encoding="utf-8")
         pages = [p for p in projects if p["page"]]   # previous and next run over the projects with a page
+        method = method_case(site, projects)
         for n, p in enumerate(pages):
             prev = pages[n - 1] if n > 0 else None
             nxt = pages[n + 1] if n + 1 < len(pages) else None
             d = out / "work" / p["id"]
             d.mkdir(parents=True)
+            if p is method:   # row 113: its two old addresses lead to /method/ (written below, with the other moved ones)
+                continue
             if (p["dir"] / "shots").is_dir():
                 shutil.copytree(p["dir"] / "shots", d / "shots")
             brief, deep = case_pages(p, prev, nxt, topo, viz, site)
@@ -1920,12 +1898,15 @@ def build(root=ROOT, out=None):
             (d / "deep" / "index.html").write_text(deep, encoding="utf-8")
             written += [d / "index.html", d / "deep" / "index.html"]
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
-        for slug_, html_ in (("method", method_page(site, projects, viz)), ("about", about_page(site, projects, cv, HAS_SYSTEMS)),
-                             ("cv", cv_page(site, cv, projects)),
-                             *((("beliefs", beliefs_page(site, projects)),) if site.get("beliefs") else ())):
+        for slug_, html_ in (*((("method", method_page(site, projects, viz)),) if method else ()),
+                             ("about", about_page(site, projects, cv, HAS_SYSTEMS)), ("cv", cv_page(site, cv, projects))):
             (out / slug_).mkdir()
             (out / slug_ / "index.html").write_text(html_, encoding="utf-8")
             written.append(out / slug_ / "index.html")
+        for path in moved_addresses(site, projects):   # row 113: no address of before gives a dead page
+            (out / path).mkdir(parents=True, exist_ok=True)
+            (out / path / "index.html").write_text(moved_page(site, path), encoding="utf-8")
+            written.append(out / path / "index.html")
         for w in written:
             only_stylesheet(w)
         if entries or HAS_SYSTEMS:   # their own check: systems.py holds the pages' two stylesheets, switchboard.py its pages'

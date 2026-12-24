@@ -84,6 +84,7 @@ Declared as JSON, drawn to inline SVG by `tools/viz.py`, styled only by theme to
 | `timeline` | the build, dated | events with a time and a line |
 | `loop` | the AI run model: who does what | roles in order, each with its job |
 | `compare` | before and after, or numbers side by side | rows of label and value |
+| `layers` | a thing taken apart: what is its own, over what is shared (row STACK) | groups of layers, top to bottom, each a label and a note |
 
 Each kind starts from the same kind in Academy's `kit/viz.py` where one exists (sitemap, decision, flow, states, timeline, compare, and `system` from swimlanes): row C2 copies that code in, with its phone rules, and adds `loop`. Every label and number in a diagram comes from the project's own folder; the caption says what it shows and the source line says what it was read from and when.
 
@@ -151,6 +152,8 @@ The totals on the home are computed from the projects' data. No page of the site
     design/theme.css        the one stylesheet
     design/lead.css         the rules of the new home and the case figure, joined to the stylesheet when a key asks (row PF4)
     design/switchboard.css  the frame of /systems/ with the switchboard on (row PF5), written to systems/board.css
+    content/stack/          the texts, the drawing and the ledger of /stack/ (row STACK; docs/CONTRACT.md, "The record of a page")
+    templates/stack.js      what takes the drawing of /stack/ apart
     templates/switchboard.js  what loads a look and runs the toolkit's board there
     tools/switchboard.py    /systems/ as the switchboard, from the pin in tools/vendor/ui/
     content/story-bank.toml the stories the ledgers can carry; on no page (tools/story_bank.py)

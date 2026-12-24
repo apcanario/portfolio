@@ -51,6 +51,8 @@ def chain(depth):
 
 
 FIXTURES = {
+    "layers": frame("layers", groups=[{"name": "Own", "layers": [{"label": "Idea", "note": "what for"}, {"label": "Look"}]},
+                                      {"name": "Shared", "layers": [{"label": "Library", "note": "how it works"}]}]),
     "sitemap": frame("sitemap", root={"label": "Home", "note": "the start", "state": "live", "children": [
         {"label": "Shop", "state": "live", "children": [{"label": "Cart"}, {"label": "Checkout", "state": "planned"}]},
         {"label": "Help", "note": "questions people asked", "state": "cut"}]}),
@@ -186,7 +188,7 @@ def render(data, name="fixture"):
 # ---------------------------------------------------------------- tests
 
 class Kinds(unittest.TestCase):
-    def test_all_eight_kinds(self):
+    def test_all_nine_kinds(self):
         self.assertEqual(sorted(viz.KINDS), sorted(viz.KINDS_DOC))
         self.assertEqual({d["kind"] for d in FIXTURES.values()}, set(viz.KINDS))
 
@@ -195,6 +197,24 @@ class Kinds(unittest.TestCase):
             with self.subTest(name):
                 out = drawings(render(data, name))
                 self.assertEqual([c.split()[-1] for c, _ in out], ["viz-n", "viz-w"])
+
+    def test_the_layers_stand_apart_and_say_how_they_shut(self):
+        """Row STACK: a slab for each layer, the lowest drawn first; moved by its data-shut, each lies on the next with
+        one even gap, and none leaves the drawing. The first group is the orange one."""
+        for cls, root in drawings(render(FIXTURES["layers"])):
+            got = [(float(g.get("data-shut")), [p for p in g.findall(SVG + "path")]) for g in root.iter(SVG + "g") if g.get("class") == "layer"]
+            self.assertEqual([p[0].get("class") for _, p in got], ["node", "lead", "lead"], cls)
+            tops = [min(float(xy.split(",")[1]) for xy in re.findall(r"[\d.]+,[\d.]+", p[2].get("d"))) for _, p in got]
+            self.assertEqual(tops, sorted(tops, reverse=True), cls)
+            shut = [round(t + d, 1) for t, (d, _) in zip(tops, got)]
+            self.assertEqual(len({round(a - b, 1) for a, b in zip(shut, shut[1:])}), 1, cls)
+            self.assertTrue(all(0 <= y < float(root.get("height")) for y in shut), cls)
+
+    def test_a_layer_that_is_too_long_or_has_no_name_stops(self):
+        for groups in ([{"name": "Own", "layers": [{"label": LONG}]}, {"name": "S", "layers": []}], [{"name": "Own", "layers": []}],
+                       [{"layers": []}, {"name": "S", "layers": []}], [{"name": "Own", "layers": [{"note": "x"}]}, {"name": "S", "layers": []}]):
+            with self.assertRaises(viz.VizError):
+                viz.render("x", frame("layers", groups=groups))
 
     def test_the_real_diagrams_hold_the_kinds(self):
         self.assertTrue(CONTENT and KEPT)
@@ -296,7 +316,7 @@ class Frame(unittest.TestCase):
             used |= {c for cl in re.findall(r'class="([^"]+)"', render(data, name)) for c in cl.split()}
         ruled = set(re.findall(r"\.([\w-]+)", re.sub(r"/\*.*?\*/", "", css, flags=re.S)))
         kinds = {f"viz-{k}" for k in viz.KINDS}  # hooks for a later row; no rule needs them
-        self.assertEqual(sorted(used - ruled - kinds - {"box", "edge"}), [])  # g.box, g.edge: groups, no style
+        self.assertEqual(sorted(used - ruled - kinds - {"box", "edge", "layer", "names"}), [])  # groups, no style (the last two: templates/stack.js)
 
     def test_deterministic_across_processes(self):
         code = ("import sys, json, hashlib; sys.path.insert(0, %r); import viz; "

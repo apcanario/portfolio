@@ -201,7 +201,7 @@ main:has(> .tabs) :is(.code, .kind, .label, .at, .source, .unit, .stat-label) { 
 
 main { display: block; }
 .band { position: relative; padding: 0 var(--edge) var(--s5); border-bottom: var(--band-rule) solid var(--ink); }
-.band > p, .band > ul:not(.projects):not(.stats):not(.totals):not(.tiles), .band > ol, .band > dl, .band > blockquote,
+.band > p, .band > ul:not(.projects):not(.stats):not(.totals):not(.tiles, .weights), .band > ol, .band > dl, .band > blockquote,
 .band > aside, .band > h3, .band > h4, dd, figcaption, .band > ul:not([class]) > li, .band > ol:not([class]) > li { max-width: var(--measure); }
 .band > h3 { max-width: 24em; }
 /* the band's head: a mono bar ruled edge to edge */
@@ -1187,6 +1187,33 @@ svg.viz-w { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .part .viz .wire { stroke-dasharray: 6 4; animation: wire-run 1.2s linear infinite; }
 }
+/* /stack/ (row STACK) is set as /method/ is. dl.facts: a label beside its text, ul.among the projects it names; ul.weights:
+   a number over what it says; .pull: the slider under the drawing of the layers, there only while a script runs. */
+.band.story.part > :is(dl.facts, .weights) { margin: 0; max-width: none; }
+.part > dl.facts > :is(dt, dd):first-child, .part > dl.facts > dt:first-child + dd { border-top: 0; padding-top: 0; }
+.part > dl.facts dd { font-size: var(--t-body); line-height: 1.45; }
+.part > dl.facts dd > p { margin: 0; max-width: var(--measure); }
+.part > dl.facts + details.early { margin-top: var(--s3); }
+.among { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+p + .among { margin-top: var(--s2); }
+.among .kind { font: 400 var(--t-label)/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--quiet); }
+.weights { list-style: none; padding: 0; display: grid; gap: var(--s5); }
+.weights .value { margin: 0 0 var(--s1); font: 900 clamp(30px, 24px + 1.6vw, 48px)/1 var(--sans); font-stretch: 72%; white-space: nowrap; text-transform: none; }
+.weights p:not(.value) { margin: 0; max-width: var(--measure); font-size: var(--t-body); line-height: 1.45; }
+@media (min-width: 768px) { .weights { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s5); } }
+@media (min-width: 1280px) { .weights { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#fig-layers .frame { cursor: pointer; touch-action: pan-y; }
+.pull { display: flex; align-items: center; gap: var(--s3); max-width: var(--measure); margin: var(--s2) 0 var(--s3);
+  font: 700 var(--t-label)/1.4 var(--mono); }
+.pull[hidden] { display: none; }
+.pull input { flex: 1; min-width: 0; height: 44px; margin: 0; background: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.pull input::-webkit-slider-runnable-track { height: 3px; background: var(--ink); }
+.pull input::-moz-range-track { height: 3px; background: var(--ink); }
+.pull input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10.5px; border: 1.5px solid var(--x-edge);
+  border-radius: 0; background: var(--orange); }
+.pull input::-moz-range-thumb { width: 24px; height: 24px; box-sizing: border-box; border: 1.5px solid var(--x-edge); border-radius: 0; background: var(--orange); }
+.pull input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (min-width: 1024px) { .band.story.part > :is(dl.facts, .weights) { margin-left: var(--rail); } }
 @keyframes wire-run { to { stroke-dashoffset: -10; } }
 
 .reference { padding: var(--s3) 0; border-top: var(--row-rule) solid var(--ink); }

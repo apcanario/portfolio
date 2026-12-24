@@ -55,7 +55,7 @@ text = "I set out to build a session generator for kumite coaches. The generator
 [[decisions]]
 title = "One source, checked with the people who teach it."
 key = true
-text = "There was no single source of truth for the syllabus, so I gathered the documents and built one. Where I wasn't sure, I asked the masters around me, and they confirmed the content was correct."
+text = "I gathered the documents and built one source. Where I wasn't sure, I asked the masters around me, and they confirmed the content was correct."
 
 [[decisions]]
 title = "One page, and nothing to run."

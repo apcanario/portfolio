@@ -10,7 +10,7 @@
 - Facts that differ from the list of 23 December: grv has 2215 tests and 29 parts; esc has 100 tests; the handbook is at version 75, so fifteen versions came after the rebuild, and it is two files in a folder of their own.
 - Counts of errors are gone from the cases. In their place: 172 chord progressions (grv), 960 tests (RSTR).
 - For Pedro: `docs/plans/pf9b/changes.html`, each sentence that he has not read, with the old one and the reason.
-- Limits: four approved texts are longer than the contract's limit, which warns: `learned` of esc (64 words of 50) and the handbook (51), `me` of rdr (64 of 45), `result` of the brain (47 of 35). The brain's brief came to 436 words of 430, a test. The test stays; one old sentence of a call went out.
+- Limits: four approved texts are longer than the contract's limit, which warns: `learned` of esc (64 words of 50) and the handbook (51), `me` of rdr (64 of 45), `result` of the brain (47 of 35). The brain's brief came to 436 words of 430, a test. The test stays; one old sentence of a call went out. The handbook's would have come to 310 of 300: one old sentence is shorter.
 - Proof: `texts.py` finds 33 of 33 texts, in the files and on the built pages; the tests and the browser tests on this repo and on a scratch copy with the eight folders; pictures of the home, About, the CV and each case at 412 and 1280 px, looked at.
 - Ruling: `[[habits]]` are not touched, by order. In the scratch copy the habits B, D and F were taken out, or it does not build. Cost if wrong: the order of three merges.
 - Ruling: lines that no page shows (`[shows]`, the jobs in the drawings) were corrected too, because a later page can show them. Cost if wrong: some lines.

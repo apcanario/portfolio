@@ -223,7 +223,7 @@ def main(src):
         row(text, MICROSOFT + page, "Microsoft Learn, on signing a Windows app; read 24 December 2026")
     row("The desktop today is an installable web app. A native shell is parked, because signing for a person in Europe costs $150 to $300 a "
         "year and gives no trust on the first day.", "the order for this page, 24 December 2026; the price is Microsoft's", "")
-    row("The stages of the work: Ideation, Product strategy, Design, Development, Release, Upkeep. The parts of the page: Websites, Apps, Desktop, what they share. The layers of the drawing, its own: idea, look, sound, data. Shared: Library, Engines, Tokens, Template, "
+    row("The stages of the work: Idea, Plan, Look, Build, Release, Upkeep. The parts of the page: Websites, Apps, Desktop, what they share. The layers of the drawing, its own: idea, look, sound, data. Shared: Library, Engines, Tokens, Template, "
         "Gate, Guard, Release. The products: Academy, Wado-Ryū Handbook, RSTR, grv, esc, rdr, ram, rlx.", "content/*/case.toml, name; toolkit, README.md", "")
     rule = "The build is Python standard library."
     if rule not in (here / "README.md").read_text(encoding="utf-8"):

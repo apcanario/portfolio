@@ -77,6 +77,9 @@ class Process(unittest.TestCase):
             for i in ids:
                 self.assertIn(f'id="{i}"', read(self.out, path), path)
 
+    def test_the_stages_have_one_set_of_names(self):
+        self.assertEqual([s["title"] for s in STAGES], SITE["process"]["words"])
+
     def test_a_fault_in_the_table_stops_the_build(self):
         rec = build.stack_record(ROOT / "content")
         base = SITE["process"]

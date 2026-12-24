@@ -3,6 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
+- Row HUB: `docs/plans/hub/page.html` waits for Pedro's choice (1 or 2) and his yes to each new sentence. Then build that one: its `README.md` says what goes where.
 - The queue is `backlog/`. `python3 .agent/board.py next` shows what waits for Pedro.
 - The pull request of branch `restructure/PIN-rcl` puts rcl, the tenth app look, on `/systems/`; its merge deploys.
 - A change of the guard files needs the label `guard-change` from a person.

@@ -1,5 +1,16 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row HUB: a proposal for one place for Method, Stack and Systems (branch `restructure/HUB`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reader.
+- Order: one word in the menu for Method, Stack and Systems, a switch on the three pages, the hub on the start page; two proposals at most, for Pedro's yes before anything is built.
+- Made: `docs/plans/hub/page.html`, both proposals as pages that work in a frame, and what writes it (`make.py`, `hub.py`, `hub.css`, `page.template`). The site, its texts and its tests did not change.
+- The drawing: one line of six stages (idea, plan, look, build, release, upkeep), drawn three times: the way of an idea, a layer for each tool, one button from a sketch to three apps. Each row is the way to its page.
+- Decided: a page of its own, `/process/`, is the first choice. The first plan was the top of `/method/`; the reader tapped Process, came to a page called Method and asked if that was wrong.
+- Rejected: a list of the six stages with short labels and the names of the tools. It told `/stack/` a second time.
+- Checked: the proposal pages at 320, 360, 390, 412 and 1440 px, no sideways scroll and no cut label; dark, and light at 390 px; each way in the frame of `page.html` tapped by a script, no request to another host.
+- Not checked: a real phone, Safari and Firefox; the repairs after the reader were not read again. The tests of the site and the rule pack did not run, since only `docs/` and `backlog/` changed.
+
 ## 2026-12-24 · Row 114, STACK-2: the facts of `/stack/` that got old on the same day (branch `restructure/STACK-2`)
 
 - Models: one Claude worker session of the restructure run, unattended, no agents.

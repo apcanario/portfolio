@@ -4,7 +4,7 @@
   switch(ways, here)      the words at the top of the pages of `ways`, the one the reader is on marked
   rows(ways, words, counts, key, up, level)
                           one line of stages, drawn once for each page, each row a way to its page: on /process/ with what
-                          the page says (key "says"), in the start page's band with a caption of the drawing ("caption")
+                          the page says (key "says"), in the start page's band with a caption of the drawing ("caption"), and there each row has its page's id as its anchor (/#systems is an address of before)
 
 `ways` is [{"id", "name", "says", "caption"}] and `words` the names of the stages: site.toml [process] holds each text once.
 `counts` is the number of tools of each stage, from content/stack/page.toml: a layer for each. BUTTON is the ground and the
@@ -108,4 +108,4 @@ def rows(ways, words, counts, key, up, level):
     sign = {"method": method_sign, "stack": lambda: stack_sign(counts), "systems": systems_sign}
     six = f'<ol class="six" aria-hidden="true">{"".join(f"<li>{e(w)}</li>" for w in words)}</ol>'
     return '<ul class="three">' + "".join(
-        f'<li><a href="{up}{w["id"]}/"><h{level}>{e(w["name"])}</h{level}><p>{e(w[key])}</p>{six}{sign[w["id"]]()}</a></li>' for w in ways) + "</ul>"
+        f'<li{"" if up else f" id={chr(34)}{w["id"]}{chr(34)}"}><a href="{up}{w["id"]}/"><h{level}>{e(w["name"])}</h{level}><p>{e(w[key])}</p>{six}{sign[w["id"]]()}</a></li>' for w in ways) + "</ul>"

@@ -222,6 +222,9 @@ class Seen(unittest.TestCase):
         busy = page.evaluate("""document.getAnimations().filter(a => a.effect.target.closest('.route-band') && a.timeline === document.timeline
           && a.playState === 'running').length""")
         self.assertEqual(busy, 0)
+        page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")   # row HUB: with the opening on /process/ a drawing is in sight at the top, and there its wires run
+        self.assertEqual(page.evaluate("[...document.querySelectorAll('.part svg.viz')].filter(s => s.querySelector('.wire') && s.getBoundingClientRect().height && s.getBoundingClientRect().bottom > -innerHeight / 2).length"), 0)
+        page.wait_for_timeout(500)
         cdp = page.context.new_cdp_session(page)
         cdp.send("Performance.enable")
         count = lambda: next(m["value"] for m in cdp.send("Performance.getMetrics")["metrics"] if m["name"] == "RecalcStyleCount")

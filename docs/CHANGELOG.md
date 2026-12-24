@@ -1,5 +1,18 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row HUB: `/process/`, one word in the bar for Method, Stack and Systems (branch `restructure/HUB`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reader of the built site.
+- Order: Pedro chose the first of the two proposals, a page of its own, and approved the sentences, the captions and the six stage names as written.
+- Built: `/process/`, his opening of `/method/` word for word and one line of six stages drawn three times (`tools/process.py`, `templates/process.html`), each row the way to its page; the bar is Process, About, CV; one switch at the top of `/method/`, `/stack/` and `/systems/`; the Process band on the home in the place of the Systems band (`[home].process`). All texts stand once in `site.toml` `[process]`; what Systems says is `[switchboard].line`. The search text of `/process/` is the opening.
+- The stages of `/stack/` are Idea, Plan, Look, Build, Release, Upkeep: a commit of its own, with a test that holds the two lists together. The line of the ledger that names them, and its script, say the same.
+- Decided: Process is marked in the bar on each page under it, with the pages of the looks. The switch stands on the three pages alone. A page that the site does not have is no row and no word of the switch; with no `[method]` there is no `/process/`.
+- No address or anchor changed (`tests/test_process.py`). The site has no `sitemap.xml`, and none was added.
+- Tests changed, each said here: `test_pages` takes `/process/` for `/method/` as a page of the bar, and `/method/` has no opening; `test_home_lead` expects the Process band and the new `nav`; `test_systems` keeps the bar and lists two more pages that link Systems; `test_stack` looks for a dead link on two more pages; `test_build` gives its replaced hooks the new one; `test_route` measures the sleep of the drawings at the end of the page, since at the top one is in sight now. New: `tests/test_process.py`.
+- Out: the scripts that wrote the proposal (`docs/plans/hub/`); its page stays.
+- The reader: `docs/plans/hub/README.md`.
+- Not checked: a real phone; WebKit and Firefox, which are not in this container.
+
 ## 2026-12-24 · Row HUB: a proposal for one place for Method, Stack and Systems (branch `restructure/HUB`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reader.

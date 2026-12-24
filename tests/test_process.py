@@ -50,7 +50,7 @@ class Process(unittest.TestCase):
     def test_a_row_for_each_page_here_and_on_the_home(self):
         band = re.search(r'<section class="band hub bare" id="process"><h2>Process</h2>.*?</section>', read(self.out), re.S).group(0)
         for text, up, key in ((self.html, "../", "says"), (band, "", "caption")):
-            rows = re.findall(r'<li><a href="([^"]+)"><h\d>(.*?)</h\d><p>(.*?)</p>', text)
+            rows = re.findall(r'<li(?: id="\w+")?><a href="([^"]+)"><h\d>(.*?)</h\d><p>(.*?)</p>', text)
             want = [(f'{up}{w["id"]}/', build.esc(w["name"]), build.esc(w.get(key) or SITE["switchboard"]["line"])) for w in SITE["process"]["way"]]
             self.assertEqual(rows, want)
             self.assertEqual(text.count('<ol class="six"'), len(rows))
@@ -72,7 +72,7 @@ class Process(unittest.TestCase):
             self.assertEqual(link.group(1), f' aria-current="{mark}"' if mark else "", path)
 
     def test_the_addresses_and_anchors_of_before_are_there(self):
-        for path, ids in (("method/", ("with-ai", "pipeline", "early")), ("systems/", ("library", "grid", "under")),
+        for path, ids in (("", ("systems", "leading", "more", "suite", "about")), ("method/", ("with-ai", "pipeline", "early")), ("systems/", ("library", "grid", "under")),
                           ("stack/", ("line", "taken-apart", "lean", "websites", "apps", "desktop", *(f'stage-{s["id"]}' for s in STAGES)))):
             for i in ids:
                 self.assertIn(f'id="{i}"', read(self.out, path), path)

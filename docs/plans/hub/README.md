@@ -22,4 +22,7 @@ One agent that had not seen the site read both on a phone of 390 px, with no wor
 - It found Process in one tap in both, and would keep the page of its own. At the top of Method it asked: "Did I tap the wrong thing?" The hub "interrupts Method after one paragraph".
 - Repaired: the order of the proposals; the new page opens with a text and not with a bare title; its list of six stages with short labels and tool names is out, and the full drawing is in; each row on the start page has a caption and the names of the stages; "The same list" is "One list", because the reader asked "the same as what?".
 - Not repaired, not of this row: "Drift" is not explained in the drawing of the pipeline; "Sound" on `/systems/` looks struck through; the text on the library stands far down on `/systems/`.
-- The repairs were not read again by a fresh reader.
+
+A second fresh agent read the built site after the repairs. It tapped Process and found what it expected: "clear, but it is one more stop". It read the rows, their captions and the way back up without help.
+- Not repaired, and on `/systems/` before this row: no sentence on its first screen says what the page is; the panel with the looks covers a fifth of a phone.
+- Not repaired, since each is a decision or a word of Pedro: `/process/` repeats the drawing of the start page; `/method/` has a map before its first words; "How.", "With what." read stiff to it.

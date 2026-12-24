@@ -153,7 +153,7 @@ confirmed = true
 # names, Pedro's text word for word. `words` are the six stages of the drawing, in the order of the stages of
 # content/stack/page.toml. Each [[process.way]] is a page: its `name`, what it `says` on /process/, and the `caption` of its
 # drawing in the start page's band. Each text stands here once; what Systems says is [switchboard] `line`.
-# The two `says`, the three captions and the six words are drafts that wait for Pedro's yes.
+# Pedro approved what each page says, the captions and the six words, word for word, on 24 December 2026. No build chat rewords them.
 # Delete the table and the site has no /process/ (then name the pages in `nav` and give [method] its `opening` back).
 [process]
 opening = "case.md 4"
@@ -236,7 +236,8 @@ text = "ink"
 # (then take "systems" out of `nav` and set [home].systems = false).
 [switchboard]
 on = true
-# Two drafts that wait for Pedro's yes (row PF10): the line of Systems on /process/ and in the search text of /systems/, and how the library is managed, one text per paragraph.
+# `line`: Systems on /process/ and the search text of /systems/; Pedro's yes, word for word, on 24 December 2026 (row HUB). `library`: how the library is managed, one text
+# per paragraph; a draft that waits for his yes (row PF10).
 line = "One list of components, shown live in each app's own design system."
 library = ["There's one library underneath every design system on this page, so a button always works the same way and each app still looks like itself. I keep adding to it as I build, and it should make creating new apps much simpler."]
 

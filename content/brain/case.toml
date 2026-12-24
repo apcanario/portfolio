@@ -36,14 +36,14 @@ label = "lines of notes and chats in one search index"
 source = "system/search-index.md of the hub, built 2026-12-12: 635,108 chat rows and 31,152 vault rows"
 
 [[stats]]
-value = "3,678"
+value = "3,677"
 label = "days with a page of their own"
-source = "days/days.json of the hub, counted 2026-12-12"
+source = "days/days.json of the hub, counted 2026-12-24 without days to come"
 
 [[stats]]
 value = "27"
 label = "repos mapped: I name the task, the AI finds the repo"
-source = "projects/00-index.md of the hub: 27 repos, counted 2026-12-23; system/router.md"
+source = "projects/00-index.md of the hub: 27 repos, counted 2026-12-24; system/router.md"
 
 [[stats]]
 value = "15/15"
@@ -53,7 +53,7 @@ source = "system/audit/recall-tests.md of the hub, score table, phases 2 to 6, 2
 [[decisions]]
 title = "A hub that's cheap to read."
 key = true
-text = "An agent reads one start page, then an index, then one file. The 622,535 chat messages sit in a second repo, cloned only when a question needs them. That split keeps every ordinary answer cheap."
+text = "An agent reads one start page, then an index, then one file. The 622,535 chat messages sit in a second repo, cloned only when a question needs them."
 
 [[decisions]]
 title = "Every project in its own repo, under the same rules."

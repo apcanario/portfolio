@@ -1,5 +1,22 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row PF9b: the approved texts of all cases, the facts read again (branch `restructure/PF9b`)
+
+- Models: one Claude worker session of the restructure run, unattended, no agents.
+- Order: Pedro approved the opening, the role, the lesson and other lines of nine cases, the main line of the home and the line under his name, word for word. Numbers and states that no longer matched were to be read again. His rule of 24 December: "I need to be honest. I don't need to be a fool who discloses every single mistake I make." "The pros need to outweigh the cons, even if we show some cons."
+- Online with the merge: `content/brain/` (texts, 3,677 days, 27 repos, one change of course told again), the home's main line, the headline of About and the CV, and three passages of `docs/NARRATIVE.md`.
+- Not online: the finished folders of the eight fetched projects, in `docs/plans/pf9b/<id>/`. They go into each project's own repo. The order matters: `docs/plans/pf9b/README.md`.
+- The totals, the six tiles, the Pace chart and the line "Built for me." were off the home since row PF9, part a. `docs/plans/pf9b/texts.py` now asks for it.
+- Facts that differ from the list of 23 December: grv has 2215 tests and 29 parts; esc has 100 tests; the handbook is at version 75, so fifteen versions came after the rebuild, and it is two files in a folder of their own.
+- Counts of errors are gone from the cases. In their place: 172 chord progressions (grv), 960 tests (RSTR).
+- For Pedro: `docs/plans/pf9b/changes.html`, each sentence that he has not read, with the old one and the reason.
+- Limits: four approved texts are longer than the contract's limit, which warns: `learned` of esc (64 words of 50) and the handbook (51), `me` of rdr (64 of 45), `result` of the brain (47 of 35). The brain's brief came to 436 words of 430, a test. The test stays; one old sentence of a call went out.
+- Proof: `texts.py` finds 33 of 33 texts, in the files and on the built pages; the tests and the browser tests on this repo and on a scratch copy with the eight folders; pictures of the home, About, the CV and each case at 412 and 1280 px, looked at.
+- Ruling: `[[habits]]` are not touched, by order. In the scratch copy the habits B, D and F were taken out, or it does not build. Cost if wrong: the order of three merges.
+- Ruling: lines that no page shows (`[shows]`, the jobs in the drawings) were corrected too, because a later page can show them. Cost if wrong: some lines.
+- The brain's 3,677 days (days to come left out) and 27 repos were counted by the conductor of the run on 24 December; its repo cannot be read from here.
+- Not verified: a real phone, Safari and Firefox; the deploy.
+
 ## 2026-12-24 · Row PIN-rcl: rcl on the switchboard, the tenth app look (branch `restructure/PIN-rcl`)
 
 - Models: one Claude worker session of the restructure run, unattended.

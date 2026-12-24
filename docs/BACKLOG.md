@@ -299,6 +299,21 @@ https://apcanario.github.io/portfolio/systems/
 You see: the switchboard. It was merged on 23 Dec 2026 (4b8b9ca)
 Minutes: 10
 
+### 112-pf9b-the-approved-texts-of-all-cases-the-facts-r · PF9b: the approved texts of all cases, the facts read again, the rule of flaws (M · needs Pedro)
+
+Row of the restructure run (24 Dec 2026).
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page changes.html, read part 1, then reply in a new chat on apcanario/portfolio: yes to all, or the numbers that are wrong and your words
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/PF9b/docs/plans/pf9b
+```
+You see: each sentence that you have not read, with the old one and the reason
+Minutes: 15
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)

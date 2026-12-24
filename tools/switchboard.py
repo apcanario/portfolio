@@ -149,6 +149,17 @@ def app_band(p, root, build, wait):
 
 # ---------------------------------------------------------------- the pages
 
+def uncommented(js):
+    """The script without the comments that have lines of their own: a quarter of what board.js weighs on its way (row DOCS-HOST).
+    The text of a template literal over more than one line stays as it is."""
+    out, at = [], 0
+    for m in re.finditer(r"`(?:\\.|[^`\\])*`|^[ \t]*//[^\n]*\n|^[ \t]*/\*.*?\*/[ \t]*\n", js, flags=re.M | re.S):
+        if not m[0].startswith("`"):
+            out.append(js[at:m.start()])
+            at = m.end()
+    return "".join(out) + js[at:]
+
+
 def held(text, path, sheets, scripts, inline=0):
     """The one exception of hard rule 3, in full: these stylesheets, these scripts, and no CSS written into the page."""
     links = re.findall(r'<link\b[^>]*rel="stylesheet"[^>]*href="([^"]*)"', text)
@@ -210,7 +221,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         # a look fades a panel in when it comes (@starting-style), and the browser runs that at the first style of the page too: until the load nothing fades. templates/switchboard.js takes data-first away
         f.write('@media (scripting:enabled){:host([data-first]) *,:host([data-first]) ::before,:host([data-first]) ::after{transition:none!important}}\n')
     ours = (root / "templates" / "switchboard.js").read_text(encoding="utf-8")
-    (top / "board.js").write_text("".join(x.rstrip() + "\n" for x in ((top / "files.js").read_text(encoding="utf-8"), ours, kit_.script(board))), encoding="utf-8")
+    (top / "board.js").write_text(uncommented("".join(x.rstrip() + "\n" for x in ((top / "files.js").read_text(encoding="utf-8"), ours, kit_.script(board)))), encoding="utf-8")
     (top / "files.js").unlink()   # it is in board.js: one request
     (top / "board.css").write_text(f"{kit_.small((root / 'design' / 'switchboard.css').read_text(encoding='utf-8'))}\n"
                                    f"{kit_.dots(board, ':root[data-theme=\"dark\"]')}\n", encoding="utf-8")

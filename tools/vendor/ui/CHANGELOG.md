@@ -1,0 +1,546 @@
+# Changelog
+
+## 2026-12-24 — The browser tests on more machines (no version)
+- `ci.yml`, job `board`: the tests of Chromium run in two parts and those of WebKit in four, each on a machine of its own. WebKit was stopped at its limit of 20 minutes with 480 tests, none of them red. No test is dropped: the parts together are all of them, and the time of a swap is still measured with no other test beside it.
+
+## 2026-12-24 — Steps I7, DS-3, DS-5a and LIB-R together: what one had to know of the other (no version)
+- The page of all guides (`docs/plans/ds-2/`) shows the five new parts in one order.
+- `ui/docs/access.mjs`: a line for each of the five, with the tests that hold it. `ui/docs/data/browsers.json` is built again: the least versions stay, and a thing that a part works without is named.
+- `ui/docs/check.py`: two braces in a line of JSX on the page how to install are no place that nobody filled.
+- The test of the files of a part uses `take.py` as DS-5a made it, and compares scripts and styles.
+- The switchboard has 13 instruments, and its tests count them. Sphere and thread stand last: they cost the most in a change of look, and beside radar, bloom and strip a change took 218 ms on GitHub, with a limit of 200. No limit is raised.
+- The examples of bloom and strip start their voices when a finger or a key has let the page sound: before that a browser wrote a warning. The site gives a strip a low tile, and each code on a page a name of its own for a screen reader.
+
+## 2026-12-24 — Step LIB-R: radar, bloom and strip, from rdr, in all 14 looks (no version)
+- `ui/lib/instruments/{radar,bloom,strip}.js` and `.css`: the parts that rdr runs on, byte for byte from its `docs/plans/rdr-2/lib/` at `e4bb2af`, with contracts, guides and examples. They draw only when they are told to: `feed`, `wear`, `draw`.
+- `loop(part, draw)` in `frames.js`: the frames for a page that has no clock. It sleeps out of view and at rest. An app that takes any instrument gets the new `frames.js` with its next `take.py`; nothing else in it changed.
+- A drawing of each in all 14 looks, light and dark, on a canvas under the live elements. rdr is the drawing of its app: `docs/plans/lib-r/equal.mjs` finds no dot of the radar, the bloom or the strip more than 24 of 255 away. The model of each look: part 11 of `docs/plans/2026-12-23-components.md`. rstr deals its patterns from a seed, `data-seed` on the part gives another one.
+- The switchboard has the three after the queued switch, with one music (`board_turns.js`, new). A site that copies the board needs `board.js`, `board_turns.js`, `board_instruments.js`, `board_compare.js`, `board_build.py`, `board.json` and `page.css` together.
+- `strip.html` and `strip.json`: `data-el="entry"` on an item, so that a page can dress it, and `data-other` for a note of another kind.
+- `docs/plans/ds-2/`: the three stand in `which.md`, on the page of all guides, and `prove.mjs` plays their first examples. The guides of step grid and meter send to radar and strip.
+- `docs/plans/lib-r/`: `parts.html`, one music in 14 looks to play on a phone; `faults.mjs` plants 40 mistakes, and a test finds each; `rdr.patch`, what rdr changes to run on these files.
+
+## 2026-12-24 — Step DS-5a: how somebody else installs the library (no version)
+- `ui/take.py` brings the contract, the guide and `LICENSE` with each part. An app gets them at its next take: the locks of today stay right.
+- `take.py <parts> --tag ui-v0.1.0 --into lib` works with no clone: one file, Python 3.9, the standard library, HTTPS, no redirect. It asks for `ui/files.json` of the tag, compares each file with its sha256, and writes all or nothing. There is no tag yet. `ui/files.py` writes and checks that list; how to make a version is at its top. `--from` takes a mirror.
+- `--look <name>`: a look for the parts that were taken, in `lib/look/`: one style sheet, the dressed markup, the fonts with their licences. The CSS begins at a box with `data-cell`, so the rest of the page keeps its style. `--drop <part>` takes one away, and one more part comes beside those that are there, as an engine did.
+- `ui/breaking.mjs`: the contracts beside those of an older commit, one line for each change with what an app must do. The CI prints its lines as notes on a pull request.
+- `ui/docs/data/browsers.json` (the least version of each browser, from the data of MDN) and `access.json` (what a test holds for each part, and what none holds). `ui/docs/browsers.mjs` and `access.mjs` write them.
+- `ui/docs/pages/install.md`: the page for a person outside. `docs/plans/ds-5a/install.html`: the same for a phone, with the two tables.
+
+## 2026-12-24 — Step DS-3: the documentation site, built and not published (no version)
+- `ui/docs/`: one page for each part, "Which part do I need?", the foundations, a search with no server, and the changes. Made from the contracts, the guides, the examples, the looks, the engines and this file: `python3 ui/docs/build.py`, half a second, no Node. A new part, look, engine or guide comes in with no change of code. A part with no guide says that it is in work.
+- The part on a page is live in each look, by day and by night, with the board of the switchboard as it is. Each example runs alone in a page of its own beside its code, byte for byte, with the real `lib/` beside it. One button copies a whole page that works.
+- For agents: `llms.txt`, a Markdown twin of each page, `parts.json`, `parts/<part>.json` and `SKILL.md`, from the same blocks as the pages.
+- `ui/docs/check.py` reads a built site: links, places, twins, data, each line of each contract and guide. `ui/test_docs.py` plants 29 faults, and each is found. `ui/tests/lib-docs.spec.ts`: each part in each look, each example, no script, keys alone, four widths, axe, the weight.
+- Each page says `noindex, nofollow` until the build gets `--found`, and at its foot "Version 0, in work" with the commit. All addresses are relative.
+- `docs/plans/ds-3/README.md`: how the portfolio takes it by its pin. `docs/plans/ds-3/site.html`: pictures, for a phone.
+- "Install" and "Make a look" have their place and say "in work" until `ui/docs/pages/install.md` and `make-a-look.md` are there.
+
+## 2026-12-24 — Step I7: the data sphere and the timeline thread (no version)
+- `ui/lib/instruments/sphere.js` and `thread.js`, with layout, contract and bare markup, drawn in all 14 looks, light and dark. How to use them: `ui/lib/README.md`. What the ball is in each look: part 10 of `docs/plans/2026-12-23-components.md`.
+- The guides of the two, with examples that start themselves when they are copied. The cases that they name: `docs/plans/i7/cases.md`. Both are in `docs/plans/ds-2/which.md` and on the page of all guides.
+- On the switchboard: two more instruments, with the data of a garden (`ui/gallery/board_data.js`). A site that copies the board needs `board_data.js`, `board_build.py`, `board_instruments.js`, `board_compare.js` and `board.json` together.
+- `docs/plans/i7/world.html`: the page for the phone. `docs/plans/i7/faults.mjs`: planted faults, each found.
+
+## 2026-12-24 — Step DS-2: a guide for each part (no version)
+- 16 more guides: each of the 18 contracts has one. The list of known gaps is empty and stays empty, so rule 7 of `ui/guide-check.mjs` (another guide names the part) is a fault now. A guide with no contract is no longer counted by rule 7 too.
+- 35 new example files beside the guides. The first one of each works when it is copied, and that of an instrument sounds.
+- `docs/plans/ds-2/which.md`: "which part do I need?", 17 pairs that look alike, and what the library does not have.
+- `docs/plans/ds-2/guides.html`: all guides beside their live first example in two looks. `docs/plans/ds-2/prove.mjs`: what the examples do, that a pair stands in both guides, and the page at 360 px.
+- `ui/guide.md`: when a part is `stable`, and one `mount()` for a page with two parts.
+
+## 2026-12-24 — Step DS-0: the showcase, reviewed (no version)
+- `docs/plans/ds-0/review.html`: ten findings with pictures, the matrix of 20 parts in 14 looks with two marks in each cell, a card for each look, the missing parts, the rulings, and nine rows that are proposed. One file, dark, no request. No part, no look and no test is changed.
+- `docs/plans/ds-0/measure.csv`: for 518 controls the box of the target, of the ink, and the share of the tile. `shots.mjs` beside it makes the pictures and the numbers again, to compare after a repair.
+
+## 2026-12-24 — v0.29.0 (Step GUARD-2: the guard finds an edited file from the toolkit)
+**A file that the guard locks: each repo with the guard is behind after this.** The paste in `guard/README.md`, "Who updates the guard in a repo". No check is dropped.
+- `guard.py`, step `files`: each file that `ui/take.py` brought is the one of the `lock.json` beside it. Red: edited, missing, a broken lock, a path that leaves its folder. Not a fault: no lock, a `lock.json` of another tool, Windows line ends.
+- The drafted patch had four gaps, repaired: a look has fonts, and the hash of the guard files stopped with a traceback on them; a broken lock was passed over, so it hid an edit; a file outside the folder was read; names in the folders of `paths.data` were shown.
+- 11 tests with a planted fault for each case. The newest `main` of 12 public repos is green with it; it adds 0.01 seconds at most.
+- `ci.yml`: `engines/` is in the list of the unit tests. Both patches of `docs/plans/en/` are in and gone.
+
+## 2026-12-24 — Step EN4: haptics for a phone app, small calls and whole pixels in `stage`, an old WebView (no version)
+- **`haptics-native.js`**: a plugin of the phone app vibrates, `buzz(pattern, gap?, plugin?)`. The app gives the plugin or its name. At most one call in 40 ms. With no bridge or no plugin it does what the web file does.
+- **`stage`**: `poke()` says if it asked for a frame; `drop()` takes one back and ends the loop; `draw()` draws at once, before the browser shows a canvas that a new size has cleared; `asked` is true while a frame is on its way.
+- **`pixelStage`**, a second function of `stage`: a small picture in whole steps of the true pixels of the screen, the rest at the sides, a place of the finger in its pixels, the safe edges. From rlx.
+- **Chrome 80**: `stage` and `clock` had syntax of Chrome 85. `engines/README.md` promises ES2020 now, and `engines/check.mjs` holds it for each engine, for the syntax and for the library of the language.
+- `docs/plans/en4/rlx.patch`: rlx on these versions, as a proof. How to use it: its first lines.
+- **When an app takes the new version:** no call has changed, `interface` stays 1.
+  - `take.py` brings one file more, `haptics-native.js`. An app that does not use it still has it in its folder. In esc, two tests of `test/engines.test.mjs` want each file of `engines/` on the page, and are red until they leave this one out. rdr needs nothing.
+  - A fake of `requestAnimationFrame` in a test needs `cancelAnimationFrame` only when the app calls `drop()`.
+  - rlx loses `shared/frames.js` and most of `createScreen`: the patch.
+
+## 2026-12-24 — Step EN3: the storage engine of ram (no version)
+- `engines/storage/`, from `docs/plans/ram-1/engines/storage/` of ram at `95a79eb`: `openDb(name, version, upgrade, idb?)` and `done(req)`. The module keeps its bytes.
+- Interface file: `apps` names ram, groovebox and rstr, each with the place of its code today. It takes the place of an app that has no public code yet.
+- The interface test has two cases more, from the tests of ram: a tab that lets go for a later version, and stores of key and value.
+- The template offers it: `copier.yml` names `storage`, and an app that takes it keeps its level in the database. Its tests take 256 sets of engines.
+
+## 2026-12-24 — Step TPL-2: the template makes a site of many pages, and an engine with no screen (no version)
+- `copier.yml`: two more kinds, `site` and `engine`. How to start one: `template/README.md`, "A new site" and "A new engine".
+- **A site:** Python 3.11+ and `markdown` 3.11.4, no framework. A module is a folder with `module.toml` and a `.md` or `.json` for each page: a new one needs no code. `catalog.toml` has the editions: builds with different modules from one tree. Each page is a file of its own and loads when a person opens it. An old address leads on (`was`). `tools/build.py` is the template's, `src/draw.py` (the HTML) is the product's. With no look: DM Sans from files; or one of the ten looks of `ui/fronts/`. The offline shell keeps the home, and each page that a person opened.
+- The gate of a site names the file of a broken link, a missing picture, a request to another host, an address that is there two times and an edition that is wrong; then the rule pack on 8 pages at most, and in the full run on each page.
+- **An engine:** a package, a command, an example that a test compares byte for byte, a release as a tag. No Node, no page, no Pages workflow.
+- **The offline shell of a page and of an app is new** (`tools/sw.js`, and one line of `tools/build.mjs`). All apps of one GitHub Pages account share one place for stores, and an app deleted the store of the next one. Now the folder of the app is in the name, and it deletes only its own. With no network a folder without its slash opens, and an address that is not there gives the first page. The install takes fresh files. A choice: `"shell": "cache"` in `package.json` starts with no wait for the network. `template/shell.test.mjs` has two apps on one address.
+- All other files of a page and an app are the same, byte for byte (`docs/plans/tpl-2/same.sh`). A repo that has the template: `copier update` changes only `.copier-answers.yml`.
+
+## 2026-12-24 — Each version is tested one time (no version)
+- `ci.yml`: a push starts the tests on `main` only, a pull request starts its own; before, each commit of a pull request ran two times. A newer commit stops the run of the older one. No test is out. A branch with no pull request has no run: open one, or run the tests on your machine.
+
+## 2026-12-24 — Step DS-1: the guide of a part, its check, and the first two (no version)
+- `<part>.guide.json` beside the contract says when to take a part, when to take another one, and what the app must bring. The form: `ui/guide.schema.json`. How to write one: `ui/guide.md`.
+- `ui/guide-check.mjs`: seven rules, each with a planted fault; a message names the file, the key and the repair. `ui/guide-known.json` holds the 16 parts with no guide yet, and can only get shorter. Rule 5, each example mounts, is `ui/tests/lib-guides.spec.ts`.
+- The guides of tabs and handpan. Their examples start themselves; the first one of the handpan makes a sound when it is copied.
+- `docs/plans/ds-1/guides.html`: the two guides beside their live part in two looks. It is a test page, not the site.
+- `ui/front-check.mjs` and `design/front.py` do not take a guide for a contract.
+- `portfolio/notes.md`: the record of the library since 22 December. A step that changes `ui/` adds its block.
+
+## 2026-12-24 — Step I6: the step grid and the queued switch (no version)
+- `ui/lib/instruments/step-grid.js` and `queued-switch.js`, with layout, contract and bare markup, drawn in all 14 looks, light and dark. How to use them: `ui/lib/README.md`. The model of each look: part 9 of `docs/plans/2026-12-23-components.md`.
+- On the switchboard: two more instruments, and a clock that goes for two bars after a hand was there. A site that copies the board needs `board.js`, `board_instruments.js`, `board_compare.js`, `board.json` and `page.css` together.
+- `docs/plans/i6/steps.html`: the page to play on a phone. `docs/plans/i6/faults.mjs`: planted faults, each found.
+- Six faults of the public page, repaired: the way back from `?part=…` stops at the tile of that part; the names on the handpan of esc by night have 4.5:1 (on its harmony pad too); the ring of the focus round the name of a tile is whole; the tiles of a look have the same corners (esc, and rstr); the small names of eightbit, wado and rdr have more contrast; esc has its colours in the first frame.
+
+## 2026-12-24 — Step TPL-1: the template makes an app (no version)
+- `copier.yml` asks for the kind: `page` (what the template gave before, and the default) or `app`. An app also says its engines (`engines/`) and its look (`ui/fronts/`, or none).
+- An app: TypeScript 7.1.2 (types only), Vite 8.4.5, Vitest 5.1.2, no framework. `index.html`, `src/`, `public/`; all parts of `ui/lib/` and the chosen engines by `ui/take.py`, each with its lock; each engine in one working line of `src/main.ts`; the offline shell with the list of the built files; the page test at 360 px and on a desk, in both themes, with a reload with no network; a gate with type check, unit tests, build and page test.
+- `template/tasks.py look <name>`: a look of `ui/fronts/` as the CSS of a page, with its fonts, licences, markup and a lock. The first page of an app stands in that drawing.
+- A repo that has the template: `copier update` changes only `.copier-answers.yml` (`kind: page`). A page is the same, byte for byte.
+- An update never writes in `src/`, `public/`, `tests/` or `index.html` of an app. How to start one: `template/README.md`, "A new app".
+
+## 2026-12-24 — Step EN2: the six engines of esc (no version)
+- `engines/{clock,sound-start,stage,haptics,pitch,wake-lock}/`, from `docs/plans/esc-1/engines/` of esc at `070c8f4`. `wake-lock` has a native file. Each module keeps its bytes.
+- In each interface file the place in esc is now `engines/<name>.js`: the old places were of the code before the engines.
+- `docs/plans/en2/rdr.test.mjs`: how rdr uses the six, with its own numbers. Run it with `node --test docs/plans/en2/rdr.test.mjs`.
+
+## 2026-12-24 — Step S15: rcl, the tenth real look (no version)
+- `ui/fronts/rcl/`: rcl, the app of the second brain. Flat dots, hairlines, thin Archivo beside Space Mono, one red point, and a sphere with a tilted ring. All 12 parts and all six instruments, light and dark. Which part comes from where, and each value that is not the one of the app: `docs/plans/s15/pairs.md`.
+- `docs/plans/s15/rcl.py` writes its tokens and markup, `docs/plans/s15/build.py` writes `rcl.html`, the page with this look alone, to play on a phone.
+- The switch bar holds ten apps. On a phone they fill two rows of five, so the mode switch stands at the end of the row of the playground systems (`--below` and `--few` in `dots()`). A site that has a `page.css` of its own needs the same rules.
+- Tests: `ui/test_rcl.py` is new. The tests that said "13 looks" or "nine apps" say "all looks" and count the folders.
+
+## 2026-12-24 — Step EN: a place for engines (no version)
+- `engines/`: small modules that apps take by copy. `README.md` has the nine rules and how to add, take and change one. `check.mjs` holds them: the files, the interface file against the exports, no package, no colour, no font, no word for a person, no storage key of its own, a type for each argument. `each.mjs` runs one interface test against the web file and the native file, with a fake browser. `check.test.mjs` plants a fault for each rule.
+- `engines/random/`, the first one: `rng(seed)`, `pick`, `shuffle`. `docs/plans/en/four-originals.mjs` runs the code of esc, groovebox, rstr and 4rk4d3 beside it: 12 seeds, 100,000 numbers each, all equal.
+- `ui/take.py --engines <name> --into <app>/engines`: the same lock, in a folder of its own. The commands and locks of `lib/` work as before.
+- For the gate of a plain app, off until it takes them (`gate/README.md`): a loose type check in one line with TypeScript 7.1.2 (`gate/adopt/tsconfig.check.json`), and `gate/adopt/taken.mjs`, which finds a file from the toolkit that was edited in the app.
+- `ui/lib/core.js`: two places that the type check named, and that an app cannot repair in its copy. It does the same as before.
+- New in `devDependencies`: `typescript` 7.1.2 and `acorn` 8.19.2, for the checks only.
+
+## 2026-12-23 — Step I5: dial, number to drag, fader and meter in all 13 looks, on the switchboard (no version)
+- **Two parts for four things.** `ui/lib/instruments/dial.js` is one value that a finger drags up and down, in three layouts (a dial, a number, a fader), as it works in groovebox; `meter.js` shows a level, holds its peak and costs no layout. New beside groovebox: a fine drag, two taps for the standard value, the wheel on the one with the focus, keys, typing, and the value beside a finger that covers it. Contracts: `dial.json`, `meter.json`.
+- `<look>/instruments/{dial,number-drag,fader}.html` and one `dial.css` for all of them in each look, with no script. Each from the nearest thing that its app really draws (file and line: the first comment of the CSS, and part 8 of `docs/plans/2026-12-23-components.md`). The places, the sizes and the axis are of the part (`ui/lib/instruments/dial.css`), and equal in all looks.
+- The switchboard has the three after the pads, in each look and mode, with "in all looks" for each. With the sound on, a dial says its value in a short tone. `board_build.py`: an instrument can be a layout of another part and share its CSS, and a part in a part brings its files.
+- `docs/plans/i5/`: `dials.html`, one small mixer in 13 looks that changes a sound; `build.py`, `shots.mjs`, ten pictures; `faults.mjs` plants 36 mistakes, and a test finds each (`faults.txt`).
+- Tests: `lib-dial.spec.ts` and `test_dials.py` are new; `board-instruments.spec.ts` plays the three too.
+
+## 2026-12-23 — Step I4: both pads in all 13 looks, on the switchboard (no version)
+- **One instrument in 13 materials**, as the handpan. `<look>/instruments/{touch-pad,harmony-pad}.{html,css,js}` in esc, wado, academy, rstr, rlx, portfolio, minimal, fantasy and eightbit, each from the nearest thing that its app really draws (file and line: the first comment of the CSS, and part 7 of `docs/plans/2026-12-23-components.md`). The ram harmony pad is drawn again: one slot of the day with boxes to tick. A finger is a line round the thumb, and nothing moves by itself.
+- The switchboard has both after the handpan, in each look and mode, with "in all looks" for each. Each instrument has a shadow root of its own. The sound stays off until a person turns it on; a pad has a voice for each finger (`glide()` in `board_sound.js`).
+- A change of look keeps its limit with three instruments in view: a pad asks where its lanes are only when they are other ones, and a drawing reads all sizes before it writes.
+- `ui/lib/instruments/frames.js`: the one loop of frames and the question of less motion, for the handpan and the pads. `ui/take.py` brings it with each instrument.
+- Three faults that the review of the site found. eightbit: the gull was cut in a low tile and stood at the wrong end. fantasy: the carving of the slider covered its number in a low tile. The page changed a second after its load: the copy on which the board draws the other looks was seen with 1 % of light, and the number field of esc was painted again in part.
+- `docs/plans/i4/`: `pads.html`, all 26 to play with a sound; `build.py`, `shots.mjs`, the pictures; `faults.mjs` plants 20 mistakes, and a test finds each (`faults.txt`).
+- Tests: the page of all looks takes the place of the page of four in `lib-pads.spec.ts`; `board-instruments.spec.ts` plays the pads too; `board-tiles.spec.ts` is new. A picture after a touch may differ in 4 pixels from the one before it: a browser paints a part of a gradient again with another step.
+
+## 2026-12-23 — v0.28.1 (Step S17: a slow download does not hold the gate)
+**A file that the guard locks: each repo with the guard is behind after this.**
+- `guard.py`: the Ubuntu packages of the browser are downloaded first, with a time limit (30, 45, 90 s); a download that is stopped goes on from another server. Read in rstr, two runs of every test: one machine of eight got 57 kB a second and took 387 s for 22 MB, the others 1 to 10 s, and the check waits for the slowest machine. Only a download is stopped, never an install, and when no try works the install runs as before.
+- `.github/workflows/ci.yml`: the toolkit's own jobs download the same way (`guard/fetch_browser.py`). One of them was stopped at its limit today: 12 minutes for 140 MB.
+
+## 2026-12-23 — Step I2: the handpan in all 13 looks, on the switchboard (no version)
+- **One instrument in 13 materials.** Pedro: the UX is the same always, the UI adapts. The layout is a file of the part, `ui/lib/instruments/handpan.css`: the round pan of esc, the low note in the middle and eight fields in a ring. No field moves, grows or shrinks, in no look. A look decides material, colour, line, type, light and how a hit shows. The rule is in part 4 of `docs/plans/2026-12-23-components.md`, and three tests hold it: the same places to 2 %, no box that changes, and how much of the picture a hit changes.
+- `<look>/instruments/handpan.{html,css,js}` in all 13 looks, each from the nearest thing that its app really draws (file and line: first comment of the CSS): academy a tortoise shell of contour lines, portfolio a map with nine peaks, ram discs with a box to tick, rdr a small radar at each place, rlx balls on a table, wado the diagram of a kata, fantasy a carved wreath with flames, scifi discs of glass on a ring, eightbit a house with round windows. esc, grv, rstr and minimal are drawn again: the rings of rstr filled the screen, and the pieces of minimal had no place that one could know.
+- The switchboard has the instruments as a group after the twelve parts, in each look and mode, and "Handpan in all looks". Sound is off until a person turns it on, one switch for the page. Out of sight the group costs a change of look nothing. New: `board_instruments.js`, `board_sound.js`; `"instruments"` in `board.json`; `instruments()` for a site with a frame of its own.
+- `ui/take.py` takes an instrument: `instruments/<part>.js`, its layout `<part>.css` and `instruments/instruments.css`, in the same lock.
+- `docs/plans/i2/`: `handpans.html`, all 13 on one page, to play; `build.py`, `forms.py`, `shots.mjs`; `eight-notes-five-fingers.jpg`, the test of the quiet hit; `faults.mjs` plants 23 mistakes, and a test finds each (`faults.txt`).
+- Tests: the page of all looks takes the place of the page of four in `lib-handpan.spec.ts`, with 48 px where it had 32; `board-instruments.spec.ts` is new; `swap.spec.ts` measures a change of look with the instrument in view. Three old tests look for a note of the toast in `#grid` now, because a field of the handpan has a note too. The axe test of the board waits until the instrument is dressed.
+
+## 2026-12-23 — Step I3: a touch pad and a harmony pad in four looks (no version)
+- `ui/lib/instruments/touch-pad.js`: one finger or several drag for two values. The fingers and the nearest note come from rdr (95e9adf), the value that stays, the lanes and the finger that keeps its height at a new chord from groovebox (807c215). Both axes are named native ranges: arrow keys move both, and the focus goes to the axis that moves. It sends `partchange` for each move in the task of the input. Names, limits, steps, lanes, the number of fingers and what a release does (stay, go home, nothing left) are data: where rdr and groovebox differ, the app sets it, not the look.
+- The harmony pad is the same part with lanes, not a second one: `ui/lib/instruments/harmony-pad.html` is its markup, and nothing of groovebox's pad was lost. Its Colour stops, follow chips and Latch are other parts.
+- The UX is the same in each look, the UI adapts (Pedro): the layout is in `ui/lib/instruments/touch-pad.css`, one for all looks. No target moves or changes its size, and the show of a finger is quiet; tests hold both.
+- Four looks of each, `<look>/instruments/{touch-pad,harmony-pad}.{html,css,js}`: rdr, the plate and the bloom of the app; grv as in the app; ram, the board of a day and the groups of Parked; scifi, a net of light and a harp. The switchboard does not show them, and no file of it changed.
+- `docs/plans/i3/`: `pads.html`, one page to play all eight with a small sound; `build.py` writes it, `shots.mjs` the pictures beside the apps. `faults.mjs` plants 38 mistakes in the library, and `ui/tests/lib-pads.spec.ts` finds each (`faults.txt`).
+
+## 2026-12-23 — v0.28.0 (Step S17: the check `gate` on several machines)
+**Files that the guard locks: each repo with the guard is behind after this.** One command for all: `sh guard/update-all.sh <repo> ...` (`guard/README.md`). No check is dropped and no limit is higher.
+- `gate.yml`: three jobs. `plan` asks which steps the change needs; `part` runs them on up to 10 machines at the same time, when that takes more than 2 minutes off; `gate`, the required check, does the guard's own checks as before and gives the verdict. A step that failed, was cancelled, was skipped, timed out or never started makes it red. A short change runs its tests in `gate`, as before.
+- `gate.py`: `split`, and `run --only <step> --report <file>`. In `.agent/gate.toml`: `[split] on`, `[split.seconds]`, `unit.shards`, `unit.shard`, `unit.list`. Without them: on for a public repo, off for a private one.
+- `guard.py`: `split`, `cell`, and the verdict. The time that is reported is what a person waits, with the time of all machines beside it, and the slowest step of any machine is named.
+- Repaired: a `.gate/ledger.json` in a commit could call a step green on GitHub. No ledger is read there now. A test no longer gets `GITHUB_ENV`, `GITHUB_PATH`, `GITHUB_OUTPUT` and `GITHUB_STATE`.
+- `drift/`: the time of `gate` is the wait, with the machine minutes beside it.
+- `guard/selftest.py` and `.github/workflows/gate-selftest.yml`: the real `gate.yml` in a made-up repo, on GitHub.
+
+## 2026-12-23 — Step I1: the first instrument, a handpan in four looks (no version)
+- `ui/lib/instruments/handpan.js`: the behaviour of esc's pan (esc at 93614ef): one finger, many fingers, a slide from field to field, keys, the click of a screen reader. It sends `partchange` with the field, the strength and the place in the task of the input; the app makes the sound. The number of fields, their names and their places are data. `play()` draws a note of the app itself, `wear()` puts the drawing of a look on. No sound and no colour is in it.
+- Four looks, `<look>/instruments/handpan.{html,css,js}`: esc as it is in the app; grv, eight pads round a dial under a window; rstr, a poster on a canvas; minimal, blocks that are struck. The switchboard does not show it yet: its files are where the board does not look, and no file of the board changed.
+- `docs/plans/2026-12-23-components.md`: every component of the apps that the library does not have, who else could use it, the order to build them in batches, and one contract for all. The rule of entry, there and in `ui/lib/README.md`: for an instrument one app is enough, and it worked there first.
+- `docs/plans/i1/`: `handpan.html`, one page with the four, to play; `build.py` writes it, `shots.mjs` the pictures beside the apps. `faults.mjs` plants 20 mistakes in the library, and `ui/tests/lib-handpan.spec.ts` finds each (`faults.txt`).
+
+## 2026-12-23 — The drift page names a repo behind the template only when an update would bring it something (no version)
+- `drift/drift.py`: the template check compares `copier.yml`, `template/files/` and `template/tasks.py`. Before, a change of `template/adopt.py`, its README or its tests marked every repo, and none of them ever reaches a repo.
+- `template/tasks.py`: the changelog line of an update stands last under `[Unreleased]`. Before, it came first with a heading of its own, and the repo's own lines stood under that heading. An update that brings only a new commit number writes no line.
+
+## 2026-12-23 — Step G11: library repairs, after the first real app (no version)
+esc runs on `ui/lib/` and found what it lacks. Each repair has a test that was red before (`ui/tests/lib-apps.spec.ts`, `ui/test_take.py`).
+- `sheet.js`: an empty listener for clicks on the dialog itself. iOS sends no click there when only the document listens, so a tap on the scrim did nothing. The contract says what `showModal()` does to the focus and to the scroll place, and what `closedby` does to the back button of Android. An opener that comes later gets its `aria-haspopup` also when it stands in no part.
+- `slider.js`: the words of `<output for="id">` anywhere in the page go into `aria-valuetext`, also when the app writes them later or draws them again. An output with more than one id in `for` is the word of none.
+- `core.js`: after a change it looks at the parts round it and no longer at each part in the outermost one. A slow drag in a sheet with 12 parts, the CPU six times slower: 780 looks at a row before, 0 now; 2.57 ms of script a step before, 1.94 now (`docs/plans/g11/cost.mjs`, `cost.txt`). One thing is different: a panel of tabs in a sheet that the app itself shows with `hidden` stays as the app wrote it, as it always did outside a sheet.
+- `disclosure.js`: a listener of `partchange` can set `e.detail.until` to a promise. The library takes `open` away when it ends; a tap before that opens it again.
+- `ui/take.py`: an app takes the library files of one commit with a lock (repo, commit, sha256 of each file). `--check` names a file that was edited by hand and needs no clone. For esc's commit it writes the same bytes as esc's own tool.
+- `ui/lib/README.md`: "Move an app to the library".
+- `ui/tests/board-eightbit.spec.ts` was red by chance in WebKit, on `main` too: one frame after a change of look the board writes its list of sheets again, and the sheet of the test was lost when that frame came late. The test waits for that frame now. With each frame 300 ms late in Chromium: 6 of 6 red before, 6 of 6 green now. No check of it changed.
+
+## 2026-12-23 — Step S16b: fantasy and eightbit, drawn again (no version)
+- `ui/concepts/fantasy/`: the dragon with a face is gone. The look is a tide lamp, cut from one block of alabaster: by day the sun falls on the carving, by night the moon does, and what is chosen has the flame behind it. All that is carved is one strand, and it counts: one, two or three eyes for low, mid and high; 4 bows for a day, 7 for a week, 12 for a year; 31 crossings round the day of a month. What a hand moves is brass. The carvings are height fields with one light on them (`docs/plans/s16/fantasy_carve.py`), kept as WebP in the CSS. The face is Marcellus (OFL).
+- `ui/concepts/eightbit/`: one narrow house, for a machine with limits. Six colours of its own, four in a tile; one dot of 2 px, letters too; a person, a door and a window fill the same slot, 8 dots by 20, with a stepped arch, and each control has that arch; twelve pictures a second. The porter lights the windows and climbs the stairs, a shutter goes up and one sees who is there, the cat goes down one chimney and comes up in another. A new face, Slot, is as tall and thin as the windows. By night the three walls keep their colour, the paper goes dark and more windows are lit.
+- `ui/test_eightbit.py` and `ui/tests/board-eightbit.spec.ts` hold the limits: the files (colours, sizes, times), and each pixel of the 12 tiles in both modes at three sizes. The second found that the first drawing had centred words and thirds of a tile on half dots.
+- `docs/plans/s16/`: the scripts, the pictures, `fantasy-eightbit.html` with only these two looks, and `generic.py`, which draws the general 8-bit pictures of the line-up. The first scripts of the two looks in `docs/plans/s14/` are gone; `letters.py` there still draws the two small faces.
+
+## 2026-12-23 — Step S7c: grv reads the app's own token file (no version)
+- `ui/fronts/grv/`: the source is `design/tokens.json` of groovebox at `bdc7257`, where look 6 is the app. The look uses the app's names (`--r`, `--gap`); `--hit` and `--shade` come from the app too. No value that the look uses changed.
+
+## 2026-12-23 — Step S16a: scifi drawn again, minimal with an edge (no version)
+- `ui/concepts/scifi/`: drawn from zero. A console of light in the air: panes stand round the person, instruments lie at more than one distance, one colour of light, and one signal colour for what is locked on or wrong. The rings of a switch come into one line and the key goes in; the pager is an orbit; the sheet is taken apart on its tile and opens from its corners. By day it is ink on frosted glass. No filter and no blur: 60 frames a second at 390 and 1440 px with no graphics card. The face is Encode Sans Semi Expanded (OFL).
+- `ui/concepts/minimal/`: the still picture is as before, with one large thing: the name of the sheet stands as high as its tile. The moves are one family: a block strikes, what it strikes gives way by one unit of 6 px, and all is over in three beats of 80 ms. Type climbs in three steps. The red comes in at the left, pushes the word, and goes out at the right.
+- `docs/plans/s16/`: the script that writes tokens and markup of scifi, the pictures, and a page with only these two looks. `docs/plans/s14/scifi.py` is gone.
+
+## 2026-12-23 — After step S14c: playground systems (no version)
+- `ui/tests/swap-judge.ts`: a swap over the limit is made again at once, five times. One stall of a shared machine is forgiven; a look that is slow is not, and more than 3 second looks in 91 swaps are red. The limit (200 ms) and the cap (1.5x) are as before.
+- The page no longer says what is missing or new: "new for the gallery" and "light is new" are gone, and a group of the foundations with nothing in it is not shown (eight looks had a heading with nothing under it, or "None named"). `app.toml` keeps `new` for the checks. `captions()` takes the board alone.
+- The page calls the looks that no app has "Playground systems": the group, each tile in the view of one part ("playground"), and the line under the grid ("A playground system: the same library, pushed further."). On a phone the group is "Playground", in a column of its own width; no letter is smaller and the bar is not higher. A screen reader hears the whole name.
+
+## 2026-12-23 — Step S14c: the invented looks are on the page (no version)
+- `ui/gallery/board_build.py` reads `ui/concepts/` too, as a second named group: `board.json` has the order in `concepts`, and a new folder appears with no change of the page. The page says that they are invented in three places: the name of the group ("Invented"), each tile in the view of one part ("invented"), and a line under the grid ("An invented look: no app has it.").
+- The switch bar: one choice in two named groups. On a phone three rows of five cells hold nine apps, the mode, the word and four looks, with nothing out of sight; from 640 px each group is one row, from 1000 px all is one row. No name is smaller than 12.5 px. The hint of the key is beside the dots.
+- `--files`: a concept costs the first paint one name, three dots and its link. Its styles, markup and faces come when its switch is touched.
+- At 720 to 999 px the first row of tiles has a fixed height, so that the board stays on the first screen under the second row of switches.
+- `ui/concepts/`: small repairs where a check of the page failed, no new drawing. A decoration that hung out of its tile or control ends at the edge now (all four); the mark of the focus is on the control (all four); eightbit "Long run" was cut at 360 px; an egg of fantasy was 41 px wide at 360 px; its note lay on "Open sheet" on a wide screen; the lids of scifi are 4 px lower in a low tile, so that three lines fit; the toast tile of minimal answers with a bar at its foot.
+- CI: the looks and the concepts are compared with each other in one front check. The library and the switchboard are a job of their own, `board`, one for each browser. `ui/tests/nine.py` is gone: all places have a look.
+- `ui/tests/swap-judge.ts`: the swap test measures the runner too, with a fixed work before and after the swaps, and divides by how much slower than normal it is: never under 1, and over 1.5 the run is red. The limit is 200 ms as before. The line has the raw and the corrected numbers of each look.
+## 2026-12-22 — Step S11: a direction is a whole front folder (no version)
+- `design/directions.py`: a direction is a front folder, drawn by hand (tokens, roles, components, markup, `app.toml`, fonts), and no longer a token file on the old component kit. It runs `ui/front-check.mjs` on the three (also beside the looks of `ui/fronts/`, so a direction is no copy of one of those), holds each colour to a token, refuses two looks with the same elements in 7 of 12 parts (a recoloured drawing), and draws the three beside each other on the switchboard's own parts: `overview.png`, two pictures for each look, and `live.html` with every part live. `--only A` checks one look while a session draws it.
+- `design/words.mjs`: a word in a control has 6 px or more to each edge of it, from 320 to 1440 px (each px of a phone, then each 15 px), also when it is chosen, and in the open sheet and note.
+- `design/new-system.py`: writes `design/tokens.json` and `roles.json`, and nothing else. A dark ground gives a light mode too; `[own]` names the colours of the look's own things.
+- `design/lock.py`: writes the look to `front/` of the product, with `tokens.css` and `app.css` (the look for a page with no shadow root), and the pictures of all parts at three widths to `design/approved/`. `--force` keeps `DESIGN.md`, the two `screens` files and each file of a person.
+- `design/check.py`: `lint` (files of the look, made files, copy of `ui/lib`, CSS and code of the app), `front` (in a browser), `screens` (the parts of `front/` as they are now against their pictures, and the screens of the app), `build`. `[design] kit` in a profile is now `lib`.
+- `design/fixtures/tern/`: three hand-drawn looks: a split-flap board, a paper ticket, the instruments of a bridge.
+- `design/README.md`: what a design session does, step by step, from the brief to the locked look.
+- Gone from `design/`: the names of the old kit, `page.css`, `live.html`, the three screens of tern, the gallery of a token file. A product that locked a look with an older version has `design/layout.css`: draw its front folder first, then lock again.
+
+## 2026-12-23 — Step S14b: scifi and eightbit, two invented looks (no version)
+- `ui/concepts/{scifi,eightbit}/`: two looks that no app has, to show how far one library goes. All 12 parts, both modes. They are not on the page yet: a later step gives them their place.
+- scifi: a porcelain wall and one black magnetic oil. The oil runs to the dish that is chosen, stands up in spikes under a press, and by night it gives the light. All oil is plain boxes in one colour: a filter in the tile melts them and lights them, so a body that moves pulls a neck behind it.
+- eightbit: one apartment house in six colours, four in each tile, one size of dot. By night no drawing changes, only the registers of wall and line change places. The four faces are drawn dot by dot for it (`docs/plans/s14/letters.py`), 7 kB together.
+- `docs/plans/s14/`: the scripts that write tokens, markup and faces, and the pictures.
+
+## 2026-12-23 — Step S14a: two invented looks, minimal and fantasy (no version)
+- `ui/concepts/`: looks that belong to no app, to show how far one library goes. Each is a whole front folder, all 12 parts in both modes. They are not on the page yet: a later step gives them their place.
+- `ui/concepts/minimal/`: one typeface in two sizes on one grid. What counts is large, black is what acts first, a square is full or empty, and the only colour is the hand: nothing is red until one touches it.
+- `ui/concepts/fantasy/`: one old dragon, too big for the page. An eye is the switch, the neck is the slider, a foot is the tabs, the jaws are the disclosure, a wing is the sheet. `docs/plans/s14/fantasy.py` draws its markup.
+- CI: the front check runs on `ui/concepts/*` too, with no known faults. Pictures: `docs/plans/s14/`.
+
+## 2026-12-22 — Step S7b: grv, the last look (no version)
+- `ui/fronts/grv/`: the groovebox in look 6 of the app, all 12 parts in both modes. Three grounds: the body is empty, a key can be pressed, a window shows something. A key that is held has the hatched frame of "next bar", and its colour runs in from the left; a switch is a key that slides over its track; Play runs the head over the pattern and counts the beats; the slider is a dial with a fader. The dark mode is drawn for the gallery. The front check gives 0 faults.
+- The tokens come from the app's `design/look6/tokens.json`; the face is the app's own file of DM Sans.
+- `ui/tests/board-text.spec.ts`: in each look, mode and width, and in the view of one part, no word leaves its control, is cut, lies on another one, or comes nearer than 6 px to a side; with letters 15 % larger none leaves its control. Five words of rdr, rstr, rlx and ram were too near or could leave their control on a phone: padding, gap or size is repaired (`docs/plans/s7b/five-words-360.jpg`).
+- `ui/tests/swap.spec.ts`: the digit with no look is 0: nine looks use 1 to 9.
+- `ui/gallery/board.js`: a swap is quicker. After the frame that shows the look, one read of a colour made the browser compute all styles again at once (10 to 40 ms at CPU 6x); it is read before the sheets change.
+- `ui/tests/swap-layout.spec.ts`: axe waits until the open sheet is at rest. `ui/tests/board.spec.ts`: 55.0 kB is 55 in `records.json`.
+- `docs/plans/s7b/`: the script that draws the markup, each part beside the app, and the board with all nine looks.
+
+## 2026-12-22 — Step S8: academy and rlx (no version)
+- `ui/fronts/{academy,rlx}/`: two new looks, all 12 parts in both modes. academy is the course site: figures (a decision tree, a range, a heat matrix, a flow) and objects as reliefs, whose lines go out from the core when a hand comes. rlx is the pixel arcade: the paddle, the bricks, the balls, the tide, the boat; what moves goes in steps. Both take their two modes from the token file of the app and pass the front check with 0 faults.
+- `docs/plans/s8/`: the two scripts that draw the markup, and each part beside the app.
+- esc and ram: the tile answers when its note opens. The rule never matched on the board. A test asks each look for it.
+- `ui/lib/README.md`: what the drawing of the last looks taught.
+
+## 2026-12-22 — Step S9: the switchboard page (no version)
+- `ui/gallery/board.js`: a look that is not in the page comes when its switch gets a pointer, the focus or a tap. One hook for the host page: `globalThis.switchboard` (`load`, `shown`, `failed`). One that does not come is said in words, and the old look stays.
+- `ui/gallery/board_build.py --files`: the parts as files, and small pages round them that need no script. A site with a frame of its own calls `read`, `write_files`, `grid`, `switches`, `dots`, `data`. The grid is dressed without a browser (`board_still.py`).
+- Room for nine looks: two rows with the mode switch on a phone, one row that stays in view from 720 px. `ui/gallery/board.json` has the order.
+- One part in all looks (`board_compare.js`): a tap on the name of a part, or `?part=`. Live copies, one mode for all.
+- Under the grid: the foundations of the look as data (`board_foundations.py`) in a plain form, and the records (`records.json`: file sizes and the last swap test).
+- `ui/tests/board.spec.ts`, `ui/test_board.py`: the six rules of the page, loading, records, foundations, the view of a part. In `swap-layout.spec.ts` the end of the board is measured, not the end of the page: the foundations come after it.
+- `ui/fronts/rdr/`: one rule for a disclosure tile of 340 to 440 px, a width that the board did not have before.
+- `ui/gallery/frame.css`: forced colours and a printer do not change the looks; the name of a part has 8 px more to tap, and no tile changes its size.
+- `ui/lib/README.md`: any number of looks, both modes from the app, an app with no token file, and how a site takes the page.
+
+## 2026-12-22 — Steps S7 and S8b: portfolio and wado (no version)
+- `ui/fronts/portfolio/`: the look of the site itself: bands with a rule of 3 px, condensed capitals, mono plates, one orange, and land drawn by the site's own `tools/topo.py`. The slider is a section over the land, the sheet unrolls from the top edge to edge.
+- `ui/fronts/wado/`: the Wado-Ryu handbook: belts of the grades (the slider goes from white to black), kanji of its terms, the feet of the stances as a pager, the way of a kata on the card, a drawer from the left, a toast from the top.
+- Both: all 12 parts in both modes, 0 faults in the front check, no line in the list of known faults, token CSS committed.
+- `ui/gallery/front_tokens.py`: an app that has both modes gives both (`"other": {"$set": "light"}`).
+- `ui/front-check.mjs`: the backdrop of a sheet at a side (a drawer) is seen: the check looked over and under the sheet only. A face with a narrow width (`font-stretch`) is measured with that width, not as the normal one.
+- `ui/gallery/page.css`: a long name in the switches; from five looks on, two rows on a phone.
+
+## 2026-12-22 — Step S6: rdr and rstr (no version)
+- `ui/fronts/{rdr,rstr}/`: two new looks, all 12 parts in both modes, drawn beside the running apps at 390 px. rdr is a scope: rings, voices that glide, a line that sounds, small words. rstr is plates with no hue, and all colour is in posters. Both pass the front check with 0 faults and no line in a list.
+- `ui/gallery/front_tokens.py`: an app that has no token file. `app.tokens.json` is what `tokens/extract.py` makes of its CSS, each literal is in `gallery.json` with the file that holds it, and `--app` says when it is no longer there.
+- `ui/gallery/board.js`: one copy out of sight for all looks, not one for each.
+- `ui/gallery/page.css`: room for four switches on a phone and at 768 px.
+- `ui/tests/looks.ts`: the board tests take the looks from the folders. The swap test goes to each look seven times, says the times per look, and measures after one round in the cold browser, whose times it logs.
+
+## 2026-12-22 — After step S5: what a site needs of a look (no version)
+- `ui/fronts/{esc,ram}/design/tokens.css`: the tokens printed as custom properties and committed, so that a site takes them with no Node. `front_tokens.py` writes it, and the board does not build when it is not what `tokens.json` gives.
+- `app.toml` of both looks: `case`, the id of the case study.
+- esc: a field with an error keeps its colour under the pointer.
+
+## 2026-12-22 — Step S5: esc and ram drawn from the apps (no version)
+- `ui/fronts/{esc,ram}/`: all 12 parts in both modes, drawn beside the running apps at 390 px. What an app does not have takes the shape of its nearest relative: the switch of ram is the tick box of its focus view, its slider is a tile that fills with ink; the pager of esc is its breath ring, its rows are the bands of Slide, its toast button is the middle of the pan. The tabs of esc are its mode bar, so they are not marked as new any more.
+- Each tile is filled from 320 to 1920 px: words take their size from the tile, a wide or a high tile shows more.
+- `ui/gallery/front_tokens.py` (new): the tokens of a look are made from the token file of its app and a short list of what the gallery adds. The board does not build when they do not agree; `--app <name> <clone>` names each difference with the app as it is now.
+- `ui/gallery/board.js`: the page draws the other looks one time out of sight, on a copy that nobody reaches. The first swap in WebKit waited 230 to 490 ms for kinds of paint that the browser had not used yet. The swap test says the time of each swap. The `ui` job stops at six failures and at 20 minutes.
+- `ui/lib/parts/tabs.html`: a view has a title and a line, as in both apps. No library code changed.
+- Both looks pass the front check of step S2 with 0 faults, and `ui/front-known.json` is empty. One line is the same on purpose: the sheet of ram has no backdrop, as in the app.
+- The test that a page rule does not reach the grid sets no padding on the page now: the words take their size from the tile, so a narrower board has smaller words.
+
+## 2026-12-22 — Step S2: the front check (no version)
+- `ui/front-check.mjs`: `node ui/front-check.mjs ui/fronts/<name>...` opens each part of a look in both modes and fails with look, part, state and reason. It judges pixels: states that are not drawn, contrast (also over a gradient or a picture), hit size, focus mark, a mode that is missing, motion with reduced motion, content that does not fit, and two looks that are too alike. From the files: missing markup, `:root` and `body`, `@import`, `k-` names, network, state writes in `front.js`. Two looks take about 20 s. How to read it: `ui/front-check.md`.
+- `ui/tests/front-check.spec.ts`: a clean look passes, each rule has a planted fault, and eight cases that must not be an alarm.
+- `ui/front-known.json`: the faults of esc and ram of today, so that CI can stop new ones. A repaired fault must leave the list. Step S5 empties it.
+
+## 2026-12-22 — Steps S3 and S4: all 12 parts (no version)
+- `ui/lib/`: choice, switch, tabs, disclosure, pager, field and toast; card and row as contract files with no code. Each part has its contract and its bare markup. `data-controlled`: the app draws the state, the library sends `partchange` and writes nothing.
+- Repaired: a reset of a form in a shadow root did not reach a slider.
+- The board shows 12 tiles from 320 to 1920 px, in one order; from 1000 px the slider, the tabs and the rows are wide and the sheet is tall. A look opens in the mode that its app has. Keys 1 to n change the look. The switches are the choice part.
+- `ui/fronts/{esc,ram}/`: a first drawing of the nine new parts from the same tokens; step S5 draws them from the apps.
+- CI: four jobs at the same time, and `check` is green when they are. The time of a swap is measured alone.
+
+## 2026-12-22 — v0.27.0 (Step P12, the gaps that thirteen repos reported)
+**Files that the guard locks: each repo with the guard is behind after this.** One command for all: `sh guard/update-all.sh <repo> ...` (`guard/README.md`).
+- `guard/update-all.sh` (new): a branch, `install.py`, `verify.sh`, a pull request and the label `guard-change` in each repo; `--rules` after the merges, with a summary that says where `guard` was proved to start; `--dry-run`. `ruleset.sh --no-ruleset`: the policy, the label and secret scanning for a repo whose workflow pushes to `main`. It makes the tag of the toolkit's version when it is missing.
+- `gate.yml`: `npm ci` also in the folders of `paths.npm`; Chromium also for a Playwright in `requirements.txt`.
+- `verify.sh`: the last line names what did not run here. Tests that fail because a package is missing (their output names it): "packages missing: run ...", and it lets go; each other failure stays one, and on GitHub it stays a failure. The session start says it too.
+- zizmor asks GitHub only in Actions, else `--offline`. `tools.sh` needs no Docker and has a default folder, `.git/guard/bin`.
+- `gate.py`: `unit.map` without `unit.related` is refused; `unit.slow` and `quarantine.tests` work with `python3 -m unittest`, and are refused for `node --test` and pytest; `smoke.full_only`. A file name with a letter outside ASCII is matched (git gave it in quotes).
+- `paths.data` in the profile: folders with private data. They are docs, and no tool names a file in them.
+- `tools/tokens.mjs` (the locked copy), `.gitleaks.toml` and `.gitleaksignore` are not source for the docs check.
+- The guard knows the first words of vitest, tsc, eslint, Playwright, pytest, copier and `node --test` on a clone with no packages; a program that `gate.py` cannot start is a failed step with its name, not a traceback.
+- After the review: `smoke.full_only` with every part and no `unit.full` is refused; `.gitattributes` keeps LF in `*.sh`.
+- `install.py`: `tools/tokens.mjs` only where the CSS is built from `design/tokens.json`.
+
+Not locked:
+- `template/adopt.py`: an app in `<folder>/android/app`; no second changelog entry; an old gate or board is known by its words; `git ls-remote --tags` for pins; `persist-credentials: false`; a warning when the whole folder is uploaded; Markdown is content only where a workflow deploys; folders that no program names are docs in a text repo; a table cell with several lines; scripts that name `BACKLOG.md`; no `ruleset.sh` for a private repo; line ends and last newline stay; an entry goes under `[Unreleased]` where there is one.
+- `adopt.py --no-guard` writes no guard file; store text is found outside `store/` too (`kit/play/listing.md`).
+- `drift/`: a `full-nightly.yml` that is not the toolkit's is named (the commit of the toolkit aside), or `[on_purpose]` `nightly` gives the reason. `[on_purpose]` `tokens`: the CSS is written by hand, so no `tools/tokens.mjs`.
+- `template/tasks.py nightly`: works with no `package.json`, and pins the commit of this toolkit.
+- `release/README.md`: a computed `versionCode` must read `VERSION_CODE`. `design/README.md`: no `style-dictionary`.
+
+## 2026-12-22 — Step S1: the switchboard seed (no version)
+- `ui/lib/`: the behaviour of button, sheet and slider with no look, one file per part, the contract of each part, and `lib.css` with three rules. `mount(root)` works on the document and on a shadow root and refuses a second mount.
+- `ui/fronts/esc/`, `ui/fronts/ram/`: the looks of the two apps for these parts in light and dark. What an app does not have (light in esc; dark and the slider in ram) is marked on the page.
+- `ui/gallery/board_build.py --one-file`: one page with the grid, a switch per look, the mode and the address. A swap keeps value, typed text, focus and an open sheet.
+- CI runs the swap at CPU 6x, and the same tests in WebKit. The old kit is as it was.
+
+## 2026-12-22 — Steps G9, G10, G11: the plan (no version, nothing built)
+- `docs/plans/2026-12-22-ui-library.md`: one behaviour library with a front end per app, the switchboard on `/systems/`, and how each app moves. A trial swap of 12 parts took 20 ms on a slow phone profile.
+
+## 2026-12-22 — v0.26.1 (Step P12, five gaps that rdr found on v0.26.0)
+- `template/adopt.py`: a deploy workflow that it changed is then read whole by actionlint and zizmor. It now pins each action for which the toolkit's own workflows have a pin of the same major version, and names the rest with file and line, and each file with no `permissions:` at the top. `drift.py --fix` changes the same files: `template/README.md` says what follows.
+- `release/release.yml`, `release.py open`: "no signed bundle: secrets missing:" with the names that are not there (names only). The four `ANDROID_*` names stay the only ones: a name from the profile would let a pull request choose which secret the signing job opens.
+- `release.py open` refuses a `versionName` that is made from `GITHUB_RUN_NUMBER`, `VERSION_CODE` or the versionCode, with the file, the line and the line to write. Before: a release named "0.2.0+3000".
+- `template/adopt.py`: an Android repo with its listing text in `store/` is told to move it to `fastlane/metadata/android/<locale>/`, with the three file names and their limits.
+- `workflows/paths-ignore.md`, `drift/drift.py`, the template's `pages.yml`: `scripts/release/**` and `.github/workflows/release.yml` start no deploy.
+- `guard/install.py` writes `.gitleaks.toml` when the repo has none: the default rules, and one exception, a sha256 in `.agent/guard.lock` under `generic-api-key`. Before, gitleaks took the hash of `tools/tokens.mjs` for a key and `verify.sh` failed right after an install. `--check` does not ask for the file.
+- No file that the guard locks in a repo changed.
+
+## 2026-12-22 — v0.26.0 (Step P10, one release path)
+- `release/`: `release.py` (open a release pull request, notes for GitHub and Play, changelog conversion, listing limits), `release.yml` (the merge builds, tags and publishes; signed bundle only with the four secrets; Play upload off), `pwa.mjs` (installable and offline), `smoke.sh` (emulator start on release pull requests).
+- `template/`: a product gets these files, `[release]` in its profile, the gate part `release`, the PWA check in `npm run page`, and for Android `fastlane/metadata/android/`. An old repo that adopts no longer gets a `capacitor.config.json`.
+- `drift/`: release files that differ from `release/` are a difference; `[release].enabled = false` or `type = "data"` is on purpose.
+- After review: `code_base` for a versionCode from the run number; a version must be above the one on `origin/main`; a second run after a failed pull request call makes only the pull request; notes keep wrapped `#` lines and code fences and drop comments; the smoke waits for the app's focus and `release: page ready`; the offline check compares the whole text and finds files that do not load.
+- `release.yml`: the job `release-sign` alone has the upload key and runs no code of the repo; the notes are written without the token; fastlane is installed before the Play key.
+- A repo with no `[release]` table, no version in `package.json` and no `android/` has no release. `adopt.py` then writes `[on_purpose]` `release` in the profile; `drift/` accepts it, and names release files of a release that is off.
+
+## 2026-12-22 — v0.25.1 (Step P12, gap 12: the nightly run's toolkit checkout)
+- `workflows/full-nightly.yml`: each job moves the toolkit checkout from `.toolkit` to `$RUNNER_TEMP/toolkit` before a check runs. In the workspace, a test runner of the repo collected the toolkit's own tests: groovebox's first nightly run was red at `.toolkit/tokens/build.test.mjs`, while its 93 own files passed. A test runs the step and finds no file of the toolkit in the workspace. On a scratch vitest repo: red before, 1 file and 1 test after.
+- A repo that copied the workflow (groovebox, ram) takes the new copy; a product of the template gets it with `copier update`.
+
+## 2026-12-22 — v0.25.0 (Step P12, the gaps of the pilot, and `adopt.py`)
+v0.24.0 is step P10 (its pull request was open first).
+The pilot of the shared pipeline (rdr) found eleven gaps. Each has a test that fails on v0.23.0.
+- `template/adopt.py` (new): an old repo takes the pipeline with one command: the template with the targets that the repo shows, the guard, the board from `docs/BACKLOG.md` with no line lost, a first `gate.toml` where each file is in a list, the profile fields, the scripts, the deploy filter, a changelog entry, then `verify.sh`, `install.py --check` and the comparisons of `drift.py`. It ends with the list "decide by hand". Tried on scratch copies of ten repos (`docs/NEXT.md`).
+- `copier.yml`: `/README.md`, `/media.toml` and `/capacitor.config.json` are named from the root, so an update brings `design/README.md` (1). An old repo gets no `capacitor.config.json`.
+- `template/files/.agent/gate.toml`: `design/tokens.json` is in `gate.force`; `design/` is no longer docs as a whole folder (2).
+- `template/tasks.py`: an update of an old repo writes its changelog line too; a changelog with no `[Unreleased]` gets a dated entry before its first one. `guard.py`: `.copier-answers.yml` is not source (3).
+- `gate/gate.py`: a command with `&&`, `||`, `|`, `;`, `<` or `>` outside quotes is refused, with its key. Before, `a && b` ran `a` alone and passed (4).
+- `guard/install.py`: a repo with `design/tokens.json` gets `tools/tokens.mjs` (`tokens/check.mjs`), locked and denied to edits; `drift/` compares it (5). `.agent/board.py` is copied also without `backlog/`: one run is enough (9).
+- `workflows/paths-ignore.md`, `drift/drift.py`, the template's `pages.yml`: an update of the guard, of the template or of the board starts no deploy (`scripts/guard/**`, `gate.yml`, `guard.yml`, `.github/dependabot.yml`, `.copier-answers.yml`, `backlog/**`). `drift.py` asks for each line and `--fix` adds it (6).
+- `lean/report.py` does not count the files of `.agent/guard.lock` (7).
+- `board/board.py`: `waits_for: <repo>: <what>` for an item that waits for another repo; `next` and `claim` leave it out and say why (8).
+- `guard/README.md`: when `npm test` is the right command (9). `template/README.md`: the adopt command with `targets` (10).
+- `drift/drift.py`: a repo with the guard and no nightly run is named; `[on_purpose]` in the repo's own profile gives the reason (`nightly`, `deploy:<key>` only). The template's profile has the line until `tasks.py nightly` (11).
+- **Each repo with the guard is behind after this** (`guard.py`, `gate.py`, `board.py`, one deny rule): `python3 <toolkit>/guard/install.py <repo>`.
+
+## 2026-12-22 — v0.23.0 (Step G4, the check for committed token CSS)
+- `tokens/check.mjs`: one file, Node alone, that a repo copies into `npm test`. It fails when the committed CSS is not what the token file gives, and when `$value` and its css spelling do not say the same colour, dimension, duration, font list, number, shadow or string. `--write` builds the CSS.
+- `tokens/build.mjs` prints with the same code and no longer needs Style Dictionary (the peer dependency is gone). The output of 16 real token files is byte for byte the same. A set with no token prints nothing (it printed `undefined`).
+- `tokens/capture.mjs`: computed styles, canvas pixels and pictures of a built app in the states that a small file of the app lists, and `--diff`, with `--mut` as the control.
+- `tokens/README.md`: "Adopt step 2". `README.md`: pin by commit (there is no tag `v0.22.0`).
+
+## 2026-12-22 — v0.22.0 (Step P2, the project template)
+- `copier.yml`, `template/`: a new product from one command: installable first page on the component kit, profile, router text, board with the first four items, docs, the guard and gate through `guard/install.py`, deploy workflow with the filter, look start file, media file, marketing form, case folder, and for Android `npx cap add android` with empty listing files.
+- `copier update` brings a change of the template into a product and keeps the product's own text. `adopt=true` lets an old repo take it without touching the app. Tried on a scratch copy of rdr: the built app is byte for byte the same.
+- `drift/`: a repo whose template is older than the toolkit is named with its `copier update` command; the page says when the template's router text differs from the standard.
+- `template/` has tests for copy, verify, update, conflict and adopt.
+- After review: the template is taken with `--vcs-ref main` and a product pins that commit (no tag); an update writes the lock file after the product's lines are back and names conflicts; `drift/` compares `copier.yml` and `template/` by commit; a `title` question replaces `kind`; the offline shell moved to `tools/sw.js`; a product starts at the plan; the nightly run comes with slice 01; `npm run shot` draws the first page.
+
+## 2026-12-22 — v0.21.1 (Step G3, type scale and long files)
+- `tokens/showcase.py`: a size whose name says type (`text-`, `fs-`, `font-size-`, `heading`, `body`, `caption` and the like) is in the type scale, drawn at its size, largest first (from 11 to 96 px; a size outside that says where it is drawn). `wado-ryu`'s eight were "other sizes" and the page said it named none.
+- A colour that a declared pair uses as its ground is "surface", not "not for text" (ram's slot colours).
+- With declared pairs, the main colours are the ones the pairs name (up to eight). More than twelve checks: the count and the failures are open, the list is folded.
+- Long values in "Other named values" wrap (one line held 162 characters); "€%&?!" stays together in the sample.
+
+## 2026-12-22 — v0.21.0 (Step P7, drift and time)
+- `drift/drift.py`: one page with a row per repo: green, or each difference from the standard on `main` with the command that repairs it, the worst first. Differences on purpose, repos that wait and repos out of scope are read from a config file. A repo that cannot be read is "not checked". It shows the last gate and full-run times. `--fix` repairs router text, `CLAUDE.md` and deploy filters. 16 tests.
+- `guard/`: the job `gate` warns over 10 minutes, naming the slowest step and the `board.py add` command, and fails over 20. `gate.yml` and `design/design-baselines.yml` run on `ubuntu-26.04`. `guard` also starts on `edited` (a changed base branch), and an edit drops the label like a new commit. The README says who updates the guard in a repo with deny rules. A repo with the guard gets these by `guard/install.py`.
+- `gate/gate.py`: a note when a file is only in `gate.shared`, so that nothing ran.
+- `workflows/full-nightly.yml`: a run over `budget.full_minutes` goes into the issue, with the slowest step. `paths-ignore.md`: `design/**`.
+
+## 2026-12-22 — v0.20.1 (Step G3, wording and line length)
+- `tokens/showcase.css`: a paragraph is at most `43ch`, so a line holds at most 72 characters in DM Sans, Gentium Book Plus, Space Mono and the system font (before: 81 in the portfolio's run on GitHub, over the rule pack's 80). `tokens/showcase.test.mjs` measures it in Chromium with the fonts (`tokens/fixtures/fonts`, OFL).
+- `tokens/showcase.py`, `showcase.css`: "1 more value applies" (it said "apply"), and no double space in a declared pair's line.
+
+## 2026-12-22 — v0.20.0 (Step G7, a new design system from a short direction)
+- `design/new-system.py <name>.toml`: from a few named colours, type roles and the shape (density, radius, line, shadow, card) to a token file for `directions.py`, the kit's gallery and three screens, each checked by the rule pack. No component is written by hand.
+- `design/colour.py`: OKLCH in the standard library. Contrast 4.5 for text, 3 for the edges of controls. A worked-out colour moves by the smallest step; a named colour that fails stops the run with the nearest one that passes (`accept` takes it).
+- Four examples in `design/fixtures/directions/` (instrument panel, editorial page, poster, calm app), run in CI.
+- `design/rules.site.mjs` takes `DESIGN_ALLOW_EMPTY` (a mono body leaves the rule `measure` nothing to read); `design/shots.mjs` draws an overview with one column for each direction it got.
+
+## 2026-12-22 — v0.19.1 (Step G3, the showcase for a reader)
+- `tokens/showcase.py`: "Light" and "Dark" over the two columns; Type comes before Colour, with one sample (heading, text, button, chip) in the system's own colours and font when the file has a ground, a text, a font and a readable accent; only the surfaces and six main colours are open, the rest is folded; a colour that its name calls a surface or a line says so and not "not for text".
+
+## 2026-12-22 — v0.19.0 (Step G3, showcase)
+- `tokens/extract.py`: the set names say what the sets hold. A dark-first CSS (`:root` dark, light by a media query or `data-theme`) gave a set `light` with the dark values; now the base set is `dark`, the override `light`, and the file has `"base": "dark"`. Evidence: `color-scheme`, then a `prefers-color-scheme` or `data-theme` block of the page (not what `:not()` names), then the luminance of ground and text. With none, the base set is `base` and the report says why. A light-first file is written byte for byte as before. `build.mjs` and `contrast.py` read `base`.
+- Files committed before: `--check` still passes (exit 0) and prints a `warning:` line on a dark-first one. Extracted again with `--force` they change set names (seen in `learning` and `groovebox`; the built CSS is the same). Read a re-extracted file only with the tools of this version or later.
+- `tokens/showcase.py`, `showcase.html`, `showcase.css`: one page for a token file, with no script, painted with the file's own ground, text and font. No pair is guessed and nothing unmeasured is shown as measured.
+- `design/check.py`: a token file whose base is not light is a finding, not a crash.
+- 15 new tests (`tokens/`), 1 new build test, 1 new test in `design/`.
+
+## 2026-12-22 — v0.18.0 (Step P9, directions, lock and drift checks)
+- `design/directions.py`: three directions of a product (two proposals and the usual as control) on three screens with real content. A direction is a token file, an order of the content blocks and a few lines of layout with tokens only. The rule pack runs on all 18 pages; four pictures and one live page for a phone. A direction that fails is not shown, with the reason, exit 1.
+- `design/lock.py`: writes the winner into a product: tokens, layout, fonts, a `DESIGN.md` skeleton with no value, the approved screens and their pictures.
+- `design/check.py lint`: token file, contrast, stale CSS, kit copy, `stylelint-declaration-strict-value` 1.13.0 with core rules for what it lets through, and `literals.mjs` for a colour in a string of JS or TS, with an allow list that needs a reason.
+- `design/check.py screens` and `design/screens.mjs`: `toHaveScreenshot` against `design/approved/`, in GitHub Actions only. `design-baselines.yml` makes new pictures.
+- `design/capacitor-checklist.md`, against Capacitor 9.2.0 and the Android documents.
+- `ui/check.mjs`: `COLOURS`, `HEX` and `COLOUR_FN` are now exported; nothing else changed. New exports `toolkit/design/screens` and `toolkit/design/stylelint`. New optional peers `stylelint` 18.2.0 and the plugin.
+- Fixture `design/fixtures/tern/`: an invented ferry timetable. 25 Python and 6 Node tests.
+- After the review: tags and attributes by an allow list, read by a parser (a style with no quotes or in capitals passed); `layout.css` cannot paint the page or add words; an unknown token name and `@import` fail; a colour word in `color-mix()` or `light-dark()` in code is found; `lock.py --force` keeps files that are not of the look, and changes nothing when a source is missing; a broken run does not block the next.
+
+## 2026-12-22 — v0.17.0 (Step E1 gaps, forms that passed the fact gate)
+- `narrative/extract.py` reads more forms. Numbers: `41k`, `2.5M`, `41 thousand`, `4173x`, `x4173`, each number of `1/4173` and `3-5 days`, `41st`, and words (`forty-one thousand`, `a dozen`, `ten weeks`). Quotes: single marks, guillemets, low marks, four or more words in italics, a quote around a code word. Names in inline code that holds words. Days: `May 3`, `3rd of May`.
+- `narrative/factgate.py`: a quote over several lines of a paragraph; each line of a blockquote with no marks; `3 May` needs that day in a year that the text names. `case.toml` is read with `tomllib`: inline tables, arrays over lines, `'''` strings and quoted keys are checked, with their line.
+- Changed: a TOML file that is not valid is an error (exit 2, `ValueError` from `check_texts`); before, the lines that no pattern matched were passed over. `41 million` no longer passes on `41`. `$41k` and `$41,000` are the same number.
+- `narrative/ledger.py`: a ledger of an older version is read as it is, and its rows are not written again when their kind changes.
+- Measured with the notes of nine portfolio cases as the ledger, and the toolkit's own records: 412 findings before, 418 now (20 new, 14 gone).
+- 25 new tests. `narrative/README.md`, "The gate does not see": what still passes, each with a test.
+
+## 2026-12-22 — v0.15.1 (Step P6, after the pilot in ram)
+- Found in `ram`: `guard` ended in `startup_failure` on each pull request, with no check. GitHub blocks `pull_request_target` in public repos by default since 2 December 2026.
+- `guard/ruleset.sh`: first a policy `allow-guard` for `guard.yml` only, then a test pull request that proves `guard` (closed again, branch deleted), and only then the ruleset. It stops with one plain line and sets no ruleset when `guard` is not green; it removes the policy when that stops another workflow. The dry run prints each call. Not run against GitHub.
+- `workflows/full-nightly.yml`: actions pinned by commit, no checkout keeps the token, `issues: write` only for the job `report`; zizmor has no finding.
+- `guard/files/.github/dependabot.yml`: no major versions. A repo that has the file keeps its own: copy it by hand.
+- 6 new tests in `guard/` with a fake GitHub that keeps state, 2 in `workflows/`.
+
+## 2026-12-22 — v0.15.0 (Step G6, component kit)
+- `ui/kit.css`, `ui/kit.js`: ten components on native HTML with no look of their own: button, card, sheet, choice, tab bar, list row, disclosure, pager, slider, text field. No dependency, no build step. The kit adds roles, keys and state; it makes, moves and removes no node.
+- `ui/contract.json`: 93 `--k-` token names, each with its kind, 14 semantic `--ks-` names, and `--k-accent` for one element. `ui/tokens/base.css` fills the 93 from the 14.
+- Token files `rdr`, `ram` and `esc` from the CSS of the apps, a source line for each value, `@gap` lines for what tokens cannot reach; `plain`, an example with 14 values, light and dark.
+- `ui/check.mjs`: fails on a missing or extra name, on a value of the wrong kind, on a literal in the kit, and on a copy that differs (`--copy`). `ui/check.test.mjs`: 165 tests.
+- `ui/gallery/` (made by `build.py`): one page for each system and `compare.html`. 73 Playwright tests, 30 of them from the two reviews of this step, of keys, roles and states on a fixture page per component; the rule pack runs on every gallery page. CI runs all of them.
+- Finding: the look of esc has text under the WCAG AA contrast; axe does not measure text on a gradient, so the rule pack does not fail on it.
+
+## 2026-12-22 — v0.14.0 (Step P6, guard)
+- `guard/`: the same rules for every repo. `files/` (workflows `gate.yml` and `guard.yml`, `dependabot.yml`, `scripts/guard/`), `settings.json` (hooks and deny rules, merged), `install.py` (`--list`, `--check`), `ruleset.sh` (dry run by default, `--apply` writes), `README.md`.
+- `gate`: one job, no path filter; it decides inside whether tests and workflow tools run, and writes its seconds as a notice. `guard`: `pull_request_target`, no checkout; a change to the rules needs the label `guard-change`, which a new commit removes.
+- A repo with no `gate.toml` runs `commands.check` of its profile; `gate` is never green without a note when no test runs.
+- Pinned: gitleaks 8.30.1 (image digest), actionlint 1.7.12 (Go module), zizmor 1.33.1 (wheel hash).
+- `gate/gate.py`: a changed file that no list of `gate.toml` names no longer plans "nothing"; it runs `unit.full` and the default parts (every part when there is no default), with a note, and its content is part of the ledger fingerprint. 3 tests.
+- 40 tests, one planted case per failure. CI installs the three tools.
+- Not done: the install in `ram`; `ruleset.sh` was not run against GitHub.
+
+## 2026-12-22 — v0.13.0 (Step P5, fixes from the board review)
+- Changed commands: `check` writes nothing (new `reset-claims`), and fails on more cases, among them a stale `docs/BACKLOG.md`; its exit codes are the same. `next` prints the six action lines; new `next --agent`. `done` refuses an inbox or blocked item and writes `closed`. `add` refuses size `L` and a closed state. `view` refuses a hand-written file (`--force`) and lists done newest first. `sweep` checks first, keeps one marked section per board in `WAITING.md`, replaces only the first `next.md` row of a board, and writes nothing with no board.
+- An `inbox` item with `needs_pedro` is shown; no action line is dropped; a UTF-8 BOM, CRLF and a cp1252 console work.
+- Second read: `sweep` refuses rather than drop text from `WAITING.md`; a label given twice fails `check`; a `First:` line at the top; `<` is escaped outside code.
+- `board/test_board.py`: 51 tests.
+
+## 2026-12-22 — v0.11.0 (Step C3 repair, contrast)
+- `verify/rules/contrast.ts`: HTML text that axe leaves "incomplete" (a pseudo-element, a ground smaller than the line, lines over different elements) is now computed by the pack: the text colour over everything painted under points of the text, with alpha and opacity, against axe's own threshold (3:1 for large text, else 4.5:1). Before, such text was only listed and the run passed at any contrast.
+- Still not measured, with the reason: an image, a gradient, a filter or a covering pseudo-element behind the text; a text shadow axe cannot read; text in a frame or shadow tree; SVG text.
+- `verify-report.json`: `not_measured` is now a list of `{ page, detail, cases }` (it was a list of selectors without a page). The log has one line per page with the elements, the cases and the reasons.
+- The summary line gives the count and the pages of what is not measured.
+- A page test that does not finish (out of time, an error, never started) is counted and named: `verify: FAILED`, `ok: false` and `unfinished` in the report. Before, the line said `verify: ok` (the exit code was already 1), and a run where no test finished wrote no report.
+- 8 new tests and 9 fixture pages.
+- `workflows/full-nightly.yml`: `include-hidden-files: true` on the three ledger uploads; `actions/upload-artifact@v4` leaves out `.gate/` without it, so no ledger was uploaded. A test checks each upload. Repos that copied the template must copy the line too.
+
+## 2026-12-22 — v0.10.0 (Step F3, motion)
+- `media/motion.py`: records a canvas app that exposes `window.__capture = { duration, seek(t) }` with `?capture=1`. Seeks each frame at 30 fps, takes a screenshot of the canvas, pipes it to ffmpeg, writes an MP4 (H.264, faststart) and a WebM (VP9), both yuv420p and tagged BT.709. `[[clips]]` in `media.toml` sets `seconds`, `size` and `max_bytes`.
+- It fails, and writes no file: over `max_bytes`; no `__capture`; a frame that is not the same when it is drawn again (clock, `Date`, order of the calls, random number); past `duration`; larger than `size`; an odd side.
+- `media/icons.py` fixed: it gave `@capacitor/assets` an absolute `--assetPath`, which the generator joins to the project root; nothing was generated and the exit code was 0. The path is now relative, and a platform with no written file is exit 2. Proved with the real 4.0.0 on a copy of esc's `android/`: old code exit 0 and no icon, new code 12 icons.
+- `hashes.py` covers `[out] clips`. A size with `to = []` is for clips only. `common.app_base` replaces the server code in `shots.py`.
+- 13 new tests (32 in `media/`). CI installs ffmpeg.
+
+## 2026-12-22 — v0.9.0 (Step P5, board)
+- `board/board.py` (standard library): one file per item in `backlog/`; `next`, `claim`, `done`, `add`, `check`, `view`, `sweep`. Optional `due` field. `needs_pedro` requires full actions.
+- `board/test_board.py` (23 tests, one with two real git clones); CI runs them. `board/README.md`.
+- Not done: the `ram` pilot (the session could not attach that repo).
+
+## 2026-12-22 — v0.8.0 (Step H1, lean report)
+- `lean/report.py` (standard library, Python 3.11+): detects the stack and writes `docs/lean-report.md` in the measured repo: findings (what, where, lines, impact, risk, effort, priority), totals, likely false positives, proposed `[budget]`. It changes no code.
+- Pinned: knip 6.53.0, jscpd 5.4.3, size-limit 14.3.0 (`npx`); ruff 0.17.6, vulture 2.16, deptry 0.25.1 (`pipx run`, or `uvx` without pipx). A tool that cannot run exits 2 and writes no report.
+- `lean/test_report.py` (13 tests, real tools) on `lean/fixtures/ts` and `lean/fixtures/py`; `lean/README.md`.
+
+## 2026-12-22 — v0.7.0 (Step G1, tokens)
+- `tokens/extract.py` (standard library): CSS to a first `design/tokens.json` (sets per theme and block, everything `primitive`, pairs copied from `@pairs` comments) and `design/tokens-report.md` (defined values with proposed semantic names; hard-coded values with no token). `--check` validates tiers, themes, types, aliases and stored spellings.
+- `tokens/contrast.py` (standard library): WCAG 2 ratio of each declared pair in light and dark; fails under 4.5.
+- `tokens/build.mjs`: token file to CSS with Style Dictionary 5.8.1, chosen over Terrazzo 2.11.0 (equal output, less config, no workaround). Optional peer dependency. Trial in `tokens/trial/`.
+- `tokens/test_tokens.py` (20 tests) and `tokens/build.test.mjs` (2 tests).
+
+## 2026-12-21 — v0.6.0 (Step F1, media kit, stills)
+- `media/` (Python 3.11+; Playwright `==1.66.1` is the only dependency, extra `media`): `common.py` (config, token flattening, static server, browser launch, freeze rules), `shots.py` (screens x sizes at device scale 2 into `portfolio/shots/` and `store/`; fixed viewport, fixed `Date` through `page.clock`, reduced motion, animations off, fonts and images awaited), `card.py` (HTML template + tokens to the share card 1200x630 and the Play feature graphic 1024x500, device scale 1 so the pixels are exact), `sheet.py` (contact sheet of a folder, with names and pixel sizes), `icons.py` (wrapper that runs the app's own drawing script, checks the 1,024 px source, then `@capacitor/assets@4.0.0 generate`; does not replace the drawing script), `hashes.py` (`write` and `check` of `media.lock`, SHA-256 per output, exit 1 on changed, missing or new).
+- `media.toml` schema documented in `media/README.md`; a tiny fixture app, template, tokens and icon script in `media/fixtures/`.
+- `media/test_media.py`: 19 tests with a real Chromium (sizes, destinations, clock freeze across wall-clock time, equal hashes on a second run, exact card pixels, sheet, lock changes, icons wrapper).
+- CI installs `playwright==1.66.1` before the folder tests. Tag `v0.6.0`.
+
+## 2026-12-21 — v0.5.0 (Step C1, verify rule pack)
+- `verify/`: one Playwright Test package (TypeScript; `@playwright/test` 1.66.1 as a peer, `@axe-core/playwright` 4.14.1) with 17 rules in `verify/rules/`, each `check(page, opts)`: overflow, clipped, images, contrast (axe `color-contrast`, incomplete listed as not measured), diagram, motion, measure, small, shots, cover, words, collide, rhythm, targets, hosts, console, print.
+- `verify/config.ts` (site config: base folder, pages, widths, themes, theme switch, thresholds, exemptions from `theme.css` comment lines `@scroll`, `@clamp`, `@min`, `@rhythm`, `@target`); `verify/run.ts` (serves the folder, one load per page and theme, resizes through the widths, reruns the layout rules with every `<details>` open); `verify/reporter.ts` (writes `verify-report.json`, fails a rule that examined nothing).
+- `verify/fixtures/`: a clean page and one fault page per rule; `verify/tests/`: 20 tests (clean page has 0 findings, each fault page only its own rule, a whole run through `dist/`).
+- `verify/dist/`: the sources with types stripped by `verify/build.mjs` (Node's `stripTypeScriptTypes`), because Node does not strip types inside `node_modules`. `package.json` exports `toolkit/verify`.
+- CI: installs Chromium, checks `verify/dist` is current, runs the pack's tests. Tag `v0.5.0` (the brief named `v0.2.0`; `v0.2.0` to `v0.4.0` were taken by steps B1 and E1).
+
+## 2026-12-21 — v0.4.0 (Step E1, narrative)
+- `narrative/ledger.py` (standard library, Python 3.11+): `build --repo <path> --since <commit|none> --out portfolio/ledger.jsonl` reads `docs/CHANGELOG.md`, `docs/BACKLOG.md`, `portfolio/notes.md`, `docs/decisions/*.md` and `git log` after the mark, writing verbatim claim rows (`id`, `text`, `source`, `locator`, `commit`, `kind`, `label`) with idempotent append; `mark --repo <path>` writes `last_read` in `portfolio/case.toml`.
+- `narrative/factgate.py` (standard library, Python 3.11+): `check --ledger <file> --text <file>...` verifies every number (with unit), date, proper name, quoted string and URL against the ledger or `portfolio/facts-allow.txt`, prints `PASS` or `<file>:<line>` failures (exit 1), and warns (without failing) on ledger-backed numbers dropped from a previous version of the text.
+- `narrative/extract.py`: shared pure-stdlib extractors and verbatim sentence splitter.
+- `narrative/test_narrative.py`: 13 unit tests covering ledger extraction, mark updates, added/rounded/moved numbers, allowlist names, unit mismatches, invented dates/quotes/URLs, dropped-number warnings, TOML checking, and CLI entrypoints.
+- `narrative/README.md`, `package.json`, `pyproject.toml`, `README.md`, `docs/NEXT.md` updated for `v0.4.0`.
+
+## 2026-12-21 — Step B2 (workflows)
+- `workflows/paths-ignore.md`: deploy filter block for Pages, APK and AAB workflows, plus the rule and deployable-path lists for Markdown-content sites (`wado-ryu`, `bielsko26`, `learning`).
+- `workflows/full-nightly.yml`: scheduled + `workflow_dispatch` workflow that plans from `.agent/gate.toml`, runs full typecheck/unit tests and a `fail-fast: false` matrix of smoke parts (`gate.py run --full --part <name>` at `GATE_TIER=full`), merges and uploads `.gate/ledger.json`, and opens or updates one GitHub issue named `"Full run failed"` on failure.
+- `workflows/quarantine.md`: quarantine rule requiring a dated entry and two failing runs; skipped in the row gate, always run in the nightly.
+- `workflows/README.md` updated and `workflows/test_workflows.py` added (5 tests).
+
+## 2026-12-21 — v0.3.0 (Step B1, tier rule)
+- `gate.py` runs every step with `GATE_TIER=small` in the row gate and `GATE_TIER=full` in the full run (unit tests too, not only smoke parts). Decision of Pedro, 2026-12-21: one rule for every repo; a loop over seeds or cases uses its small count at `small`; a share check runs only at `full`.
+- New key `unit.slow`: test files not yet on `GATE_TIER`; left out of the row gate, kept in the full run.
+- `gate/README.md` states the rule; `gate/adopt/rstr-measure.md` records the decision; 21 tests.
+
+## 2026-12-21 — v0.2.0 (Step B1)
+- `gate/gate.py` (standard library, Python 3.11+): `plan --base <ref>` prints the plan as JSON (changed files, typecheck, unit command, smoke parts, seed tier, or `nothing` for docs-only); `run --base <ref>` executes it and writes `.gate/ledger.json` (per step: fingerprint, result, seconds; a step green on its fingerprint is skipped); `run --full [--part <name>]` for the nightly run.
+- Config per repo in `.agent/gate.toml`: docs globs, force globs, source and shared globs, `unit.map` for tests that read files by path, smoke part map with a default part, small seed tier, quarantine.
+- `gate/test_gate.py`: 20 tests on fixture git repos (docs-only, one source file, a force file, quarantine, by-path map, uncommitted files, full run, ledger skip and rerun).
+- `gate/adopt/rstr.gate.toml`, `gate/adopt/rstr.patch` (adds `RSTR_SMOKE_N` to rstr's smoke, the config and `.gate/` in `.gitignore`; not applied to rstr), `gate/adopt/rstr-measure.md` (the measured runs).
+- `.gitignore` for `__pycache__/` and `.gate/`. Version 0.2.0: `v0.1.0` was already the A4 skeleton tag.
+
+## 2026-12-21 — v0.1.0 (Step A4)
+- Created initial public skeleton: `gate/`, `verify/`, `narrative/`, `media/`, `tokens/`, `lean/`, `workflows/` (5-line README each).
+- Added `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE` (MIT), `docs/NEXT.md`.
+- Added minimal `package.json` and `pyproject.toml` so pinned-tag installs resolve for both Node and Python.
+- Added `.github/workflows/ci.yml` to validate packaging and run unit tests per folder.

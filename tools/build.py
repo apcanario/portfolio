@@ -1980,8 +1980,9 @@ STYLE_LINK = re.compile(r'<link\b[^>]*rel="stylesheet"[^>]*>', re.I)
 
 
 def only_stylesheet(path):
-    """Hard rule 3: a page links theme.css and nothing else, and carries no CSS of its own. One named exception, the
-    route /systems/: tools/systems.py frame() and tools/switchboard.py held() hold those pages."""
+    """Hard rule 3: a page links theme.css and nothing else, and carries no CSS of its own. Two named exceptions: the route
+    /systems/ (tools/systems.py frame() and tools/switchboard.py held() hold those pages), and the folder of
+    tools/library.py, which the pin's own check holds."""
     text = path.read_text(encoding="utf-8")
     links = STYLE_LINK.findall(text)
     bad = [l for l in links if not re.search(r'href="(?:\./|(?:\.\./)*)theme\.css"', l)]
@@ -2061,6 +2062,10 @@ def build(root=ROOT, out=None):
 
 def main():
     written = build()
+    import library   # build() put tools/ on the path
+    import switchboard
+    if switchboard.conf(load_toml(ROOT / "site.toml"))["on"]:   # row DOCS-HOST: the library's own site, which no page names
+        written.append(library.write(ROOT / "site"))
     for w in written:
         print("built", w.relative_to(ROOT))
 

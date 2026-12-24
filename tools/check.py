@@ -119,6 +119,11 @@ names employers by design. Content folders are never exempt.
                               closed <details> but its summary (a <details> itself is fine: its summary shows), nothing
                               under `hidden`
 
+--site also checks the documentation of the component library (row DOCS-HOST; tools/library.py), when the site has it:
+  site.library                a fault that docs/check.py of the pin finds in its folder. The folds above are not asked there:
+                              its pages are the toolkit's
+  site.hidden                 another file of the site names its address, in a link or in any other text
+
 --site also fails on `site.employer`: site.toml [about] name_employer = true while denylist.txt holds an employer
 entry. /about/ would then name the employer, which the entry forbids outside /cv/, so the deploy would always stop;
 the finding says so in one line. Set name_employer = false, or drop the entry.
@@ -1700,7 +1705,20 @@ def check_site(site, rep=None, denylist=None, root=ROOT, site_toml=None):
         scan_file(p, use, rep, site, html_too=p.suffix.lower() in (".html", ".htm", ".svg", ".xml"), strict=False)
     scan_names(site, terms, rep, site, exempt=cv)
     check_folds(site, rep)
+    check_library(site, rep)
     return rep
+
+
+def check_library(site, rep):
+    """site.library and site.hidden: the documentation of the component library (row DOCS-HOST), when the site has it."""
+    if str(TOOLS) not in sys.path:
+        sys.path.insert(0, str(TOOLS))
+    import library
+    if (site / library.FOLDER).is_dir():
+        for fault in library.faults(site):
+            rep.error(site / library.FOLDER, 1, "site.library", fault, site)
+    for f, line in library.named(site):
+        rep.error(f, line, "site.hidden", f"names {library.FOLDER}/, an address that nothing on the site may name", site)
 
 
 # ---------------------------------------------------------------- the built pages' folds (row R8)
@@ -1794,9 +1812,10 @@ def page_url(site, path):
 
 
 def check_folds(site, rep, pages=None):
-    """site.figures and site.target on every page of a built site (row R8)."""
+    """site.figures and site.target on every page of a built site (row R8), but the library's: check_library() has those."""
+    import library
     site = pathlib.Path(site)
-    files = sorted(site.rglob("*.html"))
+    files = [f for f in sorted(site.rglob("*.html")) if (site / library.FOLDER) not in f.parents]
     trees = {page_url(site, f): (f, tree_of(f)) for f in files}
     for url, (f, root) in trees.items():
         # what is in a <template> is a look of the switchboard, a pinned file (row PF10): its class names are its own

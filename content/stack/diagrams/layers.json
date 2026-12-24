@@ -1,6 +1,6 @@
 {
   "kind": "layers",
-  "caption": "An app, taken apart. On its first day a new app has about 240 lines of code to make its own. The 4,000 or so under them come ready, and most of those are tools that nobody using the app ever sees.",
+  "caption": "An app, taken apart. On its first day the next app will have about 240 lines of code to make its own. The 4,000 or so under them come ready, and most of those are tools that nobody using the app ever sees.",
   "source": "counted in an app that the template made, toolkit dfc03b6, 24 December 2026",
   "groups": [
     {"name": "Its own", "layers": [

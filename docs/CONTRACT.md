@@ -75,7 +75,7 @@ A page that is no project keeps its texts in a folder of `content/` with `page.t
 - `stages`: the line of the work. A stage has `id`, `title`, `does`, `hands` (what it gives to the next) and `tools`; a tool has `name`, `use`, `where`, `why` and, where a source says it, `lost` (what was not chosen, and why), `before` (what stood there first) and `keep` (what it costs to look after). `tools/ridge.py` draws the map over them: a peak for each stage, as high as it has tools. "Every project" in `where` is held by `HAS` in the ledger's script.
 - Each stage, tool, fact, fold and number has a `source`: where it was read. It is on no page.
 - `ledger.jsonl` is required, and the fact gate reads `page.toml` and `diagrams/` against it. For `/stack/` it is written by `docs/plans/stack/ledger.py`: each line word for word from a public repo at a commit that the script names, or measured on it.
-- Pedro's words are `opening` and each `lead`: no agent rewords them. The rest describes, in short lines.
+- Pedro's words are `opening`, each `lead`, and on `/stack/` what Release `does` (from `content/pipeline/`): no agent rewords them. The rest describes, in short lines.
 
 ## The four texts, and Early results (row PF9, 23 Dec 2026)
 

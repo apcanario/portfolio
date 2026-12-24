@@ -64,12 +64,14 @@ def main():
     own = [item(PAGE["opening"], "Your dictation of 24 December 2026, made into text. It waits for your yes.", "The opening")]
     own += [item(x["lead"], "New. From your opening (\u201cwhat I really want to work on\u201d) and from the template. It says \u201cmy next app\u201d, because no app has started from the template yet.",
                  x["title"]) for x in PAGE["part"] if x.get("lead")]
+    own += [item(s["does"], "Your sentence, approved on 23 December 2026 for the pipeline. Here word for word.", s["title"])
+            for x in PAGE["part"] for s in x.get("stages", []) if " I've " in s["does"]]
     rest = [f'<h3>{e(FIGURE["groups"][0]["name"])} and shared: the drawing</h3><ul>{item(FIGURE["caption"], FIGURE["source"])}</ul>']
     for part in PAGE["part"]:
         for s in part.get("stages", []):
             rows = [item(f'{s["does"]} It hands over {s["hands"]}', s["source"], "The stage")]
             for x in s["tools"]:
-                said = " ".join(f"{word}: {x[key]}" for word, key in (("Where", "where"), ("Why", "why"), ("Not chosen", "lost"), ("Before", "before"), ("To keep", "keep")) if x.get(key))
+                said = " ".join(f"{word}: {x[key]}" for word, key in (("Where", "where"), ("Why", "why"), ("Not chosen", "lost"), ("Before", "before"), ("To maintain", "keep")) if x.get(key))
                 rows.append(item(f'{x["use"]} {said}', x["source"], x["name"]))
             rest.append(f'<h3>{e(s["title"])}</h3><ul>{"".join(rows)}</ul>')
         rows = [item(x.get("text") or "Links: " + ", ".join(x["projects"]), x["source"], x.get("label") or x.get("title"))

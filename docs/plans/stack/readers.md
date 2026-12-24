@@ -1,6 +1,6 @@
 # Readers of `/stack/`, 24 December 2026
 
-Five fresh agents that did not build the page and got no brief. They are agents, not people. The first three read the page before the line of the work stood on it, the last two after.
+Six fresh agents that did not build the page and got no brief. They are agents, not people. The first three read the page before the line of the work stood on it, the others after.
 
 ## Two that build software (all texts, with clones of the repos)
 
@@ -35,6 +35,21 @@ Not followed: "383 MB → 11.2 MB" stays, since it says what was removed; the po
 | The number that struck | 145 kB | 145 kB | 145 kB, and 240 lines beside 4,000 |
 | Tone | Does not preach or brag, no job hunt | "notes for other builders" | "someone tidy showing their workshop" |
 
-After the third: "Kept lean" stood twice more under "How it stays lean", and is "Outside code" now; the line under the map says that a tool opens. After the second builder's repairs no reader read the page again.
+## One that leads a product team (the last state but one)
+
+| It found | Repair |
+|---|---|
+| Strategy hands over tasks, and the spec that design needs is not in it | It hands over the spec and the tasks, and design says that it takes them |
+| "The checks and a yes": whose yes? "This is the one human decision, and it is hidden" | Pedro's own sentence on the green light, of 23 December |
+| "On its first day a new app has" reads as a fact, and no app has started so yet | "the next app will have" |
+| "The browser's own buttons" beside "how a button works" | "the shared library" |
+| The line on ram, whose plan was repaired on paper, is the best one, and it was closed | It stands open, under Product strategy |
+| "What falls behind gets found", "nothing more to look after than on the phone", the label "To keep" | Written again |
+
+It said that the page hardly brags. Not followed: Websites, Apps and Desktop as one block, since the order names them as parts. Left open: nothing on the page says how what people think of an app comes back into the line. The sources that this page reads do not say it either.
+
+## After each reader
+
+After the third that does not build software: "Kept lean" stood twice more under "How it stays lean", and is "Outside code" now; the line under the map says that a tool opens. No reader read the page after the last repairs.
 
 Left for Pedro, because the words are his: "tech debt" and "sustainable" (twice) in the opening; the first builder asks which stack is meant by "universal".

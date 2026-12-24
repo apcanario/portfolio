@@ -1,6 +1,7 @@
 # /stack/ (row STACK, 24 December 2026): what the products are made of. The record of a page (docs/CONTRACT.md, "The
 # record of a page"): every number, name and date is held to ledger.jsonl. `source` says where a line comes from and is
-# on no page. In Pedro's voice are `opening` and the `lead` of a part, and nothing else; both wait for his yes.
+# on no page. In Pedro's voice are `opening` and the `lead` of a part, which wait for his yes, and what Release `does`,
+# his sentence of content/pipeline/ (decisions[2]), approved on 23 December 2026 and here word for word.
 title = "Stack"
 summary = "What my websites and apps are made of, what they share, and how it all stays small enough to look after."
 # made from Pedro's dictation of 24 December 2026
@@ -19,7 +20,7 @@ note_source = "tools/ridge.py"
 [[part.stages]]
 id = "ideation"
 title = "Ideation"
-does = "An idea gets said out loud and kept."
+does = "An idea is dictated, mostly on the phone, and kept as a note."
 hands = "a note in plain text, beside everything that was decided before."
 source = "content/brain/case.toml, outcome.use and line"
 
@@ -42,8 +43,8 @@ source = "content/brain/case.toml: line, decisions, changes[0]"
 [[part.stages]]
 id = "strategy"
 title = "Product strategy"
-does = "The idea is researched, cut down and put in order."
-hands = "small tasks, each with a line that says when it's done."
+does = "The idea is researched, cut down and put in order. In ram, a review of the plan found that the app couldn't have heard its user, and that was fixed on paper."
+hands = "the spec, and small tasks that each say when they're done."
 source = "content/pipeline/, approved on 23 December 2026: case.md 2, role.me; toolkit, board/README.md"
 
 [[part.stages.tools]]
@@ -57,8 +58,8 @@ source = "content/pipeline/, approved on 23 December 2026: case.md 2; content/es
 name = "Written spec"
 use = "Says what a product does, in one file that agents read before they build."
 where = "esc, rdr, ram, rlx, grv and RSTR."
-why = "In ram, a review of the plan found that the app couldn't have heard its user. That was fixed on paper."
-source = ".agent/profile.toml of each, paths.spec; content/ram/case.md"
+why = "It carries the product from one chat to the next."
+source = ".agent/profile.toml of each, paths.spec; content/groovebox/case.md"
 
 [[part.stages.tools]]
 name = "Task board"
@@ -72,8 +73,8 @@ source = "toolkit, board/README.md"
 [[part.stages]]
 id = "design"
 title = "Design"
-does = "The look is drawn for each app, over parts that already work."
-hands = "the look as files, with its values and its drawings."
+does = "The spec gets a look, drawn for that app over parts that already work."
+hands = "the look as files, beside the spec and the tasks."
 source = "toolkit, design/README.md; ui/lib/README.md"
 
 [[part.stages.tools]]
@@ -89,7 +90,7 @@ name = "Library"
 use = "Knows how a slider, a sheet or a set of tabs works, with no look of its own."
 where = "esc, rdr and ram use some of its parts."
 why = "Each app draws its own look over the same behaviour."
-lost = "Zag.js, for these basic parts. It keeps a second copy of what an app already knows, and brings a build step to the apps that have none."
+lost = "Zag.js, for these basic parts. It keeps its own record of what is open or chosen, beside the browser's, and brings a build step to the apps that have none."
 keep = "All of its basic parts are 8 kB, compressed into one file."
 source = "toolkit, ui/lib/README.md; docs/plans/2026-12-22-ui-library.md, The base; measured: ui/lib/*.js"
 
@@ -104,8 +105,8 @@ source = "toolkit, ui/lib/README.md; portfolio/notes.md, S2; portfolio, docs/CON
 [[part.stages]]
 id = "development"
 title = "Development"
-does = "Agents build it, and other agents check it."
-hands = "a change with its tests, ready to be looked at."
+does = "Agents take a task and build it, and other agents check it."
+hands = "a change with its tests, waiting for a yes."
 source = "content/pipeline/, approved on 23 December 2026: decisions[2]; toolkit, guard/README.md"
 
 [[part.stages.tools]]
@@ -169,7 +170,7 @@ source = "toolkit, template/README.md; .copier-answers.yml of each: adopt"
 [[part.stages]]
 id = "release"
 title = "Release"
-does = "An app goes online after the checks and a yes."
+does = "It only gets deployed when it looks and feels how it was planned and I've given the green light."
 hands = "something that people can open."
 source = "content/pipeline/, approved on 23 December 2026: decisions[2]; toolkit, release/README.md"
 
@@ -185,7 +186,7 @@ source = "toolkit, gate/README.md"
 name = "Guard"
 use = "Looks for leaked passwords and keys, and flags any change to the shared rules."
 where = "Every project."
-why = "It runs on GitHub, on each change before it goes in."
+why = "It's there for accidents, such as a key left in the code."
 keep = "Three outside programs, each fixed at one version."
 source = "toolkit, guard/README.md, the layers, and What did not run"
 
@@ -222,7 +223,7 @@ source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2, Android; capacitor.c
 [[part.stages]]
 id = "upkeep"
 title = "Upkeep"
-does = "What falls behind gets found."
+does = "A program looks at each project and names what has fallen behind."
 hands = "a new task, back on the board."
 source = "content/pipeline/, approved on 23 December 2026: line; toolkit, guard/README.md, Times"
 
@@ -259,7 +260,7 @@ drawing = "layers"
 
 [[part.facts]]
 label = "In step"
-text = "Every project on this page has the same version of the shared checks."
+text = "On 24 December 2026 every project on this page had the same version of the shared checks."
 source = ".agent/guard.lock of each: toolkit 0.28.1"
 
 [[part]]
@@ -283,7 +284,7 @@ source = "wado-ryu, docs/CHANGELOG.md, 24 December 2026"
 
 [[part.numbers]]
 value = "18 min → 7 min"
-text = "The tests of grv, an instrument, for a change that touches everything, before and after several machines shared the work. That was one run, and no test was dropped."
+text = "The tests of grv, an instrument, for a change that touches everything, before and after several machines shared the work. Measured in one run, with no test dropped."
 source = "groovebox, portfolio/notes.md, 23 December 2026: 412 s"
 
 [[part]]
@@ -311,12 +312,12 @@ title = "Apps"
 
 [[part.facts]]
 label = "Ends as"
-text = "A web app, and for most of them an Android app made from the same files. A new one starts on TypeScript and Vite, with the browser's own buttons and no framework."
+text = "A web app, and for most of them an Android app made from the same files. A new one starts on TypeScript and Vite, with the shared library and no framework."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, part 2"
 
 [[part.facts]]
 label = "Outside code"
-text = "What only one app needs stays in that app, and an outside package goes in only where the work is large."
+text = "What only one app needs stays in that app, and an outside package goes in only for something large, like the sound of grv."
 source = "toolkit, docs/plans/2026-12-23-stacks.md, the start, point 6; engines/README.md, rule 2"
 
 [[part.facts]]
@@ -351,7 +352,7 @@ source = "manifest.webmanifest of rdr and of 4rk4d3"
 
 [[part.facts]]
 label = "Why"
-text = "There's nothing more to look after than on the phone."
+text = "It's the same app, so there is nothing extra to build."
 source = "one deploy for both: rdr, tools/build.mjs; 4rk4d3, README.md"
 
 [[part.facts]]

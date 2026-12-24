@@ -372,7 +372,7 @@ UI = (
     "Scroll",
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
     "CV", "Pages", "From", "Contact", "Employer",
-    "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To keep",   # row STACK: a stage and its tools on /stack/
+    "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To maintain",   # row STACK: a stage and its tools on /stack/
     "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
     "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
 )
@@ -1785,7 +1785,7 @@ def stack_page(site, projects, viz, rec):
         return f'<ul class="among">{"".join(out)}</ul>' if out else ""
 
     def tool(x):
-        said = [(word, inline(x[key])) for word, key in (("Does", "use"), ("Where", "where"), ("Why", "why"), ("Not chosen", "lost"), ("Before", "before"), ("To keep", "keep")) if x.get(key)]
+        said = [(word, inline(x[key])) for word, key in (("Does", "use"), ("Where", "where"), ("Why", "why"), ("Not chosen", "lost"), ("Before", "before"), ("To maintain", "keep")) if x.get(key)]
         return f'<details class="tool"><summary>{esc(x["name"])}</summary>{dl(said, "facts")}</details>'
 
     def stage(x):

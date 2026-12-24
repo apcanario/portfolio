@@ -351,6 +351,7 @@ UI = (
     "/ Portfolio", "Theme",   # the initials before it are computed from site.toml's title (initials())
     # home
     "Fig.", "Terrain. One peak per project. Height from commits, log scale.", "projects.", "Work",
+    "Height: idea 0, release 100.",   # row METHOD-2: the plate of the map of /method/ (tools/route.py)
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "Method", "About", "Location",
     "Education", "Pace", "days.", "Site",   # row S1: the Pace band
     "Outside work",   # row S3: a band of /about/
@@ -1727,6 +1728,12 @@ def method_page(site, projects, viz):
             inner.append(f'<div class="beside">{html_}{beside}</div>' if beside else html_)
         bands.append(f'<section class="band story part" id="{esc(pid)}"><h2 class="say">{title}</h2>'
                      f'{"".join(inner)}</section>')
+
+    sheets = hook("route").sheets(conf["route"]) if conf.get("route") and hook("route") else []
+    if sheets:   # row METHOD-2: one map, a sheet before each part and one after the last
+        if len(sheets) != len(bands) + 1:
+            raise SystemExit(f"site.toml [method] route: {len(sheets)} sheets for {len(bands)} parts; one more than the parts (tools/route.py)")
+        bands = [sheets[0], *(x for pair in zip(bands, sheets[1:]) for x in pair)]
 
     opening = method_item(p, conf["opening"], draw, "site.toml: method.opening") if conf.get("opening") else ""
     links = (links_html(c.get("links", {})) + (f'<li><a href="{root}stack/">Stack</a></li>' if HAS_STACK else "")

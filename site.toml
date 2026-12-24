@@ -161,6 +161,7 @@ confirmed = true
 case = "pipeline"
 moved = ["beliefs/"]
 opening = "case.md 4"
+route = "method"          # the map between the parts (tools/route.py, row METHOD-2); without the line the page has none
 
 [[method.part]]
 id = "with-ai"

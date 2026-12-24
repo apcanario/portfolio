@@ -329,6 +329,21 @@ https://github.com/apcanario/portfolio/tree/restructure/METHOD/docs/plans/method
 You see: a picture of the whole new page, the three notes with their sources, and what went out
 Minutes: 10
 
+### 114-method-2-a-topographic-map-in-four-sheets-betwee · METHOD-2: a topographic map in four sheets between the parts of /method/ (M · needs Pedro)
+
+Row of the restructure run (24 Dec 2026). Pedro, 24 December: "Add a bit of topo illustrations in the method page as separators or something so it's not so boring." What it is and what the directors said: `docs/plans/method-2/README.md`.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: download page.html, open it, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/METHOD-2/docs/plans/method-2
+```
+You see: the page now and before, live, and pictures of both
+Minutes: 5
+
 ### 114-stack-a-page-stack-what-the-products-are-made-of · STACK: a page /stack/, what the products are made of and how they stay lean (M · needs Pedro)
 
 Row of the restructure run (24 Dec 2026). Pedro, 24 December: a page on how the tech stacks work and how they are kept lean, the other side of the coin of the pipeline.

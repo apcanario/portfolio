@@ -203,7 +203,8 @@ def built_site():
 def terrain_pages(pages):
     """The pages that carry a terrain: the home and each case's deep page (PLAN §6; row R3 keeps the brief to its length
     limits, so its terrain is the deep page's). Row S4 (13 Dec 2026): /about/ and /cv/ carry their own
-    (build.page_terrain), /stack/ the map of its stages (row STACK, tools/ridge.py). The briefs and /method/ have none."""
+    (build.page_terrain), /stack/ the map of its stages (row STACK, tools/ridge.py). The briefs have none; the map of
+    /method/ has its own tests (tests/test_route.py)."""
     return {k: v for k, v in pages.items() if (k == "index.html" or (k.startswith("work/") and "/deep/" in k)
             or k in ("about/index.html", "cv/index.html", "stack/index.html")) and 'http-equiv="refresh"' not in v}   # row 113: not an address that moved
 
@@ -408,8 +409,8 @@ class Weight(unittest.TestCase):
 
     def test_terrain_at_most_40_kb_per_page(self):
         pages = built_site()
-        for name in ("method/index.html",):
-            self.assertNotIn('<svg class="topo', pages.get(name, ""), name)
+        # row METHOD-2: /method/ has a map of four sheets, two drawings each; the row's limit is 40 kB more with gzip (tests/test_route.py)
+        self.assertEqual(pages["method/index.html"].count('<svg class="topo topo-route'), 8)
         for name, text in terrain_pages(pages).items():
             terrain = sum(len(m.encode("utf-8")) for m in re.findall(r'<svg class="topo.*?</svg>', text, re.S))
             self.assertGreater(terrain, 0, name)
@@ -517,7 +518,8 @@ class Uses(unittest.TestCase):
                 self.assertEqual(rest.strip(), "", f"{name}: something besides the drawing in a terrain band")
             for hero in re.findall(r'<section class="band hero[^"]*">(.*?)</section>', text, re.S):
                 self.assertNotIn("topo", hero, name)
-            self.assertEqual(text.count('class="terrain"'), 1 if name in terrain_pages({name: text}) else 0, name)
+            sheets = 4 if name == "method/index.html" else 0   # row METHOD-2: the map of /method/, one sheet a band
+            self.assertEqual(text.count('class="terrain"'), sheets or (1 if name in terrain_pages({name: text}) else 0), name)
 
     def test_no_orange_on_orange(self):
         """An orange word or number (.hi, .value, .fig-n, em in a headline) inside .block is covered by the .block

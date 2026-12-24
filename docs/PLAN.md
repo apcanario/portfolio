@@ -118,6 +118,7 @@ The signature. Drawn at build time by `tools/topo.py` as SVG paths, animated by 
 - Case study: the project's own peak, seeded by its id, as a full-width band of the deep page, set between the contents and the story (as built since R3; rows X11 and X32 changed this line on 29 Nov 2026). It is not behind the hero: the hero carries the name, the summary and the stats, and lines never sit under text. The brief has no terrain: it is a measured sheet with a height budget (§7), and a band would take a cell's height from the result and the role. The home terrain is the one that carries the peaks and their labels.
 - Motion, Pedro's rule from Academy (21 Nov 2026): the core stays fixed and each line moves away from the core in proportion to its distance from it, slowly, there and back. The whole drawing never pulses or zooms.
 - Academy's `kit/viz.py` already draws seeded contours (`contours` in `HOME_KINDS`); `tools/topo.py` starts from that code.
+- `/method/` (row METHOD-2, 24 Dec 2026): one terrain in four sheets between the parts (`tools/route.py`; `site.toml` `[method]` `route` turns it on). A contour and the route leave a sheet where they enter the next. Heights are true to the drawn ground, idea 0 to release 100. The route goes with the scroll (CSS view timelines) and nothing runs while the page is still.
 - Lines sit behind text at low contrast and never under body text. With reduced motion the terrain is still. No canvas, no script, no WebGL.
 
 ## 7. Pages
@@ -167,6 +168,7 @@ The totals on the home are computed from the projects' data. No page of the site
     tools/sheet.py          the brief's sheet measured: cell order, first screen, cell heights, blank areas
     tools/viz.py            diagram kinds
     tools/topo.py           terrain generator
+    tools/route.py          one terrain cut into sheets with a route on it: the map of /method/ (row METHOD-2)
     tests/                  unit tests for build, check, viz, topo
     .github/workflows/site.yml   fetch, check, build, verify, deploy, in one run
     docs/                   PLAN, CONTRACT, BACKLOG, CHANGELOG, RUN

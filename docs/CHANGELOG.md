@@ -1,5 +1,11 @@
 # Portfolio: changelog
 
+## 2026-12-24 · Row DOCS-HOST: the finger test waits until the page stands still (branch `restructure/DOCS-HOST`)
+
+- Models: one Claude worker session of the restructure run, unattended.
+- The run after the merge was red on one test, `test_a_finger_scrolls_the_page_beside_an_instrument_and_plays_on_it` ("206 != 0 : handpan"). The page was right: the test measured the field while the page still ran out from the swipe before, so the finger landed beside the field. Seen again here in 1 of 12 runs with the old order, in 0 of 8 with the new one.
+- Changed: the test waits before it brings a tile to the middle and before it measures. What it asks is the same.
+
 ## 2026-12-24 · Row DOCS-HOST: the library's documentation at `systems/library/`, and 13 instruments on `/systems/` (branch `restructure/DOCS-HOST`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reader of the hidden folder.

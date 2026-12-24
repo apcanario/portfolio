@@ -19,6 +19,7 @@
 - The ledger reads the newest `main` of each repo. Its script now also asks that `random.js` is one file in all apps that take it, that four apps build with Vite, and that `fnt` keeps each "every project".
 - Not changed: "In my next app, the orange part is what I'll work on", which is Pedro's.
 - `fnt` has no page here, so its name links nothing.
+- The rule pack's limit for a page is 90 s now (`verify.config.ts`): the run after the merge of `/stack/` was red because the test of that page passed 30 s, with no finding. Measured here on the page alone: 15.6 s, of which the contrast rule takes 10.4 (`/method/` 11.4 and 7.8, About 6.0 and 3.5). Nothing waits for an animation. A phone does not feel it: with the processor six times slower the first paint comes after 224 ms (`/method/` 252, About 276), and a scroll keeps 60 frames a second. No check, page or width is out.
 
 ## 2026-12-24 · Row 114, STACK: a new page `/stack/`, what the products are made of (branch `restructure/STACK`)
 

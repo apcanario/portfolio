@@ -82,7 +82,7 @@ class Map(unittest.TestCase):
             f, tops = route.ground(SPEC[kind])
             k = route.topo.LABEL_K[cls]
             for i, sheet in enumerate(SHEETS):
-                got = re.findall(r'<g transform="translate\(([-\d.]+) ([-\d.]+)\)"><g class="lab"><rect[^>]*/><text class="m">(\d+)</text>', drawing(sheet, cls))
+                got = re.findall(r'<g transform="translate\(([-\d.]+) ([-\d.]+)\)"><g class="lab"><rect[^>]*/><text class="m" x="0" y="0">(\d+)</text>', drawing(sheet, cls))
                 self.assertTrue(got or i == 0, (kind, i))   # the first sheet has the 0 of the route
                 for x, y, said in got:
                     w = route.topo._text_w(said, route.topo.TRACK) * k

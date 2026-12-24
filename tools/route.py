@@ -127,7 +127,7 @@ def _label(text, x, y, k, cls=""):
     n = topo._c
     box = (x - topo.KNOCK * k, y - (topo.CAP + topo.KNOCK) * k, x + (w + topo.KNOCK) * k, y + topo.KNOCK * k)
     svg = (f'<g transform="translate({n(x)} {n(y)})"><g class="lab"><rect class="kb" x="{-topo.KNOCK}" y="{n(-topo.CAP - topo.KNOCK)}" '
-           f'width="{n(w + 2 * topo.KNOCK)}" height="{n(topo.CAP + 2 * topo.KNOCK)}"/><text{cls}>{html.escape(text)}</text></g></g>')
+           f'width="{n(w + 2 * topo.KNOCK)}" height="{n(topo.CAP + 2 * topo.KNOCK)}"/><text{cls} x="0" y="0">{html.escape(text)}</text></g></g>')
     return box, svg
 
 
@@ -138,7 +138,7 @@ def _plate(text, x, y, k):
     n = topo._c
     box = (x - pad * k, y - (topo.CAP + pad) * k, x + (w + pad) * k, y + pad * k)
     return box, (f'<g transform="translate({n(x)} {n(y)})"><g class="lab"><rect class="vb" x="{-pad}" y="{n(-topo.CAP - pad)}" '
-                 f'width="{n(w + 2 * pad)}" height="{n(topo.CAP + 2 * pad)}"/><text class="v">{text}</text></g></g>')
+                 f'width="{n(w + 2 * pad)}" height="{n(topo.CAP + 2 * pad)}"/><text class="v" x="0" y="0">{text}</text></g></g>')
 
 
 def _ticks(ring, every, size, free):

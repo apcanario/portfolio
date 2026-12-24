@@ -1,33 +1,34 @@
 # The second brain: the system, not the app. First written 12 Dec 2026 as "rcl" (row P1); rewritten the same day on
 # Pedro's word: "The app is just one way to surface the system. The system IS the project." Local content: its repos
 # are private (sources.toml, `local = true`). Where each fact was read: docs/archive/2026-12-12-brain-case-sources.md.
+# `why`, `line`, `result`, `me` and `next` are Pedro's, approved word for word (row PF9b, 24 Dec 2026): change none without his yes.
 # `why` is the passage of docs/NARRATIVE.md, byte for byte; `[outcome].use` was written by a chat on Pedro's word, from his statements.
 # The three app shots are the demo: invented people, chats and notes. The two text shots are lines of the repo itself.
 id = "brain"
 name = "Second brain"
 kind = "System"
 accent = "coral"
-line = "A second brain built as a system of repos, architected by a UX designer: a hub of plain text that knows me, a separate archive for the heavy data, every project in its own repo under shared rules."
-why = "For a while now I've been gathering this database of myself, on purpose: a second brain I could hand some of my secondary executive function to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it; I fed it the answers."
+line = "One second brain that coordinates my memory and all of my projects and processes. It's all plain text, so I can plug any AI into it."
+why = "For a while now I've been gathering this database of myself, on purpose: a second brain I could hand the remembering to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it and I fed it the answers."
 summary = "A system of repos that lets any AI know me, find the right project and keep the files current."
 status = "building"
 lead_figure = "architecture"   # the architecture shows open in How it was built; the build loop folds under it (row P2)
 private = true              # its repos are private; no public address (docs/CONTRACT.md, row P1)
 started = 2026-09-28
-updated = 2026-12-12
+updated = 2026-12-24
 
 [links]
 
 [role]
-me = "The architecture. I'm a designer by trade; I decided what lives where, what an agent reads first and the rules every repo shares."
+me = "I designed how it all fits together, so that any AI knows where things live and what to read first, and every project follows the same rules."
 ai = "Claude: one chat to plan the six steps, a new chat for each step, long chats for the consistency review, the people registry, the index and the surfaces."
 stack = "A repo of Markdown and CSV, Python scripts (standard library), a SQLite full-text index in a separate data repo, a weekly scheduled refresh. Surfaces: a command, a map page, an Android app."
 
 [outcome]
-result = "I delegate the remembering. Any AI I plug in knows who I am, where each project lives and what I decided, and keeps the files current without being asked."
+result = "Everything I'd otherwise have to remember sits in one place, from my journal and my training to the notes on all of my projects. When I ask for something, the AI knows which project I mean and where I left off, so I can delegate the remembering."
 use = "Mostly from my phone. I say what I need, a journal entry, an update to one of the apps, a post for my brand, and it knows which repo to open and where I left off. When someone asks where I was, or what I know about a project, and I don't remember, I ask it."   # written 12 Dec 2026 in the Personal Assistant chat on Pedro's word ("I told you to do it"), from his own statements of 11 and 12 Dec; his to change
 learned = "The knowledge was never the gap; the architecture was. I'm a UX designer and I steered every decision of it. What I don't know, I put in the time and learn, and I don't let go until it works."
-next = "A week of real questions, from the phone and from a chat. Then the points that still wait for my answer."
+next = "My second brain feeds the pipeline, and the pipeline keeps my projects in check. What I want next is to upgrade it once and have all of them receive the update without any major incidents."
 
 [[stats]]
 value = "666,260"
@@ -40,9 +41,9 @@ label = "days with a page of their own"
 source = "days/days.json of the hub, counted 2026-12-12"
 
 [[stats]]
-value = "26"
+value = "27"
 label = "repos mapped: I name the task, the AI finds the repo"
-source = "projects/00-index.md of the hub: all 26 repos are in the index; system/router.md"
+source = "projects/00-index.md of the hub: 27 repos, counted 2026-12-23; system/router.md"
 
 [[stats]]
 value = "15/15"
@@ -78,8 +79,8 @@ title = "It looked right and didn't answer."
 text = "By December the repo looked like a second brain and still couldn't tell me where I'd been on a given day. So I named the two questions it had to answer, and 15 with known answers became the test of every step after."
 
 [[changes]]
-title = "The files disagreed with each other."
-text = "A check found single facts with several values across the files, my job title in three forms. The rule became: my newest dated statement wins, the agent corrects the other places, and each decision is one line in a file."
+title = "One answer for every fact."
+text = "With everything in one place, I could check the files against each other. Some facts had several values, my job title among them. Now my newest dated statement wins, the agent corrects the other places, and each decision is one line in a file."
 
 [method]
 started_as = "A knowledge base I had been feeding on purpose"

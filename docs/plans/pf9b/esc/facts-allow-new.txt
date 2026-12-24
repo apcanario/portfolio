@@ -1,0 +1,9 @@
+# New lines for portfolio/facts-allow.txt, row PF9b, 24 Dec 2026. Needed when the folder has its ledger; with no ledger the check does not read them.
+# `kind`, a word of the page before this row.
+Soundscape
+# [role].stack, on no page: AGENTS.md and README.md say APK and Android.
+Android APK
+# A shot's caption: "Nature sounds in any mix".
+Nature
+# The day the loop's source was read again.
+24 Dec 2026

@@ -1,0 +1,3 @@
+# New lines for portfolio/facts-allow.txt, row PF9b, 24 Dec 2026. Needed when the folder has its ledger; with no ledger the check does not read them.
+# "with AI I built the app", in [role].me, approved by Pedro: the check reads "AI I" as one name.
+AI I

@@ -1,3 +1,4 @@
+# Texts of row PF9b of apcanario/portfolio, 24 Dec 2026: Pedro approved `why`, `[role].me`, `[outcome].learned` and the lines named there word for word.
 # Row T3d of apcanario/portfolio (11 Dec 2026): the new shape of portfolio/docs/CONTRACT.md, to portfolio/docs/TONE.md.
 # `why` is the passage of portfolio/docs/NARRATIVE.md and `[outcome].use` is Pedro's own line (11 Dec 2026): no chat rewords either.
 # The folder as it stood before is docs/archive/2026-12-11-portfolio-before-t3d/.
@@ -7,34 +8,34 @@ kind = "School"
 accent = "teal"
 line = "A school with one student, built around what I want to know and what I am missing."
 why = "Most of what I want to learn isn't sold as a course in the shape I need. I don't know these subjects yet, which is the point, so I set the questions and the sourcing rules, and AI drafts and checks each unit."
-summary = "Nine finished courses in six areas, each unit sourced and checked to my rules."
+summary = "Nine finished courses in six areas, each unit sourced to my rules."
 status = "live"
 started = 2026-10-28
-updated = 2026-12-12
+updated = 2026-12-24
 
 [links]
 live = "https://apcanario.github.io/academy/"
 
 [role]
-me = "Curriculum owner, product owner and the reader. I choose the subjects, approve each syllabus, set the rules, and veto."
+me = "I choose what I want to learn and set the rules that AI has to follow when it writes. I have the last word on every course, and then I'm the student who sits down and reads it."
 ai = "One model designs courses. A cheaper one runs each session. Fresh agents write, check, correct and file each unit."
 stack = "Markdown units in a repo, a Python builder, one theme file. Published as a static site on every change."
 
 [outcome]
-result = "Nine finished courses on my phone, 252 units. Each unit ends in something I can use, and each claim has a source I can open."
+result = "Nine finished courses on my phone and four more begun, 269 units written. Each unit ends in something I can use, and gives its sources."
 use = "I make courses for the things I want to learn, with the emphasis on the topics I care about, because sometimes there isn't a course for that. It follows my interests and the way I learn, and it lets me track what I'm learning, how and why."
-learned = "A model will write a lesson on anything, and invent the citation too. A checker that never saw the unit written catches that. Whether the thing was worth building is still my call."
-next = "Four more courses are designed and wait their turn: supply chain planning, AI in supply chain execution, an athlete's career, and Egypt."
+learned = "AI will write a lesson on anything, and it can put a real source next to something that source never says. That's hard to spot when I'm still learning the subject, so an agent that didn't write the unit checks it for me."
+next = "First, 17 units of the four new history courses get shorter. Then those four continue. Three more are designed and not begun."
 
 [[stats]]
-value = "252"
-label = "sourced units and reports written and checked"
-source = "unit files with a `code:` front matter under courses/, counted 11 Dec 2026 at 45a3491 (Greece 78, Rome 79, Brand + AI 22, UX 15, Personal Brand 12, Building with AI 13, Sport Psychology 13, Supply Chain Execution 20); the build's own summary line gives the same counts"
+value = "269"
+label = "sourced units and reports written"
+source = "unit files with a `code:` front matter under courses/, counted 24 Dec 2026 at 6a7ace97 (Greece 78, Rome 79, Brand + AI 22, UX 15, Personal Brand 12, Building with AI 13, Sport Psychology 13, Supply Chain Execution 20, Egypt 4, Persia 5, Norse 4, Celts 4)"
 
 [[stats]]
-value = "13"
-label = "courses designed, 9 of them finished"
-source = "catalog.toml course_order (12 folders; brand-ai holds courses A and B); the build summary of 11 Dec 2026: nine complete, Egypt, Athlete's Career, Supply Chain Planning and AI in Supply Chain Execution at 0 units"
+value = "16"
+label = "courses: 9 finished, 4 begun, 3 not begun"
+source = "catalog.toml course_order (15 folders; brand-ai holds courses A and B) and docs/NEXT.md, read 24 Dec 2026 at 6a7ace97"
 
 [[stats]]
 value = "6"
@@ -44,7 +45,7 @@ source = "catalog.toml, tracks"
 [[stats]]
 value = "37"
 label = "re-checks scheduled for units whose facts will age"
-source = "docs/courses-index.md, Staleness checks due: 37 unit rows at 45a3491, the first due 28 Apr 2027"
+source = "docs/courses-index.md, Staleness checks due: 37 unit rows at 6a7ace97, counted 24 Dec 2026"
 
 [[decisions]]
 title = "One site, one method, one standard."
@@ -54,7 +55,7 @@ text = "By late October I had two course projects with different rules, and they
 [[decisions]]
 title = "A checker that never saw it written."
 key = true
-text = "No unit is filed until a fresh agent has checked every cited claim against its source. A measurement set the rule: the first audit of one course failed 23 of 91 sampled claims. I extended the check to every unit that day."
+text = "No unit is filed until a fresh agent has checked every cited claim against its source. The rule came out of the first audit of one course, and I extended the check to every new unit that day."
 
 [[decisions]]
 title = "Split the models by cost."
@@ -64,19 +65,19 @@ text = "The most capable model designs a course and writes none of it. A cheaper
 [[decisions]]
 title = "Veto, not approve."
 key = false
-text = "Proposals are listed and worked in the next session unless I remove them. My approval was the bottleneck. A veto keeps the control and removes the wait."
+text = "Proposals are listed and worked in the next session unless I remove them. My approval was the bottleneck. A veto keeps the control and removes the wait. Since 22 December each change also needs my yes before it goes live."
 
 [[changes]]
 title = "A page that passed every check and failed on sight."
-text = "A new home page, a bookshelf with one spine per unit, went through two rounds of independent checkers and shipped. I rejected it from a screenshot. It was rebuilt as the contour map that is live now."
+text = "A new home page, a bookshelf with one spine per unit, went through six checkers and shipped. On a phone it was such a long scroll that I rejected it the same day. It was rebuilt as the contour map that is live now."
 
 [[changes]]
 title = "From a private tool to public courses."
-text = "The first courses were written for me. Once they worked I had them rebuilt as public versions, then designed new ones for readers I know: coaches of young athletes, and product teams in supply chain software."
+text = "The first courses were written for me. I had the brand and AI courses rebuilt as public versions in November, then new ones made for readers I know: coaches of young athletes, and product teams in supply chain software."
 
 [[changes]]
 title = "A course became a folder."
-text = "I stopped all unit writing for a refactoring, so that adding a course would edit no code. Four courses have been registered since without touching the builder."
+text = "I stopped all unit writing for a refactoring, so that adding a course would edit no code. Seven courses have been registered since without touching the builder."
 
 [shows]
 strategy = "Merged two diverging efforts into one platform in a day, then turned a private tool into public courses for audiences I know."
@@ -84,14 +85,14 @@ product = "Defined the reader, the unit and the standard, and every unit ends in
 design = "One theme, figures drawn from data, layouts checked on phone, tablet and desktop, and a shipped page rejected on taste."
 ai = "A written method, a sourcing standard and independent checks, with rules changed on measured results."
 planning = "Architecture decisions made before they hurt: a course as a folder, content that outlives the site."
-delivery = "Nine courses finished and four more designed in six weeks, each change published twice and logged."
+delivery = "Nine courses finished, four more begun and three designed since October, with every change logged."
 
 [method]
 started_as = "Two efforts with conflicting rules"
 first_working = "The same day"
 biggest_cut = "Audits on the most expensive model"
 memory = "Method, sourcing standard, backlog, changelog, index"
-review = "A fresh check on every unit"
+review = "A fresh check on every new unit"
 judge = "Index, layout and publish checks"
 my_test = "By reading"
 

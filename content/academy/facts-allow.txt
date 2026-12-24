@@ -1,0 +1,11 @@
+# New lines for portfolio/facts-allow.txt, row PF9b, 24 Dec 2026. Needed when the folder has its ledger; with no ledger the check does not read them.
+# `kind`, a word of the page before this row.
+School
+# [role].stack, on no page: the builder is kit/build.py.
+Python
+# "By late October I had two course projects": the check reads the month and the "I" as one name.
+October I
+# The role in diagrams/loop.json that is him.
+Me
+# The day the loop's source and the counts were read again.
+24 Dec 2026

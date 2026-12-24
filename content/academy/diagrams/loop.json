@@ -1,11 +1,11 @@
 {
   "kind": "loop",
   "caption": "How one unit is written. The session chat never opens a unit.",
-  "source": "docs/method.md §4 (One chat per unit, Models) and §5, read 27 Nov 2026 and again at 45a3491 on 11 Dec 2026",
+  "source": "docs/method.md §4 (One chat per unit, Models) and §5, and §10, read at 6a7ace97 on 24 Dec 2026",
   "roles": [
     {
       "who": "Me",
-      "job": "Choose the subject, approve the syllabus, veto"
+      "job": "Choose the subject, decide or veto what goes in the syllabus, merge"
     },
     {
       "who": "Design chat",
@@ -25,7 +25,7 @@
     },
     {
       "who": "Applier and filer",
-      "job": "Exact replacements, then the vault, the index, the site"
+      "job": "Exact replacements, then the vault, the index and a pull request; the site after the merge"
     },
     {
       "who": "Scripts",

@@ -1,5 +1,17 @@
 # Portfolio: changelog
 
+## 2026-12-25 · Row SITE-REPAIR: `/systems/wado-ryu/` is back, and a refused token file no longer takes a page away (branch `restructure/SITE-REPAIR`)
+
+- Models: one Claude worker session of the restructure run, unattended.
+- Order: two tests were red after the merge of DOCS-PIN.
+- The line of Systems was longer than 75 characters at 768 px. The placeholder is shorter, as given: "One list of components, live in lots of different looks." (`site.toml`, `[switchboard].line`; Pedro writes his own, row 117). The entry of DOCS-PIN below quotes the new one.
+- `/systems/wado-ryu/` was a 404: the new snapshot brought a token file with three names in two tiers, which the token tools refuse. The pinned tools equal the toolkit's newest, so the file is wrong and not the pin. The cause, and the exact change for wado-ryu and for the toolkit: `docs/plans/site-repair/README.md`.
+- Built: `tools/fetch.py` asks the pinned token tools before it replaces a token file. When they refuse the new one, the last good one stays, `facts.json` names its commit (`tokens_from`), the page links that commit, the rest of the folder comes in, and the source counts as failed, so the run is marked. That is rule 5 of `README.md`, for this file too.
+- The snapshot of wado-ryu was made again with it, from the same commit `4b7f214`: the token file is that of `f4c5783`, so the page shows the colours before 24 December until wado-ryu is repaired. The run of `site.yml` stays marked failed until then.
+- Rejected: a newer pin (it is the same); a reader here that puts the three names in one tier (then the site accepts what the toolkit refuses, and a test would have to say so); keeping the whole old folder (its new text is good).
+- Tests: none changed. New: a refused file leaves the good one, with and without a project folder, on two runs; a good one replaces it; a refused one with none before it stops nothing; the page links the file that it shows.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack.
+- Not checked: the address on the live site (it comes with the merge); a real phone; WebKit and Firefox.
 ## 2026-12-25 · Row DOCS-PIN: the newest version of the component library (branch `restructure/DOCS-PIN`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reviewer of the built pages.
@@ -8,7 +20,7 @@
 - `board.js` is two files, `board.js` and `played.js`: in one file the first view was 210 kB, over the limit of 150 kB, which stays. The first view is 112 kB now (125 kB before); the second file is 102 kB and comes with the first thing that a person does. Rejected: a higher limit; a timer that brings the file by itself.
 - The scripts that a page runs go out without comment lines, those of the documentation too; what a person copies from it keeps them.
 - The points of the older list, one by one, with the reason for each that stays open: `docs/plans/docs-pin/README.md`. What belongs to the library: `docs/plans/docs-pin/toolkit.md`.
-- Two sentences are placeholders in Pedro's voice, because the old ones were no longer true with these parts and looks: "Shows the parts live on one page, so I can just switch the look and see them change." (`content/stack/page.toml`) and "One list of components, live in lots of different looks, and you can just switch between them." (`site.toml`, `[switchboard].line`). He asked for a proposal for now and writes his own later (row 117). No other sentence of the site was written or changed. The new words on `/systems/` are the names of parts and the examples of the library.
+- Two sentences are placeholders in Pedro's voice, because the old ones were no longer true with these parts and looks: "Shows the parts live on one page, so I can just switch the look and see them change." (`content/stack/page.toml`) and "One list of components, live in lots of different looks." (`site.toml`, `[switchboard].line`). He asked for a proposal for now and writes his own later (row 117). No other sentence of the site was written or changed. The new words on `/systems/` are the names of parts and the examples of the library.
 - Tests changed, each said here: `test_switchboard` counts two groups on a page and names each cell; it looks for a busy switch in the switches alone, since a button of "Form" is busy for ever; it names the site's switch of the sound by its place, since the film has one with the same id in its own shadow root; it scrolls to the instruments before it swipes, for their file comes then; it knows which of the new instruments takes a finger on the whole tile. The check of the places looks at the tiles of "Form" too. New: the two files are the whole board; a press before the second file is kept; the seed at seven widths; the scripts of the documentation.
 - The reviewer: 13 findings, no failed load, no error in the console, no sideways scroll of the page, in 15 looks, light and dark. One was the site's, and older than this row: on a dark device the still page of a look had a dark frame round light parts. Repaired: the frame has the mode of the tiles, with a test. The others belong to the library and are in `toolkit.md`.
 - Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack (84 pages by theme).

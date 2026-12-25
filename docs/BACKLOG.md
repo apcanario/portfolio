@@ -376,19 +376,25 @@ https://apcanario.github.io/portfolio/systems/
 You see: the parts, the group Form and the instruments; tube is new, scifi, rstr and fantasy are drawn again; rstr has New seed at the top
 Minutes: 10
 
+### 118-site-repair-a-refused-token-file-must-not-take-a · SITE-REPAIR: a refused token file must not take a page away (S · waits for wado-ryu: belt-white, belt-red-ink and neutral-gray stand in one tier of design/tokens.json)
+
+On 25 December 2026 a snapshot of wado-ryu with a token file that the token tools refuse was pushed and deployed with a warning only, and /systems/wado-ryu/ was a 404.
+
+What would have stopped it: tools/fetch.py asks the pinned token tools before it replaces a good token file, as it asks check.py before it replaces a folder. Built in row SITE-REPAIR, with tests. The other half is in the toolkit: its check.mjs, which wado-ryu runs, does not know the rule that a name stands in one tier. Both changes for the other repos, word for word: docs/plans/site-repair/README.md.
+
 ### 119-home-hub-the-home-as-chapters-and-work · HOME-HUB: the home as chapters, and /work/ (M · needs Pedro)
 
-The home shows a number and the thing it leads to. All projects are on `/work/`. Built on branch `restructure/HOME-HUB`.
+The home shows a number and the thing it leads to. All projects are on `/work/`. Pedro said yes to the built page on 25 December 2026, with the process above the projects. What is open is its words.
 
 #### For Pedro
 Device: phone
 App: Chrome
-Button: open the picture, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
+Button: open the page, then reply in a new chat on apcanario/portfolio: yes, or your own words
 Paste:
 ```
-https://github.com/apcanario/portfolio/tree/restructure/HOME-HUB/docs/plans/home-hub/second
+https://apcanario.github.io/portfolio/work/
 ```
-You see: the home on a phone, with the process first and with the projects first
+You see: Work in the menu, and the groups System, Suite and More work; the way there from the home is called All projects
 Minutes: 5
 
 ## Ready

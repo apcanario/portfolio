@@ -5,25 +5,25 @@ size: M
 state: waiting
 blocked_by: []
 touches: tools/, design/lead.css, site.toml, tests/, docs/plans/home-hub/
-needs_pedro: Is the built home right, with the process above the projects? And the words All projects, System, More work?
+needs_pedro: Are the words Work, All projects, System and More work right? And may "6 apps built in 30 days" lead to a page with ten projects?
 place: phone
 model:
-done_when: Pedro has looked at the built home and /work/, and the pull request is merged on his word
+done_when: Pedro has said yes to the four words or written his own, and has decided on the 6 apps
 claim:
 closed:
 ---
 
 # HOME-HUB: the home as chapters, and /work/
 
-The home shows a number and the thing it leads to. All projects are on `/work/`. Built on branch `restructure/HOME-HUB`.
+The home shows a number and the thing it leads to. All projects are on `/work/`. Pedro said yes to the built page on 25 December 2026, with the process above the projects. What is open is its words.
 
 ## For Pedro
 Device: phone
 App: Chrome
-Button: open the picture, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
+Button: open the page, then reply in a new chat on apcanario/portfolio: yes, or your own words
 Paste:
 ```
-https://github.com/apcanario/portfolio/tree/restructure/HOME-HUB/docs/plans/home-hub/second
+https://apcanario.github.io/portfolio/work/
 ```
-You see: the home on a phone, with the process first and with the projects first
+You see: Work in the menu, and the groups System, Suite and More work; the way there from the home is called All projects
 Minutes: 5

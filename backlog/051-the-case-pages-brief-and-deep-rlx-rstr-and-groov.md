@@ -2,7 +2,7 @@
 id: 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov
 type: code
 size: S
-state: waiting
+state: done
 blocked_by: []
 touches:
 needs_pedro: Are the brief and deep pages of rlx, rstr and groovebox right? Ok, or what is wrong.
@@ -10,6 +10,7 @@ place:
 model:
 done_when: Pedro has replied and the reply is recorded in this item
 claim:
+closed: 2026-12-25
 ---
 
 # The case pages (brief and deep, rlx, rstr and groovebox first)
@@ -30,3 +31,6 @@ https://apcanario.github.io/portfolio/work/groovebox/
 ```
 You see: a short page for each project, with a Deep dive tab
 Minutes: 15
+
+## Answer
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do the project pages in your portfolio look right?" "They are fine".

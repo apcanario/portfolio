@@ -639,6 +639,15 @@ def bio_html(a, cls=""):
     return '<div class="bio-text">' + "".join(f"<p{mark}>{inline(p)}</p>" for p in ps) + "</div>"
 
 
+def contact_links(url, contact):
+    """The ways to reach him, one list: LinkedIn, then the mail address of site.toml [about].contact (/about/, /cv/, the home's About)."""
+    ways = [(url, re.sub(r"^https://(www.)?", "", url))] if url.startswith("https://") else []
+    if contact.strip():
+        ways.append((f"mailto:{contact.strip()}", contact.strip()))
+    lis = "".join(f'<li><a href="{esc(to)}">{esc(word)}</a></li>' for to, word in ways)
+    return f'<ul class="links">{lis}</ul>' if lis else ""
+
+
 def about_html(site):
     a = site.get("about", {})
     if not a:
@@ -646,12 +655,7 @@ def about_html(site):
     url = a.get("linkedin", "")
     rows = [("Location", esc(a.get("location", ""))), ("Education", esc(a.get("education", "")))]
     meta = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v)
-    link = (f'<ul class="links"><li><a href="{esc(url)}">{esc(re.sub(r"^https://(www.)?", "", url))}</a></li></ul>'
-            if url.startswith("https://") else "")
-    contact = a.get("contact", "")
-    if contact:
-        link = link.replace("</ul>", f'<li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>') \
-            if link else f'<ul class="links"><li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>'
+    link = contact_links(url, a.get("contact", ""))
     return ('<section class="band" id="about"><h2>About</h2>'
             f'<p class="headline">{keep_short(inline(a.get("headline", "")))}</p>{bio_html(a)}'
             f'<dl>{meta}</dl>{link}</section>')
@@ -1982,12 +1986,7 @@ def about_page(site, projects, cv, has_systems=False):
     facts = [("Location", esc(a.get("location", ""))), ("Education", inline(a.get("education", "")))]
     if a.get("name_employer"):
         facts.append(("Employer", esc(employer(cv))))
-    contact = a.get("contact", "").strip()
-    if contact:
-        facts.append(("Contact", f'<a href="mailto:{esc(contact)}">{esc(contact)}</a>'))
-    url = a.get("linkedin", "")
-    links = (f'<ul class="links"><li><a href="{esc(url)}">{esc(re.sub(r"^https://(www.)?", "", url))}</a></li></ul>'
-             if url.startswith("https://") else "")
+    links = contact_links(a.get("linkedin", ""), a.get("contact", ""))
     repos = ""
     if a.get("link_repos"):
         items = [(p, p["facts"].get("repo", "")) for p in projects]
@@ -2037,10 +2036,7 @@ def span_of(a, b):
 
 def cv_page(site, cv, projects):
     root = "../"
-    url = cv.get("linkedin", "")
-    facts = dl([("Location", esc(cv.get("location", "")))])
-    if url.startswith("https://"):
-        facts += f'<ul class="links"><li><a href="{esc(url)}">{esc(re.sub(r"^https://(www.)?", "", url))}</a></li></ul>'
+    facts = dl([("Location", esc(cv.get("location", "")))]) + contact_links(cv.get("linkedin", ""), site.get("about", {}).get("contact", ""))
     roles = "".join(
         f'<li>{span_of(r.get("from", ""), r.get("to", ""))}<div><h3>{inline(r.get("title", ""))}</h3>'
         f'<p class="org">{inline(r.get("company", ""))}</p>'

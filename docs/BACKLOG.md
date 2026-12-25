@@ -113,135 +113,6 @@ Section: Queue › Bundle 4 · rstr feeds itself (worked 29 Nov 2026; pushed to 
 
 Section: Queue › Bundle 5 · groovebox feeds itself (worked 29 Nov 2026 on Pedro's word; pushed to `apcanario/groovebox` as 96e890d)
 
-### 050-look-now-at-the-pages-this-bundle-does-not-rebui · Look now at the pages this bundle does not rebuild (S · needs Pedro)
-
-Look now at the pages this bundle does not rebuild: home, method, about, CV, on the phone. One line per page, "ok" or what is wrong. Closes F2, M1 and C1.
-
-Section: Only Pedro
-
-#### For Pedro
-Device: phone
-App: Chrome, then the Claude app
-Button: open each link, then send one line for each page to a new chat on apcanario/portfolio
-Paste:
-```
-https://apcanario.github.io/portfolio/
-https://apcanario.github.io/portfolio/method/
-https://apcanario.github.io/portfolio/about/
-https://apcanario.github.io/portfolio/cv/
-```
-You see: the four pages of the live site
-Minutes: 10
-
-### 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov · The case pages (brief and deep, rlx, rstr and groovebox first) (S · needs Pedro)
-
-The case pages (brief and deep, rlx, rstr and groovebox first) are looked at once, after Bundle 3, from the screenshots it sends. Closes R2 and R5 to R9. Looking at today's briefs again closes nothing: R3 and R4 are superseded.
-
-Section: Only Pedro
-
-#### For Pedro
-Device: phone
-App: Chrome, then the Claude app
-Button: open each link (the deep page has its own tab), then reply in a new chat on apcanario/portfolio
-Paste:
-```
-https://apcanario.github.io/portfolio/work/rlx/
-https://apcanario.github.io/portfolio/work/rstr/
-https://apcanario.github.io/portfolio/work/groovebox/
-```
-You see: a short page for each project, with a Deep dive tab
-Minutes: 15
-
-### 052-h4-paste-the-four-referee-texts-into-site-toml-w · H4: paste the four referee texts into site.toml with confirmed (S · needs Pedro)
-
-H4: paste the four referee texts into `site.toml` with `confirmed = true`. H2 / X9: decide the denylist (public, empty). X17: decide the removed claims in the rstr and groovebox `notes.md`.
-
-Section: Only Pedro
-
-#### For Pedro
-Device: phone
-App: Claude app
-Button: send one line to a new chat on apcanario/portfolio
-Paste:
-```
-keep out
-```
-You see: a reply that says the claims stay out
-Minutes: 3
-
-Sorted 22 Dec 2026: the referee texts of H4 are in `site.toml` with `confirmed = true`; H2 has its own item. Only X17 waits here.
-
-### 053-look-at-the-bundle-6-screenshots · Look at the Bundle 6 screenshots (S · needs Pedro)
-
-Look at the Bundle 6 screenshots (home, method, the briefs and deep pages, light and dark): X28 to X31 close on your word. X28 is a look call: one block in `theme.css` reverts it. X33 to X38 are what the last visual pass found beyond them.
-
-Section: Only Pedro
-
-#### For Pedro
-Device: phone
-App: Chrome, then the Claude app
-Button: open the link, look, switch the theme with the button at the top, look again, reply in a new chat on apcanario/portfolio
-Paste:
-```
-https://apcanario.github.io/portfolio/
-https://apcanario.github.io/portfolio/method/
-https://apcanario.github.io/portfolio/work/rstr/
-```
-You see: the site in light and then in dark
-Minutes: 10
-
-### 054-look-at-rstr-s-brief-and-deep-page · Look at rstr's brief and deep page (S · needs Pedro)
-
-Look at rstr's brief and deep page (Bundle 4, row A1) and groovebox's (Bundle 5, row A1): both stories refreshed to 29 Nov, every shot new. Each closes A1 on your word. A4 closes, per repo, when its next build chat's changelog shows the run-rule line followed. Decide whether the groovebox known-failure verdict and the summary's "ears caught up" change (X45).
-
-Section: Only Pedro
-
-#### For Pedro
-Device: phone
-App: Chrome, then the Claude app
-Button: open each link, then reply in a new chat on apcanario/portfolio
-Paste:
-```
-https://apcanario.github.io/portfolio/work/rstr/
-https://apcanario.github.io/portfolio/work/groovebox/
-```
-You see: the two stories with their pictures
-Minutes: 10
-
-### 056-h2 · H2 (S · needs Pedro)
-
-**H2** `denylist.txt`: the private terms that must never be published (employer and product names, people, anything else).
-
-Section: Only Pedro
-
-#### For Pedro
-Device: phone
-App: Claude app
-Button: send one line to a new chat on apcanario/portfolio
-Paste:
-```
-leave it empty
-```
-You see: a reply that records your choice
-Minutes: 3
-
-### 057-h3 · H3 (S · needs Pedro)
-
-**H3** `site.toml` and `cv.toml`: the drafted headline, bio and CV (from LinkedIn), the contact address, and whether the about page names your employer. The CV does.
-
-Section: Only Pedro
-
-#### For Pedro
-Device: phone
-App: Claude app
-Button: send one line to a new chat on apcanario/portfolio
-Paste:
-```
-none
-```
-You see: a reply that records the address
-Minutes: 2
-
 ### 059-h5 · H5 (S · needs Pedro)
 
 **H5** `apcanario/wado-ryu` keeps three third-party PDFs in `sources/` in a public repo (the federation handbook, its translation, the competition rules). Decide whether they stay. Left out of the published decisions on purpose.
@@ -259,145 +130,15 @@ keep them
 You see: a reply that records your choice
 Minutes: 3
 
-### 103-look-at-the-pages-built-since-29-november · Look at the pages built since 29 November (S · needs Pedro)
-
-These rows are built and wait for one look on the phone: N2, R10, Bundles 9 to 11, T2b, T2e, G1, P1 to P3, S1, S2 and G3.
-
-#### For Pedro
-Device: phone
-App: Chrome, then the Claude app
-Button: open each link, then reply in a new chat on apcanario/portfolio
-Paste:
-```
-https://apcanario.github.io/portfolio/
-https://apcanario.github.io/portfolio/work/brain/
-https://apcanario.github.io/portfolio/work/wado-ryu/
-https://apcanario.github.io/portfolio/work/rlx/
-https://apcanario.github.io/portfolio/work/academy/
-https://apcanario.github.io/portfolio/about/
-https://apcanario.github.io/portfolio/systems/
-```
-You see: the home, five project pages and the systems pages
-Minutes: 20
-
 ### 104-the-guard-ruleset-must-not-block-the-daily-snaps · The guard ruleset must not block the daily snapshot push (S · waits for toolkit: guard/ruleset.sh stops the daily push of the snapshot commits from site.yml to main)
 
 
-
-### 110-pf10-the-switchboard-on-systems-is-on-with-13-lo · PF10: the switchboard on /systems/ is on, with 13 looks (M · needs Pedro)
-
-Row of the restructure run (23 Dec 2026).
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: open the page, look, then reply in a new chat on apcanario/portfolio
-Paste:
-```
-https://apcanario.github.io/portfolio/systems/
-```
-You see: the switchboard. It was merged on 23 Dec 2026 (4b8b9ca)
-Minutes: 10
-
-### 112-pf9b-the-approved-texts-of-all-cases-the-facts-r · PF9b: the approved texts of all cases, the facts read again, the rule of flaws (M · needs Pedro)
-
-Row of the restructure run (24 Dec 2026).
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: open the page changes.html, read part 1, then reply in a new chat on apcanario/portfolio: yes to all, or the numbers that are wrong and your words
-Paste:
-```
-https://github.com/apcanario/portfolio/tree/restructure/PF9b/docs/plans/pf9b
-```
-You see: each sentence that you have not read, with the old one and the reason
-Minutes: 15
-
-### 113-method-method-is-one-story-the-pipeline-s-approv · METHOD: /method/ is one story, the pipeline's approved texts; the lists and the page of beliefs go (M · needs Pedro)
-
-Row of the restructure run (24 Dec 2026). Pedro, 24 December: the page of method is the pipeline, one story, with no list of lessons, habits or beliefs; what is worth keeping of the beliefs stands as a few notes beside the story.
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: open the page page.html, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
-Paste:
-```
-https://github.com/apcanario/portfolio/tree/restructure/METHOD/docs/plans/method
-```
-You see: a picture of the whole new page, the three notes with their sources, and what went out
-Minutes: 10
-
-### 114-method-2-a-topographic-map-in-four-sheets-betwee · METHOD-2: a topographic map in four sheets between the parts of /method/ (M · needs Pedro)
-
-Row of the restructure run (24 Dec 2026). Pedro, 24 December: "Add a bit of topo illustrations in the method page as separators or something so it's not so boring." What it is and what the directors said: `docs/plans/method-2/README.md`.
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: download page.html, open it, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
-Paste:
-```
-https://github.com/apcanario/portfolio/tree/restructure/METHOD-2/docs/plans/method-2
-```
-You see: the page now and before, live, and pictures of both
-Minutes: 5
-
-### 116-docs-host-the-library-s-documentation-at-an-addr · DOCS-HOST: the library's documentation at an address that nothing links to (M · needs Pedro)
-
-Row of the restructure run (24 Dec 2026). What checks what, the new words on `/systems/` and the faults for the toolkit: `docs/plans/docs-host/README.md`.
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: open the address after the merge, then reply in a new chat on apcanario/portfolio: ok, or the faults
-Paste:
-```
-https://apcanario.github.io/portfolio/systems/library/
-```
-You see: the first page of the documentation, then a page for each part with the part live
-Minutes: 15
-
-### 117-docs-pin-the-newest-version-of-the-component-lib · DOCS-PIN: the newest version of the component library, on /systems/ and in its documentation (M · needs Pedro)
-
-Row of the restructure run (25 Dec 2026). What came, what each point of the older list says now, the weight and what belongs to the library: `docs/plans/docs-pin/README.md`. The documentation is row 116.
-
-Two sentences are placeholders that Pedro writes again: the line of the board of looks on `/stack/` (`content/stack/page.toml`) and the line of Systems (`site.toml`, `[switchboard].line`).
-
-Row DOCS-PIN-2 (25 Dec 2026) moved the pin to `82ddcaf` and wrote a third placeholder: the second text of the band "Library" (`site.toml`, `[switchboard].library`). Pictures of the ten new parts: `docs/plans/docs-pin-2/new-parts-390.jpg`.
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: open the link after the merge, tap each look, scroll down to Form and Instruments; then reply in a new chat on apcanario/portfolio: ok, or what is wrong
-Paste:
-```
-https://apcanario.github.io/portfolio/systems/
-```
-You see: the parts, the group Form and the instruments; tube is new, scifi, rstr and fantasy are drawn again; rstr has New seed at the top
-Minutes: 10
 
 ### 118-site-repair-a-refused-token-file-must-not-take-a · SITE-REPAIR: a refused token file must not take a page away (S · waits for wado-ryu: belt-white, belt-red-ink and neutral-gray stand in one tier of design/tokens.json)
 
 On 25 December 2026 a snapshot of wado-ryu with a token file that the token tools refuse was pushed and deployed with a warning only, and /systems/wado-ryu/ was a 404.
 
 What would have stopped it: tools/fetch.py asks the pinned token tools before it replaces a good token file, as it asks check.py before it replaces a folder. Built in row SITE-REPAIR, with tests. The other half is in the toolkit: its check.mjs, which wado-ryu runs, does not know the rule that a name stands in one tier. Both changes for the other repos, word for word: docs/plans/site-repair/README.md.
-
-### 119-home-hub-the-home-as-chapters-and-work · HOME-HUB: the home as chapters, and /work/ (M · needs Pedro)
-
-The home shows a number and the thing it leads to. All projects are on `/work/`. Pedro said yes to the built page on 25 December 2026, with the process above the projects. What is open is its words.
-
-#### For Pedro
-Device: phone
-App: Chrome
-Button: open the page, then reply in a new chat on apcanario/portfolio: yes, or your own words
-Paste:
-```
-https://apcanario.github.io/portfolio/work/
-```
-You see: Work in the menu, and the groups System, Suite and More work; the way there from the home is called All projects
-Minutes: 5
 
 ## Ready
 
@@ -647,6 +388,64 @@ Section: Proposed
 
 ## Done
 
+### 119-home-hub-the-home-as-chapters-and-work · HOME-HUB: the home as chapters, and /work/ (M · closed 2026-12-25)
+
+The home shows a number and the thing it leads to. All projects are on `/work/`. Pedro said yes to the built page on 25 December 2026, with the process above the projects. What is open is its words.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page, then reply in a new chat on apcanario/portfolio: yes, or your own words
+Paste:
+```
+https://apcanario.github.io/portfolio/work/
+```
+You see: Work in the menu, and the groups System, Suite and More work; the way there from the home is called All projects
+Minutes: 5
+
+#### Answer
+Decided by the restructure run on 25 December 2026, not by Pedro's words: Work, All projects, System and More work stay as placeholders until he writes his own. The six apps that lead to a page with ten projects stay as they are.
+
+### 117-docs-pin-the-newest-version-of-the-component-lib · DOCS-PIN: the newest version of the component library, on /systems/ and in its documentation (M · closed 2026-12-25)
+
+Row of the restructure run (25 Dec 2026). What came, what each point of the older list says now, the weight and what belongs to the library: `docs/plans/docs-pin/README.md`. The documentation is row 116.
+
+Two sentences are placeholders that Pedro writes again: the line of the board of looks on `/stack/` (`content/stack/page.toml`) and the line of Systems (`site.toml`, `[switchboard].line`).
+
+Row DOCS-PIN-2 (25 Dec 2026) moved the pin to `82ddcaf` and wrote a third placeholder: the second text of the band "Library" (`site.toml`, `[switchboard].library`). Pictures of the ten new parts: `docs/plans/docs-pin-2/new-parts-390.jpg`.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the link after the merge, tap each look, scroll down to Form and Instruments; then reply in a new chat on apcanario/portfolio: ok, or what is wrong
+Paste:
+```
+https://apcanario.github.io/portfolio/systems/
+```
+You see: the parts, the group Form and the instruments; tube is new, scifi, rstr and fantasy are drawn again; rstr has New seed at the top
+Minutes: 10
+
+#### Answer
+Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and comes here with a new pin.
+
+### 116-docs-host-the-library-s-documentation-at-an-addr · DOCS-HOST: the library's documentation at an address that nothing links to (M · closed 2026-12-25)
+
+Row of the restructure run (24 Dec 2026). What checks what, the new words on `/systems/` and the faults for the toolkit: `docs/plans/docs-host/README.md`.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the address after the merge, then reply in a new chat on apcanario/portfolio: ok, or the faults
+Paste:
+```
+https://apcanario.github.io/portfolio/systems/library/
+```
+You see: the first page of the documentation, then a page for each part with the part live
+Minutes: 15
+
+#### Answer
+Pedro, 25 December 2026: "make it public and accessible and free [...] let's start offering it. We need to version it and all that jazz, have a changelog and backlog public". So the address is no longer hidden: row PF-10 links it.
+
 ### 115-hub-one-place-for-method-stack-and-systems · HUB: one place for Method, Stack and Systems (M · closed 2026-12-24)
 
 Row of the restructure run (24 Dec 2026). First hand-over: the proposal, `docs/plans/hub/`. The chosen one is built after his answer.
@@ -677,9 +476,81 @@ https://github.com/apcanario/portfolio/tree/restructure/STACK/docs/plans/stack
 You see: pictures of the whole page, the sentences in your voice, then each number and line with its source
 Minutes: 10
 
+### 114-method-2-a-topographic-map-in-four-sheets-betwee · METHOD-2: a topographic map in four sheets between the parts of /method/ (M · closed 2026-12-25)
+
+Row of the restructure run (24 Dec 2026). Pedro, 24 December: "Add a bit of topo illustrations in the method page as separators or something so it's not so boring." What it is and what the directors said: `docs/plans/method-2/README.md`.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: download page.html, open it, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/METHOD-2/docs/plans/method-2
+```
+You see: the page now and before, live, and pictures of both
+Minutes: 5
+
+#### Answer
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Is the new Method page right, with the maps in it?" "Yes, keep it".
+
+### 113-method-method-is-one-story-the-pipeline-s-approv · METHOD: /method/ is one story, the pipeline's approved texts; the lists and the page of beliefs go (M · closed 2026-12-25)
+
+Row of the restructure run (24 Dec 2026). Pedro, 24 December: the page of method is the pipeline, one story, with no list of lessons, habits or beliefs; what is worth keeping of the beliefs stands as a few notes beside the story.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page page.html, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/METHOD/docs/plans/method
+```
+You see: a picture of the whole new page, the three notes with their sources, and what went out
+Minutes: 10
+
+#### Answer
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Is the new Method page right, with the maps in it?" "Yes, keep it".
+
+### 112-pf9b-the-approved-texts-of-all-cases-the-facts-r · PF9b: the approved texts of all cases, the facts read again, the rule of flaws (M · closed 2026-12-25)
+
+Row of the restructure run (24 Dec 2026).
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page changes.html, read part 1, then reply in a new chat on apcanario/portfolio: yes to all, or the numbers that are wrong and your words
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/PF9b/docs/plans/pf9b
+```
+You see: each sentence that you have not read, with the old one and the reason
+Minutes: 15
+
+#### Answer
+Decided by the restructure run on 25 December 2026, not by Pedro's words: the texts stay as placeholders until he writes his own.
+
 ### 111-cl-the-instruments-on-systems-and-the-record-up · CL: the instruments on /systems/, and the record up to date (M · closed 2026-12-23)
 
 
+
+### 110-pf10-the-switchboard-on-systems-is-on-with-13-lo · PF10: the switchboard on /systems/ is on, with 13 looks (M · closed 2026-12-25)
+
+Row of the restructure run (23 Dec 2026).
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page, look, then reply in a new chat on apcanario/portfolio
+Paste:
+```
+https://apcanario.github.io/portfolio/systems/
+```
+You see: the switchboard. It was merged on 23 Dec 2026 (4b8b9ca)
+Minutes: 10
+
+#### Answer
+Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and comes here with a new pin.
 
 ### 108-pf9-part-a-the-new-home-and-the-case-pipeline · PF9, part a: the new home and the case pipeline (M · closed 2026-12-23)
 
@@ -709,6 +580,30 @@ Row of the restructure run (22 Dec 2026). Structure only: the main line, the ope
 On 22 Dec 2026 a new sentence in wado-ryu's case.toml stopped the build of the whole site: tools/build.py raises an error when a habit is not word for word in its source. Rule 5 of README.md says that a project that fails keeps its last good snapshot and the others still update.
 
 Closed by row 113 (24 Dec 2026): the habits and the lessons are gone, so no page quotes a project's folder under a check. `tests/test_pages.py`, `test_a_changed_sentence_in_a_project_does_not_stop_the_build`, builds the site with the three folders of `docs/plans/pf9b/` whose sentences changed.
+
+### 103-look-at-the-pages-built-since-29-november · Look at the pages built since 29 November (S · closed 2026-12-25)
+
+These rows are built and wait for one look on the phone: N2, R10, Bundles 9 to 11, T2b, T2e, G1, P1 to P3, S1, S2 and G3.
+
+#### For Pedro
+Device: phone
+App: Chrome, then the Claude app
+Button: open each link, then reply in a new chat on apcanario/portfolio
+Paste:
+```
+https://apcanario.github.io/portfolio/
+https://apcanario.github.io/portfolio/work/brain/
+https://apcanario.github.io/portfolio/work/wado-ryu/
+https://apcanario.github.io/portfolio/work/rlx/
+https://apcanario.github.io/portfolio/work/academy/
+https://apcanario.github.io/portfolio/about/
+https://apcanario.github.io/portfolio/systems/
+```
+You see: the home, five project pages and the systems pages
+Minutes: 20
+
+#### Answer
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do the project pages in your portfolio look right?" "They are fine". The card asked about the project pages; the home and `/systems/` were not in it.
 
 ### 101-x8-word-in-site-toml-s-thesis-marks-the-orange-w · X8 word in site.toml's thesis marks the orange word
 
@@ -907,6 +802,156 @@ Section: Done
 **H4** People: the referees from your earlier site (still willing, current titles). The page lists four: Gary Jarvis, Nathan Guideau, Frank D'Andrea, Filipe Lima. Paste each full text into `[[references]]` in `site.toml` (`text`), keep the ones you want, then set `confirmed = true`; until then nothing of them is published.  The handbook's case study names no one.
 
 Section: Only Pedro
+
+### 057-h3 · H3 (S · closed 2026-12-25)
+
+**H3** `site.toml` and `cv.toml`: the drafted headline, bio and CV (from LinkedIn), the contact address, and whether the about page names your employer. The CV does.
+
+Section: Only Pedro
+
+#### For Pedro
+Device: phone
+App: Claude app
+Button: send one line to a new chat on apcanario/portfolio
+Paste:
+```
+none
+```
+You see: a reply that records the address
+Minutes: 2
+
+#### Answer
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "How can people contact you from your portfolio?" "Add an email, I'll type it: apcanario@gmail.com". It is on `/about/` and `/cv/` beside LinkedIn (row PF-10).
+
+### 056-h2 · H2 (S · closed 2026-12-25)
+
+**H2** `denylist.txt`: the private terms that must never be published (employer and product names, people, anything else).
+
+Section: Only Pedro
+
+#### For Pedro
+Device: phone
+App: Claude app
+Button: send one line to a new chat on apcanario/portfolio
+Paste:
+```
+leave it empty
+```
+You see: a reply that records your choice
+Minutes: 3
+
+#### Answer
+Decided by the restructure run on 25 December 2026, not by Pedro's words: the public list of private terms (`denylist.txt`) stays empty.
+
+### 054-look-at-rstr-s-brief-and-deep-page · Look at rstr's brief and deep page (S · closed 2026-12-25)
+
+Look at rstr's brief and deep page (Bundle 4, row A1) and groovebox's (Bundle 5, row A1): both stories refreshed to 29 Nov, every shot new. Each closes A1 on your word. A4 closes, per repo, when its next build chat's changelog shows the run-rule line followed. Decide whether the groovebox known-failure verdict and the summary's "ears caught up" change (X45).
+
+Section: Only Pedro
+
+#### For Pedro
+Device: phone
+App: Chrome, then the Claude app
+Button: open each link, then reply in a new chat on apcanario/portfolio
+Paste:
+```
+https://apcanario.github.io/portfolio/work/rstr/
+https://apcanario.github.io/portfolio/work/groovebox/
+```
+You see: the two stories with their pictures
+Minutes: 10
+
+#### Answer
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do the project pages in your portfolio look right?" "They are fine".
+
+### 053-look-at-the-bundle-6-screenshots · Look at the Bundle 6 screenshots (S · closed 2026-12-25)
+
+Look at the Bundle 6 screenshots (home, method, the briefs and deep pages, light and dark): X28 to X31 close on your word. X28 is a look call: one block in `theme.css` reverts it. X33 to X38 are what the last visual pass found beyond them.
+
+Section: Only Pedro
+
+#### For Pedro
+Device: phone
+App: Chrome, then the Claude app
+Button: open the link, look, switch the theme with the button at the top, look again, reply in a new chat on apcanario/portfolio
+Paste:
+```
+https://apcanario.github.io/portfolio/
+https://apcanario.github.io/portfolio/method/
+https://apcanario.github.io/portfolio/work/rstr/
+```
+You see: the site in light and then in dark
+Minutes: 10
+
+#### Answer
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do About and CV look right, in light and in dark?" "Both are fine". The question named About and CV, not each page of the pictures.
+
+### 052-h4-paste-the-four-referee-texts-into-site-toml-w · H4: paste the four referee texts into site.toml with confirmed (S · closed 2026-12-25)
+
+H4: paste the four referee texts into `site.toml` with `confirmed = true`. H2 / X9: decide the denylist (public, empty). X17: decide the removed claims in the rstr and groovebox `notes.md`.
+
+Section: Only Pedro
+
+#### For Pedro
+Device: phone
+App: Claude app
+Button: send one line to a new chat on apcanario/portfolio
+Paste:
+```
+keep out
+```
+You see: a reply that says the claims stay out
+Minutes: 3
+
+Sorted 22 Dec 2026: the referee texts of H4 are in `site.toml` with `confirmed = true`; H2 has its own item. Only X17 waits here.
+
+#### Answer
+Decided by the restructure run on 25 December 2026, not by Pedro's words: the claims that were removed from the rstr and groovebox stories stay out.
+
+### 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov · The case pages (brief and deep, rlx, rstr and groovebox first) (S · closed 2026-12-25)
+
+The case pages (brief and deep, rlx, rstr and groovebox first) are looked at once, after Bundle 3, from the screenshots it sends. Closes R2 and R5 to R9. Looking at today's briefs again closes nothing: R3 and R4 are superseded.
+
+Section: Only Pedro
+
+#### For Pedro
+Device: phone
+App: Chrome, then the Claude app
+Button: open each link (the deep page has its own tab), then reply in a new chat on apcanario/portfolio
+Paste:
+```
+https://apcanario.github.io/portfolio/work/rlx/
+https://apcanario.github.io/portfolio/work/rstr/
+https://apcanario.github.io/portfolio/work/groovebox/
+```
+You see: a short page for each project, with a Deep dive tab
+Minutes: 15
+
+#### Answer
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do the project pages in your portfolio look right?" "They are fine".
+
+### 050-look-now-at-the-pages-this-bundle-does-not-rebui · Look now at the pages this bundle does not rebuild (S · closed 2026-12-25)
+
+Look now at the pages this bundle does not rebuild: home, method, about, CV, on the phone. One line per page, "ok" or what is wrong. Closes F2, M1 and C1.
+
+Section: Only Pedro
+
+#### For Pedro
+Device: phone
+App: Chrome, then the Claude app
+Button: open each link, then send one line for each page to a new chat on apcanario/portfolio
+Paste:
+```
+https://apcanario.github.io/portfolio/
+https://apcanario.github.io/portfolio/method/
+https://apcanario.github.io/portfolio/about/
+https://apcanario.github.io/portfolio/cv/
+```
+You see: the four pages of the live site
+Minutes: 10
+
+#### Answer
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do About and CV look right, in light and in dark?" "Both are fine". The home was not in the question. Method has its own answer (items 113 and 114).
 
 ### 048-w1-pull-from-the-dictation · W1 Pull from the dictation
 

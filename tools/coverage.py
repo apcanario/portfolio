@@ -849,7 +849,7 @@ def site_rows(root=ROOT, site_dir=None):
             if not str(value).strip():
                 rows.append(("site.toml", path, "not shown", "empty: no address to publish (H3)"))
             else:
-                add("site.toml", path, text_on("about/", value), "about/")
+                add("site.toml", path, all(f"mailto:{value}" in pages[q].hrefs for q in ("about/", "cv/")), "about/, cv/ mailto")
         elif path.startswith("about."):
             add("site.toml", path, value in pages["about/"].hrefs if path == "about.linkedin" else text_on("about/", value),
                 "about/")

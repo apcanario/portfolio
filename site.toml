@@ -66,7 +66,7 @@ That's also why I still build. I like to stay up to date with what's happening, 
 location = "Porto, Portugal"
 education = "MA in Editorial and Graphic Design, Universidade do Porto. Thesis in type design."
 linkedin = "https://www.linkedin.com/in/apcanario"
-contact = ""            # H3: the address to publish, if any
+contact = "apcanario@gmail.com"   # beside LinkedIn on /about/ and /cv/, as a mail link. Pedro typed it, 25 Dec 2026 (H3); empty: none
 name_employer = true    # H3: whether the about page names the employer. True since 13 Dec 2026 (Pedro: name Infios)
 link_repos = true       # the five source repos are public
 

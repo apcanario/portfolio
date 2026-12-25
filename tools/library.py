@@ -19,6 +19,15 @@ FOLDER = "systems/library"   # to move the site, change this path; verify.spec.t
 TEXTS = {".html", ".css", ".js", ".json", ".txt", ".xml", ".md", ".svg", ".webmanifest", ".rss", ".atom"}
 
 
+# An example keeps its state in localStorage, and here that is the storage of the whole site: the button of "theme" turned every page dark.
+# So each key that an example uses has a name in front. The code that a person reads and copies stays as it is.
+APART = """for (const does of ['getItem', 'setItem', 'removeItem']) {
+  const real = Storage.prototype[does];
+  Storage.prototype[does] = function (key, ...more) { return real.call(this, `example ${key}`, ...more); };
+}
+"""
+
+
 def docs(name, vendor=switchboard.VENDOR):
     """docs/<name>.py of the copy. It leaves no name and no path behind."""
     switchboard.check_copy(vendor)
@@ -47,6 +56,8 @@ def write(out, vendor=switchboard.VENDOR):
         sys.dont_write_bytecode = keep
     for path in (folder / "js").glob("*.js"):   # what the pages run. try/lib/ is there to be read and copied: it keeps its comments
         path.write_text(switchboard.uncommented(path.read_text(encoding="utf-8")), encoding="utf-8")
+    tries = folder / "js" / "try.js"   # the first script of each page in try/
+    tries.write_text(APART + tries.read_text(encoding="utf-8"), encoding="utf-8")
     return folder
 
 

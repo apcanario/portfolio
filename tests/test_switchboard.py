@@ -108,7 +108,7 @@ class Pages(Site):
     def test_the_frame_of_a_still_page_has_the_mode_of_its_tiles(self):
         for name in self.looks:
             text = (self.top / name / "index.html").read_text(encoding="utf-8")
-            self.assertEqual({re.search(r'<html [^>]*data-theme="(\w+)"', text)[1]}, set(re.findall(r'<div id="(?:grid|form)" data-mode="(\w+)"', text)), name)
+            self.assertEqual({re.search(r'<html [^>]*data-theme="(\w+)"', text)[1]}, set(re.findall(r'<div id="(?:grid|form)" data-first data-mode="(\w+)"', text)), name)
 
     def test_the_instruments_are_on_the_board_alone_and_silent(self):
         self.assertEqual(re.findall(r'<h3 class="played-cap" slot="([\w-]+)"', self.index), list(self.board.played))
@@ -569,6 +569,19 @@ class Browser(Site):
         page.wait_for_url(f"**/systems/{self.looks[1]}/")
         self.assertTrue(page.locator("#grid [data-el=button]").first.is_visible())
         self.assertTrue(page.locator("#foundations .chips").first.is_visible())
+
+    def test_nothing_fades_in_with_the_page_of_a_look_and_a_panel_that_a_person_opens_does(self):
+        for name in self.looks:
+            page = self.open(f"site/systems/{name}/", ready=False)
+            faded = "['grid', 'form'].flatMap(id => document.getElementById(id).shadowRoot.getAnimations()).filter(a => a.transitionProperty === 'opacity').length"
+            self.assertEqual(page.evaluate(faded), 0, name)
+            page.wait_for_function("() => !document.querySelector('[data-first]')")
+            page.wait_for_timeout(60)
+            self.assertEqual(page.evaluate(faded), 0, name)
+        page = self.open("site/systems/rcl/", ready=False)
+        page.wait_for_function("() => !document.querySelector('[data-first]')")
+        page.click('#grid [data-part="tabs"] [value="week"]')
+        self.assertGreater(page.evaluate("document.getElementById('grid').shadowRoot.getAnimations().length"), 0)
 
     def test_the_page_of_a_look_works_with_script(self):
         page = self.open(f"site/systems/{self.looks[1]}/", ready=False)

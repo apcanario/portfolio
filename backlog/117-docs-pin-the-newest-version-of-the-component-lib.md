@@ -18,6 +18,8 @@ Row of the restructure run (25 Dec 2026). What came, what each point of the olde
 
 Two sentences are placeholders that Pedro writes again: the line of the board of looks on `/stack/` (`content/stack/page.toml`) and the line of Systems (`site.toml`, `[switchboard].line`).
 
+Row DOCS-PIN-2 (25 Dec 2026) moved the pin to `82ddcaf` and wrote a third placeholder: the second text of the band "Library" (`site.toml`, `[switchboard].library`). Pictures of the ten new parts: `docs/plans/docs-pin-2/new-parts-390.jpg`.
+
 ## For Pedro
 Device: phone
 App: Chrome

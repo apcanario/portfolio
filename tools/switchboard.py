@@ -182,6 +182,7 @@ def halves(kit_, board):
             f"'use strict';\nglobalThis.switchboard.comes();\n{{\nconst {{ {names} }} = globalThis.switchboardKit;\n{late}}}\nglobalThis.switchboard.came();\n")
 
 
+SHOWN = "addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => { for (const group of document.querySelectorAll('[data-first]')) group.removeAttribute('data-first'); })), { once: true });\n"
 SCROLLS = ("radar", "bloom")   # they only need a tap, and this page scrolls: a finger that moves on one scrolls it (data-swipe in their contracts; ui/docs/live.js does the same)
 
 
@@ -243,7 +244,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         (top / n / "foundations.json").unlink()   # nothing here reads it
     with (top / "grid.css").open("a", encoding="utf-8") as f:   # Chromium draws a corner of esc's text field again, 2 of 255 off, after the first frame: on a layer of its own it is still
         f.write('[data-el="input"][type="text"]{will-change:transform}\n')
-        # a look fades a panel in when it comes (@starting-style), and the browser runs that at the first style of the page too: until the load nothing fades. templates/switchboard.js takes data-first away
+        # a look fades a panel in when it comes (@starting-style), and the browser runs that at the first style of the page too: until the load nothing fades. templates/switchboard.js takes data-first away, and on the page of one look parts.js does (SHOWN)
         f.write('@media (scripting:enabled){:host([data-first]) *,:host([data-first]) ::before,:host([data-first]) ::after{transition:none!important}}\n')
     ours = (root / "templates" / "switchboard.js").read_text(encoding="utf-8")
     soon, late = halves(kit_, board)
@@ -251,6 +252,8 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
     (top / "played.js").write_text(uncommented(late), encoding="utf-8")
     for path in (top / "parts.js", *top.glob("*/front.js"), *top.glob("*/instruments.js")):
         path.write_text(uncommented(path.read_text(encoding="utf-8")), encoding="utf-8")
+    with (top / "parts.js").open("a", encoding="utf-8") as f:
+        f.write(SHOWN)
     (top / "files.js").unlink()   # it is in board.js: one request
     (top / "board.css").write_text(f"{kit_.small((root / 'design' / 'switchboard.css').read_text(encoding='utf-8'))}\n"
                                    f"{kit_.dots(board, ':root[data-theme=\"dark\"]')}\n", encoding="utf-8")
@@ -258,9 +261,9 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
     texts = [c["library"]] if isinstance(c["library"], str) and c["library"] else c["library"] or []
     library = f'<section class="band" id="library"><h2>Library</h2>{"".join(f"<p>{build.inline(t)}</p>" for t in texts)}</section>' if texts else ""
 
-    def first_paint(text, still):
+    def first_paint(text):
         """Both groups say data-first until the load: nothing of a look fades in with the page (grid.css)."""
-        return text if still else re.sub(r'<div id="(grid|form)"', r'<div id="\1" data-first', text)
+        return re.sub(r'<div id="(grid|form)"', r'<div id="\1" data-first', text)
 
     def body(k, h1, up, still):
         """`up`: the way to /systems/ from the page."""
@@ -268,7 +271,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         own = "" if still else f"{k.name}/"
         styles = f'<link rel="stylesheet" href="{up}grid.css"><link rel="stylesheet" href="{own}look.css" data-look="{k.name}">'
         return (f'<header class="board-head"><h1>{build.inline(h1)}</h1>{"" if still else f'<p id="of" aria-hidden="true">{esc(k.word)}</p>'}<ul class="links" id="ways" aria-label="{esc(name)}">{links(k.name, up + "../")}</ul>{"" if still else kit_.seed(board)}</header>'
-                f'<div id="bar">{kit_.switches(board, k.name, lambda n: f"{up}{n}/")}</div>{first_paint(kit_.grid(board, k, styles, "div") + kit_.form(board, k, styles), still)}'
+                f'<div id="bar">{kit_.switches(board, k.name, lambda n: f"{up}{n}/")}</div>{first_paint(kit_.grid(board, k, styles, "div") + kit_.form(board, k, styles))}'
                 f'{"" if still else kit_.instruments(board).replace('<div id="played"', '<div id="played" data-bare', 1) + COMPARE}{library}<div id="under">{under(k.name, up + "../", not still)}</div>')
 
     # /systems/

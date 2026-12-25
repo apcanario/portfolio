@@ -1444,7 +1444,7 @@ figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--
   .cv-head dl { display: inline-grid; grid-template-columns: auto auto; }
   .cv-head dt, .cv-head dd, .cv-head .links li { border: 0; padding: 0 4pt 0 0; margin: 0; font-size: 8.5pt; }
   .cv-head .links a { font-size: 8.5pt; }
-  .cv-head .links { max-width: none; } .cv-head .links li { display: inline-block; }   /* LinkedIn and the mail address in one line: the CV stays one page */
+  .cv-head .links { --measure: none; } .cv-head .links li { display: inline-block; padding-right: 8pt; }   /* LinkedIn and the mail address in one line: the CV stays one page */
   .cv p, .cv .note { font-size: 9.5pt; line-height: 1.3; margin: 0; max-width: none; }
   .cv-list > li { grid-template-columns: 31mm 1fr; gap: 0 6pt; padding: 2.5pt 0; border-top-width: .75px; break-inside: avoid; }
   .cv-list .at { font-size: 8.5pt; letter-spacing: .02em; }

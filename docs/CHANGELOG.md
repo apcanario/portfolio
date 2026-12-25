@@ -1,5 +1,11 @@
 # Portfolio: changelog
 
+## 2026-12-25 · Row DOCS-PIN: the run after the merge was red on two tests (branch `restructure/DOCS-PIN`)
+
+- Models: one Claude worker session of the restructure run, unattended.
+- `test_lines_of_about_75_characters_at_most`: the new line of Systems is longer than the old one, and the Systems band of the home had no limit for its lines. The band is off on the live home, so no reader saw it. Repaired: it takes the measure of the site (`design/lead.css`). The check on a pull request runs no browser test, so it did not see this.
+- `test_a_page_for_each_look_and_the_old_address_of_an_app`: `/systems/wado-ryu/` is gone. Not repaired here: the snapshot of wado-ryu at `4b7f214`, fetched in the same run, has a `design/tokens.json` that the pinned extractor refuses, and the toolkit's newest one too. `belt-white`, `belt-red-ink` and `neutral-gray` are `primitive` in the dark set and `semantic` in the light one. The repair is in the wado-ryu repo: one group for each name in both sets. `/systems/wado/`, the look, is as it was. No test was changed.
+
 ## 2026-12-25 · Row DOCS-PIN: the newest version of the component library (branch `restructure/DOCS-PIN`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reviewer of the built pages.

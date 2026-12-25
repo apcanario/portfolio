@@ -127,7 +127,7 @@
 
 .systems-band { padding-bottom: 0; }
 .systems-band > h2 { margin-bottom: 0; }
-.systems-band > .line { max-width: none; margin: var(--s4) 0 0; font-size: var(--t-lead); line-height: 1.35; text-wrap: pretty; }
+.systems-band > .line { max-width: var(--measure); margin: var(--s4) 0 0; font-size: var(--t-lead); line-height: 1.35; text-wrap: pretty; }
 .systems-band > a { display: block; padding: var(--s4) 0; text-decoration: none; }
 .systems-band .strips { display: flex; gap: var(--s2); }
 .systems-band .system { flex: 1 1 0; min-width: 0; }

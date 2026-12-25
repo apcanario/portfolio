@@ -32,4 +32,4 @@ You see: the two stories with their pictures
 Minutes: 10
 
 ## Answer
-Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do the project pages in your portfolio look right?" "They are fine".
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do the project pages in your portfolio look right?" "They are fine". The card did not ask about the change in the summary of groovebox (X45): it stays as it is, by decision of the run and not by his words.

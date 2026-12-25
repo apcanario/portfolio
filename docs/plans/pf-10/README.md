@@ -1,4 +1,4 @@
-# PF-10: the mail address, and the documentation of Armory in public (25 December 2026)
+# PF-10: the mail address, and the documentation of Armory ready to go public (25 December 2026)
 
 ## To put the new pin in
 1. `tools/vendor/ui/PIN.toml`: change `commit` to the new merge commit on `main` of the repo that `repo` names.
@@ -27,5 +27,6 @@
 - The words of the links: Documentation, Code, Version 0.1.0
 
 ## Not solved here
+- At 320 px the bar with five words is full: 4 px between two words. From 360 px it has its usual distance. Seen only when public.
 - A project site on GitHub Pages has no `robots.txt` of its own that a search engine reads, so nothing announces `sitemap.xml`. A person gives its address to the search engine, or it finds the pages by the links.
 - The pages of the documentation have no link back to this site: their frame is the toolkit's.

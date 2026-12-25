@@ -29,4 +29,4 @@ You see: the first page of the documentation, then a page for each part with the
 Minutes: 15
 
 ## Answer
-Pedro, 25 December 2026: "make it public and accessible and free [...] let's start offering it. We need to version it and all that jazz, have a changelog and backlog public". So the address is no longer hidden: row PF-10 links it.
+Pedro, 25 December 2026: "make it public and accessible and free [...] let's start offering it. We need to version it and all that jazz, have a changelog and backlog public". So the address does not have to stay hidden. Row PF-10 made the way to it; it opens with the next pin (`[library].public` in `site.toml`), and until then nothing links it.

@@ -1720,7 +1720,7 @@ def check_library(site, rep, public=None):
     if there:
         for fault in library.faults(site, public=public):
             rep.error(site / library.FOLDER, 1, "site.library", fault, site)
-        if public and not names:
+        if public and not any(f.suffix == ".html" for f, _ in names):   # the sitemap is no way for a person
             rep.error(site / library.FOLDER, 1, "site.library", "is public, and no page leads to it", site)
     for f, line in () if public else names:
         rep.error(f, line, "site.hidden", f"names {library.FOLDER}/, an address that nothing on the site may name", site)

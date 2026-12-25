@@ -99,12 +99,6 @@ Folded on 6 Dec 2026 (Pedro: "depile it now") from 46 rows into the groups below
 
 **Done**
 
-## Doing
-
-### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory ready to go public (S)
-
-
-
 ## Waiting
 
 ### 012-a4-the-run-rule-line · A4 The run-rule line (S · waits for rstr: a build chat changelog entry that shows the run-rule line followed)
@@ -145,6 +139,10 @@ Minutes: 3
 On 25 December 2026 a snapshot of wado-ryu with a token file that the token tools refuse was pushed and deployed with a warning only, and /systems/wado-ryu/ was a 404.
 
 What would have stopped it: tools/fetch.py asks the pinned token tools before it replaces a good token file, as it asks check.py before it replaces a folder. Built in row SITE-REPAIR, with tests. The other half is in the toolkit: its check.mjs, which wado-ryu runs, does not know the rule that a name stands in one tier. Both changes for the other repos, word for word: docs/plans/site-repair/README.md.
+
+### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory ready to go public (S · waits for toolkit: the commit on main with the new groups of the board and the texts of armory)
+
+
 
 ## Ready
 
@@ -450,7 +448,7 @@ You see: the first page of the documentation, then a page for each part with the
 Minutes: 15
 
 #### Answer
-Pedro, 25 December 2026: "make it public and accessible and free [...] let's start offering it. We need to version it and all that jazz, have a changelog and backlog public". So the address is no longer hidden: row PF-10 links it.
+Pedro, 25 December 2026: "make it public and accessible and free [...] let's start offering it. We need to version it and all that jazz, have a changelog and backlog public". So the address does not have to stay hidden. Row PF-10 made the way to it; it opens with the next pin (`[library].public` in `site.toml`), and until then nothing links it.
 
 ### 115-hub-one-place-for-method-stack-and-systems · HUB: one place for Method, Stack and Systems (M · closed 2026-12-24)
 
@@ -556,7 +554,7 @@ You see: the switchboard. It was merged on 23 Dec 2026 (4b8b9ca)
 Minutes: 10
 
 #### Answer
-Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and comes here with a new pin.
+Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and comes here with a new pin. He did not speak of its two texts: they stay placeholders.
 
 ### 108-pf9-part-a-the-new-home-and-the-case-pipeline · PF9, part a: the new home and the case pipeline (M · closed 2026-12-23)
 
@@ -868,7 +866,7 @@ You see: the two stories with their pictures
 Minutes: 10
 
 #### Answer
-Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do the project pages in your portfolio look right?" "They are fine".
+Pedro, on a question card, 25 December 2026, 21:41 UTC: "Do the project pages in your portfolio look right?" "They are fine". The card did not ask about the change in the summary of groovebox (X45): it stays as it is, by decision of the run and not by his words.
 
 ### 053-look-at-the-bundle-6-screenshots · Look at the Bundle 6 screenshots (S · closed 2026-12-25)
 

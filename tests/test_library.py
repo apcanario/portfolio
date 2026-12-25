@@ -199,8 +199,12 @@ class Public(unittest.TestCase):
     def test_a_folder_of_the_other_kind_is_a_finding(self):
         self.assertIn("site.hidden", self.rules(public=False))
         self.assertIn("site.library", self.rules(public=False))   # no noindex
-        with mock.patch.object(library, "named", return_value=[]):
-            self.assertEqual(self.rules(public=True), ["site.library"])   # nothing leads to it
+        real = library.named(self.out)
+        only_the_map = [(p, n) for p, n in real if p.name == "sitemap.xml"]
+        self.assertTrue(only_the_map)
+        for names in ([], only_the_map):   # nothing that a person can follow leads to it
+            with mock.patch.object(library, "named", return_value=names):
+                self.assertEqual(self.rules(public=True), ["site.library"])
 
     def test_the_table_is_checked(self):
         on = {"switchboard": {"on": True}}

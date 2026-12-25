@@ -4,9 +4,10 @@
 1. `tools/vendor/ui/PIN.toml`: change `commit` to the new merge commit on `main` of the repo that `repo` names.
 2. `python3 tools/fetch.py --ui`. It takes the files and writes their sums.
 3. `site.toml` `[library].version`: the release that this commit belongs to (0.1.0 today). `repo` and `releases` stay.
-4. The checks of `docs/RUN.md`, with the browser tests and the rule pack. New groups on the board can turn tests of `tests/test_switchboard.py` red: they name the groups Form and Instruments.
+4. `site.toml` `[library].public = true`. Nothing else opens the documentation.
+5. The checks of `docs/RUN.md`, with the browser tests and the rule pack. New groups on the board can turn tests of `tests/test_switchboard.py` red: they name the groups Form and Instruments.
 
-**Before that commit the documentation is not ready for the public:** its pages have the title "The library", their link "The code" leads to the toolkit, and the page Install says "There is no version yet". These words are the toolkit's and come with the pin. To merge the rest first: `[library].public = false`. Then nothing leads to it and each page says `noindex`, as before this row.
+**Before that commit the documentation is not ready for the public:** its pages have the title "The library", their link "The code" leads to the toolkit, and the page Install says "There is no version yet". These words are the toolkit's and come with the pin. So `[library].public` is `false` today: nothing leads to it and each page says `noindex`, as before this row.
 
 ## What `[library].public = true` does
 | what | where |

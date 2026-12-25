@@ -1,5 +1,5 @@
 """Row DOCS-HOST: the documentation of the component library in the built site. Row PF-10: site.toml [library] says whether it is public;
-class Library is the folder with it off, an address that nothing names, and class Public with it on, as the site is.
+class Library is the folder with it off, an address that nothing names, and class Public with it on. Both hold, whatever the site has today.
 
     python3 -m unittest tests.test_library
 """
@@ -28,19 +28,25 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def site_with(public, folder):
+    """What the build reads, in `folder`/root, with [library].public as given, whatever the site has today."""
+    root = pathlib.Path(folder) / "root"
+    root.mkdir()
+    for d in ("content", "templates", "design", "cv.toml", "sources.toml"):
+        (root / d).symlink_to(ROOT / d)
+    text, n = re.subn(r"(?m)^public = (?:true|false)\b", f"public = {str(public).lower()}", (ROOT / "site.toml").read_text(encoding="utf-8"))
+    assert n == 1
+    (root / "site.toml").write_text(text, encoding="utf-8")
+    return root
+
+
 class Library(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.out = pathlib.Path(cls.tmp.name) / "site"
-        root = pathlib.Path(cls.tmp.name) / "root"
-        root.mkdir()
-        for d in ("content", "templates", "design", "cv.toml", "sources.toml"):
-            (root / d).symlink_to(ROOT / d)
-        text = (ROOT / "site.toml").read_text(encoding="utf-8")
-        assert text.count("\npublic = true\n") == 1
-        (root / "site.toml").write_text(text.replace("\npublic = true\n", "\npublic = false\n"), encoding="utf-8")
+        root = site_with(False, cls.tmp.name)
         with contextlib.redirect_stderr(io.StringIO()):
             build.build(root=root, out=cls.out)
         cls.folder = library.write(cls.out)
@@ -144,16 +150,17 @@ class Library(unittest.TestCase):
 
 
 class Public(unittest.TestCase):
-    """Row PF-10: the site as it is, with the documentation public."""
+    """Row PF-10: the site with the documentation public."""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.out = pathlib.Path(cls.tmp.name) / "site"
-        cls.site = build.load_toml(ROOT / "site.toml")
+        cls.root = site_with(True, cls.tmp.name)
+        cls.site = build.load_toml(cls.root / "site.toml")
         with contextlib.redirect_stderr(io.StringIO()):
-            build.build(root=ROOT, out=cls.out)
+            build.build(root=cls.root, out=cls.out)
         cls.folder = library.write(cls.out, public=True)
         cls.map = build.sitemap(cls.out, cls.site["url"], leave=(f"{library.FOLDER}/try",)).read_text(encoding="utf-8")
 
@@ -163,8 +170,8 @@ class Public(unittest.TestCase):
         return [i["rule"] for i in rep.errors()]
 
     def test_it_is_public_and_whole(self):
-        self.assertTrue(library.is_public())
-        self.assertEqual(self.rules(), [])
+        self.assertTrue(library.is_public(self.root / "site.toml"))
+        self.assertEqual(self.rules(public=True), [])
         for p in self.folder.rglob("*.html"):
             self.assertNotIn("noindex", p.read_text(encoding="utf-8").split("<body")[0], p.name)
 

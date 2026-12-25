@@ -223,6 +223,7 @@ class Chapters(unittest.TestCase):
 
     def setUp(self):
         self.site = build.load_toml(ROOT / "site.toml")
+        self.site["library"]["public"] = True   # its chapter is here, whatever the site has today (row PF-10)
         self.projects = build.load_projects(ROOT / "content", self.site)
         patch = mock.patch.object(build, "PROCESS", build.process_of(self.site, True, build.stack_record(ROOT / "content")))
         patch.start()

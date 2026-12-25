@@ -273,7 +273,7 @@ library = ["There's one library underneath every design system on this page, so 
 # names it. `line` (on /systems/) and `home` (on the home) are placeholders in his voice; he writes his own later.
 # `version`: the release that the pin of tools/vendor/ui/PIN.toml belongs to. A new pin with a new release changes it.
 [library]
-public = true
+public = false   # true with the new commit of the toolkit (docs/plans/pf-10/README.md): today's pages still say that there is no version
 name = "Armory"
 line = "It's called Armory and it's free to use. The documentation, the code and the releases are all public."
 home = "The component library under my apps, free for anyone to use."

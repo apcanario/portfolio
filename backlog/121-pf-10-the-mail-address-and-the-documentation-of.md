@@ -12,4 +12,4 @@ done_when: the mail address is on /about/ and /cv/ and prints on one page; syste
 claim: 1231951e-a530-50c3-b988-4bae6b2ded83 2026-12-25T22:08:01Z
 ---
 
-# PF-10: the mail address, and the documentation of Armory in public
+# PF-10: the mail address, and the documentation of Armory ready to go public

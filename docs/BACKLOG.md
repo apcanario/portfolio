@@ -101,7 +101,7 @@ Folded on 6 Dec 2026 (Pedro: "depile it now") from 46 rows into the groups below
 
 ## Doing
 
-### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory in public (S)
+### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory ready to go public (S)
 
 
 

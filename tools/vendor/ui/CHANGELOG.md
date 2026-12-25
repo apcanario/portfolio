@@ -1,5 +1,98 @@
 # Changelog
 
+## 2026-12-25 — Step TRAIN-7: NOTE-TAP, LIB-SHOP, LIB-LEARN and FIX-E together: what one had to know of the other (no version)
+- **Documentation:** the sentence of each look goes out one time. Each page script had all 15 in its data since DS-3, and no code read them: they stand on the page Foundations. With ten more names in the list of parts the page of a standard part was 89.56 kB, limit 89.5; now it has 88.95 kB. The portfolio takes the documentation again.
+- **The example of `continue` keeps the last page also when a person leaves at once.** The browser says `hashchange` a moment after the tap; who left before that, or came in by a link to a unit, lost the place. The example writes at `pagehide` and when it opens too. An app that copied it takes the new lines; the part itself is as it was.
+- **minimal, the field in Safari:** its page was up to 11 px higher than its tile in the WebKit of Playwright, with the lower field of FIX-E: a letter of 64 px has a line higher than its bar, and WebKit counts the empty part of it. The box of the field clips it now (`.ask`). No pixel is different in Chromium. Who took minimal takes its CSS again.
+- **Two tests wait for the picture and not for a time** (`lib-docs.spec.ts`, the swipe on radar and bloom; `board-form.spec.ts`, esc by day on a dark device). Both were red by chance in Safari, on code that `main` has too. They ask for the same as before.
+- The front check knows the parts of a shop and the reading parts together: 40 parts.
+- The looks and the texts of LIB-SHOP, LIB-LEARN and FIX-E are proposals: Pedro comes back to them.
+
+## 2026-12-24 — Step FIX-E: the right size of the controls (no version)
+- **47 tiles in 11 looks have controls as large as their job** (row E of `docs/plans/ds-0/review.html`; not rstr, scifi and fantasy, which get a new drawing). A row of three is 44 to 57 px high and was up to 143, a number field 45 to 64 px and was 92 to 142, Save is a bar or a box and no longer the whole tile, the marks of the switches and the handles of the sliders are smaller. No target is under 44 px. All numbers: `docs/plans/fix-e/README.md`.
+- **The character of the looks stays; two fresh art directors judged it.** Four looks had lost something serious in the first round and were drawn again: minimal has its large word in the bar, rcl its globe beside the slider, where it has more stars when the value rises, eightbit its windows over the field, esc its bright water in smaller glasses.
+- In the field the value is louder than its label, in each look. The rows of the switches are of one height.
+- **A press does not look like "on"** in the tabs of ram, wado and esc and on Play of wado.
+- Ten lines are out of `ui/front-known.json`: long words in rdr, academy and rlx, right to left in rdr, academy, rlx, grv, rcl and eightbit.
+- An app does not change by itself: it takes a look again when it wants the new sizes.
+
+## 2026-12-25 — Step LIB-LEARN: the reading parts of learning are in the library (no version)
+Eight parts that came out of the course site learning (its `docs/plans/learn-1/lib/`), each with contract, guide, examples and a drawing in 15 looks and the starter, light and dark.
+- **New parts:** `drawer` (the menu of a site: over the page on a phone, a list in the page where there is room), `reader` (a long text in steps, or whole), `contents` (the list that goes along with the scroll), `continue` (back to the last page, or begin), `wide` (a drawing wider than the screen), `copy`, `theme` (dark and light), `questions` (no code: a contract, made of the disclosure).
+- **The layout is of the library:** `drawer.css`, `reader.css`, `wide.css`, `copy.css`, with no colour. A closed drawer is out of the way of the keyboard. With no script and on paper each step of a reader is there, and on paper a wide drawing does not scroll.
+- **Not in learning before:** after a move the focus is on the heading of the new step (when it has `tabindex="-1"`); "Copied" is told by a live region (the element `said`); a wide frame with a name is a stop for the keyboard; the theme button can write another attribute (`data-attribute="data-mode"`, what the looks here read); the drawer comes from the right in a page from right to left. A page without those words behaves as before.
+- **Repaired on the way, and so not as in learning:** a drawer gives the focus to the opener that was used, and the opener of an open one closes it; steps of a pager in the text are not steps of the reader; the copy button takes one copy at a time and says a refusal for 8 s; ids with signs in them (`%20`, accents) are found by the list of the places.
+- `take.py reader` brings contents and button. `take.py --look` brings `reader.css` with one of the parts.
+- **`<look>/reader.css`** has the drawing, beside `components.css`. The front check opens the drawer and the list of a reader as it opens a sheet, looks at the drawer at the side too, and asks three things more: a mark at the side of a wide frame with more, one of the two signs of the theme button, a scrim.
+- Guides that lead to the new parts: sheet, tabs, pager, table, disclosure, button, switch, link. `docs/plans/ds-2/which.md`: eight needs and five pairs more.
+- `ui/docs/`: the tables of access and of browsers know them. The check of the site takes a `pre` with no `code` for text.
+- **For WebKit:** no `:has()` that looks deeper than a child (in a shadow root WebKit does not see such a change; `ui/test_learn.py` asks for it), and no round frame with one coloured side. The front check reads the words "copied" and "refused" in the new size of the button.
+- To play: `docs/plans/lib-learn/reading.html`. All in one picture: `docs/plans/lib-learn/sheet.jpg`.
+
+## 2026-12-25 — Step LIB-SHOP: tiles and gallery, the two parts of a shop (no version)
+- **`tiles`** (`ui/lib/tiles.js`): a few things in a row, and the whole of one opens in one place under all of them. One is open, or none; Escape or a close button closes it, and the focus goes back to its tile. **`gallery`** (`ui/lib/gallery.js`): one large picture and small ones; it is built on the parts `choice` and `sheet` and has no choice and no dialog of its own. Each has its contract, guide and examples. They come from shomen-sports at `ff30b81`, with the behaviour that its page has after its repairs: a panel stays until its place has folded, one Escape closes one thing.
+- **Better than on the site, for a fresh reviewer broke them:** only a motion that runs and ends is a fold (one with `fill: both` froze the page); Escape waits for a popover, for a sheet in a shadow root and for a word that is being written, and a key that is held down closes one thing; a second open tile that the app writes takes the place of the first; a panel whose tile is gone closes; tiles can stand in a panel; the focus is not lost when a panel opens another one. In the gallery the old picture no longer comes back under the new words on a slow line, and a gallery that the app fills again meanwhile keeps its new picture.
+- **Drawn in 15 looks and in the starter**, light and dark: `markup/{tiles,gallery}.html` and one block in `extra.css` of each look. The small pictures are equal squares in one line, also with a long name; four tiles stand two by two (`--tiles`); the large picture is whole. The sheet and the buttons are those of the look: no look that exists changed.
+- To play: `docs/plans/lib-shop/shop.html`. In one picture: `docs/plans/lib-shop/contact.jpg`, the open sheets: `sheets.jpg`. The pictures of the tent, the stove and the lamp are drawn for it.
+- The front check knows both parts (`BESIDE`, `HANDLED`), with two planted faults. `ui/tests/lib-shop.spec.ts`: the behaviour in the document and in a shadow root, squares and targets in each look, axe in each look. 36 planted faults: `docs/plans/lib-shop/faults.mjs`.
+- `ui/guide-known.json`: a guide can name shomen-sports as its source. The guides of disclosure, choice, card, tabs and pager lead to the new parts.
+
+## 2026-12-25 — Step NOTE-TAP: a stroke of two fingers to the side takes no tap away (no version)
+- **`noThrow(part, what, true)` in `ui/lib/core.js`:** where a place has `touch-action: pan-y` and nothing more, two fingers that went to the side took the next tap on any button. The browser gives two fingers nothing there, no zoom and no scroll, and still called it a throw. Now the part holds that way as it does with one finger. Found by ram.
+- Where the place allows `pinch-zoom` (the large view of the picture dictionary) two fingers stay with the browser as before: zoom and scroll are the same, and a stroke of two fingers to the side took no tap there. Two fingers up or down are not held, but for the first px when it goes to the side.
+- `noThrow()` writes its listeners one time and not two, and its comments are shorter: the page of a standard part weighs 89.43 kB, limit 89.5. An app takes `core.js` again.
+
+## 2026-12-25 — v0.31.0 (Step GATE-5: the check of a pull request has 5 minutes)
+Plan and roll-out: `docs/plans/gate-5/README.md`. **No app has it yet**; v0.30.0 was not rolled out, so this is one roll-out.
+- **The limit is 5 minutes; above it is a fault to repair.** The check stays green and says it loud (`gate-time`), with the slowest step, the command for the backlog item and the guide. Over 4 minutes: near the limit. It stops no run and leaves out no test. Red over 20 minutes of work is as before. Gone: the warning at 10 minutes, which counted the queue at GitHub.
+- **A slow machine makes no fault.** Each machine that runs tests does a fixed piece of work before and after them; the seconds of tests and build are corrected by it, by 2 times at most. The set-up is not corrected, for it is mostly download.
+- `gate-seconds` has three more values: `work`, `corrected`, `longest`. The numbers for `[split.seconds]` are corrected too.
+- **`gate.py` splits also when one machine cannot meet the limit:** more than 230 s of tests, and more than 100 s saved. Before, 500 s of tests in two halves stayed on one machine, for a split had to save more than 300 s. A repo with such numbers gets the `gate.yml` with three jobs from `install.py`.
+- **`drift/`:** the time of each check at the top of the page, the slowest first. The second longest of the last five pull requests that ran a test counts. A repo with another workflow says so in the config (`check`), with its own limit.
+- `docs/plans/gate-5/apps.md`: how to get a slow check under 5 minutes with the same tests, and how to prove that no case got lost.
+
+## 2026-12-25 — Step TRAIN-6: a note does not take the tap of a finger that is down beside it (no version)
+- **Toast:** a note that slides in under a finger, or under a mouse button, took the end of its tap, so the button under it heard nothing. Now the note lets such a finger through until its click (`pointer-events` on the note, at the most 0.4 s after the finger goes up). A look needs no change. An app takes `toast.js` again. With `data-controlled` the app shows the note itself, and nothing is different.
+- **Documentation:** no "ResizeObserver loop" in Safari when the style sheet of an example comes late. `ui/docs/try.js` measured inside the callback, and there the measure itself gives the example its height. It was so since DS-3. The portfolio takes the documentation again.
+- The comments at the head of `toast`, `slider`, `field`, `checkbox`, `table` and `search` are shorter, for the contracts say the same: the page of a standard part weighs 89.47 kB.
+
+## 2026-12-25 — Step DOCS-FIX: faults that the documentation and the showcase found (no version)
+- **Picked card and trail reader:** a finger on them scrolls the page, at once when they have nothing to scroll, else at the end of their own text. `overscroll-behavior: contain` held the page.
+- **Filter rail:** the open list closes when its rail has left the window or the box that scrolls round it. Before, it stayed and covered the page.
+- **Edit list:** a press counts for the control on which it began, or for none. When an app drew the list again while a finger was down on Add, the tap landed on the cross of a row and removed it (found by ram). The same with a mouse, and with a held key when the focus moves on.
+- **Find all:** the cross that empties the field has the form, the place and the ink of the look, and a target of 44 px, in all looks; `--find-cross` gives it another ink. In high contrast it is still seen.
+- **Sheet:** no error in a browser that knows the dialog and not `:modal` or `checkVisibility()`. The contract says that the opener gets `aria-haspopup` also with `data-controlled`.
+- **Looks:** scifi, the number of the slider keeps off its name in a low tile (it is up to 20 px smaller there). minimal, rcl, portfolio: the frame of the focus stands outside a search field, and not through the lens and the words.
+- **Switchboard:** esc by day on a dark device comes in its light and does not fade to it for two seconds; the sign of a date is dark by day; Search counts what it finds; the card says "1 thing near it".
+- **Documentation:** Install names all 26 parts and 30 instruments, says fantasy and scifi as they are drawn now, and that a tap is heard by `partchange` or `onClick`, never by both. The guides of disclosure and choice say what to take in React, and when a filter needs `data-many`.
+- The table of browsers is built again with the same data (8.1.14), for the new CSS had words that it did not know. No least version changes. `ui/docs/browsers.mjs` knows `targetTouches` now, which came with LIB-SWIPE and stopped the build.
+
+## 2026-12-25 — Step EN6: the storage engine gets what ram changed in its copy (no version)
+Backlog item 33 of ram has the list. No name and no argument has changed: `interface` stays 1, and no stored data changes its form.
+- **An open that was given up closes its connection** when it comes after all. Before, nobody had that connection, and it blocked the next version.
+- **An open behind the blocked upgrade of another tab fails after 4 seconds**, when it wants a later version than the stored one. Before, it waited until the old tab closed, with no message. An open of the stored version still waits.
+- **`run` fails with the reason of the browser** (`QuotaExceededError`, `ConstraintError`), not with "transaction aborted" or the `AbortError` that came of it.
+- The interface file says that an app must let go in `db.onversionchange`, or a later version is blocked. The engine does not do it: ram does it in its own store.
+- **When an app takes the new version**, three things are different without a change in the app:
+  - An open that needs an upgrade fails with "database blocked by another tab" when that upgrade has not begun after about 4 seconds, also when nothing is blocked: another tab has a long upgrade, or lets go only after a long write, or the browser is slow. Before, it waited and then opened. The browser says the same in all these cases, so the engine cannot tell them apart. An upgrade that has begun may take as long as it takes.
+  - The name and the message of an error from `run` can be another one. An app that reads "transaction aborted" there must look.
+  - When the app stops the error of a request with `preventDefault()`, `run` succeeds, for the browser writes the rest. Before, `run` failed, and the rest was written all the same.
+- Two new tests and three new lines in two old ones; `docs/plans/en6/faults.mjs`: eleven planted faults, each found for its reason. `docs/plans/en6/browser.mjs`: tabs, what is only slow, and the reasons in a real Chromium.
+- The template has the new file (`template/carry.py`). `docs/plans/en6/ram.patch`: how ram takes the engine with the lock.
+
+## 2026-12-24 — Step LIB-SWIPE: a swipe scrolls the page, and each name on the sphere can be read (no version)
+- **Radar and bloom: `data-swipe="page"`, for a page that scrolls.** A swipe that begins on the part scrolls the page, and a tap acts when the finger goes up. The browser says what is a tap, so two fingers, and the finger that stops a page that still runs, do nothing. **Without it nothing changes:** `docs/plans/lib-swipe/equal.mjs` plays the same real input to the files from before and to these, and the logs are equal (180 steps, 165 events). The live parts and the examples of the documentation use it. rdr takes the two files again and needs no change of its own.
+- **The thread** gives a swipe on to the page at its first and its last year. It did so in Chromium before; now a test and a planted fault hold it.
+- The days of an open year in the thread were broken on the documentation and on the switchboard: a rule of the board's frame for `[data-item]` reached them. `thread.css` says all of its row itself now.
+- **The sphere: a name covers no mark and no other name, stands nearer to its own mark than to another one, and never jumps.** It has eight sides, keeps one while the ball turns, and goes when there is no room, the less important one first. In the garden at 390 px, 1800 pictures: 5.4 to 8 marks under a name in each picture before, 0 now, with 8 names as before; the longest jump was 93 px. In a tile of 358 by 360 px it is 4 to 6 names now. The words on the arcs follow the same rule. The name of what is chosen may cover a mark that the choice made dim, when it has no other room; while the point flies to the front it goes one time at the most. In a ball that turns fast no new name comes. In a look whose names have no ground (tube) a name keeps off the ring of the ball and off the links too.
+- **`noThrow()` in `ui/lib/core.js` reaches five cases more:** a part that the app draws (`data-controlled`), the shell of a handpan in an app with `touch-action: none` round it, a part that is drawn anew under the finger, a stroke that comes back to where it began, or goes in a circle, and two fingers that begin slowly (found by groovebox). In each of them no tap after a quick stroke gave a click; now each one does. A part says it in `strokes(part)` of its `define()`. A second call for the same part adds a place.
+- **Hidden controls**, two repairs of esc: the touch that brings the controls back presses nothing, and nothing goes away under a finger that is down. One line more than esc: the other button of a mouse is no such finger, for a menu of the browser keeps its end.
+- The test "a throw, sphere" was red by chance on `main` too. It stroked a ball that no look had drawn; such a ball has no place for a finger, so the stroke was on the page, and there one to the right is the way back of the browser. It strokes the ball now: 24 of 24.
+- **WebKit gives a click for a tap only where an element listens for one,** and the listeners of the library are on the document: a tap on a radar or a bloom in a page that scrolls was lost there. The surface listens itself now, and so does the stage of the sphere.
+- The sphere measures how fast the ball goes by the clock: on a slow machine it seemed too fast, and the names stayed away.
+- `docs/plans/lib-swipe/touch-webkit.mjs`: real touches for a WebKit (WebKitGTK), for the one of Playwright has no door for a stroke.
+
+
 ## 2026-12-24 — Steps I8, I10, I11, FIX-F, four looks, GRV-2 and RDR-4 together: what one had to know of the other (no version)
 - **29 instruments and 12 tiles of "Form" on the switchboard, 15 looks.** The order: the pads, the dials, the steps, radar, bloom, strip, the sphere with the picked card, the thread, the filter rail and the swap, the handbook, the book, the parts for reading. An instrument can hold another one (I8), share one drawing file with others (`drawn_in`, I9 to I11) and have a typeface of its own in that file (I10).
 - **The plain set of a form met the checks for right to left and for longer words for the first time: 49 faults in 14 looks**, all repaired. Signs, rows and the names of a table stand by the start and the end of a line. Two causes were in the check: it read the room of a search field from left to right only, and it judged the side of a link that stands in a sentence.
@@ -14,6 +107,17 @@
 - Picture dictionary: the large view asks the large picture for its form when the small one is not loaded yet.
 - wado by night has a light line in what is on, in the four parts of a book. The starter draws the twelve tiles of "Form".
 - `ui/docs/`: the table of access has a line for each of the 20 new parts, the table of browsers is built again.
+
+## 2026-12-25 — Step CPU-6X: the search of the glossary is quick in Safari (no version)
+- **500 terms, WebKitGTK, no brake, one machine: the slowest search takes 93 to 168 ms, before 915 to 1,817** (the slowest of each round of nine, six rounds). A rule in `glossary.css` had `:has(… [hidden])` on the whole part, so WebKit looked through the list again for each term that a search hides or shows. The `:has()` stands on the order alone now, with the same weight, so a look needs no change.
+- **In Chromium the gain is small:** at CPU 6x the nine searches take 1 to 29 % less on a quiet machine, the slowest about 220 ms as before; most of it is the layout of 500 rows. The marks of the terms after the first 60 come after the frame that shows the list, and a text with plain letters is folded with no Unicode work (`finder.js`, so the picture dictionary too).
+- **All terms have their words as soon as the data are there.** Before, those after the first 60 stood empty for some frames, and a term that the app showed went down as they came (144 px at 500 terms).
+- `facets.js`: one number format for each filling, not one for each choice at each tap.
+- **The two tests "CPU 6x" measure the part and less of the machine:** the middle of three rounds, and in Chromium the correction of the swap test (`swap-judge.ts`), 1.5 times at the most. The limits are the same, 200 and 400 ms, and the middle of the first round, with a cold page, has 400. In WebKit there is no brake and no correction, and the line in the log says so.
+
+## 2026-12-25 — Step GATE-5: WebKit at night, and the longest jobs of the check are cut (no version)
+- **WebKit runs each night on `main` (02:17 UTC) and by hand, no longer on each change:** `.github/workflows/webkit-nightly.yml`. No test is changed or taken out: 1,437 at night, 1,435 before. The two more, "300 cards and 8 groups" and "500 terms on a phone, CPU 6x", ran in no job. A fault that only Safari has is seen the next morning; a red night stands in the list of runs and nowhere else.
+- **`ci.yml`:** Chromium on four machines, not two; the front check of all looks in a job of its own (`front`); `design` and `template` each on a machine of their own; the times at CPU 6x in the job `ui`. The same 1,435 tests in Chromium, none two times. 12 jobs in place of 13. 16 minutes before, 11 in the first run after it.
 
 ## 2026-12-24 — Step FIX-F: the plain set of a form, in all looks (no version)
 Row F of the review (`docs/plans/ds-0/review.html`): what a stranger looks for first and did not find.

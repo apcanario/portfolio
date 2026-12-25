@@ -205,7 +205,43 @@
         },
         {
           "fg": "text-primary",
-          "bg": "accent-red"
+          "bg": "border"
+        },
+        {
+          "fg": "text-secondary",
+          "bg": "border"
+        },
+        {
+          "fg": "accent-blue",
+          "bg": "bg-card"
+        },
+        {
+          "fg": "accent-brown",
+          "bg": "bg-card"
+        },
+        {
+          "fg": "belt-red-ink",
+          "bg": "bg"
+        },
+        {
+          "fg": "belt-red-ink",
+          "bg": "surface-bg"
+        },
+        {
+          "fg": "belt-red-ink",
+          "bg": "bg-card"
+        },
+        {
+          "fg": "neutral-gray",
+          "bg": "bg"
+        },
+        {
+          "fg": "neutral-gray",
+          "bg": "surface-bg"
+        },
+        {
+          "fg": "neutral-gray",
+          "bg": "bg-card"
         }
       ],
       "base": "dark"
@@ -733,6 +769,57 @@
               "css": "#8a8a96"
             }
           }
+        },
+        "belt-red-ink": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.4196,
+              0.4196
+            ],
+            "hex": "#ff6b6b"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "#ff6b6b"
+            }
+          }
+        },
+        "belt-white": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9412,
+              0.9333,
+              0.9216
+            ],
+            "hex": "#f0eeeb"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "#f0eeeb"
+            }
+          }
+        },
+        "accent-blue-chosen": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0706,
+              0.0863,
+              0.0941
+            ],
+            "hex": "#121618"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "#121618"
+            }
+          }
         }
       },
       "semantic": {
@@ -980,15 +1067,15 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.302,
-              0.5137,
-              0.6471
+              0.3176,
+              0.5373,
+              0.6784
             ],
-            "hex": "#4d83a5"
+            "hex": "#5189ad"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#4d83a5"
+              "css": "#5189ad"
             }
           }
         },
@@ -998,14 +1085,14 @@
             "colorSpace": "srgb",
             "components": [
               0.6078,
-              0.3647,
+              0.3686,
               0.898
             ],
-            "hex": "#9b5de5"
+            "hex": "#9b5ee5"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#9b5de5"
+              "css": "#9b5ee5"
             }
           }
         },
@@ -1048,15 +1135,15 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.7176,
-              0.4118,
-              0.2667
+              0.7373,
+              0.4235,
+              0.2745
             ],
-            "hex": "#b76944"
+            "hex": "#bc6c46"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#b76944"
+              "css": "#bc6c46"
             }
           }
         },
@@ -1457,6 +1544,24 @@
               "css": "rgba(122,68,40,0.10)"
             }
           }
+        },
+        "accent-blue-chosen": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2078,
+              0.3843,
+              0.502
+            ],
+            "alpha": 0.1,
+            "hex": "#356280"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "rgba(53,98,128,0.10)"
+            }
+          }
         }
       },
       "semantic": {
@@ -1585,15 +1690,15 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.4549,
-              0.4353,
-              0.4157
+              0.4118,
+              0.3961,
+              0.3765
             ],
-            "hex": "#746f6a"
+            "hex": "#696560"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#746f6a"
+              "css": "#696560"
             }
           }
         },
@@ -1602,15 +1707,15 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.4471,
-              0.4275,
-              0.4039
+              0.4392,
+              0.4196,
+              0.4
             ],
-            "hex": "#726d67"
+            "hex": "#706b66"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#726d67"
+              "css": "#706b66"
             }
           }
         },
@@ -1619,15 +1724,15 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.4471,
-              0.4275,
-              0.4039
+              0.4392,
+              0.4196,
+              0.4
             ],
-            "hex": "#726d67"
+            "hex": "#706b66"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#726d67"
+              "css": "#706b66"
             }
           }
         },
@@ -1670,15 +1775,15 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.651,
-              0.3725,
-              0.1098
+              0.5804,
+              0.3333,
+              0.098
             ],
-            "hex": "#a65f1c"
+            "hex": "#945519"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#a65f1c"
+              "css": "#945519"
             }
           }
         },
@@ -1687,15 +1792,15 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.1176,
-              0.4784,
-              0.4353
+              0.1059,
+              0.4314,
+              0.3961
             ],
-            "hex": "#1e7a6f"
+            "hex": "#1b6e65"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#1e7a6f"
+              "css": "#1b6e65"
             }
           }
         },
@@ -1738,15 +1843,15 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.5294,
-              0.4275,
-              0.1216
+              0.4784,
+              0.3843,
+              0.1137
             ],
-            "hex": "#876d1f"
+            "hex": "#7a621d"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#876d1f"
+              "css": "#7a621d"
             }
           }
         },
@@ -1815,6 +1920,57 @@
           "$extensions": {
             "com.apcanario.toolkit": {
               "css": "#c41230"
+            }
+          }
+        },
+        "belt-red-ink": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7686,
+              0.0706,
+              0.1882
+            ],
+            "hex": "#c41230"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "#c41230"
+            }
+          }
+        },
+        "belt-white": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hex": "#ffffff"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "#ffffff"
+            }
+          }
+        },
+        "neutral-gray": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4118,
+              0.3961,
+              0.3765
+            ],
+            "hex": "#696560"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "#696560"
             }
           }
         }
@@ -1958,15 +2114,15 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.5294,
-              0.4275,
-              0.1216
+              0.4784,
+              0.3843,
+              0.1137
             ],
-            "hex": "#876d1f"
+            "hex": "#7a621d"
           },
           "$extensions": {
             "com.apcanario.toolkit": {
-              "css": "#876d1f"
+              "css": "#7a621d"
             }
           }
         }

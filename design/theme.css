@@ -1270,8 +1270,8 @@ p + .among { margin-top: var(--s2); }
 .three a { position: relative; display: block; padding: var(--s4) 0; text-decoration: none; }
 .three a::after { content: "\2197"; position: absolute; right: 0; top: var(--s4); font: 900 28px/1 var(--sans); color: var(--orange); }
 .three a.down::after { content: "\2193"; }
-.three :is(h2, h3) { margin: 0; font-size: 28px; font-weight: 900; font-stretch: 72%; line-height: 1; text-transform: uppercase; }
-.three a:hover :is(h2, h3) { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.three :is(h2, h3, h4) { margin: 0; font-size: 28px; font-weight: 900; font-stretch: 72%; line-height: 1; text-transform: uppercase; }
+.three a:hover :is(h2, h3, h4) { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 .three p { margin: var(--s2) 0 0; max-width: 21em; font-size: var(--t-small); line-height: 1.35; text-wrap: balance; }
 .band .six { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: var(--s3) 0 0; padding: 0; max-width: none; }
 .band .six > li { margin: 0; text-align: center; font: 400 11px/1.4 var(--mono); letter-spacing: 0; text-transform: uppercase; color: var(--quiet); }
@@ -1299,7 +1299,7 @@ p + .among { margin-top: var(--s2); }
 /* on the start page: smaller, with a caption for each drawing */
 .bare .three a { padding: var(--s3) 0; }
 .bare .three a::after { top: var(--s3); font-size: 24px; }
-.bare .three h3 { font-size: 24px; }
+.bare .three :is(h3, h4) { font-size: 24px; }
 .bare .three p { margin-top: var(--s1); }
 .bare .six { margin-top: var(--s2); }
 

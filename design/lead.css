@@ -178,11 +178,11 @@
 /* ---------------------------------------------------------------- small tiles */
 
 #more { padding: 0; }
-#more > .small { margin: 0; }
+:is(#more, .group) > .small { margin: 0; }
 .small > .project > a > .fact { min-width: 0; }
 @media (min-width: 768px) {
   #more { padding: 0 var(--gut); }
-  #more > .small { display: flex; flex-wrap: wrap; margin: 0 0 calc(var(--row-rule) * -1); }   /* the last rule lies on the band's own */
+  :is(#more, .group) > .small { display: flex; flex-wrap: wrap; margin: 0 0 calc(var(--row-rule) * -1); }   /* the last rule lies on the band's own */
   .small > .project, .small > .project:nth-child(n) { aspect-ratio: auto; container-type: normal; min-height: 200px; margin: 0; flex: 0 0 auto;
     border-right: var(--row-rule) solid var(--ink); border-bottom: var(--row-rule) solid var(--ink); }
   .small > .project > a:not(.live), .small > .project > .row { min-height: 200px; padding: var(--s4); }
@@ -196,14 +196,14 @@
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .small > .t1 { width: 100%; } .small > .t2 { width: 50%; } .small > .t3 { width: 33.333%; }
-  #more > .small > .t-end { border-right-color: transparent; }
-  #more > .small > .t-first > :is(a:not(.live), .row) { padding-left: var(--pad); }   /* on the page's own left edge */
+  :is(#more, .group) > .small > .t-end { border-right-color: transparent; }
+  :is(#more, .group) > .small > .t-first > :is(a:not(.live), .row) { padding-left: var(--pad); }   /* on the page's own left edge */
   .leading > .project .line + .fact { flex-direction: column; align-items: flex-start; gap: var(--s1); }
 }
 @media (min-width: 1024px) and (max-width: 1439px) {
   .small > .d1 { width: 100%; } .small > .d2 { width: 50%; } .small > .d3 { width: 33.333%; } .small > .d4 { width: 25%; }
-  #more > .small > .d-end { border-right-color: transparent; }
-  #more > .small > .d-first > :is(a:not(.live), .row) { padding-left: var(--pad); }
+  :is(#more, .group) > .small > .d-end { border-right-color: transparent; }
+  :is(#more, .group) > .small > .d-first > :is(a:not(.live), .row) { padding-left: var(--pad); }
 }
 @media (min-width: 1440px) {
   .small > .w1 { width: 100%; } .small > .w2 { width: 50%; } .small > .w3 { width: 33.333%; } .small > .w4 { width: 25%; }
@@ -212,8 +212,8 @@
   .small > .w7 .fact { display: block; min-height: 9.5em; margin-top: auto; padding-top: var(--s4); }
   .small > .w7 .fact .value { display: inline-block; margin-bottom: var(--s2); }
   .small > .w7.w-first { width: calc((100% - 40px) / 7 + 40px); }   /* its deeper margin is no loss of room for its words */
-  #more > .small > .w-end { border-right-color: transparent; }
-  #more > .small > .w-first > :is(a:not(.live), .row) { padding-left: var(--pad); }
+  :is(#more, .group) > .small > .w-end { border-right-color: transparent; }
+  :is(#more, .group) > .small > .w-first > :is(a:not(.live), .row) { padding-left: var(--pad); }
 }
 
 /* ---------------------------------------------------------------- the suite and About on a wide screen */
@@ -237,4 +237,71 @@
   .products ~ #about > :is(p:not(.headline), .bio-text) { grid-column: 2; grid-row: 2 / span 2; }
   .products ~ #about > :is(dl, .links) { grid-column: 3; }
   .products ~ #about > dl > :is(dt, dd):nth-child(-n+2) { border-top: 0; padding-top: 0; }
+}
+
+/* ---------------------------------------------------------------- the home as chapters, and /work/ (row HOME-HUB)
+   .chap > .chap-in   h2.num (.value .stat-label) and .chap-b (h3 or h2.name, then p.fact, p.line or the ways of the process)
+   a.chap-to          a link with the arrow of a project's row; .old: an address of the home before, with no size
+   .group             a group of /work/: h2, ul.small, .group-text */
+
+.old { position: absolute; top: 0; }
+.chap { padding-top: var(--s4); padding-bottom: var(--s4); }
+.chap .chap-to { position: relative; display: flow-root; min-height: 44px; text-decoration: none; }
+.chap-to::after { content: "\2197"; position: absolute; right: 0; bottom: 0; display: grid; place-content: center; width: 32px; height: 32px;
+  background: var(--orange); color: var(--on-orange); font: 900 26px/1 var(--sans); }
+.chap-to:is(:has(> h3:only-child), :has(> .chap-b > .name)) { display: flex; align-items: center; }   /* a name alone: its arrow beside it */
+.chap-to:is(:has(> h3:only-child), :has(> .chap-b > .name))::after { top: 50%; bottom: auto; transform: translateY(-50%); }
+.chap :is(h3, .name) { margin: 0; font-size: clamp(36px, 24px + 2.6vw, 72px); font-weight: 900; font-stretch: 72%; line-height: .95; text-transform: uppercase; }
+.chap .chap-to > h3, .chap a > .chap-b { padding-right: 48px; }
+.chap-to:is(:hover, :focus-visible) :is(h3, .name) { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.num { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); align-items: center; margin: 0 0 var(--s3); font: inherit; }
+.num .value { min-width: 48px; font-size: 64px; line-height: .9; }
+.num .stat-label { margin: 0; color: var(--ink); font-size: clamp(12px, 11px + .2vw, 15px); letter-spacing: .04em; }
+.chap .fact { display: flex; align-items: baseline; gap: var(--s3); margin: var(--s2) 0 0; font: 400 var(--t-label)/1.4 var(--mono); }
+.chap .fact .value { font-size: 28px; }
+.chap .fact .stat-label { display: inline; margin: 0; color: var(--quiet); font-size: inherit; letter-spacing: 0; text-transform: none; }
+.chap .line { margin: var(--s2) 0 0; max-width: var(--measure); font-size: var(--t-small); line-height: 1.4; }
+.chap-b > .three { list-style: none; margin: var(--s3) 0 0; padding: 0; border-top: var(--row-rule) solid var(--ink); }
+.chap-b > .three > li:last-child > a { padding-bottom: 0; }
+@media (min-width: 768px) {
+  .chap-in { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: var(--s5); align-items: center; }
+  .chap-in > :only-child { grid-column: 1 / -1; }
+  .num { margin: 0; }
+  .chap-b.hub { align-self: start; }
+  .chap a.chap-in::after { top: 50%; bottom: auto; transform: translateY(-50%); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .chap-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .chap .six { visibility: hidden; height: 0; margin: 0 !important; }   /* no room for the six words in a third of this width */
+}
+@media (min-width: 1024px) { .num .value { font-size: 88px; } .chap .six > li { white-space: nowrap; } }
+@media (min-width: 768px) {
+  .chap > div.chap-in { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); }   /* the three drawings take the whole row */
+}
+@media (min-width: 1024px) {   /* the opening alone stands over the second column of the chapters */
+  .opening:has(> .opening-text:only-child) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: var(--s5); padding-top: var(--s3); }
+  .opening > .opening-text:only-child { grid-column: 2; }
+}
+@media (max-width: 419px) { .bar:has(.bar-nav > :nth-child(4)) { letter-spacing: 0; } .bar:has(.bar-nav > :nth-child(4)) .bar-sub { display: none; } .bar:has(.bar-nav > :nth-child(4)) .bar-home { min-width: 40px; } }
+
+.group { padding: 0; }
+.band.group > h2 { margin: 0; }
+.group .code { display: none; }                          /* the groups are not in the order of the numbers */
+.group .project .line { display: block; }
+.group .project .kind { padding-top: 6px; }
+.group > .group-text { padding: var(--s4) var(--edge); border-top: var(--row-rule) solid var(--ink); }
+.group-text > p { margin: 0; max-width: var(--measure); }
+.group-text > p + p { margin-top: var(--s4); }
+@media (max-width: 767px) { .group .project > a:not(.live) { column-gap: 0; grid-template-areas: "code kind" "name name" "line line" "fact fact"; } }
+@media (min-width: 768px) {
+  .group { padding: 0 var(--gut); }
+  .band.group > h2 { margin-inline: calc(var(--gut) * -1); }
+  .group > .group-text { padding: var(--s4) var(--pad); }
+  .group .code { display: block; visibility: hidden; }   /* its line stays, so no name runs into the arrow */
+  .group .small > .project .line { margin-top: var(--s3); font-size: var(--t-small); line-height: 1.4; }
+  .group .small > .project .fact { margin-top: auto; padding-top: var(--s4); }
+}
+@media (min-width: 1024px) {
+  .group > .group-text { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s7); }
+  .group-text > p + p { margin-top: 0; }
 }

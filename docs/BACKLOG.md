@@ -382,6 +382,21 @@ On 25 December 2026 a snapshot of wado-ryu with a token file that the token tool
 
 What would have stopped it: tools/fetch.py asks the pinned token tools before it replaces a good token file, as it asks check.py before it replaces a folder. Built in row SITE-REPAIR, with tests. The other half is in the toolkit: its check.mjs, which wado-ryu runs, does not know the rule that a name stands in one tier. Both changes for the other repos, word for word: docs/plans/site-repair/README.md.
 
+### 119-home-hub-the-home-as-chapters-and-work · HOME-HUB: the home as chapters, and /work/ (M · needs Pedro)
+
+The home shows a number and the thing it leads to. All projects are on `/work/`. Pedro said yes to the built page on 25 December 2026, with the process above the projects. What is open is its words.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page, then reply in a new chat on apcanario/portfolio: yes, or your own words
+Paste:
+```
+https://apcanario.github.io/portfolio/work/
+```
+You see: Work in the menu, and the groups System, Suite and More work; the way there from the home is called All projects
+Minutes: 5
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)

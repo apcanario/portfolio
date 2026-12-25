@@ -33,6 +33,7 @@ def on_site(text, edit=None, keys="on.toml"):
         text = re.sub(rf"(?m)^{k} = .*\n", "", text)
     text = re.sub(r"(?ms)^\[home\]\n.*?(?=^\[|\Z)", "", text)
     text = no_method(text)
+    text = re.sub(r"(?ms)^\[\[work\.group\]\]\n.*?(?=^\[(?!\[work)|\Z)", "", text)   # row HOME-HUB: these homes have no /work/
     return top + text + "\n[home]\n" + table
 
 

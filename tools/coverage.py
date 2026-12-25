@@ -747,6 +747,10 @@ SITE_NOT_SHOWN = {
     "site.toml home.pace": "a switch: whether the home has the Pace band",
     "site.toml home.totals": "a switch: whether the home has the Totals band",
     "site.toml home.method": "a switch: whether the home has the Method tiles",
+    "site.toml home.chapters[].to": "an input: what a chapter of the home leads to (row HOME-HUB)",
+    "site.toml home.chapters[].from": "an input: the case's number a chapter shows (row HOME-HUB)",
+    "site.toml work.group[].projects": "an input: which projects a group of /work/ holds (row HOME-HUB)",
+    "site.toml work.group[].suite": "a switch: the group that takes its title and text from [suite] (row HOME-HUB)",
     "site.toml home.pictures": "an input: which shot each large tile shows",
     "site.toml home.numbers[].from": "an input: the case's number the home shows",
     "site.toml switchboard.on": "a switch: /systems/ is the switchboard (row PF5)",
@@ -776,7 +780,7 @@ def site_rows(root=ROOT, site_dir=None):
     root = pathlib.Path(root)
     site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
     pages = {}
-    for name in ("", "process/", "method/", "about/", "cv/"):
+    for name in ("", "work/", "process/", "method/", "about/", "cv/"):
         f = site_dir / name / "index.html"
         pg = Page()
         if f.exists():
@@ -793,6 +797,8 @@ def site_rows(root=ROOT, site_dir=None):
 
     about = site.get("about", {})
     conf = build.home_conf(site)
+    chapters = conf["layout"] == "chapters"
+    board = "work/" if chapters else ""   # row HOME-HUB: where the thesis and the Suite text stand
     for path, value in walk(site, ""):
         field = f"site.toml {pattern(path)}"
         if path.startswith("home.pictures."):
@@ -800,8 +806,11 @@ def site_rows(root=ROOT, site_dir=None):
         if path.startswith("home.") and value in ("", [], {}):
             rows.append(("site.toml", path, "not shown", "empty: the home stays without it (row PF4)"))
             continue
-        if path == "stance" and conf["layout"] == "lead" or path.startswith("pace.") and not conf["pace"]:
+        if path == "stance" and conf["layout"] != "today" or path.startswith("pace.") and not conf["pace"]:
             rows.append(("site.toml", path, "not shown", "its band is off (row PF4, [home])"))
+            continue
+        if chapters and re.match(r"home\.(numbers|pictures)\b", path) or not chapters and path.startswith("home.chapters"):
+            rows.append(("site.toml", path, "not shown", "an input of another layout of the home (row HOME-HUB)"))
             continue
         if path.startswith("systems."):   # row G3: names of colours, read by tools/systems.py for /systems/<id>/
             rows.append(("site.toml", path, "not shown", "an input: which colour paints that system's page"))
@@ -817,7 +826,9 @@ def site_rows(root=ROOT, site_dir=None):
                 continue
             if m.group(2) == "full":
                 add("site.toml", path, value in pages["about/"].hrefs, "about/ href")
-            elif m.group(2) == "text" and not r.get("pull") and r.get("home"):
+            elif m.group(2) == "pull" and chapters:   # row HOME-HUB: the home has no quote; the text it is from is on /about/
+                add("site.toml", path, text_on("about/", value), "about/ #references")
+            elif m.group(2) == "text" and not r.get("pull") and r.get("home") and not chapters:
                 add("site.toml", path, text_on("", value) and text_on("about/", value), "home quote, about/ #references")
             elif m.group(2) == "link":
                 add("site.toml", path, value in pages["about/"].hrefs, "about/ href")
@@ -828,8 +839,12 @@ def site_rows(root=ROOT, site_dir=None):
             continue
         if path == "url":
             add("site.toml", path, any(h.startswith(value) for h in pages[""].hrefs), "canonical href")
-        elif path in ("title", "thesis", "stance"):
+        elif path == "thesis":
+            add("site.toml", path, text_on(board, value), board or "home")
+        elif path in ("title", "stance"):
             add("site.toml", path, text_on("", value), "home")
+        elif re.fullmatch(r"work\.group\[\d+\]\.title", path):   # row HOME-HUB
+            add("site.toml", path, text_on("work/", value), "work/ group head")
         elif path == "about.contact":
             if not str(value).strip():
                 rows.append(("site.toml", path, "not shown", "empty: no address to publish (H3)"))
@@ -843,9 +858,9 @@ def site_rows(root=ROOT, site_dir=None):
         elif path in ("pace.text", "pace.caption"):   # row S1: the home's Pace band
             add("site.toml", path, text_on("", value), "home #pace")
         elif path == "suite.title":   # row W1: the home's Suite band
-            add("site.toml", path, text_on("", value), "home #suite")
+            add("site.toml", path, text_on(board, value), f"{board or 'home'} #suite")
         elif path == "suite.text":
-            add("site.toml", path, all(text_on("", t) for t in value), "home #suite")
+            add("site.toml", path, all(text_on(board, t) for t in value), f"{board or 'home'} #suite")
         elif re.fullmatch(r"outside\[\d+\]\.(title|text)", path):   # row S3: /about/ #outside
             add("site.toml", path, text_on("about/", value), "about/ #outside")
         elif path == "process.words":   # row HUB: /process/ and the home's band

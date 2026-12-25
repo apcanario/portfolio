@@ -48,7 +48,8 @@ class Process(unittest.TestCase):
         self.assertIn(f"<title>Process · {SITE['title']}</title>", self.html)
 
     def test_a_row_for_each_page_here_and_on_the_home(self):
-        band = re.search(r'<section class="band hub bare" id="process"><h2>Process</h2>.*?</section>', read(self.out), re.S).group(0)
+        band = re.search(r'<section class="band chap" id="process">.*?</section>', read(self.out), re.S).group(0)
+        self.assertIn('<a class="chap-to" href="process/"><h3>Process</h3></a>', band)
         for text, up, key in ((self.html, "../", "says"), (band, "", "caption")):
             rows = re.findall(r'<li(?: id="\w+")?><a href="([^"]+)"><h\d>(.*?)</h\d><p>(.*?)</p>', text)
             want = [(f'{up}{w["id"]}/', build.esc(w["name"]), build.esc(w.get(key) or SITE["switchboard"]["line"])) for w in SITE["process"]["way"]]

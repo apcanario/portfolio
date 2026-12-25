@@ -261,7 +261,7 @@ class ContentIsData(TempDir):
         build_process = build.hook("process")   # row HUB: the page links /process/, so it is drawn
         with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz, "route": None, "ridge": None, "process": build_process}[name]):
             build.build(root=ROOT, out=self.tmp / "s")
-        home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
+        home = (self.tmp / "s" / "work" / "index.html").read_text(encoding="utf-8")   # row HOME-HUB: the terrain is on /work/
         self.assertIn("<svg id=home>", home)
         self.assertIn("rlx", home.split("<svg id=home>")[1].split("</svg>")[0])
         case = (self.tmp / "s" / "work" / "rlx" / "deep" / "index.html").read_text(encoding="utf-8")
@@ -371,10 +371,9 @@ class C1Fixes(TempDir):
         featured = [x for x in site["featured"] if x in ids]
         self.assertEqual(ids[:len(featured)], featured)
         self.assertEqual([p["number"] for p in projects], list(range(1, len(projects) + 1)))
-        home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
-        codes = [int(n) for n in re.findall(r'<li class="project[^"]*" id="p-[^"]+">.*?<span class="code">(\d+)', home)]
-        self.assertEqual(codes, sorted(codes))
-        self.assertEqual(codes[0], 1)
+        work = (self.tmp / "s" / "work" / "index.html").read_text(encoding="utf-8")   # row HOME-HUB: in groups, so not climbing
+        codes = [int(n) for n in re.findall(r'<li class="project[^"]*" id="p-[^"]+">.*?<span class="code">(\d+)', work)]
+        self.assertEqual(sorted(codes), [p["number"] for p in projects])
         p = {"number": 2, "total": 9}
         self.assertEqual([build.number(p), build.number({**p, "total": 0})], ["02 / 09", "02"])   # `counts` (row PF9)
         for p in projects:

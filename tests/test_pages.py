@@ -154,12 +154,13 @@ class Unconfirmed(unittest.TestCase):
 
 
 class Confirmed(unittest.TestCase):
-    """The fixture: one confirmed reference. It shows in full on /about/, quoted on the home, named on /cv/."""
+    """The fixture: one confirmed reference. It shows in full on /about/, quoted on the home, named on /cv/. The layout is the
+    one with a quote: the home as chapters has none (row HOME-HUB)."""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.root, cls.out = build_in(cls.tmp.name, site_edit=confirm_fixture)
+        cls.root, cls.out = build_in(cls.tmp.name, site_edit=lambda t: confirm_fixture(t).replace('layout = "chapters"', 'layout = "lead"'))
 
     @classmethod
     def tearDownClass(cls):
@@ -382,9 +383,11 @@ class Method(unittest.TestCase):
             self.assertEqual((self.out / path / up).resolve(), self.out.resolve(), path)
 
     def test_the_case_is_reached_from_the_home_and_from_the_list_of_work(self):
-        home = read(self.out)
-        self.assertRegex(home, rf'<li class="project[^"]*" id="p-{self.pid}"><a href="method/">')
-        self.assertNotIn(f'href="work/{self.pid}/"', home)
+        work = read(self.out, "work/")   # row HOME-HUB: the list of all projects
+        self.assertRegex(work, rf'<li class="project[^"]*" id="p-{self.pid}"><a href="\.\./method/">')
+        self.assertIn('href="method/"', read(self.out))
+        for page in (work, read(self.out)):
+            self.assertNotIn(f'work/{self.pid}/"', page)
         pages = [p for p in self.projects if p["page"]]
         n = pages.index(self.p)
         for q, rel in ((pages[n - 1], "next"), (pages[n + 1], "prev")):
@@ -464,9 +467,10 @@ class CVPage(unittest.TestCase):
             self.assertIn(build.inline(e["what"]), self.html)
 
     def test_not_in_the_project_list(self):
-        home = read(self.out)
-        for band in ("leading", "more"):
-            self.assertNotIn("cv/", re.search(rf'<section class="band[^"]*" id="{band}">(.*?)</section>', home, re.S).group(1))
+        groups = re.findall(r'<section class="band group" id="[\w-]+">(.*?)</section>', read(self.out, "work/"), re.S)
+        self.assertTrue(groups)
+        for band in groups:
+            self.assertNotIn("cv/", band)
 
     def test_print_block(self):
         css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)

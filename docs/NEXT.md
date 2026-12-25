@@ -3,6 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
+- Row HOME-HUB: the home as chapters and `/work/`, in the pull request of branch `restructure/HOME-HUB`; its merge deploys. Pedro said yes to the page on 25 December 2026; its new words are open (row 119). The order of the chapters and the groups of `/work/` are tables in `site.toml`. Placeholders until he writes them: "Work" in the bar, "All projects", "System", "More work".
 - Row SITE-REPAIR (118): wado-ryu has the change in `docs/plans/site-repair/README.md` (three names, one tier) since 25 December, and the snapshot of that day holds it, so `/systems/wado-ryu/` comes back. From then on `tools/fetch.py` keeps the last good token file when a new one is refused.
 - Row DOCS-PIN: the library at `18bdd58` (new parts, tube, rings, three strips), in the pull request of branch `restructure/DOCS-PIN`; its merge deploys. Pedro looks at `/systems/` on the phone (row 117). What belongs to the library: `docs/plans/docs-pin/toolkit.md`.
 - Row DOCS-HOST: the library's documentation is at `systems/library/`, in the pull request of branch `restructure/DOCS-HOST`; its merge deploys. Nothing on the site may name that address (`tools/check.py --site` stops it). A fault of its pages is repaired in the toolkit, not here: `docs/plans/docs-pin/README.md` has the state of each point.

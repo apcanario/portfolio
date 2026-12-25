@@ -105,6 +105,11 @@ class Pages(Site):
             self.assertEqual(re.findall(r'<div data-cell="([\w-]+)"', text), [*self.board.bare, *self.board.form])
             self.assertEqual(text.count("<noscript><b>needs JavaScript</b></noscript>"), 2)
 
+    def test_the_frame_of_a_still_page_has_the_mode_of_its_tiles(self):
+        for name in self.looks:
+            text = (self.top / name / "index.html").read_text(encoding="utf-8")
+            self.assertEqual({re.search(r'<html [^>]*data-theme="(\w+)"', text)[1]}, set(re.findall(r'<div id="(?:grid|form)" data-mode="(\w+)"', text)), name)
+
     def test_the_instruments_are_on_the_board_alone_and_silent(self):
         self.assertEqual(re.findall(r'<h3 class="played-cap" slot="([\w-]+)"', self.index), list(self.board.played))
         self.assertIn('<button id="sound" type="button" aria-pressed="false">', self.index)

@@ -195,7 +195,7 @@ def held(text, path, sheets, scripts, inline=0):
 
 def framed(page_html, path, root, sheets, inside, scripts, mode, head=""):
     """This site's frame, without its two inline scripts and its theme button: the board has the one switch of the mode.
-    `mode`: the look's own, so that the frame and the tiles agree; with none, the device decides."""
+    `mode`: that of the tiles, so that the frame agrees with them. On the page of one look the tiles are still, so it always has one; on /systems/ with none the device decides."""
     text = re.sub(r"<script\b.*?</script>\n?", "", page_html, count=1, flags=re.S)
     cut = text.rindex("<script>")
     text = text[:cut] + re.sub(r"<script>.*?</script>\n?", "", text[cut:], flags=re.S)
@@ -285,7 +285,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         path, word = top / name / "index.html", k.word
         page = build.page(site, title(word), c["line"], "../../", body(k, word, "../", True)
                           + f'<section class="band"><p class="more-link"><a href="../?theme={name}">All looks</a></p></section>', path=f"systems/{name}/", share=share)
-        path.write_text(framed(page, path, "../../", ["../board.css", "page.css"], ["../grid.css", "look.css"] * (2 if board.form else 1), ["front.js"] * bool(k.front) + ["../parts.js"], k.own), encoding="utf-8")
+        path.write_text(framed(page, path, "../../", ["../board.css", "page.css"], ["../grid.css", "look.css"] * (2 if board.form else 1), ["front.js"] * bool(k.front) + ["../parts.js"], k.mode), encoding="utf-8")
         written.append(path)
     # an address of before the switchboard that is not the name of a look stays: /systems/wado-ryu/
     return written + systems.token_pages(top, site, [e for e in entries if e["p"]["id"] not in looks], build, share)

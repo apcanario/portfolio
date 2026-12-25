@@ -6,7 +6,7 @@ stance = "Built for me. Shared with the world for free, except the one that hold
 order = ["academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
 featured = ["brain", "pipeline", "groovebox"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026). The home's heroes are [home].chapters
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
-nav = ["process", "work", "about", "cv"]   # the bar's links, in order, of: work, process, method, systems, about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
+nav = ["process", "work", "library", "about", "cv"]   # the bar's links, in order, of: work, process, method, systems, library ([library]), about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
 hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
 # The home's new order (row PF4; on since row PF9, 23 Dec 2026). The texts are Pedro's, approved word for word that day:
 # none is written or changed by a build chat. tests/fixtures/home/on.toml has every key on, off.toml every key as before. With layout "lead": the small line and the main
@@ -20,12 +20,13 @@ main = "I'm a product strategist who executes, from idea to release."   # the ma
 # the opening passage, at most 90 words; empty: no passage
 opening = "I've created strategies, launched products and managed teams. I don't execute every part of the process, but I've been through it enough times to know how to command AI on my behalf. My career started in UX, the middle of that process, and I've spent it as the bridge between product management and product development. I still build in my free time, but not for the sake of it. Each project starts with a strategy and solves a problem, even a small, personal one. That keeps me sharp."
 # The chapters of the home, in order: a number (`from` a case, or a `value` and a `label`) and the thing it leads `to`: a
-# project's id, "process" or "work". A picture is on no chapter. Change the order here and nowhere else.
+# project's id, "process", "work" or "library". A picture is on no chapter. Change the order here and nowhere else.
 chapters = [
   {value = "1", label = "second brain coordinates my memory, all my projects and their processes", to = "brain"},
   {value = "1", label = "process that all of those projects share", to = "process"},
   {from = "academy / stats[0]", to = "academy"},
   {value = "6", label = "apps built in 30 days, in my free time", to = "work"},
+  {to = "library"},   # no number: its name and its text are in [library]
 ]
 # `numbers`, for layout "lead": two or three: {from = "academy / stats[0]"} (a case's number under the case's own label) or {value = "12", label = "..."}; a label has at most 12 words
 numbers = [
@@ -66,7 +67,7 @@ That's also why I still build. I like to stay up to date with what's happening, 
 location = "Porto, Portugal"
 education = "MA in Editorial and Graphic Design, Universidade do Porto. Thesis in type design."
 linkedin = "https://www.linkedin.com/in/apcanario"
-contact = ""            # H3: the address to publish, if any
+contact = "apcanario@gmail.com"   # beside LinkedIn on /about/ and /cv/, as a mail link. Pedro typed it, 25 Dec 2026 (H3); empty: none
 name_employer = true    # H3: whether the about page names the employer. True since 13 Dec 2026 (Pedro: name Infios)
 link_repos = true       # the five source repos are public
 
@@ -265,6 +266,20 @@ on = true
 line = "One list of components, live in lots of different looks."
 library = ["There's one library underneath every design system on this page, so a button always works the same way and each app still looks like itself. I keep adding to it as I build, and it should make creating new apps much simpler.",
   "Not every part of it is on this page. Some need more room than a tile has, like the ones for reading a long text or looking through a shop, and a few small ones just don't have a tile here."]
+
+# The documentation of the component library at /systems/library/ (row PF-10, 25 Dec 2026). Pedro, that day: "make it public
+# and accessible and free [...] let's start offering it." public = true: search engines may list it, the sitemap has it, and the
+# bar (`nav`), the home (`chapters`) and the band Library of /systems/ lead to it. false: the address is there and nothing
+# names it. `line` (on /systems/) and `home` (on the home) are placeholders in his voice; he writes his own later.
+# `version`: the release that the pin of tools/vendor/ui/PIN.toml belongs to. A new pin with a new release changes it.
+[library]
+public = false   # true with the new commit of the toolkit (docs/plans/pf-10/README.md): today's pages still say that there is no version
+name = "Armory"
+line = "It's called Armory and it's free to use. The documentation, the code and the releases are all public."
+home = "The component library under my apps, free for anyone to use."
+repo = "https://github.com/apcanario/armory"
+releases = "https://github.com/apcanario/armory/releases"
+version = "0.1.0"
 
 # The Suite text (row W1): on /work/ under its five apps (row HOME-HUB); in the other layouts of the home a band. Without the table the apps stand there with no text. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word

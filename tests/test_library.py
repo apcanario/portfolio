@@ -1,4 +1,5 @@
-"""Row DOCS-HOST: the documentation of the component library in the built site, at an address that nothing names.
+"""Row DOCS-HOST: the documentation of the component library in the built site. Row PF-10: site.toml [library] says whether it is public;
+class Library is the folder with it off, an address that nothing names, and class Public with it on. Both hold, whatever the site has today.
 
     python3 -m unittest tests.test_library
 """
@@ -27,19 +28,32 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def site_with(public, folder):
+    """What the build reads, in `folder`/root, with [library].public as given, whatever the site has today."""
+    root = pathlib.Path(folder) / "root"
+    root.mkdir()
+    for d in ("content", "templates", "design", "cv.toml", "sources.toml"):
+        (root / d).symlink_to(ROOT / d)
+    text, n = re.subn(r"(?m)^public = (?:true|false)\b", f"public = {str(public).lower()}", (ROOT / "site.toml").read_text(encoding="utf-8"))
+    assert n == 1
+    (root / "site.toml").write_text(text, encoding="utf-8")
+    return root
+
+
 class Library(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.tmp.cleanup)
         cls.out = pathlib.Path(cls.tmp.name) / "site"
+        root = site_with(False, cls.tmp.name)
         with contextlib.redirect_stderr(io.StringIO()):
-            build.build(root=ROOT, out=cls.out)
+            build.build(root=root, out=cls.out)
         cls.folder = library.write(cls.out)
 
     def rules(self):
         rep = check.Report()
-        check.check_library(self.out, rep)
+        check.check_library(self.out, rep, public=False)
         return [(i["rule"], pathlib.Path(i["file"]).name) for i in rep.errors()]
 
     @contextlib.contextmanager
@@ -126,12 +140,81 @@ class Library(unittest.TestCase):
     def test_the_script_writes_it_and_only_with_the_switchboard_on(self):
         for on in (True, False):
             with mock.patch.object(build, "build", return_value=[]), mock.patch.object(library, "write", return_value=ROOT / "site") as write, \
-                    mock.patch.object(build, "load_toml", return_value={"switchboard": {"on": on}}), contextlib.redirect_stdout(io.StringIO()):
+                    mock.patch.object(build, "load_toml", return_value={"switchboard": {"on": on}}), \
+                    mock.patch.object(build, "sitemap", return_value=None), contextlib.redirect_stdout(io.StringIO()):
                 build.main()
             self.assertEqual(write.called, on)
 
     def test_the_rule_pack_leaves_out_the_same_folder(self):
         self.assertEqual(re.findall(r"NOT_OURS = '([^']+)'", (ROOT / "verify.spec.ts").read_text(encoding="utf-8")), [library.FOLDER])
+
+
+class Public(unittest.TestCase):
+    """Row PF-10: the site with the documentation public."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.out = pathlib.Path(cls.tmp.name) / "site"
+        cls.root = site_with(True, cls.tmp.name)
+        cls.site = build.load_toml(cls.root / "site.toml")
+        with contextlib.redirect_stderr(io.StringIO()):
+            build.build(root=cls.root, out=cls.out)
+        cls.folder = library.write(cls.out, public=True)
+        cls.map = build.sitemap(cls.out, cls.site["url"], leave=(f"{library.FOLDER}/try",)).read_text(encoding="utf-8")
+
+    def rules(self, **how):
+        rep = check.Report()
+        check.check_library(self.out, rep, **how)
+        return [i["rule"] for i in rep.errors()]
+
+    def test_it_is_public_and_whole(self):
+        self.assertTrue(library.is_public(self.root / "site.toml"))
+        self.assertEqual(self.rules(public=True), [])
+        for p in self.folder.rglob("*.html"):
+            self.assertNotIn("noindex", p.read_text(encoding="utf-8").split("<body")[0], p.name)
+
+    def test_the_bar_the_home_and_systems_lead_to_it(self):
+        c = self.site["library"]
+        home = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertIn(f'<a href="./{library.FOLDER}/">{c["name"]}</a>', re.search(r'<nav class="bar-nav".*?</nav>', home)[0])
+        chapter = re.search(r'<section class="band chap" id="library">.*?</section>', home)[0]
+        self.assertIn(f'href="{library.FOLDER}/"', chapter)
+        self.assertIn(c["home"], chapter)
+        for path, up in (("systems", "../"), ("systems/esc", "../../")):
+            band = re.search(r'<section class="band" id="library">.*?</section>', (self.out / path / "index.html").read_text(encoding="utf-8"), re.S)[0]
+            self.assertEqual(re.findall(r'href="([^"]+)"', band), [f"{up}{library.FOLDER}/", c["repo"], c["releases"]], path)
+            self.assertIn(f'Version {c["version"]}</a>', band)
+
+    def test_the_sitemap_has_each_page_and_no_example_and_no_address_that_moved(self):
+        found = [u.removeprefix(self.site["url"]) for u in re.findall(r"<loc>([^<]+)</loc>", self.map)]
+        self.assertEqual(len(found), len(set(found)))
+        self.assertLessEqual({"", "about/", "systems/", f"{library.FOLDER}/", f"{library.FOLDER}/which.html"}, set(found))
+        for address in found:
+            page = self.out / address
+            self.assertTrue((page / "index.html" if address.endswith("/") or not address else page).is_file(), address)
+        self.assertFalse([a for a in found if "/try/" in a or a in ("beliefs/", "work/pipeline/")])
+
+    def test_a_folder_of_the_other_kind_is_a_finding(self):
+        self.assertIn("site.hidden", self.rules(public=False))
+        self.assertIn("site.library", self.rules(public=False))   # no noindex
+        real = library.named(self.out)
+        only_the_map = [(p, n) for p, n in real if p.name == "sitemap.xml"]
+        self.assertTrue(only_the_map)
+        for names in ([], only_the_map):   # nothing that a person can follow leads to it
+            with mock.patch.object(library, "named", return_value=names):
+                self.assertEqual(self.rules(public=True), ["site.library"])
+
+    def test_the_table_is_checked(self):
+        on = {"switchboard": {"on": True}}
+        whole = {**on, "library": self.site["library"]}
+        self.assertTrue(library.conf(whole)["public"])
+        self.assertFalse(library.conf({"library": self.site["library"]})["public"], "no switchboard, no folder")
+        self.assertFalse(library.conf(on)["public"])
+        for bad in ({"colour": "red"}, {"public": "yes"}, {"line": ""}, {"repo": "http://example.org"}, {"version": 1}):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                library.conf({**on, "library": {**self.site["library"], **bad}})
 
 
 if __name__ == "__main__":

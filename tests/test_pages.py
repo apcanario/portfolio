@@ -234,13 +234,20 @@ class About(unittest.TestCase):
         self.assertIn(f'href="{a["linkedin"]}"', self.html)
         self.assertIn(f"<h1 class=\"display\">{build.thesis_html(SITE['title'])}</h1>", self.html)   # row S4: one orange word
 
+    def test_the_mail_address_stands_beside_linkedin_on_about_and_cv(self):
+        a = SITE["about"]
+        self.assertTrue(a["contact"])
+        for path, url in (("about/", a["linkedin"]), ("cv/", CV["linkedin"])):
+            links = re.search(r'<ul class="links">(?:(?!</ul>).)*linkedin(?:(?!</ul>).)*</ul>', read(self.out, path)).group(0)
+            self.assertEqual(re.findall(r'href="([^"]*)"', links), [url, f'mailto:{a["contact"]}'], path)
+            self.assertIn(f'>{a["contact"]}</a>', links)
+
     def test_empty_contact_is_left_out(self):
-        self.assertEqual(SITE["about"]["contact"], "")
-        self.assertNotIn("mailto:", self.html)
-        self.assertNotIn(">Contact<", self.html)
         with tempfile.TemporaryDirectory() as tmp:
-            _, out = build_in(tmp, site_edit=lambda t: t.replace('contact = ""', 'contact = "me@example.org"'))
-            self.assertIn('<a href="mailto:me@example.org">me@example.org</a>', read(out, "about/"))
+            _, out = build_in(tmp, site_edit=lambda t: t.replace(f'contact = "{SITE["about"]["contact"]}"', 'contact = ""'))
+            for path in ("about/", "cv/"):
+                self.assertNotIn("mailto:", read(out, path))
+                self.assertIn("linkedin.com/in/", read(out, path))
 
     def test_no_employer_unless_named(self):
         """The switch name_employer: off, his own text on /about/ names no employer (a referee's role may); on, the
@@ -397,6 +404,8 @@ class Method(unittest.TestCase):
         self.assertIn('<a href="../systems/">Design systems</a>', self.html)
 
     def test_no_link_of_any_page_is_dead(self):
+        import library   # build.main() writes this folder, build.build() does not (row PF-10)
+        self.addCleanup(shutil.rmtree, library.write(self.out, public=True))
         for f in self.out.rglob("index.html"):
             for href in re.findall(r'<a\b[^>]*\bhref="([^"#:?]+)(?:[#?][^"]*)?"', f.read_text(encoding="utf-8")):
                 target = (f.parent / href).resolve()
@@ -602,6 +611,7 @@ class Print(unittest.TestCase):
                 except ImportError:   # pragma: no cover
                     pages = len(re.findall(rb"/Type\s*/Page[^s]", pdf))
                 self.assertEqual(pages, 1, scheme)
+                self.assertIn(b"mailto:" + SITE["about"]["contact"].encode(), pdf, scheme)   # printed, and still a link
                 pg.emulate_media(media="print")
                 pg.set_viewport_size({"width": 718, "height": 1040})   # A4 less the @page margins, at 96 dpi
                 bar = pg.evaluate("getComputedStyle(document.querySelector('.bar')).display")

@@ -16,11 +16,13 @@ import switchboard  # noqa: E402
 import systems  # noqa: E402
 
 
-def make(out, vendor=None, library=None):
+def make(out, vendor=None, library=None, public=None):
     """Write theme.css, the fonts, the shots and the pages of /systems/ into `out`; returns the pages' paths."""
     out = pathlib.Path(out).resolve()
     site = build.load_toml(ROOT / "site.toml")
     site["switchboard"] = {**site["switchboard"], "on": True, **({} if library is None else {"library": list(library)})}
+    if public is not None:   # row PF-10: [library].public
+        site["library"] = {**site["library"], "public": public}
     projects = build.load_projects(ROOT / "content", site)
     out.mkdir(parents=True, exist_ok=True)
     (out / "theme.css").write_text(contrast.theme_css(ROOT), encoding="utf-8")

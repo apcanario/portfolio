@@ -165,7 +165,7 @@ class Pages(Site):
         for text in build.load_toml(ROOT / "site.toml")["switchboard"]["library"]:
             self.assertIn(build.inline(text), self.index)
         with tempfile.TemporaryDirectory() as tmp:
-            make(tmp, library=[])
+            make(tmp, library=[], public=False)   # public, the band has the ways to the documentation (tests/test_library.py)
             self.assertNotIn('id="library"', (pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as tmp:
             make(tmp, library=["One text.", "And one more."])

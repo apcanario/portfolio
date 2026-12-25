@@ -1,5 +1,20 @@
 # Portfolio: changelog
 
+## 2026-12-25 · Row PF-10: the mail address, and the documentation of Armory ready to go public (branch `restructure/PF-10`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reviewer of the diff and of the built pages.
+- Order: Pedro's answers on question cards of 25 December 2026, 21:41 UTC, and his word of that day on the library: "make it public and accessible and free [...] let's start offering it."
+- Built: his mail address beside LinkedIn on `/about/` and `/cv/`, one list from `contact_links()`; before, `[about].contact` was a line of its own on `/about/` alone. On paper the two stand in one line: under each other they pushed the referees to a second page.
+- Built: `site.toml` `[library]`. With `public = true` the documentation at `/systems/library/` can be found by search engines, and the bar, the home and the band Library of `/systems/` lead to it. With `false` it is as before, and that is what the site has until the new pin. `sitemap.xml` is new.
+- Closed with his answers: 050, 051, 053, 054, 057, 103, 110, 113, 114 (method-2), 116, 117. Closed by a decision of the run, not by his words: 052, 056, 112, 119. Each item says which.
+- Placeholders that he has not approved: the name Armory in the bar, "It's called Armory and it's free to use. The documentation, the code and the releases are all public.", "The component library under my apps, free for anyone to use.", and the words Documentation, Code and Version.
+- Open: the pin is still `82ddcaf`, so the documentation stays hidden. Its pages say "The library" and "There is no version yet". The steps for the new one: `docs/plans/pf-10/README.md`.
+- The reviewer: seven findings. Repaired: the check for a public address that no page leads to counted the sitemap as a way, so it could not fire; three answers in the board that said too much or too little; the title of this entry. Open: the bar at 320 px (`docs/plans/pf-10/README.md`).
+- Rejected: Armory as a number on the home (no source gives one); a `robots.txt` (a project site on GitHub Pages has none that is read).
+- Tests changed, each said here: the test of the empty address builds a copy without it, because the site has one now; the tests of the hidden address build a copy with `public = false`; the test of dead links writes the documentation first; the bar and the chapters have one entry more, and the tests of the two set the switch themselves. New: the address on both pages and in the PDF; class `Public` in `tests/test_library.py`.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack (43 pages, five widths, two themes: no finding).
+- Not checked: a real phone, a mail program, WebKit and Firefox; the web pages of the repo armory and of its releases (its tag `ui-v0.1.0` is there).
+
 ## 2026-12-25 · Row DOCS-PIN-2: the library at `82ddcaf`, with ten new parts (branch `restructure/DOCS-PIN-2`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reviewer of the diff and of the built pages.

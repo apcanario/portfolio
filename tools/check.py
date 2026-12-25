@@ -1709,15 +1709,20 @@ def check_site(site, rep=None, denylist=None, root=ROOT, site_toml=None):
     return rep
 
 
-def check_library(site, rep):
-    """site.library and site.hidden: the documentation of the component library (row DOCS-HOST), when the site has it."""
+def check_library(site, rep, public=None):
+    """site.library and site.hidden: the documentation of the component library (row DOCS-HOST), when the site has it. `public`:
+    site.toml [library] (row PF-10). Public, something must lead to it; else nothing may name it."""
     if str(TOOLS) not in sys.path:
         sys.path.insert(0, str(TOOLS))
     import library
-    if (site / library.FOLDER).is_dir():
-        for fault in library.faults(site):
+    public = library.is_public() if public is None else public
+    there, names = (site / library.FOLDER).is_dir(), library.named(site)
+    if there:
+        for fault in library.faults(site, public=public):
             rep.error(site / library.FOLDER, 1, "site.library", fault, site)
-    for f, line in library.named(site):
+        if public and not any(f.suffix == ".html" for f, _ in names):   # the sitemap is no way for a person
+            rep.error(site / library.FOLDER, 1, "site.library", "is public, and no page leads to it", site)
+    for f, line in () if public else names:
         rep.error(f, line, "site.hidden", f"names {library.FOLDER}/, an address that nothing on the site may name", site)
 
 

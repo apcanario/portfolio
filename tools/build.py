@@ -374,6 +374,7 @@ UI = (
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
     "CV", "Pages", "From", "Contact", "Employer",
     "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To maintain",   # row STACK: a stage and its tools on /stack/
+    "Documentation", "Code",   # row PF-10: the ways to the library in its band on /systems/
     "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
     "Process",   # row HUB: /process/, the bar's word for Method, Stack and Systems
     "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
@@ -493,12 +494,20 @@ def initials(title):
     return "".join(w[0] for w in title.split() if w[:1].isalpha()).upper()
 
 
-NAV_WORDS = {"work": "Work", "process": "Process", "method": "Method", "systems": "Systems", "about": "About", "cv": "CV"}
+NAV_WORDS = {"work": "Work", "process": "Process", "method": "Method", "systems": "Systems", "about": "About", "cv": "CV", "library": ""}   # the library has its name in site.toml [library]
 NAV_TODAY = ("method", "about", "cv")   # the bar's page links (PLAN §7); site.toml `nav` names others
 NAV = [("method/", "Method"), ("about/", "About"), ("cv/", "CV")]   # set by build(): the links of this site
 HAS_SYSTEMS = False   # set by build(): the site has /systems/
 PROCESS = None      # set by build(): what process_of() gives; None: the site has no /process/ (row HUB)
 HAS_STACK = False   # set by build(): the site has /stack/ (row STACK: content/stack/page.toml)
+
+
+def library_of(site):
+    """(address, [library] of site.toml) of the documentation of the component library (tools/library.py, row PF-10)."""
+    if str(TOOLS) not in sys.path:
+        sys.path.insert(0, str(TOOLS))
+    import library   # not a hook: what is on the bar does not depend on a file that may be missing
+    return f"{library.FOLDER}/", library.conf(site)
 
 
 def nav_of(site, has_systems):
@@ -508,7 +517,9 @@ def nav_of(site, has_systems):
     if not isinstance(ids, list) or not set(map(str, ids)) <= set(NAV_WORDS):
         raise SystemExit(f"site.toml nav: a list of {', '.join(NAV_WORDS)}")
     has = {"work": bool(site.get("work")), "process": bool(site.get("process")) and bool(method_id(site)), "method": bool(method_id(site)), "systems": has_systems}
-    return [(f"{i}/", NAV_WORDS[i]) for i in ids if has.get(i, True)]
+    at, lib = library_of(site)
+    has["library"] = lib["public"]
+    return [(at, lib["name"]) if i == "library" else (f"{i}/", NAV_WORDS[i]) for i in ids if has.get(i, True)]
 
 
 def nav_html(root, path):
@@ -639,6 +650,15 @@ def bio_html(a, cls=""):
     return '<div class="bio-text">' + "".join(f"<p{mark}>{inline(p)}</p>" for p in ps) + "</div>"
 
 
+def contact_links(url, contact):
+    """The ways to reach him, one list: LinkedIn, then the mail address of site.toml [about].contact (/about/, /cv/, the home's About)."""
+    ways = [(url, re.sub(r"^https://(www.)?", "", url))] if url.startswith("https://") else []
+    if contact.strip():
+        ways.append((f"mailto:{contact.strip()}", contact.strip()))
+    lis = "".join(f'<li><a href="{esc(to)}">{esc(word)}</a></li>' for to, word in ways)
+    return f'<ul class="links">{lis}</ul>' if lis else ""
+
+
 def about_html(site):
     a = site.get("about", {})
     if not a:
@@ -646,12 +666,7 @@ def about_html(site):
     url = a.get("linkedin", "")
     rows = [("Location", esc(a.get("location", ""))), ("Education", esc(a.get("education", "")))]
     meta = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v)
-    link = (f'<ul class="links"><li><a href="{esc(url)}">{esc(re.sub(r"^https://(www.)?", "", url))}</a></li></ul>'
-            if url.startswith("https://") else "")
-    contact = a.get("contact", "")
-    if contact:
-        link = link.replace("</ul>", f'<li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>') \
-            if link else f'<ul class="links"><li><a href="mailto:{esc(contact)}">{esc(contact)}</a></li></ul>'
+    link = contact_links(url, a.get("contact", ""))
     return ('<section class="band" id="about"><h2>About</h2>'
             f'<p class="headline">{keep_short(inline(a.get("headline", "")))}</p>{bio_html(a)}'
             f'<dl>{meta}</dl>{link}</section>')
@@ -930,12 +945,18 @@ def lead_home(site, projects, topo, conf, entries):
 
 def chapter(site, by_id, row, n):
     """One chapter of the home (row HOME-HUB): a number and what it counts, then the thing itself, in one link. `to` is
-    a project's id, "process" (the way to Method, Stack and Systems) or "work" (the way to all projects). What the number has
+    a project's id, "process" (the way to Method, Stack and Systems), "work" (the way to all projects) or "library" (its documentation). What the number has
     said is not said again: a project under its own number (`from`) shows its line, under another its first number. The
     number of a stat that is gone is left out with a warning, and its chapter stays."""
     where, to = f"site.toml [home].chapters[{n}]", row.get("to")
     if set(row) - {"to", "from", "value", "label"}:
         raise SystemExit(f"{where}: its keys are to, and from or value and label")
+    if to == "library":   # row PF-10: no number, its name and one text; nothing while its documentation is not public
+        at, c = library_of(site)
+        if set(row) != {"to"}:
+            raise SystemExit(f"{where}: the library has no number; its texts are in [library]")
+        return (f'<section class="band chap" id="library"><a class="chap-in chap-to" href="{at}"><div class="chap-b">'
+                f'<h2 class="name">{esc(c["name"])}</h2><p class="line">{inline(c["home"])}</p></div></a></section>') if c["public"] else ""
     num = home_numbers({"numbers": [{k: v for k, v in row.items() if k != "to"}]}, by_id.values(), f"chapters[{n}].number")
     head = "".join(f'<h2 class="num"><span class="value{" long" if len(v) > 3 else ""}">{inline(v)}</span> '
                    f'<span class="stat-label">{inline(w)}</span></h2>' for v, w in num)
@@ -958,7 +979,7 @@ def chapter(site, by_id, row, n):
         warn(f"{where}: {to} is not on the site; its chapter is left out")
         return ""
     if not p or not p["page"]:
-        raise SystemExit(f"{where}: to is {to!r}; it is \"process\", \"work\" or a project with a page")
+        raise SystemExit(f"{where}: to is {to!r}; it is \"process\", \"work\", \"library\" or a project with a page")
     c = p["case"]
     stat = (c.get("stats") or [{}])[0]
     if "from" in row:
@@ -1982,12 +2003,7 @@ def about_page(site, projects, cv, has_systems=False):
     facts = [("Location", esc(a.get("location", ""))), ("Education", inline(a.get("education", "")))]
     if a.get("name_employer"):
         facts.append(("Employer", esc(employer(cv))))
-    contact = a.get("contact", "").strip()
-    if contact:
-        facts.append(("Contact", f'<a href="mailto:{esc(contact)}">{esc(contact)}</a>'))
-    url = a.get("linkedin", "")
-    links = (f'<ul class="links"><li><a href="{esc(url)}">{esc(re.sub(r"^https://(www.)?", "", url))}</a></li></ul>'
-             if url.startswith("https://") else "")
+    links = contact_links(a.get("linkedin", ""), a.get("contact", ""))
     repos = ""
     if a.get("link_repos"):
         items = [(p, p["facts"].get("repo", "")) for p in projects]
@@ -2037,10 +2053,7 @@ def span_of(a, b):
 
 def cv_page(site, cv, projects):
     root = "../"
-    url = cv.get("linkedin", "")
-    facts = dl([("Location", esc(cv.get("location", "")))])
-    if url.startswith("https://"):
-        facts += f'<ul class="links"><li><a href="{esc(url)}">{esc(re.sub(r"^https://(www.)?", "", url))}</a></li></ul>'
+    facts = dl([("Location", esc(cv.get("location", "")))]) + contact_links(cv.get("linkedin", ""), site.get("about", {}).get("contact", ""))
     roles = "".join(
         f'<li>{span_of(r.get("from", ""), r.get("to", ""))}<div><h3>{inline(r.get("title", ""))}</h3>'
         f'<p class="org">{inline(r.get("company", ""))}</p>'
@@ -2161,12 +2174,31 @@ def build(root=ROOT, out=None):
         ROOT = saved
 
 
+def sitemap(out, base, leave=()):
+    """site/sitemap.xml (row PF-10): each page of the built site at its address, but an address that moved, a page that says noindex and what is in the
+    folders `leave`. Returns its place; None without the address of the site."""
+    out, base = pathlib.Path(out), base.strip().rstrip("/")
+    if not base:
+        return None
+    at = []
+    for p in sorted(out.rglob("*.html")):
+        rel = p.relative_to(out).as_posix()
+        if not rel.startswith(tuple(f"{d}/" for d in leave)) and not re.search(r'http-equiv="refresh"|name="robots" content="noindex', p.read_text(encoding="utf-8")):
+            at.append(re.sub(r"(^|/)index\.html$", r"\1", rel))
+    path = out / "sitemap.xml"
+    path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                    + "".join(f"<url><loc>{esc(f'{base}/{a}')}</loc></url>\n" for a in at) + "</urlset>\n", encoding="utf-8")
+    return path
+
+
 def main():
     written = build()
     import library   # build() put tools/ on the path
     import switchboard
-    if switchboard.conf(load_toml(ROOT / "site.toml"))["on"]:   # row DOCS-HOST: the library's own site, which no page names
-        written.append(library.write(ROOT / "site"))
+    site = load_toml(ROOT / "site.toml")
+    if switchboard.conf(site)["on"]:   # row DOCS-HOST: the library's own site
+        written.append(library.write(ROOT / "site", public=library.conf(site)["public"]))
+    written += filter(None, [sitemap(ROOT / "site", site.get("url", ""), leave=(f"{library.FOLDER}/try",))])   # an example is a part of a page
     for w in written:
         print("built", w.relative_to(ROOT))
 

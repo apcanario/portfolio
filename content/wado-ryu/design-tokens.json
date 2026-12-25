@@ -1562,6 +1562,57 @@
               "css": "rgba(53,98,128,0.10)"
             }
           }
+        },
+        "belt-white": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hex": "#ffffff"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "#ffffff"
+            }
+          }
+        },
+        "belt-red-ink": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7686,
+              0.0706,
+              0.1882
+            ],
+            "hex": "#c41230"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "#c41230"
+            }
+          }
+        },
+        "neutral-gray": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4118,
+              0.3961,
+              0.3765
+            ],
+            "hex": "#696560"
+          },
+          "$extensions": {
+            "com.apcanario.toolkit": {
+              "css": "#696560"
+            }
+          }
         }
       },
       "semantic": {
@@ -1920,57 +1971,6 @@
           "$extensions": {
             "com.apcanario.toolkit": {
               "css": "#c41230"
-            }
-          }
-        },
-        "belt-red-ink": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.7686,
-              0.0706,
-              0.1882
-            ],
-            "hex": "#c41230"
-          },
-          "$extensions": {
-            "com.apcanario.toolkit": {
-              "css": "#c41230"
-            }
-          }
-        },
-        "belt-white": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              1.0,
-              1.0,
-              1.0
-            ],
-            "hex": "#ffffff"
-          },
-          "$extensions": {
-            "com.apcanario.toolkit": {
-              "css": "#ffffff"
-            }
-          }
-        },
-        "neutral-gray": {
-          "$type": "color",
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.4118,
-              0.3961,
-              0.3765
-            ],
-            "hex": "#696560"
-          },
-          "$extensions": {
-            "com.apcanario.toolkit": {
-              "css": "#696560"
             }
           }
         }

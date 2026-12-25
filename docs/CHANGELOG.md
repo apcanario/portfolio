@@ -1,5 +1,22 @@
 # Portfolio: changelog
 
+## 2026-12-25 · Row DOCS-PIN-2: the library at `82ddcaf`, with ten new parts (branch `restructure/DOCS-PIN-2`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reviewer of the diff and of the built pages.
+- Order: the showcase and the documentation take the newest library: the parts of a shop, the reading parts, the right size of the controls in 11 looks, repairs.
+- Built: the pin of `tools/vendor/ui/` from `18bdd58` to `82ddcaf`. The documentation has 66 parts on 210 pages; each new part has its page with its guide.
+- The ten are not tiles of `/systems/`, because the library does not put them on its board. The page says so in the band "Library". That text is a placeholder in Pedro's voice, not approved: "Not every part of it is on this page. Some need more room than a tile has, like the ones for reading a long text or looking through a shop, and a few small ones just don't have a tile here."
+- The examples of the documentation keep what they store under names of their own (`APART` in `tools/library.py`). Before, one tap on the example of "theme" turned the whole site dark, for it wrote the key of this site.
+- The reviewer: nine findings. Repaired: that key; the sentence, which gave the reason of the large parts alone; a link to a file that was not written yet. The others belong to the library: `docs/plans/docs-pin-2/toolkit.md`.
+- Rejected: a group of our own on `/systems/` for the ten. The library gives no tiles for them, so the site would draw a board that the library does not have.
+- A finger that moves on Radar or Bloom scrolls `/systems/` now, and a tap still plays (`SCROLLS` in `tools/switchboard.py`, as the toolkit asks for a page that scrolls).
+- Weight and time, before and after: `docs/plans/docs-pin-2/README.md`. The first view is 114.4 kB (112.6 before, limit 150); its time is the same.
+- Found, not changed: `/stack/` says that the basic parts of the library are 8 kB. The same files are about 10 kB now (item 120).
+- Tests changed, each said here: `test_switchboard` asks that a finger on Radar, Bloom and the picked card scrolls the page, where it asked before that they hold it, and it finds `data-first` on the still pages too. New: each part of the pinned library has its page with its guide; an example that keeps a theme leaves the theme of the site.
+- Nothing of a look fades in with its still page any more (`SHOWN` in `tools/switchboard.py`), as on `/systems/`. The rule pack caught the text of rcl in its fade and was red: 1 of 40 runs on the build from before this row, 2 of 40 on this one, and both full runs. After the repair 60 of 60 are green, with a new test. A panel that a person opens fades as before.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack (86 pages by theme).
+- Not checked: a real phone; WebKit and Firefox.
+
 ## 2026-12-25 · Row HOME-HUB: the home as chapters, and `/work/`, the home of all projects (branch `restructure/HOME-HUB`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent tried the first three drawings as a visitor, another reviewed the built pages and the change.

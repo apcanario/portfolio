@@ -613,7 +613,7 @@ def index_of(lib: Library, pages: dict) -> list:
 
 # ---- writing -------------------------------------------------------------------------------------------------------------------------------
 
-ONE_CELL = "[data-grid]{display:block!important}[data-item]{display:block!important;height:100%;contain:none!important;content-visibility:visible!important}[data-cell]{height:100%}"
+ONE_CELL = "[data-grid]{display:block!important}[data-grid]>[data-item]{display:block!important;height:100%;contain:none!important;content-visibility:visible!important}[data-cell]{height:100%}"
 
 
 def scripts(lib: Library, out: Path) -> None:
@@ -621,8 +621,6 @@ def scripts(lib: Library, out: Path) -> None:
     kit, board, small = lib.kit, lib.board, lib.kit.small
     (out / "js").mkdir()
     data = json.loads(kit.data(replace(board, frame=board.frame + ONE_CELL)))
-    for name, k in board.looks.items():
-        data["fronts"][name]["line"] = k.app.get("line", "")
     hook = (HERE / "live.js").read_text("utf-8")
     alone = json.dumps({k: v for k, v in data.items() if k != "played"}, ensure_ascii=False, separators=(",", ":"))
     # the pieces of the board, as it is: board.py names them. The view of one part in all looks has no place here

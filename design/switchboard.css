@@ -173,6 +173,7 @@ main [hidden] { display: none; }
 
 #library { border-top: var(--band-rule) solid var(--ink); }
 #library > p { max-width: 34em; margin: 0; font-size: max(var(--t-lead), 2.1vw); line-height: 1.35; text-wrap: pretty; }
+#library > p + p { margin-top: var(--s4); }
 /* a swap does not pay for it while nobody sees it */
 #under { overflow-anchor: none; content-visibility: auto; contain-intrinsic-size: auto 1800px; }
 #under .band > h2 { margin-bottom: 0; }

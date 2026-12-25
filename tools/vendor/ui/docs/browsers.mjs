@@ -52,18 +52,18 @@ export const SCRIPTS = [
   ['modules', 'javascript.statements.import', /^import /m], ['??=', 'javascript.operators.nullish_coalescing_assignment', /\?\?=/], ['at()', 'javascript.builtins.Array.at', /\.at\(/],
   ['pointer events', 'api.Element.setPointerCapture', /setPointerCapture/], ['getCoalescedEvents()', 'api.PointerEvent.getCoalescedEvents', /getCoalescedEvents/],
   ['CloseWatcher', 'api.CloseWatcher', /CloseWatcher/], ['its end', 'api.CloseWatcher.destroy', /watch\??\.destroy\(/],
-  ['CSS.escape()', 'api.CSS.escape_static', /CSS\.escape/], ['touch events', 'api.TouchEvent.changedTouches', /changedTouches/], ['the fingers that are down', 'api.TouchEvent.touches', /\.touches\b/], ['a listener with a signal', 'api.EventTarget.addEventListener.options_parameter.options_signal_parameter', /signal: /], ['prefers-reduced-motion', 'css.at-rules.media.prefers-reduced-motion', /prefers-reduced-motion/],
+  ['CSS.escape()', 'api.CSS.escape_static', /CSS\.escape/], ['touch events', 'api.TouchEvent.changedTouches', /changedTouches/], ['the fingers that are down', 'api.TouchEvent.touches', /\.touches\b/], ['the fingers on the part', 'api.TouchEvent.targetTouches', /targetTouches/], ['a listener with a signal', 'api.EventTarget.addEventListener.options_parameter.options_signal_parameter', /signal: /], ['prefers-reduced-motion', 'css.at-rules.media.prefers-reduced-motion', /prefers-reduced-motion/],
 ];
 
 // names of the library that a browser has for another thing
-const OWN = ['level', 'ink', 'to', 'hand', 'turn', 'in', 'address', 'first'];
+const OWN = ['side', 'level', 'ink', 'to', 'hand', 'turn', 'in', 'address', 'first'];
 const extraOf = key => Object.keys(EXTRA).find(e => key === e || key.startsWith(`${e}.`));
 const list = (folder, end) => existsSync(folder) ? readdirSync(folder).filter(n => n.endsWith(end)).sort().map(n => join(folder, n)) : [];
 /** What a person takes, and its files. The starter has no tokens.css: a new look begins from it, and nobody takes it. */
 export const groups = () => [
-  { name: 'standard parts', files: [join(UI, 'lib', 'lib.css'), ...list(join(UI, 'lib'), '.js')] },
+  { name: 'standard parts', files: [...list(join(UI, 'lib'), '.css'), ...list(join(UI, 'lib'), '.js')] },
   { name: 'instruments', files: [...list(join(UI, 'lib', 'instruments'), '.css'), join(UI, 'lib', 'core.js'), ...list(join(UI, 'lib', 'instruments'), '.js')] },
-  ...readdirSync(join(UI, 'concepts')).filter(n => existsSync(join(UI, 'concepts', n, 'design', 'tokens.css'))).sort().map(n => ({ name: `look ${n}`, look: n, files: [join(UI, 'concepts', n, 'components.css'), ...existsSync(join(UI, 'concepts', n, 'extra.css')) ? [join(UI, 'concepts', n, 'extra.css')] : [], join(UI, 'concepts', n, 'design', 'tokens.css'), ...list(join(UI, 'concepts', n, 'instruments'), '.css'), ...list(join(UI, 'concepts', n, 'instruments'), '.js')] })),
+  ...readdirSync(join(UI, 'concepts')).filter(n => existsSync(join(UI, 'concepts', n, 'design', 'tokens.css'))).sort().map(n => ({ name: `look ${n}`, look: n, files: [join(UI, 'concepts', n, 'components.css'), ...['extra.css', 'reader.css'].map(f => join(UI, 'concepts', n, f)).filter(existsSync), join(UI, 'concepts', n, 'design', 'tokens.css'), ...list(join(UI, 'concepts', n, 'instruments'), '.css'), ...list(join(UI, 'concepts', n, 'instruments'), '.js')] })),
 ];
 const read = files => files.map(f => readFileSync(f, 'utf8')).join('\n');
 

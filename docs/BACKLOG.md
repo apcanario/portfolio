@@ -365,6 +365,8 @@ Row of the restructure run (25 Dec 2026). What came, what each point of the olde
 
 Two sentences are placeholders that Pedro writes again: the line of the board of looks on `/stack/` (`content/stack/page.toml`) and the line of Systems (`site.toml`, `[switchboard].line`).
 
+Row DOCS-PIN-2 (25 Dec 2026) moved the pin to `82ddcaf` and wrote a third placeholder: the second text of the band "Library" (`site.toml`, `[switchboard].library`). Pictures of the ten new parts: `docs/plans/docs-pin-2/new-parts-390.jpg`.
+
 #### For Pedro
 Device: phone
 App: Chrome
@@ -408,6 +410,10 @@ Section: Queue › Bundle 23 · R-T3, the review of the seven rewritten folders 
 ### 109-method-counts-the-projects-in-two-places-and-ped · /method/ counts the projects in two places, and Pedro does not want them counted (S)
 
 
+
+### 120-the-size-of-the-library-on-stack-is-old-8-kb-now · The size of the library on /stack/ is old: 8 kB, now about 10 (S)
+
+Named by row DOCS-PIN-2 (25 Dec 2026). content/stack/page.toml, Library, keep: "All of its basic parts are 8 kB, compressed into one file." The same 11 files are 10,351 bytes at 82ddcaf; all 30 scripts of ui/lib/ without the instruments are 26,682. How to read again: docs/plans/stack/README.md. A public sentence: Pedro sees it before the merge.
 
 ## Inbox
 

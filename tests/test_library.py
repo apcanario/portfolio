@@ -3,19 +3,28 @@
     python3 -m unittest tests.test_library
 """
 import contextlib
+import functools
+import http.server
 import io
 import pathlib
 import re
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import build  # noqa: E402
 import check  # noqa: E402
+from _browser import CHROME  # noqa: E402
 import library  # noqa: E402
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
 
 
 class Library(unittest.TestCase):
@@ -52,6 +61,33 @@ class Library(unittest.TestCase):
         self.assertGreater(len(pages), 0)
         for p in pages:
             self.assertIn('<meta name="robots" content="noindex, nofollow">', p.read_text(encoding="utf-8"), p.name)
+
+    def test_each_part_of_the_pinned_library_has_its_page_with_its_guide(self):
+        lib = library.switchboard.VENDOR / "lib"
+        parts = [p.name.removesuffix(".guide.json") for p in lib.rglob("*.guide.json")]
+        self.assertGreater(len(parts), 0)
+        for name in parts:
+            self.assertIn("Use it when</h2>", (self.folder / "parts" / f"{name}.html").read_text(encoding="utf-8"), name)
+
+    @unittest.skipUnless(CHROME, "no Chromium, or BROWSER_TESTS is not 1")
+    def test_an_example_that_keeps_a_theme_leaves_the_theme_of_the_site(self):
+        from playwright.sync_api import sync_playwright
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=self.out))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(executable_path=CHROME)
+            page = browser.new_page(color_scheme="light")
+            page.goto(f"http://127.0.0.1:{server.server_address[1]}/{library.FOLDER}/try/theme.kept.html")
+            page.click("#mode")
+            self.assertEqual(page.get_attribute("html", "data-theme"), "dark")
+            page.reload()
+            self.assertEqual(page.get_attribute("html", "data-theme"), "dark")   # the example still remembers
+            self.assertEqual(page.evaluate("Object.keys(localStorage)"), ["example theme"])
+            page.goto(f"http://127.0.0.1:{server.server_address[1]}/index.html")
+            self.assertNotEqual(page.get_attribute("html", "data-theme"), "dark")
+            browser.close()
 
     def test_what_the_pages_run_has_no_comment_lines_and_what_a_person_copies_keeps_them(self):
         lines = lambda folder: [f.name for f in folder.glob("*.js") if re.search(r"^// ", f.read_text(encoding="utf-8"), re.M)]

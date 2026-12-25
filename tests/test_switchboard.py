@@ -108,7 +108,7 @@ class Pages(Site):
     def test_the_frame_of_a_still_page_has_the_mode_of_its_tiles(self):
         for name in self.looks:
             text = (self.top / name / "index.html").read_text(encoding="utf-8")
-            self.assertEqual({re.search(r'<html [^>]*data-theme="(\w+)"', text)[1]}, set(re.findall(r'<div id="(?:grid|form)" data-mode="(\w+)"', text)), name)
+            self.assertEqual({re.search(r'<html [^>]*data-theme="(\w+)"', text)[1]}, set(re.findall(r'<div id="(?:grid|form)" data-first data-mode="(\w+)"', text)), name)
 
     def test_the_instruments_are_on_the_board_alone_and_silent(self):
         self.assertEqual(re.findall(r'<h3 class="played-cap" slot="([\w-]+)"', self.index), list(self.board.played))
@@ -422,7 +422,7 @@ class Browser(Site):
             self.assertLessEqual(box["y"] + box["height"], size[1])
 
     # what takes the finger on the whole tile: a surface to play on, or a list that scrolls in its tile
-    WHOLE = ("radar", "bloom", "thread", "task-cards", "facets", "ladder", "glossary", "picture-dictionary", "language", "trail-reader", "find-all", "line-in-place", "work-steps")
+    WHOLE = ("thread", "task-cards", "facets", "ladder", "glossary", "picture-dictionary", "language", "trail-reader", "find-all", "line-in-place", "work-steps")
     SOUND = "#instruments > header > #sound"   # the film has a switch with the same id, in a shadow root of its own
     # the instruments: each has a shadow root of its own, in that of #played
     PART = "c => [...document.getElementById('played').shadowRoot.querySelectorAll('div')].map(d => d.shadowRoot?.querySelector(`[data-cell=\"${c}\"]`)).find(Boolean)"
@@ -510,15 +510,15 @@ class Browser(Site):
             part = page.locator(f'#played [data-cell="{cell}"]')
             centre(part)
             tile = part.bounding_box()
-            # the edge of the tile. Those of WHOLE take the finger on the whole tile (docs/plans/docs-pin/toolkit.md): there it is the margin of the page
+            # the edge of the tile. Those of WHOLE take the finger on the whole tile (docs/plans/docs-pin-2/toolkit.md): there it is the margin of the page
             self.assertGreater(swipe(4 if cell in self.WHOLE else tile["x"] + 4, tile["y"] + tile["height"] * .55), 60, cell)
             centre(part)
-            if cell in ("queued-switch", "strip", "filter-rail", "role-rows", "film", "cited-answer"):   # a tap, or a stroke to the side, is all that they take: a finger that moves up scrolls the page
+            if cell in ("queued-switch", "strip", "filter-rail", "role-rows", "film", "cited-answer", "radar", "bloom", "picked-card"):   # a tap, or a stroke to the side, is all that they take: a finger that moves up scrolls the page
                 self.assertGreater(swipe(tile["x"] + tile["width"] / 2, part.bounding_box()["y"] + tile["height"] / 2), 60, cell)
                 continue
-            if cell in self.WHOLE and cell not in ("radar", "bloom", "thread") or cell == "sphere-swap":   # a list of its own, or two balls with a gap between them
+            if cell in self.WHOLE and cell != "thread" or cell == "sphere-swap":   # a list of its own, or two balls with a gap between them
                 continue
-            box = part.locator(f'[data-el="{ {"handpan": "field", "step-grid": "step", "sphere": "grip", "thread": "years", "picked-card": "card"}.get(cell, "surface") }"]').first.bounding_box()
+            box = part.locator(f'[data-el="{ {"handpan": "field", "step-grid": "step", "sphere": "grip", "thread": "years"}.get(cell, "surface") }"]').first.bounding_box()
             self.assertEqual(swipe(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2), 0, cell)
         self.assertEqual(self.errors, [])
 
@@ -569,6 +569,19 @@ class Browser(Site):
         page.wait_for_url(f"**/systems/{self.looks[1]}/")
         self.assertTrue(page.locator("#grid [data-el=button]").first.is_visible())
         self.assertTrue(page.locator("#foundations .chips").first.is_visible())
+
+    def test_nothing_fades_in_with_the_page_of_a_look_and_a_panel_that_a_person_opens_does(self):
+        for name in self.looks:
+            page = self.open(f"site/systems/{name}/", ready=False)
+            faded = "['grid', 'form'].flatMap(id => document.getElementById(id).shadowRoot.getAnimations()).filter(a => a.transitionProperty === 'opacity').length"
+            self.assertEqual(page.evaluate(faded), 0, name)
+            page.wait_for_function("() => !document.querySelector('[data-first]')")
+            page.wait_for_timeout(60)
+            self.assertEqual(page.evaluate(faded), 0, name)
+        page = self.open("site/systems/rcl/", ready=False)
+        page.wait_for_function("() => !document.querySelector('[data-first]')")
+        page.click('#grid [data-part="tabs"] [value="week"]')
+        self.assertGreater(page.evaluate("document.getElementById('grid').shadowRoot.getAnimations().length"), 0)
 
     def test_the_page_of_a_look_works_with_script(self):
         page = self.open(f"site/systems/{self.looks[1]}/", ready=False)

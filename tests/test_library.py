@@ -53,6 +53,11 @@ class Library(unittest.TestCase):
         for p in pages:
             self.assertIn('<meta name="robots" content="noindex, nofollow">', p.read_text(encoding="utf-8"), p.name)
 
+    def test_what_the_pages_run_has_no_comment_lines_and_what_a_person_copies_keeps_them(self):
+        lines = lambda folder: [f.name for f in folder.glob("*.js") if re.search(r"^// ", f.read_text(encoding="utf-8"), re.M)]
+        self.assertEqual(lines(self.folder / "js"), [])
+        self.assertIn("core.js", lines(self.folder / "try" / "lib"))
+
     def test_each_way_to_name_it_is_found(self):
         for name, text in (("index.html", '<a href="systems/library/">x</a>'), ("about/index.html", '<a href="../systems/library">x</a>'),
                            ("systems/index.html", '<a href="library">x</a>'), ("systems/index.html", "<a href='./library/index.html#parts'>x</a>"),

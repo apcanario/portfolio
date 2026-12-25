@@ -45,6 +45,8 @@ def write(out, vendor=switchboard.VENDOR):
         docs("build", vendor).write_site(pathlib.Path(vendor), folder)
     finally:
         sys.dont_write_bytecode = keep
+    for path in (folder / "js").glob("*.js"):   # what the pages run. try/lib/ is there to be read and copied: it keeps its comments
+        path.write_text(switchboard.uncommented(path.read_text(encoding="utf-8")), encoding="utf-8")
     return folder
 
 

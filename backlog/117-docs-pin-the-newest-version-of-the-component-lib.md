@@ -1,0 +1,28 @@
+---
+id: 117-docs-pin-the-newest-version-of-the-component-lib
+type: code
+size: M
+state: waiting
+blocked_by: []
+touches: tools/vendor/ui/, tools/switchboard.py, tools/library.py, design/switchboard.css, templates/switchboard.js, tests/, docs/plans/docs-pin/
+needs_pedro: Is /systems/ right with the new parts and looks, on the phone? Ok, or what is wrong, look by look.
+place: phone
+model:
+done_when: the pin is 18bdd584, /systems/ and the documentation have the new parts and looks, all tests and the rule pack pass, and Pedro has seen both on the phone
+claim:
+---
+
+# DOCS-PIN: the newest version of the component library, on /systems/ and in its documentation
+
+Row of the restructure run (25 Dec 2026). What came, what each point of the older list says now, the weight and what belongs to the library: `docs/plans/docs-pin/README.md`. The documentation is row 116.
+
+## For Pedro
+Device: phone
+App: Chrome
+Button: open the link after the merge, tap each look, scroll down to Form and Instruments; then reply in a new chat on apcanario/portfolio: ok, or what is wrong
+Paste:
+```
+https://apcanario.github.io/portfolio/systems/
+```
+You see: the parts, the group Form and the instruments; tube is new, scifi, rstr and fantasy are drawn again; rstr has New seed at the top
+Minutes: 10

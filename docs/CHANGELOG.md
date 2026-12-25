@@ -1,5 +1,18 @@
 # Portfolio: changelog
 
+## 2026-12-25 · Row DOCS-PIN: the newest version of the component library (branch `restructure/DOCS-PIN`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reviewer of the built pages.
+- Order: the site takes the toolkit's `18bdd58`: the new parts, the look tube, and scifi, rstr and fantasy drawn again; then the points of `docs/plans/docs-host/README.md` that it solves.
+- Built: the pin of `tools/vendor/ui/` from `8a11e9a` to `18bdd58`. The group "Form" and 29 instruments on `/systems/`, the seed of rstr in the place of the title, five playground systems in the switches. The documentation has 56 parts on 180 pages.
+- `board.js` is two files, `board.js` and `played.js`: in one file the first view was 210 kB, over the limit of 150 kB, which stays. The first view is 112 kB now (125 kB before); the second file is 102 kB and comes with the first thing that a person does. Rejected: a higher limit; a timer that brings the file by itself.
+- The scripts that a page runs go out without comment lines, those of the documentation too; what a person copies from it keeps them.
+- The points of the older list, one by one, with the reason for each that stays open: `docs/plans/docs-pin/README.md`. What belongs to the library: `docs/plans/docs-pin/toolkit.md`.
+- No sentence of the site was written or changed. The new words on `/systems/` are the names of parts and the examples of the library.
+- Tests changed, each said here: `test_switchboard` counts two groups on a page and names each cell; it looks for a busy switch in the switches alone, since a button of "Form" is busy for ever; it names the site's switch of the sound by its place, since the film has one with the same id in its own shadow root; it scrolls to the instruments before it swipes, for their file comes then; it knows which of the new instruments takes a finger on the whole tile. The check of the places looks at the tiles of "Form" too. New: the two files are the whole board; a press before the second file is kept; the seed at seven widths; the scripts of the documentation.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack (84 pages by theme).
+- Not checked: a real phone; WebKit and Firefox; the pages of the documentation in a browser test of this repo.
+
 ## 2026-12-24 · Row DOCS-HOST: the finger test waits until the page stands still (branch `restructure/DOCS-HOST`)
 
 - Models: one Claude worker session of the restructure run, unattended.

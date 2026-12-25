@@ -3,10 +3,10 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
-- Row DOCS-HOST: the library's documentation is at `systems/library/`, in the pull request of branch `restructure/DOCS-HOST`; its merge deploys. Nothing on the site may name that address (`tools/check.py --site` stops it). A fault of its pages is repaired in the toolkit, not here: `docs/plans/docs-host/README.md`, "For the toolkit".
+- Row DOCS-PIN: the library at `18bdd58` (new parts, tube, rings, three strips), in the pull request of branch `restructure/DOCS-PIN`; its merge deploys. Pedro looks at `/systems/` on the phone (row 117). What belongs to the library: `docs/plans/docs-pin/toolkit.md`.
+- Row DOCS-HOST: the library's documentation is at `systems/library/`, in the pull request of branch `restructure/DOCS-HOST`; its merge deploys. Nothing on the site may name that address (`tools/check.py --site` stops it). A fault of its pages is repaired in the toolkit, not here: `docs/plans/docs-pin/README.md` has the state of each point.
 - Row HUB: `/process/` is built, in the pull request of branch `restructure/HUB`; its merge deploys. Pedro approved its words on 24 December 2026: they are in `site.toml` `[process]` (what Systems says: `[switchboard].line`). A stage of `/stack/` and its word there have one name; a test holds that.
 - The queue is `backlog/`. `python3 .agent/board.py next` shows what waits for Pedro.
-- The pull request of branch `restructure/PIN-rcl` puts rcl, the tenth app look, on `/systems/`; its merge deploys.
 - A change of the guard files needs the label `guard-change` from a person.
 - Do not run `guard/ruleset.sh` for this repo: it stops the daily snapshot push of `site.yml` (row 104).
 - A value is changed in `design/tokens.json`, then `npm run tokens`; never in `design/tokens.css` or `theme.css` (step G4).

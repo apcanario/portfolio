@@ -83,6 +83,15 @@ class Script(unittest.TestCase):
         self.assertEqual(switchboard.uncommented(js), "const a = 'x'; // stays\nconst b = `\n// text\n`;\nconst c = 1 / 2;\n")
 
 
+    def test_the_board_in_two_files_is_the_whole_board(self):
+        kit = switchboard.kit()
+        board = kit.read(switchboard.VENDOR, check=False)
+        soon, late = switchboard.halves(kit, board)
+        one, two, every = (switchboard.modules(x) for x in (soon, late, kit.script(board)))
+        self.assertEqual([*one, *two], sorted(every, key=lambda n: n in two))
+        self.assertGreater(len(late), len(soon))
+
+
 class Pages(Site):
     def test_a_page_for_each_look_and_the_old_address_of_an_app(self):
         ids = {p.parent.name for p in self.pages}
@@ -203,7 +212,7 @@ class Browser(Site):
         page.wait_for_selector(f'#themes [value="{name}"][aria-checked="true"]')
         page.wait_for_timeout(80)
 
-    CELLS = """() => [...document.getElementById('grid').shadowRoot.querySelectorAll('[data-item]')].concat(['instruments', 'played', 'library', 'bar'].map(id => document.getElementById(id)))
+    CELLS = """() => [...document.getElementById('grid').shadowRoot.querySelectorAll('[data-item]')].concat([...document.getElementById('form').shadowRoot.querySelectorAll('[data-item]')], ['forms', 'instruments', 'played', 'library', 'bar'].map(id => document.getElementById(id)))
         .map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, e.id ? 0 : r.height].map(Math.round) })"""
 
     def test_no_sideways_scroll_and_no_shift_between_looks_at_six_widths(self):
@@ -362,6 +371,43 @@ class Browser(Site):
         page.unroute(f"**/{second}/look.json")
         self.look(page, second)
 
+    def test_a_name_that_is_pressed_before_its_file_is_here_opens_when_it_comes(self):
+        page = self.open()
+        held = []
+        page.route("**/played.js", lambda r: r.abort() if not held.append(r) and len(held) == 1 else None)
+        name, view = page.locator('.cap[slot="slider"] .name'), page.locator("#compare")
+        before = name.bounding_box()
+        name.click()   # the file does not come: the next press asks again
+        page.wait_for_function("() => ![...document.scripts].some(s => s.src.endsWith('played.js'))")
+        name.click()
+        page.wait_for_function("() => [...document.scripts].some(s => s.src.endsWith('played.js'))")
+        self.assertEqual((len(held), view.is_visible(), name.bounding_box()), (2, False, before))
+        held[1].continue_()
+        view.wait_for()
+        self.assertEqual(page.inner_text("#compare-name"), "Slider")
+        page.click("#compare-close")
+        self.assertEqual((page.evaluate("document.activeElement.value"), name.bounding_box()), ("slider", before))
+        self.assertEqual(self.errors, [])
+
+    def test_a_look_that_throws_by_chance_has_its_seed_in_the_place_of_the_title(self):
+        for size in ((320, 640), *WIDTHS):
+            page = self.open(size=size)
+            seed, ways = page.locator("#seed"), page.locator("#ways")
+            self.assertFalse(seed.is_visible())
+            self.look(page, "rstr")
+            box, beside, bar = seed.bounding_box(), ways.bounding_box(), page.locator("#bar").bounding_box()
+            self.assertTrue(box["x"] + box["width"] <= beside["x"] or box["y"] + box["height"] <= beside["y"], size)
+            self.assertTrue(box["x"] + box["width"] <= bar["x"] or box["y"] + box["height"] <= bar["y"], size)
+            now = "() => new URLSearchParams(location.search).get('seed')"
+            was = page.evaluate(now)
+            seed.locator('[value="new"]').click()
+            self.assertNotEqual(page.evaluate(now), was)
+            seed.locator('[value="back"]').click()
+            self.assertEqual(page.evaluate(now), was)
+            self.look(page, "esc")
+            self.assertFalse(seed.is_visible())
+            self.assertEqual(self.errors, [])
+
     def test_the_switches_stay_in_view(self):
         for size in WIDTHS:
             page = self.open(size=size)
@@ -370,6 +416,8 @@ class Browser(Site):
             self.assertGreaterEqual(box["y"], 0)
             self.assertLessEqual(box["y"] + box["height"], size[1])
 
+    # what takes the finger on the whole tile: a surface to play on, or a list that scrolls in its tile
+    WHOLE = ("radar", "bloom", "thread", "task-cards", "facets", "ladder", "glossary", "picture-dictionary", "language", "trail-reader", "find-all", "line-in-place", "work-steps")
     SOUND = "#instruments > header > #sound"   # the film has a switch with the same id, in a shadow root of its own
     # the instruments: each has a shadow root of its own, in that of #played
     PART = "c => [...document.getElementById('played').shadowRoot.querySelectorAll('div')].map(d => d.shadowRoot?.querySelector(`[data-cell=\"${c}\"]`)).find(Boolean)"
@@ -457,13 +505,15 @@ class Browser(Site):
             part = page.locator(f'#played [data-cell="{cell}"]')
             centre(part)
             tile = part.bounding_box()
-            # the edge of the tile. The radar, the bloom and the thread take the finger on the whole tile (docs/plans/docs-host/README.md, "For the toolkit"): there it is the margin of the page
-            self.assertGreater(swipe(4 if cell in ("radar", "bloom", "thread") else tile["x"] + 4, tile["y"] + tile["height"] * .55), 60, cell)
+            # the edge of the tile. Those of WHOLE take the finger on the whole tile (docs/plans/docs-pin/toolkit.md): there it is the margin of the page
+            self.assertGreater(swipe(4 if cell in self.WHOLE else tile["x"] + 4, tile["y"] + tile["height"] * .55), 60, cell)
             centre(part)
-            if cell in ("queued-switch", "strip"):   # a tap is all that they take: a finger that moves scrolls the page
+            if cell in ("queued-switch", "strip", "filter-rail", "role-rows", "film", "cited-answer"):   # a tap, or a stroke to the side, is all that they take: a finger that moves up scrolls the page
                 self.assertGreater(swipe(tile["x"] + tile["width"] / 2, part.bounding_box()["y"] + tile["height"] / 2), 60, cell)
                 continue
-            box = part.locator(f'[data-el="{ {"handpan": "field", "step-grid": "step", "sphere": "grip", "thread": "years"}.get(cell, "surface") }"]').first.bounding_box()
+            if cell in self.WHOLE and cell not in ("radar", "bloom", "thread") or cell == "sphere-swap":   # a list of its own, or two balls with a gap between them
+                continue
+            box = part.locator(f'[data-el="{ {"handpan": "field", "step-grid": "step", "sphere": "grip", "thread": "years", "picked-card": "card"}.get(cell, "surface") }"]').first.bounding_box()
             self.assertEqual(swipe(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2), 0, cell)
         self.assertEqual(self.errors, [])
 

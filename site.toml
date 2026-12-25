@@ -238,7 +238,7 @@ text = "ink"
 on = true
 # `line`: Systems on /process/ and the search text of /systems/; a placeholder in his voice since 25 December 2026 (the line that he approved on 24 December was no longer true), he writes his own later. `library`: how the library is managed, one text
 # per paragraph; a draft that waits for his yes (row PF10).
-line = "One list of components, live in lots of different looks, and you can just switch between them."
+line = "One list of components, live in lots of different looks."
 library = ["There's one library underneath every design system on this page, so a button always works the same way and each app still looks like itself. I keep adding to it as I build, and it should make creating new apps much simpler."]
 
 # The home's Suite band (row W1), under Work and above Pace. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;

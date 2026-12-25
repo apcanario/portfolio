@@ -9,7 +9,7 @@
 - Built: `tools/fetch.py` asks the pinned token tools before it replaces a token file. When they refuse the new one, the last good one stays, `facts.json` names its commit (`tokens_from`), the page links that commit, the rest of the folder comes in, and the source counts as failed, so the run is marked. That is rule 5 of `README.md`, for this file too.
 - The snapshot of wado-ryu was made again with it, from the same commit `4b7f214`: the token file is that of `f4c5783`, so the page shows the colours before 24 December until wado-ryu is repaired. The run of `site.yml` stays marked failed until then.
 - Rejected: a newer pin (it is the same); a reader here that puts the three names in one tier (then the site accepts what the toolkit refuses, and a test would have to say so); keeping the whole old folder (its new text is good).
-- Tests: none changed. New: a refused file leaves the good one, with and without a project folder, on two runs; a good one replaces it; a refused one with none before it stops nothing; the page links the file that it shows.
+- Tests: none changed. New: a refused file leaves the good one, with and without a project folder, on two runs; a good one replaces it; a refused one with none before it stops nothing; the page links the file that it shows. The coverage tests were red on the new key of `facts.json`: it stands now with the other fetch flags in `tools/coverage.py`, `NOT_SHOWN`.
 - Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack.
 - Not checked: the address on the live site (it comes with the merge); a real phone; WebKit and Firefox.
 ## 2026-12-25 · Row DOCS-PIN: the newest version of the component library (branch `restructure/DOCS-PIN`)

@@ -51,6 +51,7 @@ NOT_SHOWN = {
     "last_read": "step E4: the commit up to which the record was read; an input of the next read, not content",
     "facts.ref": "fetch input: the branch that was read",
     "facts.folder": "fetch flag: whether the repo has a portfolio/ folder",
+    "facts.tokens_from": "fetch flag: the commit of an older token file that stays; the link of /systems/<id>/ goes to it",
     "notes.md": "CONTRACT: dated notes for the design chat, not published",
     # row T2b (docs/TONE.md): what leaves the case pages stays in the project's repo; the page does not link it
     "evidence[].*": "row T2b: no evidence trail on the page; it stays in the project's repo",

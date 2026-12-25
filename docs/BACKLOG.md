@@ -363,6 +363,8 @@ Minutes: 15
 
 Row of the restructure run (25 Dec 2026). What came, what each point of the older list says now, the weight and what belongs to the library: `docs/plans/docs-pin/README.md`. The documentation is row 116.
 
+Two sentences are placeholders that Pedro writes again: the line of the board of looks on `/stack/` (`content/stack/page.toml`) and the line of Systems (`site.toml`, `[switchboard].line`).
+
 #### For Pedro
 Device: phone
 App: Chrome

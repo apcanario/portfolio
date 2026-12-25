@@ -8,7 +8,7 @@
 // src/ui/harmony.tsx:53, harmonyPad.ts (lanes; a finger that is held keeps its height when the chord changes; a finger on a pad that goes away is up).
 //   import './instruments/touch-pad.js'; import { mount } from './core.js'; mount(document);
 //   part.addEventListener('partchange', e => { const { phase, x, y, finger, lane } = e.detail; … });   place(part, x, y): a value of the app itself
-import { all, define, give, idOf, isControlled, isOff, named, partOf, send, set, sync, write } from '../core.js';
+import { all, define, give, idOf, isControlled, isOff, named, noThrow, partOf, send, set, sync, write } from '../core.js';
 import { drawings, still } from './frames.js';
 
 const PART = 'touch-pad', AXES = ['x', 'y'], SPOKEN = 400; // ms that a change of a screen reader holds the pad
@@ -164,6 +164,7 @@ const axisOf = (e, part) => part && AXES.find(a => e.target === named(part, a));
 
 define(PART, {
   sync(part) {
+    noThrow(part, '[data-el="surface"]');
     const ranges = AXES.map(a => named(part, a)), root = part.getRootNode();
     if (!named(part, 'surface') || ranges.includes(null)) return;
     give(part, 'role', 'group');
@@ -249,7 +250,7 @@ define(PART, {
       const range = e.target, was = whereNow(part), old = part.style.getPropertyValue(`--${axis}`), to = { ...was, [axis]: placeOf(range) };
       if (offPart(part) || !byKeys(part, 'click', to)) { range.value = valueAt(range, +old); return; }
       clearTimeout(spoken);
-      spoken = setTimeout(letGo, SPOKEN);
+      spoken = setTimeout(() => { if (!codes.size) letGo(); }, SPOKEN); // a key that is held has the finger until it goes up
     },
     focusin(e) { const part = partOf(e, PART), axis = axisOf(e, part); if (!axis) return; for (const a of AXES) set(named(part, a), 'tabindex', a === axis ? 0 : -1); if (!tapped) mark(part, axis); },
     // a key that is held when the focus goes says no keyup here

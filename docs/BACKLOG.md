@@ -359,6 +359,23 @@ https://apcanario.github.io/portfolio/systems/library/
 You see: the first page of the documentation, then a page for each part with the part live
 Minutes: 15
 
+### 117-docs-pin-the-newest-version-of-the-component-lib · DOCS-PIN: the newest version of the component library, on /systems/ and in its documentation (M · needs Pedro)
+
+Row of the restructure run (25 Dec 2026). What came, what each point of the older list says now, the weight and what belongs to the library: `docs/plans/docs-pin/README.md`. The documentation is row 116.
+
+Two sentences are placeholders that Pedro writes again: the line of the board of looks on `/stack/` (`content/stack/page.toml`) and the line of Systems (`site.toml`, `[switchboard].line`).
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the link after the merge, tap each look, scroll down to Form and Instruments; then reply in a new chat on apcanario/portfolio: ok, or what is wrong
+Paste:
+```
+https://apcanario.github.io/portfolio/systems/
+```
+You see: the parts, the group Form and the instruments; tube is new, scifi, rstr and fantasy are drawn again; rstr has New seed at the top
+Minutes: 10
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)

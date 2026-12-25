@@ -1,5 +1,7 @@
 # DOCS-HOST: the library's documentation at a quiet address (24 December 2026)
 
+The list below, point by point, after the pin of 25 December 2026: `docs/plans/docs-pin/README.md`.
+
 The toolkit's documentation site (`ui/docs/` of the pin) stands in `systems/library/` of the built site. No page of the site names it and each page of it says `noindex, nofollow`. How it is taken: `docs/CONTRACT.md`, "The token file". Its address is in this public repo; "nothing links to it" is true of the site, and is no lock.
 
 ## What is checked by what

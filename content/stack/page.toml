@@ -96,7 +96,7 @@ source = "toolkit, ui/lib/README.md; docs/plans/2026-12-22-ui-library.md, The ba
 
 [[part.stages.tools]]
 name = "Board of looks"
-use = "Shows every part in every look, live, on one page."
+use = "Shows the parts live on one page, so I can just switch the look and see them change."
 where = "Systems, on this site."
 why = "A program opens each part of a look, by day and by night, and says if it's complete and easy to read."
 keep = "This site has a copy of one version, and moves when it's told to."

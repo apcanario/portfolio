@@ -13,7 +13,35 @@
     page.removeAttribute('data-wait');
     requestAnimationFrame(() => requestAnimationFrame(() => page.removeAttribute('data-placed')));
   };
+  // the names of the parts are buttons from the start. What they open is in played.js, with the instruments: it comes when a person does something. A press before it is there is not lost
+  const caps = [...document.querySelectorAll('#grid > .cap, #form > .cap, #played > .played-cap')], early = '.name, #sound';
+  for (const cap of caps) {
+    const word = cap.firstChild, name = Object.assign(document.createElement('button'), { type: 'button', className: 'name', value: cap.slot, ariaLabel: `${word.data} in all looks` });
+    word.replaceWith(name);
+    name.append(word);
+  }
+  let coming = null, here = false, focus = null, pressed = null;
+  const reach = one => one?.id === 'sound' ? one : one && caps.find(cap => cap.slot === one.value)?.querySelector('.name');
+  const press = e => { if (!here && e.target.closest(early)) pressed = e.target.closest(early); };
+  addEventListener('click', press, true);
+  /** Bring played.js, one time; one that does not come is asked for again with the next thing that a person does. */
+  const play = () => { coming ??= new Promise((done, no) => { document.head.append(Object.assign(document.createElement('script'), { src: 'played.js', onload: done, onerror() { this.remove(); no(); } })); })
+    .catch(() => { coming = null; page.removeAttribute('data-late'); }); };
+  if (new URLSearchParams(location.search).has('part')) { page.dataset.late = ''; play(); }
   Object.assign(globalThis.switchboard, {
+    // the first line of played.js, and its last: in one task, so nobody sees the names change hands
+    comes() {
+      focus = caps.some(cap => cap.contains(document.activeElement)) ? document.activeElement : null;
+      for (const cap of caps) cap.firstChild.replaceWith(cap.firstChild.firstChild);
+    },
+    came() {
+      here = true;
+      removeEventListener('click', press, true);
+      document.getElementById('played')?.removeAttribute('data-bare');
+      page.removeAttribute('data-late');
+      if (focus) reach(focus).focus({ preventScroll: true });
+      if (pressed) reach(pressed).click();
+    },
     // the frame has the mode of the look, and the way to the app is that of the look
     shown({ theme, mode }) {
       // the board shows the look of the page while the one that was asked for is on its way: nobody sees it
@@ -36,16 +64,16 @@
     failed() { ready(); page.dataset.theme = page.dataset.mode; },
   });
   // the page comes complete: what a look fades in when it comes does not fade in with the page (grid.css)
-  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('grid').removeAttribute('data-first'))), { once: true });
-  // the board dresses the instruments under the fold a moment after the load, and the browser then paints parts of the tiles above again, a shade off:
-  // the group is not painted until a person does something, or until it is in view. Its place is kept, and its heading is there from the start
+  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => { for (const group of document.querySelectorAll('[data-first]')) group.removeAttribute('data-first'); })), { once: true });
+  // the board dresses the instruments under the fold a moment after it is there, and the browser then paints parts of the tiles above again, a shade off:
+  // the group is not painted, and played.js does not come, until a person does something, or until it is near. Its place is kept, and its heading is there from the start
   const played = document.getElementById('played');
-  if (played && played.getBoundingClientRect().top > innerHeight) {
+  if (played) {
     const types = ['scroll', 'wheel', 'pointermove', 'pointerdown', 'keydown', 'focusin'], how = { capture: true, passive: true };
-    const free = () => { played.removeAttribute('data-held'); seen.disconnect(); for (const type of types) removeEventListener(type, free, how); };
-    const seen = new IntersectionObserver(list => { if (list.at(-1).isIntersecting) free(); });
+    const free = () => { played.removeAttribute('data-held'); play(); if (here) { near.disconnect(); for (const type of types) removeEventListener(type, free, how); } };
+    const near = new IntersectionObserver(list => { if (list.at(-1).isIntersecting) free(); }, { rootMargin: '60% 0px' });
     played.dataset.held = '';
-    seen.observe(played);
+    near.observe(played);
     for (const type of types) addEventListener(type, free, how);
   }
   // a digit that plays a field of the handpan is not the key of a look too

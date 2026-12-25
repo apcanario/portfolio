@@ -26,6 +26,7 @@ button { font: inherit; color: inherit; border-radius: var(--radius); cursor: po
   min-width: var(--target); min-height: var(--target); padding: 0 var(--space-head); font: 400 var(--text-button)/1 var(--head); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   color: var(--text); background: var(--ground); border: var(--rule);
 }
+.chip, .pick, .tab { white-space: normal; overflow-wrap: anywhere; } /* a word that has no room breaks: a longer language */
 .chip { padding: 0 var(--space-line); font-size: clamp(14px, 9cqw, var(--text-body)); }
 .wide { width: 100%; min-height: var(--target-wide); font-size: clamp(17px, 12cqw, var(--text-lead)); }
 .primary, .chip[aria-pressed="true"], .btn:active:not(:disabled), .chip:active:not(:disabled) { background: var(--fill); color: var(--on-fill); }
@@ -84,10 +85,10 @@ button { font: inherit; color: inherit; border-radius: var(--radius); cursor: po
 .bar:focus-visible::-webkit-slider-thumb { outline: var(--line-width) solid var(--press); outline-offset: -8px; }
 .bar:focus-visible::-moz-range-thumb { outline: var(--line-width) solid var(--press); outline-offset: -8px; }
 
-/* ---- The board of a day: hues held by rules, the gap shows the line. An open slot is dashed ---- */
+/* ---- The board of a day: hues held by rules, the gap shows the line. An open slot is the paper: nobody can put a thing in it here, so it has no plus ---- */
 .board { display: grid; gap: var(--line-width); background: var(--line); }
 .board i { background: var(--c, var(--ground)); }
-.board .open { outline: var(--line-width) dashed var(--line); outline-offset: -8px; background: linear-gradient(var(--line), var(--line)) center / 14px 3px no-repeat, linear-gradient(var(--line), var(--line)) center / 3px 14px no-repeat, var(--ground); }
+.board .open { background: var(--ground); }
 .day { grid-template: 1fr 1fr / 1fr 1fr; }
 .week { grid-auto-flow: column; grid-auto-columns: 1fr; }
 .year { grid-template-columns: repeat(6, 1fr); }
@@ -104,7 +105,6 @@ button { font: inherit; color: inherit; border-radius: var(--radius); cursor: po
 .sub { margin-top: var(--space-line); font-size: var(--text-small); line-height: 1.25; }
 .view .board { border-top: var(--rule); }
 .view .day { grid-template: 1fr / repeat(4, 1fr); }
-.view .day .open { outline-offset: -5px; }
 @container (min-width: 340px) {
   .view { grid-template: 1fr / 1.15fr 1fr; }
   .when { align-self: center; }
@@ -112,7 +112,6 @@ button { font: inherit; color: inherit; border-radius: var(--radius); cursor: po
   .sub { font-size: var(--text-item); margin-top: var(--space-snug); }
   .view .board { border-top: 0; border-left: var(--rule); }
   .view .day { grid-template: 1fr 1fr / 1fr 1fr; }
-  .view .day .open { outline-offset: -8px; }
 }
 
 /* ---- Sheet: it slides up over the board and is gone at once. In its cell its edge is over the board, and the tap is on its head ---- */
@@ -223,3 +222,11 @@ button { font: inherit; color: inherit; border-radius: var(--radius); cursor: po
 @media (max-width: 379px) { .chips { gap: var(--space-line); padding: var(--space-snug); } .ptile { height: var(--target); } }
 @media (forced-colors: active) { .name, .huge { color: CanvasText; } }
 @media (prefers-reduced-motion: reduce) { .sheet[open], .toast:popover-open, .box::after, .tick[aria-checked="true"] .box::after, .t { transition: none; } }
+
+/* ---- Form: the input of the sheet at its normal size, in each state, and the other buttons. The quiet one has no box: its line under the word says that one can press it ---- */
+.form { gap: 13px; }
+.form-line .label { margin: 0 0 var(--space-line); } .form-line .field[aria-invalid="true"] { padding-left: 18px; box-shadow: inset 10px 0 0 var(--shomen); }
+.form-area { height: 96px; padding-block: 11px; line-height: 1.4; resize: none; }
+.form-keys { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-gap); margin-block: auto; } .form-keys > .btn { min-height: 48px; padding: 0 6px; }
+.form-quiet:not(:active) { background: none; border-color: transparent; } .form-quiet { text-decoration: underline var(--line-width); text-underline-offset: 4px; }
+@media (hover: hover) { .form-quiet:hover:not(:active, :disabled) { text-decoration-thickness: 5px; } }

@@ -1,5 +1,13 @@
 # Portfolio: changelog
 
+## 2026-12-25 · Row PF-10, second part: Armory is linked from the systems work alone (branch `restructure/PF-10`)
+
+- Order: Pedro, 25 December 2026, 22:26 UTC, on the place of the link: "its linked in the portoflio as part of the systems work".
+- Changed: the bar and the home no longer have an entry for Armory, and `[library].home` is gone with them. The band Library of `/systems/` is the one way. The switch is still off, so no page of the site changes today.
+- Tests changed: those of the home and of `/stack/` are again as before the first part; `tests/test_library.py` asks that the home does not name the documentation.
+- Open: the new pin, with the new groups and the page "Make your kit", then `public = true` (`docs/plans/pf-10/README.md`).
+- Checked: the build, `check.py --site`, and the fast tests of the files that changed. The browser tests and the rule pack run with the new pin.
+
 ## 2026-12-25 · Row PF-10: the mail address, and the documentation of Armory ready to go public (branch `restructure/PF-10`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reviewer of the diff and of the built pages.

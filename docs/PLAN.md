@@ -161,7 +161,7 @@ The totals on the home are computed from the projects' data. No page of the site
     templates/stack.js      what takes the drawing of /stack/ apart
     templates/switchboard.js  what loads a look and runs the toolkit's board there
     tools/switchboard.py    /systems/ as the switchboard, from the pin in tools/vendor/ui/
-    tools/library.py        /systems/library/, the documentation of the component library, from the same pin (row DOCS-HOST)
+    tools/library.py        /systems/library/, the documentation of the component library, from the same pin (row DOCS-HOST); public or not: site.toml [library] (row PF-10)
     content/story-bank.toml the stories the ledgers can carry; on no page (tools/story_bank.py)
     design/fonts/           Archivo (variable), Space Mono
     templates/              home, case, process, method, about (plain HTML with slots)

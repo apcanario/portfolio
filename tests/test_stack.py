@@ -71,7 +71,7 @@ class Stack(unittest.TestCase):
 
     def test_nothing_else_is_on_the_page(self):
         names = [str(v) for f in ROOT.glob("content/*/case.toml") for k, v in tomllib.loads(f.read_text(encoding="utf-8")).items() if k in ("name", "kind")]
-        parts = [*corpus_strings(PAGE), *corpus_strings(json.loads((FOLDER / "diagrams" / "layers.json").read_text(encoding="utf-8"))), *names, SITE["title"]]
+        parts = [*corpus_strings(PAGE), *corpus_strings(json.loads((FOLDER / "diagrams" / "layers.json").read_text(encoding="utf-8"))), *names, SITE["title"], SITE["library"]["name"]]   # the last one is in the bar
         ui = {coverage.norm(s) for s in build.UI} | {coverage.norm(w) for w in viz.UI_WORDS} | {coverage.norm(build.initials(SITE["title"]))}
         p = Texts()
         p.feed(self.html)

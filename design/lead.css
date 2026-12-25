@@ -283,6 +283,7 @@
   .opening > .opening-text:only-child { grid-column: 2; }
 }
 @media (max-width: 419px) { .bar:has(.bar-nav > :nth-child(4)) { letter-spacing: 0; } .bar:has(.bar-nav > :nth-child(4)) .bar-sub { display: none; } .bar:has(.bar-nav > :nth-child(4)) .bar-home { min-width: 40px; } }
+@media (max-width: 359px) { .bar:has(.bar-nav > :nth-child(5)) .bar-nav, .bar:has(.bar-nav > :nth-child(5)) { gap: var(--s1); } }   /* five words beside the button at 320 px */
 
 .group { padding: 0; }
 .band.group > h2 { margin: 0; }

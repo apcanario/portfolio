@@ -99,6 +99,12 @@ Folded on 6 Dec 2026 (Pedro: "depile it now") from 46 rows into the groups below
 
 **Done**
 
+## Doing
+
+### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory in public (S)
+
+
+
 ## Waiting
 
 ### 012-a4-the-run-rule-line · A4 The run-rule line (S · waits for rstr: a build chat changelog entry that shows the run-rule line followed)

@@ -8,7 +8,7 @@ touches: tools/fetch.py, tools/systems.py, content/wado-ryu/, docs/plans/site-re
 needs_pedro:
 place: C-cloud
 model:
-done_when: /systems/wado-ryu/ is online with the colours of wado-ryu's newest token file, and content/wado-ryu/facts.json has no tokens_from
+done_when: /systems/wado-ryu/ is online again, from the repaired token file of wado-ryu
 claim:
 waits_for: wado-ryu: belt-white, belt-red-ink and neutral-gray stand in one tier of design/tokens.json
 ---

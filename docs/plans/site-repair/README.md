@@ -10,7 +10,7 @@
 
 ## What this repo does now
 
-The last good file (wado-ryu `f4c5783`) is back, and the page links that commit. So the page shows the colours before the repairs of 24 December, until wado-ryu has the change below. Until then each run of `site.yml` that gets as far as its last step is marked failed: the source counts as failed, as with any folder that `check.py` refuses.
+`tools/fetch.py` asks the token tools before it replaces a good token file. When they refuse the new one, the good one stays, its page links the commit it is from, and the source counts as failed. The file that is here now was refused already, so there is no good one to keep: the page comes back with the first snapshot after the change below.
 
 ## wado-ryu: `design/tokens.json`
 
@@ -30,7 +30,7 @@ npm run tokens
 npm test
 ```
 
-Tried in a copy at `4b7f214`: `extract.py --check` says PASS, `npm test` passes, and in `src/tokens.css` the three lines change their place in the same block; no value changes.
+Tried in a copy at `4b7f214`: `extract.py --check` says PASS, `npm test` passes, and in `src/tokens.css` the three lines change their place in the same block; no value changes. With that file in a copy of this repo, `/systems/wado-ryu/` is built again, links the token file of `main` and has the new light colours.
 
 ## toolkit: `tokens/check.mjs`
 

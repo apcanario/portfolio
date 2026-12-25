@@ -175,13 +175,9 @@ class Public(unittest.TestCase):
         for p in self.folder.rglob("*.html"):
             self.assertNotIn("noindex", p.read_text(encoding="utf-8").split("<body")[0], p.name)
 
-    def test_the_bar_the_home_and_systems_lead_to_it(self):
+    def test_systems_leads_to_it_and_not_the_home(self):
         c = self.site["library"]
-        home = (self.out / "index.html").read_text(encoding="utf-8")
-        self.assertIn(f'<a href="./{library.FOLDER}/">{c["name"]}</a>', re.search(r'<nav class="bar-nav".*?</nav>', home)[0])
-        chapter = re.search(r'<section class="band chap" id="library">.*?</section>', home)[0]
-        self.assertIn(f'href="{library.FOLDER}/"', chapter)
-        self.assertIn(c["home"], chapter)
+        self.assertNotIn(library.FOLDER, (self.out / "index.html").read_text(encoding="utf-8"))   # Pedro: it is linked "as part of the systems work"
         for path, up in (("systems", "../"), ("systems/esc", "../../")):
             band = re.search(r'<section class="band" id="library">.*?</section>', (self.out / path / "index.html").read_text(encoding="utf-8"), re.S)[0]
             self.assertEqual(re.findall(r'href="([^"]+)"', band), [f"{up}{library.FOLDER}/", c["repo"], c["releases"]], path)

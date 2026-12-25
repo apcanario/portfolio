@@ -13,8 +13,6 @@
 | what | where |
 |---|---|
 | no page of the documentation says `noindex` | `write_site(found=True)` of the pin; its own check runs with the same word |
-| Armory in the bar, between Work and About | `nav` |
-| a chapter on the home, before About | `[home].chapters`, `{to = "library"}` |
 | a sentence and three links: Documentation, Code, Version | the band Library of `/systems/` and of the page of each look |
 | `sitemap.xml` | `sitemap()` in `tools/build.py`: every page, but an address that moved, a page with `noindex` and the examples (`try/`) |
 
@@ -23,10 +21,9 @@
 ## Texts that are placeholders
 - `name`: "Armory" (the repo is written armory)
 - `line`: "It's called Armory and it's free to use. The documentation, the code and the releases are all public."
-- `home`: "The component library under my apps, free for anyone to use."
 - The words of the links: Documentation, Code, Version 0.1.0
 
 ## Not solved here
-- At 320 px the bar with five words is full: 4 px between two words. From 360 px it has its usual distance. Seen only when public.
+- Nothing on the home or in the bar leads to it. Pedro, 25 December 2026, 22:26 UTC: "its linked in the portoflio as part of the systems work".
 - A project site on GitHub Pages has no `robots.txt` of its own that a search engine reads, so nothing announces `sitemap.xml`. A person gives its address to the search engine, or it finds the pages by the links.
 - The pages of the documentation have no link back to this site: their frame is the toolkit's.

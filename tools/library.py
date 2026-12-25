@@ -19,7 +19,7 @@ import switchboard
 
 FOLDER = "systems/library"   # to move the site, change this path; verify.spec.ts has it too, and a test holds the two equal
 TEXTS = {".html", ".css", ".js", ".json", ".txt", ".xml", ".md", ".svg", ".webmanifest", ".rss", ".atom"}
-KEYS = {"public": False, "name": "", "line": "", "home": "", "repo": "", "releases": "", "version": ""}   # site.toml [library]
+KEYS = {"public": False, "name": "", "line": "", "repo": "", "releases": "", "version": ""}   # site.toml [library]
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site.toml"
 
 

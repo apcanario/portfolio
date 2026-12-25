@@ -19,3 +19,6 @@ Dated lines from sessions: who said what, what was cut, what went wrong and who 
 - 2026-12-24 (LEARN-1): of 337 built files one changed, `index.html`. The old and the new site were compared side by side in one browser. Proof: `npm run front` in `kit/`.
 - 2026-12-24 (LEARN-1): the comparison was written before the change, and each planted fault in it was found. Proof: `npm run front -- plant`.
 - 2026-12-24 (LEARN-1): what the comparison and a second look found and nobody had noticed: the menu could stay readable for a screen reader when closed, and leaving "Whole unit" could land one section back. Proof: `kit/front/known.json`.
+- 2026-12-25 (LEARN-2): the Academy's own copy of its reading parts is gone; the site takes them from the shared library with a lock. Of 337 built files one changed. Proof: `kit/lib/lock.json`, `docs/plans/learn-2/README.md`.
+- 2026-12-25 (LEARN-2): what the comparison found: the plan in the library said that no picture differs. On a phone of 360 px, 102 of 270 units would have opened their first section at another place; no case had such a unit until this row. Proof: `kit/front/cases.mjs`, "a first section under the fold".
+- 2026-12-25 (LEARN-2): the old site was read for a while and the new one put at the same address: the stored places, the menu and the mode stayed. Proof: `npm run kept` in `kit/`.

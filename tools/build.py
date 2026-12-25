@@ -356,6 +356,7 @@ UI = (
     "Education", "Pace", "days.", "Site",   # row S1: the Pace band
     "Outside work",   # row S3: a band of /about/
     "More work",   # row S4: the head of the home's following projects
+    "All projects",   # row HOME-HUB: the home's way to /work/, a placeholder
     "In full", "Live",   # row S2: a reference's link to its whole, a live app
     # case: brief (rows R3, R7) and the tab bar
     "Case", "Case (end)", "Brief", "Me",
@@ -492,7 +493,7 @@ def initials(title):
     return "".join(w[0] for w in title.split() if w[:1].isalpha()).upper()
 
 
-NAV_WORDS = {"process": "Process", "method": "Method", "systems": "Systems", "about": "About", "cv": "CV"}
+NAV_WORDS = {"work": "Work", "process": "Process", "method": "Method", "systems": "Systems", "about": "About", "cv": "CV"}
 NAV_TODAY = ("method", "about", "cv")   # the bar's page links (PLAN §7); site.toml `nav` names others
 NAV = [("method/", "Method"), ("about/", "About"), ("cv/", "CV")]   # set by build(): the links of this site
 HAS_SYSTEMS = False   # set by build(): the site has /systems/
@@ -506,17 +507,17 @@ def nav_of(site, has_systems):
     ids = site.get("nav", list(NAV_TODAY))
     if not isinstance(ids, list) or not set(map(str, ids)) <= set(NAV_WORDS):
         raise SystemExit(f"site.toml nav: a list of {', '.join(NAV_WORDS)}")
-    has = {"process": bool(site.get("process")) and bool(method_id(site)), "method": bool(method_id(site)), "systems": has_systems}
+    has = {"work": bool(site.get("work")), "process": bool(site.get("process")) and bool(method_id(site)), "method": bool(method_id(site)), "systems": has_systems}
     return [(f"{i}/", NAV_WORDS[i]) for i in ids if has.get(i, True)]
 
 
 def nav_html(root, path):
     """The bar's links (site.toml `nav`); the page the reader is on is marked aria-current. Process is marked "true" on the
-    pages under it: Method, Stack and Systems, and the page of each look (row HUB)."""
+    pages under it: Method, Stack and Systems, and the page of each look (row HUB); Work on every page of a project (row HOME-HUB)."""
     under = {w["id"] for w in PROCESS["ways"]} if PROCESS else set()
 
     def cur(href):
-        return ' aria-current="page"' if path == href else ' aria-current="true"' if href == "process/" and path.split("/")[0] in under else ""
+        return ' aria-current="page"' if path == href else ' aria-current="true"' if (href == "process/" and path.split("/")[0] in under) or (href == "work/" and path.startswith("work/")) else ""
     return "".join(f'<a href="{root}{href}"{cur(href)}>{word}</a>' for href, word in NAV)
 
 
@@ -572,11 +573,11 @@ def thesis_html(text):
     return keep_short((esc(head) + " " if head else "") + f"<em>{esc(last)}</em>")
 
 
-def project_row(p, site, short_row=False, follow=False, shot="", extra=""):
+def project_row(p, site, short_row=False, follow=False, shot="", extra="", root="", one=False):
     """A project's row on the home (row R9): code, name, kind, its `line` and its first stat, nothing else from the
     folder, in one link, to the brief; no second link (never to the deep page). Source order is code, kind, name,
     line, stat: the order a phone shows them (the kind on the code's line), so the order read is the order seen. A short row (a project left out of
-    `featured`) shows the same five, smaller. `shot`: a lead tile's picture, after them. A project with no case study: code, name, its commits."""
+    `featured`) shows the same five, smaller. `shot`: a lead tile's picture, after them. `root`: the way from the page to the site's root. `one`: the first sentence of the line alone. A project with no case study: code, name, its commits."""
     c, pid = p["case"], esc(p["id"])
     cls = ("project-short" if short_row else ("project follow" if follow else "project")) + (f" {extra}" if extra else "")
     if p["page"]:
@@ -584,7 +585,7 @@ def project_row(p, site, short_row=False, follow=False, shot="", extra=""):
         fact = (f'<p class="fact"><span class="value">{inline(first.get("value", ""))}</span> '
                 f'<span class="stat-label">{inline(first.get("label", ""))}</span></p>') if first else ""
         said = c.get("line", "")
-        if shot:   # a lead tile has room for one whole sentence
+        if shot or one:   # a lead tile has room for one whole sentence
             said = (sentences(said) or [said])[0]
         line = f'<p class="line">{inline(said)}</p>' if said else ""
         # row S2 (13 Dec 2026, Pedro: "all the others have public github pages where the apps are live, link
@@ -592,7 +593,7 @@ def project_row(p, site, short_row=False, follow=False, shot="", extra=""):
         url = (c.get("links") or {}).get("live", "")
         live = (f'<a class="live" href="{esc(url)}">Live</a>'
                 if isinstance(url, str) and url.startswith("https://") else "")
-        return (f'<li class="{cls}" id="p-{pid}"><a href="{esc(p["href"])}">'
+        return (f'<li class="{cls}" id="p-{pid}"><a href="{root}{esc(p["href"])}">'
                 f'<span class="code">{number(p)}</span><span class="kind">{esc(c.get("kind", ""))}</span>'
                 f'<h3>{esc(name_of(p))}</h3>{line}{fact}{shot}</a>{live}</li>')
     # facts.json only: code, id, commit count, the fixed note, and the public repo when site.toml links repos
@@ -738,7 +739,7 @@ def suite_band(site):
 # ---------------------------------------------------------------- home, the new order (row PF4)
 
 HOME = {"layout": "today", "small": "", "main": "", "opening": "", "numbers": [], "pictures": {}, "systems": False,
-        "process": False, "pace": True, "totals": True, "method": True}   # site.toml [home]: each key and its default, which is the home as it was
+        "process": False, "pace": True, "totals": True, "method": True, "chapters": []}   # site.toml [home]: each key and its default, which is the home as it was
 MAIN_WORDS, OPENING_WORDS, LABEL_WORDS, VALUE_CHARS = 10, 90, 12, 8   # the opening: 80 until row PF9; Pedro's has 89
 
 
@@ -752,8 +753,8 @@ def home_conf(site):
         if type(v) is not type(HOME[k]):
             raise SystemExit(f"site.toml [home].{k}: {type(HOME[k]).__name__} expected, not {type(v).__name__}")
     conf = {**HOME, **given}
-    if conf["layout"] not in ("today", "lead"):
-        raise SystemExit(f"site.toml [home].layout is {conf['layout']!r}; it is \"today\" or \"lead\"")
+    if conf["layout"] not in ("today", "lead", "chapters"):
+        raise SystemExit(f"site.toml [home].layout is {conf['layout']!r}; it is \"today\", \"lead\" or \"chapters\"")
     for key, most in (("main", MAIN_WORDS), ("opening", OPENING_WORDS)):
         if len(conf[key].split()) > most:
             raise SystemExit(f"site.toml [home].{key} has {len(conf[key].split())} words; at most {most}")
@@ -764,20 +765,20 @@ def home_conf(site):
 
 def wants_lead_css(site):
     """True when a page needs design/lead.css: with every key at its default the stylesheet is the one it was."""
-    return home_conf(site)["layout"] == "lead"
+    return home_conf(site)["layout"] != "today"
 
 
 def warn(text):
     print(f"warning: {text}", file=sys.stderr)
 
 
-def home_numbers(conf, projects):
-    """[(value, label)] of [home].numbers: each row a `value` and a `label`, or `from = "<id> / stats[<n>]"`,
+def home_numbers(conf, projects, key="numbers"):
+    """[(value, label)] of [home].numbers (or the one of a chapter, `key` its place in the messages): each row a `value` and a `label`, or `from = "<id> / stats[<n>]"`,
     whose label is the case's own, so a stat that moves takes its words with it. A stat that is gone or does not fit is left out with a warning: a project's
     own change must not stop the site."""
     by_id, out = {p["id"]: p for p in projects}, []
     for n, row in enumerate(conf["numbers"]):
-        where, src = f"site.toml [home].numbers[{n}]", row.get("from")
+        where, src = f"site.toml [home].{key}[{n}]", row.get("from")
         stat = row
         if src:
             if len(row) > 1:
@@ -927,6 +928,99 @@ def lead_home(site, projects, topo, conf, entries):
     })
 
 
+def chapter(site, by_id, row, n):
+    """One chapter of the home (row HOME-HUB): a number and what it counts, then the thing itself, in one link. `to` is
+    a project's id, "process" (the way to Method, Stack and Systems) or "work" (the way to all projects). What the number has
+    said is not said again: a project under its own number (`from`) shows its line, under another its first number. The
+    number of a stat that is gone is left out with a warning, and its chapter stays."""
+    where, to = f"site.toml [home].chapters[{n}]", row.get("to")
+    if set(row) - {"to", "from", "value", "label"}:
+        raise SystemExit(f"{where}: its keys are to, and from or value and label")
+    num = home_numbers({"numbers": [{k: v for k, v in row.items() if k != "to"}]}, by_id.values(), f"chapters[{n}].number")
+    head = "".join(f'<h2 class="num"><span class="value{" long" if len(v) > 3 else ""}">{inline(v)}</span> '
+                   f'<span class="stat-label">{inline(w)}</span></h2>' for v, w in num)
+    if to == "process":
+        if not PROCESS:   # a site without [process]: no chapter, as the home before had no band
+            return ""
+        ways = hook("process").rows(PROCESS["ways"], PROCESS["words"], PROCESS["counts"], "caption", "", 4)
+        return (f'<section class="band chap" id="process"><div class="chap-in">{head}<div class="chap-b hub bare">'
+                f'<a class="chap-to" href="process/"><h3>Process</h3></a>{ways}</div></div></section>')
+    if to == "work":
+        if not site.get("work"):
+            raise SystemExit(f"{where}: the site has no /work/")
+        shown = {r.get("to") for r in site["home"]["chapters"]}
+        old = ["leading", "products", "more", "suite", *(f"p-{pid}" for pid in by_id if pid not in shown)]
+        anchors = "".join(f'<span class="old" id="{esc(i)}"></span>' for i in old)   # an address of the home before lands here
+        return (f'<section class="band chap" id="projects">{anchors}'
+                f'<a class="chap-in chap-to" href="work/">{head}<div class="chap-b"><h3>All projects</h3></div></a></section>')
+    p = by_id.get(to)
+    if not p and to in [*site.get("featured", []), *site.get("order", [])]:   # tools/gate.py left its folder out: the others still publish
+        warn(f"{where}: {to} is not on the site; its chapter is left out")
+        return ""
+    if not p or not p["page"]:
+        raise SystemExit(f"{where}: to is {to!r}; it is \"process\", \"work\" or a project with a page")
+    c = p["case"]
+    stat = (c.get("stats") or [{}])[0]
+    if "from" in row:
+        said = f'<p class="line">{inline((sentences(c.get("line", "")) or [""])[0])}</p>'
+    else:
+        said = (f'<p class="fact"><span class="value">{inline(stat["value"])}</span> '
+                f'<span class="stat-label">{inline(stat["label"])}</span></p>') if stat else ""
+    return (f'<section class="band chap" id="p-{esc(to)}"><a class="chap-in chap-to" href="{esc(p["href"])}">{head}'
+            f'<div class="chap-b"><h3>{esc(name_of(p))}</h3>{said}</div></a></section>')
+
+
+def chapter_home(site, projects, conf):
+    """The home as chapters (row HOME-HUB): the small line and the main line, the opening, the chapters in the order of
+    [home].chapters, and the way to About. It shows no picture and no list: the projects are on /work/."""
+    if not conf["chapters"]:
+        raise SystemExit("site.toml [home]: layout \"chapters\" needs chapters")
+    by_id = {p["id"]: p for p in projects}
+    main = conf["main"].strip() or site.get("thesis", "")
+    text = f'<section class="band opening" id="opening"><p class="opening-text">{inline(conf["opening"].strip())}</p></section>'
+    return (f'<section class="band hero lead-hero">\n  {who_line(site, conf)}<h1 class="display {fit_class(main)}">{thesis_html(main)}</h1>\n</section>\n'
+            + (text if conf["opening"].strip() else "") + "\n"
+            + "\n".join(chapter(site, by_id, row, n) for n, row in enumerate(conf["chapters"]))
+            + '\n<section class="band chap"><span class="old" id="about"></span>'
+            + ('<span class="old" id="reference"></span>' if home_quote(site) else "") + '<a class="chap-in chap-to" href="about/"><div class="chap-b"><h2 class="name">About</h2></div></a></section>')
+
+
+def work_page(site, projects, topo):
+    """/work/ (row HOME-HUB): every project, in the groups of site.toml [work], then the thesis over the terrain. A group
+    has a `title` and `projects`; the one with `suite = true` takes its title and its text from [suite]. A project
+    that no group names is in the last one, so a new project is never lost."""
+    conf, by_id = site["work"], {p["id"]: p for p in projects}
+    groups = conf.get("group", [])
+    if not groups or set(conf) - {"group"} or any(set(g) - {"title", "projects", "suite"} for g in groups):
+        raise SystemExit("site.toml [work]: one [[work.group]] or more, each with title or suite = true, and projects")
+    named = [pid for g in groups for pid in g.get("projects", [])]
+    if len(named) != len(set(named)):
+        raise SystemExit("site.toml [work]: a project stands in one group only")
+    out = ""
+    for n, g in enumerate(groups):
+        own = [by_id[pid] for pid in g.get("projects", []) if pid in by_id]
+        if n == len(groups) - 1:
+            own += [p for p in projects if p["id"] not in named]
+        suite = site.get("suite", {}) if g.get("suite") else {}
+        title = suite.get("title") or g.get("title")
+        if not title:
+            raise SystemExit(f"site.toml [[work.group]] {n + 1}: no title")
+        if not own:
+            continue
+        rows = "".join(project_row(p, site, follow=True, extra=cls, root="../", one=True)
+                       for p, cls in zip(own, tile_classes(len(own))))
+        text = "".join(f"<p>{inline(t)}</p>" for t in suite.get("text", []))
+        out += (f'<section class="band group" id="{"suite" if suite else slug(title)}"><h2>{esc(title)}</h2><ul class="projects small">{rows}</ul>'
+                + (f'<div class="group-text">{text}</div>' if text else "") + "</section>\n")
+    # the home's own call, so that one search and one cached drawing serve every layout; its links go up one level
+    terrain = topo.home_terrain(terrain_input(projects)).replace('href="', 'href="../') if topo else ""
+    body = (f'<section class="band hero page-head"><h1 class="display">Work</h1></section>\n{out}<div class="products">'
+            f'<section class="band thesis-band"><h2 class="display">{thesis_html(site.get("thesis", ""))}</h2></section>'
+            f'<section class="band terrain-band"><div class="terrain">{terrain}</div>'
+            '<p class="fig"><span class="fig-n">Fig. 01</span> Terrain. One peak per project. Height from commits, log scale.</p></section></div>')
+    return page(site, f'Work · {site.get("title", "")}', site.get("thesis", ""), "../", body, path="work/", share=site_share(site, projects))
+
+
 def who_line(site, conf):
     """The small line over the headline: the name, then [home].small, else the about headline (hero_who, row S2)."""
     text = conf["small"].strip() or (site.get("about", {}).get("headline", "") if site.get("hero_who") else "")
@@ -946,6 +1040,9 @@ def totals_band(projects):
 
 def home(site, projects, topo, entries=()):
     conf = home_conf(site)
+    if conf["layout"] == "chapters":
+        return page(site, site.get("title", ""), conf["main"].replace("*", "") or site.get("thesis", ""), "./",
+                    chapter_home(site, projects, conf), path="", share=site_share(site, projects))
     if conf["layout"] == "lead":
         return page(site, site.get("title", ""), conf["main"].replace("*", "") or site.get("thesis", ""), "./",
                     lead_home(site, projects, topo, conf, entries), path="", share=site_share(site, projects))
@@ -2039,6 +2136,10 @@ def build(root=ROOT, out=None):
             (d / "deep").mkdir()
             (d / "deep" / "index.html").write_text(deep, encoding="utf-8")
             written += [d / "index.html", d / "deep" / "index.html"]
+        if site.get("work"):   # row HOME-HUB; its folder is there: each project's page is in it
+            (out / "work").mkdir(exist_ok=True)
+            (out / "work" / "index.html").write_text(work_page(site, projects, topo), encoding="utf-8")
+            written.append(out / "work" / "index.html")
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
         for slug_, html_ in (*((("process", process_page(site, projects)),) if PROCESS else ()),
                              *((("method", method_page(site, projects, viz)),) if method else ()),

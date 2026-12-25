@@ -121,7 +121,7 @@ class Peaks(unittest.TestCase):
         row PF9)."""
         with tempfile.TemporaryDirectory() as tmp:
             build.build(root=ROOT, out=pathlib.Path(tmp) / "site")
-            home = (pathlib.Path(tmp) / "site" / "index.html").read_text(encoding="utf-8")
+            home = (pathlib.Path(tmp) / "site" / "work" / "index.html").read_text(encoding="utf-8")   # row HOME-HUB
         cases = [d for d in sorted((ROOT / "content").iterdir()) if (d / "case.toml").exists()]
         projects = [d for d in cases if "commits" in json.loads((d / "facts.json").read_text(encoding="utf-8"))]
         self.assertTrue(projects)
@@ -131,7 +131,7 @@ class Peaks(unittest.TestCase):
             for d in projects:
                 facts = json.loads((d / "facts.json").read_text(encoding="utf-8"))
                 self.assertIsInstance(facts.get("commits"), int, f"{d.name}: no commit count in facts.json")
-                m = re.search(rf'<a class="pk" href="work/{re.escape(d.name)}/" aria-label="[^"]+">(.*?)</a>', svg)
+                m = re.search(rf'<a class="pk" href="\.\./work/{re.escape(d.name)}/" aria-label="[^"]+">(.*?)</a>', svg)
                 self.assertIsNotNone(m, d.name)
                 self.assertIn(f">{d.name.upper()}</text>", m.group(1))
                 self.assertRegex(m.group(1), rf'<text class="v"[^>]*>{facts["commits"]}</text>')
@@ -201,11 +201,11 @@ def built_site():
 
 
 def terrain_pages(pages):
-    """The pages that carry a terrain: the home and each case's deep page (PLAN §6; row R3 keeps the brief to its length
+    """The pages that carry a terrain: /work/ (the home until row HOME-HUB) and each case's deep page (PLAN §6; row R3 keeps the brief to its length
     limits, so its terrain is the deep page's). Row S4 (13 Dec 2026): /about/ and /cv/ carry their own
     (build.page_terrain), /stack/ the map of its stages (row STACK, tools/ridge.py). The briefs have none; the map of
     /method/ has its own tests (tests/test_route.py)."""
-    return {k: v for k, v in pages.items() if (k == "index.html" or (k.startswith("work/") and "/deep/" in k)
+    return {k: v for k, v in pages.items() if (k == "work/index.html" or (k.startswith("work/") and "/deep/" in k)
             or k in ("about/index.html", "cv/index.html", "stack/index.html")) and 'http-equiv="refresh"' not in v}   # row 113: not an address that moved
 
 
@@ -416,7 +416,7 @@ class Weight(unittest.TestCase):
             self.assertGreater(terrain, 0, name)
             # row G1: the home draws one peak per project, so its budget is 8 kB a peak (40 kB at five)
             limit = self.LIMIT
-            if name == "index.html":
+            if name == "work/index.html":
                 site = build.load_toml(ROOT / "site.toml")   # row S4: a peak per project, not per leading project
                 limit = max(self.LIMIT, self.PER_PEAK * len(build.load_projects(ROOT / "content", site)))
             self.assertLessEqual(terrain, limit, f"{name}: {terrain} bytes of terrain")

@@ -4,7 +4,7 @@ const here = __dirname, today = path.join(here, '../../../site/index.html'), tmp
 const cut = (n, k, w, t) => path.join(tmp, `${n}-${k}-${w}-${t}.png`);
 (async () => {
   fs.mkdirSync(tmp, { recursive: true });
-  const b = await chromium.launch(), jobs = [['today', 'home', 390, 'light']];
+  const b = await chromium.launch({ executablePath: process.env.VERIFY_CHROMIUM }), jobs = [['today', 'home', 390, 'light']];
   for (const n of [1, 2, 3]) for (const k of ['home', 'work']) for (const [w, t] of [[390, 'light'], [1440, 'light'], [1440, 'dark'], [390, 'dark']]) jobs.push([n, k, w, t]);
   const take = async ([n, k, w, t]) => {
     const p = await b.newPage({ viewport: { width: w, height: w < 800 ? 844 : 900 }, colorScheme: t, deviceScaleFactor: w < 800 ? 2 : 1 });

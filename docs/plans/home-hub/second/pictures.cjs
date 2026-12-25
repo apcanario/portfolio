@@ -14,7 +14,7 @@ const states = {
   },
 };
 (async () => {
-  const b = await chromium.launch(), h = {};
+  const b = await chromium.launch({ executablePath: process.env.VERIFY_CHROMIUM }), h = {};
   await Promise.all(Object.keys(states).flatMap(k => [360, 1280].map(async w => {
     const p = await b.newPage({ viewport: { width: w, height: 800 }, deviceScaleFactor: w < 700 ? 2 : 1, colorScheme: 'light' });
     await p.goto('file://' + path.join(site, 'work/index.html'));

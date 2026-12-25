@@ -1,5 +1,20 @@
 # Portfolio: changelog
 
+## 2026-12-25 · Row HOME-HUB: the home as chapters, and `/work/`, the home of all projects (branch `restructure/HOME-HUB`)
+
+- Models: one Claude worker session of the restructure run, unattended; one fresh agent tried the first three drawings as a visitor, another reviewed the built pages and the change.
+- Order: Pedro found the home too long. First three drawings (`docs/plans/home-hub/index.html`); he chose the second, Numbers, with no thumbnails of projects and with Second brain and Academy as heroes. Then drawings of that home (`docs/plans/home-hub/second/`), then this build.
+- Built: `[home].layout = "chapters"` with `[home].chapters`; `/work/` from `[[work.group]]`; Work in the bar, marked on each page of a project. The home is 2,077 px high at 360 px (5,753 before) and 1,459 px at 1280 px (3,005 before).
+- Process stands above the projects. The other order is one line of `site.toml`; both are in `second/order-phone.jpg`.
+- Moved, not changed: the Suite text, the thesis and the terrain to `/work/`. No longer on the home: the pictures, the About text and the reference (both on `/about/`). Each project shows the first sentence of its line on `/work/`, on the phone too.
+- Placeholders that Pedro has not read yet: "All projects", "System", "More work", and Work as a word of the bar.
+- The number of Academy's chapter is the first number of its case, so it moves with the case. Rejected: Academy under "6 apps", because it is a school.
+- Rejected: a second search for the terrain of `/work/`. It is the home's own call with its links one level up, so the cached drawing serves both.
+- Tests changed: what looked for the list, the terrain or the Suite on the home looks on `/work/`; the codes there are complete and not climbing, because the groups are not in the order of the numbers. The quote of a reference is tested with layout "lead". New: `test_home_lead.Chapters`, nine tests.
+- The reviewer: 12 findings, no dead link and no lost address. Repaired: a hero whose folder is left out no longer stops the build; RELEASE no longer breaks over the Stack drawing at 1440 px; targets of 44 px; the order of the heads. For Pedro, because they are words: "6 apps" leads to a page with ten projects, and the page has two names, Work and All projects.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack (84 pages by theme). Red, and not of this row: `test_a_page_for_each_look_and_the_old_address_of_an_app` and `test_lines_of_about_75_characters_at_most`, which the branch `restructure/SITE-REPAIR` repairs.
+- Not checked: a real phone, WebKit and Firefox, a screen reader.
+
 ## 2026-12-25 · Row DOCS-PIN: the newest version of the component library (branch `restructure/DOCS-PIN`)
 
 - Models: one Claude worker session of the restructure run, unattended; one fresh agent as a reviewer of the built pages.

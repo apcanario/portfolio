@@ -282,14 +282,16 @@ class R3(unittest.TestCase):
     def test_home_peaks_previous_next_and_method_point_to_the_brief(self):
         briefs = {self.out / "work" / pid / "index.html" for pid in CASES}
         home = parse(self.out / "index.html")
-        to_work = [a["href"] for a in home.a if "work/" in a["href"]]
-        self.assertTrue(to_work)
-        for h in to_work:
-            target, frag = self.resolve("", h)
-            self.assertIn(target, briefs, h)
-        svg = (self.out / "index.html").read_text(encoding="utf-8")
+        board = parse(self.out / "work" / "index.html")   # row HOME-HUB: the list and the terrain are on /work/
+        for path, page in (("", home), ("work/", board)):
+            to_work = [a["href"] for a in page.a if re.search(r"work/\w|^\.\./work/", a["href"])]
+            self.assertTrue(to_work)
+            for h in to_work:
+                target, frag = self.resolve(path, h)
+                self.assertIn(target, briefs | {self.out / "work" / "index.html"}, h)
+        svg = (self.out / "work" / "index.html").read_text(encoding="utf-8")
         for pid in CASES:     # the terrain's peaks (SVG links, not parsed as <a> above in every engine)
-            self.assertIn(f'href="work/{pid}/"', svg)
+            self.assertIn(f'<a class="pk" href="../work/{pid}/"', svg)
         for pid in CASES:
             for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
                 pager = [a for a in self.page(pid, deep).a if a["class"] in ("prev", "next")]
@@ -302,7 +304,7 @@ class R3(unittest.TestCase):
         for a in method.a:
             if "work/" in a["href"]:
                 target, frag = self.resolve("method/", a["href"])
-                self.assertIn(target, briefs | (deeps if frag else set()), a["href"])
+                self.assertIn(target, briefs | {self.out / "work" / "index.html"} | (deeps if frag else set()), a["href"])   # the bar links /work/
                 if frag:
                     self.assertIn(frag, parse(target).ids, a["href"])
 

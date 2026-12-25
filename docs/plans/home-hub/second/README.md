@@ -12,10 +12,10 @@ Phone is 360 px, laptop is 1280 px. The pictures come from the built home (`pict
 ## Height of the home
 | Width | Before | Now |
 |---|---|---|
-| 360 px | 5,753 px | 2,053 px |
-| 390 px | 5,662 px | 2,053 px |
-| 1280 px | 3,005 px | 1,374 px |
-| 1440 px | 3,110 px | 1,302 px |
+| 360 px | 5,753 px | 2,077 px |
+| 390 px | 5,662 px | 2,076 px |
+| 1280 px | 3,005 px | 1,459 px |
+| 1440 px | 3,110 px | 1,515 px |
 
 ## Words that are proposals
 - **Work** in the menu, and as the title of `/work/`.

@@ -376,6 +376,21 @@ https://apcanario.github.io/portfolio/systems/
 You see: the parts, the group Form and the instruments; tube is new, scifi, rstr and fantasy are drawn again; rstr has New seed at the top
 Minutes: 10
 
+### 119-home-hub-the-home-as-chapters-and-work · HOME-HUB: the home as chapters, and /work/ (M · needs Pedro)
+
+The home shows a number and the thing it leads to. All projects are on `/work/`. Built on branch `restructure/HOME-HUB`.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the picture, then reply in a new chat on apcanario/portfolio: yes, or what is wrong
+Paste:
+```
+https://github.com/apcanario/portfolio/tree/restructure/HOME-HUB/docs/plans/home-hub/second
+```
+You see: the home on a phone, with the process first and with the projects first
+Minutes: 5
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)

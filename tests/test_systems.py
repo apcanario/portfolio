@@ -76,10 +76,10 @@ class Pages(unittest.TestCase):
                 self.assertIn(shown, values, pid)
 
     def test_a_page_links_the_token_file_that_it_shows(self):
-        """fetch.py kept an older file (`tokens_from`): the link goes to that commit, not to the newest file."""
+        """fetch.py kept an older file (`colours_from`): the link goes to that commit, not to the newest file."""
         facts = {"repo": "o/x", "ref": "main"}
         doc = next(p for p in (self.root / "content").glob("*/" + systems.FILE) if p.parent.name in self.ids)
-        for more, link in (({}, "main"), ({"tokens_from": "abc123"}, "abc123"), ({"tokens_from": ""}, None)):
+        for more, link in (({}, "main"), ({"colours_from": "abc123"}, "abc123"), ({"colours_from": ""}, None)):
             p = {"id": doc.parent.name, "dir": doc.parent, "facts": facts | more, "case": {}}
             body = systems.load(self.root, {}, [p])[0]["body"]
             self.assertEqual(re.findall(r'href="([^"]+tokens\.json)"', body),

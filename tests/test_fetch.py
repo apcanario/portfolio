@@ -139,18 +139,18 @@ class FetchTest(unittest.TestCase):
                 facts = json.loads((d / "facts.json").read_text())
                 first = subprocess.run(["git", "rev-parse", "main~1"], cwd=self.base / "o" / f"{sid}.git", check=True,
                                        capture_output=True, text=True).stdout.strip()
-                self.assertEqual(facts["tokens_from"], first)
+                self.assertEqual(facts["colours_from"], first)
 
     def test_a_good_token_file_replaces_the_old_one(self):
         good, new = self.tokens(), self.tokens().replace("[0, 0, 0]", "[0, 0, 0.0]")
         self.token_repo("tokgood", good, new)
         (self.old("tokgood") / F.TOKENS_AS).write_text(good)
-        self.assertNotIn("tokens_from", self.run_fetch("tokgood"))
+        self.assertNotIn("colours_from", self.run_fetch("tokgood"))
         self.assertEqual((self.content / "tokgood" / F.TOKENS_AS).read_text(), new)
 
     def test_a_refused_token_file_with_no_good_one_before_it_stops_nothing(self):
         self.token_repo("tokbad", self.tokens("semantic"), self.tokens("semantic") + "\n")
-        self.assertNotIn("tokens_from", self.run_fetch("tokbad"))
+        self.assertNotIn("colours_from", self.run_fetch("tokbad"))
 
     # 1 symlinks
     def test_symlink_file_rejected_nothing_leaks(self):

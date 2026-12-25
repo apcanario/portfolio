@@ -80,7 +80,7 @@ def load(root, site, projects):
         kit = kit or toolkit()
         look = site.get("systems", {}).get(p["id"], {})
         repo = p["facts"].get("repo", "")
-        at = p["facts"].get("tokens_from", p["facts"].get("ref", "main"))   # tokens_from: fetch.py kept an older file
+        at = p["facts"].get("colours_from", p["facts"].get("ref", "main"))   # colours_from: fetch.py kept an older file
         source = (f"https://github.com/{repo}/blob/{at}/design/tokens.json"
                   if at and re.fullmatch(r"[\w.-]+/[\w.-]+", repo) else "")
         try:

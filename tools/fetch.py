@@ -21,7 +21,7 @@ GIT_TIMEOUT seconds and never prompts.
 The source's design/tokens.json, when it has one, is kept as content/<id>/design-tokens.json (row G3: the
 /systems/ pages). A missing file is no error. It is read from git's objects, never through a checkout.
 A new one that the token tools refuse does not replace a good one (row SITE-REPAIR): the good one stays, facts.json
-names its commit as `tokens_from`, the rest of the folder comes in, and the source counts as failed.
+names its commit as `colours_from`, the rest of the folder comes in, and the source counts as failed.
 
 The folder's ledger.jsonl comes with it (check.py reads it). Its proposed/ does not.
 
@@ -253,9 +253,9 @@ def fetch(src, tmp, content):
         pass
     facts["folder"] = bool(old_facts.get("folder", False))
     dest.mkdir(parents=True, exist_ok=True)
-    tokens, tokens_from, why = good_tokens(tokens_text(sid, clone), dest, clone)
+    tokens, colours_from, why = good_tokens(tokens_text(sid, clone), dest, clone)
     if why:
-        facts["tokens_from"] = tokens_from
+        facts["colours_from"] = colours_from
     write_if_changed(dest / "facts.json", json.dumps(facts, indent=2) + "\n")
 
     if not git("ls-tree", "-d", "HEAD", path, cwd=clone):

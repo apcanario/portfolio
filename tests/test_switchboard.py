@@ -422,7 +422,7 @@ class Browser(Site):
             self.assertLessEqual(box["y"] + box["height"], size[1])
 
     # what takes the finger on the whole tile: a surface to play on, or a list that scrolls in its tile
-    WHOLE = ("radar", "bloom", "thread", "task-cards", "facets", "ladder", "glossary", "picture-dictionary", "language", "trail-reader", "find-all", "line-in-place", "work-steps")
+    WHOLE = ("thread", "task-cards", "facets", "ladder", "glossary", "picture-dictionary", "language", "trail-reader", "find-all", "line-in-place", "work-steps")
     SOUND = "#instruments > header > #sound"   # the film has a switch with the same id, in a shadow root of its own
     # the instruments: each has a shadow root of its own, in that of #played
     PART = "c => [...document.getElementById('played').shadowRoot.querySelectorAll('div')].map(d => d.shadowRoot?.querySelector(`[data-cell=\"${c}\"]`)).find(Boolean)"
@@ -510,15 +510,15 @@ class Browser(Site):
             part = page.locator(f'#played [data-cell="{cell}"]')
             centre(part)
             tile = part.bounding_box()
-            # the edge of the tile. Those of WHOLE take the finger on the whole tile (docs/plans/docs-pin/toolkit.md): there it is the margin of the page
+            # the edge of the tile. Those of WHOLE take the finger on the whole tile (docs/plans/docs-pin-2/toolkit.md): there it is the margin of the page
             self.assertGreater(swipe(4 if cell in self.WHOLE else tile["x"] + 4, tile["y"] + tile["height"] * .55), 60, cell)
             centre(part)
-            if cell in ("queued-switch", "strip", "filter-rail", "role-rows", "film", "cited-answer"):   # a tap, or a stroke to the side, is all that they take: a finger that moves up scrolls the page
+            if cell in ("queued-switch", "strip", "filter-rail", "role-rows", "film", "cited-answer", "radar", "bloom", "picked-card"):   # a tap, or a stroke to the side, is all that they take: a finger that moves up scrolls the page
                 self.assertGreater(swipe(tile["x"] + tile["width"] / 2, part.bounding_box()["y"] + tile["height"] / 2), 60, cell)
                 continue
-            if cell in self.WHOLE and cell not in ("radar", "bloom", "thread") or cell == "sphere-swap":   # a list of its own, or two balls with a gap between them
+            if cell in self.WHOLE and cell != "thread" or cell == "sphere-swap":   # a list of its own, or two balls with a gap between them
                 continue
-            box = part.locator(f'[data-el="{ {"handpan": "field", "step-grid": "step", "sphere": "grip", "thread": "years", "picked-card": "card"}.get(cell, "surface") }"]').first.bounding_box()
+            box = part.locator(f'[data-el="{ {"handpan": "field", "step-grid": "step", "sphere": "grip", "thread": "years"}.get(cell, "surface") }"]').first.bounding_box()
             self.assertEqual(swipe(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2), 0, cell)
         self.assertEqual(self.errors, [])
 

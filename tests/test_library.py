@@ -53,6 +53,13 @@ class Library(unittest.TestCase):
         for p in pages:
             self.assertIn('<meta name="robots" content="noindex, nofollow">', p.read_text(encoding="utf-8"), p.name)
 
+    def test_each_part_of_the_pinned_library_has_its_page_with_its_guide(self):
+        lib = library.switchboard.VENDOR / "lib"
+        parts = [p.name.removesuffix(".guide.json") for p in lib.rglob("*.guide.json")]
+        self.assertGreater(len(parts), 0)
+        for name in parts:
+            self.assertIn("Use it when</h2>", (self.folder / "parts" / f"{name}.html").read_text(encoding="utf-8"), name)
+
     def test_what_the_pages_run_has_no_comment_lines_and_what_a_person_copies_keeps_them(self):
         lines = lambda folder: [f.name for f in folder.glob("*.js") if re.search(r"^// ", f.read_text(encoding="utf-8"), re.M)]
         self.assertEqual(lines(self.folder / "js"), [])

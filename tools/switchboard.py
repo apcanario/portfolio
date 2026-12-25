@@ -182,6 +182,9 @@ def halves(kit_, board):
             f"'use strict';\nglobalThis.switchboard.comes();\n{{\nconst {{ {names} }} = globalThis.switchboardKit;\n{late}}}\nglobalThis.switchboard.came();\n")
 
 
+SCROLLS = ("radar", "bloom")   # they only need a tap, and this page scrolls: a finger that moves on one scrolls it (data-swipe in their contracts; ui/docs/live.js does the same)
+
+
 def held(text, path, sheets, scripts, inline=0):
     """The one exception of hard rule 3, in full: these stylesheets, these scripts, and no CSS written into the page."""
     links = re.findall(r'<link\b[^>]*rel="stylesheet"[^>]*href="([^"]*)"', text)
@@ -272,6 +275,8 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
     data = json.loads(kit_.data(board))
     for n in looks:
         data["fronts"][n] |= {"ways": [next(iter(re.findall(rf'<a href="([^"]*)">{word}</a>', links(n, "../"))), "") for word in ("Live", "Case")], "app": build.name_of(apps[n]) if apps[n] else looks[n].word}
+    for n in SCROLLS:
+        data["played"]["bare"][n] = data["played"]["bare"][n].replace("data-part=", 'data-swipe="page" data-part=', 1)
     index = top / "index.html"
     page = build.page(site, title(), c["line"], "../", body(first, "Systems", "", False) + '<script type="application/json" id="fronts">'
                       + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", chr(92) + "u003c") + "</script>", path="systems/", share=share)

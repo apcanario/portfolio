@@ -261,9 +261,10 @@ text = "ink"
 [switchboard]
 on = true
 # `line`: Systems on /process/ and the search text of /systems/; a placeholder in his voice since 25 December 2026 (the line that he approved on 24 December was no longer true), he writes his own later. `library`: how the library is managed, one text
-# per paragraph; a draft that waits for his yes (row PF10).
+# per paragraph; a draft that waits for his yes (row PF10). The second one is a placeholder in his voice (row DOCS-PIN-2): it says why the parts beside the board are not there.
 line = "One list of components, live in lots of different looks."
-library = ["There's one library underneath every design system on this page, so a button always works the same way and each app still looks like itself. I keep adding to it as I build, and it should make creating new apps much simpler."]
+library = ["There's one library underneath every design system on this page, so a button always works the same way and each app still looks like itself. I keep adding to it as I build, and it should make creating new apps much simpler.",
+  "Not every part of it is on this page. A tile is small, and some parts need a whole page to make sense, like the ones for reading a long text or looking through a shop."]
 
 # The Suite text (row W1): on /work/ under its five apps (row HOME-HUB); in the other layouts of the home a band. Without the table the apps stand there with no text. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word

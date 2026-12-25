@@ -12,9 +12,11 @@ ui/concepts/ has no app, so it has no link and no band of its own. The frame is 
     /systems/board.css       design/switchboard.css and the dots of the looks, linked by both beside theme.css
     /systems/grid.css        the library's rules and the tracks of the grid, inside the shadow root
     /systems/board.js        templates/switchboard.js, then the toolkit's board; parts.js: the library alone
-    /systems/<look>/look.css, look.json, page.css, instruments.js, fonts/   what one switch loads
+    /systems/played.js       the instruments and the view of one part in all looks: more than the rest of the board together, so it
+                             comes when a person does something, or when the instruments are near (halves())
+    /systems/<look>/look.css, look.json, page.css, instruments.js, front.js, fonts/   what one switch loads (front.js: a look with a script)
 
-The instruments stand on /systems/ after the grid, put in by the board's script: with none, and on the page of one look, they are not there.
+The group "Form" stands after the grid on both, complete with no script. The instruments stand on /systems/ after it, put in by the board's script: with none, and on the page of one look, they are not there.
 
 The hard rule "theme.css is the only stylesheet" has one named exception, these pages: held() is its whole extent.
 """
@@ -160,6 +162,26 @@ def uncommented(js):
     return "".join(out) + js[at:]
 
 
+FIRST_HALF = ("board.js", "board_form.js")   # what the first view needs of the board; the library's parts come with it
+
+
+def modules(js):
+    """{name: text} of a script of the kit: each file is one `const $name = (() => {`."""
+    found = re.split(r"(?m)^(?=const \$\w+ = \(\(\) => \{$)", js.rstrip().removesuffix("}"))[1:]
+    return {re.match(r"const (\$\w+)", m)[1]: m for m in found}
+
+
+def halves(kit_, board):
+    """(board.js, played.js): the script of the kit in two files, module by module. The second one finds the first one's at
+    globalThis.switchboardKit, and says when it comes and when it is there (templates/switchboard.js)."""
+    every, first = modules(kit_.script(board)), modules(kit_.script(board, FIRST_HALF))
+    if any(every.get(n) != m for n, m in first.items()):
+        raise RuntimeError("the first half of the board is not a part of the whole: look at script() of board_build.py")
+    names, late = ", ".join(first), "".join(m for n, m in every.items() if n not in first)
+    return (f"'use strict';\n{{\n{''.join(first.values())}globalThis.switchboardKit = {{ {names} }};\n}}\n",
+            f"'use strict';\nglobalThis.switchboard.comes();\n{{\nconst {{ {names} }} = globalThis.switchboardKit;\n{late}}}\nglobalThis.switchboard.came();\n")
+
+
 def held(text, path, sheets, scripts, inline=0):
     """The one exception of hard rule 3, in full: these stylesheets, these scripts, and no CSS written into the page."""
     links = re.findall(r'<link\b[^>]*rel="stylesheet"[^>]*href="([^"]*)"', text)
@@ -221,7 +243,11 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         # a look fades a panel in when it comes (@starting-style), and the browser runs that at the first style of the page too: until the load nothing fades. templates/switchboard.js takes data-first away
         f.write('@media (scripting:enabled){:host([data-first]) *,:host([data-first]) ::before,:host([data-first]) ::after{transition:none!important}}\n')
     ours = (root / "templates" / "switchboard.js").read_text(encoding="utf-8")
-    (top / "board.js").write_text(uncommented("".join(x.rstrip() + "\n" for x in ((top / "files.js").read_text(encoding="utf-8"), ours, kit_.script(board)))), encoding="utf-8")
+    soon, late = halves(kit_, board)
+    (top / "board.js").write_text(uncommented("".join(x.rstrip() + "\n" for x in ((top / "files.js").read_text(encoding="utf-8"), ours, soon))), encoding="utf-8")
+    (top / "played.js").write_text(uncommented(late), encoding="utf-8")
+    for path in (top / "parts.js", *top.glob("*/front.js"), *top.glob("*/instruments.js")):
+        path.write_text(uncommented(path.read_text(encoding="utf-8")), encoding="utf-8")
     (top / "files.js").unlink()   # it is in board.js: one request
     (top / "board.css").write_text(f"{kit_.small((root / 'design' / 'switchboard.css').read_text(encoding='utf-8'))}\n"
                                    f"{kit_.dots(board, ':root[data-theme=\"dark\"]')}\n", encoding="utf-8")
@@ -229,14 +255,18 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
     texts = [c["library"]] if isinstance(c["library"], str) and c["library"] else c["library"] or []
     library = f'<section class="band" id="library"><h2>Library</h2>{"".join(f"<p>{build.inline(t)}</p>" for t in texts)}</section>' if texts else ""
 
+    def first_paint(text, still):
+        """Both groups say data-first until the load: nothing of a look fades in with the page (grid.css)."""
+        return text if still else re.sub(r'<div id="(grid|form)"', r'<div id="\1" data-first', text)
+
     def body(k, h1, up, still):
         """`up`: the way to /systems/ from the page."""
         name = build.name_of(apps[k.name]) if apps[k.name] else k.word
         own = "" if still else f"{k.name}/"
         styles = f'<link rel="stylesheet" href="{up}grid.css"><link rel="stylesheet" href="{own}look.css" data-look="{k.name}">'
-        return (f'<header class="board-head"><h1>{build.inline(h1)}</h1>{"" if still else f'<p id="of" aria-hidden="true">{esc(k.word)}</p>'}<ul class="links" id="ways" aria-label="{esc(name)}">{links(k.name, up + "../")}</ul></header>'
-                f'<div id="bar">{kit_.switches(board, k.name, lambda n: f"{up}{n}/")}</div>{kit_.grid(board, k, styles, "div").replace('<div id="grid"', '<div id="grid"' + ("" if still else " data-first"), 1)}'
-                f'{"" if still else kit_.instruments(board) + COMPARE}{library}<div id="under">{under(k.name, up + "../", not still)}</div>')
+        return (f'<header class="board-head"><h1>{build.inline(h1)}</h1>{"" if still else f'<p id="of" aria-hidden="true">{esc(k.word)}</p>'}<ul class="links" id="ways" aria-label="{esc(name)}">{links(k.name, up + "../")}</ul>{"" if still else kit_.seed(board)}</header>'
+                f'<div id="bar">{kit_.switches(board, k.name, lambda n: f"{up}{n}/")}</div>{first_paint(kit_.grid(board, k, styles, "div") + kit_.form(board, k, styles), still)}'
+                f'{"" if still else kit_.instruments(board).replace('<div id="played"', '<div id="played" data-bare', 1) + COMPARE}{library}<div id="under">{under(k.name, up + "../", not still)}</div>')
 
     # /systems/
     data = json.loads(kit_.data(board))
@@ -246,7 +276,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
     page = build.page(site, title(), c["line"], "../", body(first, "Systems", "", False) + '<script type="application/json" id="fronts">'
                       + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", chr(92) + "u003c") + "</script>", path="systems/", share=share)
     preload = f'<link rel="preload" href="grid.css" as="style">\n<link rel="preload" href="{first.name}/look.css" as="style">\n'
-    index.write_text(framed(page, index, "../", ["board.css", f"{first.name}/page.css"], ["grid.css", f"{first.name}/look.css"], ["board.js"], first.own,
+    index.write_text(framed(page, index, "../", ["board.css", f"{first.name}/page.css"], ["grid.css", f"{first.name}/look.css"] * (2 if board.form else 1), ["board.js"], first.own,
                             HEAD % json.dumps({n: k.own for n, k in looks.items()}) + preload), encoding="utf-8")
     written = [index]
 
@@ -255,7 +285,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         path, word = top / name / "index.html", k.word
         page = build.page(site, title(word), c["line"], "../../", body(k, word, "../", True)
                           + f'<section class="band"><p class="more-link"><a href="../?theme={name}">All looks</a></p></section>', path=f"systems/{name}/", share=share)
-        path.write_text(framed(page, path, "../../", ["../board.css", "page.css"], ["../grid.css", "look.css"], ["../parts.js"], k.own), encoding="utf-8")
+        path.write_text(framed(page, path, "../../", ["../board.css", "page.css"], ["../grid.css", "look.css"] * (2 if board.form else 1), ["front.js"] * bool(k.front) + ["../parts.js"], k.own), encoding="utf-8")
         written.append(path)
     # an address of before the switchboard that is not the name of a look stays: /systems/wado-ryu/
     return written + systems.token_pages(top, site, [e for e in entries if e["p"]["id"] not in looks], build, share)

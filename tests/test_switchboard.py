@@ -91,9 +91,9 @@ class Pages(Site):
     def test_the_first_look_is_in_the_page_and_each_switch_is_a_link(self):
         for path, up in ((self.top / "index.html", ""), *((self.top / n / "index.html", "../") for n in self.looks)):
             text = path.read_text(encoding="utf-8")
-            self.assertEqual(text.count('<template shadowrootmode="open">'), 1)
+            self.assertEqual(text.count('<template shadowrootmode="open">'), 2)   # the grid and the group "Form"
             self.assertEqual(re.findall(r'<a class="switch" href="([^"]+)"', text), [f"{up}{n}/" for n in self.looks])
-            self.assertEqual(len(re.findall(r"<div data-cell=", text)), 12)
+            self.assertEqual(re.findall(r'<div data-cell="([\w-]+)"', text), [*self.board.bare, *self.board.form])
             self.assertEqual(text.count("<noscript><b>needs JavaScript</b></noscript>"), 2)
 
     def test_the_instruments_are_on_the_board_alone_and_silent(self):
@@ -346,7 +346,7 @@ class Browser(Site):
         page.click(f'#themes [value="{second}"]')
         page.wait_for_selector(f'#themes [value="{second}"][aria-busy]')
         page.click(f'#themes [value="{first}"]')
-        self.assertEqual(page.locator("[aria-busy]").count(), 0)
+        self.assertEqual(page.locator("#themes [aria-busy]").count(), 0)
         page.wait_for_timeout(100)
         for r in held:
             r.continue_()
@@ -356,7 +356,7 @@ class Browser(Site):
         page.route(f"**/{second}/look.json", lambda r: r.abort())
         page.click(f'#themes [value="{second}"]')
         page.wait_for_timeout(400)
-        self.assertEqual(page.locator("[aria-busy]").count(), 0)
+        self.assertEqual(page.locator("#themes [aria-busy]").count(), 0)
         self.assertEqual(page.get_attribute(f'#themes [value="{first}"]', "aria-checked"), "true")
         self.assertIn(second, page.inner_text("#said"))   # it says so, and a second press asks again
         page.unroute(f"**/{second}/look.json")
@@ -370,6 +370,7 @@ class Browser(Site):
             self.assertGreaterEqual(box["y"], 0)
             self.assertLessEqual(box["y"] + box["height"], size[1])
 
+    SOUND = "#instruments > header > #sound"   # the film has a switch with the same id, in a shadow root of its own
     # the instruments: each has a shadow root of its own, in that of #played
     PART = "c => [...document.getElementById('played').shadowRoot.querySelectorAll('div')].map(d => d.shadowRoot?.querySelector(`[data-cell=\"${c}\"]`)).find(Boolean)"
 
@@ -386,7 +387,7 @@ class Browser(Site):
             for r in held:
                 r.continue_()
             page.evaluate("document.getElementById('played').scrollIntoView()")
-            page.wait_for_function("n => [...document.getElementById('played').shadowRoot.children].filter(e => e.style.display === 'grid').length === n", arg=len(self.board.played))
+            page.wait_for_function("n => [...document.getElementById('played').shadowRoot?.querySelectorAll('slot') ?? []].filter(s => s.parentElement.style.display === 'grid').length === n", arg=len(self.board.played))
             page.evaluate("scrollTo(0, 0)")
             self.assertEqual(page.evaluate(box), before, size)
 
@@ -427,9 +428,9 @@ class Browser(Site):
                 page.wait_for_timeout(100)
                 self.assertNotEqual(read(), was, cell)
             self.assertEqual(page.evaluate("made"), 0)
-            self.assertLess(page.locator("#sound").bounding_box()["y"], 260)   # in reach at the last tile too
-            page.click("#sound")
-            self.assertEqual([page.evaluate("made"), page.get_attribute("#sound", "aria-pressed")], [1, "true"])
+            self.assertLess(page.locator(self.SOUND).bounding_box()["y"], 260)   # in reach at the last tile too
+            page.click(self.SOUND)
+            self.assertEqual([page.evaluate("made"), page.get_attribute(self.SOUND, "aria-pressed")], [1, "true"])
             self.assertEqual(self.errors, [])
 
     def test_a_finger_scrolls_the_page_beside_an_instrument_and_plays_on_it(self):
@@ -451,6 +452,7 @@ class Browser(Site):
                 page.wait_for_timeout(16)
             page.wait_for_timeout(150)
             return page.evaluate("scrollY") - before
+        page.locator("#instruments").scroll_into_view_if_needed()   # the tiles come with played.js, when somebody does something
         for cell in self.board.played:
             part = page.locator(f'#played [data-cell="{cell}"]')
             centre(part)
@@ -475,10 +477,10 @@ class Browser(Site):
             page.wait_for_function("n => [...document.querySelectorAll('#compare-list .one')].filter(o => o.shadowRoot?.querySelector('[data-part=handpan]')).length === n", arg=len(self.looks))
             page.evaluate("scrollTo(0, 900)")
             page.wait_for_timeout(100)
-            sound, back = page.locator("#sound").bounding_box(), page.locator("#compare-close").bounding_box()
+            sound, back = page.locator(self.SOUND).bounding_box(), page.locator("#compare-close").bounding_box()
             self.assertEqual(round(sound["y"]), round(back["y"]), size)
             self.assertGreaterEqual(sound["x"], back["x"] + back["width"])
-            page.click("#sound")
+            page.click(self.SOUND)
             page.click("#compare-close")
             self.assertTrue(page.locator("#played").is_visible())
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), size[0])

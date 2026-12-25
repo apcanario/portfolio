@@ -20,6 +20,8 @@ GIT_TIMEOUT seconds and never prompts.
 
 The source's design/tokens.json, when it has one, is kept as content/<id>/design-tokens.json (row G3: the
 /systems/ pages). A missing file is no error. It is read from git's objects, never through a checkout.
+A new one that the token tools refuse does not replace a good one (row SITE-REPAIR): the good one stays, facts.json
+names its commit as `colours_from`, the rest of the folder comes in, and the source counts as failed.
 
 The folder's ledger.jsonl comes with it (check.py reads it). Its proposed/ does not.
 
@@ -42,6 +44,8 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+
+import systems
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE_URL = "https://github.com/"
@@ -194,6 +198,28 @@ def keep_tokens(folder, text):
         write_if_changed(path, text)
 
 
+def good_tokens(text, dest, clone):
+    """(text to keep, commit it is from, why the new one is refused); the last two are None when the new one is kept.
+    A refused file has no page, so it does not take the place of one that has. With no good one before it, it is kept
+    as it is, and the build says that it has no page."""
+    why = systems.refused(text) if text is not None else None
+    path = dest / TOKENS_AS
+    if not why or not path.is_file():
+        return text, None, None
+    old = path.read_text(encoding="utf-8")
+    if systems.refused(old):
+        return text, None, None
+    for commit in git("log", "--format=%H", "HEAD", "--", TOKENS, cwd=clone).split():
+        if git("ls-tree", commit, "--", TOKENS, cwd=clone) and git("cat-file", "blob", f"{commit}:{TOKENS}", cwd=clone) + "\n" == old:
+            return old, commit, why
+    return old, "", why   # not in the history any more: the page then links no file
+
+
+def tokens_failed(why):
+    if why:
+        raise FetchError(f"{TOKENS} is refused, so the last good one stays; the rest is new: {why}")
+
+
 def unpublished(folder):
     """A copytree ignore: the folder's proposed/ (story text that waits for Pedro) never enters content/, which is
     committed to this public repo and built from. Its ledger.jsonl and the rest are copied."""
@@ -227,11 +253,14 @@ def fetch(src, tmp, content):
         pass
     facts["folder"] = bool(old_facts.get("folder", False))
     dest.mkdir(parents=True, exist_ok=True)
+    tokens, colours_from, why = good_tokens(tokens_text(sid, clone), dest, clone)
+    if why:
+        facts["colours_from"] = colours_from
     write_if_changed(dest / "facts.json", json.dumps(facts, indent=2) + "\n")
-    tokens = tokens_text(sid, clone)
 
     if not git("ls-tree", "-d", "HEAD", path, cwd=clone):
         keep_tokens(dest, tokens)
+        tokens_failed(why)
         return dict(facts, folder=False)
     git("sparse-checkout", "set", "--no-cone", f"/{path}/", cwd=clone)
     git("checkout", "--quiet", ref, cwd=clone)
@@ -261,6 +290,7 @@ def fetch(src, tmp, content):
             shutil.rmtree(new, ignore_errors=True)
         raise
     shutil.rmtree(old, ignore_errors=True)
+    tokens_failed(why)
     return facts
 
 

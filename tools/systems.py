@@ -52,6 +52,15 @@ def toolkit():
         sys.modules.update(saved)
 
 
+def refused(text):
+    """Why the token tools refuse this token file, in one line, or "" (fetch.py asks before it replaces a good one)."""
+    kit = toolkit()
+    try:
+        return "; ".join(kit.validate(json.loads(text))[:3])
+    except Exception as e:  # not JSON, or not of the shape that the tools read
+        return f"{type(e).__name__}: {e}"
+
+
 def public_ids(root):
     """The ids of the sources that are fetched; none without a sources.toml."""
     path = pathlib.Path(root) / "sources.toml"
@@ -71,8 +80,9 @@ def load(root, site, projects):
         kit = kit or toolkit()
         look = site.get("systems", {}).get(p["id"], {})
         repo = p["facts"].get("repo", "")
-        source = (f"https://github.com/{repo}/blob/{p['facts'].get('ref', 'main')}/design/tokens.json"
-                  if re.fullmatch(r"[\w.-]+/[\w.-]+", repo) else "")
+        at = p["facts"].get("colours_from", p["facts"].get("ref", "main"))   # colours_from: fetch.py kept an older file
+        source = (f"https://github.com/{repo}/blob/{at}/design/tokens.json"
+                  if at and re.fullmatch(r"[\w.-]+/[\w.-]+", repo) else "")
         try:
             doc = json.loads(path.read_text(encoding="utf-8"))
             name = p["case"].get("name", p["id"])

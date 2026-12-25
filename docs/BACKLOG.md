@@ -376,6 +376,12 @@ https://apcanario.github.io/portfolio/systems/
 You see: the parts, the group Form and the instruments; tube is new, scifi, rstr and fantasy are drawn again; rstr has New seed at the top
 Minutes: 10
 
+### 118-site-repair-a-refused-token-file-must-not-take-a · SITE-REPAIR: a refused token file must not take a page away (S · waits for wado-ryu: belt-white, belt-red-ink and neutral-gray stand in one tier of design/tokens.json)
+
+On 25 December 2026 a snapshot of wado-ryu with a token file that the token tools refuse was pushed and deployed with a warning only, and /systems/wado-ryu/ was a 404.
+
+What would have stopped it: tools/fetch.py asks the pinned token tools before it replaces a good token file, as it asks check.py before it replaces a folder. Built in row SITE-REPAIR, with tests. The other half is in the toolkit: its check.mjs, which wado-ryu runs, does not know the rule that a name stands in one tier. Both changes for the other repos, word for word: docs/plans/site-repair/README.md.
+
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)

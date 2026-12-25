@@ -111,6 +111,47 @@ class FetchTest(unittest.TestCase):
         self.assertEqual((d / "stale.md").read_text(), "old")
         self.assertEqual(sorted(p.name for p in self.content.iterdir()), [sid])
 
+    # a refused token file (row SITE-REPAIR)
+    def tokens(self, tier="primitive"):
+        token = lambda h: {"$type": "color", "$value": {"colorSpace": "srgb", "components": [0, 0, 0], "hex": h}}  # noqa: E731
+        return json.dumps({"sets": {"light": {"primitive": {"ink": token("#000000")}}, "dark": {tier: {"ink": token("#000000")}}}}) + "\n"
+
+    def token_repo(self, name, first, then, folder=True):
+        files = {"portfolio/case.toml": f'id = "{name}"\n'.encode()} if folder else {}
+
+        def later(work):
+            (work / F.TOKENS).write_text(then)
+            sh("commit", "-qam", "2", cwd=work)
+        make_repo(self.base, name, {F.TOKENS: first.encode(), **files}, extra=later)
+
+    def test_a_refused_token_file_leaves_the_good_one_and_fails_the_source(self):
+        good, bad = self.tokens(), self.tokens("semantic")
+        for folder in (True, False):
+            sid = f"tok{folder}".lower()
+            self.token_repo(sid, good, bad, folder)
+            (self.old(sid) / F.TOKENS_AS).write_text(good)
+            for _ in range(2):   # the next daily run keeps it too
+                with self.assertRaisesRegex(F.FetchError, "ink is defined twice"):
+                    self.run_fetch(sid)
+                d = self.content / sid
+                self.assertEqual((d / F.TOKENS_AS).read_text(), good)
+                self.assertEqual((d / "stale.md").exists(), not folder)   # the rest of the folder came in
+                facts = json.loads((d / "facts.json").read_text())
+                first = subprocess.run(["git", "rev-parse", "main~1"], cwd=self.base / "o" / f"{sid}.git", check=True,
+                                       capture_output=True, text=True).stdout.strip()
+                self.assertEqual(facts["colours_from"], first)
+
+    def test_a_good_token_file_replaces_the_old_one(self):
+        good, new = self.tokens(), self.tokens().replace("[0, 0, 0]", "[0, 0, 0.0]")
+        self.token_repo("tokgood", good, new)
+        (self.old("tokgood") / F.TOKENS_AS).write_text(good)
+        self.assertNotIn("colours_from", self.run_fetch("tokgood"))
+        self.assertEqual((self.content / "tokgood" / F.TOKENS_AS).read_text(), new)
+
+    def test_a_refused_token_file_with_no_good_one_before_it_stops_nothing(self):
+        self.token_repo("tokbad", self.tokens("semantic"), self.tokens("semantic") + "\n")
+        self.assertNotIn("colours_from", self.run_fetch("tokbad"))
+
     # 1 symlinks
     def test_symlink_file_rejected_nothing_leaks(self):
         self.old("sym")

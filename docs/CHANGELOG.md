@@ -1,5 +1,23 @@
 # Portfolio: changelog
 
+## 2026-12-26 · Row PF-WORK: the suite is the hero of /work/, and the home counts the case studies (branch `restructure/PF-WORK`)
+
+- Models: one Claude worker of the restructure run, unattended; no fresh reviewer.
+- Order: Pedro, 26 December 2026: "You need to rework the work page of the Portfolio so that all of the suite apps fall under the suite umbrella and explainer text, those are the hero projects of the work page. Also, in the home page i dont care about 6 projects in 30 days for the work link, just say how many project case studies i have there".
+- Built: `/work/` opens on the suite, large, with its picture and the text; its six apps stand under them in one frame, each with its picture: fnt, rstr, vdo, rdr, grv, esc. Then System, then More work, where rlx is now, because it is not in the suite.
+- Order, the same day: "Why isn't rcl in the work section of my portfolio? It's the second brain's child, it should be there".
+- Order, the same day: "Rcl is only a foot note in second brain, should be it's visible side".
+- Order, the same day: "Build the case study from your notes and memories in my voice"; and he corrects the text on the live site.
+- Built: the case of rcl, `content/rcl/`, local as brain is, because its repo is private. Second brain has a row of its own in System, with rcl in it, large, with its picture (invented people and notes) and the way to its case. No Live, and no number, because the tile of Second brain has the same one.
+- Changed in the case of the second brain: the pictures of rcl come first, the word rcl leads to its case, and the number of lines is the one of the index of 26 December, 674,903 (it was 666,260), as in the case of rcl. No other word.
+- Decided by Pedro, the same day: "Not everything needs a learning, sometimes it's just to be used". `[outcome].learned` is optional for every case and never empty (`docs/CONTRACT.md`). The case of rcl has none: no heading and no empty place, and its last part is Next. No other case changed.
+- Built: the home's way to `/work/` says "13 project case studies". The number is counted at the build (`count = "cases"`): each folder of `content/` with a `case.toml`. The product pipeline is one of them; its case is told on `/method/`.
+- Text: in the first sentence of the Suite text only the names changed, to the six apps. fnt has no case, so its tile leads to the live app; its line is a sentence of the first post, "A full Latin typeface, everything as sliders, no predefined choices.", a draft until Pedro writes his own.
+- Decided: fnt and vdo show the suite's own pictures of them, and no number, because neither has a case that states one. The head "Suite" is read aloud and not drawn, because the large name says the same.
+- Rejected: a picture on the tiles of the other groups, which would make them as loud as the suite; small pictures beside the words on the phone, which the rule pack found too small to read (200 px at the least).
+- Tests: new ones hold the order of the groups, what each holds, the names in the text against the tiles, the pictures and the count. The two tests of the terrain name rcl beside the pipeline: no commit count, so no peak. None was made weaker.
+- Not checked: Firefox, Safari, a real phone.
+
 ## 2026-12-26 · Row PF-10, the next release: the pin of armory at 0.3.0 (branch `restructure/PF-ARMORY-030`)
 
 - Models: one Claude worker of the restructure run, unattended; no fresh reviewer.

@@ -287,11 +287,68 @@ class Chapters(unittest.TestCase):
 
     def test_work_has_every_project_once(self):
         page = self.work()
-        ids = re.findall(r'<li class="project[^"]*" id="p-([\w-]+)">', page)
+        ids = re.findall(r'<(?:li class="project[^"]*"|div class="child") id="p-([\w-]+)">', page)
         self.assertEqual(sorted(ids), sorted(p["id"] for p in self.projects))
         for t in self.site["suite"]["text"]:
             self.assertIn(build.inline(t), page)
         self.assertNotRegex(page, r'href="(?:work|method)/')
+
+    def test_the_suite_is_first_and_holds_its_six_apps(self):
+        """Row PF-WORK, Pedro, 26 Dec 2026: the apps of the suite fall under it and its text, and they are the heroes of /work/."""
+        page = self.work()
+        bands = re.findall(r'<section class="band group[^"]*" id="([\w-]+)">(.*?)</section>', page, re.S)
+        self.assertEqual([b for b, _ in bands], ["suite", "system", "more-work"])
+        tiles = {b: re.findall(r'<li class="project[^"]*" id="(?:p|live)-([\w-]+)">', html) for b, html in bands}
+        self.assertEqual(tiles, {"suite": ["suite", "fnt", "rstr", "vdo", "rdr", "groovebox", "esc"],
+                                 "system": ["brain", "pipeline", "armory"], "more-work": ["academy", "wado-ryu", "ram", "rlx"]})
+        suite = dict(bands)["suite"]
+        places = [suite.index(s) for s in ('id="p-suite"', build.inline(self.site["suite"]["text"][0]), 'class="projects small under"', 'id="live-fnt"')]
+        self.assertEqual(places, sorted(places), "the suite, its text, then its apps")
+        for li in re.findall(r"<li .*?</li>", suite, re.S):
+            shot = re.search(r'<img src="\.\./work/([\w-]+)/(shots/[^"]+)"', li)
+            self.assertTrue(shot and (ROOT / "content" / shot[1] / shot[2]).is_file(), li[:80])
+        names = re.match(r"(.+?) are one creative suite\.", self.site["suite"]["text"][0])[1]
+        shown = [x.lower() for x in re.findall(r"<h3>([^<]+)</h3>", suite)[1:]]
+        self.assertEqual(re.split(r", | and ", names), shown)
+
+    def test_rcl_is_inside_the_second_brain(self):
+        """Pedro, 26 Dec 2026: "It's the second brain's child". Its picture, its name and one link, to its case; private, so no Live."""
+        page = self.work()
+        tile = re.search(r'<li class="[^"]*has-child[^"]*" id="p-brain">.*?</li>', page, re.S).group(0)
+        child = tile[tile.index('<div class="child" id="p-rcl"'):]
+        self.assertEqual(re.findall(r'href="([^"]+)"', tile), ["../work/brain/", "../work/rcl/"])
+        self.assertIn('src="../work/rcl/shots/', child)
+        self.assertNotIn(">Live<", tile)
+        self.assertEqual(page.count('class="child"'), 1)
+        everyone = self.projects
+        for gone, left in (("brain", "rcl"), ("rcl", "brain")):   # a folder is left out: the other has a plain tile
+            self.projects = [p for p in everyone if p["id"] != gone]
+            page = self.work()
+            self.assertNotIn(f'id="p-{gone}"', page)
+            self.assertRegex(page, rf'<li class="project[^"]*" id="p-{left}">')
+            self.assertNotIn("has-child", page)
+        self.projects = everyone
+        for bad in ({"projects": ["rlx"], "child": "ram"}, {"projects": ["rlx", "ram"], "child": "rlx"}):
+            with self.assertRaises(SystemExit):
+                self.work([{"title": "A", **bad}, {"title": "B"}])
+
+    def test_the_way_to_work_counts_the_case_studies(self):
+        def said():
+            band = re.search(r'id="projects">.*?</section>', self.home(), re.S).group(0)
+            return coverage.norm(re.sub(r"<[^>]+>", " ", re.search(r"<h2.*?</h2>", band).group(0)))
+        cases = [d for d in (ROOT / "content").iterdir() if (d / "case.toml").is_file()]
+        self.assertEqual(said(), f"{len(cases)} project case studies")
+        self.projects[-1]["page"] = False   # no case study yet: not counted
+        self.assertEqual(said(), f"{len(cases) - 1} project case studies")
+        for bad in ({"count": "apps", "label": "a", "to": "work"}, {"count": "cases", "value": "3", "label": "a", "to": "work"}, {"count": "cases", "to": "work"}):
+            with self.assertRaises(SystemExit):
+                self.home([bad])
+
+    def test_a_lost_picture_does_not_stop_the_page(self):
+        x = {"name": "vdo", "shot": "suite/gone.jpg"}
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(build.live_shot(x, {p["id"]: p for p in self.projects}, "../"), "")
+        self.assertIn("suite/gone.jpg", said.getvalue())
 
     def test_a_project_no_group_names_is_in_the_last_group(self):
         page = self.work([{"title": "One", "projects": ["rlx"]}, {"title": "Two"}])

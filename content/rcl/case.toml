@@ -1,0 +1,86 @@
+# rcl, the visible side of the second brain. Written 26 Dec 2026 on Pedro's order: "Build the case study from your notes
+# and memories in my voice". A draft until he has read it: `why`, `result` and `me` are put together from his
+# sentences and are his to change. The system is told in content/brain/; this case is the app alone.
+# Local content: its repo is private (sources.toml, `local = true`). There is no `use`: that line is his own (docs/CONTRACT.md).
+# Nor is there a `learned`: "Not everything needs a learning, sometimes it's just to be used" (Pedro, 26 Dec 2026).
+# Every shot is the demo: invented people, chats and notes.
+id = "rcl"
+name = "rcl"
+kind = "Recall"
+accent = "coral"
+line = "The visible side of my second brain: a globe of everything I've filed, on my phone, that I can search and ask questions."
+why = "rcl is my second brain's child, and its visible side. I had a page with a globe of everything I've filed, and I wanted that look and feel on my phone, only deeper. I wanted to ask it things too, and go back and forth, like a chatbot that searches all of it."
+summary = "The phone app of my second brain: a globe of everything I've filed, an offline search, and a chat that shows its sources."
+status = "building"
+private = true              # its repo is private; no public address (docs/CONTRACT.md, row P1)
+started = 2026-12-12
+updated = 2026-12-26
+
+[links]
+
+[role]
+me = "I said what the app had to be, picked the globe, and tried it on my phone and said what was wrong with it. Claude wrote the code."
+
+[outcome]
+result = "I can search every note and every chat on my phone with no network. Or I ask a question, and the answer links to the lines it came from."
+next = "Move the rest of the app onto the design system that my other apps share."
+
+[[stats]]
+value = "674,903"
+label = "lines of notes and chats I can search offline"
+source = "system/search-index.md of the hub, built 2026-12-26: 635,108 chat rows and 39,795 vault rows"
+
+[[stats]]
+value = "2"
+label = "globes, one with my life and one with my repos"
+source = "system/lifemap/README.md of the hub, Repo planet; projects/rcl.md"
+
+[[stats]]
+value = "1"
+label = "address the app can reach, and only when I ask a question"
+source = "projects/rcl.md of the hub, How it works, 4: the Content-Security-Policy allows the model's address only"
+
+[[stats]]
+value = "0"
+label = "message texts on screen until I tap one"
+source = "projects/rcl.md of the hub, What it is and Decisions, 2026-12-12: the hit list shows no text"
+
+[[decisions]]
+title = "The globe is the app."
+key = true
+text = "The first version was a search page, and it was just a search engine. I asked where the globe was, and to make that deeper for the app. So the app opens on the globe, and the search is inside it."
+
+[[decisions]]
+title = "Ask is a real AI."
+key = true
+text = "I wanted a chatbot that searches everything as a real AI. It can search, read a note, open a day or look up a person, and it does that on the phone, in up to 8 steps. Each source opens the note or the chat line."
+
+[[decisions]]
+title = "The archive is on the phone."
+key = true
+text = "The index is inside the app, so searching needs no network. Only Ask goes online, to the AI, with my question and what it reads to answer it."
+
+[[decisions]]
+title = "The list has no messages in it."
+key = false
+text = "A result shows the date, the person and where the line is. The text opens with a tap, with three lines of the chat around it, and I can ask for more."
+
+[[changes]]
+title = "A search with filters."
+text = "When I tried it on my phone, the search had no filters and found no chats. It was rebuilt as a full screen, with the source, the year, the order and the person always in sight. If I pick a person and type nothing, I get every line of our chat."
+
+[[changes]]
+title = "One answer became a conversation."
+text = "The first Ask read the top ten results and gave me one answer. I wanted to go back and forth, so now I can ask a follow-up, and the conversation stays on the phone."
+
+[method]
+started_as = "A page with a globe of everything I've filed"
+first_working = "A search page on the phone, the same day"
+biggest_cut = "The first app, a plain search page"
+memory = "One note on the app in the second brain"
+review = "Me, on my phone"
+judge = "Tests, and a run in a browser at phone size"
+my_test = "A real search, on my phone"
+
+[cleared]
+people = []

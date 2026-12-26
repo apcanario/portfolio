@@ -154,7 +154,10 @@ class R3(unittest.TestCase):
             pg = coverage.Page()
             pg.feed(re.sub(r"<desc>.*?</desc>", "", html, flags=re.S))   # what is drawn or read, not a drawing's desc
             self.assertIn(coverage.plain(c["outcome"]["result"]), pg.of("brief"), pid)
-            self.assertIn(coverage.plain(c["outcome"]["learned"]), pg.of("learned"), pid)
+            if "learned" in c["outcome"]:   # row PF-WORK: a case may have none, and then no heading for it
+                self.assertIn(coverage.plain(c["outcome"]["learned"]), pg.of("learned"), pid)
+            else:
+                self.assertNotIn("What I took from it", html, pid)
             for k in ("evidence", "next", "not_measured"):   # rows R7, T2b: never on the brief
                 if c["outcome"].get(k):
                     self.assertNotIn(coverage.plain(c["outcome"][k]), pg.all(), f"{pid}: outcome.{k}")
@@ -252,7 +255,7 @@ class R3(unittest.TestCase):
             # each cell its part (rows R7, T2b): the shots' count What I got, the calls' heading the calls, What I took
             # from it its part; a lead figure's cell How it was built (row P3)
             lead = build.lead_figure({"case": self.cases[pid], "dir": ROOT / "content" / pid})
-            self.assertEqual(sorted(anchors), sorted(keys + ["calls", "what-i-took"] + (["what-i-got"] if pid in SHOT_CASES else [])
+            self.assertEqual(sorted(anchors), sorted(keys + ["calls"] + (["what-i-took"] if "learned" in self.cases[pid]["outcome"] else []) + (["what-i-got"] if pid in SHOT_CASES else [])
                                                      + (["early"] if self.cases[pid].get("early") else [])
                                                      + (["how-it-was-built"] if lead else [])), pid)
             for h in links:
@@ -291,7 +294,7 @@ class R3(unittest.TestCase):
                 self.assertIn(target, briefs | {self.out / "work" / "index.html"}, h)
         svg = (self.out / "work" / "index.html").read_text(encoding="utf-8")
         for pid in CASES:     # the terrain's peaks (SVG links, not parsed as <a> above in every engine)
-            self.assertIn(f'<a class="pk" href="../work/{pid}/"', svg)
+            self.assertEqual(f'<a class="pk" href="../work/{pid}/"' in svg, pid != "rcl", pid)   # no commit count, no peak (row PF-WORK)
         for pid in CASES:
             for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
                 pager = [a for a in self.page(pid, deep).a if a["class"] in ("prev", "next")]
@@ -685,7 +688,7 @@ class Landing(unittest.TestCase):
         for pid in CASES:
             deep = self.targets.get(f"/work/{pid}/deep/", [])
             # row T2b: the contents' five parts, each call
-            for frag in ("what-i-got", "calls", "how-it-was-built", "what-changed", "what-i-took"):
+            for frag in ("what-i-got", "calls", "how-it-was-built", "what-changed", "next" if pid == "rcl" else "what-i-took"):
                 self.assertIn(frag, deep, pid)
             self.assertTrue(any(f.startswith("d-") for f in deep), pid)
         self.assertGreater(sum(map(len, self.targets.values())), 60)

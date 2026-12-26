@@ -162,8 +162,7 @@ Built and live with the pull request of branch `restructure/PF-BLOG`. Pedro read
 
 Open for him:
 - `use` of the suite, one line on how he uses it: only he writes it.
-- The text under "Suite" on `/work/` (his, 20 December 2026) names five apps as one creative suite. The app suite has six others: rlx is not in it, fnt and vdo are.
-- fnt is live and is in the suite, and has no tile on `/work/`.
+- Closed by row 125 (PF-WORK): the text under "Suite" names the six apps of the suite, and fnt has a tile on `/work/`.
 
 #### For Pedro
 Device: phone
@@ -198,6 +197,24 @@ https://apcanario.github.io/portfolio/systems/
 ```
 You see: the case study of armory, and armory at the top of Systems
 Minutes: 5
+
+### 125-pf-work-the-suite-is-the-hero-of-work-and-the-ho · PF-WORK: the suite is the hero of /work/, and the home counts the case studies (M · needs Pedro)
+
+Built with the pull request of branch `restructure/PF-WORK`.
+
+Open for him: the line of fnt, "A full Latin typeface, everything as sliders, no predefined choices.", is a draft from his first post. The case of rcl is a draft, and `use`, one line on how he uses it, is not written: only he writes it.
+
+#### For Pedro
+Device: phone
+App: Chrome, then the Claude app
+Button: open each link, then send what you want different to a new chat on apcanario/portfolio
+Paste:
+```
+https://apcanario.github.io/portfolio/work/
+https://apcanario.github.io/portfolio/work/rcl/deep/
+```
+You see: the suite first, with its six apps inside it, and rcl in Second brain; then the case of rcl
+Minutes: 10
 
 ## Inbox
 

@@ -70,6 +70,11 @@ local = true                    # row P1, 12 Dec 2026, on Pedro's word: its two 
                                 # its data), so nothing is fetched; content/brain/ and its facts.json are kept here
 
 [[source]]
+id = "rcl"
+local = true                    # row PF-WORK, 26 Dec 2026, on Pedro's word: the app of the second brain. Private as brain is,
+                                # so nothing is fetched; content/rcl/ is kept here
+
+[[source]]
 id = "pipeline"
 local = true                    # row PF4: room for the case. Local content as brain is; while there is no
                                 # content/pipeline/ the site shows nothing of it

@@ -3,7 +3,7 @@ url = "https://apcanario.github.io/portfolio/"   # the Pages URL: og:url and og:
 thesis = "I build the tools I can't find."
 # The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
 stance = "Built for me. Shared with the world for free, except the one that holds my life."   # Pedro, 27 Nov 2026: "Built for me. Shared with the world for free." (true of all five then). 12 Dec 2026: brain is private, so the clause was added in the Personal Assistant chat on his word ("Just do it"); his to reword
-order = ["groovebox", "academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
+order = ["rcl", "groovebox", "academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
 featured = ["brain", "pipeline", "suite", "armory"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026); the suite in the place of groovebox is his too (25 Dec 2026: "I would remove Groove and eventually replace it with the Creative Suite"). The home's heroes are [home].chapters
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
 nav = ["process", "work", "blog", "about", "cv"]   # the bar's links, in order, of: work, process, method, systems, blog (content/blog/), about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
@@ -27,15 +27,15 @@ chapters = [
   {from = "suite / stats[0]", to = "suite"},
   {from = "armory / stats[0]", to = "armory"},
   {from = "academy / stats[0]", to = "academy"},
-  {value = "6", label = "apps built in 30 days, in my free time", to = "work"},
+  {count = "cases", label = "project case studies", to = "work"},   # the number is counted at the build: the projects with a case
 ]
 # `numbers`, for layout "lead": two or three: {from = "academy / stats[0]"} (a case's number under the case's own label) or {value = "12", label = "..."}; a label has at most 12 words
 numbers = [
   {value = "1", label = "second brain coordinates my memory, all my projects and their processes"},
   {value = "1", label = "process that all of those projects share"},
-  {value = "6", label = "apps built in 30 days, in my free time"},
+  {count = "cases", label = "project case studies"},
 ]
-pictures = {brain = "map.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot
+pictures = {brain = "map.jpg", suite = "apps.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot. The suite's group on /work/ reads it too
 process = true     # true: the Process band, the way to Method, Stack and Systems (row HUB)
 systems = false    # true: the Systems band, the way to /systems/, where the Process band is off
 pace = false       # true: the Pace band
@@ -43,20 +43,27 @@ totals = false     # true: the Totals band
 method = false     # true: the Method tiles
 
 # /work/ (row HOME-HUB, 25 Dec 2026): the home of all projects, in groups. A project that no group names is in the last one.
-# `live` of a group: things that are live and have no case, each a tile that leads to its address. The two titles are placeholders; the group with `suite = true` takes its title and its text from [suite].
-[[work.group]]
-title = "System"
-projects = ["brain", "pipeline", "armory"]
-
+# The group with `suite = true` is the hero (row PF-WORK, 26 Dec 2026, on Pedro's word): it takes its title and its text from
+# [suite], shows its first project large and the others inside it, each with its picture. The other two titles are placeholders.
+# `live` of a group: things that are live and have no case, each a tile that leads to its address, at the place where
+# `projects` has its name; `shot`, a picture of the case that shows it: "<id>/<file>".
 [[work.group]]
 title = "Suite"   # used only without the table [suite]
 suite = true
-projects = ["suite", "groovebox", "rstr", "rlx", "rdr", "esc"]
-live = [{name = "vdo", kind = "Video", line = "Moving pictures made of flat shapes, light and ink, and they move to a beat.", live = "https://apcanario.github.io/vdo/"}]   # live, with no case (row PF-BLOG)
+projects = ["suite", "fnt", "rstr", "vdo", "rdr", "groovebox", "esc"]
+live = [
+  {name = "fnt", kind = "Typeface", line = "A full Latin typeface, everything as sliders, no predefined choices.", live = "https://apcanario.github.io/fnt/", shot = "suite/font.jpg"},   # a draft: the line is a sentence of the first post
+  {name = "vdo", kind = "Video", line = "Moving pictures made of flat shapes, light and ink, and they move to a beat.", live = "https://apcanario.github.io/vdo/", shot = "suite/film.jpg"},
+]
+
+[[work.group]]
+title = "System"
+projects = ["brain", "rcl", "pipeline", "armory"]
+child = "rcl"   # a project that stands inside the tile of the one before it (Pedro, 26 Dec 2026: "It's the second brain's child")
 
 [[work.group]]
 title = "More work"
-projects = ["academy", "wado-ryu", "ram"]
+projects = ["academy", "wado-ryu", "ram", "rlx"]
 
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
@@ -290,7 +297,7 @@ apps = ["suite", "groovebox", "rstr", "rdr", "esc", "ram", "academy", "wado-ryu"
 [suite]
 title = "Suite"
 text = [
-  "grv, rstr, rlx, rdr and esc are one creative suite. They're useful apps with their own purposes, and they're also built as tools for decompression and relaxation, because they're meant to be tools of creativity without a specific goal, made for you to be present in the moment.",
+  "fnt, rstr, vdo, rdr, grv and esc are one creative suite. They're useful apps with their own purposes, and they're also built as tools for decompression and relaxation, because they're meant to be tools of creativity without a specific goal, made for you to be present in the moment.",
   "They're all free, to level out the playing field on decompression and relaxation, which is currently dominated by pay-to-play apps that are very good and very scientifically driven, and still very expensive for a lot of people. And because not everybody is like me, hopefully if I make enough apps that are different enough in their approach, at least one can reach somebody.",
 ]
 

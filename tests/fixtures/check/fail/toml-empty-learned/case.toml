@@ -20,6 +20,7 @@ state = "Kept in tests/fixtures/check."
 
 [outcome]
 result = "The checker has a passing folder."
+learned = ""
 next = "Nothing."
 
 [[stats]]

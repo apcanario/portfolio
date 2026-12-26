@@ -192,7 +192,9 @@ class Site(unittest.TestCase):
             texts = False   # row PF9: a case of four texts and no shots has a cell c-early; none has a brief since row 113
             self.assertTrue(set(sheet.NEEDED) - ({"c-shots"} if texts else set()) <= names, f"{path} {w}")
             self.assertEqual(texts, "c-early" in names, f"{path} {w}")
-            self.assertIn("c-learned", names, f"{path} {w}")
+            pid = path.split("/")[1]
+            learned = "learned" in tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))["outcome"]
+            self.assertEqual("c-learned" in names, learned, f"{path} {w}")
             self.assertEqual(m["firstShot"] is None, texts, f"{path} {w}")
             self.assertEqual(len(m["decisions"]), 3, f"{path} {w}")
         self.assertIn(412, {w for _, w in self.got})
@@ -209,7 +211,7 @@ class Site(unittest.TestCase):
             hrefs = re.findall(r'href="deep/#([^"]+)"', brief)
             case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
             keys = [build.decision_id(case["decisions"], n) for n, d in enumerate(case["decisions"]) if d.get("key")]
-            want = set(keys) | {"calls", "what-i-took"} | ({"early"} if case.get("early") else set())
+            want = set(keys) | {"calls"} | ({"what-i-took"} if "learned" in case["outcome"] else set()) | ({"early"} if case.get("early") else set())
             if (ROOT / "content" / pid / "shots").is_dir():
                 want.add("what-i-got")
             lead = case.get("lead_figure")   # row P3: the lead figure's cell links its figure and its part

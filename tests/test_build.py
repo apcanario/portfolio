@@ -374,7 +374,7 @@ class C1Fixes(TempDir):
         self.assertEqual(ids[:len(featured)], featured)
         self.assertEqual([p["number"] for p in projects], list(range(1, len(projects) + 1)))
         work = (self.tmp / "s" / "work" / "index.html").read_text(encoding="utf-8")   # row HOME-HUB: in groups, so not climbing
-        codes = [int(n) for n in re.findall(r'<li class="project[^"]*" id="p-[^"]+">.*?<span class="code">(\d+)', work)]
+        codes = [int(n) for n in re.findall(r'<(?:li class="project[^"]*"|div class="child") id="p-[^"]+">.*?<span class="code">(\d+)', work)]
         self.assertEqual(sorted(codes), [p["number"] for p in projects])
         p = {"number": 2, "total": 9}
         self.assertEqual([build.number(p), build.number({**p, "total": 0})], ["02 / 09", "02"])   # `counts` (row PF9)

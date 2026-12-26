@@ -104,7 +104,7 @@ class Keys(unittest.TestCase):
         self.assertEqual(build.nav_of(hub, True), [("process/", "Process"), ("about/", "About"), ("cv/", "CV")])
         self.assertEqual([w for _, w in build.nav_of({**hub, "process": {}}, True)], ["About", "CV"], "no [process], no /process/, no link")
         with self.assertRaises(SystemExit):
-            build.nav_of({"nav": ["blog"]}, True)
+            build.nav_of({"nav": ["news"]}, True)
 
     def test_layout(self):
         page = self.draw(self.on)
@@ -237,7 +237,7 @@ class Chapters(unittest.TestCase):
 
     def test_the_home_of_the_repo(self):
         page, h = self.home(), self.site["home"]
-        self.assertEqual((h["layout"], self.site["nav"]), ("chapters", ["process", "work", "about", "cv"]))
+        self.assertEqual((h["layout"], self.site["nav"]), ("chapters", ["process", "work", "blog", "about", "cv"]))
         text = coverage.norm(re.sub(r"<[^>]+>", " ", page).replace("\u00a0", " "))
         for said in (h["small"], h["main"], h["opening"], *(c["label"] for c in h["chapters"] if "label" in c)):
             self.assertIn(coverage.norm(build.esc(said)), text)
@@ -454,7 +454,7 @@ class Responsive(unittest.TestCase):
     def test_the_wide_screen_uses_its_width(self):
         small = {w: [len(r) for r in self.got["", w]["grids"]["projects small"]["rows"]] for w in WIDTHS}
         self.assertEqual(small[1280], build.tile_rows(sum(small[1280]), 4))
-        self.assertGreater(max(small[1440]), max(small[1280]))
+        self.assertEqual(small[1440], build.tile_rows(sum(small[1440]), 7))   # 7 at the most; 8 tiles are 4 and 4 on both
         for w in (1280, 1440, 1920):
             g = self.got["", w]
             self.assertLess(g["opening"]["right"], g["numbers"]["left"], w)

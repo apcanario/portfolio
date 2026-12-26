@@ -52,6 +52,13 @@ ref = "main"
 path = "portfolio"
 
 [[source]]
+id = "suite"
+repo = "apcanario/suite"        # public since 25 Dec 2026; the case was written here on Pedro's word of 26 Dec 2026
+ref = "main"
+path = "portfolio/case"         # not there yet: content/suite/ is edited here and its facts are read from git each day. Its
+                                # portfolio/ holds only the template's notes; when the folder moves there, this is "portfolio"
+
+[[source]]
 id = "brain"
 local = true                    # row P1, 12 Dec 2026, on Pedro's word: its two repos are private (the second brain and
                                 # its data), so nothing is fetched; content/brain/ and its facts.json are kept here

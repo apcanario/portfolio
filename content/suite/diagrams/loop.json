@@ -1,0 +1,11 @@
+{
+  "kind": "loop",
+  "caption": "How the suite was built. I say what I want, an agent builds it, a check runs all of the apps, and I look at it again.",
+  "source": "apcanario/suite, docs/NEXT.md and docs/sync.md, and Pedro's messages of 25 December 2026",
+  "roles": [
+    {"who": "Me", "job": "What it should do and what doesn't work yet"},
+    {"who": "Agents", "job": "The wrapper and the mirror of each app, on its real engine"},
+    {"who": "Check", "job": "The page in a browser, by touch: every app, the strip, the way from font to film"},
+    {"who": "Me, again", "job": "I open it and say what to change"}
+  ]
+}

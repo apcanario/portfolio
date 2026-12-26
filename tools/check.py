@@ -1467,7 +1467,9 @@ def check_ledger(folder, rep):
     try:
         gate = fact_gate()
         allow_path = allow_f if allow_f.is_file() else None
-        texts = [p for p in (folder / "case.toml", folder / "case.md", folder / PAGE_FILE) if p.is_file()]
+        texts = [p for p in (folder / "case.toml", folder / "case.md", folder / PAGE_FILE, folder / BLOG_FILE) if p.is_file()]
+        if (folder / BLOG_FILE).is_file():
+            texts += sorted(folder.glob("*.md"))
         # a staged .<id>.new is in no commit: the text it replaces is content/<id>/'s, for the dropped-number warning
         old = folder.parent / folder_id(folder)
         previous = [old / p.name for p in texts if (old / p.name).is_file()] if old.name != folder.name else []
@@ -1573,6 +1575,65 @@ def check_page(folder, rep, sources, viz):
     return rep
 
 
+BLOG_FILE = "blog.toml"   # row PF-BLOG: the posts of /blog/ (docs/CONTRACT.md, "The blog")
+
+
+def check_blog(folder, rep):
+    """A folder with blog.toml: each post has its keys and its text, each text has its post, and all of it is held to ledger.jsonl."""
+    f = folder / BLOG_FILE
+    text = read_text(f)
+    lines = toml_lines(text)
+    try:
+        blog = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        m = re.search(r"line (\d+)", str(e))
+        rep.error(f, int(m.group(1)) if m else 1, "toml.parse", f"{BLOG_FILE} does not parse: {e}", folder)
+        return rep
+    for key in ("title", "summary"):
+        if not _txt(blog, key):
+            rep.error(f, line_of(lines, key), "blog.shape", f"`{key}` is missing: non-empty text", folder)
+    posts = blog.get("post")
+    if not isinstance(posts, list) or not posts:
+        rep.error(f, 1, "blog.shape", "at least one [[post]]", folder)
+        posts = []
+    ids, referenced = [], set()
+    for n, x in enumerate(posts):
+        at = f"post[{n}]"
+        for key in ("id", "title", "summary"):
+            if not _txt(x, key):
+                rep.error(f, line_of(lines, at), "blog.shape", f"`{at}` needs `{key}`: non-empty text", folder)
+        if not type_ok(x.get("date"), DATE):
+            rep.error(f, line_of(lines, at), "blog.shape", f"`{at}` needs `date`: a date", folder)
+        pid = str(x.get("id", ""))
+        ids.append(pid)
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", pid) or ids.count(pid) > 1:
+            rep.error(f, line_of(lines, at), "blog.shape", f"`{at}.id` is {pid!r}: small letters, digits and hyphens, and each id once", folder)
+        elif not (folder / f"{pid}.md").is_file():
+            rep.error(f, line_of(lines, at), "blog.shape", f"{pid}.md does not exist", folder)
+    for md in sorted(folder.glob("*.md")):
+        if md.stem not in ids:
+            rep.error(md, 1, "blog.shape", "no [[post]] has this text", folder)
+        for n, line, fenced, _ in md_lines(read_text(md)):
+            if fenced:
+                continue
+            referenced.update((folder / m.group(2)).resolve() for m in IMAGE.finditer(line))
+            if words_ := [m.group(0) for m in TONE.finditer(line)]:
+                rep.warn(md, n, "tone.words", f"says {', '.join(words_)} (docs/TONE.md)", folder)
+            for m in URL.finditer(line):
+                if m.group(1).lower() != "https":
+                    rep.error(md, n, "link.https", f"links {m.group(0)!r}; every link is https", folder)
+    for shot in sorted(referenced):
+        if not shot.is_file():
+            rep.error(f, 1, "shots.missing", f"a post shows {shot.name}, which is not in shots/", folder)
+    check_shots(folder, rep, referenced)
+    if not (folder / "ledger.jsonl").is_file():
+        rep.error(f, 1, "ledger.missing", "no ledger.jsonl: a post is held to one", folder)
+        return rep
+    check_ledger_denylist(folder, rep)
+    check_ledger(folder, rep)
+    return rep
+
+
 def check_folder(folder, rep=None, denylist=None, sources=None, root=ROOT, viz=True, fid=None):
     """Check one folder. Returns the report. sources: a set of ids, or None to skip the id.source rule.
     fid: the project id, when the folder's name is not it (default folder_id(folder))."""
@@ -1600,6 +1661,8 @@ def _check_folder(folder, rep, terms, sources, root, viz, fid):
 
     if (folder / PAGE_FILE).is_file() and not toml_f.exists():
         return check_page(folder, rep, sources, viz)
+    if (folder / BLOG_FILE).is_file() and not toml_f.exists():
+        return check_blog(folder, rep)
     if not toml_f.exists():
         if md_f.exists() or (folder / "diagrams").exists() or (folder / "shots").exists():
             rep.error(toml_f, 1, "toml.required", "the folder has a case study but no case.toml", folder)

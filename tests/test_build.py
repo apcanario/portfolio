@@ -226,6 +226,8 @@ class ContentIsData(TempDir):
         home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
         site = build.load_toml(root / "site.toml")
         present = [p for p in site["featured"] if (root / "content" / p / "case.toml").exists()]
+        present = [p for p in present if f'<span class="old" id="p-{p}">' not in home]   # an old address is no place on the page
+        self.assertGreater(len(present), 1)
         positions = [home.index(f'id="p-{p}"') for p in present]
         self.assertEqual(positions, sorted(positions))
 

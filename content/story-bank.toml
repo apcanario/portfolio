@@ -35,6 +35,39 @@ result_from = "outcome.result"
 ledger = ["2541db8ed9a32c22", "116f773e94b17b12", "784b1b758e7ac4b5", "556ac3914acfe100", "d7c9a99b9a91993d", "6c1899f9964f66d0"]
 
 [[unit]]
+project = "armory"
+call = "The UX is always the same, the UI adapts."
+situation = "The more I build, the more I need a very capable design system, with documentation for each component, like IBM's Carbon or Google's Material, so that you know when to use what. I wanted to make that available to the public, both the building blocks and the theming."
+situation_from = "why"
+decision = "The first handpans had a different layout in each look. I played four of them and decided that the UX has to be the same always, while the UI adapts. So now there's one layout, and each look decides the material, the light and how a hit shows."
+decision_from = "decisions[0].text"
+result = "My apps can take their components from one place, and each one still looks like itself. Anyone else can take the same parts and make their own kit."
+result_from = "outcome.result"
+ledger = ["c4510fb729b3d969", "f83c244306a3b674", "78056caa43c161c1"]
+
+[[unit]]
+project = "armory"
+call = "Every app themes it."
+situation = "The more I build, the more I need a very capable design system, with documentation for each component, like IBM's Carbon or Google's Material, so that you know when to use what. I wanted to make that available to the public, both the building blocks and the theming."
+situation_from = "why"
+decision = "I first decided on a shared kit of components, and dropped it because each app has its own look. armory shares how a button works and leaves the look to the app. It's one visual system, with every app theming it."
+decision_from = "decisions[1].text"
+result = "My apps can take their components from one place, and each one still looks like itself. Anyone else can take the same parts and make their own kit."
+result_from = "outcome.result"
+ledger = ["24577cbbd89d18f5", "f73638a3c2b4d5bf", "f3b3fac885c9eefa", "3405bf562c02fc5a", "58ebf972d260c20f", "c4f551278e2f67eb"]
+
+[[unit]]
+project = "armory"
+call = "Public and free."
+situation = "The more I build, the more I need a very capable design system, with documentation for each component, like IBM's Carbon or Google's Material, so that you know when to use what. I wanted to make that available to the public, both the building blocks and the theming."
+situation_from = "why"
+decision = "For a moment it was going to be just a showcase, with open source access coming soon. Then I said to make it public, accessible and free, and to start offering it. It's versioned, and the changelog and the backlog are public."
+decision_from = "decisions[2].text"
+result = "My apps can take their components from one place, and each one still looks like itself. Anyone else can take the same parts and make their own kit."
+result_from = "outcome.result"
+ledger = ["9a372e392ab995b5", "2aaf90aa08af67c9"]
+
+[[unit]]
 project = "groovebox"
 call = "I steer, it plays."
 situation = "There's no good way to jam on an Android phone, and I was tired of scrolling, so I asked for the tool I wish I had during all those years when I was writing and producing music. AI wrote every line of the code."
@@ -83,7 +116,7 @@ project = "pipeline"
 call = "Every app is independent, and they all share one system."
 situation = "I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system."
 situation_from = "why"
-decision = "I decided on a shared kit of buttons and other parts, and ended up dropping it, because each app has its own look. The new library shares how a button works and leaves the rest to the app. Every app stays independent, and one place can sustain all of them."
+decision = "I decided on a shared kit of buttons and other parts, and ended up dropping it, because each app has its own look. The [new library](../work/armory/) shares how a button works and leaves the rest to the app. Every app stays independent, and one place can sustain all of them."
 decision_from = "decisions[1].text"
 result = "All of my projects share one process. Every gap found in one of them gets fixed in the process itself, so none of the others should ever have to deal with that problem."
 result_from = "outcome.result"

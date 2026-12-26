@@ -374,7 +374,7 @@ UI = (
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
     "CV", "Pages", "From", "Contact", "Employer",
     "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To maintain",   # row STACK: a stage and its tools on /stack/
-    "Documentation", "Code",   # row PF-10: the ways to the library in its band on /systems/
+    "Make your kit", "Documentation", "GitHub", "The board", "Built with",   # rows PF-10 and PF-ARMORY: the ways to armory, and the line of a case that takes its parts
     "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
     "Blog", "Posts",   # row PF-BLOG: /blog/, and the head of its list
     "Process",   # row HUB: /process/, the bar's word for Method, Stack and Systems
@@ -383,7 +383,7 @@ UI = (
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
 
 
-LINK_WORDS = {"toolkit": "The code"}   # row PF9; any other key is its own word
+LINK_WORDS = {"toolkit": "The code", "kit": "Make your kit", "board": "The board", "github": "GitHub"}   # rows PF9 and PF-ARMORY; any other key is its own word
 
 
 def label_of(key):
@@ -500,8 +500,40 @@ NAV_TODAY = ("method", "about", "cv")   # the bar's page links (PLAN §7); site.
 NAV = [("method/", "Method"), ("about/", "About"), ("cv/", "CV")]   # set by build(): the links of this site
 HAS_SYSTEMS = False   # set by build(): the site has /systems/
 PROCESS = None      # set by build(): what process_of() gives; None: the site has no /process/ (row HUB)
+HAS_LIBRARY = False   # set by build(): the design system is public and has its page, /work/<its name>/ (row PF-ARMORY)
 HAS_BLOG = False    # set by build(): the site has /blog/ (row PF-BLOG: content/blog/blog.toml)
 HAS_STACK = False   # set by build(): the site has /stack/ (row STACK: content/stack/page.toml)
+
+
+def library_of(site):
+    """site.toml [library] over its defaults (tools/library.py)."""
+    if str(TOOLS) not in sys.path:
+        sys.path.insert(0, str(TOOLS))
+    import library   # not a hook: a site without the file stops here, as main() does
+    return library.conf(site)
+
+
+def no_hidden_links(site, projects):
+    """While the documentation of the library is not public its folder is not there, so no case links it (row PF-ARMORY)."""
+    if library_of(site)["public"]:
+        return
+    import library
+    at = f'{site.get("url", "").rstrip("/")}/{library.FOLDER}/'
+    for p in projects:
+        if isinstance(p["case"].get("links"), dict):
+            p["case"]["links"] = {k: url for k, url in p["case"]["links"].items() if not str(url).startswith(at)}
+
+
+def library_apps(site):
+    """The ids of the cases that take parts from the library, while the site leads to it."""
+    c = library_of(site)
+    return c["apps"] if c["public"] else []
+
+
+def library_link(site, root):
+    """armory with the way to its own page; "" while the site does not have it (row PF-ARMORY)."""
+    name = library_of(site)["name"]
+    return f'<a href="{root}work/{esc(name)}/">{esc(name)}</a>' if HAS_LIBRARY else ""
 
 
 def nav_of(site, has_systems):
@@ -1218,7 +1250,10 @@ def check_https(p):
 
 
 def links_html(links):
-    return "".join(f'<li{" class=\"live\"" if k == "live" else ""}><a href="{esc(url)}">{esc(label_of(k))}</a></li>' for k, url in links.items()
+    same = next((k for k, url in links.items() if k != "live" and url == links.get("live")), None)   # row PF-ARMORY: the live address under a word that says what it is
+    if same:
+        links = {k: url for k, url in links.items() if k != same}
+    return "".join(f'<li{" class=\"live\"" if k == "live" else ""}><a href="{esc(url)}">{esc(label_of(same if same and k == "live" else k))}</a></li>' for k, url in links.items()
                    if isinstance(url, str) and url.startswith("https://"))
 
 
@@ -1462,6 +1497,7 @@ def deep_body(p, prev, nxt, topo, viz, site):
                  else esc(repo))
     record = dl([("Status", esc(c.get("status", ""))), ("Started", day(c.get("started")) if c.get("show_started", True) else ""),
                  ("Updated", day(c.get("updated"))), ("Reviewed", day(c.get("reviewed"))), ("Repository", repo_link),
+                 ("Built with", library_link(site, "../../../") if p["id"] in library_apps(site) else ""),
                  ("Commits", esc(str(commits_of(p) or ""))), ("First commit", day(f.get("first_commit"))),
                  # no commit hash on a page (docs/TONE.md rule 7)
                  ("Last commit", day(f.get("last_commit")))], "meta")
@@ -1867,6 +1903,7 @@ def method_page(site, projects, viz):
 
     opening = method_item(p, conf["opening"], draw, "site.toml: method.opening") if conf.get("opening") else ""
     links = (links_html(c.get("links", {})) + (f'<li><a href="{root}stack/">Stack</a></li>' if HAS_STACK else "")
+             + (f"<li>{library_link(site, root)}</li>" if HAS_LIBRARY else "")
              + (f'<li><a href="{root}systems/">Design systems</a></li>' if HAS_SYSTEMS else ""))
     body = fill(template("method.html"), {
         "opening": opening.replace("<p>", '<p class="argument">', 1),
@@ -1944,6 +1981,7 @@ def stack_page(site, projects, viz, rec):
                          f'<p>{inline(x["text"])}</p></details>' for x in part.get("folds", []))
         bands.append(f'<section class="band story part" id="{esc(part["id"])}"><h2 class="say">{inline(part["title"])}</h2>{inner}</section>')
     links = (links_html(c.get("links", {})) + (f'<li><a href="{root}method/">Method</a></li>' if method_id(site) else "")
+             + (f"<li>{library_link(site, root)}</li>" if HAS_LIBRARY else "")
              + (f'<li><a href="{root}systems/">Design systems</a></li>' if HAS_SYSTEMS else ""))
     body = fill(template("stack.html"), {
         "title": esc(c["title"]), "opening": f'<p class="argument">{inline(c["opening"])}</p>', "parts": "".join(bands),
@@ -2070,7 +2108,8 @@ def about_page(site, projects, cv, has_systems=False):
         if lis:
             repos = f'<section class="band" id="repos"><h2>Repos</h2><ul class="links repos">{lis}</ul></section>'
     if has_systems:   # row G3: the one way into /systems/
-        link = (f'<p class="more-link"><a href="{root}systems/">Design systems</a></p>'
+        link = ((f'<p class="more-link">{library_link(site, root)}</p>' if HAS_LIBRARY else "")
+                + f'<p class="more-link"><a href="{root}systems/">Design systems</a></p>'
                 + (f'<p class="more-link"><a href="{root}stack/">Stack</a></p>' if HAS_STACK else ""))
         repos = (repos.replace("</section>", link + "</section>") if repos
                  else f'<section class="band" id="repos">{link}</section>')
@@ -2162,11 +2201,12 @@ def build(root=ROOT, out=None):
     """Write the site to `out` (default root/site). Returns the list of page paths written."""
     root = pathlib.Path(root)
     out = pathlib.Path(out) if out else root / "site"
-    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, HAS_BLOG, PROCESS
+    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, HAS_BLOG, HAS_LIBRARY, PROCESS
     saved, ROOT = ROOT, root
     try:
         site = load_toml(root / "site.toml")
         projects = load_projects(root / "content", site)
+        no_hidden_links(site, projects)
         topo, viz = hook("topo"), hook("viz")
         if str(TOOLS) not in sys.path:
             sys.path.insert(0, str(TOOLS))
@@ -2175,6 +2215,8 @@ def build(root=ROOT, out=None):
         HAS_SYSTEMS = bool(entries) or bool(site.get("switchboard", {}).get("on"))   # row PF5
         blog = blog_of(root / "content")
         HAS_BLOG = bool(blog)
+        lib = library_of(site)
+        HAS_LIBRARY = lib["public"] and any(p["id"] == lib["name"] and p["page"] for p in projects)
         NAV = nav_of(site, HAS_SYSTEMS)
         stack = stack_record(root / "content")
         HAS_STACK = bool(stack)

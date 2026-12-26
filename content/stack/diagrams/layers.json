@@ -10,7 +10,7 @@
       {"label": "Data", "note": "what it remembers"}
     ]},
     {"name": "Shared", "layers": [
-      {"label": "Library", "note": "how a button works"},
+      {"label": "armory", "note": "how a button works"},
       {"label": "Engines", "note": "clock, canvas, vibration"},
       {"label": "Tokens", "note": "colours in one file"},
       {"label": "Template", "note": "a first page that runs"},

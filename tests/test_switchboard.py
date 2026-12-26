@@ -155,7 +155,7 @@ class Pages(Site):
         for path in self.pages:
             text = path.read_text(encoding="utf-8")
             for ref in re.findall(r'(?:src|href)="([^"#?:]+)"', text):
-                if re.search(r"\.\w+$", ref):
+                if re.search(r"\.\w+$", ref) and "systems/library/" not in ref:   # the documentation is written after the site (tests/test_library.py)
                     self.assertTrue((path.parent / ref).resolve().is_file(), f"{path}: {ref}")
         for css in self.top.glob("*/page.css"):
             for ref in re.findall(r"url\(([^)]+)\)", css.read_text(encoding="utf-8")):
@@ -163,10 +163,10 @@ class Pages(Site):
 
     def test_the_library_text_is_the_keys_and_nothing_without_it(self):
         for text in build.load_toml(ROOT / "site.toml")["switchboard"]["library"]:
-            self.assertIn(build.inline(text), self.index)
+            self.assertIn(build.inline(text), self.index)   # none since row PF-ARMORY
         with tempfile.TemporaryDirectory() as tmp:
             make(tmp, library=[], public=False)   # public, the band has the ways to the documentation (tests/test_library.py)
-            self.assertNotIn('id="library"', (pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8"))
+            self.assertNotRegex((pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8"), 'id="(?:library|told)"')
         with tempfile.TemporaryDirectory() as tmp:
             make(tmp, library=["One text.", "And one more."])
             text = (pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8")
@@ -378,9 +378,9 @@ class Browser(Site):
 
     def test_a_name_that_is_pressed_before_its_file_is_here_opens_when_it_comes(self):
         page = self.open()
-        held = []
+        held = []   # of a part in the first row: with armory at the top the second row ends at the bar, and a click there scrolls the page first
         page.route("**/played.js", lambda r: r.abort() if not held.append(r) and len(held) == 1 else None)
-        name, view = page.locator('.cap[slot="slider"] .name'), page.locator("#compare")
+        name, view = page.locator('.cap[slot="choice"] .name'), page.locator("#compare")
         before = name.bounding_box()
         name.click()   # the file does not come: the next press asks again
         page.wait_for_function("() => ![...document.scripts].some(s => s.src.endsWith('played.js'))")
@@ -389,9 +389,9 @@ class Browser(Site):
         self.assertEqual((len(held), view.is_visible(), name.bounding_box()), (2, False, before))
         held[1].continue_()
         view.wait_for()
-        self.assertEqual(page.inner_text("#compare-name"), "Slider")
+        self.assertEqual(page.inner_text("#compare-name"), "Choice")
         page.click("#compare-close")
-        self.assertEqual((page.evaluate("document.activeElement.value"), name.bounding_box()), ("slider", before))
+        self.assertEqual((page.evaluate("document.activeElement.value"), name.bounding_box()), ("choice", before))
         self.assertEqual(self.errors, [])
 
     def test_a_look_that_throws_by_chance_has_its_seed_in_the_place_of_the_title(self):

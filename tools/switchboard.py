@@ -262,13 +262,22 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
     import library as documentation   # it imports this file
     lib = documentation.conf(site)
 
-    def library(up):
-        """The band Library: how it is managed and, when its documentation is public, the ways to it (row PF-10)."""
-        said, ways_ = [*texts, *([lib["line"]] if lib["public"] else [])], ""
-        if lib["public"]:
-            to = ((f"{up}{documentation.FOLDER}/", "Documentation"), (lib["repo"], "Code"), (lib["releases"], f'Version {lib["version"]}'))
-            ways_ = '<ul class="links">' + "".join(f'<li><a href="{esc(a)}">{esc(w)}</a></li>' for a, w in to) + "</ul>"
-        return f'<section class="band" id="library"><h2>Library</h2>{"".join(f"<p>{build.inline(t)}</p>" for t in said)}{ways_}</section>' if said else ""
+    own_page = any(p["id"] == lib["name"] and p["page"] for p in projects)
+
+    def armory(up):
+        """The library at the top, before the parts (row PF-ARMORY): its name, which leads to its own page when the site has it, one sentence, and the
+        three ways to it; beside the name its version. Nothing while its documentation is not public. No heading: the h1 of the page comes after it."""
+        if not lib["public"]:
+            return ""
+        docs, name = f"{up}{documentation.FOLDER}/", esc(lib["name"])
+        to = ((f"{docs}make-your-kit.html", "Make your kit"), (docs, "Documentation"), (lib["repo"], "GitHub"))
+        name = f'<a href="{up}work/{name}/">{name}</a>' if own_page else name
+        return (f'<section class="band" id="library" aria-label="{esc(lib["name"])}"><p class="lib-name">{name} <a class="version" href="{esc(lib["releases"])}">Version {esc(lib["version"])}</a></p><p class="line">{build.inline(lib["line"])}</p><ul class="links">'
+                + "".join(f'<li><a href="{esc(a)}">{esc(w)}</a></li>' for a, w in to) + "</ul></section>")
+
+    def told():
+        """The texts of site.toml [switchboard].library, after the parts."""
+        return f'<section class="band" id="told"><h2>Library</h2>{"".join(f"<p>{build.inline(t)}</p>" for t in texts)}</section>' if texts else ""
 
     def first_paint(text):
         """Both groups say data-first until the load: nothing of a look fades in with the page (grid.css)."""
@@ -279,9 +288,9 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         name = build.name_of(apps[k.name]) if apps[k.name] else k.word
         own = "" if still else f"{k.name}/"
         styles = f'<link rel="stylesheet" href="{up}grid.css"><link rel="stylesheet" href="{own}look.css" data-look="{k.name}">'
-        return (f'<header class="board-head"><h1>{build.inline(h1)}</h1>{"" if still else f'<p id="of" aria-hidden="true">{esc(k.word)}</p>'}<ul class="links" id="ways" aria-label="{esc(name)}">{links(k.name, up + "../")}</ul>{"" if still else kit_.seed(board)}</header>'
+        return (f'{armory(up + "../")}<header class="board-head"><h1>{build.inline(h1)}</h1>{"" if still else f'<p id="of" aria-hidden="true">{esc(k.word)}</p>'}<ul class="links" id="ways" aria-label="{esc(name)}">{links(k.name, up + "../")}</ul>{"" if still else kit_.seed(board)}</header>'
                 f'<div id="bar">{kit_.switches(board, k.name, lambda n: f"{up}{n}/")}</div>{first_paint(kit_.grid(board, k, styles, "div") + kit_.form(board, k, styles))}'
-                f'{"" if still else kit_.instruments(board).replace('<div id="played"', '<div id="played" data-bare', 1) + COMPARE}{library(up + "../")}<div id="under">{under(k.name, up + "../", not still)}</div>')
+                f'{"" if still else kit_.instruments(board).replace('<div id="played"', '<div id="played" data-bare', 1) + COMPARE}{told()}<div id="under">{under(k.name, up + "../", not still)}</div>')
 
     # /systems/
     data = json.loads(kit_.data(board))

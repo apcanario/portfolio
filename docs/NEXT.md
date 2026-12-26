@@ -3,6 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
+- Row PF-ARMORY (item 124): armory has its case, `content/armory/`, and stands at the top of `/systems/`; `docs/CONTRACT.md`, "armory on the site", says where else. Pedro reads the text live. After he has published 0.3.0: `docs/plans/pf-10/README.md`, "The next release".
 - Row PF-BLOG (item 122): `/blog/` with its first post, the case of the suite and vdo on `/work/`, in the pull request of branch `restructure/PF-BLOG`; its merge deploys. The texts are from Pedro's dictations and he reads them live. Its folder is `content/suite/` here (`sources.toml` says why).
 - Row PF-10: the documentation of Armory with "Make your kit" is public at `/systems/library/`, in the second pull request of branch `restructure/PF-10`; its merge deploys. Only `/systems/` leads to it, on Pedro's word. Next step, after Pedro has published Armory 0.3.0: the new pin and one line in `site.toml` (`docs/plans/pf-10/README.md`, "The next release of Armory"), C-cloud, Opus 5.5. Placeholders until Pedro writes them: `line` of `[library]` and the words of its links.
 - Row HOME-HUB: the home as chapters and `/work/`, in the pull request of branch `restructure/HOME-HUB`; its merge deploys. Pedro said yes to the page on 25 December 2026. The order of the chapters and the groups of `/work/` are tables in `site.toml`. Placeholders until he writes them: "Work" in the bar, "All projects", "System", "More work".

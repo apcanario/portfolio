@@ -129,14 +129,29 @@ class Public(unittest.TestCase):
         for p in self.folder.rglob("*.html"):
             self.assertNotIn("noindex", p.read_text(encoding="utf-8").split("<body")[0], p.name)
 
-    def test_systems_leads_to_it_and_not_the_home(self):
+    def test_systems_and_the_case_lead_to_it(self):
         c = self.site["library"]
         named = {p.relative_to(self.out).parts[0] for p, _ in library.named(self.out)}
-        self.assertEqual(named, {"systems", "sitemap.xml"})   # Pedro: it is linked "as part of the systems work"
+        self.assertEqual(named, {"systems", "work", "sitemap.xml"})   # /systems/ and the case of armory; every other page leads to the case
         for path, up in (("systems", "../"), ("systems/esc", "../../")):
-            band = re.search(r'<section class="band" id="library">.*?</section>', (self.out / path / "index.html").read_text(encoding="utf-8"), re.S)[0]
-            self.assertEqual(re.findall(r'href="([^"]+)"', band), [f"{up}{library.FOLDER}/", c["repo"], c["releases"]], path)
+            text = (self.out / path / "index.html").read_text(encoding="utf-8")
+            band = re.search(r'<section class="band" id="library".*?</section>', text, re.S)[0]
+            self.assertLess(text.index(band), text.index('id="grid"'), "before the parts")
+            self.assertEqual(re.findall(r'href="([^"]+)"', band),
+                             [f"{up}work/armory/", c["releases"], f"{up}{library.FOLDER}/make-your-kit.html", f"{up}{library.FOLDER}/", c["repo"]], path)
             self.assertIn(f'Version {c["version"]}</a>', band)
+        self.assertTrue((self.folder / "make-your-kit.html").is_file())
+
+    def test_the_pages_that_lead_to_the_case_of_armory(self):
+        """Row PF-ARMORY: the home, /work/, /about/, /stack/, /method/, the suite, the post and each case of [library].apps; no app that takes no part of it."""
+        leads = {p.relative_to(self.out).parent.as_posix() for p in self.out.rglob("index.html") if "work/armory/" in p.read_text(encoding="utf-8")}
+        self.assertLessEqual({".", "work", "about", "stack", "method", "systems", "work/suite", "blog/three-days-in-december"}, leads)
+        for p in build.load_projects(self.root / "content", self.site):
+            page = self.out / "work" / p["id"] / "deep" / "index.html"
+            if page.is_file():
+                self.assertEqual("<dt>Built with</dt>" in page.read_text(encoding="utf-8"), p["id"] in self.site["library"]["apps"], p["id"])
+        with mock.patch.object(build, "HAS_LIBRARY", False):
+            self.assertEqual(build.library_link(self.site, ""), "")
 
     def test_the_sitemap_has_each_page_and_no_example_and_no_address_that_moved(self):
         found = [u.removeprefix(self.site["url"]) for u in re.findall(r"<loc>([^<]+)</loc>", self.map)]
@@ -170,7 +185,7 @@ class Public(unittest.TestCase):
         self.assertTrue(library.conf(whole)["public"])
         self.assertFalse(library.conf({"library": self.site["library"]})["public"], "no switchboard, no folder")
         self.assertFalse(library.conf(on)["public"])
-        for bad in ({"colour": "red"}, {"public": "yes"}, {"line": ""}, {"repo": "http://example.org"}, {"version": 1}):
+        for bad in ({"colour": "red"}, {"apps": "esc"}, {"public": "yes"}, {"line": ""}, {"repo": "http://example.org"}, {"version": 1}):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 library.conf({**on, "library": {**self.site["library"], **bad}})
 

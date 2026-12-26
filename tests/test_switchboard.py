@@ -228,7 +228,11 @@ class Browser(Site):
         self.errors, self.asked = [], []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         page.on("response", lambda r: self.asked.append(r))
-        page.add_init_script("window.moved=0;new PerformanceObserver(l=>{for(const e of l.getEntries())moved+=e.value}).observe({type:'layout-shift',buffered:true})")
+        # one thing moves by design: the dot of 7 px that travels in the busy button of rcl. It alone does not count: no larger thing, and nothing outside that tile
+        page.add_init_script("""window.moved = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) {
+            const tile = document.getElementById('grid')?.shadowRoot?.querySelector('[data-item="form-buttons"]')?.getBoundingClientRect();
+            const dot = r => tile && r.width <= 8 && r.height <= 8 && r.left >= tile.left && r.right <= tile.right && r.top >= tile.top && r.bottom <= tile.bottom;
+            if (!e.sources.length || !e.sources.every(s => dot(s.previousRect) && dot(s.currentRect))) moved += e.value; } }).observe({ type: 'layout-shift', buffered: true })""")
         page.goto(self.base + address)
         if ready:
             page.wait_for_selector("#themes [aria-checked=true]")
@@ -470,6 +474,9 @@ class Browser(Site):
                 at = page.evaluate("g => { const h = document.querySelector(`#group-${g} h2`), b = h.getBoundingClientRect(); return [document.elementFromPoint(b.x + 5, b.y + b.height / 2) === h, b.y] }", g)
                 self.assertTrue(at[0] and at[1] < 200, (size, name, at))
             self.assertEqual(self.errors, [])
+            page = self.open(f"site/systems/{self.looks[1]}/", size=size, ready=False)   # and on the page of one look: the tiles alone
+            tiles = {*self.board.bare, *self.board.form}
+            self.assertEqual([tuple(x) for x in page.evaluate(where)], [(g, name, own) for g, name, parts in words if (own := [n for n in parts if n in tiles])], size)
 
     def test_the_name_of_a_group_stays_while_its_parts_go_by_in_each_look(self):
         top = "g => { const h = document.querySelector(`#group-${g} h2`), b = h.getBoundingClientRect(); return [Math.round(b.y), document.elementFromPoint(b.x + 5, b.y + b.height / 2) === h] }"

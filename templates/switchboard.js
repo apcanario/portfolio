@@ -77,7 +77,7 @@
   if (places.length) {
     const types = ['scroll', 'wheel', 'pointermove', 'pointerdown', 'keydown', 'focusin'], how = { capture: true, passive: true };
     const free = () => { for (const place of places) place.removeAttribute('data-held'); play(); if (here) { near.disconnect(); for (const type of types) removeEventListener(type, free, how); } };
-    const near = new IntersectionObserver(list => { if (list.some(one => one.isIntersecting)) free(); }, { rootMargin: '10% 0px' });   // on a large screen the first of them is just under the fold: the first view does not pay for it
+    const near = new IntersectionObserver(list => { if (list.some(one => one.isIntersecting)) free(); }, { rootMargin: '10% 0px' });   // at 1920 by 1080 px the first of them is just under the fold, and the first view does not pay for it. In a higher window (2560 by 1440) it is in view, so it comes
     for (const place of places) { place.dataset.held = ''; near.observe(place); }
     for (const type of types) addEventListener(type, free, how);
   }

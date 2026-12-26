@@ -1,0 +1,88 @@
+# The suite (26 Dec 2026, row PF-BLOG). Written from Pedro's dictations of 20 to 25 December 2026 and from the public repos
+# apcanario/suite and apcanario/vdo, on his order of 26 December 2026; he reads it live and corrects it. What each text rests
+# on is in ledger.jsonl. There is no `use`: that line is his own (docs/CONTRACT.md).
+id = "suite"
+name = "suite"
+kind = "Creativity"
+accent = "violet"
+line = "A fully free digital creativity suite, with my apps for fonts, posters, video and music inside one wrapper."
+why = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper."
+summary = "Six creative apps in one wrapper: a font goes into a poster, and the poster becomes a film that moves to the sound."
+status = "live"
+started = 2026-12-25
+updated = 2026-12-26
+
+[links]
+live = "https://apcanario.github.io/suite/"
+
+[role]
+me = "I asked for proposals, kept the strip at the bottom and the focus on the main screen, and decided how the simple and advanced modes work. Agents built it, and I said what was confusing, what was too much noise and what looked amateur."
+
+[outcome]
+result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
+learned = "The design system is plug and play at this point, so the theme could come later. I wanted to figure out how the UX of it works before putting pen to paper on how it looks."
+next = "An Android app of the suite."
+
+[[stats]]
+value = "1"
+label = "wrapper for six creative apps"
+source = "apcanario/suite, docs/MVP.md: \"One wrapper, one look, one strip under the thumb. Inside it are mirrors of six real apps on their own engines\""
+
+[[stats]]
+value = "5 h 28 min"
+label = "from an empty repo to five apps"
+source = "apcanario/suite, commits aa1be18 (25 Dec 2026, 12:43 UTC) and cbed540 (18:11 UTC)"
+
+[[stats]]
+value = "0"
+label = "files to move by hand from font to film"
+source = "apcanario/suite, docs/MVP.md: \"The chain, with no file moved by hand: font, poster, film, live sound.\""
+
+[[stats]]
+value = "0"
+label = "accounts, and it's free"
+source = "apcanario/suite, docs/MVP.md: \"No account, no server, no network after the first load.\"; Pedro, 24 Dec 2026: \"A fully free digital creativity suite\""
+
+[[decisions]]
+title = "The apps stay as they are."
+key = true
+text = "This is not a replacement. It's a test outside of my apps, and they can still exist on their own. The suite needs to load the latest version of each one, so I asked for a system that keeps them in sync."
+
+[[decisions]]
+title = "One huge strip."
+key = true
+text = "In the simple mode you slide to an option and swipe on the strip, which is one huge slider. It's what makes it fun to use. The advanced mode has all of the options, and they open in panels."
+
+[[decisions]]
+title = "Think flat dark mode Braun."
+key = true
+text = "I first said brutalist Swiss design, with no rounded corners, and then to keep it mostly as is and just make it rectangular. The strip has big simple white numbers, with a little coloured pinpoint above the selected one."
+
+[[decisions]]
+title = "The rings keep their toggle."
+key = false
+text = "I love how consistent everything got, but some things should remain the same. One of the proposals mixed the pad of rdr with its rings, and I didn't like that, so rings, pad and bloom are still separate views."
+
+[[changes]]
+title = "The strip stopped being a slider."
+text = "In one version the strip opened up dialogues with more sliders in them, which was kind of boring. That took away what was making it fun to use. So the swipe came back for the simple mode, and the panels went to the advanced one."
+
+[[changes]]
+title = "The colours didn't pop on red."
+text = "I loved the strip, but it had a red background, and the coloured items on top of it got lost. Now it's dark grey with slight white accents and small touches of colour, there's a light mode too, and the rest of the colour is kept for the main screen."
+
+[[changes]]
+title = "The app switch was in the wrong place."
+text = "It was a dropdown at the top that opened at the bottom, which makes no sense. Now it's a grid of dots at the bottom, and each app has an icon in its own colour, so people know what the app is for."
+
+[method]
+started_as = "A connection between a video visualiser and the apps for fonts, posters and sound"
+first_working = "Five apps in one wrapper"
+biggest_cut = "Dialogues with more sliders in them"
+memory = "Decisions, changelog and backlog in the repo"
+review = "A fresh reviewer who uses all of the apps by touch"
+judge = "A check that runs every app in a browser"
+my_test = "Opening the live page"
+
+[cleared]
+people = []

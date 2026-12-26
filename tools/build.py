@@ -376,13 +376,14 @@ UI = (
     "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To maintain",   # row STACK: a stage and its tools on /stack/
     "Documentation", "Code",   # row PF-10: the ways to the library in its band on /systems/
     "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
+    "Blog", "Posts",   # row PF-BLOG: /blog/, and the head of its list
     "Process",   # row HUB: /process/, the bar's word for Method, Stack and Systems
     "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
 )
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
 
 
-LINK_WORDS = {"toolkit": "The code"}   # row PF9
+LINK_WORDS = {"toolkit": "The code"}   # row PF9; any other key is its own word
 
 
 def label_of(key):
@@ -494,11 +495,12 @@ def initials(title):
     return "".join(w[0] for w in title.split() if w[:1].isalpha()).upper()
 
 
-NAV_WORDS = {"work": "Work", "process": "Process", "method": "Method", "systems": "Systems", "about": "About", "cv": "CV", "library": ""}   # the library has its name in site.toml [library]
+NAV_WORDS = {"work": "Work", "process": "Process", "method": "Method", "systems": "Systems", "blog": "Blog", "about": "About", "cv": "CV", "library": ""}   # the library has its name in site.toml [library]
 NAV_TODAY = ("method", "about", "cv")   # the bar's page links (PLAN §7); site.toml `nav` names others
 NAV = [("method/", "Method"), ("about/", "About"), ("cv/", "CV")]   # set by build(): the links of this site
 HAS_SYSTEMS = False   # set by build(): the site has /systems/
 PROCESS = None      # set by build(): what process_of() gives; None: the site has no /process/ (row HUB)
+HAS_BLOG = False    # set by build(): the site has /blog/ (row PF-BLOG: content/blog/blog.toml)
 HAS_STACK = False   # set by build(): the site has /stack/ (row STACK: content/stack/page.toml)
 
 
@@ -516,7 +518,7 @@ def nav_of(site, has_systems):
     ids = site.get("nav", list(NAV_TODAY))
     if not isinstance(ids, list) or not set(map(str, ids)) <= set(NAV_WORDS):
         raise SystemExit(f"site.toml nav: a list of {', '.join(NAV_WORDS)}")
-    has = {"work": bool(site.get("work")), "process": bool(site.get("process")) and bool(method_id(site)), "method": bool(method_id(site)), "systems": has_systems}
+    has = {"work": bool(site.get("work")), "process": bool(site.get("process")) and bool(method_id(site)), "method": bool(method_id(site)), "systems": has_systems, "blog": HAS_BLOG}
     at, lib = library_of(site)
     has["library"] = lib["public"]
     return [(at, lib["name"]) if i == "library" else (f"{i}/", NAV_WORDS[i]) for i in ids if has.get(i, True)]
@@ -524,11 +526,11 @@ def nav_of(site, has_systems):
 
 def nav_html(root, path):
     """The bar's links (site.toml `nav`); the page the reader is on is marked aria-current. Process is marked "true" on the
-    pages under it: Method, Stack and Systems, and the page of each look (row HUB); Work on every page of a project (row HOME-HUB)."""
+    pages under it: Method, Stack and Systems, and the page of each look (row HUB); Work on every page of a project (row HOME-HUB), Blog on every post."""
     under = {w["id"] for w in PROCESS["ways"]} if PROCESS else set()
 
     def cur(href):
-        return ' aria-current="page"' if path == href else ' aria-current="true"' if (href == "process/" and path.split("/")[0] in under) or (href == "work/" and path.startswith("work/")) else ""
+        return ' aria-current="page"' if path == href else ' aria-current="true"' if (href == "process/" and path.split("/")[0] in under) or (href in ("work/", "blog/") and path.startswith(href)) else ""
     return "".join(f'<a href="{root}{href}"{cur(href)}>{word}</a>' for href, word in NAV)
 
 
@@ -1006,13 +1008,24 @@ def chapter_home(site, projects, conf):
             + ('<span class="old" id="reference"></span>' if home_quote(site) else "") + '<a class="chap-in chap-to" href="about/"><div class="chap-b"><h2 class="name">About</h2></div></a></section>')
 
 
+def live_row(x, cls, where):
+    """A tile of /work/ for a thing that is live and has no case (row PF-BLOG): `name`, `kind`, `line`, and `live`, its
+    address, where the whole tile leads. It is no project: no number, no peak, no page."""
+    if not isinstance(x, dict) or set(x) != {"name", "kind", "line", "live"} or not all(isinstance(v, str) and v.strip() for v in x.values()):
+        raise SystemExit(f"{where}: each entry of `live` has name, kind, line and live")
+    if not x["live"].startswith("https://"):
+        raise SystemExit(f"{where}: {x['live']!r} is not https")
+    return (f'<li class="project follow {cls}" id="live-{esc(slug(x["name"]))}"><a href="{esc(x["live"])}"><span class="kind">{esc(x["kind"])}</span>'
+            f'<h3>{esc(x["name"])}</h3><p class="line">{inline(x["line"])}</p></a></li>')
+
+
 def work_page(site, projects, topo):
     """/work/ (row HOME-HUB): every project, in the groups of site.toml [work], then the thesis over the terrain. A group
     has a `title` and `projects`; the one with `suite = true` takes its title and its text from [suite]. A project
-    that no group names is in the last one, so a new project is never lost."""
+    that no group names is in the last one, so a new project is never lost. `live`: things with no case, after them."""
     conf, by_id = site["work"], {p["id"]: p for p in projects}
     groups = conf.get("group", [])
-    if not groups or set(conf) - {"group"} or any(set(g) - {"title", "projects", "suite"} for g in groups):
+    if not groups or set(conf) - {"group"} or any(set(g) - {"title", "projects", "suite", "live"} for g in groups):
         raise SystemExit("site.toml [work]: one [[work.group]] or more, each with title or suite = true, and projects")
     named = [pid for g in groups for pid in g.get("projects", [])]
     if len(named) != len(set(named)):
@@ -1028,8 +1041,10 @@ def work_page(site, projects, topo):
             raise SystemExit(f"site.toml [[work.group]] {n + 1}: no title")
         if not own:
             continue
-        rows = "".join(project_row(p, site, follow=True, extra=cls, root="../", one=True)
-                       for p, cls in zip(own, tile_classes(len(own))))
+        live = g.get("live", [])
+        tiles = tile_classes(len(own) + len(live))
+        rows = "".join([*(project_row(p, site, follow=True, extra=cls, root="../", one=True) for p, cls in zip(own, tiles)),
+                        *(live_row(x, cls, f"site.toml [[work.group]] {n + 1}") for x, cls in zip(live, tiles[len(own):]))])
         text = "".join(f"<p>{inline(t)}</p>" for t in suite.get("text", []))
         out += (f'<section class="band group" id="{"suite" if suite else slug(title)}"><h2>{esc(title)}</h2><ul class="projects small">{rows}</ul>'
                 + (f'<div class="group-text">{text}</div>' if text else "") + "</section>\n")
@@ -1954,6 +1969,65 @@ def stack_page(site, projects, viz, rec):
                 share=site_share(site, projects))
 
 
+# ---------------------------------------------------------------- blog (row PF-BLOG, 26 Dec 2026)
+
+def blog_of(content):
+    """content/blog/ as {"title", "summary", "dir", "posts"}, the newest post first; None with no blog.toml (then the site has no
+    /blog/ and the bar no word for it)."""
+    d = content / "blog"
+    if not (d / "blog.toml").is_file():
+        return None
+    conf = load_toml(d / "blog.toml")
+    return {**conf, "dir": d, "posts": sorted(conf.get("post", []), key=lambda x: str(x["date"]), reverse=True)}
+
+
+def blog_page(site, projects, blog):
+    """/blog/: a tile for each post, its date, its title and what it is about."""
+    posts = blog["posts"]
+    rows = "".join(f'<li class="project follow {cls}" id="post-{esc(x["id"])}"><a href="{esc(x["id"])}/"><span class="kind">{day(x["date"])}</span>'
+                   f'<h3>{esc(x["title"])}</h3><p class="line">{inline(x["summary"])}</p></a></li>' for x, cls in zip(posts, tile_classes(len(posts))))
+    body = (f'<section class="band hero page-head"><h1 class="display">{esc(blog["title"])}</h1></section>\n'
+            f'<section class="band group" id="posts"><h2>Posts</h2><ul class="projects small">{rows}</ul></section>')
+    return page(site, f'{blog["title"]} · {site.get("title", "")}', blog["summary"], "../", body, path="blog/", share=site_share(site, projects))
+
+
+def post_page(site, projects, blog, x):
+    """/blog/<id>/: the title, the date, then the text of <id>.md. What stands before its first `## ` is the opening; each `## ` is a
+    part with its head. A picture is a file of content/blog/shots/, copied beside the page."""
+    source = f"content/blog/{x['id']}.md"
+    md = clean((blog["dir"] / f"{x['id']}.md").read_text(encoding="utf-8"))
+    check_fences(md, source=source)
+    opening, *parts = re.split(r"(?m)^## (?=\S)", md)
+    bands = []
+    for part in parts:
+        head, _, text = part.partition("\n")
+        bands.append(f'<section class="band story part" id="{slug(plain(head.strip()))}"><h2 class="say">{inline(head.strip())}</h2>'
+                     f'{mark_landscape(render(text, source=source), blog["dir"])}</section>')
+    first = render(opening, source=source).replace("<p>", '<p class="argument">', 1)
+    body = (f'<article class="post"><section class="band hero page-head method-head"><p class="kind">{day(x["date"])}</p>'
+            f'<h1 class="display">{esc(x["title"])}</h1>{first}</section>{"".join(bands)}</article>'
+            f'<nav class="band ways" aria-label="{esc(blog["title"])}"><ul class="links"><li><a href="../">{esc(blog["title"])}</a></li></ul></nav>')
+    found = re.search(r"\]\(\s*(shots/[^\s)\"]+)", md)
+    return page(site, f'{x["title"]} · {site.get("title", "")}', x["summary"], "../../", body, path=f"blog/{x['id']}/",
+                share=f"blog/{x['id']}/{found.group(1)}" if found else site_share(site, projects))
+
+
+def write_blog(out, site, projects, blog):
+    """Write /blog/ and each post with its pictures. Returns the pages written."""
+    (out / "blog").mkdir()
+    (out / "blog" / "index.html").write_text(blog_page(site, projects, blog), encoding="utf-8")
+    written = [out / "blog" / "index.html"]
+    for x in blog["posts"]:
+        d = out / "blog" / x["id"]
+        d.mkdir()
+        for src in sorted(set(re.findall(r"\]\(\s*shots/([^\s)\"]+)", (blog["dir"] / f"{x['id']}.md").read_text(encoding="utf-8")))):
+            (d / "shots").mkdir(exist_ok=True)
+            shutil.copyfile(blog["dir"] / "shots" / src, d / "shots" / src)
+        (d / "index.html").write_text(post_page(site, projects, blog, x), encoding="utf-8")
+        written.append(d / "index.html")
+    return written
+
+
 # ---------------------------------------------------------------- process (row HUB, 24 Dec 2026)
 
 def process_of(site, has_systems, stack):
@@ -2104,7 +2178,7 @@ def build(root=ROOT, out=None):
     """Write the site to `out` (default root/site). Returns the list of page paths written."""
     root = pathlib.Path(root)
     out = pathlib.Path(out) if out else root / "site"
-    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, PROCESS
+    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, HAS_BLOG, PROCESS
     saved, ROOT = ROOT, root
     try:
         site = load_toml(root / "site.toml")
@@ -2115,6 +2189,8 @@ def build(root=ROOT, out=None):
         import systems   # not a hook: a site without token files gets no page from it
         entries = systems.load(root, site, projects)
         HAS_SYSTEMS = bool(entries) or bool(site.get("switchboard", {}).get("on"))   # row PF5
+        blog = blog_of(root / "content")
+        HAS_BLOG = bool(blog)
         NAV = nav_of(site, HAS_SYSTEMS)
         stack = stack_record(root / "content")
         HAS_STACK = bool(stack)
@@ -2161,6 +2237,8 @@ def build(root=ROOT, out=None):
             (out / slug_).mkdir()
             (out / slug_ / "index.html").write_text(html_, encoding="utf-8")
             written.append(out / slug_ / "index.html")
+        if blog:
+            written += write_blog(out, site, projects, blog)
         for path in moved_addresses(site, projects):   # row 113: no address of before gives a dead page
             (out / path).mkdir(parents=True, exist_ok=True)
             (out / path / "index.html").write_text(moved_page(site, path), encoding="utf-8")

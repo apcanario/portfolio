@@ -856,6 +856,8 @@ def site_rows(root=ROOT, site_dir=None):
             add("site.toml", path, text_on(board, value), board or "home")
         elif path in ("title", "stance"):
             add("site.toml", path, text_on("", value), "home")
+        elif re.fullmatch(r"work\.group\[\d+\]\.live\[\d+\]\.\w+", path):   # row PF-BLOG
+            add("site.toml", path, value in pages["work/"].hrefs if path.endswith(".live") else text_on("work/", value), "work/ tile of a live thing")
         elif re.fullmatch(r"work\.group\[\d+\]\.title", path):   # row HOME-HUB
             add("site.toml", path, text_on("work/", value), "work/ group head")
         elif path == "about.contact":

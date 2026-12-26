@@ -2,6 +2,72 @@
 # Each text is the folder's own field, word for word; `ledger` lists the rows to read beside it.
 
 [[unit]]
+project = "academy"
+call = "One site, one method, one standard."
+situation = "Most of what I want to learn isn't sold as a course in the shape I need. I don't know these subjects yet, which is the point, so I set the questions and the sourcing rules, and AI drafts and checks each unit."
+situation_from = "why"
+decision = "By late October I had two course projects with different rules, and they had started to contradict each other. I merged them into one written method and one site in a day. Every course since is a folder under the same rules."
+decision_from = "decisions[0].text"
+result = "Nine finished courses on my phone and four more begun, 269 units written. Each unit ends in something I can use, and gives its sources."
+result_from = "outcome.result"
+ledger = ["c0ad3785e2c671f0", "e84ebf6b576ca24a", "e542c05e711c6124", "2af9ab9706ba15cd", "997ae860042b7eec", "1e355f4aa2d507cb"]
+
+[[unit]]
+project = "academy"
+call = "A checker that never saw it written."
+situation = "Most of what I want to learn isn't sold as a course in the shape I need. I don't know these subjects yet, which is the point, so I set the questions and the sourcing rules, and AI drafts and checks each unit."
+situation_from = "why"
+decision = "No unit is filed until a fresh agent has checked every cited claim against its source. The rule came out of the first audit of one course, and I extended the check to every new unit that day."
+decision_from = "decisions[1].text"
+result = "Nine finished courses on my phone and four more begun, 269 units written. Each unit ends in something I can use, and gives its sources."
+result_from = "outcome.result"
+ledger = ["844fd0fe6af1b09f", "ce8ef05c809a587b", "bf90b283d0d8a6f3", "0a681f2c82b8f4fb", "00e4d08be902d51d", "6771d398704c3852"]
+
+[[unit]]
+project = "academy"
+call = "Split the models by cost."
+situation = "Most of what I want to learn isn't sold as a course in the shape I need. I don't know these subjects yet, which is the point, so I set the questions and the sourcing rules, and AI drafts and checks each unit."
+situation_from = "why"
+decision = "The most capable model designs a course and writes none of it. A cheaper one runs each session, and fresh agents write and check. Managing AI is managing a budget. The saving came from what the expensive model stopped reading."
+decision_from = "decisions[2].text"
+result = "Nine finished courses on my phone and four more begun, 269 units written. Each unit ends in something I can use, and gives its sources."
+result_from = "outcome.result"
+ledger = ["2541db8ed9a32c22", "116f773e94b17b12", "784b1b758e7ac4b5", "556ac3914acfe100", "d7c9a99b9a91993d", "6c1899f9964f66d0"]
+
+[[unit]]
+project = "groovebox"
+call = "I steer, it plays."
+situation = "There's no good way to jam on an Android phone, and I was tired of scrolling, so I asked for the tool I wish I had during all those years when I was writing and producing music. AI wrote every line of the code."
+situation_from = "why"
+decision = "I didn't fight touch latency. I took it out of the problem: the sequencer plays every note and my hands shape what it plays. Finger drumming was out of the plan from the first night."
+decision_from = "decisions[0].text"
+result = "A groovebox in my pocket. One tap starts a full groove. 25 vibes, a Drop, six punch effects, record to MP3, and a proper desk when it's on the tablet."
+result_from = "outcome.result"
+ledger = ["184791e8f26a838b", "3c9e61881d630a9b", "19a5354b900010b2", "2693ac428ef6f4b4", "cb45fdf6e2bd9304", "3229abec2e428340"]
+
+[[unit]]
+project = "groovebox"
+call = "Changes land on the bar."
+situation = "There's no good way to jam on an Android phone, and I was tired of scrolling, so I asked for the tool I wish I had during all those years when I was writing and producing music. AI wrote every line of the code."
+situation_from = "why"
+decision = "Queue three changes and they arrive together, in time. The rule went into the plan the first night, right after I heard the first sound. Knobs are the exception: they act at once."
+decision_from = "decisions[1].text"
+result = "A groovebox in my pocket. One tap starts a full groove. 25 vibes, a Drop, six punch effects, record to MP3, and a proper desk when it's on the tablet."
+result_from = "outcome.result"
+ledger = ["68949f4388ab1f61", "45179f7c49552742", "60848306216bc828", "b89da51c7b24669d", "f8be8049fe4d821e", "95d8d2dbbc8a90b4"]
+
+[[unit]]
+project = "groovebox"
+call = "No samples."
+situation = "There's no good way to jam on an Android phone, and I was tired of scrolling, so I asked for the tool I wish I had during all those years when I was writing and producing music. AI wrote every line of the code."
+situation_from = "why"
+decision = "Every sound is made in the app. Nothing to license, nothing to load, and every sound stays mine to shape. The whole Android app is about 4.4 MB."
+decision_from = "decisions[2].text"
+result = "A groovebox in my pocket. One tap starts a full groove. 25 vibes, a Drop, six punch effects, record to MP3, and a proper desk when it's on the tablet."
+result_from = "outcome.result"
+ledger = ["474ed900cff34d7a", "12040f868f4fc13b", "2aedd73953159630", "47bef9a9c008adca", "5ebe18ac1ae7d42d", "a09fc8060675942c"]
+
+[[unit]]
 project = "pipeline"
 call = "Each project gets its own copy."
 situation = "I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system."
@@ -37,32 +103,164 @@ ledger = ["bdc2b18c26f7b7aa", "03a17f7f0b2b1558", "c4f3a6858aea8a0d", "31e027bf9
 [[unit]]
 project = "ram"
 call = "A no gets somewhere to go."
-situation = "I built it because I wanted something that made me limit myself when I plan my days, so that I didn't overschedule and overextend my mental capacity. I was taking on more in a day than a day can hold."
+situation = "My system of managing my days was failing, and I was trying to tackle everything at once. Then I saw a video of somebody looking at life like the RAM slots in a computer, and every day you choose how you fill them, but they run out. For me right now, I think 4 is the number I'm working with."
 situation_from = "why"
 decision = "Anything outside today's slots is said into the mic and parked under its slot. Saying no is easier when the no is recorded. The real feature is where the declined thing goes."
 decision_from = "decisions[0].text"
-result = "Each evening I pick up to four slots for tomorrow, three items each. Everything else I say into the mic, and it's parked out of sight."
+result = "Each evening I pick up to four slots for tomorrow, three items each. Everything else I say or type, and it's parked out of sight."
 result_from = "outcome.result"
 ledger = ["2b5fa3df3c7bdc62", "23fd4d4e2b167cb7", "c4eb6202c4224190", "62838a156891169c", "e30d464976dc5e38", "01dcdfb27b208085"]
 
 [[unit]]
 project = "ram"
 call = "Only one day on screen."
-situation = "I built it because I wanted something that made me limit myself when I plan my days, so that I didn't overschedule and overextend my mental capacity. I was taking on more in a day than a day can hold."
+situation = "My system of managing my days was failing, and I was trying to tackle everything at once. Then I saw a video of somebody looking at life like the RAM slots in a computer, and every day you choose how you fill them, but they run out. For me right now, I think 4 is the number I'm working with."
 situation_from = "why"
 decision = "Plan opens on tomorrow and steps forward one day at a time. History steps back the same way. There's no week, no calendar and no count of days planned ahead."
 decision_from = "decisions[1].text"
-result = "Each evening I pick up to four slots for tomorrow, three items each. Everything else I say into the mic, and it's parked out of sight."
+result = "Each evening I pick up to four slots for tomorrow, three items each. Everything else I say or type, and it's parked out of sight."
 result_from = "outcome.result"
 ledger = ["e5c909ff16e82406", "009568d4ef421a89", "57a86a7c12b08bbb", "d5f4c284fa57dc53", "37b4ed3f0d419107", "73a0f61680580d92"]
 
 [[unit]]
 project = "ram"
 call = "Outside Claude, on purpose."
-situation = "I built it because I wanted something that made me limit myself when I plan my days, so that I didn't overschedule and overextend my mental capacity. I was taking on more in a day than a day can hold."
+situation = "My system of managing my days was failing, and I was trying to tackle everything at once. Then I saw a video of somebody looking at life like the RAM slots in a computer, and every day you choose how you fill them, but they run out. For me right now, I think 4 is the number I'm working with."
 situation_from = "why"
-decision = "The quickest capture would have been a chat. It was also the worst place: opening Claude pulls me into building something. So capture is its own app, and a small model files each voice note without asking me to confirm."
+decision = "Capture is not a chat with Claude, because Claude pulls me into building things, and not everything needs to be AI. The dictation uses a very cheap AI model, but another person could just write the item. Ideally it works offline and is free."
 decision_from = "decisions[2].text"
-result = "Each evening I pick up to four slots for tomorrow, three items each. Everything else I say into the mic, and it's parked out of sight."
+result = "Each evening I pick up to four slots for tomorrow, three items each. Everything else I say or type, and it's parked out of sight."
 result_from = "outcome.result"
-ledger = ["2dec204f03027164", "46c6a75ddaff470c", "5a611b829b6074cb", "c6913c0d29d95a2a", "a363a5c65b23d4ce", "23fd4d4e2b167cb7"]
+ledger = ["686a2579485d4782", "477433a954aaedc9", "bc7eb81dcc0e4022", "eb16258529841e11", "829d2535d51ceb32", "c34957624ce1b3b3"]
+
+[[unit]]
+project = "rdr"
+call = "Understand it, don't copy it."
+situation = "After making grv I found it a bit too tied to genre. I wanted something more experimental: pure sound waves, blooming chords and sound driven by maths, with no genre and no song structure to fit into. Sound for the sake of sound."
+situation_from = "why"
+decision = "I asked how a plugin I liked makes its melodies and chords. Research first, then the maths as formulas and rules, before the engine was written. rdr shares no code, name, look or presets with it."
+decision_from = "decisions[0].text"
+result = "An instrument that plays itself on my phone: slow melodies from dots on turning rings, over chords that glide into each other. A second side plays chords I write."
+result_from = "outcome.result"
+ledger = ["1ae674aec092d783", "8bb91d228e14443c", "14e115fcb617b28e", "d5e98e36147324d1", "15a3062db3d1f052", "947ac7cfc26eeacb"]
+
+[[unit]]
+project = "rdr"
+call = "Lean, as a rule."
+situation = "After making grv I found it a bit too tied to genre. I wanted something more experimental: pure sound waves, blooming chords and sound driven by maths, with no genre and no song structure to fit into. Sound for the sake of sound."
+situation_from = "why"
+decision = "grv had grown too big. So before anything is added here: a new number in an existing formula goes in. A new formula becomes a new module, or it waits."
+decision_from = "decisions[1].text"
+result = "An instrument that plays itself on my phone: slow melodies from dots on turning rings, over chords that glide into each other. A second side plays chords I write."
+result_from = "outcome.result"
+ledger = ["e15046187e13862c", "30d717b8c5ca2740", "957a363a84f73481", "e89fdad57f6348a4", "bb857ed9646fd633", "52965e128ff62ae0"]
+
+[[unit]]
+project = "rdr"
+call = "Engines with no memory."
+situation = "After making grv I found it a bit too tied to genre. I wanted something more experimental: pure sound waves, blooming chords and sound driven by maths, with no genre and no song structure to fit into. Sound for the sake of sound."
+situation_from = "why"
+decision = "Melody, harmony and drum are each a function of settings and time. No memory, no sound, no screen. The effects, the restyle and the touch pad left them alone. The bass note added 8 lines."
+decision_from = "decisions[2].text"
+result = "An instrument that plays itself on my phone: slow melodies from dots on turning rings, over chords that glide into each other. A second side plays chords I write."
+result_from = "outcome.result"
+ledger = ["faab0e21772c96f3", "71b81b4d234c8011", "f61b38fb44c181f3", "0b587faa4b4ce878", "b6c3f97ce0dbf93e", "8ad5f7106fe1a5fc"]
+
+[[unit]]
+project = "rlx"
+call = "Nothing on screen but the game."
+situation = "My phone had nothing on it that wasn't a feed. Over 15 years of designing interfaces gave me a place to start, and the research on what helps a busy head wind down shaped the rest. Out went scores, saves and anything to chase."
+situation_from = "why"
+decision = "My phone had nothing on it that wasn't a feed, and I didn't want to build one more thing to chase. So there are no points, no buttons and no settings, and to go home I just use Android's back gesture."
+decision_from = "decisions[0].text"
+result = "Two small endless games on my phone, Bricks and a beach pool table. One thumb, no points, no lives, no sound, nothing saved. Nothing on the screen but the game."
+result_from = "outcome.result"
+ledger = ["cb8524f628bb10a7", "761c7c605e4ca11e", "6610b55a508520db", "8eae5548cf6575c5", "89dbe307662bb3dd", "c707acbb464ebf14"]
+
+[[unit]]
+project = "rlx"
+call = "Android only."
+situation = "My phone had nothing on it that wasn't a feed. Over 15 years of designing interfaces gave me a place to start, and the research on what helps a busy head wind down shaped the rest. Out went scores, saves and anything to chase."
+situation_from = "why"
+decision = "One platform, mine. That sentence removed every iPhone workaround, including the only obstacle to haptics. Short vibration ticks took the place of sound."
+decision_from = "decisions[1].text"
+result = "Two small endless games on my phone, Bricks and a beach pool table. One thumb, no points, no lives, no sound, nothing saved. Nothing on the screen but the game."
+result_from = "outcome.result"
+ledger = ["b5cc08678a1e3c72", "6c755ca5f1c22bec", "18d547254ee38cf4", "49c2d7b24f7df8ce", "8a441166f5eefe5e"]
+
+[[unit]]
+project = "rlx"
+call = "I asked what the research says."
+situation = "My phone had nothing on it that wasn't a feed. Over 15 years of designing interfaces gave me a place to start, and the research on what helps a busy head wind down shaped the rest. Out went scores, saves and anything to chase."
+situation_from = "why"
+decision = "I wanted more than a game that felt calming, so I had the rules checked against the research on winding down. A fixed ball speed went within the hour, for a hidden pace that follows my play. Studies didn't test this, so I claim nothing."
+decision_from = "decisions[2].text"
+result = "Two small endless games on my phone, Bricks and a beach pool table. One thumb, no points, no lives, no sound, nothing saved. Nothing on the screen but the game."
+result_from = "outcome.result"
+ledger = ["475b750e3a2be97d", "b6ee469ac9db3e98", "9411f1e6e9b47a12", "10569a49a935cb67", "2b3331cb8438a24d", "0357ff23296cd958"]
+
+[[unit]]
+project = "rstr"
+call = "Rules, not an image model."
+situation = "I wanted to create a tool to generate posters easily without looking like AI slop, so I leaned on my experience as a graphic and type designer to specify the requirements of the tool I needed, and used AI to build the tool, not the result."
+situation_from = "why"
+decision = "Every poster is composed from type, colour and geometry, inside rules taken from design movements. There's no image model in it. What comes out carries a point of view, and the same seeds draw the same poster."
+decision_from = "decisions[0].text"
+result = "A poster generator on my phone. I pick a mood or a style, shuffle, type my words, add photos or a logo, and export anything from a story to an A3 print."
+result_from = "outcome.result"
+ledger = ["183fdaf6e034437c", "cebe3cc8447b9dcf", "8505177b64d4c945", "95102cc543246dba", "5486619237cab459", "bdf7a267ad60738e"]
+
+[[unit]]
+project = "rstr"
+call = "A prototype before a spec."
+situation = "I wanted to create a tool to generate posters easily without looking like AI slop, so I leaned on my experience as a graphic and type designer to specify the requirements of the tool I needed, and used AI to build the tool, not the result."
+situation_from = "why"
+decision = "I asked for mock-ups. Fourteen minutes later I had a working prototype with a Shuffle button. I named it three minutes after that and scoped the rest by reacting to something I could look at."
+decision_from = "decisions[1].text"
+result = "A poster generator on my phone. I pick a mood or a style, shuffle, type my words, add photos or a logo, and export anything from a story to an A3 print."
+result_from = "outcome.result"
+ledger = ["65df52a5a2042b42", "d472c5c1d24c4cd2", "08ea733e83e29556", "86cc0b3177087d89", "95102cc543246dba", "db8c5f1ff1124521"]
+
+[[unit]]
+project = "rstr"
+call = "Plug and play."
+situation = "I wanted to create a tool to generate posters easily without looking like AI slop, so I leaned on my experience as a graphic and type designer to specify the requirements of the tool I needed, and used AI to build the tool, not the result."
+situation_from = "why"
+decision = "I cut saved palettes from the plan. I bring the words, photos and a logo. The font pairings and every palette, in light and dark, are built in."
+decision_from = "decisions[2].text"
+result = "A poster generator on my phone. I pick a mood or a style, shuffle, type my words, add photos or a logo, and export anything from a story to an A3 print."
+result_from = "outcome.result"
+ledger = ["a06b457688192172", "8502e7caf77583e7", "635a72688e4e95e4", "664344bf35f78695", "15970b5f6122ffe8", "acd591434bcd971d"]
+
+[[unit]]
+project = "suite"
+call = "The apps stay as they are."
+situation = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper."
+situation_from = "why"
+decision = "This is not a replacement. It's a test outside of my apps, and they can still exist on their own. The suite needs to load the latest version of each one, so I asked for a system that keeps them in sync."
+decision_from = "decisions[0].text"
+result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
+result_from = "outcome.result"
+ledger = ["61af8c6910690e76", "10d4deec87050c2a", "19817a8e3278dbf4", "6fbeb90e0346661b", "39e5fe02ca055d96", "ef42a5bc1b9eb2c6"]
+
+[[unit]]
+project = "suite"
+call = "One huge strip."
+situation = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper."
+situation_from = "why"
+decision = "In the simple mode you slide to an option and swipe on the strip, which is one huge slider. It's what makes it fun to use. The advanced mode has all of the options, and they open in panels."
+decision_from = "decisions[1].text"
+result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
+result_from = "outcome.result"
+ledger = ["993699e54ae5d175", "b702380c84eafef8", "2657c232edc8d959", "a4ecae7c5cd7a5a3"]
+
+[[unit]]
+project = "suite"
+call = "Think flat dark mode Braun."
+situation = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper."
+situation_from = "why"
+decision = "I first said brutalist Swiss design, with no rounded corners, and then to keep it mostly as is and just make it rectangular. The strip has big simple white numbers, with a little coloured pinpoint above the selected one."
+decision_from = "decisions[2].text"
+result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
+result_from = "outcome.result"
+ledger = ["c91b18d23cf511b4", "2442f2886140f3d8", "b702380c84eafef8", "993699e54ae5d175"]

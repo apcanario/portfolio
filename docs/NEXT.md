@@ -3,6 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
+- Row PF-BLOG (item 122): `/blog/` with its first post, the case of the suite and vdo on `/work/`, in the pull request of branch `restructure/PF-BLOG`; its merge deploys. The texts are from Pedro's dictations and he reads them live. Its folder is `content/suite/` here (`sources.toml` says why).
 - Row PF-10: the mail address, and the documentation of Armory ready to go public, in the pull request of branch `restructure/PF-10`; its merge deploys the address and leaves the documentation hidden (`[library].public = false`). The new commit of the toolkit opens it: `docs/plans/pf-10/README.md` has the steps. Placeholders until Pedro writes them: `line`, `home` and `name` of `[library]`.
 - Row HOME-HUB: the home as chapters and `/work/`, in the pull request of branch `restructure/HOME-HUB`; its merge deploys. Pedro said yes to the page on 25 December 2026. The order of the chapters and the groups of `/work/` are tables in `site.toml`. Placeholders until he writes them: "Work" in the bar, "All projects", "System", "More work".
 - Row SITE-REPAIR (118): wado-ryu has the change in `docs/plans/site-repair/README.md` (three names, one tier) since 25 December, and the snapshot of that day holds it, so `/systems/wado-ryu/` comes back. From then on `tools/fetch.py` keeps the last good token file when a new one is refused.

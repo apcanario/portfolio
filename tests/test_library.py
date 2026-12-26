@@ -71,7 +71,8 @@ class Hidden(unittest.TestCase):
     def test_no_page_names_it(self):
         self.assertEqual(self.rules(), [])
         rep = check.Report()
-        check.check_library(self.out, rep, public=True)   # said to be public, and there is no folder
+        with self.put("systems/index.html", '<a href="library/">x</a>'):
+            check.check_library(self.out, rep, public=True)   # a page leads to it, and there is no folder
         self.assertEqual([i["rule"] for i in rep.errors()], ["site.library"])
 
     def test_each_way_to_name_it_is_found(self):

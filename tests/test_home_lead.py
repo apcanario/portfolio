@@ -8,6 +8,7 @@ import io
 import json
 import pathlib
 import re
+import shutil
 import sys
 import tempfile
 import threading
@@ -328,6 +329,8 @@ class Built(unittest.TestCase):
         self.assertEqual([r for r in rows if r[2] == "MISSING"], [])
 
     def test_the_built_site_and_the_fixture_case_pass_the_checks(self):
+        import library   # build.main() writes this folder, build.build() does not (row PF-10)
+        self.addCleanup(shutil.rmtree, library.write(self.out))
         self.assertEqual(check.check_site(self.out, root=ROOT).errors(), [])
         rep = check.check_folder(_home.FIX / "content" / "pipeline", sources=check.source_ids(ROOT / "sources.toml"))
         self.assertEqual(rep.errors(), [])

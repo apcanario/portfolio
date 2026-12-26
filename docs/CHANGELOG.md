@@ -1,5 +1,21 @@
 # Portfolio: changelog
 
+## 2026-12-26 · Row PF-28: /systems/ shows the parts in the eight groups of the library (branch `sprint/PF-28`)
+
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: Pedro, 25 December 2026: the showcase "bundles a lot of things into the instruments category"; group the parts by industry standards. The research and the groups are the library's; this row draws them (item 123).
+- Built: `/systems/` and the page of each look draw the parts with `groups()` of the pin. The pin did not change: `29442da` has it. "Instruments" and "Form" are gone as groups. A line of links leads to each group (`jumps()` of the pin).
+- On `/systems/`, 53 tiles, each one time: Actions 3, Inputs and selection 19, Navigation 4, Layout and overlays 4, Lists and data 8, Feedback and status 4, Reading and media 4, Music 7. The slider, the dial and the fader are inputs.
+- The page of one look has 24 tiles in six groups. The 29 others need the board's script, which is not on that page; it was so before. Reading and media, and Music, have nothing else, so they are not there.
+- No new text: each name is from `ui/lib/groups.json` of the pin.
+- Decided: the name of a group stays under the switches while its parts go by, with the switch of the sound, as the head of "Instruments" did. The sound has a switch at the inputs, at the music and beside "All parts".
+- Decided: `places()` counts the rows that hold the place of what the script puts in. Before, they were numbers in the CSS, to change by hand at each pin.
+- Found and repaired in the work: the rule that keeps the name in place was lost at the first change of look, because the board takes the linked style sheet away; it is in the data of the board too.
+- Limits: `played.js` comes by itself when a part of it is within 10 % of a screen (it was 60 %), because the first such part is now just under the fold at 1920 by 1080 px. The first thing that a person does brings it, as before. The budget of the first view stays 150 kB. The size of the grid between a least and a most height (`--low`, `--high`) is gone: the groups have the height of their tiles.
+- Tests: new, that each part of the board is on each page one time and in the group that its contract says; where a person sees it at six widths; that the links lead there; that the name stays in each look; that native parts answer to a tap and a key on both kinds of page; that a finger and the focus reach a control of all 53. Changed to the new places: the tests that named the grid, "Form" and "Instruments". None deleted or skipped.
+- Not checked: a real phone, and Safari.
+- Pictures: `docs/plans/pf-28/`.
+
 ## 2026-12-26 · Row PF-21: the rows that waited for Pedro's look are closed (branch `sprint/PF-21`)
 
 - Models: one Claude worker of the pipeline, unattended; no fresh reviewer.

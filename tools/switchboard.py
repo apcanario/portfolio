@@ -1,4 +1,4 @@
-"""/systems/ as the switchboard (rows PF5 and PF10): one grid of live parts, and one switch per look that dresses it.
+"""/systems/ as the switchboard (rows PF5 and PF10): the live parts in the groups of the library (row PF-28), and one switch per look that dresses them.
 
 On with [switchboard] on = true in site.toml; off, tools/systems.py writes the pages it always wrote.
 
@@ -8,15 +8,16 @@ tools/vendor/ui/PIN.toml (tools/fetch.py --ui); this file calls the functions of
 ui/concepts/ has no app, so it has no link and no band of its own. The frame is this site's.
 
     /systems/                the switchboard, the first look in the page
-    /systems/<look>/         the same grid in that look, still; complete with no script
+    /systems/<look>/         the same parts in that look, still; complete with no script
     /systems/board.css       design/switchboard.css and the dots of the looks, linked by both beside theme.css
-    /systems/grid.css        the library's rules and the tracks of the grid, inside the shadow root
+    /systems/grid.css        the library's rules and the tracks of the tiles, inside the shadow root
     /systems/board.js        templates/switchboard.js, then the toolkit's board; parts.js: the library alone
-    /systems/played.js       the instruments and the view of one part in all looks: more than the rest of the board together, so it
-                             comes when a person does something, or when the instruments are near (halves())
+    /systems/played.js       the parts that the board's script puts in (`instruments` in board.json of the pin) and the view of one part in all
+                             looks: more than the rest of the board together, so it comes when a person does something, or when they are near (halves())
     /systems/<look>/look.css, look.json, page.css, instruments.js, front.js, fonts/   what one switch loads (front.js: a look with a script)
 
-The group "Form" stands after the grid on both, complete with no script. The instruments stand on /systems/ after it, put in by the board's script: with none, and on the page of one look, they are not there.
+The groups, their names and their order are the library's: groups() of the pin. In a group come the tiles, complete with no script, and then the parts that the board's
+script puts in. With no script, and on the page of one look, those are not there, nor is a group that has nothing else.
 
 The hard rule "theme.css is the only stylesheet" has one named exception, these pages: held() is its whole extent.
 """
@@ -182,6 +183,33 @@ def halves(kit_, board):
             f"'use strict';\nglobalThis.switchboard.comes();\n{{\nconst {{ {names} }} = globalThis.switchboardKit;\n{late}}}\nglobalThis.switchboard.came();\n")
 
 
+THREE, LOW = {"dial", "fader", "number-drag"}, {"strip": 130}   # as board_instruments.js of the pin puts them: these three share one place, and this one is low and as wide as the page
+
+
+def places(kit_, board):
+    """The rows of the parts that the board's script puts in, for one, two and three tiles in a row (--in-1 to --in-3, design/switchboard.css): their place is
+    held until they are there. A tile from under a low one fills the row over it (dense)."""
+    out = ""
+    for group, _, _, played in kit_.standing(board):
+        if not played:
+            continue
+        shared = THREE <= set(played)
+        order = list(dict.fromkeys("three" if shared and n in THREE else n for n in played))
+        low = next((i for i, n in enumerate(order) if n in LOW), len(order))
+        large, css = len(order) - (low < len(order)), ""
+        for across in (1, 2, 3):
+            over = -(-low // across)
+            rows = ["var(--place)"] * over + [f"{LOW[n]}px" for n in order if n in LOW] + ["var(--place)"] * -(-max(0, large - over * across) // across)
+            if across == 1 and "three" in order:   # on a phone the shared place is higher than a tile
+                rows[order.index("three")] = "470px"
+            css += f"--in-{across}:{' '.join(rows)};"
+        out += f'.played[slot="played-{group}"]{{{css}}}\n'
+    return out
+
+
+# The name of a group stays under the switches while its parts go by, and with it the switch of the sound. A look's own values are on the host, so the height is the page's (--names).
+# It is in grid.css and in the data of the board, which takes the linked sheet away at the first change of look
+STAYS = "[data-board-name]{position:sticky;z-index:8;top:calc(var(--names) - 32px)}[data-board-group]:first-child>[data-board-name]{top:var(--names)}"
 SHOWN = "addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => { for (const group of document.querySelectorAll('[data-first]')) group.removeAttribute('data-first'); })), { once: true });\n"
 SCROLLS = ("radar", "bloom")   # they only need a tap, and this page scrolls: a finger that moves on one scrolls it (data-swipe in their contracts; ui/docs/live.js does the same)
 
@@ -216,8 +244,8 @@ HEAD = ("<script>(function(d,m){var q=new URLSearchParams(location.search),n=q.g
         "else if(n!==Object.keys(m)[0])d.setAttribute('data-wait',n);"
         "if(k!=='light'&&k!=='dark')k=m[n]||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');"
         "d.setAttribute('data-theme',k)})(document.documentElement,%s)</script>\n")
-COMPARE = ('<section id="compare" aria-labelledby="compare-name" hidden><header><h2 id="compare-name" tabindex="-1"></h2>'
-           '<button id="compare-close" type="button">All parts</button></header><ul id="compare-list"></ul></section>')
+COMPARE = lambda sound: ('<section id="compare" aria-labelledby="compare-name" hidden><header><h2 id="compare-name" tabindex="-1"></h2>'
+           '<button id="compare-close" type="button">All parts</button>' + sound + '</header><ul id="compare-list"></ul></section>')
 
 
 def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
@@ -246,6 +274,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         f.write('[data-el="input"][type="text"]{will-change:transform}\n')
         # a look fades a panel in when it comes (@starting-style), and the browser runs that at the first style of the page too: until the load nothing fades. templates/switchboard.js takes data-first away, and on the page of one look parts.js does (SHOWN)
         f.write('@media (scripting:enabled){:host([data-first]) *,:host([data-first]) ::before,:host([data-first]) ::after{transition:none!important}}\n')
+        f.write(STAYS + '\n')
     ours = (root / "templates" / "switchboard.js").read_text(encoding="utf-8")
     soon, late = halves(kit_, board)
     (top / "board.js").write_text(uncommented("".join(x.rstrip() + "\n" for x in ((top / "files.js").read_text(encoding="utf-8"), ours, soon))), encoding="utf-8")
@@ -256,7 +285,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         f.write(SHOWN)
     (top / "files.js").unlink()   # it is in board.js: one request
     (top / "board.css").write_text(f"{kit_.small((root / 'design' / 'switchboard.css').read_text(encoding='utf-8'))}\n"
-                                   f"{kit_.dots(board, ':root[data-theme=\"dark\"]')}\n", encoding="utf-8")
+                                   f"{kit_.dots(board, ':root[data-theme=\"dark\"]')}\n{places(kit_, board)}", encoding="utf-8")
 
     texts = [c["library"]] if isinstance(c["library"], str) and c["library"] else c["library"] or []
     import library as documentation   # it imports this file
@@ -280,8 +309,8 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         return f'<section class="band" id="told"><h2>Library</h2>{"".join(f"<p>{build.inline(t)}</p>" for t in texts)}</section>' if texts else ""
 
     def first_paint(text):
-        """Both groups say data-first until the load: nothing of a look fades in with the page (grid.css)."""
-        return re.sub(r'<div id="(grid|form)"', r'<div id="\1" data-first', text)
+        """The parts say data-first until the load: nothing of a look fades in with the page (grid.css). And those that are not here yet have no box (data-bare)."""
+        return text.replace('<div id="grid"', '<div id="grid" data-first', 1).replace('<div class="played"', '<div class="played" data-bare')
 
     def body(k, h1, up, still):
         """`up`: the way to /systems/ from the page."""
@@ -289,11 +318,12 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         own = "" if still else f"{k.name}/"
         styles = f'<link rel="stylesheet" href="{up}grid.css"><link rel="stylesheet" href="{own}look.css" data-look="{k.name}">'
         return (f'{armory(up + "../")}<header class="board-head"><h1>{build.inline(h1)}</h1>{"" if still else f'<p id="of" aria-hidden="true">{esc(k.word)}</p>'}<ul class="links" id="ways" aria-label="{esc(name)}">{links(k.name, up + "../")}</ul>{"" if still else kit_.seed(board)}</header>'
-                f'<div id="bar">{kit_.switches(board, k.name, lambda n: f"{up}{n}/")}</div>{first_paint(kit_.grid(board, k, styles, "div") + kit_.form(board, k, styles))}'
-                f'{"" if still else kit_.instruments(board).replace('<div id="played"', '<div id="played" data-bare', 1) + COMPARE}{told()}<div id="under">{under(k.name, up + "../", not still)}</div>')
+                f'<div id="bar">{kit_.switches(board, k.name, lambda n: f"{up}{n}/")}</div>{kit_.jumps(board, not still)}{first_paint(kit_.groups(board, k, styles, "div", not still))}'
+                f'{"" if still else COMPARE(kit_.sound())}{told()}<div id="under">{under(k.name, up + "../", not still)}</div>')
 
     # /systems/
     data = json.loads(kit_.data(board))
+    data["frame"] += STAYS
     for n in looks:
         data["fronts"][n] |= {"ways": [next(iter(re.findall(rf'<a href="([^"]*)">{word}</a>', links(n, "../"))), "") for word in ("Live", "Case")], "app": build.name_of(apps[n]) if apps[n] else looks[n].word}
     for n in SCROLLS:
@@ -302,7 +332,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
     page = build.page(site, title(), c["line"], "../", body(first, "Systems", "", False) + '<script type="application/json" id="fronts">'
                       + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", chr(92) + "u003c") + "</script>", path="systems/", share=share)
     preload = f'<link rel="preload" href="grid.css" as="style">\n<link rel="preload" href="{first.name}/look.css" as="style">\n'
-    index.write_text(framed(page, index, "../", ["board.css", f"{first.name}/page.css"], ["grid.css", f"{first.name}/look.css"] * (2 if board.form else 1), ["board.js"], first.own,
+    index.write_text(framed(page, index, "../", ["board.css", f"{first.name}/page.css"], ["grid.css", f"{first.name}/look.css"], ["board.js"], first.own,
                             HEAD % json.dumps({n: k.own for n, k in looks.items()}) + preload), encoding="utf-8")
     written = [index]
 
@@ -311,7 +341,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         path, word = top / name / "index.html", k.word
         page = build.page(site, title(word), c["line"], "../../", body(k, word, "../", True)
                           + f'<section class="band"><p class="more-link"><a href="../?theme={name}">All looks</a></p></section>', path=f"systems/{name}/", share=share)
-        path.write_text(framed(page, path, "../../", ["../board.css", "page.css"], ["../grid.css", "look.css"] * (2 if board.form else 1), ["front.js"] * bool(k.front) + ["../parts.js"], k.mode), encoding="utf-8")
+        path.write_text(framed(page, path, "../../", ["../board.css", "page.css"], ["../grid.css", "look.css"], ["front.js"] * bool(k.front) + ["../parts.js"], k.mode), encoding="utf-8")
         written.append(path)
     # an address of before the switchboard that is not the name of a look stays: /systems/wado-ryu/
     return written + systems.token_pages(top, site, [e for e in entries if e["p"]["id"] not in looks], build, share)

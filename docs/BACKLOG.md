@@ -168,9 +168,20 @@ https://apcanario.github.io/portfolio/blog/three-days-in-december/
 You see: the case study of the suite and the first post
 Minutes: 10
 
-### 123-systems-shows-the-parts-in-the-eight-groups-of-t · /systems/ shows the parts in the eight groups of the library (M)
+### 123-systems-shows-the-parts-in-the-eight-groups-of-t · /systems/ shows the parts in the eight groups of the library (M · needs Pedro)
 
+Built 26 December 2026 (row PF-28, branch `sprint/PF-28`); its merge deploys. `/systems/` has 53 tiles in the eight groups of the library, each one time: Actions 3, Inputs and selection 19, Navigation 4, Layout and overlays 4, Lists and data 8, Feedback and status 4, Reading and media 4, Music 7. The page of each look has the 24 that need no script of the board, in six groups, as before. Pictures: `docs/plans/pf-28/`.
 
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page, look, then reply in a new chat on apcanario/portfolio
+Paste:
+```
+https://apcanario.github.io/portfolio/systems/
+```
+You see: a line of links to eight groups, and the parts under their names; the slider is in "Inputs and selection"
+Minutes: 5
 
 ### 124-armory-its-case-and-its-place-on-the-site · armory: its case, and its place on the site (M · needs Pedro)
 

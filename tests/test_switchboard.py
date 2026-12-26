@@ -100,21 +100,43 @@ class Pages(Site):
     def test_the_first_look_is_in_the_page_and_each_switch_is_a_link(self):
         for path, up in ((self.top / "index.html", ""), *((self.top / n / "index.html", "../") for n in self.looks)):
             text = path.read_text(encoding="utf-8")
-            self.assertEqual(text.count('<template shadowrootmode="open">'), 2)   # the grid and the group "Form"
+            self.assertEqual(text.count('<template shadowrootmode="open">'), 1)   # one root for the parts of all groups
             self.assertEqual(re.findall(r'<a class="switch" href="([^"]+)"', text), [f"{up}{n}/" for n in self.looks])
-            self.assertEqual(re.findall(r'<div data-cell="([\w-]+)"', text), [*self.board.bare, *self.board.form])
             self.assertEqual(text.count("<noscript><b>needs JavaScript</b></noscript>"), 2)
+
+    def group_of(self, name):
+        """The group that the contract of a part says, read here and not with the board: a tile that is no part (text-field) is one of its first part."""
+        lib = switchboard.VENDOR / "lib"
+        bare = self.board.bare.get(name) or self.board.played.get(name) or self.board.form[name]["bare"]
+        part = name if name in self.board.bare else re.search(r'data-part="([\w-]+)"', bare)[1]
+        return next(json.loads(f.read_text(encoding="utf-8"))["group"] for f in (lib / "parts" / f"{part}.json", lib / "instruments" / f"{part}.json") if f.exists())
+
+    def test_every_part_of_the_board_is_on_the_page_once_in_the_group_that_its_contract_says(self):
+        words = json.loads((switchboard.VENDOR / "lib" / "groups.json").read_text(encoding="utf-8"))
+        tiles, played = [*self.board.bare, *self.board.form], [*self.board.played]
+        for name in ("", *self.looks):   # the page of one look has no script for the parts that the board's script puts in: they are not there
+            text, every = (self.top / name / "index.html").read_text(encoding="utf-8"), tiles if name else tiles + played
+            shadow, light = re.search(r'<template shadowrootmode="open">(.*?)</template>(.*?)<div id="under"', text, re.S).groups()
+            stands = {g: re.findall(r'<div data-cell="([\w-]+)"', inside) for g, inside in re.findall(r'<section data-board-group="([\w-]+)"(.*?)</section>', shadow, re.S)}
+            for g, inside in re.findall(r'<div class="played"[^>]* slot="played-([\w-]+)"[^>]*>(.*?)</div>', light, re.S):
+                stands[g] += re.findall(r'<h3 class="played-cap" slot="([\w-]+)"', inside)
+            self.assertEqual(sorted(n for g in stands.values() for n in g), sorted(every), name)
+            self.assertEqual({n: g for g, names in stands.items() for n in names}, {n: self.group_of(n) for n in every}, name)
+            self.assertEqual(sorted(re.findall(r'<h3 class="(?:played-)?cap" slot="([\w-]+)"', light)), sorted(every), name)   # and each has its name one time
+            self.assertEqual(re.findall(r'<div class="group" id="group-[\w-]+"[^>]*><h2>([^<]+)</h2>', light), [w for g, w in words.items() if g in stands], name)
+            self.assertIn("slider", stands["inputs"])
+        self.assertNotRegex(self.index, r"<h[23][^>]*>(?:Instruments|Form)</h")
 
     def test_the_frame_of_a_still_page_has_the_mode_of_its_tiles(self):
         for name in self.looks:
             text = (self.top / name / "index.html").read_text(encoding="utf-8")
-            self.assertEqual({re.search(r'<html [^>]*data-theme="(\w+)"', text)[1]}, set(re.findall(r'<div id="(?:grid|form)" data-first data-mode="(\w+)"', text)), name)
+            self.assertEqual({re.search(r'<html [^>]*data-theme="(\w+)"', text)[1]}, set(re.findall(r'<div id="grid" data-first data-groups data-mode="(\w+)"', text)), name)
 
-    def test_the_instruments_are_on_the_board_alone_and_silent(self):
-        self.assertEqual(re.findall(r'<h3 class="played-cap" slot="([\w-]+)"', self.index), list(self.board.played))
-        self.assertIn('<button id="sound" type="button" aria-pressed="false">', self.index)
+    def test_the_parts_that_the_board_puts_in_are_on_the_board_alone_and_silent(self):
+        self.assertEqual(sorted(re.findall(r'<h3 class="played-cap" slot="([\w-]+)"', self.index)), sorted(self.board.played))
+        self.assertEqual(re.findall(r'<button class="sound" type="button" aria-pressed="(\w+)">', self.index), ["false"] * 3)   # at the inputs, at the music, and beside the way back from one part
         for name in self.looks:
-            self.assertNotIn('id="instruments"', (self.top / name / "index.html").read_text(encoding="utf-8"))
+            self.assertNotRegex((self.top / name / "index.html").read_text(encoding="utf-8"), 'class="(?:played|played-cap|sound)"')
 
     def test_two_groups_and_only_an_app_has_a_way_to_it(self):
         groups = re.findall(r'<div class="looks" role="group" aria-label="([^"]+)">(.*?)</div>', self.index, re.S)
@@ -217,7 +239,7 @@ class Browser(Site):
         page.wait_for_selector(f'#themes [value="{name}"][aria-checked="true"]')
         page.wait_for_timeout(80)
 
-    CELLS = """() => [...document.getElementById('grid').shadowRoot.querySelectorAll('[data-item]')].concat([...document.getElementById('form').shadowRoot.querySelectorAll('[data-item]')], ['forms', 'instruments', 'played', 'library', 'bar'].map(id => document.getElementById(id)))
+    CELLS = """() => [...document.getElementById('grid').shadowRoot.querySelectorAll('[data-item]')].concat([...document.querySelectorAll('.group, .played')], ['jumps', 'library', 'bar'].map(id => document.getElementById(id)))
         .map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, e.id ? 0 : r.height].map(Math.round) })"""
 
     def test_no_sideways_scroll_and_no_shift_between_looks_at_six_widths(self):
@@ -242,7 +264,7 @@ class Browser(Site):
     def test_the_grid_takes_the_width(self):
         for size in WIDTHS:
             page = self.open(size=size)
-            box = page.evaluate("(() => { const r = document.getElementById('grid').shadowRoot.querySelector('[data-grid]').getBoundingClientRect(); return [r.left, innerWidth - r.right] })()")
+            box = page.evaluate("(() => { const r = document.getElementById('grid').shadowRoot.querySelector('[data-board]').getBoundingClientRect(); return [r.left, innerWidth - r.right] })()")
             self.assertLessEqual(max(box), 64, size)
 
     def test_one_part_in_all_looks_and_the_way_back(self):
@@ -253,7 +275,7 @@ class Browser(Site):
             self.assertFalse(page.locator("#grid").is_visible())
             self.assertIn("part=slider", page.url)
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), size[0])
-            self.assertFalse(page.locator("#instruments").is_visible())
+            self.assertEqual(page.locator(".group:visible, .played:visible, #jumps:visible").count(), 0)
             page.click('#compare-list .name[value="scifi"]')
             page.wait_for_selector('#themes [value="scifi"][aria-checked="true"]')
             self.assertTrue(page.locator("#grid").is_visible())
@@ -378,9 +400,9 @@ class Browser(Site):
 
     def test_a_name_that_is_pressed_before_its_file_is_here_opens_when_it_comes(self):
         page = self.open()
-        held = []   # of a part in the first row: with armory at the top the second row ends at the bar, and a click there scrolls the page first
+        held = []   # of the first part: what is under it ends at the bar, and a click there scrolls the page first
         page.route("**/played.js", lambda r: r.abort() if not held.append(r) and len(held) == 1 else None)
-        name, view = page.locator('.cap[slot="choice"] .name'), page.locator("#compare")
+        name, view = page.locator('.cap[slot="button"] .name'), page.locator("#compare")
         before = name.bounding_box()
         name.click()   # the file does not come: the next press asks again
         page.wait_for_function("() => ![...document.scripts].some(s => s.src.endsWith('played.js'))")
@@ -389,9 +411,9 @@ class Browser(Site):
         self.assertEqual((len(held), view.is_visible(), name.bounding_box()), (2, False, before))
         held[1].continue_()
         view.wait_for()
-        self.assertEqual(page.inner_text("#compare-name"), "Choice")
+        self.assertEqual(page.inner_text("#compare-name"), "Button")
         page.click("#compare-close")
-        self.assertEqual((page.evaluate("document.activeElement.value"), name.bounding_box()), ("choice", before))
+        self.assertEqual((page.evaluate("document.activeElement.value"), name.bounding_box()), ("button", before))
         self.assertEqual(self.errors, [])
 
     def test_a_look_that_throws_by_chance_has_its_seed_in_the_place_of_the_title(self):
@@ -421,13 +443,108 @@ class Browser(Site):
             self.assertGreaterEqual(box["y"], 0)
             self.assertLessEqual(box["y"] + box["height"], size[1])
 
+    def test_each_group_has_its_parts_at_each_width_and_a_link_to_it(self):
+        words = [(g, name, sorted([*tiles, *played])) for g, name, tiles, played in switchboard.kit().standing(self.board)]
+        where = """() => { const box = e => e.getBoundingClientRect(), names = [...document.querySelectorAll('.group')], out = names.map(n => [n.id.slice(6), n.innerText.split('\\n')[0], []]);
+            const tops = names.map(n => box(n).top), put = (cell, tile) => { const b = box(tile); if (b.width > 100 && b.height > 90) out[tops.findLastIndex(t => t <= b.top)][2].push(cell); };
+            for (const i of document.getElementById('grid').shadowRoot.querySelectorAll('[data-item]')) put(i.dataset.item, i);
+            for (const p of document.querySelectorAll('.played')) for (const s of p.shadowRoot.querySelectorAll('slot')) put(s.name, s.parentElement);
+            return out.map(([g, name, parts]) => [g, name, parts.sort()]); }"""
+        for size in WIDTHS:
+            page = self.open(size=size)
+            page.keyboard.press("Shift")   # what the board puts in comes with the first thing that a person does
+            page.wait_for_function("n => [...document.querySelectorAll('.played')].flatMap(p => [...p.shadowRoot?.querySelectorAll('slot') ?? []]).length === n", arg=len(self.board.played))
+            page.locator(".played").first.scroll_into_view_if_needed()
+            page.wait_for_function("() => !document.querySelector('.played[hidden]')")
+            page.evaluate("scrollTo(0, 0)")
+            self.assertEqual([tuple(x) for x in page.evaluate(where)], words, size)   # where a person sees them: under the name of the group, and over the next one
+            for g, name, _ in words:
+                page.evaluate("scrollTo(0, 0)")
+                page.click(f'#jumps a[href="#group-{g}"]')
+                page.wait_for_timeout(60)
+                at = page.evaluate("g => { const h = document.querySelector(`#group-${g} h2`), b = h.getBoundingClientRect(); return [document.elementFromPoint(b.x + 5, b.y + b.height / 2) === h, b.y] }", g)
+                self.assertTrue(at[0] and at[1] < 200, (size, name, at))
+            self.assertEqual(self.errors, [])
+
+    def test_the_name_of_a_group_stays_while_its_parts_go_by_in_each_look(self):
+        top = "g => { const h = document.querySelector(`#group-${g} h2`), b = h.getBoundingClientRect(); return [Math.round(b.y), document.elementFromPoint(b.x + 5, b.y + b.height / 2) === h] }"
+        for size in ((390, 844), (1280, 800)):
+            page = self.open(size=size)
+            for name in (self.looks[0], *self.looks[1:], self.looks[0]):   # and in the first one again: the board has taken the linked style sheet away then
+                self.look(page, name)
+                for tile, group in (("slider", "inputs"), ("tabs", "navigation")):
+                    page.evaluate("t => document.getElementById('grid').shadowRoot.querySelector(`[data-item=\"${t}\"]`).scrollIntoView({ block: 'end' })", tile)
+                    y, seen = page.evaluate(top, group)
+                    self.assertTrue(seen, (size, name, group))
+                    if group == "inputs":   # its name is more than a screen over the slider: it is where it stays
+                        self.assertLess(y, 200, (size, name))
+
+    def test_the_tiles_work_with_a_finger_a_mouse_and_keys(self):
+        """One control of each native part, on the board and on the page of one look: what a tap changes, and then what a key changes."""
+        root = "document.getElementById('grid').shadowRoot"
+        does = {   # tile: (what is tapped, the key, what one reads)
+            "button": ('[aria-pressed]', "Enter", "e.ariaPressed"), "choice": ('[data-el="item"]:not([aria-checked="true"], [aria-pressed="true"])', "ArrowRight", "[...c.querySelectorAll('[data-el=item]')].map(i => i.ariaChecked + i.ariaPressed).join()"),
+            "switch": ('[role="switch"], input', "Space", "e.checked + e.ariaChecked"), "slider": ("input", "ArrowRight", "e.value"), "checkbox": ("input", "Space", "e.checked"),
+            "radio": ("input:not(:checked)", "ArrowDown", "[...c.querySelectorAll('input')].map(i => i.checked).join()"), "tabs": ('[value="week"]', "ArrowLeft", "c.querySelector('[aria-selected=true]').value"),
+            "field": ("input", "8", "e.value + (c.getRootNode().activeElement === e)"), "text-field": ("input", "a", "e.value + (c.getRootNode().activeElement === e)"), "typed-fields": ("textarea", "a", "e.value + (c.getRootNode().activeElement === e)"),
+            "search": ("input", "a", "e.value + (c.getRootNode().activeElement === e)"), "disclosure": ("summary, button", "Enter", "c.innerHTML + !!c.querySelector('details[open]')"),
+            "sheet": ("[data-opens]", "Enter", "c.querySelector('dialog').open"),
+        }
+        self.assertLessEqual(set(does), {*self.board.bare, *self.board.form})
+        for size, touch in (((390, 844), True), ((1280, 800), False)):
+            for address in ("site/systems/", f"site/systems/{self.looks[1]}/"):
+                page = self.open(address, size=size, ready="/systems/" == address[4:], has_touch=touch)
+                page.wait_for_function("() => !document.querySelector('[data-first]')")
+                for tile, (what, key, said) in does.items():
+                    one = page.locator(f'#grid [data-cell="{tile}"]').locator(what).first
+                    handle = one.element_handle()
+                    read = lambda: handle.evaluate(f"e => {{ const c = e.closest('[data-cell]'); return String({said}) }}")
+                    handle.evaluate("e => e.scrollIntoView({ block: 'center' })")
+                    was = read()
+                    handle.tap() if touch else handle.click()
+                    page.wait_for_timeout(600 if touch and "activeElement" in said else 60)   # Chromium drops a letter that comes under half a second after two taps on two fields, on the page before the groups too
+                    tapped = read()
+                    self.assertNotEqual(tapped, was, (size, address, tile, "a tap"))
+                    if tile == "sheet":
+                        page.keyboard.press("Escape")
+                        page.wait_for_function(f"() => !{root}.querySelector('dialog').open")
+                        tapped = read()
+                    handle.focus()
+                    page.keyboard.press(key)
+                    page.wait_for_timeout(60)
+                    self.assertNotEqual(read(), tapped, (size, address, tile, "a key"))
+                    if tile == "sheet":
+                        page.keyboard.press("Escape")
+                self.assertEqual(self.errors, [])
+
+    def test_a_finger_and_the_focus_reach_a_control_of_every_part(self):
+        cell = "c => [...document.querySelectorAll('.played')].flatMap(p => [...p.shadowRoot.querySelectorAll('div')]).map(d => d.shadowRoot).concat(document.getElementById('grid').shadowRoot).map(r => r?.querySelector(`[data-cell=\"${c}\"]`)).find(Boolean)"
+        reach = f"""c => {{ const cell = ({cell})(c); cell.scrollIntoView({{ block: 'center' }});
+            const all = [...cell.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')].filter(e => !e.disabled && e.checkVisibility()), deep = (x, y) => {{ let e = document.elementFromPoint(x, y); while (e?.shadowRoot && e.shadowRoot.elementFromPoint(x, y) !== e && e.shadowRoot.elementFromPoint(x, y)) e = e.shadowRoot.elementFromPoint(x, y); return e; }};
+            if (!all.length) return ['no control'];
+            return [all.some(e => {{ const b = e.getBoundingClientRect(); return cell.contains(deep(b.x + b.width / 2, b.y + b.height / 2)); }}) ? '' : 'covered', all.some(e => {{ e.focus({{ preventScroll: true }}); return cell.getRootNode().activeElement === e; }}) ? '' : 'no focus'].filter(Boolean); }}"""
+        still = {"alert", "card", "row", "strip"}   # they show, and nobody can press them (a tap on the tile of the strip lets its clock go)
+        for size, touch in (((390, 844), True), ((1440, 900), False)):
+            page = self.open(size=size, has_touch=touch)
+            page.keyboard.press("Shift")
+            page.locator(".played").first.scroll_into_view_if_needed()
+            page.wait_for_function("n => [...document.querySelectorAll('.played')].flatMap(p => [...p.shadowRoot?.querySelectorAll('slot') ?? []]).filter(s => s.parentElement.style.display === 'grid').length === n", arg=len(self.board.played))
+            found = {}
+            for name in (*self.board.bare, *self.board.form, *self.board.played):
+                page.evaluate(f"c => ({cell})(c).scrollIntoView({{ block: 'center' }})", name)
+                page.wait_for_timeout(50)   # a tile gets its look when it is near
+                if faults := page.evaluate(reach, name):
+                    found[name] = faults
+            self.assertEqual(found, {n: ["no control"] for n in still}, size)
+            self.assertEqual(self.errors, [])
+
     # what takes the finger on the whole tile: a surface to play on, or a list that scrolls in its tile
     WHOLE = ("thread", "task-cards", "facets", "ladder", "glossary", "picture-dictionary", "language", "trail-reader", "find-all", "line-in-place", "work-steps")
-    SOUND = "#instruments > header > #sound"   # the film has a switch with the same id, in a shadow root of its own
-    # the instruments: each has a shadow root of its own, in that of #played
-    PART = "c => [...document.getElementById('played').shadowRoot.querySelectorAll('div')].map(d => d.shadowRoot?.querySelector(`[data-cell=\"${c}\"]`)).find(Boolean)"
+    SOUND = "#group-music > .sound"
+    # what the board's script puts in: each part has a shadow root of its own, in that of the .played of its group
+    PART = "c => [...document.querySelectorAll('.played')].flatMap(p => [...p.shadowRoot.querySelectorAll('div')]).map(d => d.shadowRoot?.querySelector(`[data-cell=\"${c}\"]`)).find(Boolean)"
 
-    def test_the_group_of_the_instruments_keeps_its_place_until_its_drawings_are_here(self):
+    def test_the_parts_that_the_board_puts_in_have_their_place_until_their_drawings_are_here(self):
         for size in WIDTHS:
             page = self.open(size=size, ready=False)
             page.goto("about:blank")
@@ -435,12 +552,12 @@ class Browser(Site):
             page.route("**/esc/look.json", lambda r: held.append(r))
             page.goto(self.base + "site/systems/")
             page.wait_for_timeout(300)
-            box = "(() => { const b = document.getElementById('instruments').getBoundingClientRect(); return [b.y, b.height].map(Math.round) })()"
+            box = "[...document.querySelectorAll('.group, .played')].map(e => { const b = e.getBoundingClientRect(); return [b.y, b.height].map(Math.round) })"
             before = page.evaluate(box)
             for r in held:
                 r.continue_()
-            page.evaluate("document.getElementById('played').scrollIntoView()")
-            page.wait_for_function("n => [...document.getElementById('played').shadowRoot?.querySelectorAll('slot') ?? []].filter(s => s.parentElement.style.display === 'grid').length === n", arg=len(self.board.played))
+            page.evaluate("document.querySelector('.played').scrollIntoView()")
+            page.wait_for_function("n => [...document.querySelectorAll('.played')].flatMap(p => [...p.shadowRoot?.querySelectorAll('slot') ?? []]).filter(s => s.parentElement.style.display === 'grid').length === n", arg=len(self.board.played))
             page.evaluate("scrollTo(0, 0)")
             self.assertEqual(page.evaluate(box), before, size)
 
@@ -449,15 +566,15 @@ class Browser(Site):
         for size, touch in (((390, 844), True), ((1440, 900), False)):
             page = self.open(size=size, has_touch=touch)
             page.evaluate("() => { window.made = 0; const Real = AudioContext; window.AudioContext = class extends Real { constructor(o) { super(o); made++; } } }")
-            page.locator("#instruments").scroll_into_view_if_needed()
-            field = page.locator('#played [data-cell="handpan"] [data-el="field"]').nth(4)
+            page.locator(".played").first.scroll_into_view_if_needed()
+            field = page.locator('.played [data-cell="handpan"] [data-el="field"]').nth(4)
             field.tap() if touch else field.click()
             self.assertIsNotNone(field.get_attribute("data-hit"))
             page.keyboard.press("5")   # it plays the fifth field, and the look stays
             page.wait_for_timeout(200)
             self.assertEqual(page.get_attribute(f'#themes [value="{self.looks[0]}"]', "aria-checked"), "true")
             for cell, el, key in (("touch-pad", "x", "ArrowRight"), ("harmony-pad", "x", "ArrowRight"), ("dial", "input", "ArrowUp"), ("number-drag", "input", "ArrowUp"), ("fader", "input", "ArrowUp")):
-                box = page.locator(f'#played [data-cell="{cell}"] [data-el="surface"]')
+                box = page.locator(f'.played [data-cell="{cell}"] [data-el="surface"]')
                 box.evaluate("e => e.scrollIntoView({ block: 'center' })")
                 at = box.bounding_box()
                 was = page.evaluate(value, [cell, el])
@@ -468,11 +585,11 @@ class Browser(Site):
                 page.mouse.up()
                 moved = page.evaluate(value, [cell, el])
                 self.assertNotEqual(moved, was, cell)
-                page.locator(f'#played [data-cell="{cell}"] [data-el="{el}"]').focus()
+                page.locator(f'.played [data-cell="{cell}"] [data-el="{el}"]').focus()
                 page.keyboard.press(key)
                 self.assertNotEqual(page.evaluate(value, [cell, el]), moved, cell)
             for cell, el, state in (("step-grid", "step", "aria-pressed"), ("queued-switch", "switch", None), ("radar", "mark", "aria-pressed"), ("thread", "turn", None)):   # and those that a tap plays
-                one, said = page.locator(f'#played [data-cell="{cell}"] [data-el="{el}"]').nth(0 if el == "turn" else 1), page.locator(f'#played [data-cell="{cell}"]')
+                one, said = page.locator(f'.played [data-cell="{cell}"] [data-el="{el}"]').nth(0 if el == "turn" else 1), page.locator(f'.played [data-cell="{cell}"]')
                 one.evaluate("e => e.scrollIntoView({ block: 'center' })")
                 read = lambda: one.get_attribute(state) if state else said.inner_text()
                 was = read()
@@ -481,7 +598,11 @@ class Browser(Site):
                 page.wait_for_timeout(100)
                 self.assertNotEqual(read(), was, cell)
             self.assertEqual(page.evaluate("made"), 0)
-            self.assertLess(page.locator(self.SOUND).bounding_box()["y"], 260)   # in reach at the last tile too
+            for group, last in (("inputs", "queued-switch"), ("music", "harmony-pad")):   # in reach at the last tile of its group too, and not behind the bars
+                page.locator(f'.played [data-cell="{last}"]').evaluate("e => e.scrollIntoView({ block: 'end' })")
+                sound = page.locator(f"#group-{group} > .sound")
+                self.assertLess(sound.bounding_box()["y"], 260, group)
+                self.assertTrue(sound.evaluate("e => { const b = e.getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === e }"), group)
             page.click(self.SOUND)
             self.assertEqual([page.evaluate("made"), page.get_attribute(self.SOUND, "aria-pressed")], [1, "true"])
             self.assertEqual(self.errors, [])
@@ -505,9 +626,9 @@ class Browser(Site):
                 page.wait_for_timeout(16)
             page.wait_for_timeout(150)
             return page.evaluate("scrollY") - before
-        page.locator("#instruments").scroll_into_view_if_needed()   # the tiles come with played.js, when somebody does something
+        page.locator(".played").first.scroll_into_view_if_needed()   # the tiles come with played.js, when somebody does something
         for cell in self.board.played:
-            part = page.locator(f'#played [data-cell="{cell}"]')
+            part = page.locator(f'.played [data-cell="{cell}"]')
             centre(part)
             tile = part.bounding_box()
             # the edge of the tile. Those of WHOLE take the finger on the whole tile (docs/plans/docs-pin-2/toolkit.md): there it is the margin of the page
@@ -525,19 +646,21 @@ class Browser(Site):
     def test_one_instrument_in_all_looks_has_the_sound_beside_the_way_back(self):
         for size in ((390, 844), (768, 1024), (1440, 900)):
             page = self.open(size=size)
-            self.assertIsNotNone(page.get_attribute("#played", "data-held"))   # under the fold it is not painted until a person does something
+            self.assertIsNotNone(page.get_attribute(".played", "data-held"))   # under the fold it is not painted until a person does something
             page.keyboard.press("Shift")
-            self.assertIsNone(page.get_attribute("#played", "data-held"))
+            self.assertIsNone(page.get_attribute(".played", "data-held"))
             page.click('.played-cap[slot="handpan"] .name')
             page.wait_for_function("n => [...document.querySelectorAll('#compare-list .one')].filter(o => o.shadowRoot?.querySelector('[data-part=handpan]')).length === n", arg=len(self.looks))
             page.evaluate("scrollTo(0, 900)")
             page.wait_for_timeout(100)
-            sound, back = page.locator(self.SOUND).bounding_box(), page.locator("#compare-close").bounding_box()
+            beside = "#compare .sound"
+            sound, back = page.locator(beside).bounding_box(), page.locator("#compare-close").bounding_box()
             self.assertEqual(round(sound["y"]), round(back["y"]), size)
             self.assertGreaterEqual(sound["x"], back["x"] + back["width"])
-            page.click(self.SOUND)
+            page.click(beside)
+            self.assertEqual(page.eval_on_selector_all(".sound", "all => all.map(b => b.ariaPressed)"), ["true"] * 3)   # one sound for the page
             page.click("#compare-close")
-            self.assertTrue(page.locator("#played").is_visible())
+            self.assertTrue(page.locator(".played").first.is_visible())
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), size[0])
             self.assertEqual(self.errors, [])
 
@@ -564,7 +687,7 @@ class Browser(Site):
             box = page.locator(f'#grid [data-item="{part}"]').bounding_box()
             self.assertGreater(min(box["width"], box["height"]), 100)
         self.assertEqual(page.locator("#grid .cap noscript b").count(), 2)
-        self.assertFalse(page.locator("#instruments").is_visible())   # with no script nothing plays
+        self.assertEqual(page.locator(".played:visible, .sound:visible, #group-music:visible, #jumps a[href='#group-music']:visible").count(), 0)   # with no script nothing plays
         page.click(f'a.switch[href="{self.looks[1]}/"]')
         page.wait_for_url(f"**/systems/{self.looks[1]}/")
         self.assertTrue(page.locator("#grid [data-el=button]").first.is_visible())
@@ -573,7 +696,7 @@ class Browser(Site):
     def test_nothing_fades_in_with_the_page_of_a_look_and_a_panel_that_a_person_opens_does(self):
         for name in self.looks:
             page = self.open(f"site/systems/{name}/", ready=False)
-            faded = "['grid', 'form'].flatMap(id => document.getElementById(id).shadowRoot.getAnimations()).filter(a => a.transitionProperty === 'opacity').length"
+            faded = "document.getElementById('grid').shadowRoot.getAnimations().filter(a => a.transitionProperty === 'opacity').length"
             self.assertEqual(page.evaluate(faded), 0, name)
             page.wait_for_function("() => !document.querySelector('[data-first]')")
             page.wait_for_timeout(60)

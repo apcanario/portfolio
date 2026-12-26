@@ -2,6 +2,7 @@
 
 ## 2026-12-26 · Row PF-28: /systems/ shows the parts in the eight groups of the library (branch `sprint/PF-28`)
 
+- PF-28 · 2026-12-26 · 18:54 to 19:55 UTC · 61 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: Pedro, 25 December 2026: the showcase "bundles a lot of things into the instruments category"; group the parts by industry standards. The research and the groups are the library's; this row draws them (item 123).
 - Built: `/systems/` and the page of each look draw the parts with `groups()` of the pin. The pin did not change: `29442da` has it. "Instruments" and "Form" are gone as groups. A line of links leads to each group (`jumps()` of the pin).
@@ -20,6 +21,7 @@
 
 ## 2026-12-26 · Row PF-21: the rows that waited for Pedro's look are closed (branch `sprint/PF-21`)
 
+- PF-21 · 2026-12-26 · 18:49 to 18:52 UTC · 3 min.
 - Models: one Claude worker of the pipeline, unattended; no fresh reviewer.
 - Records only: no page, text or code of the site changed.
 - Closed, 23 rows, each with its reason in its file: 002, 003, 004, 006 to 011, 013, 016, 017, 018, 020 to 023, 028, 031, 042, 044, 045, 046. The reason is an answer of 25 December 2026, his yes to the built home of the same day, or a later change that replaced what the row asked about.
@@ -30,6 +32,7 @@
 
 ## 2026-12-26 · Rows PF-8 and PF-9: no count of the projects on /method/, and the size of the library on /stack/ (branch `sprint/PF-8`)
 
+- PF-8, PF-9 · 2026-12-26 · 17:36 to 17:44 UTC · 8 min.
 - Models: one Claude worker of the pipeline, unattended; no fresh reviewer.
 - PF-8 (item 109), `/method/`, "One library, many looks.", Before: "Eight of nine projects built their own buttons, each from zero." is now "Most projects built their own buttons, each from zero."
 - Found: the item says two places. That is a note of 23 December about the page before row 113 built it again; every built page was searched, and this sentence was the only one on `/method/` with a total. Left: "in the first", "the fifth or sixth", "the eighth" in the second part, which are an order and no total, in a sentence that Pedro approved word for word. "13 project case studies" on the home is his order and stays.

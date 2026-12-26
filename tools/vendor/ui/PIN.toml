@@ -4,7 +4,7 @@
 # To update (a new part or a new look): change `commit`, run `python3 tools/fetch.py --ui`, and commit what it wrote.
 # It copies the files of `take` and writes the sums below.
 repo = "apcanario/toolkit"
-commit = "223aafa2ce618a5dc22effb2196c353cb15fd614"
+commit = "29442dacda7034709a53872c3c536905cb96f76d"
 take = ["LICENSE", "ui/lib/*", "ui/fronts/*", "ui/concepts/*", "ui/gallery/board*", "ui/gallery/frame.css", "ui/docs/*", "engines/*", "CHANGELOG.md",
   # what the documentation of Armory and its page "Make your kit" are made from (tools/library.py, product())
   "ui/make/*", "ui/product/*", "ui/take.py", "ui/files.py", "ui/guide-known.json", "ui/front-check*", "tokens/*", "design/md/*", "package.json", "package-lock.json"]
@@ -2389,13 +2389,13 @@ cde71b78757301dd2d16efacf2290b9362041ba92fe2d830d57c7405e834f550  make/page.html
 f17053c297e6b7c81917c40d53c24abc22d8b0c9da2310d7b153869e42886a27  package-lock.json
 13f76dcf0a76ca1e34ae01e7f36f50b3a6d93cbec68ed542651ba4484fd1629c  package.json
 a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9  product/Apache-2.0.txt
-2e17d7186beffa5b212970dd6e7ed956b15835c9883e2408125012441c3f2cb6  product/BACKLOG.md
-660bb55e06e19590d8b3fc4a7748a190e35867c6ea16e6e27ffa06a93c270a94  product/CHANGELOG.md
+ebd5f8ab3f87562688ce9e028206a996e9a05e7b3b2094b2f4251103a28ad4e5  product/BACKLOG.md
+b8b56a7b121860a8e6fd107c1ac7c1892910c132fab63aab4859d81e6cfabf76  product/CHANGELOG.md
 bc47da504ab6616e8d76cc9f0edf590241151ea36fa1f9d1b78e1e46a2540159  product/CONTRIBUTING.md
 b55fcd9fa1aa57a608d17ead6d7966e3ee9891e05c97b78d0d9bdd0da2b33581  product/NOTICE.md
 58e08182dbff3a9b091e307b1eb22408b6c83ba9634c32a4bc67bfeac6dab9fc  product/README.md
 46bb7ba6a1caafa59a508d86db47204446fee1e92d5438d3c59005d4f2feeeb7  product/SUPPORT.md
-1f930dd1f133c1f97a94fe3acb8db34372cf4c01ffdb2b3ff4ca72f9494121e9  product/VERSION
+d915cc95d6ca8f47ae297713ed46d4e5c5d99ddd29fc3c61e263bdf305f2b5b0  product/VERSION
 d8ac38c71c5e22e45a0b254d364a5066f6f86b54e39aaa7da3e3b3dda1391b71  product/VERSIONS.md
 58e35af1bb8ec8015b3ee48140b169d6c9e3585cd95d861a1417cf2a66adfc6c  product/build.py
 dae7f8aa025346cfa3f7bc6ef81e1679be1c8c4ba8994f3a44b178956afd15cb  product/looks.json

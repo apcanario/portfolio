@@ -280,7 +280,7 @@ name = "armory"
 line = "My design system, one set of parts in lots of different looks, free for anyone to use."
 repo = "https://github.com/apcanario/armory"
 releases = "https://github.com/apcanario/armory/releases"
-version = "0.2.0"
+version = "0.3.0"
 apps = ["suite", "groovebox", "rstr", "rdr", "esc", "ram", "academy", "wado-ryu"]   # the cases whose project takes parts from armory (the lock file of the parts is in its repo): each says so, with a link
 
 # The Suite text (row W1): on /work/ under its five apps (row HOME-HUB); in the other layouts of the home a band. Without the table the apps stand there with no text. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;

@@ -11,7 +11,7 @@
 - The fresh reader: eleven findings to repair and some of taste. Repaired: a sentence that read as if the process was his first one, the opening of the post that said six apps where five were in, a request told as a result, the credit for the strip, two hooks that he would not write. Kept, because the sources outside its folder show it: the 289 pull requests, the first four handpans that he played, scenes that last about four and a half minutes.
 - Rejected: a case folder for vdo tonight (one more first-person text that he has not seen); a feed (the site has no pattern for one); a number for the blog on the home.
 - Left out: that the suite was not tried on a phone (his rule on what a page never says); it is in the pull request.
-- Tests changed, each said here: the bar and the chapters of the home have one entry more; the test of a wrong word in `nav` uses another word, for "blog" is one now. New: `tests/test_blog.py`.
+- Tests changed, each said here: the bar and the chapters of the home have one entry more; the test of a wrong word in `nav` uses another word, for "blog" is one now; the order of the home is asked of what has a place there, not of an old address; eight small tiles are four and four at 1280 and at 1440 px, so the test asks for the rule and not for more in a row; the ways into `/systems/` leave the posts out, for their text may link anything. New: `tests/test_blog.py`.
 
 ## 2026-12-25 · Row PF-10: the mail address, and the documentation of Armory ready to go public (branch `restructure/PF-10`)
 

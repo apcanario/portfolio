@@ -376,6 +376,7 @@ UI = (
     "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To maintain",   # row STACK: a stage and its tools on /stack/
     "Documentation", "Code",   # row PF-10: the ways to the library in its band on /systems/
     "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
+    "Blog", "Posts",   # row PF-BLOG: /blog/, and the head of its list
     "Process",   # row HUB: /process/, the bar's word for Method, Stack and Systems
     "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
 )
@@ -1986,7 +1987,7 @@ def blog_page(site, projects, blog):
     rows = "".join(f'<li class="project follow {cls}" id="post-{esc(x["id"])}"><a href="{esc(x["id"])}/"><span class="kind">{day(x["date"])}</span>'
                    f'<h3>{esc(x["title"])}</h3><p class="line">{inline(x["summary"])}</p></a></li>' for x, cls in zip(posts, tile_classes(len(posts))))
     body = (f'<section class="band hero page-head"><h1 class="display">{esc(blog["title"])}</h1></section>\n'
-            f'<section class="band group" id="posts"><ul class="projects small">{rows}</ul></section>')
+            f'<section class="band group" id="posts"><h2>Posts</h2><ul class="projects small">{rows}</ul></section>')
     return page(site, f'{blog["title"]} · {site.get("title", "")}', blog["summary"], "../", body, path="blog/", share=site_share(site, projects))
 
 

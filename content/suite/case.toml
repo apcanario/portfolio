@@ -6,7 +6,7 @@ name = "suite"
 kind = "Creativity"
 accent = "violet"
 line = "A fully free digital creativity suite, with my apps for fonts, posters, video and music inside one wrapper."
-why = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together so they look the same within the same wrapper."
+why = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper."
 summary = "Six creative apps in one wrapper: a font goes into a poster, and the poster becomes a film that moves to the sound."
 status = "live"
 started = 2026-12-25
@@ -31,7 +31,7 @@ source = "apcanario/suite, docs/MVP.md: \"One wrapper, one look, one strip under
 
 [[stats]]
 value = "5 h 28 min"
-label = "from an empty repo to five apps in one wrapper"
+label = "from an empty repo to five apps"
 source = "apcanario/suite, commits aa1be18 (25 Dec 2026, 12:43 UTC) and cbed540 (18:11 UTC)"
 
 [[stats]]
@@ -41,23 +41,23 @@ source = "apcanario/suite, docs/MVP.md: \"The chain, with no file moved by hand:
 
 [[stats]]
 value = "0"
-label = "accounts needed, and it's free"
+label = "accounts, and it's free"
 source = "apcanario/suite, docs/MVP.md: \"No account, no server, no network after the first load.\"; Pedro, 24 Dec 2026: \"A fully free digital creativity suite\""
 
 [[decisions]]
 title = "The apps stay as they are."
 key = true
-text = "The suite doesn't replace anything. It's a test outside of my apps, with a mirror version of each one, and they can still exist on their own. The suite needs to load the latest version of each one, so I asked for a system that keeps them in sync."
+text = "This is not a replacement. It's a test outside of my apps, and they can still exist on their own. The suite needs to load the latest version of each one, so I asked for a system that keeps them in sync."
 
 [[decisions]]
 title = "One huge strip."
 key = true
-text = "In the simple mode you slide to the option you want, and the strip at the bottom is one huge slider that you swipe. It's what makes it fun to use. In the advanced mode you get all of the options, and they open in panels."
+text = "In the simple mode you slide to an option and swipe on the strip, which is one huge slider. It's what makes it fun to use. The advanced mode has all of the options, and they open in panels."
 
 [[decisions]]
 title = "Think flat dark mode Braun."
 key = true
-text = "I first asked for brutalist Swiss design with no rounded corners, and then I said to keep it mostly as it was, just make it rectangular. The strip has big simple white numbers, with a little coloured pinpoint above the one that's selected."
+text = "I first said brutalist Swiss design, with no rounded corners, and then to keep it mostly as is and just make it rectangular. The strip has big simple white numbers, with a little coloured pinpoint above the selected one."
 
 [[decisions]]
 title = "The rings keep their toggle."

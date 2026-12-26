@@ -235,9 +235,9 @@ ledger = ["a06b457688192172", "8502e7caf77583e7", "635a72688e4e95e4", "664344bf3
 [[unit]]
 project = "suite"
 call = "The apps stay as they are."
-situation = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together so they look the same within the same wrapper."
+situation = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper."
 situation_from = "why"
-decision = "The suite doesn't replace anything. It's a test outside of my apps, with a mirror version of each one, and they can still exist on their own. The suite needs to load the latest version of each one, so I asked for a system that keeps them in sync."
+decision = "This is not a replacement. It's a test outside of my apps, and they can still exist on their own. The suite needs to load the latest version of each one, so I asked for a system that keeps them in sync."
 decision_from = "decisions[0].text"
 result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
 result_from = "outcome.result"
@@ -246,9 +246,9 @@ ledger = ["61af8c6910690e76", "10d4deec87050c2a", "19817a8e3278dbf4", "6fbeb90e0
 [[unit]]
 project = "suite"
 call = "One huge strip."
-situation = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together so they look the same within the same wrapper."
+situation = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper."
 situation_from = "why"
-decision = "In the simple mode you slide to the option you want, and the strip at the bottom is one huge slider that you swipe. It's what makes it fun to use. In the advanced mode you get all of the options, and they open in panels."
+decision = "In the simple mode you slide to an option and swipe on the strip, which is one huge slider. It's what makes it fun to use. The advanced mode has all of the options, and they open in panels."
 decision_from = "decisions[1].text"
 result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
 result_from = "outcome.result"
@@ -257,10 +257,10 @@ ledger = ["993699e54ae5d175", "b702380c84eafef8", "2657c232edc8d959", "a4ecae7c5
 [[unit]]
 project = "suite"
 call = "Think flat dark mode Braun."
-situation = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together so they look the same within the same wrapper."
+situation = "My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper."
 situation_from = "why"
-decision = "I first asked for brutalist Swiss design with no rounded corners, and then I said to keep it mostly as it was, just make it rectangular. The strip has big simple white numbers, with a little coloured pinpoint above the one that's selected."
+decision = "I first said brutalist Swiss design, with no rounded corners, and then to keep it mostly as is and just make it rectangular. The strip has big simple white numbers, with a little coloured pinpoint above the selected one."
 decision_from = "decisions[2].text"
 result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
 result_from = "outcome.result"
-ledger = ["c91b18d23cf511b4", "2442f2886140f3d8", "b702380c84eafef8", "993699e54ae5d175", "a4ecae7c5cd7a5a3"]
+ledger = ["c91b18d23cf511b4", "2442f2886140f3d8", "b702380c84eafef8", "993699e54ae5d175"]

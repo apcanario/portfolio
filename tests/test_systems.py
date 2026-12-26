@@ -94,8 +94,8 @@ class Pages(unittest.TestCase):
 
     def test_the_ways_in(self):
         linking = [str(p.relative_to(self.out)) for p in self.out.rglob("*.html")
-                   if "systems" not in p.relative_to(self.out).parts and "systems/" in p.read_text(encoding="utf-8")]
-        self.assertEqual(sorted(linking), ["about/index.html", "index.html", "method/index.html", "process/index.html", "stack/index.html"])   # row 113: /method/ ends on the way to Systems; row STACK: /stack/ too; row HUB: /process/ and the band of the home
+                   if not {"systems", "blog"} & set(p.relative_to(self.out).parts) and "systems/" in p.read_text(encoding="utf-8")]
+        self.assertEqual(sorted(linking), ["about/index.html", "index.html", "method/index.html", "process/index.html", "stack/index.html"])   # the text of a post may link anything; row 113: /method/ ends on the way to Systems; row STACK: /stack/ too; row HUB: /process/ and the band of the home
 
     def test_the_built_site_passes_the_denylist(self):
         self.assertEqual(check.check_site(self.out).errors(), [])

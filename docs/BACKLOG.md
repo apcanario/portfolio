@@ -169,6 +169,18 @@ Open for him:
 - The text under "Suite" on `/work/` (his, 20 December 2026) names five apps as one creative suite. The app suite has six others: rlx is not in it, fnt and vdo are.
 - fnt is live and is in the suite, and has no tile on `/work/`.
 
+#### For Pedro
+Device: phone
+App: Chrome, then the Claude app
+Button: open each link, then send what is not your voice to a new chat on apcanario/portfolio
+Paste:
+```
+https://apcanario.github.io/portfolio/work/suite/deep/
+https://apcanario.github.io/portfolio/blog/three-days-in-december/
+```
+You see: the case study of the suite and the first post
+Minutes: 10
+
 ## Inbox
 
 ### 002-f2-theme-and-terrain · F2 Theme and terrain (blocked by 050-look-now-at-the-pages-this-bundle-does-not-rebui)

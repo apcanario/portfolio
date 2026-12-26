@@ -13,6 +13,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tomllib
 
 AT = {
     "toolkit": "ea899ada5eedfcd25eabf8a51f95ebad1b4e77c6", "esc": "34944952a486800b9df159db8bf2ea8862340749",
@@ -172,10 +173,12 @@ def main(src):
     size = sum(len(show("4rk4d3", f, raw=True)) for f in names)
     measured(f"rlx, every file that its service worker keeps for offline: {len(names)} files, {size} bytes, {round(size / 1000)} kB",
              "4rk4d3", "the sum of the files that FILES in sw.js names, not compressed")
-    lib = [f for f in git("toolkit", "ls-tree", "--name-only", AT["toolkit"], "ui/lib/").split() if f.endswith(".js")]
-    packed = len(gzip.compress(b"".join(show("toolkit", f, raw=True) for f in lib), 6, mtime=0))
-    measured(f"The library, all of its basic parts together: {len(lib)} files, {packed} bytes, {round(packed / 1000)} kB compressed",
-             "toolkit", "ui/lib/*.js in one gzip, level 6, without ui/lib/instruments")
+    # read at the pin of this site, not at AT: its copy in tools/vendor/ui/ is byte for byte that commit (row PF-9)
+    pin = tomllib.loads((here / "tools" / "vendor" / "ui" / "PIN.toml").read_text(encoding="utf-8"))["commit"]
+    lib = sorted((here / "tools" / "vendor" / "ui" / "lib").glob("*.js"))
+    packed = len(gzip.compress(b"".join(f.read_bytes() for f in lib), 6, mtime=0))
+    row(f"The library, all of its basic parts together: {len(lib)} files, {packed} bytes, {round(packed / 1000)} kB compressed",
+        "measured on toolkit", "ui/lib/*.js in one gzip, level 6, without ui/lib/instruments", pin, "Measured")
     measured("The check of grv on several machines: 412 s, which is 6 min 52 s, about 7 min", "groovebox", "412 / 60")
     guards = {repo: json.loads(show(repo, ".agent/guard.lock"))["toolkit"] for repo in AT if repo != "toolkit"}
     if len(set(guards.values())) != 1:

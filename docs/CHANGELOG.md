@@ -1,5 +1,18 @@
 # Portfolio: changelog
 
+## 2026-12-26 · Rows PF-8 and PF-9: no count of the projects on /method/, and the size of the library on /stack/ (branch `sprint/PF-8`)
+
+- Models: one Claude worker of the pipeline, unattended; no fresh reviewer.
+- PF-8 (item 109), `/method/`, "One library, many looks.", Before: "Eight of nine projects built their own buttons, each from zero." is now "Most projects built their own buttons, each from zero."
+- Found: the item says two places. That is a note of 23 December about the page before row 113 built it again; every built page was searched, and this sentence was the only one on `/method/` with a total. Left: "in the first", "the fifth or sixth", "the eighth" in the second part, which are an order and no total, in a sentence that Pedro approved word for word. "13 project case studies" on the home is his order and stays.
+- PF-9 (item 120), `/stack/`, armory, to maintain: "All of its basic parts are 8 kB, compressed into one file." is now "All of its basic parts are 28 kB, compressed into one file."
+- Measured as the old number was (`docs/plans/stack/ledger.py`): every `ui/lib/*.js` without the instruments, in one gzip, level 6. At the pin of this site, `29442da` (armory 0.3.0), it is 32 files and 28,023 bytes; it was 11 files and 7,982 bytes.
+- Rejected: about 10 kB, the number in item 120. It is the first 11 files alone, at an older pin; at this pin they are 9,008 bytes. The sentence says "all", and the library has 21 files more.
+- Changed: `ledger.py` reads this size from the copy in `tools/vendor/ui/`, at the pin, and not at its older commit of the toolkit. The one row of `content/stack/ledger.jsonl` was written with the same lines; the whole script was not run, because it needs a clone of each repo.
+- Not made again: `docs/plans/pf9/texts.txt` and `docs/plans/stack/page.html`, the records of what Pedro approved on 23 and 24 December. `docs/plans/pf9/texts.py` therefore misses the changed sentence.
+- Tests changed: none. Limits changed: none.
+- Not checked: the pins of the apps, which are in other repos.
+
 ## 2026-12-26 · Row PF-WORK: the suite is the hero of /work/, and the home counts the case studies (branch `restructure/PF-WORK`)
 
 - Models: one Claude worker of the restructure run, unattended; no fresh reviewer.

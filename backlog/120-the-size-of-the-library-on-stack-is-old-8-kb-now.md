@@ -2,7 +2,7 @@
 id: 120-the-size-of-the-library-on-stack-is-old-8-kb-now
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches: content/stack/
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: the line on /stack/ says the size at the pinned commit, and its ledger holds it
 claim:
+closed: 2026-12-26
 ---
 
 # The size of the library on /stack/ is old: 8 kB, now about 10

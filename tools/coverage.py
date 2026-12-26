@@ -749,8 +749,12 @@ SITE_NOT_SHOWN = {
     "site.toml home.method": "a switch: whether the home has the Method tiles",
     "site.toml home.chapters[].to": "an input: what a chapter of the home leads to (row HOME-HUB)",
     "site.toml home.chapters[].from": "an input: the case's number a chapter shows (row HOME-HUB)",
+    "site.toml home.chapters[].count": "an input: what a chapter counts, the case studies (row PF-WORK)",
     "site.toml work.group[].projects": "an input: which projects a group of /work/ holds (row HOME-HUB)",
     "site.toml work.group[].suite": "a switch: the group that takes its title and text from [suite] (row HOME-HUB)",
+    "site.toml work.group[].child.of": "an input: the project a thing is inside of on /work/ (row PF-WORK)",
+    "site.toml work.group[].child.shot": "an input: the picture of a thing inside a project's tile (row PF-WORK)",
+    "site.toml work.group[].live[].shot": "an input: the picture of a live thing's tile (row PF-WORK)",
     "site.toml home.pictures": "an input: which shot each large tile shows",
     "site.toml home.numbers[].from": "an input: the case's number the home shows",
     "site.toml switchboard.on": "a switch: /systems/ is the switchboard (row PF5)",
@@ -811,7 +815,7 @@ def site_rows(root=ROOT, site_dir=None):
         if path == "stance" and conf["layout"] != "today" or path.startswith("pace.") and not conf["pace"]:
             rows.append(("site.toml", path, "not shown", "its band is off (row PF4, [home])"))
             continue
-        if chapters and re.match(r"home\.(numbers|pictures)\b", path) or not chapters and path.startswith("home.chapters"):
+        if chapters and re.match(r"home\.numbers\b", path) or not chapters and path.startswith("home.chapters"):
             rows.append(("site.toml", path, "not shown", "an input of another layout of the home (row HOME-HUB)"))
             continue
         if path.startswith("library.") and field not in SITE_NOT_SHOWN:   # row PF-10
@@ -855,6 +859,8 @@ def site_rows(root=ROOT, site_dir=None):
             add("site.toml", path, text_on("", value), "home")
         elif re.fullmatch(r"work\.group\[\d+\]\.live\[\d+\]\.\w+", path):   # row PF-BLOG
             add("site.toml", path, value in pages["work/"].hrefs if path.endswith(".live") else text_on("work/", value), "work/ tile of a live thing")
+        elif re.fullmatch(r"work\.group\[\d+\]\.child\.\w+", path):   # row PF-WORK
+            add("site.toml", path, text_on("work/", value), "work/ what a project holds")
         elif re.fullmatch(r"work\.group\[\d+\]\.title", path):   # row HOME-HUB
             add("site.toml", path, text_on("work/", value), "work/ group head")
         elif path == "about.contact":

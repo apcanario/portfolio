@@ -813,12 +813,16 @@ def warn(text):
 
 def home_numbers(conf, projects, key="numbers"):
     """[(value, label)] of [home].numbers (or the one of a chapter, `key` its place in the messages): each row a `value` and a `label`, or `from = "<id> / stats[<n>]"`,
-    whose label is the case's own, so a stat that moves takes its words with it. A stat that is gone or does not fit is left out with a warning: a project's
+    whose label is the case's own, so a stat that moves takes its words with it. `count = "cases"` in the place of `value` is the number of case studies of the site (row PF-WORK). A stat that is gone or does not fit is left out with a warning: a project's
     own change must not stop the site."""
     by_id, out = {p["id"]: p for p in projects}, []
     for n, row in enumerate(conf["numbers"]):
         where, src = f"site.toml [home].{key}[{n}]", row.get("from")
         stat = row
+        if "count" in row:
+            if row["count"] != "cases" or set(row) != {"count", "label"}:
+                raise SystemExit(f"{where}: count is \"cases\", and stands with a label alone")
+            stat = {"value": str(sum(p["page"] for p in projects)), "label": row["label"]}
         if src:
             if len(row) > 1:
                 raise SystemExit(f"{where}: `from` stands alone; the number keeps the case's own label")
@@ -879,18 +883,18 @@ def tile_rows(n, most):
 TILE_STEPS = (("t", 3), ("d", 4), ("w", 7))   # the most tiles a row holds from 768, 1024 and 1440 px
 
 
-def tile_classes(n):
+def tile_classes(n, limit=9):
     """[classes] of n small tiles: `t3 d4 w7` is a tile in a row of three, of four and of seven at those widths;
-    `t-first` and `t-end` open and close its row there."""
+    `t-first` and `t-end` open and close its row there. `limit`: the most a row holds at any width."""
     per = [[f"{s}{k}" + (f" {s}-first" if i == 0 else "") + (f" {s}-end" if i == k - 1 else "")
-            for k in tile_rows(n, most) for i in range(k)]
+            for k in tile_rows(n, min(most, limit)) for i in range(k)]
            for s, most in TILE_STEPS]
     return [" ".join(c) for c in zip(*per)]
 
 
-def tile_shot(p, conf, viz=None):
+def tile_shot(p, conf, viz=None, root=""):
     """The picture of a lead tile, decoration beside the tile's own words: the file of shots/ that [home].pictures
-    names for the project, else its share shot, else the lead figure of a case with no shot (row PF9); "" without one."""
+    names for the project, else its share shot, else the lead figure of a case with no shot (row PF9); "" without one. `root`: the way from the page to the site's root."""
     src, want = share_shot(p), conf["pictures"].get(p["id"])
     if want and (p["dir"] / "shots" / str(want)).is_file():
         src = f"work/{p['id']}/shots/{want}"
@@ -901,7 +905,7 @@ def tile_shot(p, conf, viz=None):
         svg = check_diagrams(p, viz)[lead_figure(p)][1]
         svg = re.sub(r' role="img" aria-label="[^"]*"', "", SVG_SAID.sub("", svg))
         return f'<span class="shot drawn" aria-hidden="true">{svg}</span>'
-    return (f'<span class="shot"><img src="{esc(src)}" alt="" width="{wh[0]}" height="{wh[1]}" loading="lazy"></span>'
+    return (f'<span class="shot"><img src="{root}{esc(src)}" alt="" width="{wh[0]}" height="{wh[1]}" loading="lazy"></span>'
             if wh else "")
 
 
@@ -973,8 +977,8 @@ def chapter(site, by_id, row, n):
     said is not said again: a project under its own number (`from`) shows its line, under another its first number. The
     number of a stat that is gone is left out with a warning, and its chapter stays."""
     where, to = f"site.toml [home].chapters[{n}]", row.get("to")
-    if set(row) - {"to", "from", "value", "label"}:
-        raise SystemExit(f"{where}: its keys are to, and from or value and label")
+    if set(row) - {"to", "from", "value", "count", "label"}:
+        raise SystemExit(f"{where}: its keys are to, and from, or value or count and label")
     num = home_numbers({"numbers": [{k: v for k, v in row.items() if k != "to"}]}, by_id.values(), f"chapters[{n}].number")
     head = "".join(f'<h2 class="num"><span class="value{" long" if len(v) > 3 else ""}">{inline(v)}</span> '
                    f'<span class="stat-label">{inline(w)}</span></h2>' for v, w in num)
@@ -1024,24 +1028,50 @@ def chapter_home(site, projects, conf):
             + ('<span class="old" id="reference"></span>' if home_quote(site) else "") + '<a class="chap-in chap-to" href="about/"><div class="chap-b"><h2 class="name">About</h2></div></a></section>')
 
 
-def live_row(x, cls, where):
+def live_row(x, cls, where, shot=""):
     """A tile of /work/ for a thing that is live and has no case (row PF-BLOG): `name`, `kind`, `line`, and `live`, its
-    address, where the whole tile leads. It is no project: no number, no peak, no page."""
-    if not isinstance(x, dict) or set(x) != {"name", "kind", "line", "live"} or not all(isinstance(v, str) and v.strip() for v in x.values()):
+    address, where the whole tile leads. It is no project: no number, no peak, no page. `shot`: its picture, drawn (live_shot)."""
+    if not isinstance(x, dict) or set(x) - {"shot"} != {"name", "kind", "line", "live"} or not all(isinstance(v, str) and v.strip() for v in x.values()):
         raise SystemExit(f"{where}: each entry of `live` has name, kind, line and live")
     if not x["live"].startswith("https://"):
         raise SystemExit(f"{where}: {x['live']!r} is not https")
     return (f'<li class="project follow {cls}" id="live-{esc(slug(x["name"]))}"><a href="{esc(x["live"])}"><span class="kind">{esc(x["kind"])}</span>'
-            f'<h3>{esc(x["name"])}</h3><p class="line">{inline(x["line"])}</p></a></li>')
+            f'<h3>{esc(x["name"])}</h3><p class="line">{inline(x["line"])}</p>{shot}</a></li>')
+
+
+def live_shot(x, by_id, root):
+    """The picture of such a tile: `shot = "<id>/<file>"`, a file of the shots/ of a case that shows it. Without it, or when
+    that case is not on the site, the tile has no picture."""
+    pid, _, name = str(x.get("shot", "")).partition("/")
+    if not pid:
+        return ""
+    f = by_id[pid]["dir"] / "shots" / name if pid in by_id and by_id[pid]["page"] else None
+    wh = image_size(f) if f and f.is_file() else None
+    if not wh:
+        warn(f"site.toml [work]: {x['name']} names the shot {x['shot']!r}, which is not on the site; the tile has no picture")
+        return ""
+    return f'<span class="shot"><img src="{root}work/{esc(pid)}/shots/{esc(name)}" alt="" width="{wh[0]}" height="{wh[1]}" loading="lazy"></span>'
+
+
+def child_row(x, by_id, root, where):
+    """What a project holds, inside its tile (row PF-WORK): `of`, the project; `name`, `kind`, `line` and `shot`, its picture. It has no
+    case of its own and leads to the project's page; it is not counted, and has no Live."""
+    if not isinstance(x, dict) or set(x) != {"of", "name", "kind", "line", "shot"} or not all(isinstance(v, str) and v.strip() for v in x.values()):
+        raise SystemExit(f"{where}: `child` has of, name, kind, line and shot")
+    return (f'<div class="child" id="child-{esc(slug(x["name"]))}"><a href="{root}{esc(by_id[x["of"]]["href"])}"><span class="kind">{esc(x["kind"])}</span>'
+            f'<h4>{esc(x["name"])}</h4><p class="line">{inline(x["line"])}</p>{live_shot(x, by_id, root)}</a></div>')
 
 
 def work_page(site, projects, topo):
     """/work/ (row HOME-HUB): every project, in the groups of site.toml [work], then the thesis over the terrain. A group
     has a `title` and `projects`; the one with `suite = true` takes its title and its text from [suite]. A project
-    that no group names is in the last one, so a new project is never lost. `live`: things with no case, after them."""
+    that no group names is in the last one, so a new project is never lost. `live`: things with no case, where `projects` names
+    them, else after the projects. The group of the suite is the hero (row PF-WORK): its first project large beside the text,
+    and the others in one frame under them, each with its picture. `child`: what the first project of a group holds, inside its
+    tile, which then has a row of its own."""
     conf, by_id = site["work"], {p["id"]: p for p in projects}
     groups = conf.get("group", [])
-    if not groups or set(conf) - {"group"} or any(set(g) - {"title", "projects", "suite", "live"} for g in groups):
+    if not groups or set(conf) - {"group"} or any(set(g) - {"title", "projects", "suite", "live", "child"} for g in groups):
         raise SystemExit("site.toml [work]: one [[work.group]] or more, each with title or suite = true, and projects")
     named = [pid for g in groups for pid in g.get("projects", [])]
     if len(named) != len(set(named)):
@@ -1057,13 +1087,33 @@ def work_page(site, projects, topo):
             raise SystemExit(f"site.toml [[work.group]] {n + 1}: no title")
         if not own:
             continue
-        live = g.get("live", [])
-        tiles = tile_classes(len(own) + len(live))
-        rows = "".join([*(project_row(p, site, follow=True, extra=cls, root="../", one=True) for p, cls in zip(own, tiles)),
-                        *(live_row(x, cls, f"site.toml [[work.group]] {n + 1}") for x, cls in zip(live, tiles[len(own):]))])
+        place = {name: k for k, name in enumerate(g.get("projects", []))}
+        items = sorted([*((p["id"], p) for p in own), *((x.get("name"), x) for x in g.get("live", []))],
+                       key=lambda i: place.get(i[0], len(place)))
+        where = f"site.toml [[work.group]] {n + 1}"
+
+        def tiles(items, shots, limit=9):
+            return "".join(
+                project_row(x, site, follow=True, extra=cls, root="../", one=True, shot=tile_shot(x, home_conf(site), root="../") if shots else "")
+                if "dir" in x else live_row(x, cls, where, live_shot(x, by_id, "../") if shots else "")
+                for (_, x), cls in zip(items, tile_classes(len(items), limit)))
         text = "".join(f"<p>{inline(t)}</p>" for t in suite.get("text", []))
-        out += (f'<section class="band group" id="{"suite" if suite else slug(title)}"><h2>{esc(title)}</h2><ul class="projects small">{rows}</ul>'
-                + (f'<div class="group-text">{text}</div>' if text else "") + "</section>\n")
+        if suite:
+            out += (f'<section class="band group umbrella" id="suite"><h2>{esc(title)}</h2><div class="over">'
+                    f'<ul class="projects">{tiles(items[:1], True)}</ul><div class="group-text">{text}</div></div>'
+                    + (f'<ul class="projects small under">{tiles(items[1:], True, 3)}</ul>' if items[1:] else "") + "</section>\n")
+            continue
+        rows, child = tiles(items, False), g.get("child")
+        if child:
+            inside = child_row(child, by_id, "../", where) if isinstance(child, dict) and child.get("of") in by_id else ""
+            if not inside and child.get("of") not in g.get("projects", []):
+                raise SystemExit(f"{where}: `child` is of a project of its group")
+            if inside:
+                if items[0][0] != child["of"]:
+                    raise SystemExit(f"{where}: the project that has the child stands first")
+                rows = project_row(items[0][1], site, follow=True, extra=f"{tile_classes(1)[0]} has-child", root="../", one=True)
+                rows = rows.removesuffix("</li>") + inside + "</li>" + tiles(items[1:], False)
+        out += (f'<section class="band group" id="{slug(title)}"><h2>{esc(title)}</h2><ul class="projects small">{rows}</ul></section>\n')
     # the home's own call, so that one search and one cached drawing serve every layout; its links go up one level
     terrain = topo.home_terrain(terrain_input(projects)).replace('href="', 'href="../') if topo else ""
     body = (f'<section class="band hero page-head"><h1 class="display">Work</h1></section>\n{out}<div class="products">'

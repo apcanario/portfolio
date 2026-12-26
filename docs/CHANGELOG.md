@@ -1,5 +1,21 @@
 # Portfolio: changelog
 
+## 2026-12-26 · Row PF-WORK: the suite is the hero of /work/, and the home counts the case studies (branch `restructure/PF-WORK`)
+
+- Models: one Claude worker of the restructure run, unattended; no fresh reviewer.
+- Order: Pedro, 26 December 2026: "You need to rework the work page of the Portfolio so that all of the suite apps fall under the suite umbrella and explainer text, those are the hero projects of the work page. Also, in the home page i dont care about 6 projects in 30 days for the work link, just say how many project case studies i have there".
+- Built: `/work/` opens on the suite, large, with its picture and the text; its six apps stand under them in one frame, each with its picture: fnt, rstr, vdo, rdr, grv, esc. Then System, then More work, where rlx is now, because it is not in the suite.
+- Order, the same day: "Why isn't rcl in the work section of my portfolio? It's the second brain's child, it should be there".
+- Order, the same day: "Rcl is only a foot note in second brain, should be it's visible side".
+- Built: Second brain has a row of its own in System, with rcl in it, large, and a picture of it (invented people and notes). It leads to the case, has no Live and is not counted. Its line, "A question, its steps, the lines it cites.", is the caption of that picture in the case, a draft until Pedro writes his own.
+- Changed: in the case of the second brain the pictures of rcl come first. No text of it changed. rcl gets a case of its own next (Pedro, the same day); then its tile leads there and the home counts it.
+- Built: the home's way to `/work/` says "12 project case studies". The number is counted at the build (`count = "cases"`): each folder of `content/` with a `case.toml`. The product pipeline is one of them; its case is told on `/method/`.
+- Text: in the first sentence of the Suite text only the names changed, to the six apps. fnt has no case, so its tile leads to the live app; its line is a sentence of the first post, "A full Latin typeface, everything as sliders, no predefined choices.", a draft until Pedro writes his own.
+- Decided: fnt and vdo show the suite's own pictures of them, and no number, because neither has a case that states one. The head "Suite" is read aloud and not drawn, because the large name says the same.
+- Rejected: a picture on the tiles of the other groups, which would make them as loud as the suite; the picture as a strip across the phone, which showed only the bar of each app.
+- Tests: new ones hold the order of the groups, what each holds, the names in the text against the tiles, the pictures and the count. None was made weaker.
+- Not checked: Firefox, Safari, a real phone.
+
 ## 2026-12-26 · Row PF-10, the next release: the pin of armory at 0.3.0 (branch `restructure/PF-ARMORY-030`)
 
 - Models: one Claude worker of the restructure run, unattended; no fresh reviewer.

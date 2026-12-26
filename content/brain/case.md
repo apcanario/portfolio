@@ -1,8 +1,8 @@
-![The start page](shots/start.jpg "Start page | What any agent reads first.")
-![The router](shots/router.jpg "Router | I say the task.")
+![Ask, a chat over the archive](shots/ask.jpg "rcl, Ask | A question, its steps, the lines it cites.")
 ![The map](shots/map.jpg "The map | Everything filed, as a sphere.")
 ![The repo planet](shots/planet.jpg "Repos | Every repo and its ties.")
-![Ask, a chat over the archive](shots/ask.jpg "rcl, Ask | A question, its steps, the lines it cites.")
+![The start page](shots/start.jpg "Start page | What any agent reads first.")
+![The router](shots/router.jpg "Router | I say the task.")
 ![Store art, a mockup](shots/m-store.jpg "Store art | A mockup: icon, banner, six screens.")
 
 I'd been feeding this for months before the system was built: journals, decisions, training, work notes, then years of calendar, location history and chats, to hand the remembering to something that can hold it.

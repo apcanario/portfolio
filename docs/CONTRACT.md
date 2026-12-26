@@ -43,7 +43,7 @@ Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/w
 2. **The calls that shaped it**: at most four `[[decisions]]`, the three key ones and the first other one, in the folder's order, each its title and its `text`.
 3. **How it was built**: `[role].me` (row T2e: the one field of `[role]` a page shows), the `loop` from `diagrams/loop.json` drawn with its roles' names only (row T2e: each `job` stays in the file), the text of `case.md` (any other diagram it names folds under the loop), then the dates and the repo's record (status, started, updated, reviewed when there is one, repository, commits, first and last commit). No diagram's `source` line and no commit hash on a page (`docs/TONE.md` rule 7); they stay in the folder.
 4. **What changed along the way**: the two or three `[[changes]]`, each its title and its `text`.
-5. **What I took from it**: `[outcome].learned`, then `[outcome].next` under its own label, Next.
+5. **What I took from it**: `[outcome].learned`, then `[outcome].next` under its own label, Next. A case may have no `learned` (Pedro, 26 Dec 2026: "Not everything needs a learning, sometimes it's just to be used"). Then no page has this heading, and the fifth part is **Next**, `[outcome].next` alone; without that too, there is no fifth part.
 
 A part the case has nothing for is left off the page and its contents. The tab bar is repeated at the foot, above the pager. Build-process lessons (a loosened test, a late merge, a branch rule) are not on a case page, and since row 113 (24 Dec 2026) on no page: the list What the process learned of `/method/` is gone.
 
@@ -133,8 +133,8 @@ Both are optional, and a case that has neither is as it was. `content/pipeline/`
     [outcome]
     result = "What it does for me now."       # at most 35 words; opens the brief and What I got
     use = "..."                 # Pedro's own line on use, never written by a chat; absent, nothing is shown
-    learned = "..."             # required; at most 50 words; about the subject or about building with AI, not about
-                                # himself (docs/TONE.md rule 2)
+    learned = "..."             # optional since 26 Dec 2026, never empty; at most 50 words; about the subject or about
+                                # building with AI, not about himself (docs/TONE.md rule 2)
     next = "..."                # optional; a thing not yet done, said once, as a plan (docs/TONE.md rule 5)
     # evidence and not_measured: a folder may keep them; shown on no page
 

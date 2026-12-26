@@ -421,6 +421,25 @@ class Gate(unittest.TestCase):
             self.assertEqual([p.name for p in content.iterdir()], ["good"])
 
 
+class Learned(unittest.TestCase):
+    """Row PF-WORK, Pedro, 26 Dec 2026: "Not everything needs a learning, sometimes it's just to be used"."""
+
+    def rules(self, new):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = build(FIX / "pass" / "base", tmp)[0]
+            f = folder / "case.toml"
+            text, n = re.subn(r'(?m)^learned = .*\n', new, f.read_text(encoding="utf-8"))
+            self.assertEqual(n, 1)
+            f.write_text(text, encoding="utf-8")
+            rep = check.check_folder(folder, denylist=FIX / "denylist.txt", sources=check.source_ids(FIX / "sources.toml"))
+            return [(i["rule"], "outcome.learned" in i["message"]) for i in rep.errors()]
+
+    def test_a_case_may_have_no_learning_but_not_an_empty_one(self):
+        self.assertEqual(self.rules(""), [])
+        for empty in ('learned = ""\n', 'learned = "  "\n'):
+            self.assertEqual(self.rules(empty), [("toml.type", True)])
+
+
 class Shape(unittest.TestCase):
     """Row LR1: one shape, a folder in the older one fails on one line; docs/TONE.md's list of words."""
 

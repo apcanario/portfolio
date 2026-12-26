@@ -210,8 +210,8 @@ class Coverage(unittest.TestCase):
         self.assertEqual(sorted({r[0] for r in self.rows}), self.ids)
         for pid in self.ids:
             fields = {r[1] for r in self.rows if r[0] == pid}
-            for must in ("role.me", "outcome.result", "outcome.learned", "case.md (text)",
-                         *(("facts.commits", "case.md (shots)") if pid in SHOT_CASES or pid == "good" else ("notes", "early.lead"))):
+            for must in ("role.me", "outcome.result", *(["outcome.learned"] if pid != "rcl" else []), "case.md (text)",
+                         *(("case.md (shots)",) if pid == "rcl" else ("facts.commits", "case.md (shots)") if pid in SHOT_CASES or pid == "good" else ("notes", "early.lead"))):
                 self.assertIn(must, fields, pid)
             self.assertTrue(any(f.startswith("diagrams/") for f in fields), pid)
             self.assertEqual(any(f.startswith("shots/") for f in fields), pid in SHOT_CASES or pid == "good", pid)
@@ -927,7 +927,7 @@ class Browser(unittest.TestCase):
             self.assertAlmostEqual(left, v["first"], delta=.5)
             self.assertAlmostEqual(side, v["squares"][0]["w"], delta=1)
             self.assertAlmostEqual(side, tall, delta=1)
-            self.assertEqual(len(v["peaks"]), len(STAT_CASES))
+            self.assertEqual(len(v["peaks"]), len(STAT_CASES) - 1)   # rcl has no commit count, so no peak (row PF-WORK)
         sys.stderr.write("\nHome first screen (terrain end vs fold): %s\n" % ", ".join(
             f"{w}x{h} {s} {v['terrainBottom']:.1f}/{v['fold']}" for (w, h, s), v in sorted(m.items())))
 
@@ -1226,7 +1226,7 @@ class Pilot(unittest.TestCase):
     def test_the_deep_page_is_five_parts(self):
         d = self.deep
         parts = re.findall(r'<section class="band story" id="([\w-]+)"><h2>([^<]+)</h2>', d)
-        self.assertEqual(parts, [(a, t) for a, t in build.PARTS if a != "early"])
+        self.assertEqual(parts, [(a, t) for a, t in build.PARTS if a not in ("early", "next")])
         got = re.search(r'id="what-i-got">.*?</section>', d, re.S).group(0)
         self.assertEqual(len(re.findall(r'<img src="\.\./shots/', got)), 6)   # every shot of case.md, here
         self.assertNotIn('class="use"', got)    # no line from Pedro yet: nothing shown

@@ -40,7 +40,7 @@ One prompt creates or refreshes a project's `portfolio/` folder, so every projec
        that end in what changed. A lesson about the build process itself (a loosened test, a late merge, a branch
        rule) is not a change of course, and it goes on no page: list it in the reply.
     4. [outcome]: result, what it does for me now, at most 35 words; learned, what I took from it about the subject
-       or about building with AI, at most 50 words; next, a thing not yet done, said once, as a plan. use is my own
+       or about building with AI, at most 50 words, and left out when there is none to tell; next, a thing not yet done, said once, as a plan. use is my own
        line on how I use it: leave it out unless I gave it to you, word for word.
     5. Add the run-rule line to this repo's process file if it is not there: "A row that changes anything stated
        in portfolio/ updates it in the same commit; a decision worth telling goes into portfolio/notes.md."

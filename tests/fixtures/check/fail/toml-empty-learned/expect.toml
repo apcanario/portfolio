@@ -1,4 +1,4 @@
-rule = "toml.required"
+rule = "toml.type"
 file = "case.toml"
-line = 21
+line = 23
 level = "error"

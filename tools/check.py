@@ -11,7 +11,7 @@ Every finding is printed as `file:line: rule: message` (a warning as `file:line:
 Errors exit 1; warnings never fail.
 
 One shape (docs/CONTRACT.md): at most four calls (`[[decisions]]`, each title, key and `text`), two or three
-`[[changes]]`, `[outcome]` result, learned (required), use and next; no fixed headings in case.md (it is the text of
+`[[changes]]`, `[outcome]` result (required), learned, use and next; no fixed headings in case.md (it is the text of
 How it was built, and its shots); the loop is its one required diagram. The shape before 10 Dec 2026 (row T2a) is no
 longer read (row LR1): a folder still in it fails on one finding, shape.old. The rules, by id:
 
@@ -227,7 +227,7 @@ REQUIRED = {  # path: type. A table's keys are required when the table is.
     "started": DATE, "updated": DATE,
     "links": D, "links.live": S,
     "role": D, "role.me": S,
-    "outcome": D, "outcome.result": S, "outcome.learned": S,
+    "outcome": D, "outcome.result": S,
     "stats": L, "decisions": L,
     "method": D, "method.started_as": S, "method.first_working": S, "method.biggest_cut": S, "method.memory": S,
     "method.review": S, "method.judge": S, "method.my_test": S,
@@ -245,7 +245,7 @@ ITEMS = {  # array of tables: required keys of each item
 # Keys a folder may carry: typed when present, never unknown. The summary (the page's description tag), `use`, `next`;
 # step E4's `last_read` (the commit up to which the record was read) and `reviewed` (the day Pedro approved the text);
 # and what the pages stopped showing with row T2a, which a folder may keep.
-OPTIONAL = {"outcome.use": S, "changes": L, "private": B, "lead_figure": S, "show_started": B, "last_read": S, "reviewed": DATE,
+OPTIONAL = {"outcome.use": S, "outcome.learned": S, "changes": L, "private": B, "lead_figure": S, "show_started": B, "last_read": S, "reviewed": DATE,
             "summary": S, "role.ai": S, "role.stack": S, "role.state": S,
             "outcome.evidence": S, "outcome.not_measured": S, "outcome.next": S,
             "timeline": L, "orchestration": L, "checks": L, "evidence": L,

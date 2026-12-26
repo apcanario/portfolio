@@ -15,7 +15,7 @@ A portfolio of experiments by someone who knew what he was looking for and made 
 ## The rules
 
 1. **Value first.** A page opens on what the thing does for him now. Then the calls that made it that way. Then what he took from it.
-2. **Outcome and knowledge, both.** Every case says what he got and what he learned. "What he learned" is about the subject (sound, type, games, teaching) or about building with AI, not about himself.
+2. **Outcome and knowledge, both.** Every case says what he got and what he learned. "What he learned" is about the subject (sound, type, games, teaching) or about building with AI, not about himself. A case may have no learning (Pedro, 26 Dec 2026: "Not everything needs a learning, sometimes it's just to be used"); then it says only what he got.
 3. **Talk, don't report.** First person, active verbs, contractions allowed. Sentences of different lengths. Slightly informal, steady: no hedging, no hype, no exclamation marks. One dry line a page at most.
 4. **A change of course is welcome; a verdict is not.** Something that went wrong is told in one or two sentences that end in what he changed. No labels on decisions. Two or three changes of course a case, chosen because they changed the product.
 5. **Say how it is known, not what is unmeasured.** "I use it" is evidence for a tool built for one person. A thing not yet done is said once, under what is next, as a plan.

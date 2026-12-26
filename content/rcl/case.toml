@@ -1,7 +1,8 @@
 # rcl, the visible side of the second brain. Written 26 Dec 2026 on Pedro's order: "Build the case study from your notes
-# and memories in my voice". A draft until he has read it: `why`, `result`, `me` and `learned` are put together from his
+# and memories in my voice". A draft until he has read it: `why`, `result` and `me` are put together from his
 # sentences and are his to change. The system is told in content/brain/; this case is the app alone.
 # Local content: its repo is private (sources.toml, `local = true`). There is no `use`: that line is his own (docs/CONTRACT.md).
+# Nor is there a `learned`: "Not everything needs a learning, sometimes it's just to be used" (Pedro, 26 Dec 2026).
 # Every shot is the demo: invented people, chats and notes.
 id = "rcl"
 name = "rcl"
@@ -22,7 +23,6 @@ me = "I said what the app had to be, picked the globe, and tried it on my phone 
 
 [outcome]
 result = "I can search every note and every chat on my phone with no network. Or I ask a question, and the answer links to the lines it came from."
-learned = "I already had all of the data, and a search page on top of it was just a search engine. It's the same data behind the globe, but there I can start from a person or a project without typing a word."
 next = "Move the rest of the app onto the design system that my other apps share."
 
 [[stats]]

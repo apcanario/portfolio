@@ -322,7 +322,8 @@ def check_field(path, value, case, pg, brief=None):
         return plain(str(value)) in brief.of("learned") and plain(str(value)) in pg.of("what-i-took"), \
             "brief learned and deep what-i-took"
     if path == "outcome.next":
-        return plain(str(value)) in pg.of("what-i-took"), "deep what-i-took"
+        part = "what-i-took" if case.get("outcome", {}).get("learned") else "next"   # row PF-WORK: a case with no `learned`
+        return plain(str(value)) in pg.of(part), f"deep {part}"
     if path == "line":
         return plain(str(value)) in pg.of("what-i-got"), "deep what-i-got (What it is)"
     if plain(str(value)) in pg.all():

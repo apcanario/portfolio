@@ -777,6 +777,11 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-key .decisions.key .decision h3 { grid-row: 1 / span 2; margin-bottom: 0; }
 }
 
+/* row PF-WORK: a case with no `learned`: the way in takes the whole row */
+@media (min-width: 768px) {
+  .sheet:not(:has(> :is(.c-learned, .c-early))) > .deep-link { grid-column: 1 / -1; border-left: 0; padding-left: var(--pad); }
+}
+
 /* the grid from 1024 px: three columns. The shots across all three, or across two with a lead figure in the third; the
    three key calls side by side, a column each; What I took from it across two, the way in in the third */
 @media (min-width: 1024px) {

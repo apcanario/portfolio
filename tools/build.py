@@ -1425,6 +1425,7 @@ def case_common(p, site):
 # The five parts of the deep page (row T2b, docs/TONE.md): (anchor, title), in order.
 PARTS = (("what-i-got", "What I got"), ("calls", "The calls that shaped it"), ("how-it-was-built", "How it was built"),
          ("what-changed", "What changed along the way"), ("what-i-took", "What I took from it"),
+         ("next", "Next"),   # row PF-WORK: only for a case with no `learned`, which has Next under What I took from it
          ("early", "Early results"))   # row PF9: only for a case with [early]
 
 
@@ -1433,7 +1434,7 @@ def part_has(p):
     c = p["case"]
     out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
     return {"what-i-got": True, "calls": bool(calls(c)), "how-it-was-built": True,
-            "what-changed": bool(c.get("changes")), "what-i-took": bool(out.get("learned") or out.get("next")),
+            "what-changed": bool(c.get("changes")), "what-i-took": bool(out.get("learned")), "next": bool(out.get("next") and not out.get("learned")),
             "early": bool(early_results(c))}
 
 
@@ -1567,9 +1568,11 @@ def deep_body(p, prev, nxt, topo, viz, site):
         story.append(band("what-changed", "What changed along the way", inner))
 
     if has["what-i-took"]:
-        took = f'<p class="learned">{inline(out["learned"])}</p>' if out.get("learned") else ""
+        took = f'<p class="learned">{inline(out["learned"])}</p>'
         took += dl([("Next", inline(out.get("next", "")))], "next")
         story.append(band("what-i-took", "What I took from it", took))
+    if has["next"]:
+        story.append(band("next", "Next", f'<p>{inline(out["next"])}</p>'))
 
     if has["early"]:
         story.append(band("early", "Early results", early_html(c, draw)))

@@ -70,6 +70,9 @@ class Hidden(unittest.TestCase):
 
     def test_no_page_names_it(self):
         self.assertEqual(self.rules(), [])
+        rep = check.Report()
+        check.check_library(self.out, rep, public=True)   # said to be public, and there is no folder
+        self.assertEqual([i["rule"] for i in rep.errors()], ["site.library"])
 
     def test_each_way_to_name_it_is_found(self):
         for name, text in (("index.html", '<a href="systems/library/">x</a>'), ("about/index.html", '<a href="../systems/library">x</a>'),
@@ -127,7 +130,8 @@ class Public(unittest.TestCase):
 
     def test_systems_leads_to_it_and_not_the_home(self):
         c = self.site["library"]
-        self.assertNotIn(library.FOLDER, (self.out / "index.html").read_text(encoding="utf-8"))   # Pedro: it is linked "as part of the systems work"
+        named = {p.relative_to(self.out).parts[0] for p, _ in library.named(self.out)}
+        self.assertEqual(named, {"systems", "sitemap.xml"})   # Pedro: it is linked "as part of the systems work"
         for path, up in (("systems", "../"), ("systems/esc", "../../")):
             band = re.search(r'<section class="band" id="library">.*?</section>', (self.out / path / "index.html").read_text(encoding="utf-8"), re.S)[0]
             self.assertEqual(re.findall(r'href="([^"]+)"', band), [f"{up}{library.FOLDER}/", c["repo"], c["releases"]], path)
@@ -151,6 +155,13 @@ class Public(unittest.TestCase):
         for names in ([], only_the_map):   # nothing that a person can follow leads to it
             with mock.patch.object(library, "named", return_value=names):
                 self.assertEqual(self.rules(public=True), ["site.library"])
+
+    def test_the_repo_the_releases_and_the_version_are_those_of_the_pages(self):
+        c = library.conf(self.site)
+        self.assertEqual(library.faults(self.out, c=c), [])
+        for wrong in ({"repo": "https://github.com/other/armory"}, {"releases": "https://github.com/apcanario/armory"}, {"version": "9.9.9"}):
+            with self.subTest(wrong=wrong):
+                self.assertNotEqual(library.faults(self.out, c={**c, **wrong}), [])
 
     def test_the_table_is_checked(self):
         on = {"switchboard": {"on": True}}

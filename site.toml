@@ -271,7 +271,7 @@ library = ["There's one library underneath every design system on this page, so 
 # The documentation of the component library at /systems/library/ (row PF-10, 25 Dec 2026). Pedro, that day: "make it public
 # and accessible and free [...] let's start offering it", and that it is linked "as part of the systems work". public = true:
 # search engines may list it, the sitemap has it, and the band Library of /systems/ leads to it, not the bar and not the home.
-# false: the address is there and nothing names it. `line` is a placeholder in his voice; he writes his own later.
+# false: the folder is not there and nothing names it. `line` is a placeholder in his voice; he writes his own later.
 # `version`: the release that the pin of tools/vendor/ui/PIN.toml belongs to. A new pin with a new release changes it.
 [library]
 public = true

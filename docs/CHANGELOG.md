@@ -3,18 +3,19 @@
 ## 2026-12-26 · Row PF-10, second part: the documentation of Armory with "Make your kit" is public (branch `restructure/PF-10`)
 
 - Order: Pedro, 25 December 2026: "make it public and accessible and free", and, on the kit generator and the place of the link: "its linked in the portoflio as part of the systems work".
-- Built: the pin of `tools/vendor/ui/` from `82ddcaf` to `223aafa`, the merge of the toolkit's pull request 104. The documentation is made by `ui/product/build.py` of the pin, as the public repo of Armory has it: with its name, its version and "Make your kit". It is 24 MB more in the built site.
+- Built: the pin of `tools/vendor/ui/` from `82ddcaf` to `223aafa`, the merge of the toolkit's pull request 104. The documentation is made by `ui/product/build.py` of the pin, as the public repo of Armory has it: with its name, its version and "Make your kit". The folder is 25 MB in the built site, 8 more than before.
 - The band Library of `/systems/` has a sentence and three links: Documentation, Code, Version 0.2.0. The bar and the home have none; the entries of the first part, which nobody saw online, are gone.
 - `[library].public = false` leaves the folder out. Before, it was there with `noindex`.
 - `tools/check.py --site` holds the version and the repo of `site.toml` to those that the pages say.
 - Gone: the names of our own for what an example stores (`APART`): the library does it now.
 - Rejected: `write_site()` of the pin alone. Its pages name the toolkit and say "There is no version yet".
 - Joined with row PF-BLOG: Blog stays in the bar. The rule for five words at 320 px (`design/lead.css`) stays with it.
-- Tests changed, each said here: `tests/test_library.py` has a class for the site with the documentation and one for the site without it; the test that asked for `noindex` is gone with the hidden folder, and the check says so when a folder is there that is not public. The key of the example of "theme" has the library's name.
+- Tests changed, each said here: `tests/test_library.py` has a class for the site with the documentation and one for the site without it; the test that asked for `noindex` is gone with the hidden folder, and the check says so when a folder is there that is not public. The key of the example of "theme" has the library's name. `tests/test_home_lead.py` and `tests/test_stack.py` no longer know Armory in the bar and on the home; `tests/test_pages.py` calls `write()` without a switch.
+- The reviewer: ten findings. Repaired: a public documentation whose folder is missing is an error now, the repo and the address of the releases are held whole, and four sentences of the record. For the library: the menu at the foot of a phone has no Make your kit, the preview begins in light on a dark phone, and in the look wado the emblem can cover a word.
 - Placeholders that Pedro has not approved: "It's called Armory and it's free to use. The documentation, the code and the releases are all public." and the words Documentation, Code, Version.
 - Open: `/systems/` draws the parts in the old order. The new groups are in the pin (`groups()` of its board), and in the menu of the documentation: item 123.
 - Open: the release 0.3.0 of Armory, for "Make your kit" is newer than 0.2.0: `docs/plans/pf-10/README.md`.
-- Checked: `tools/check.py`, the build, `check.py --site`.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack; after the repairs of the review the tests of the library, the checks and the build again.
 - Not checked: a real phone, WebKit and Firefox; a part added to a kit from the tag over the network.
 
 ## 2026-12-26 · Row PF-BLOG: the blog, the case of the suite, and vdo on /work/ (branch `restructure/PF-BLOG`)

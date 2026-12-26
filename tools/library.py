@@ -8,6 +8,7 @@ The hard rule "theme.css is the only stylesheet" has its second named exception 
 docs/check.py of the pin, and not held() of tools/switchboard.py. tools/check.py --site runs it, and named() with it.
 """
 import importlib.util
+import json
 import pathlib
 import re
 import shutil
@@ -108,8 +109,11 @@ def faults(site, vendor=switchboard.VENDOR, c=None):
     """What docs/check.py of the pin says of the folder: a line for each fault. The repo and the version are those of site.toml [library] (or `c`), so
     a pin of another version is a fault until site.toml has it too."""
     c = c or conf(tomllib.loads(SITE.read_text(encoding="utf-8")))
+    named_ = json.loads((pathlib.Path(vendor) / "product" / "name.json").read_text(encoding="utf-8"))
+    home = f'https://github.com/{named_["owner"]}/{named_["name"]}'   # the check of the pin reads only the end of the address
+    wrong = [f"site.toml [library].{key} is {c[key]}, and the pages say {to}" for key, to in (("repo", home), ("releases", f"{home}/releases")) if c[key] != to]
     taken = {"repo": c["repo"].removeprefix("https://github.com/"), "tag": f'ui-v{c["version"]}'}
-    return docs("check", vendor).faults((pathlib.Path(site) / FOLDER).resolve(), pathlib.Path(vendor), found=True, taken=taken)
+    return wrong + docs("check", vendor).faults((pathlib.Path(site) / FOLDER).resolve(), pathlib.Path(vendor), found=True, taken=taken)
 
 
 def named(site):

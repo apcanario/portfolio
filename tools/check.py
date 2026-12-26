@@ -1782,6 +1782,8 @@ def check_library(site, rep, public=None):
     there, names = (site / library.FOLDER).is_dir(), library.named(site)
     if there and not public:
         rep.error(site / library.FOLDER, 1, "site.library", "is there, and site.toml [library] says that it is not public", site)
+    if public and not there:
+        rep.error(site / library.FOLDER, 1, "site.library", "is not there, and site.toml [library] says that it is public", site)
     if there and public:
         for fault in library.faults(site):
             rep.error(site / library.FOLDER, 1, "site.library", fault, site)

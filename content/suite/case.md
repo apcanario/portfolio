@@ -11,4 +11,4 @@ I liked that the controls had become a strip on the bottom bar and that everythi
 
 The repo opened at lunchtime on 25 December, and by the evening five apps were running in it.
 
-The sixth one, vdo, is the video app, and it didn't exist before that day. It functions on its own too. I asked for Swiss polka dots and halftones, and for effects like the visualisers of Windows Media Player, circa Windows XP. A bunch of circles that get bigger and cover the screen in one colour should then become triangles and other things. At first the scenes seemed to last 2 seconds, and I wanted them to hold a beat for 4 or 5 minutes, so now they do.
+The sixth one, [vdo](https://apcanario.github.io/vdo/), is the video app, and it didn't exist before that day. It functions on its own too. I asked for Swiss polka dots and halftones, and for effects like the visualisers of Windows Media Player, circa Windows XP. A bunch of circles that get bigger and cover the screen in one colour should then become triangles and other things. At first the scenes seemed to last 2 seconds, and I wanted them to hold a beat for 4 or 5 minutes, so now they do.

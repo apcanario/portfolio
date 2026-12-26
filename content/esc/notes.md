@@ -186,3 +186,6 @@ Dated lines from build chats: who said what, what was cut, what went wrong and w
 - 2026-12-25: ESC-7, what goes with it: the drawn waves swelled with the breath, the recorded sea does not. It has its own pace (`docs/SPEC.md` §14.3).
 - 2026-12-25: ESC-7, two small answers were the run's and not Pedro's, each easy to undo: leaves, birds and river load when the settings open, and a lit note is drawn on a layer of its own (a third of the drawing).
 - 2026-12-25: ESC-7, what went wrong: the row had promised "at most 50 pixels by at most 10" for that lighter drawing, measured on one screen. Over all screens it is 146 by 32, on a tablet. The proof said so, and it has a limit now and not an exception.
+- 2026-12-26: PL-8 and PL-21, for Google Play: a link to the privacy policy at the end of the settings, and no Android backup of the settings, so "kept on the phone only" on the privacy page is true.
+- 2026-12-26: PL-8, what was cut: the link on a line of its own. The proof showed that it lifted the whole sheet by 33 px; at the end of the last line nothing else moves.
+- 2026-12-26: ES-3, three questions that waited for Pedro were closed with what he had already said (0.26: "Melody sounds great"; esc approved on 24 December). A fourth stays for one part: nobody has heard from him that he sees the ring that leaves the pan at each note.

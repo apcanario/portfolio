@@ -31,9 +31,9 @@ learned = "The knowledge was never the gap; the architecture was. I'm a UX desig
 next = "My second brain feeds the pipeline, and the pipeline keeps my projects in check. What I want next is to upgrade it once and have all of them receive the update without any major incidents."
 
 [[stats]]
-value = "666,260"
+value = "674,903"
 label = "lines of notes and chats in one search index"
-source = "system/search-index.md of the hub, built 2026-12-12: 635,108 chat rows and 31,152 vault rows"
+source = "system/search-index.md of the hub, built 2026-12-26: 635,108 chat rows and 39,795 vault rows"
 
 [[stats]]
 value = "3,677"

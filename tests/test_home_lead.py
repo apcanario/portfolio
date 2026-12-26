@@ -287,7 +287,7 @@ class Chapters(unittest.TestCase):
 
     def test_work_has_every_project_once(self):
         page = self.work()
-        ids = re.findall(r'<li class="project[^"]*" id="p-([\w-]+)">', page)
+        ids = re.findall(r'<(?:li class="project[^"]*"|div class="child") id="p-([\w-]+)">', page)
         self.assertEqual(sorted(ids), sorted(p["id"] for p in self.projects))
         for t in self.site["suite"]["text"]:
             self.assertIn(build.inline(t), page)
@@ -312,18 +312,23 @@ class Chapters(unittest.TestCase):
         self.assertEqual(re.split(r", | and ", names), shown)
 
     def test_rcl_is_inside_the_second_brain(self):
-        """Pedro, 26 Dec 2026: "It's the second brain's child". One link, to the case that holds it; private, so no Live."""
+        """Pedro, 26 Dec 2026: "It's the second brain's child". Its picture, its name and one link, to its case; private, so no Live."""
         page = self.work()
         tile = re.search(r'<li class="[^"]*has-child[^"]*" id="p-brain">.*?</li>', page, re.S).group(0)
-        child = tile[tile.index('id="child-rcl"'):]
-        self.assertEqual(re.findall(r'href="([^"]+)"', child), ["../work/brain/"])
-        self.assertIn('src="../work/brain/shots/', child)
-        self.assertNotIn("Live", tile)
+        child = tile[tile.index('<div class="child" id="p-rcl"'):]
+        self.assertEqual(re.findall(r'href="([^"]+)"', tile), ["../work/brain/", "../work/rcl/"])
+        self.assertIn('src="../work/rcl/shots/', child)
+        self.assertNotIn(">Live<", tile)
         self.assertEqual(page.count('class="child"'), 1)
-        self.projects = [p for p in self.projects if p["id"] != "brain"]   # the folder is left out: its child goes with it
-        self.assertNotIn("child-rcl", self.work())
-        of = {"of": "ram", "name": "x", "kind": "x", "line": "x", "shot": "ram/today-case.png"}
-        for bad in ({"projects": ["rlx"], "child": of}, {"projects": ["rlx", "ram"], "child": of}, {"projects": ["ram"], "child": {**of, "live": "https://example.org/"}}):
+        everyone = self.projects
+        for gone, left in (("brain", "rcl"), ("rcl", "brain")):   # a folder is left out: the other has a plain tile
+            self.projects = [p for p in everyone if p["id"] != gone]
+            page = self.work()
+            self.assertNotIn(f'id="p-{gone}"', page)
+            self.assertRegex(page, rf'<li class="project[^"]*" id="p-{left}">')
+            self.assertNotIn("has-child", page)
+        self.projects = everyone
+        for bad in ({"projects": ["rlx"], "child": "ram"}, {"projects": ["rlx", "ram"], "child": "rlx"}):
             with self.assertRaises(SystemExit):
                 self.work([{"title": "A", **bad}, {"title": "B"}])
 

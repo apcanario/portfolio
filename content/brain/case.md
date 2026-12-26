@@ -17,4 +17,4 @@ Scripts do the reading: they build the day pages, match 1,065 people to their ch
 
 It was built in stages: one new chat per step, each ending on the message that starts the next. My part was one pasted line, and the answers.
 
-The ways in: a command, any chat, a map, and rcl. The pictures show invented people and notes.
+The ways in: a command, any chat, a map, and [rcl](https://apcanario.github.io/portfolio/work/rcl/). The pictures show invented people and notes.

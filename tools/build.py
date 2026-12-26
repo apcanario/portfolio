@@ -1053,13 +1053,12 @@ def live_shot(x, by_id, root):
     return f'<span class="shot"><img src="{root}work/{esc(pid)}/shots/{esc(name)}" alt="" width="{wh[0]}" height="{wh[1]}" loading="lazy"></span>'
 
 
-def child_row(x, by_id, root, where):
-    """What a project holds, inside its tile (row PF-WORK): `of`, the project; `name`, `kind`, `line` and `shot`, its picture. It has no
-    case of its own and leads to the project's page; it is not counted, and has no Live."""
-    if not isinstance(x, dict) or set(x) != {"of", "name", "kind", "line", "shot"} or not all(isinstance(v, str) and v.strip() for v in x.values()):
-        raise SystemExit(f"{where}: `child` has of, name, kind, line and shot")
-    return (f'<div class="child" id="child-{esc(slug(x["name"]))}"><a href="{root}{esc(by_id[x["of"]]["href"])}"><span class="kind">{esc(x["kind"])}</span>'
-            f'<h4>{esc(x["name"])}</h4><p class="line">{inline(x["line"])}</p>{live_shot(x, by_id, root)}</a></div>')
+def child_tile(p, site, root):
+    """A project inside the tile of the one before it (row PF-WORK): its picture, kind, name and first sentence, in one link to its case.
+    No number: the tile it is in has one."""
+    c = p["case"]
+    return (f'<div class="child" id="p-{esc(p["id"])}"><a href="{root}{esc(p["href"])}"><span class="kind">{esc(c.get("kind", ""))}</span>'
+            f'<h4>{esc(name_of(p))}</h4><p class="line">{inline((sentences(c.get("line", "")) or [""])[0])}</p>{tile_shot(p, home_conf(site), root=root)}</a></div>')
 
 
 def work_page(site, projects, topo):
@@ -1067,8 +1066,8 @@ def work_page(site, projects, topo):
     has a `title` and `projects`; the one with `suite = true` takes its title and its text from [suite]. A project
     that no group names is in the last one, so a new project is never lost. `live`: things with no case, where `projects` names
     them, else after the projects. The group of the suite is the hero (row PF-WORK): its first project large beside the text,
-    and the others in one frame under them, each with its picture. `child`: what the first project of a group holds, inside its
-    tile, which then has a row of its own."""
+    and the others in one frame under them, each with its picture. `child`: a project of the group that stands
+    inside the tile of the one before it, which then has a row of its own."""
     conf, by_id = site["work"], {p["id"]: p for p in projects}
     groups = conf.get("group", [])
     if not groups or set(conf) - {"group"} or any(set(g) - {"title", "projects", "suite", "live", "child"} for g in groups):
@@ -1104,15 +1103,12 @@ def work_page(site, projects, topo):
                     + (f'<ul class="projects small under">{tiles(items[1:], True, 3)}</ul>' if items[1:] else "") + "</section>\n")
             continue
         rows, child = tiles(items, False), g.get("child")
-        if child:
-            inside = child_row(child, by_id, "../", where) if isinstance(child, dict) and child.get("of") in by_id else ""
-            if not inside and child.get("of") not in g.get("projects", []):
-                raise SystemExit(f"{where}: `child` is of a project of its group")
-            if inside:
-                if items[0][0] != child["of"]:
-                    raise SystemExit(f"{where}: the project that has the child stands first")
+        if child is not None:
+            if child not in g.get("projects", [])[1:2]:
+                raise SystemExit(f"{where}: `child` is the second project of its group")
+            if [i for i, _ in items[:2]] == g["projects"][:2] and all(x.get("page") for _, x in items[:2]):   # one of the two left out: plain tiles
                 rows = project_row(items[0][1], site, follow=True, extra=f"{tile_classes(1)[0]} has-child", root="../", one=True)
-                rows = rows.removesuffix("</li>") + inside + "</li>" + tiles(items[1:], False)
+                rows = rows.removesuffix("</li>") + child_tile(items[1][1], site, "../") + "</li>" + tiles(items[2:], False)
         out += (f'<section class="band group" id="{slug(title)}"><h2>{esc(title)}</h2><ul class="projects small">{rows}</ul></section>\n')
     # the home's own call, so that one search and one cached drawing serve every layout; its links go up one level
     terrain = topo.home_terrain(terrain_input(projects)).replace('href="', 'href="../') if topo else ""

@@ -3,7 +3,7 @@ url = "https://apcanario.github.io/portfolio/"   # the Pages URL: og:url and og:
 thesis = "I build the tools I can't find."
 # The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
 stance = "Built for me. Shared with the world for free, except the one that holds my life."   # Pedro, 27 Nov 2026: "Built for me. Shared with the world for free." (true of all five then). 12 Dec 2026: brain is private, so the clause was added in the Personal Assistant chat on his word ("Just do it"); his to reword
-order = ["groovebox", "academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
+order = ["rcl", "groovebox", "academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
 featured = ["brain", "pipeline", "suite", "armory"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026); the suite in the place of groovebox is his too (25 Dec 2026: "I would remove Groove and eventually replace it with the Creative Suite"). The home's heroes are [home].chapters
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
 nav = ["process", "work", "blog", "about", "cv"]   # the bar's links, in order, of: work, process, method, systems, blog (content/blog/), about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
@@ -35,7 +35,7 @@ numbers = [
   {value = "1", label = "process that all of those projects share"},
   {count = "cases", label = "project case studies"},
 ]
-pictures = {brain = "map.jpg", suite = "tablet.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot. The suite's group on /work/ reads it too
+pictures = {brain = "map.jpg", suite = "apps.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot. The suite's group on /work/ reads it too
 process = true     # true: the Process band, the way to Method, Stack and Systems (row HUB)
 systems = false    # true: the Systems band, the way to /systems/, where the Process band is off
 pace = false       # true: the Pace band
@@ -58,10 +58,8 @@ live = [
 
 [[work.group]]
 title = "System"
-projects = ["brain", "pipeline", "armory"]
-# `child`: what the first project holds, inside its tile; it leads to that project's page and is no case of its own (Pedro, 26 Dec 2026).
-# A draft: the line is the caption of that picture in the case.
-child = {of = "brain", name = "rcl", kind = "Android app", line = "A question, its steps, the lines it cites.", shot = "brain/ask.jpg"}
+projects = ["brain", "rcl", "pipeline", "armory"]
+child = "rcl"   # a project that stands inside the tile of the one before it (Pedro, 26 Dec 2026: "It's the second brain's child")
 
 [[work.group]]
 title = "More work"

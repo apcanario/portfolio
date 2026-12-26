@@ -125,7 +125,7 @@ class Peaks(unittest.TestCase):
         cases = [d for d in sorted((ROOT / "content").iterdir()) if (d / "case.toml").exists()]
         projects = [d for d in cases if "commits" in json.loads((d / "facts.json").read_text(encoding="utf-8"))]
         self.assertTrue(projects)
-        self.assertEqual({d.name for d in cases} - {d.name for d in projects}, {"pipeline"})
+        self.assertEqual({d.name for d in cases} - {d.name for d in projects}, {"pipeline", "rcl"})
         for start in ('<svg class="topo topo-home topo-n"', '<svg class="topo topo-home topo-w"'):
             svg = narrow(home[home.index(start):])
             for d in projects:
@@ -335,7 +335,7 @@ class Swell(unittest.TestCase):
         site = build.load_toml(ROOT / "site.toml")
         drawn = build.terrain_input(build.load_projects(ROOT / "content", site))
         self.assertEqual({d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists() or (d / "facts.json").exists()} - {p["id"] for p in drawn},
-                         {"pipeline"})   # row PF9: no count, no peak; row STACK: content/stack/ is no project
+                         {"pipeline", "rcl"})   # row PF9: no count, no peak; row STACK: content/stack/ is no project
         self.assertTrue({"groovebox", "rstr"} <= {p["id"] for p in drawn})
         drawings["home-n"], drawings["home-w"] = drawings_of(drawn_home())
         for name, svg in drawings.items():

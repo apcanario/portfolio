@@ -290,7 +290,7 @@
 .group { padding: 0; }
 .band.group > h2 { margin: 0; }
 .group .code { display: none; }                          /* the groups are not in the order of the numbers */
-.group .project .line { display: block; }
+.group .project .line { display: block; max-width: 34em; }
 .group .project .kind { padding-top: 6px; }
 .group-text > p { margin: 0; max-width: var(--measure); }
 .group-text > p + p { margin-top: var(--s4); }
@@ -311,8 +311,9 @@
 .umbrella .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .over > .projects > .project { padding: var(--s4) 0 0; }
 .over > .projects > .project h3 { font-size: clamp(88px, 32px + 13vw, 240px); }
-.over > .projects > .project .line { font-size: var(--t-lead); }
-.over .shot { display: block; margin-top: var(--s4); aspect-ratio: 1280 / 889; border: var(--row-rule) solid var(--ink); }
+.over > .projects > .project .line { max-width: 32em; font-size: var(--t-lead); }
+.over .shot { display: block; margin-top: var(--s4); aspect-ratio: 4 / 3; border: var(--row-rule) solid var(--ink); }
+.umbrella .over .shot img { object-position: 50% 79%; }   /* the grid with all six apps */
 .umbrella .group-text { padding: var(--s4) 0; }
 .umbrella > .under { border: var(--band-rule) solid var(--ink); }
 @media (max-width: 767px) {
@@ -321,14 +322,13 @@
   .over > .projects > .project > a:not(.live)::after { right: 0; top: var(--s4); }
   .over > .projects > .project > a.live { right: 56px; }
   .under > .project { padding: var(--s3); }
-  .group .under > .project > a:not(.live) { grid-template-columns: 96px auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 0;
-    grid-template-areas: "shot code kind" "shot name name" "shot line line" "shot fact fact"; }
-  .under .shot { grid-area: shot; align-self: stretch; position: relative; min-height: 144px; margin-right: var(--s3); border: var(--row-rule) solid var(--ink); }
-  .under .shot img { position: absolute; inset: 0; }
+  .group .under > .project > a:not(.live) { grid-template-areas: "code kind" "name name" "line line" "fact fact" "shot shot"; }
+  .under .shot { grid-area: shot; display: block; margin-top: var(--s3); aspect-ratio: 16 / 10; border: var(--row-rule) solid var(--ink); }
+  .umbrella .under .shot img { object-position: 50% 12%; }   /* past the bar of each app, on what it makes */
+  .umbrella .under > [id^="live-"] .shot img { object-position: 50% 26%; }
   .under > .project > a:not(.live)::after { right: var(--s3); }
   .under > .project > a.live { right: calc(var(--s3) + 48px); }
 }
-@media (max-width: 359px) { .group .under > .project > a:not(.live) { grid-template-columns: 64px auto minmax(0, 1fr); } }
 @media (min-width: 768px) {
   .umbrella .project .code { display: none; }
   .over > .projects { display: block; }
@@ -373,7 +373,7 @@
 .child .kind { grid-area: kind; margin-top: var(--s3); font-weight: 700; letter-spacing: .12em; }
 .child h4 { grid-area: name; margin: var(--s1) 0 0; font-size: clamp(36px, 4.3vw, 64px); font-weight: 900; font-stretch: 72%; line-height: .9; text-transform: uppercase; }
 .child .line { grid-area: line; margin: var(--s3) 48px 0 0; }
-.child .shot { grid-area: shot; overflow: hidden; aspect-ratio: 1; border: var(--row-rule) solid var(--ink); }
+.child .shot { grid-area: shot; overflow: hidden; aspect-ratio: 4 / 5; border: var(--row-rule) solid var(--ink); }
 .child .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .child > a:is(:hover, :focus-visible) h4 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 @media (min-width: 768px) {

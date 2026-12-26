@@ -752,10 +752,10 @@ SITE_NOT_SHOWN = {
     "site.toml home.chapters[].count": "an input: what a chapter counts, the case studies (row PF-WORK)",
     "site.toml work.group[].projects": "an input: which projects a group of /work/ holds (row HOME-HUB)",
     "site.toml work.group[].suite": "a switch: the group that takes its title and text from [suite] (row HOME-HUB)",
-    "site.toml work.group[].child.of": "an input: the project a thing is inside of on /work/ (row PF-WORK)",
-    "site.toml work.group[].child.shot": "an input: the picture of a thing inside a project's tile (row PF-WORK)",
+    "site.toml work.group[].child": "an input: which project stands inside the tile of another (row PF-WORK)",
     "site.toml work.group[].live[].shot": "an input: the picture of a live thing's tile (row PF-WORK)",
     "site.toml home.pictures": "an input: which shot each large tile shows",
+    "site.toml home.numbers[].count": "an input: what a number of the home counts, the case studies (row PF-WORK)",
     "site.toml home.numbers[].from": "an input: the case's number the home shows",
     "site.toml switchboard.on": "a switch: /systems/ is the switchboard (row PF5)",
     "site.toml switchboard.library": "how the library is managed, on /systems/ when the switchboard is on (row PF5)",
@@ -859,8 +859,6 @@ def site_rows(root=ROOT, site_dir=None):
             add("site.toml", path, text_on("", value), "home")
         elif re.fullmatch(r"work\.group\[\d+\]\.live\[\d+\]\.\w+", path):   # row PF-BLOG
             add("site.toml", path, value in pages["work/"].hrefs if path.endswith(".live") else text_on("work/", value), "work/ tile of a live thing")
-        elif re.fullmatch(r"work\.group\[\d+\]\.child\.\w+", path):   # row PF-WORK
-            add("site.toml", path, text_on("work/", value), "work/ what a project holds")
         elif re.fullmatch(r"work\.group\[\d+\]\.title", path):   # row HOME-HUB
             add("site.toml", path, text_on("work/", value), "work/ group head")
         elif path == "about.contact":

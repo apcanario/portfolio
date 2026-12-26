@@ -7,13 +7,14 @@
 - Built: `/work/` opens on the suite, large, with its picture and the text; its six apps stand under them in one frame, each with its picture: fnt, rstr, vdo, rdr, grv, esc. Then System, then More work, where rlx is now, because it is not in the suite.
 - Order, the same day: "Why isn't rcl in the work section of my portfolio? It's the second brain's child, it should be there".
 - Order, the same day: "Rcl is only a foot note in second brain, should be it's visible side".
-- Built: Second brain has a row of its own in System, with rcl in it, large, and a picture of it (invented people and notes). It leads to the case, has no Live and is not counted. Its line, "A question, its steps, the lines it cites.", is the caption of that picture in the case, a draft until Pedro writes his own.
-- Changed: in the case of the second brain the pictures of rcl come first. No text of it changed. rcl gets a case of its own next (Pedro, the same day); then its tile leads there and the home counts it.
-- Built: the home's way to `/work/` says "12 project case studies". The number is counted at the build (`count = "cases"`): each folder of `content/` with a `case.toml`. The product pipeline is one of them; its case is told on `/method/`.
+- Order, the same day: "Build the case study from your notes and memories in my voice"; and he corrects the text on the live site.
+- Built: the case of rcl, `content/rcl/`, local as brain is, because its repo is private. Second brain has a row of its own in System, with rcl in it, large, with its picture (invented people and notes) and the way to its case. No Live, and no number, because the tile of Second brain has the same one.
+- Changed in the case of the second brain: the pictures of rcl come first, the word rcl leads to its case, and the number of lines is the one of the index of 26 December, 674,903 (it was 666,260), as in the case of rcl. No other word.
+- Built: the home's way to `/work/` says "13 project case studies". The number is counted at the build (`count = "cases"`): each folder of `content/` with a `case.toml`. The product pipeline is one of them; its case is told on `/method/`.
 - Text: in the first sentence of the Suite text only the names changed, to the six apps. fnt has no case, so its tile leads to the live app; its line is a sentence of the first post, "A full Latin typeface, everything as sliders, no predefined choices.", a draft until Pedro writes his own.
 - Decided: fnt and vdo show the suite's own pictures of them, and no number, because neither has a case that states one. The head "Suite" is read aloud and not drawn, because the large name says the same.
-- Rejected: a picture on the tiles of the other groups, which would make them as loud as the suite; the picture as a strip across the phone, which showed only the bar of each app.
-- Tests: new ones hold the order of the groups, what each holds, the names in the text against the tiles, the pictures and the count. None was made weaker.
+- Rejected: a picture on the tiles of the other groups, which would make them as loud as the suite; small pictures beside the words on the phone, which the rule pack found too small to read (200 px at the least).
+- Tests: new ones hold the order of the groups, what each holds, the names in the text against the tiles, the pictures and the count. The two tests of the terrain name rcl beside the pipeline: no commit count, so no peak. None was made weaker.
 - Not checked: Firefox, Safari, a real phone.
 
 ## 2026-12-26 · Row PF-10, the next release: the pin of armory at 0.3.0 (branch `restructure/PF-ARMORY-030`)

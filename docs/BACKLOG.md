@@ -202,18 +202,19 @@ Minutes: 5
 
 Built with the pull request of branch `restructure/PF-WORK`.
 
-Open for him: the line of fnt, "A full Latin typeface, everything as sliders, no predefined choices.", is a draft from his first post. The line of rcl, "A question, its steps, the lines it cites.", is a draft from the case of the second brain.
+Open for him: the line of fnt, "A full Latin typeface, everything as sliders, no predefined choices.", is a draft from his first post. The case of rcl is a draft, and `use`, one line on how he uses it, is not written: only he writes it.
 
 #### For Pedro
 Device: phone
 App: Chrome, then the Claude app
-Button: open the link, then send what you want different to a new chat on apcanario/portfolio
+Button: open each link, then send what you want different to a new chat on apcanario/portfolio
 Paste:
 ```
 https://apcanario.github.io/portfolio/work/
+https://apcanario.github.io/portfolio/work/rcl/deep/
 ```
-You see: the suite first, with its six apps inside it, and rcl in Second brain
-Minutes: 3
+You see: the suite first, with its six apps inside it, and rcl in Second brain; then the case of rcl
+Minutes: 10
 
 ## Inbox
 

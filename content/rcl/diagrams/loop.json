@@ -1,0 +1,12 @@
+{
+  "kind": "loop",
+  "caption": "How a new version of rcl is made.",
+  "source": "projects/rcl.md of the second brain (private), How it works and State, read 26 Dec 2026",
+  "roles": [
+    {"who": "Me", "job": "What the app has to be, and what is wrong with it"},
+    {"who": "One chat", "job": "Changes the app"},
+    {"who": "Scripts", "job": "Build the globe and the search index from the files"},
+    {"who": "Tests", "job": "Tests, and a run in a browser at phone size"},
+    {"who": "My phone", "job": "The new version, installed and tried"}
+  ]
+}

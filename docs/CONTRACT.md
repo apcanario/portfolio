@@ -79,6 +79,18 @@ A page that is no project keeps its texts in a folder of `content/` with `page.t
 - `ledger.jsonl` is required, and the fact gate reads `page.toml` and `diagrams/` against it. For `/stack/` it is written by `docs/plans/stack/ledger.py`: each line word for word from a public repo at a commit that the script names, or measured on it.
 - Pedro's words are `opening`, each `lead`, and on `/stack/` what Release `does` (from `content/pipeline/`): no agent rewords them. The rest describes, in short lines.
 
+## The blog (row PF-BLOG, 26 Dec 2026)
+
+`content/blog/` is the page `/blog/` and a page `/blog/<id>/` for each post. It is no project. Without the folder the site has no `/blog/` and the bar no word for it.
+
+- `blog.toml`: `title`, `summary` (the description tag), then a `[[post]]` for each: `id` (its address: small letters, digits, hyphens; never changed once it is live), `title`, `date`, `summary` (one line, in the list and in the description tag). The list shows the newest first.
+- `<id>.md`: the text. What stands before the first `## ` is the opening; each `## ` is a part. Pictures are files of `content/blog/shots/`, under the rules of a case's shots.
+- `ledger.jsonl` is required: the fact gate reads `blog.toml` and each text against it. `docs/plans/pf-blog/ledger.py` writes it: a new post adds its rows there.
+- A post is Pedro's voice: `docs/TONE.md` binds it, 700 to 1,000 words, and he reads it. There is no feed: the site has no pattern for one.
+- A new post: the `[[post]]`, the text, its rows of the ledger, then `python3 tools/check.py content/blog`. No code changes.
+
+**A thing that is live and has no case** stands on `/work/` as an entry of `live` in its `[[work.group]]` of `site.toml`: `name`, `kind`, `line` and `live`, its address, where the whole tile leads. It has no number, no peak and no page. When it gets a case, the entry goes.
+
 ## The four texts, and Early results (row PF9, 23 Dec 2026)
 
 Both are optional, and a case that has neither is as it was. `content/pipeline/` is the first with them.

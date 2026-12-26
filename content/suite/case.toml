@@ -17,12 +17,12 @@ live = "https://apcanario.github.io/suite/"
 vdo = "https://apcanario.github.io/vdo/"
 
 [role]
-me = "I decided how it works, with everything focused on the main screen and one huge strip at the bottom. Agents built it, and as it grew I said what was confusing, what was too much noise and what looked amateur."
+me = "I asked for proposals, kept the strip at the bottom and the focus on the main screen, and decided how the simple and advanced modes work. Agents built it, and I said what was confusing, what was too much noise and what looked amateur."
 
 [outcome]
 result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
 learned = "The design system is plug and play at this point, so the theme could come later. I wanted to figure out how the UX of it works before putting pen to paper on how it looks."
-next = "I want to test the suite on my phone as an Android app."
+next = "An Android app of the suite."
 
 [[stats]]
 value = "1"
@@ -47,7 +47,7 @@ source = "apcanario/suite, docs/MVP.md: \"No account, no server, no network afte
 [[decisions]]
 title = "The apps stay as they are."
 key = true
-text = "The suite doesn't replace anything. It's a test outside of my apps, with a mirror version of each one, and they can still exist on their own. When I change something in an app, a script can take that version into the suite, and it only goes in if the whole check passes."
+text = "The suite doesn't replace anything. It's a test outside of my apps, with a mirror version of each one, and they can still exist on their own. The suite needs to load the latest version of each one, so I asked for a system that keeps them in sync."
 
 [[decisions]]
 title = "One huge strip."
@@ -57,7 +57,7 @@ text = "In the simple mode you slide to the option you want, and the strip at th
 [[decisions]]
 title = "Think flat dark mode Braun."
 key = true
-text = "I first said brutalist Swiss design, and then I narrowed it down. Keep it mostly as it is, just make it rectangular. The strip has big simple white numbers, with a little coloured pinpoint above the one that's selected."
+text = "I first asked for brutalist Swiss design with no rounded corners, and then I said to keep it mostly as it was, just make it rectangular. The strip has big simple white numbers, with a little coloured pinpoint above the one that's selected."
 
 [[decisions]]
 title = "The rings keep their toggle."
@@ -69,8 +69,8 @@ title = "The strip stopped being a slider."
 text = "In one version the strip opened up dialogues with more sliders in them, which was kind of boring. That took away what was making it fun to use. So the swipe came back for the simple mode, and the panels went to the advanced one."
 
 [[changes]]
-title = "Red made the colours disappear."
-text = "I loved the strip, but it had a red background, and when it had coloured items on top they didn't pop. Now it's dark grey with slight white accents, there's a light mode too, and the colour is kept for what's on the main screen."
+title = "The colours didn't pop on red."
+text = "I loved the strip, but it had a red background, and the coloured items on top of it got lost. Now it's dark grey with slight white accents and small touches of colour, there's a light mode too, and the rest of the colour is kept for the main screen."
 
 [[changes]]
 title = "The app switch was in the wrong place."

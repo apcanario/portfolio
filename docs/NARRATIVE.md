@@ -60,6 +60,10 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 
 > I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system.
 
+**suite** (row PF-BLOG, 26 Dec 2026. Cut and joined by a worker from Pedro's words of 24 Dec 2026, 21:50 and 25 Dec 2026, 12:37 UTC, on his order; it went live on his word, "They go live and i check them live", so it is not approved word for word yet. It does not say what the AI's part was, rule 6: `[role].me` does)
+
+> My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together so they look the same within the same wrapper.
+
 **The home's Suite band** (row W1; `site.toml` `[suite]`. Pedro's words of 20 Dec 2026, 21:48 and 21:52, cut and joined by the text pipeline; he agreed it word for word on 20 Dec 2026, 23:43, with the second paragraph dropped and ram left out of the suite. Anxiety is not in it: it is said once, in esc)
 
 > grv, rstr, rlx, rdr and esc are one creative suite. They're useful apps with their own purposes, and they're also built as tools for decompression and relaxation, because they're meant to be tools of creativity without a specific goal, made for you to be present in the moment.

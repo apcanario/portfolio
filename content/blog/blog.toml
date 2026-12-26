@@ -1,7 +1,7 @@
 # /blog/ (26 Dec 2026, row PF-BLOG; Pedro, that day: "a new blog section"). The list is made from the [[post]] tables, the
 # newest first; the text of a post is <id>.md beside this file. Shape and checks: docs/CONTRACT.md, "The blog".
 title = "Blog"
-summary = "What I'm building, what broke and what I decided."
+summary = "What I'm building, and how it's going."
 
 [[post]]
 id = "three-days-in-december"

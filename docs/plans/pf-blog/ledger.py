@@ -30,6 +30,7 @@ ROWS = {
         ("Swiss style of polka dots and gradients like that, like the halftone things [...] Windows Media Player circa Windows XP visualizer effects [...] if it's just a bunch of circles that are enlarging and they cover the screen in one color, they should then be able to go into and become triangles that move or rotate and then become other things.", PEDRO, "2026-12-25, 16:02 UTC"),
         ("the video app should function on its own and have its own presets", PEDRO, "2026-12-25, 16:02 UTC"),
         ("it seems like they last 2 seconds and move go the next one. They should evolve enough in themselves to be able to hold a beat for 4 or 5 minutes. [...] just evolving in its theme", PEDRO, "2026-12-25, 19:31 UTC"),
+        ("we need a system to ensure that the standalone apps are always on sync with suite in terms of versions. Suite will load all at once as a single app, but needs to load the latest Version of each one.", PEDRO, "2026-12-25, 18:57 UTC"),
         ("lets add a simple icon beside the name, each icon in a different color, so people know what the app is for. Music, design, video, fonts, etc", PEDRO, "2026-12-25, 23:15 UTC"),
         ("The top right dropdown in suite opening the strip at the bottom makes no sense. If its going to open at the bottom, the app switch should be at the bottom with no chevron, just a menu icon, the 3x3 dot grid", PEDRO, "2026-12-25, 23:19 UTC"),
         ("this looks amateur", PEDRO, "2026-12-25, 23:31 UTC"),
@@ -74,6 +75,8 @@ ROWS = {
         ("I answered 40 cards between 21:35 and 21:50 UTC: about 15 minutes.", "the log of the sprint", "2026-12-25"),
         ("Vdo is still not in the suite.", f"{PEDRO}, after he opened the live page", "2026-12-25, 23:14 UTC"),
         ("I want to keep them lean and few because it makes maintaining multiple projects at the same time sustainable and is a better way to keep the focus on what I really want to work on, which is ideation and generating new ideas and products.", PEDRO, "2026-12-24, 13:20 UTC"),
+        ("I plan out the scope of the work I'm doing, and a team of agents sets out to do it", PEDRO, "2026-12-23, 12:00 UTC"),
+        ("Liquid: ink on water, seen from above", "apcanario/vdo README.md", "862afc2"),
         ("For next week we close out the app mvps [...] and finish writing the in progress courses of the academy", PEDRO, "2026-12-25, 22:31 UTC"),
         # the record
         ("The process was started on 21 December 2026, and every project had it on 22 December at 16:03 UTC.", "the log of the sprint", "2026-12-22"),

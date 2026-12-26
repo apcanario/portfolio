@@ -73,7 +73,7 @@ text = "I loved the strip, but it had a red background, and the coloured items o
 
 [[changes]]
 title = "The app switch was in the wrong place."
-text = "It was a dropdown at the top right that opened at the bottom, which makes no sense. Now it's a grid of dots at the bottom, and each app has an icon in its own colour, so people know what the app is for."
+text = "It was a dropdown at the top that opened at the bottom, which makes no sense. Now it's a grid of dots at the bottom, and each app has an icon in its own colour, so people know what the app is for."
 
 [method]
 started_as = "A connection between a video visualiser and the apps for fonts, posters and sound"

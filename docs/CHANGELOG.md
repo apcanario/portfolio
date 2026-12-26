@@ -1,5 +1,15 @@
 # Portfolio: changelog
 
+## 2026-12-26 · Row PF-21: the rows that waited for Pedro's look are closed (branch `sprint/PF-21`)
+
+- Models: one Claude worker of the pipeline, unattended; no fresh reviewer.
+- Records only: no page, text or code of the site changed.
+- Closed, 23 rows, each with its reason in its file: 002, 003, 004, 006 to 011, 013, 016, 017, 018, 020 to 023, 028, 031, 042, 044, 045, 046. The reason is an answer of 25 December 2026, his yes to the built home of the same day, or a later change that replaced what the row asked about.
+- Open, 6 rows, each with what is left: 005, 015, 024, 043, 047, 060. Item 060 now waits for item 123.
+- Closed before, on 25 December 2026, not changed: 050, 051, 053, 054, 103, 113 and 114 (METHOD-2).
+- Compared with the live site on 26 December 2026: the texts of 20 pages, and pictures of three of them in light.
+- Tests changed: none.
+
 ## 2026-12-26 · Rows PF-8 and PF-9: no count of the projects on /method/, and the size of the library on /stack/ (branch `sprint/PF-8`)
 
 - Models: one Claude worker of the pipeline, unattended; no fresh reviewer.

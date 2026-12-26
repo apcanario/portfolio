@@ -9,7 +9,7 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 
 Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`docs/style-reference.jpg`, approved by Pedro: "that's the style") and three real project folders (`content/rlx/`, `content/academy/`, `content/wado-ryu/`) are in place. One chat per bundle, from the starter in `docs/RUN.md`. Each bundle ends with something Pedro can open on his phone.
 
-**Next: Bundle 23 (R-T3, the review of the seven rewritten folders).** Bundles 15 to 21 (T3a to T3g) and Bundle 22 (T4) are built (11 Dec 2026); Pedro asked for the rewrites first and the review after ("Let's do the rest of the projects before going back and reviewing"). Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundle 14 and its follow-up T2e are built (10 Dec 2026, awaiting Pedro's look at the pilot pages). Bundles 12 and 13 are folded into Bundles 15 and 16 (10 Dec 2026), so there is one sequence. Bundles 1 to 7 are built and wait only on Pedro's look: a chat does not rework them.
+**Next: Bundle 23 (R-T3, the review of the seven rewritten folders).** Bundles 15 to 21 (T3a to T3g) and Bundle 22 (T4) are built (11 Dec 2026); Pedro asked for the rewrites first and the review after ("Let's do the rest of the projects before going back and reviewing"). Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundle 14 and its follow-up T2e are built (10 Dec 2026; closed 26 Dec 2026 on Pedro's answers). Bundles 12 and 13 are folded into Bundles 15 and 16 (10 Dec 2026), so there is one sequence. Bundles 1 to 11 are built: a chat does not rework them. Pedro's answers of 25 Dec 2026 closed their rows but three, 005, 015 and 024, which say what is left.
 
 **Bundle 1 · a live site with three case studies**
 
@@ -35,7 +35,7 @@ Same two rows as Bundle 4, for `apcanario/groovebox`.
 
 **Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)**
 
-Rows X28 to X31 are visual: BUILT, every checkable line passes, awaiting Pedro's look at the screenshots; not closed against his word.
+Rows X28 to X31 are visual: BUILT, every checkable line passes. X29 to X31 closed 26 Dec 2026; X28 (item 015) waits for Pedro's word on the light theme.
 
 **Bundle 7 · the opening passage (built 29 Nov 2026; one chat; this repo only)**
 
@@ -210,71 +210,13 @@ Minutes: 10
 
 ## Inbox
 
-### 002-f2-theme-and-terrain · F2 Theme and terrain (blocked by 050-look-now-at-the-pages-this-bundle-does-not-rebui)
-
-**F2 Theme and terrain.** BUILT 27 Nov, awaiting Pedro's look at the screenshots; every checkable line passes. `design/theme.css` from PLAN §6 and `docs/style-reference.jpg`: three colours, light and dark by the device with a switch in the bar (the choice kept in the browser, the page working without it), Archivo variable and Space Mono as files in `design/fonts/`, bands and rules, verdict tags, the stamp. `tools/topo.py`: a seeded height field and contour lines, as `docs/reference/style/make-example.py` draws them, with the motion rule of PLAN §6. Done when: the same seed gives byte-identical SVG twice; the home terrain has one peak per project with its code and commit count; text contrast is at least 4.5:1 on every ground in both themes, measured; lines are still under reduced motion; no request leaves the site; a fresh agent comparing the built home and brief with the style reference, in both themes at 412 px, has no open finding. Whether it has the look is Pedro's call, from the screenshots the bundle sends.
-
-Section: Queue › Bundle 1 · a live site with three case studies
-
-### 003-c1-home-and-case-templates · C1 Home and case templates (blocked by 050-look-now-at-the-pages-this-bundle-does-not-rebui)
-
-**C1 Home and case templates.** BUILT 27 Nov, awaiting Pedro's look at the screenshots; every checkable line passes. The home per PLAN §7 (thesis, stance, terrain, the featured projects, totals computed from the projects' data) and the case page in the ten parts of `docs/CONTRACT.md`: the brief first, each decision's insight at the end of the section it names, Decisions in review, Outcome and timeline, What this shows, the evidence trail. Each page has a title, a description and a share image. Done when: every field of the three folders appears on its page or is listed as not shown, with the reason; nothing appears that is not in the folder or `site.toml`. (Its brief clause, one phone screen and a half at 412 px, is replaced by row R7's budget, 28 Nov.)
-
-Section: Queue › Bundle 1 · a live site with three case studies
-
-### 004-m1-method-about-and-cv · M1 Method, about and CV (blocked by 050-look-now-at-the-pages-this-bundle-does-not-rebui)
-
-**M1 Method, about and CV.** BUILT 27 Nov, awaiting Pedro's look; every checkable line passes except "shown in full": the recommendations page was refused (403) to the shell and only a summary could be read, so every `[[references]]` text is empty and unconfirmed (see H4). Four people listed on that page, not three. `/method/` (the loop, the habits lettered A to I, the projects side by side from each `[method]`, the limits). `/about/` from `site.toml`, with the three recommendations read from https://www.pedrocanario.info/recommendations into `[[references]]` and shown in full; one quoted on the home. `/cv/` from `cv.toml`, with a print stylesheet. Done when: nothing on the three pages is absent from the data; the CV prints on one A4 page from Chrome with no clipped line; no reference is published before H4.
-
-Section: Queue › Bundle 2 · five case studies, checked
-
 ### 005-r2-fully-responsive · R2 Fully responsive (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)
 
 **R2 Fully responsive.** BUILT 28 Nov, awaiting Pedro's look; every checkable line passes (verify at twelve widths, 236 tests). Looked at by eye by a fresh agent only in part: not every page at every width in both themes. Pedro, 27 Nov 2026: the site is fully responsive, not phone-first with wider bands. Real layouts at phone, tablet and desktop: a type and spacing scale that grows, a content width and a column grid per band, multi-column briefs, decisions, shots and tables where the width allows, the terrain scaled to the width, the bar adapting, and nothing stretched, tiny or lost between 320 and 2560 px. `tools/verify.py` runs 320, 360, 412, 560, 600, 768, 820, 1024, 1280, 1440, 1920 and 2560 px in both themes. Done when: verify.py passes at all twelve widths; every page of the site screenshotted at each in both themes has been looked at by a fresh agent against `docs/style-reference.jpg` and PLAN §6 with no open finding; no horizontal scroll except inside a diagram or screen strip; line length of reading text at most about 75 characters at every width. Whether it looks right is Pedro's call, from the screenshots.
 
 Section: Queue › Responsive pass
 
-### 006-r5-field-lengths · R5 Field lengths (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)
-
-**R5 Field lengths.** BUILT 28 Nov, awaiting Pedro's look at the three shortened fields; every checkable line passes. `docs/CONTRACT.md` gives each field the brief shows a limit in words: `summary` 40 (as now), `[role].me` 25, a key decision's `what` 25 and `tradeoff` 20, `[outcome].result` 30, `[outcome].not_measured` 30. `tools/check.py` warns above a limit and does not fail: a fetched project over a limit still publishes, and the brief's height budget (R7) is what stops a page. Three fields are over today, all in folders still local here. Shortened by deletion only, wording of the design chat, agreed by Pedro on 28 Nov: groovebox key decision "Twenty-six tasks before my ears caught up", `what`: "Every judgement of sound is mine, and the build went on without waiting: 24 vibes, twelve effects and the Android app in five days." groovebox `not_measured`: "Whether I jam instead of scrolling: nothing counts jams, takes or minutes played. The listen list open since 22 Nov, and the Android app on any device." rstr `not_measured`: "Whether I post what it makes: nothing counts exports. Nobody has tried the A3 export on a phone, and no check has seen a font load from Google." Done when: `check.py` gives no length warning on any of the five folders; the three fields read exactly as above and each `notes.md` has a dated line with the words removed; `docs/CASE-PROMPT.md` names the limits and Pedro's rule of 28 Nov (short phrases; do not state what a reader assumes, such as that a phone app was tried on a phone; say a thing only where it is the exception); no other field of any folder changed.
-
-Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
-
-### 007-r6-three-drawings-in-tools-viz-py · R6 Three drawings in tools/viz.py (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)
-
-**R6 Three drawings in `tools/viz.py`.** BUILT 28 Nov, awaiting Pedro's look; every checkable line passes. The bar and the timeline are drawn but not yet placed on a page (R7, R8). (1) The brief mode of `loop` becomes a chain: the roles' `who` in order, left to right, wrapping to as many rows as needed, an arrow between each pair and the return arrow from the last to the first, the first role as the orange block (in all five folders it is "Me"); it replaces the column of boxes (a cell of 365 px on rlx, 477 on rstr and groovebox, at 412). (2) `verdicts`: one bar of one segment per `[[decisions]]` entry, the held ones first in ink, the needs-work ones in orange, the two counts as its labels; drawn from `case.toml`, no file in `diagrams/` (a copy of the decisions would drift). (3) The existing `timeline` kind is fed `[[timeline]]` from `case.toml` by the builder, same reason. No label, number or name in any of the three that the folder does not hold. Done when: the same data gives byte-identical SVG twice; each of the five loops' chain is at most 260 units tall at 288 units wide, with every label at least 11 px at 320 px (`verify.py`, rule `diagram`); the bar has as many segments as the folder has decisions and its two numbers equal `build.tally`; each drawing has a failing and a passing fixture; `coverage.py` counts their labels.
-
-Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
-
-### 008-r7-the-brief-second-cut · R7 The brief, second cut (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)
-
-**R7 The brief, second cut.** BUILT 28 Nov, awaiting Pedro's look at phone screenshots of rlx, rstr and groovebox in both themes; every checkable line passes (tallest brief 2366 / 1332 / 1381 px at 412 / 1024 / 1280; 249 to 317 words). Spec change by the builder: the brief caption limit is 120 characters, not 220, to stay under 320 words. `/work/<id>/` per PLAN §7. In order: tab bar; head (kind, status, live link, name); `summary`; the four stats; the shots (moved up from after the key decisions; the cell as it is, 250 px at 412, so the first picture is on the first screen); Who did what: `[role].me`, then FIG. 01, the loop as R6's chain under its caption by `build.brief_caption`; the three key decisions, each verdict tag, title, Call (`what`) and Cost (`tradeoff`); Outcome: `result` and `not_measured`; the verdict bar; the way into the deep dive; the pager. Cut from the brief, shown on the deep page (R8): `[role].ai`, `stack` and `state` (the chain draws who did what; state repeats `status`); `[outcome].evidence`; the list of every decision's title (427 to 534 px at 412; the bar carries the counts and links to the list on the deep page); `[shows]` (371 to 426 px of the author describing himself; the decisions are the evidence). Every cell links to its part of the deep page: each key decision to its entry, the figure to `deep/#fig-loop`, the shots' count to the Product section, Outcome to `deep/#outcome`, the bar to `deep/#decisions-in-review`. X18's reductions are undone: no reading text of the brief under 14 px. Done when: the cells are in that order at every width; the tallest brief is at most 2600 px at 412 (3676 today; the cells as measured add up to about 2150 to 2310), 1900 at 1024 and 1600 at 1280 (1916 today), the new ceilings of `tests/test_coverage.py`, with `BUDGETS` reset per face to the tallest measured plus 40; at 412 by 915 the four stats end above the fold and the shots begin above it, in the web fonts; no cell is taller than 640 px at 412 and the Who did what cell is at most 420; at 1280 no cell holds a blank area taller than 160 px (about 400 today, under the figure); the sheet holds at most 320 words read from the folder; no link of the brief is dead; every field of each folder is on one of its two pages or listed as not shown with its reason (`coverage.py`, 0 missing; closes together with R8); the 16 px rhythm, `verify.py` at twelve widths in both themes, `check.py --site` and the suite pass. Whether it reads in a minute is Pedro's call, from phone screenshots of rlx, rstr and groovebox in both themes.
-
-Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
-
-### 009-r8-the-deep-dive-holds-everything · R8 The deep dive holds everything (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)
-
-**R8 The deep dive holds everything.** BUILT 28 Nov, awaiting Pedro's look at the deep pages; every checkable line passes (Decisions in review closed 1,093 to 1,476 px at 412; groovebox has 24 px to spare). Calls for Pedro: stats sit two by two below 400 px; a key decision's id is on its closed ledger entry, so the brief's link lands on its summary. `/work/<id>/deep/` per PLAN §7. The head gains the four stats in one row and the links, so the page stands without the brief. `[role]` (Me, AI, Stack, State) opens the Orchestration section, above the text. Each section shows one figure open: in Orchestration the `loop` (the brief links to it), elsewhere the first its `case.md` names. A section's other figures fold under it, each a native `<details>` whose summary is its figure number and its caption's first sentence (rstr Orchestration: `review-gate`, `findings`; groovebox Product: `fx-cap`, Orchestration: `review-gate`, `smoke`; academy Quality: `carry-forward`, Orchestration: `system`; wado-ryu Orchestration: `edit-rule`, `system`; rlx: none). No script. Decisions in review opens with the verdict bar and becomes a ledger: each decision a native `<details>`, closed; its summary is the verdict tag, the title and `what`, and opening it shows the trade-off and the evidence. Its insight is shown once on the page, at the end of the section it names, and the entry links there; a decision whose section the page does not have keeps its insight in the entry. The count on the brief's Deep dive cell and nowhere else counts each figure once: every figure is drawn twice, for phone and for wide, and today both are counted (rstr shows 6,144 words, 2,184 of them inside drawings). The timeline of Outcome is drawn by `viz.py` (R6). The tab bar is repeated at the foot, above the pager. No `case.md` or `diagrams/` file is edited. Done when: every field of each folder is on the deep page (`coverage.py`); no section shows two open figures; Decisions in review, closed, is at most 1,500 px tall at 412 (3,425 to 5,214 today); no insight appears twice on a page; the brief's word count of the deep page counts each figure's labels once; `verify.py` opens every `<details>` and runs its diagram rules inside, at twelve widths in both themes; no link on the site targets a folded figure; the contents list still names every part; the suite passes.
-
-Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
-
-### 010-r9-the-way-in-home-row-and-tab-bar · R9 The way in: home row and tab bar (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)
-
-**R9 The way in: home row and tab bar.** BUILT 28 Nov, awaiting Pedro's look at the home on the phone; every checkable line passes (the Work band is 1103 px at 412, the rows alone 1036; "765 today" was the band, so the band is what the ceiling holds; at 320 it is 1191, over 1150, and the ceiling is set at 412 only). A project's row on the home: code, name, kind, its `line` and its first stat, one link, to the brief; no second link to the deep page. `docs/CONTRACT.md` says the first stat shows on the home, not the first three (closes X6). The tab bar keeps its two links and one line from 320 px. Done when: each row shows those five things and nothing else from the folder; the five rows together are at most 1150 px tall at 412 (765 today); `verify.py`, `check.py --site` and the suite pass.
-
-Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
-
-### 011-a1-the-case-prompt-in-rstr · A1 The case prompt in rstr (blocked by 054-look-at-rstr-s-brief-and-deep-page)
-
-**A1 The case prompt in rstr.** BUILT 29 Nov, awaiting Pedro's look at the rstr brief and deep page (phone screenshots in the reply); every checkable line passes. `portfolio/` is in `apcanario/rstr` (commits 45b3b97 and 7975941); the snapshot is fetched here (rstr 106 commits, head 7975941) and replaces `content/rstr/`. The story is the approved one, refreshed against the record at f75e9b0 (session 7 and design chat 3): changes are listed in `content/rstr/notes.md` and `docs/CHANGELOG.md`. All twelve shots recaptured from today's app at 720 px; one, `v1-poster-brutalist-grunge.jpg`, is the 27 Nov first Grunge, captioned as such. Pedro's R5 `not_measured` wording is unchanged. Done when: the fetched snapshot replaces the local folder and the page is unchanged apart from what the prompt's reply lists. Whether the story is right is Pedro's call.
-
-Section: Queue › Bundle 4 · rstr feeds itself (worked 29 Nov 2026; pushed to `apcanario/rstr` as 7975941)
-
-### 013-a1-grv-the-case-prompt-in-groovebox · A1 (grv) The case prompt in groovebox (blocked by 054-look-at-rstr-s-brief-and-deep-page)
-
-**A1 (grv) The case prompt in groovebox.** BUILT 29 Nov, awaiting Pedro's look at the groovebox brief and deep page (phone screenshots in the reply); every checkable line passes. `portfolio/` is in `apcanario/groovebox` (commits a28e7a2 and 96e890d); the snapshot is fetched here (333 commits, head 96e890d) and replaces `content/groovebox/`. The story is the approved one, refreshed against the record at 5df76e7: tests 972 to 1524, reviews 31/324/31 to 38/383/36, F0 to F4 and the melody spec added, Pedro's 29 Nov listening verdict on the version 3 lead and the lab's first round added from `docs/MELODY-SPEC.md` (the review's error). Changes are listed in `content/groovebox/notes.md` and the groovebox `docs/CHANGELOG.md`. All eight app shots recaptured from a build of 5df76e7; the three mockups are the repo's design files, unchanged. "A known failure" keeps its verdict, needs work, though F0 fixed the failure; whether it changes is Pedro's call (with the "ears caught up" wording in the summary). Done when: the fetched snapshot replaces the local folder and the page is unchanged apart from what the prompt's reply lists.
-
-Section: Queue › Bundle 5 · groovebox feeds itself (worked 29 Nov 2026 on Pedro's word; pushed to `apcanario/groovebox` as 96e890d)
+Still open, 26 December 2026: Pedro said on 25 December 2026 that the project pages, About, CV and Method are right. Left: the look of a fresh agent at every page, at each width and in both themes, was done only in part (28 November 2026), and no later change replaced it. The rule pack measures five widths, not twelve; it does not look.
 
 ### 015-x28-light-theme-orange-as-an-accent-with-x5 · X28 Light theme: orange as an accent (with X5) (blocked by 053-look-at-the-bundle-6-screenshots)
 
@@ -282,47 +224,7 @@ Section: Queue › Bundle 5 · groovebox feeds itself (worked 29 Nov 2026 on Ped
 
 Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
 
-### 016-x29-mockup-tag · X29 MOCKUP tag (blocked by 053-look-at-the-bundle-6-screenshots)
-
-**X29 MOCKUP tag.** BUILT 29 Nov. The tag sits in the shot's caption, never on the image; `verify.py` rule `cover`, with fixtures. Original finding: The brief's MOCKUP tag (`.mock-tag`, top left of a mockup shot) covers rlx's shots' own "BRICKS" title.
-
-Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
-
-### 017-x30-home-terrain-labels-with-x5 · X30 Home terrain labels (with X5) (blocked by 053-look-at-the-bundle-6-screenshots)
-
-**X30 Home terrain labels (with X5).** BUILT 29 Nov. Each code on a ground-coloured knockout, count plates padded, every peak inside a closed contour (wado-ryu's included, by choosing the first seeded layout that fits); `verify.py` rule `small` checks the knockout. Labels were already 11 px or more (the row's 9 px did not hold). The count plates changed in dark too. Original finding: Home terrain: the peak labels are about 9 px with contour lines running through them and no knockout behind them, and wado-ryu's peak has no closed contour around it.
-
-Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
-
-### 018-x31-method-page-blank · X31 Method page blank (blocked by 053-look-at-the-bundle-6-screenshots)
-
-**X31 Method page blank.** BUILT 29 Nov. From 1024 px the loop is a ring, the limits sit three across; `sheet.py` rule `band` measures blanks on `/method/` at five widths. Original finding: The method page at 1280 px leaves a blank of about 540 x 500 px beside the loop figure.
-
-Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
-
-### 020-n2-the-pages-lead-with-it · N2 The pages lead with it (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**N2 The pages lead with it.** BUILT 29 Nov, awaiting Pedro's look at phone screenshots of the rstr and groovebox briefs in both themes (patched local render, nothing committed); every checkable line passes except the word ceiling with today's `summary`: rstr holds 365 words with its passage (ceiling 360), and holds 351 once `summary` is 25 words (CHANGELOG). Brief: `why` is the first text under the name, above `summary`. Deep page: the same in the head, and the lead list keeps What it is and drops Why, so the passage shows once per page. Home, method, about and CV do not change. The brief's word ceiling goes from 320 to 360 (the passage in, fifteen words of `summary` out); its height ceilings stay at 2600, 1900 and 1600 px. A folder whose `why` is still the old sentence shows that sentence in the same place. Done when: the order holds at every width; at 412 by 915 the four stats still end above the fold; the ceilings are in `tests/test_coverage.py` and hold with the five passages of `docs/NARRATIVE.md` patched into a local copy of `content/` (nothing of it committed); no `why` text appears twice on a page; `coverage.py` 0 missing; `verify.py` at twelve widths in both themes and the suite pass. Whether it reads right is Pedro's call, from phone screenshots of that local render: the rstr and groovebox briefs in both themes.
-
-Section: Queue › Bundle 7 · the opening passage (built 29 Nov 2026; one chat; this repo only)
-
-### 021-r10-home-squares-on-a-wide-screen-the-hero-insid · R10 Home: squares on a wide screen, the hero inside the fold (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**R10 Home: squares on a wide screen, the hero inside the fold.** BUILT 29 Nov, awaiting Pedro's look at screenshots at 1440 and 412 in both themes; every checkable line passes except "`line` whole on the brief" (no brief shows it; X57); the 16 px rhythm inside a square has a declared exemption under 248 px (CHANGELOG). From 1024 px the five projects are one row of five squares, each a link to the brief: code, the arrow, the first stat's value as a large orange number over its label, `line` cut to two lines, kind, name. No Work heading. From 768 to 1023 px, three across, the orange block as the sixth square. Below 768 px the list of R9 stays as it is, and its first stat's value becomes the same large orange number beside its label; the stance band stays full width there. From 1024 px the stance band is gone and its content (the count, the stance) is an orange square one grid column wide in the top left corner of the terrain, on the first project square's column; `tools/topo.py` picks the first seeded layout that leaves that square clear of every peak, label and count plate. The hero: at 1280 by 800, 1440 by 900 and 1920 by 1080 the headline is one line and the terrain takes the rest of the first screen, so the terrain ends at the fold and the squares begin under it, with no script. Supersedes R9's row for 768 px and up and its ceiling there. Done when: at those three sizes the terrain's bottom edge is within 8 px of the fold and no peak is clipped or covered; at 412 by 915 the headline and terrain end above the fold; the squares are square within 1 px and no text in one is clipped or overlaps at 1024, 1280, 1440, 1920 and 2560; a `line` longer than two lines ends in an ellipsis and is whole on the brief; the page is at most 2400 px tall at 1440 (3153 on 29 Nov; 2332 in the mock); the phone list is at most 1250 px at 412 (1193 in the mock); orange text and blocks pass the contrast rule in both themes (light uses X28's treatment); `verify.py` at twelve widths in both themes and the suite pass. Whether it is the composition he meant is Pedro's call, from screenshots at 1440 and 412 in both themes.
-
-Section: Queue › Bundle 8 · the home, second cut (one chat; this repo only)
-
-### 022-bundle-9-n3d-wado-ryu · Bundle 9 · N3d wado-ryu (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**Bundle 9 · N3d wado-ryu** (`apcanario/wado-ryu`). BUILT 29 Nov, pushed as 015ad34, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed with the brief ceilings). Awaiting Pedro's look at the wado-ryu brief.
-
-Section: Queue › Bundles 9 to 13 · the passages land in the project repos (after Bundle 7; one repo per bundle, one bundle per chat)
-
-### 023-bundle-10-n3e-rlx · Bundle 10 · N3e rlx (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**Bundle 10 · N3e rlx** (`apcanario/4rk4d3`). BUILT 30 Nov, pushed as a546921, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; rlx brief 283 words). Awaiting Pedro's look at the rlx brief.
-
-Section: Queue › Bundles 9 to 13 · the passages land in the project repos (after Bundle 7; one repo per bundle, one bundle per chat)
+Still open, 26 December 2026: the answers of 25 December 2026 name light and dark for About and CV only, and the numbers with the orange bar are on the project pages and `/work/`. Left: Pedro says if those numbers are right in light.
 
 ### 024-bundle-11-n3c-academy · Bundle 11 · N3c academy (blocked by 103-look-at-the-pages-built-since-29-november)
 
@@ -330,23 +232,7 @@ Section: Queue › Bundles 9 to 13 · the passages land in the project repos (af
 
 Section: Queue › Bundles 9 to 13 · the passages land in the project repos (after Bundle 7; one repo per bundle, one bundle per chat)
 
-### 028-t2b-the-pages · T2b The pages (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**T2b The pages.** BUILT 10 Dec, awaiting Pedro's look at the pilot's screenshots (412 and 1280, dark); every checkable line passes: the pilot fixture (`tests/fixtures/pilot/`) brief 198 words, 1491 px at 412 and 1428 at 1280 (its shots fill the row since the review), deep page 5925 px at 412 (6.5 screens) and 5738 at 1280, in both themes, 983 words (Proposed row P-deep-words); the seven old folders render in the five parts with none of the removed labels. The new brief shows the three key calls as titles only, a builder's choice that waited on Pedro (Proposed row P-brief-calls; answered 10 Dec, built by row T2e: titles plus text). `templates/`, `tools/build.py`, `tools/viz.py`, `tests/`. Deep page in five parts: What I got (result, use, shots), The calls that shaped it, How it was built (`[role]`, the loop, the `case.md` text), What changed along the way, What I took from it (`learned`). No verdict tag, no verdict bar, no Held and Needs work ledger, no "Not measured", no "Where it went wrong" heading (an old `case.md` section of that name is shown as "What changed along the way"), no evidence trail on the page. Brief: result, stats, three shots, the three key calls, learned; 200 words at most once a folder is in the new shape. Budgets in `tests/test_coverage.py` follow: a new-shape deep page is at most 9 phone screens at 412 px. Done when: the groovebox pilot, put into a fixture folder, renders within the budgets in both themes at 412 and 1280; an old folder still renders, with none of the removed labels.
-
-Section: Queue › Bundle 14 · the format follows the tone (specified 10 Dec 2026; one build chat; this repo only)
-
-### 031-t2e-pedro-s-picks-on-the-bundle-14-proposals · T2e Pedro's picks on the Bundle 14 proposals (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**T2e Pedro's picks on the Bundle 14 proposals** BUILT 10 Dec, awaiting the fresh review and Pedro's look at the pilot's screenshots; measured on the pilot fixture (Playwright's Chromium, web fonts, light and dark the same): brief 296 words (ceiling 300), 1729 px at 412, 1446 at 1024, 1530 at 1280 (new budgets, tallest plus 40 per face: web 1769 / 1486 / 1570, system 1764 / 1464 / 1567, Liberation 1769 / 1469 / 1572); deep page 765 words on its Deep dive cell (983 before), 4994 px at 412 (5.5 screens), 5029 at 1280. The loop on a new-shape deep page is the chain of role names at phone and wide width (`viz.render` mode "names"); How it was built shows `[role].me` alone; `ai` and `stack` are optional in the new shape. Report: `docs/archive/2026-12-10-t2e-build-report.md`. (10 Dec 2026, answered in the Bundle 14 chat; one build chat, this repo only). (1) P-brief-calls: the new brief shows the three key calls as title plus text (short); the brief's word ceiling rises to about 300 and `tests/test_coverage.py` budgets and TONE.md's brief line follow; the 1000-px-class height budgets are re-measured. (2) P-deep-words: the loop figure on the new deep page shows role names only, with no role texts, and `[role]` (me, ai, stack) is shortened to what the contract needs; no text of his is cut; aim near 700 words on the pilot. (3) P-diagrams: PLAN §5 changes to the loop only; other diagrams optional. Done when: the pilot fixture renders within the new budgets in both themes at 412 and 1280, the sheet rules hold, the fast suite and the browser tier pass; CONTRACT, TONE and PLAN say the same.
-
-Section: Queue › Bundle 14 · the format follows the tone (specified 10 Dec 2026; one build chat; this repo only)
-
-### 042-g1-the-grid-takes-any-number-of-projects · G1 The grid takes any number of projects (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**G1 The grid takes any number of projects.** BUILT 6 Dec, awaiting Pedro's look. Pedro, 6 Dec 2026: "Fix the layout to allow the grid to expand. Projects will come." From 768 px the squares wrap to as many rows as needed (three across to 1023 px with the stance square after the last project, five across from 1024 px); every square is ruled along its foot, so a short last row is closed, the last rule lying on the band's. The phone list grows a row per project. The tests that held five now scale: the Work band at 412 at most 250 px a project (1250 at five), the 1440 page 2400 px plus 300 a further row of five, the 820 grid as many rows as it needs, one peak per featured project. Look call: at 820 the stance square sits alone on a third row; at 1024 and up ram is alone on a second row.
-
-Section: Queue › Row A5 · ram joins the site (6 Dec 2026, on Pedro's word, out of sequence; Bundle 12 stays next)
+Still open, 26 December 2026: the academy page has his "They are fine" (25 December 2026, item 103). Left: two clauses of the opening text, "I don't know these subjects yet" and "I set the questions" (X67). They are still on the page, and they wait for his words.
 
 ### 043-p1-a-private-project · P1 A private project (blocked by 103-look-at-the-pages-built-since-29-november)
 
@@ -354,23 +240,7 @@ Section: Queue › Row A5 · ram joins the site (6 Dec 2026, on Pedro's word, ou
 
 Section: Queue › Row P1 · rcl joins the site, as a private project (12 Dec 2026, on Pedro's word, out of sequence; Bundle 23 stays next)
 
-### 044-p2-lead-figure · P2 Lead figure (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**P2 Lead figure.** BUILT 12 Dec, awaiting Pedro's look at the brain deep page. `lead_figure` in `case.toml` (docs/CONTRACT.md): that diagram shows open in How it was built and the loop folds under it. brain names `architecture`. `featured` lists brain first, so it is 01 on the home and in the pager. Done when: the brain deep page shows the architecture open and the loop folded; every other case is unchanged. Open: the brief shows no diagram (a new-shape brief has none); showing the architecture there needs its own row and the brief's height budget.
-
-Section: Queue › Row P2 · the lead figure, and brain first (12 Dec 2026, on Pedro's word: "Of course it should be ... front and center of the portfolio")
-
-### 045-p3-lead-figure-on-the-brief · P3 Lead figure on the brief (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**P3 Lead figure on the brief.** BUILT 12 Dec, awaiting Pedro's look at the brain brief on the phone. A case with `lead_figure` shows the diagram on its brief, in a cell after the shots; limits in `tools/sheet.py` (`LEAD_MAX`) and `tools/coverage.py` (`SHEET_LEAD_WORDS`). Done when: the browser tier and `verify.py` pass with it. They do.
-
-Section: Queue › Row P3 · the lead figure on the brief (12 Dec 2026, on Pedro's word: "Just do it")
-
-### 046-s1-pace-about-cv-method-and-the-review-of-the-fo · S1 Pace, about, CV, method, and the review of the folders (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**S1 Pace, about, CV, method, and the review of the folders.** BUILT 12 Dec 2026 in the Personal Assistant chat (Fable 5.2, no agents), awaiting Pedro's look at the home on his phone. Pedro: "Really showcase the fact that all of this has been built in 20 days ... while still working needs to be first and foremost, but in a way that fits an executive level." The home gains the Pace band between the stance and Work: the day count, one sentence, and one bar per project from its first commit, all computed from `site.toml` `[pace]` and each `facts.json` (`tools/build.py` `pace_band`; no `[pace]`, no band). `/about/` and the home's about band: a new headline and bio. `/cv/`: the summary in plain words, one skill added. `/method/`: a second line under the argument (`method_note`). Folders: academy `kind` and `[shows].delivery`, wado-ryu `[role].me`, each pushed to its own repo. rstr not touched (Pedro: read only, it is being worked on). The other five folders were read against `docs/TONE.md` and left as they are. Done when: the band's numbers equal what the data gives; no page carries a style attribute; `check.py`, the build, `check.py --site`, the suite, the browser tier and `verify.py` pass.
-
-Section: Queue › Row S1 · the site says who he is at executive level, and shows the pace (12 Dec 2026, on Pedro's word, out of sequence; Bundle 23 stays next)
+Still open, 26 December 2026: the page has his "They are fine" (25 December 2026, item 103), the shot of Ask is in, and he approved the opening text on 24 December 2026 (row PF9b). Left: the line on use (`[outcome].use`) in his own words; the one on the page was written by a chat.
 
 ### 047-s2 · S2 (blocked by 103-look-at-the-pages-built-since-29-november)
 
@@ -378,11 +248,15 @@ Section: Queue › Row S1 · the site says who he is at executive level, and sho
 
 Section: Queue › Row S2 · first screen, three lead, live links, /beliefs/, references (13 Dec 2026, on Pedro's word)
 
-### 060-g3-systems-pages · G3 Systems pages (blocked by 103-look-at-the-pages-built-since-29-november)
+Still open, 26 December 2026: the home has his yes (row HOME-HUB), `/beliefs/` leads to `/method/` (row 113), and the mail address is on About and CV (row PF-10), all by 25 December 2026. Left: a screen recording for each lead case, which only Pedro can give or drop.
+
+### 060-g3-systems-pages · G3 Systems pages (blocked by 123-systems-shows-the-parts-in-the-eight-groups-of-t)
 
 **G3 Systems pages.** BUILT 22 Dec 2026, awaiting Pedro's look. `/systems/` and `/systems/<id>/` from each source's `design/tokens.json` (`docs/CONTRACT.md`, The token file). Done when: the rule pack passes on the new pages; every older page is byte for byte the same but for the one link on `/about/`.
 
 Section: Restructure run
+
+Still open, 26 December 2026: no answer of 25 December 2026 covers `/systems/`: the question was about the project pages (item 103), and what he said of the board that day is that the groups of its parts are wrong (item 110). Left: item 123 draws the new groups, then Pedro looks at `/systems/` and the page of each look.
 
 ### 061-x-swell-12-dec-2026-found-in-row-p1 · X-swell (12 Dec 2026, found in row P1)
 
@@ -1029,6 +903,38 @@ Done when: he has read and agreed each changed text; `check.py`, `build.py`, `ch
 
 Section: Queue › Row W1 · the suite, in Pedro's words: the home and the case studies (20 Dec 2026, on Pedro's word, out of sequence; Bundle 23 stays next) · DONE 21 Dec 2026: the home's Suite band, agreed word for word and live; no case changed (docs/CHANGELOG.md)
 
+### 046-s1-pace-about-cv-method-and-the-review-of-the-fo · S1 Pace, about, CV, method, and the review of the folders (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**S1 Pace, about, CV, method, and the review of the folders.** BUILT 12 Dec 2026 in the Personal Assistant chat (Fable 5.2, no agents), awaiting Pedro's look at the home on his phone. Pedro: "Really showcase the fact that all of this has been built in 20 days ... while still working needs to be first and foremost, but in a way that fits an executive level." The home gains the Pace band between the stance and Work: the day count, one sentence, and one bar per project from its first commit, all computed from `site.toml` `[pace]` and each `facts.json` (`tools/build.py` `pace_band`; no `[pace]`, no band). `/about/` and the home's about band: a new headline and bio. `/cv/`: the summary in plain words, one skill added. `/method/`: a second line under the argument (`method_note`). Folders: academy `kind` and `[shows].delivery`, wado-ryu `[role].me`, each pushed to its own repo. rstr not touched (Pedro: read only, it is being worked on). The other five folders were read against `docs/TONE.md` and left as they are. Done when: the band's numbers equal what the data gives; no page carries a style attribute; `check.py`, the build, `check.py --site`, the suite, the browser tier and `verify.py` pass.
+
+Section: Queue › Row S1 · the site says who he is at executive level, and shows the pace (12 Dec 2026, on Pedro's word, out of sequence; Bundle 23 stays next)
+
+Closed 26 December 2026: the Pace band is off the home since row PF9 (23 December 2026), and he said yes to the built home on 25 December 2026 (row HOME-HUB, `docs/CHANGELOG.md`). Pedro, 25 December 2026, on About and CV in light and in dark: "Both are fine" (item 050); on Method with the maps: "Yes, keep it" (items 113 and 114), which has no second line under the argument since row 113.
+
+### 045-p3-lead-figure-on-the-brief · P3 Lead figure on the brief (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**P3 Lead figure on the brief.** BUILT 12 Dec, awaiting Pedro's look at the brain brief on the phone. A case with `lead_figure` shows the diagram on its brief, in a cell after the shots; limits in `tools/sheet.py` (`LEAD_MAX`) and `tools/coverage.py` (`SHEET_LEAD_WORDS`). Done when: the browser tier and `verify.py` pass with it. They do.
+
+Section: Queue › Row P3 · the lead figure on the brief (12 Dec 2026, on Pedro's word: "Just do it")
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 103).
+
+### 044-p2-lead-figure · P2 Lead figure (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**P2 Lead figure.** BUILT 12 Dec, awaiting Pedro's look at the brain deep page. `lead_figure` in `case.toml` (docs/CONTRACT.md): that diagram shows open in How it was built and the loop folds under it. brain names `architecture`. `featured` lists brain first, so it is 01 on the home and in the pager. Done when: the brain deep page shows the architecture open and the loop folded; every other case is unchanged. Open: the brief shows no diagram (a new-shape brief has none); showing the architecture there needs its own row and the brief's height budget.
+
+Section: Queue › Row P2 · the lead figure, and brain first (12 Dec 2026, on Pedro's word: "Of course it should be ... front and center of the portfolio")
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 103). The deep page of the second brain shows the architecture open and the loop folded. The diagram on the brief came with row P3 (item 045).
+
+### 042-g1-the-grid-takes-any-number-of-projects · G1 The grid takes any number of projects (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**G1 The grid takes any number of projects.** BUILT 6 Dec, awaiting Pedro's look. Pedro, 6 Dec 2026: "Fix the layout to allow the grid to expand. Projects will come." From 768 px the squares wrap to as many rows as needed (three across to 1023 px with the stance square after the last project, five across from 1024 px); every square is ruled along its foot, so a short last row is closed, the last rule lying on the band's. The phone list grows a row per project. The tests that held five now scale: the Work band at 412 at most 250 px a project (1250 at five), the 1440 page 2400 px plus 300 a further row of five, the 820 grid as many rows as it needs, one peak per featured project. Look call: at 820 the stance square sits alone on a third row; at 1024 and up ram is alone on a second row.
+
+Section: Queue › Row A5 · ram joins the site (6 Dec 2026, on Pedro's word, out of sequence; Bundle 12 stays next)
+
+Closed 26 December 2026: overtaken. The home has no grid of projects since row HOME-HUB (25 December 2026), and he said yes to the built home on 25 December 2026 (row HOME-HUB, `docs/CHANGELOG.md`). The projects stand in groups on `/work/`.
+
 ### 041-a5-ram-as-the-sixth-source · A5 ram as the sixth source
 
 **A5 ram as the sixth source.** BUILT 6 Dec (two chats). The placeholder rule a new folder needs: a `why` that starts "Not written yet" is shown on no page (`build.py`), `check.py` warns `why.pending`, `coverage.py` lists it as not shown (closes X53's first half). ram in `sources.toml`, `order` and `featured`; its snapshot fetched (head aab2983, after its `case.md` placed its eleven unplaced shots, pushed to `apcanario/ram` on Pedro's word that S7 had ended). Its `why` stays the placeholder until Pedro's passage is in `docs/NARRATIVE.md` (ram task H4).
@@ -1083,6 +989,14 @@ Section: Queue › Bundles 15 to 21 · each project is rewritten in its own repo
 
 Section: Queue › Bundles 15 to 21 · each project is rewritten in its own repo (after Bundle 14; one repo per chat)
 
+### 031-t2e-pedro-s-picks-on-the-bundle-14-proposals · T2e Pedro's picks on the Bundle 14 proposals (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**T2e Pedro's picks on the Bundle 14 proposals** BUILT 10 Dec, awaiting the fresh review and Pedro's look at the pilot's screenshots; measured on the pilot fixture (Playwright's Chromium, web fonts, light and dark the same): brief 296 words (ceiling 300), 1729 px at 412, 1446 at 1024, 1530 at 1280 (new budgets, tallest plus 40 per face: web 1769 / 1486 / 1570, system 1764 / 1464 / 1567, Liberation 1769 / 1469 / 1572); deep page 765 words on its Deep dive cell (983 before), 4994 px at 412 (5.5 screens), 5029 at 1280. The loop on a new-shape deep page is the chain of role names at phone and wide width (`viz.render` mode "names"); How it was built shows `[role].me` alone; `ai` and `stack` are optional in the new shape. Report: `docs/archive/2026-12-10-t2e-build-report.md`. (10 Dec 2026, answered in the Bundle 14 chat; one build chat, this repo only). (1) P-brief-calls: the new brief shows the three key calls as title plus text (short); the brief's word ceiling rises to about 300 and `tests/test_coverage.py` budgets and TONE.md's brief line follow; the 1000-px-class height budgets are re-measured. (2) P-deep-words: the loop figure on the new deep page shows role names only, with no role texts, and `[role]` (me, ai, stack) is shortened to what the contract needs; no text of his is cut; aim near 700 words on the pilot. (3) P-diagrams: PLAN §5 changes to the loop only; other diagrams optional. Done when: the pilot fixture renders within the new budgets in both themes at 412 and 1280, the sheet rules hold, the fast suite and the browser tier pass; CONTRACT, TONE and PLAN say the same.
+
+Section: Queue › Bundle 14 · the format follows the tone (specified 10 Dec 2026; one build chat; this repo only)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 103). They have the calls with title and text. The fresh review passed on 11 December 2026 (`docs/archive/2026-12-10-t2e-review.md`).
+
 ### 030-t2d-method · T2d Method
 
 **T2d Method.** BUILT 10 Dec; every checkable line passes. The argument opens the page (its count the projects with a case study, 7 today); Limits is gone; What the process learned reads `[[lessons]]` in `site.toml`, empty until the T3 rows move lessons there, so no band shows yet. `/method/` opens on one sentence of the argument (one way of building, one common tool, N products in different fields, N computed) and "Limits" becomes "What the process learned": the process lessons that leave the case pages (`[[lessons]]` in `site.toml`, moved there by each T3 row). No per-project "not measured" list.
@@ -1095,17 +1009,161 @@ Section: Queue › Bundle 14 · the format follows the tone (specified 10 Dec 20
 
 Section: Queue › Bundle 14 · the format follows the tone (specified 10 Dec 2026; one build chat; this repo only)
 
+### 028-t2b-the-pages · T2b The pages (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**T2b The pages.** BUILT 10 Dec, awaiting Pedro's look at the pilot's screenshots (412 and 1280, dark); every checkable line passes: the pilot fixture (`tests/fixtures/pilot/`) brief 198 words, 1491 px at 412 and 1428 at 1280 (its shots fill the row since the review), deep page 5925 px at 412 (6.5 screens) and 5738 at 1280, in both themes, 983 words (Proposed row P-deep-words); the seven old folders render in the five parts with none of the removed labels. The new brief shows the three key calls as titles only, a builder's choice that waited on Pedro (Proposed row P-brief-calls; answered 10 Dec, built by row T2e: titles plus text). `templates/`, `tools/build.py`, `tools/viz.py`, `tests/`. Deep page in five parts: What I got (result, use, shots), The calls that shaped it, How it was built (`[role]`, the loop, the `case.md` text), What changed along the way, What I took from it (`learned`). No verdict tag, no verdict bar, no Held and Needs work ledger, no "Not measured", no "Where it went wrong" heading (an old `case.md` section of that name is shown as "What changed along the way"), no evidence trail on the page. Brief: result, stats, three shots, the three key calls, learned; 200 words at most once a folder is in the new shape. Budgets in `tests/test_coverage.py` follow: a new-shape deep page is at most 9 phone screens at 412 px. Done when: the groovebox pilot, put into a fixture folder, renders within the budgets in both themes at 412 and 1280; an old folder still renders, with none of the removed labels.
+
+Section: Queue › Bundle 14 · the format follows the tone (specified 10 Dec 2026; one build chat; this repo only)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 103). Each project page has the shape of this row since the rewrites of 11 December 2026.
+
 ### 027-t2a-the-fields · T2a The fields
 
 **T2a The fields.** BUILT 10 Dec; every checkable line passes: the seven folders check with 0 errors (106 warnings, 63 of them tone.words); each new rule (changes.count, changes.words, md.shots, tone.words, a call's text, learned's words, the new shape's required keys) has a failing and a passing fixture. A folder is in the new shape once it has `[[changes]]` or `[outcome].learned`. `docs/CONTRACT.md` and `tools/check.py`. `[[decisions]]` loses `verdict` and `evidence` from the page; a case shows at most four calls (`key = true` marks the three on the brief), each a title and one `text` of at most 45 words (old folders: `what`, the rest not shown). New `[[changes]]`, two or three: `title`, `text` of at most 50 words, ending in what changed. `[outcome]`: `result`, new `learned` (at most 40 words), new `use` (Pedro's own line on use; absent, nothing is shown), `next`; `not_measured` is read and shown on no page. `case.md` has at most 250 words and at most six shots; above either `check.py` warns. `check.py` warns on any word of TONE.md's list in a field or in `case.md`. Done when: each rule has a passing and a failing fixture; the seven folders as fetched today build with warnings only.
 
 Section: Queue › Bundle 14 · the format follows the tone (specified 10 Dec 2026; one build chat; this repo only)
 
+### 023-bundle-10-n3e-rlx · Bundle 10 · N3e rlx (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**Bundle 10 · N3e rlx** (`apcanario/4rk4d3`). BUILT 30 Nov, pushed as a546921, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; rlx brief 283 words). Awaiting Pedro's look at the rlx brief.
+
+Section: Queue › Bundles 9 to 13 · the passages land in the project repos (after Bundle 7; one repo per bundle, one bundle per chat)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 103).
+
+### 022-bundle-9-n3d-wado-ryu · Bundle 9 · N3d wado-ryu (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**Bundle 9 · N3d wado-ryu** (`apcanario/wado-ryu`). BUILT 29 Nov, pushed as 015ad34, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed with the brief ceilings). Awaiting Pedro's look at the wado-ryu brief.
+
+Section: Queue › Bundles 9 to 13 · the passages land in the project repos (after Bundle 7; one repo per bundle, one bundle per chat)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 103).
+
+### 021-r10-home-squares-on-a-wide-screen-the-hero-insid · R10 Home: squares on a wide screen, the hero inside the fold (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**R10 Home: squares on a wide screen, the hero inside the fold.** BUILT 29 Nov, awaiting Pedro's look at screenshots at 1440 and 412 in both themes; every checkable line passes except "`line` whole on the brief" (no brief shows it; X57); the 16 px rhythm inside a square has a declared exemption under 248 px (CHANGELOG). From 1024 px the five projects are one row of five squares, each a link to the brief: code, the arrow, the first stat's value as a large orange number over its label, `line` cut to two lines, kind, name. No Work heading. From 768 to 1023 px, three across, the orange block as the sixth square. Below 768 px the list of R9 stays as it is, and its first stat's value becomes the same large orange number beside its label; the stance band stays full width there. From 1024 px the stance band is gone and its content (the count, the stance) is an orange square one grid column wide in the top left corner of the terrain, on the first project square's column; `tools/topo.py` picks the first seeded layout that leaves that square clear of every peak, label and count plate. The hero: at 1280 by 800, 1440 by 900 and 1920 by 1080 the headline is one line and the terrain takes the rest of the first screen, so the terrain ends at the fold and the squares begin under it, with no script. Supersedes R9's row for 768 px and up and its ceiling there. Done when: at those three sizes the terrain's bottom edge is within 8 px of the fold and no peak is clipped or covered; at 412 by 915 the headline and terrain end above the fold; the squares are square within 1 px and no text in one is clipped or overlaps at 1024, 1280, 1440, 1920 and 2560; a `line` longer than two lines ends in an ellipsis and is whole on the brief; the page is at most 2400 px tall at 1440 (3153 on 29 Nov; 2332 in the mock); the phone list is at most 1250 px at 412 (1193 in the mock); orange text and blocks pass the contrast rule in both themes (light uses X28's treatment); `verify.py` at twelve widths in both themes and the suite pass. Whether it is the composition he meant is Pedro's call, from screenshots at 1440 and 412 in both themes.
+
+Section: Queue › Bundle 8 · the home, second cut (one chat; this repo only)
+
+Closed 26 December 2026: overtaken. The squares and the hero of this row are gone: rows PF9 (23 December 2026) and HOME-HUB (25 December 2026) built the home again, and he said yes to the built home on 25 December 2026 (row HOME-HUB, `docs/CHANGELOG.md`).
+
+### 020-n2-the-pages-lead-with-it · N2 The pages lead with it (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
+
+**N2 The pages lead with it.** BUILT 29 Nov, awaiting Pedro's look at phone screenshots of the rstr and groovebox briefs in both themes (patched local render, nothing committed); every checkable line passes except the word ceiling with today's `summary`: rstr holds 365 words with its passage (ceiling 360), and holds 351 once `summary` is 25 words (CHANGELOG). Brief: `why` is the first text under the name, above `summary`. Deep page: the same in the head, and the lead list keeps What it is and drops Why, so the passage shows once per page. Home, method, about and CV do not change. The brief's word ceiling goes from 320 to 360 (the passage in, fifteen words of `summary` out); its height ceilings stay at 2600, 1900 and 1600 px. A folder whose `why` is still the old sentence shows that sentence in the same place. Done when: the order holds at every width; at 412 by 915 the four stats still end above the fold; the ceilings are in `tests/test_coverage.py` and hold with the five passages of `docs/NARRATIVE.md` patched into a local copy of `content/` (nothing of it committed); no `why` text appears twice on a page; `coverage.py` 0 missing; `verify.py` at twelve widths in both themes and the suite pass. Whether it reads right is Pedro's call, from phone screenshots of that local render: the rstr and groovebox briefs in both themes.
+
+Section: Queue › Bundle 7 · the opening passage (built 29 Nov 2026; one chat; this repo only)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 103). The opening passage is the first text on them. The word limit of this row was replaced by row T2e (11 December 2026).
+
 ### 019-n1-the-field-and-its-checks · N1 The field and its checks
 
 **N1 The field and its checks.** BUILT 29 Nov; every checkable line passes except "no `why` warning": `why.opening` warns on rlx, whose `why` and groovebox's both begin "I wanted"; it clears when N3 lands either (CHANGELOG). `docs/CONTRACT.md`: `why` becomes the opening passage, first person, at most 60 words and three sentences, written to `docs/NARRATIVE.md`; `summary` narrows to the result, at most 25 words (40 today). `tools/check.py`: `why.words` warns above 60; `summary.words` warns above 25 and still fails above 40, so a fetched folder keeps publishing until its N3 row lands; a site-level rule `why.opening` warns when two projects' `why` begin with the same two words. `docs/CASE-PROMPT.md` names both limits and says the passage is copied from `docs/NARRATIVE.md`, never written or reworded by an agent. Done when: each rule has a failing and a passing fixture; on today's five folders `check.py` gives the `summary.words` warning and no `why` warning; CONTRACT and the case prompt read as above; no folder changed.
 
 Section: Queue › Bundle 7 · the opening passage (built 29 Nov 2026; one chat; this repo only)
+
+### 018-x31-method-page-blank · X31 Method page blank (blocked by 053-look-at-the-bundle-6-screenshots · closed 2026-12-26)
+
+**X31 Method page blank.** BUILT 29 Nov. From 1024 px the loop is a ring, the limits sit three across; `sheet.py` rule `band` measures blanks on `/method/` at five widths. Original finding: The method page at 1280 px leaves a blank of about 540 x 500 px beside the loop figure.
+
+Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
+
+Closed 26 December 2026: overtaken. Row 113 (24 December 2026) built `/method/` again without the ring and the limits. Pedro, 25 December 2026, on Method with the maps: "Yes, keep it" (items 113 and 114).
+
+### 017-x30-home-terrain-labels-with-x5 · X30 Home terrain labels (with X5) (blocked by 053-look-at-the-bundle-6-screenshots · closed 2026-12-26)
+
+**X30 Home terrain labels (with X5).** BUILT 29 Nov. Each code on a ground-coloured knockout, count plates padded, every peak inside a closed contour (wado-ryu's included, by choosing the first seeded layout that fits); `verify.py` rule `small` checks the knockout. Labels were already 11 px or more (the row's 9 px did not hold). The count plates changed in dark too. Original finding: Home terrain: the peak labels are about 9 px with contour lines running through them and no knockout behind them, and wado-ryu's peak has no closed contour around it.
+
+Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
+
+Closed 26 December 2026: overtaken. The home has no terrain since row HOME-HUB (25 December 2026): it is on `/work/`, with the knockout behind each label, and Pedro said yes to that build. How the rings and heights of the terrain read is still open in item 066 (X33, X69, X70).
+
+### 016-x29-mockup-tag · X29 MOCKUP tag (blocked by 053-look-at-the-bundle-6-screenshots · closed 2026-12-26)
+
+**X29 MOCKUP tag.** BUILT 29 Nov. The tag sits in the shot's caption, never on the image; `verify.py` rule `cover`, with fixtures. Original finding: The brief's MOCKUP tag (`.mock-tag`, top left of a mockup shot) covers rlx's shots' own "BRICKS" title.
+
+Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 051). The word Mockup stands in the caption there, not on the picture.
+
+### 013-a1-grv-the-case-prompt-in-groovebox · A1 (grv) The case prompt in groovebox (blocked by 054-look-at-rstr-s-brief-and-deep-page · closed 2026-12-26)
+
+**A1 (grv) The case prompt in groovebox.** BUILT 29 Nov, awaiting Pedro's look at the groovebox brief and deep page (phone screenshots in the reply); every checkable line passes. `portfolio/` is in `apcanario/groovebox` (commits a28e7a2 and 96e890d); the snapshot is fetched here (333 commits, head 96e890d) and replaces `content/groovebox/`. The story is the approved one, refreshed against the record at 5df76e7: tests 972 to 1524, reviews 31/324/31 to 38/383/36, F0 to F4 and the melody spec added, Pedro's 29 Nov listening verdict on the version 3 lead and the lab's first round added from `docs/MELODY-SPEC.md` (the review's error). Changes are listed in `content/groovebox/notes.md` and the groovebox `docs/CHANGELOG.md`. All eight app shots recaptured from a build of 5df76e7; the three mockups are the repo's design files, unchanged. "A known failure" keeps its verdict, needs work, though F0 fixed the failure; whether it changes is Pedro's call (with the "ears caught up" wording in the summary). Done when: the fetched snapshot replaces the local folder and the page is unchanged apart from what the prompt's reply lists.
+
+Section: Queue › Bundle 5 · groovebox feeds itself (worked 29 Nov 2026 on Pedro's word; pushed to `apcanario/groovebox` as 96e890d)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 054). The story that this row asked about was replaced by the rewrite T3a (11 December 2026): no page has the verdict of "A known failure" or the words "ears caught up".
+
+### 011-a1-the-case-prompt-in-rstr · A1 The case prompt in rstr (blocked by 054-look-at-rstr-s-brief-and-deep-page · closed 2026-12-26)
+
+**A1 The case prompt in rstr.** BUILT 29 Nov, awaiting Pedro's look at the rstr brief and deep page (phone screenshots in the reply); every checkable line passes. `portfolio/` is in `apcanario/rstr` (commits 45b3b97 and 7975941); the snapshot is fetched here (rstr 106 commits, head 7975941) and replaces `content/rstr/`. The story is the approved one, refreshed against the record at f75e9b0 (session 7 and design chat 3): changes are listed in `content/rstr/notes.md` and `docs/CHANGELOG.md`. All twelve shots recaptured from today's app at 720 px; one, `v1-poster-brutalist-grunge.jpg`, is the 27 Nov first Grunge, captioned as such. Pedro's R5 `not_measured` wording is unchanged. Done when: the fetched snapshot replaces the local folder and the page is unchanged apart from what the prompt's reply lists. Whether the story is right is Pedro's call.
+
+Section: Queue › Bundle 4 · rstr feeds itself (worked 29 Nov 2026; pushed to `apcanario/rstr` as 7975941)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 054). The story that this row asked about was replaced by the rewrite T3b (11 December 2026).
+
+### 010-r9-the-way-in-home-row-and-tab-bar · R9 The way in: home row and tab bar (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov · closed 2026-12-26)
+
+**R9 The way in: home row and tab bar.** BUILT 28 Nov, awaiting Pedro's look at the home on the phone; every checkable line passes (the Work band is 1103 px at 412, the rows alone 1036; "765 today" was the band, so the band is what the ceiling holds; at 320 it is 1191, over 1150, and the ceiling is set at 412 only). A project's row on the home: code, name, kind, its `line` and its first stat, one link, to the brief; no second link to the deep page. `docs/CONTRACT.md` says the first stat shows on the home, not the first three (closes X6). The tab bar keeps its two links and one line from 320 px. Done when: each row shows those five things and nothing else from the folder; the five rows together are at most 1150 px tall at 412 (765 today); `verify.py`, `check.py --site` and the suite pass.
+
+Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
+
+Closed 26 December 2026: overtaken. The home has no row for each project since row HOME-HUB (25 December 2026), and he said yes to the built home on 25 December 2026 (row HOME-HUB, `docs/CHANGELOG.md`). The tab bar is on the project pages: "They are fine" (item 051).
+
+### 009-r8-the-deep-dive-holds-everything · R8 The deep dive holds everything (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov · closed 2026-12-26)
+
+**R8 The deep dive holds everything.** BUILT 28 Nov, awaiting Pedro's look at the deep pages; every checkable line passes (Decisions in review closed 1,093 to 1,476 px at 412; groovebox has 24 px to spare). Calls for Pedro: stats sit two by two below 400 px; a key decision's id is on its closed ledger entry, so the brief's link lands on its summary. `/work/<id>/deep/` per PLAN §7. The head gains the four stats in one row and the links, so the page stands without the brief. `[role]` (Me, AI, Stack, State) opens the Orchestration section, above the text. Each section shows one figure open: in Orchestration the `loop` (the brief links to it), elsewhere the first its `case.md` names. A section's other figures fold under it, each a native `<details>` whose summary is its figure number and its caption's first sentence (rstr Orchestration: `review-gate`, `findings`; groovebox Product: `fx-cap`, Orchestration: `review-gate`, `smoke`; academy Quality: `carry-forward`, Orchestration: `system`; wado-ryu Orchestration: `edit-rule`, `system`; rlx: none). No script. Decisions in review opens with the verdict bar and becomes a ledger: each decision a native `<details>`, closed; its summary is the verdict tag, the title and `what`, and opening it shows the trade-off and the evidence. Its insight is shown once on the page, at the end of the section it names, and the entry links there; a decision whose section the page does not have keeps its insight in the entry. The count on the brief's Deep dive cell and nowhere else counts each figure once: every figure is drawn twice, for phone and for wide, and today both are counted (rstr shows 6,144 words, 2,184 of them inside drawings). The timeline of Outcome is drawn by `viz.py` (R6). The tab bar is repeated at the foot, above the pager. No `case.md` or `diagrams/` file is edited. Done when: every field of each folder is on the deep page (`coverage.py`); no section shows two open figures; Decisions in review, closed, is at most 1,500 px tall at 412 (3,425 to 5,214 today); no insight appears twice on a page; the brief's word count of the deep page counts each figure's labels once; `verify.py` opens every `<details>` and runs its diagram rules inside, at twelve widths in both themes; no link on the site targets a folded figure; the contents list still names every part; the suite passes.
+
+Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 051). The ledger, the verdict bar and the timeline of this row left the deep page with row T2b (10 December 2026), and its two calls for Pedro were about that page.
+
+### 008-r7-the-brief-second-cut · R7 The brief, second cut (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov · closed 2026-12-26)
+
+**R7 The brief, second cut.** BUILT 28 Nov, awaiting Pedro's look at phone screenshots of rlx, rstr and groovebox in both themes; every checkable line passes (tallest brief 2366 / 1332 / 1381 px at 412 / 1024 / 1280; 249 to 317 words). Spec change by the builder: the brief caption limit is 120 characters, not 220, to stay under 320 words. `/work/<id>/` per PLAN §7. In order: tab bar; head (kind, status, live link, name); `summary`; the four stats; the shots (moved up from after the key decisions; the cell as it is, 250 px at 412, so the first picture is on the first screen); Who did what: `[role].me`, then FIG. 01, the loop as R6's chain under its caption by `build.brief_caption`; the three key decisions, each verdict tag, title, Call (`what`) and Cost (`tradeoff`); Outcome: `result` and `not_measured`; the verdict bar; the way into the deep dive; the pager. Cut from the brief, shown on the deep page (R8): `[role].ai`, `stack` and `state` (the chain draws who did what; state repeats `status`); `[outcome].evidence`; the list of every decision's title (427 to 534 px at 412; the bar carries the counts and links to the list on the deep page); `[shows]` (371 to 426 px of the author describing himself; the decisions are the evidence). Every cell links to its part of the deep page: each key decision to its entry, the figure to `deep/#fig-loop`, the shots' count to the Product section, Outcome to `deep/#outcome`, the bar to `deep/#decisions-in-review`. X18's reductions are undone: no reading text of the brief under 14 px. Done when: the cells are in that order at every width; the tallest brief is at most 2600 px at 412 (3676 today; the cells as measured add up to about 2150 to 2310), 1900 at 1024 and 1600 at 1280 (1916 today), the new ceilings of `tests/test_coverage.py`, with `BUDGETS` reset per face to the tallest measured plus 40; at 412 by 915 the four stats end above the fold and the shots begin above it, in the web fonts; no cell is taller than 640 px at 412 and the Who did what cell is at most 420; at 1280 no cell holds a blank area taller than 160 px (about 400 today, under the figure); the sheet holds at most 320 words read from the folder; no link of the brief is dead; every field of each folder is on one of its two pages or listed as not shown with its reason (`coverage.py`, 0 missing; closes together with R8); the 16 px rhythm, `verify.py` at twelve widths in both themes, `check.py --site` and the suite pass. Whether it reads in a minute is Pedro's call, from phone screenshots of rlx, rstr and groovebox in both themes.
+
+Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 051). This cut of the brief was replaced by rows T2b and T2e (10 and 11 December 2026).
+
+### 007-r6-three-drawings-in-tools-viz-py · R6 Three drawings in tools/viz.py (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov · closed 2026-12-26)
+
+**R6 Three drawings in `tools/viz.py`.** BUILT 28 Nov, awaiting Pedro's look; every checkable line passes. The bar and the timeline are drawn but not yet placed on a page (R7, R8). (1) The brief mode of `loop` becomes a chain: the roles' `who` in order, left to right, wrapping to as many rows as needed, an arrow between each pair and the return arrow from the last to the first, the first role as the orange block (in all five folders it is "Me"); it replaces the column of boxes (a cell of 365 px on rlx, 477 on rstr and groovebox, at 412). (2) `verdicts`: one bar of one segment per `[[decisions]]` entry, the held ones first in ink, the needs-work ones in orange, the two counts as its labels; drawn from `case.toml`, no file in `diagrams/` (a copy of the decisions would drift). (3) The existing `timeline` kind is fed `[[timeline]]` from `case.toml` by the builder, same reason. No label, number or name in any of the three that the folder does not hold. Done when: the same data gives byte-identical SVG twice; each of the five loops' chain is at most 260 units tall at 288 units wide, with every label at least 11 px at 320 px (`verify.py`, rule `diagram`); the bar has as many segments as the folder has decisions and its two numbers equal `build.tally`; each drawing has a failing and a passing fixture; `coverage.py` counts their labels.
+
+Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
+
+Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 051). The chain of the loop is on them. The verdict bar and the timeline are on no page since row T2b (10 December 2026).
+
+### 006-r5-field-lengths · R5 Field lengths (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov · closed 2026-12-26)
+
+**R5 Field lengths.** BUILT 28 Nov, awaiting Pedro's look at the three shortened fields; every checkable line passes. `docs/CONTRACT.md` gives each field the brief shows a limit in words: `summary` 40 (as now), `[role].me` 25, a key decision's `what` 25 and `tradeoff` 20, `[outcome].result` 30, `[outcome].not_measured` 30. `tools/check.py` warns above a limit and does not fail: a fetched project over a limit still publishes, and the brief's height budget (R7) is what stops a page. Three fields are over today, all in folders still local here. Shortened by deletion only, wording of the design chat, agreed by Pedro on 28 Nov: groovebox key decision "Twenty-six tasks before my ears caught up", `what`: "Every judgement of sound is mine, and the build went on without waiting: 24 vibes, twelve effects and the Android app in five days." groovebox `not_measured`: "Whether I jam instead of scrolling: nothing counts jams, takes or minutes played. The listen list open since 22 Nov, and the Android app on any device." rstr `not_measured`: "Whether I post what it makes: nothing counts exports. Nobody has tried the A3 export on a phone, and no check has seen a font load from Google." Done when: `check.py` gives no length warning on any of the five folders; the three fields read exactly as above and each `notes.md` has a dated line with the words removed; `docs/CASE-PROMPT.md` names the limits and Pedro's rule of 28 Nov (short phrases; do not state what a reader assumes, such as that a phone app was tried on a phone; say a thing only where it is the exception); no other field of any folder changed.
+
+Section: Queue › Bundle 3 · the case study, second cut (one chat; before the project repos)
+
+Closed 26 December 2026: overtaken. The three shortened fields are on no page: row T2b (10 December 2026) took "Not measured" and the old calls off the pages, and the rewrites T3a and T3b (11 December 2026) replaced the fields.
+
+### 004-m1-method-about-and-cv · M1 Method, about and CV (blocked by 050-look-now-at-the-pages-this-bundle-does-not-rebui · closed 2026-12-26)
+
+**M1 Method, about and CV.** BUILT 27 Nov, awaiting Pedro's look; every checkable line passes except "shown in full": the recommendations page was refused (403) to the shell and only a summary could be read, so every `[[references]]` text is empty and unconfirmed (see H4). Four people listed on that page, not three. `/method/` (the loop, the habits lettered A to I, the projects side by side from each `[method]`, the limits). `/about/` from `site.toml`, with the three recommendations read from https://www.pedrocanario.info/recommendations into `[[references]]` and shown in full; one quoted on the home. `/cv/` from `cv.toml`, with a print stylesheet. Done when: nothing on the three pages is absent from the data; the CV prints on one A4 page from Chrome with no clipped line; no reference is published before H4.
+
+Section: Queue › Bundle 2 · five case studies, checked
+
+Closed 26 December 2026: Pedro, 25 December 2026, on About and CV in light and in dark: "Both are fine" (item 050); on Method with the maps: "Yes, keep it" (items 113 and 114). The references are in full and confirmed since 13 December 2026.
+
+### 003-c1-home-and-case-templates · C1 Home and case templates (blocked by 050-look-now-at-the-pages-this-bundle-does-not-rebui · closed 2026-12-26)
+
+**C1 Home and case templates.** BUILT 27 Nov, awaiting Pedro's look at the screenshots; every checkable line passes. The home per PLAN §7 (thesis, stance, terrain, the featured projects, totals computed from the projects' data) and the case page in the ten parts of `docs/CONTRACT.md`: the brief first, each decision's insight at the end of the section it names, Decisions in review, Outcome and timeline, What this shows, the evidence trail. Each page has a title, a description and a share image. Done when: every field of the three folders appears on its page or is listed as not shown, with the reason; nothing appears that is not in the folder or `site.toml`. (Its brief clause, one phone screen and a half at 412 px, is replaced by row R7's budget, 28 Nov.)
+
+Section: Queue › Bundle 1 · a live site with three case studies
+
+Closed 26 December 2026: the home was built again by rows PF9 and HOME-HUB, and he said yes to the built home on 25 December 2026 (row HOME-HUB, `docs/CHANGELOG.md`). The case page: "They are fine" (item 051).
+
+### 002-f2-theme-and-terrain · F2 Theme and terrain (blocked by 050-look-now-at-the-pages-this-bundle-does-not-rebui · closed 2026-12-26)
+
+**F2 Theme and terrain.** BUILT 27 Nov, awaiting Pedro's look at the screenshots; every checkable line passes. `design/theme.css` from PLAN §6 and `docs/style-reference.jpg`: three colours, light and dark by the device with a switch in the bar (the choice kept in the browser, the page working without it), Archivo variable and Space Mono as files in `design/fonts/`, bands and rules, verdict tags, the stamp. `tools/topo.py`: a seeded height field and contour lines, as `docs/reference/style/make-example.py` draws them, with the motion rule of PLAN §6. Done when: the same seed gives byte-identical SVG twice; the home terrain has one peak per project with its code and commit count; text contrast is at least 4.5:1 on every ground in both themes, measured; lines are still under reduced motion; no request leaves the site; a fresh agent comparing the built home and brief with the style reference, in both themes at 412 px, has no open finding. Whether it has the look is Pedro's call, from the screenshots the bundle sends.
+
+Section: Queue › Bundle 1 · a live site with three case studies
+
+Closed 26 December 2026: the look has his word. Pedro, 25 December 2026, on About and CV in light and in dark: "Both are fine" (item 050); on the project pages: "They are fine" (item 051); and he said yes to the built home on 25 December 2026 (row HOME-HUB, `docs/CHANGELOG.md`). The terrain of the home is on `/work/` since that row.
 
 ### 001-e4-the-record-vault-system-restructure · E4 The record (vault system/restructure/)
 

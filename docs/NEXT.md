@@ -3,6 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
+- Row PF-21: Pedro's answers of 25 December 2026 closed 23 rows that waited for his look. Six stay open, each with its line "Still open": 005 (a fresh agent's look at every page), 015 (the numbers in light), 024 (two clauses of the academy text), 043 (the line on use of the second brain), 047 (a screen recording for each lead case), 060 (`/systems/`, after item 123).
 - Rows PF-8 and PF-9 (items 109, 120): one sentence of `/method/` has no count, and `/stack/` says 28 kB for the library, in the pull request of branch `sprint/PF-8`; its merge deploys. Both sentences are drafts until Pedro reads them. A new pin of armory makes the 28 kB old: `docs/plans/stack/README.md`.
 - Row PF-WORK (item 125): `/work/` opens on the suite with its six apps inside it, and the home says how many case studies there are, in the pull request of branch `restructure/PF-WORK`; its merge deploys. Its groups are `[[work.group]]` in `site.toml`. A draft until Pedro writes his own: the line of fnt there, a sentence of his first post, and its word, Typeface; and the whole case of rcl, `content/rcl/`, which he corrects on the live site.
 - Row PF-ARMORY (item 124): armory has its case, `content/armory/`, and stands at the top of `/systems/`; `docs/CONTRACT.md`, "armory on the site", says where else. Pedro reads the text live.

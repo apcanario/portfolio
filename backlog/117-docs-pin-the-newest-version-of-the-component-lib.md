@@ -33,4 +33,4 @@ You see: the parts, the group Form and the instruments; tube is new, scifi, rstr
 Minutes: 10
 
 ## Answer
-Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and comes here with a new pin.
+Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and the new groups are in the pin since 26 December 2026. `/systems/` does not draw them yet: item 123.

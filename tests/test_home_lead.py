@@ -8,6 +8,7 @@ import io
 import json
 import pathlib
 import re
+import shutil
 import sys
 import tempfile
 import threading
@@ -223,7 +224,6 @@ class Chapters(unittest.TestCase):
 
     def setUp(self):
         self.site = build.load_toml(ROOT / "site.toml")
-        self.site["library"]["public"] = True   # its chapter is here, whatever the site has today (row PF-10)
         self.projects = build.load_projects(ROOT / "content", self.site)
         patch = mock.patch.object(build, "PROCESS", build.process_of(self.site, True, build.stack_record(ROOT / "content")))
         patch.start()
@@ -238,7 +238,7 @@ class Chapters(unittest.TestCase):
 
     def test_the_home_of_the_repo(self):
         page, h = self.home(), self.site["home"]
-        self.assertEqual((h["layout"], self.site["nav"]), ("chapters", ["process", "work", "library", "blog", "about", "cv"]))
+        self.assertEqual((h["layout"], self.site["nav"]), ("chapters", ["process", "work", "blog", "about", "cv"]))
         text = coverage.norm(re.sub(r"<[^>]+>", " ", page).replace("\u00a0", " "))
         for said in (h["small"], h["main"], h["opening"], *(c["label"] for c in h["chapters"] if "label" in c)):
             self.assertIn(coverage.norm(build.esc(said)), text)
@@ -246,7 +246,7 @@ class Chapters(unittest.TestCase):
         self.assertEqual((page.count("<h1"), page.count("<h2")), (1, len(h["chapters"]) + 1), "one for each chapter, and About")
 
     def test_the_chapters_keep_the_order_of_the_table(self):
-        ids = {"process": "process", "work": "projects", "library": "library"}
+        ids = {"process": "process", "work": "projects"}
         for rows in (self.site["home"]["chapters"], self.site["home"]["chapters"][::-1]):
             want = [ids.get(c["to"], f'p-{c["to"]}') for c in rows]
             self.assertEqual(re.findall(r'<section class="band chap" id="([\w-]+)"', self.home(rows)), want)
@@ -267,8 +267,7 @@ class Chapters(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_a_wrong_chapter_stops_the_build_and_a_lost_number_does_not(self):
-        for bad in ([], [{"value": "1", "label": "a", "to": "nowhere"}], [{"value": "1", "to": "work"}], [{"value": "1", "label": "a", "to": "work", "note": "x"}],
-                    [{"value": "1", "label": "a", "to": "library"}]):
+        for bad in ([], [{"value": "1", "label": "a", "to": "nowhere"}], [{"value": "1", "to": "work"}], [{"value": "1", "label": "a", "to": "work", "note": "x"}]):
             with self.assertRaises(SystemExit):
                 self.home(bad)
         with contextlib.redirect_stderr(io.StringIO()) as said:
@@ -330,6 +329,8 @@ class Built(unittest.TestCase):
         self.assertEqual([r for r in rows if r[2] == "MISSING"], [])
 
     def test_the_built_site_and_the_fixture_case_pass_the_checks(self):
+        import library   # build.main() writes this folder, build.build() does not (row PF-10)
+        self.addCleanup(shutil.rmtree, library.write(self.out))
         self.assertEqual(check.check_site(self.out, root=ROOT).errors(), [])
         rep = check.check_folder(_home.FIX / "content" / "pipeline", sources=check.source_ids(ROOT / "sources.toml"))
         self.assertEqual(rep.errors(), [])

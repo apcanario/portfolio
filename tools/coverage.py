@@ -814,16 +814,12 @@ def site_rows(root=ROOT, site_dir=None):
             rows.append(("site.toml", path, "not shown", "an input of another layout of the home (row HOME-HUB)"))
             continue
         if path.startswith("library.") and path != "library.public":   # row PF-10
-            chapter = chapters and any(c.get("to") == "library" for c in conf["chapters"])
-            if not build.library_of(site)[1]["public"]:
+            if not build.hook("library").conf(site)["public"]:
                 rows.append(("site.toml", path, "not shown", "the documentation of the library is not public ([library])"))
-            elif path == "library.home" and not chapter or path == "library.name" and not chapter and "library" not in site.get("nav", []):
-                rows.append(("site.toml", path, "not shown", "no chapter of this home and no word of the bar leads to the library"))
             elif path in ("library.repo", "library.releases"):
                 add("site.toml", path, value in pages["systems/"].hrefs, "systems/ #library href")
             else:
-                on = "" if path in ("library.name", "library.home") else "systems/"
-                add("site.toml", path, text_on(on, value), f"{on or 'home'} #library")
+                add("site.toml", path, text_on("systems/", value), "systems/ #library")
             continue
         if path.startswith("systems."):   # row G3: names of colours, read by tools/systems.py for /systems/<id>/
             rows.append(("site.toml", path, "not shown", "an input: which colour paints that system's page"))

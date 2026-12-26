@@ -1,32 +1,26 @@
-# PF-10: the mail address, and the documentation of Armory ready to go public (25 December 2026)
+# PF-10: the mail address, and the documentation of Armory with "Make your kit" (25 and 26 December 2026)
 
-## To put the new pin in
-1. `tools/vendor/ui/PIN.toml`: change `commit` to the new merge commit on `main` of the repo that `repo` names.
-2. `python3 tools/fetch.py --ui`. It takes the files and writes their sums.
-3. `site.toml` `[library].version`: the release that this commit belongs to (0.1.0 today). `repo` and `releases` stay.
-4. `site.toml` `[library].public = true`. Nothing else opens the documentation.
-5. The checks of `docs/RUN.md`, with the browser tests and the rule pack. New groups on the board can turn tests of `tests/test_switchboard.py` red: they name the groups Form and Instruments.
+The documentation of the component library stands at `/systems/library/`. It is public since the second part of this row. Pedro, 25 December 2026: "make it public and accessible and free", and on the place of the link: "its linked in the portoflio as part of the systems work". So `/systems/` leads to it, and not the home or the bar.
 
-**Before that commit the documentation is not ready for the public:** its pages have the title "The library", their link "The code" leads to the toolkit, and the page Install says "There is no version yet". These words are the toolkit's and come with the pin. So `[library].public` is `false` today: nothing leads to it and each page says `noindex`, as before this row.
+## How it is made
+- `tools/library.py`, `product()`, calls `ui/product/build.py` of the pin: the script that makes the public repo of Armory. The site takes its `docs/`. So the pages say Armory and its version, and "Make your kit" does not give away what must not go into a kit.
+- That script reads a commit with git. Here it gets the pinned files and the commit of `PIN.toml` in place of that. The copy in `tools/vendor/ui/` has the files that the script needs since then (`take`).
+- `site.toml` `[library]` has the name, the repo, the releases and the version. `tools/check.py --site` stops when the version there is not the one that the pages say.
+- `public = false`: the folder is not there, and nothing names it.
 
-## What `[library].public = true` does
-| what | where |
-|---|---|
-| no page of the documentation says `noindex` | `write_site(found=True)` of the pin; its own check runs with the same word |
-| Armory in the bar, between Work and About | `nav` |
-| a chapter on the home, before About | `[home].chapters`, `{to = "library"}` |
-| a sentence and three links: Documentation, Code, Version | the band Library of `/systems/` and of the page of each look |
-| `sitemap.xml` | `sitemap()` in `tools/build.py`: every page, but an address that moved, a page with `noindex` and the examples (`try/`) |
+## The next release of Armory (0.3.0)
+"Make your kit" is newer than the release 0.2.0. A kit works, and its lock names the commit of the toolkit beside the tag, but the page Changes has the page under Unreleased. After Pedro has published 0.3.0:
+1. `tools/vendor/ui/PIN.toml`: `commit` is the merge commit on the toolkit's `main` that has `ui/product/VERSION` 0.3.0. Then `python3 tools/fetch.py --ui`.
+2. `site.toml` `[library].version = "0.3.0"`.
+3. The checks of `docs/RUN.md`, with the browser tests and the rule pack.
 
-`tools/check.py --site` stops when it is public and no page leads to it, and when it is not public and a file names it.
+The order counts: the release first, then the site, because each kit and each command on the page Install names the tag.
 
 ## Texts that are placeholders
-- `name`: "Armory" (the repo is written armory)
 - `line`: "It's called Armory and it's free to use. The documentation, the code and the releases are all public."
-- `home`: "The component library under my apps, free for anyone to use."
-- The words of the links: Documentation, Code, Version 0.1.0
+- The words of the links: Documentation, Code, Version 0.2.0
 
 ## Not solved here
-- At 320 px the bar with five words is full: 4 px between two words. From 360 px it has its usual distance. Seen only when public.
 - A project site on GitHub Pages has no `robots.txt` of its own that a search engine reads, so nothing announces `sitemap.xml`. A person gives its address to the search engine, or it finds the pages by the links.
 - The pages of the documentation have no link back to this site: their frame is the toolkit's.
+- One more part added to a kit from the tag over the network: not tried.

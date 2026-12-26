@@ -33,7 +33,8 @@ class Page(HTMLParser):
         if "id" in a and "template" not in self.open:
             self.ids.append(a["id"])
         if tag == "a" and "href" in a:
-            self.links.append(a["href"])
+            if not ("template" in self.open and a["href"].startswith("#")):  # in a tile a link goes to a place of the tile
+                self.links.append(a["href"])
         elif "href" in a or "src" in a:
             self.loads.append(a.get("href") or a.get("src"))
         if tag == "a" and self.open[:-1].count("a"):
@@ -86,8 +87,10 @@ def sources(ui: Path) -> dict:
     return out
 
 
-def faults(out: Path, ui: Path = HERE.parent, found: bool = False) -> list:
-    """found: the site was built for search engines too."""
+def faults(out: Path, ui: Path = HERE.parent, found: bool = False, taken: dict | None = None) -> list:
+    """found: the site was built for search engines too. taken: {repo, tag} of a version, when it is docs/ of ui/product/build.py: there each page says that version, and a folder in an example has the name of the product."""
+    far = f"Version {taken['tag'].removeprefix('ui-v')}." if taken else "Version 0, in work"
+    named = (lambda code: re.sub(r"(?<![\w/-])toolkit(?=/ui/)", taken["repo"].split("/")[-1], code)) if taken else (lambda code: code)
     bad, parts = [], sources(ui)
     say = lambda file, what: bad.append(f"{file}: {what}")
     text = {p.relative_to(out).as_posix(): p.read_text("utf-8") for p in out.rglob("*") if p.suffix in (".html", ".md", ".txt", ".json", ".css", ".js") and "/fonts/" not in p.as_posix()}
@@ -126,7 +129,7 @@ def faults(out: Path, ui: Path = HERE.parent, found: bool = False) -> list:
         if (out / name).exists():
             say(name, "names the address of a site that nothing links to")
     for name in [*ours, *(n[:-5] + ".md" for n in ours)]:
-        if "Version 0, in work" not in text.get(name, "Version 0, in work"):
+        if far not in text.get(name, far):
             say(name, "does not say how far the site is")
     for name, page in ours.items():
         for what in page.controls:
@@ -153,13 +156,17 @@ def faults(out: Path, ui: Path = HERE.parent, found: bool = False) -> list:
     data = json.loads(text.get("parts.json", "{}") or "{}")
     listed = {p["part"]: p for p in data.get("parts", [])}
     search = json.loads(text.get("search.json", "[]"))
+    groups = json.loads((ui / "lib" / "groups.json").read_text("utf-8"))
+    under = lambda t, part, name: any(re.search(rf"^- (?:\*\*)?\[[^\]]+\]\(parts/{part}\.md\)", piece, flags=re.M) for piece in re.split(r"^#+ ", t, flags=re.M) if piece.split("\n", 1)[0] == name)
+    if [(g["group"], g["name"]) for g in data.get("groups", [])] != list(groups.items()):
+        say("parts.json", "has other groups than groups.json")
     for part, (folder, contract, guide) in parts.items():
         page, twin = f"parts/{part}.html", f"parts/{part}.md"
         if page not in ours or twin not in text:
             say(page, "is not there")
             continue
         for name, words in ((page, flat(" ".join(ours[page].words))), (twin, flat(re.sub(r"\]\([^)]*\)", "]", text[twin]).replace("\\", "")))):
-            for value, of in ((contract, "contract"), (guide, "guide")):
+            for value, of in (({k: v for k, v in contract.items() if k not in ("group", "tile")}, "contract"), (guide, "guide")):
                 for line in lines_of(value) if value else []:
                     if flat(line) not in words:
                         say(name, f'the line of the {of} is not there: "{line}"')
@@ -168,7 +175,14 @@ def faults(out: Path, ui: Path = HERE.parent, found: bool = False) -> list:
         for file in ("index.html", "which.html", "index.md", "which.md", "llms.txt", "SKILL.md"):
             if f"parts/{part}.{'html' if file.endswith('.html') else 'md'}" not in text.get(file, ""):
                 say(file, f"does not name {part}")
-        if not any(e["to"] == page for e in search):
+        for file in ("index.md", "llms.txt", "SKILL.md"):  # in its group, and in no other one
+            if (at := [n for n in groups.values() if under(text.get(file, ""), part, n)]) != [groups.get(contract.get("group"))]:
+                say(file, f"has {part} in {', '.join(at) or 'no group'}")
+        for name in ours:
+            menu = re.search(r'<nav class="side".*?</nav>', text[name], flags=re.S)
+            if [h for h, piece in re.findall(r"<h2>(.*?)</h2><ul>(.*?)(?=<h2>|</nav>)", menu[0] if menu else "", flags=re.S) if f'parts/{part}.html"' in piece] != [groups.get(contract.get("group"))]:
+                say(name, f"its menu has {part} in another group")
+        if not any(e["to"] == page and e["group"] == groups.get(contract.get("group")) for e in search if "group" in e):
             say("search.json", f"does not find {part}")
         if listed.get(part) != json.loads(text.get(f"parts/{part}.json", "null")):
             say(f"parts/{part}.json", "is not what parts.json says of it")
@@ -177,7 +191,7 @@ def faults(out: Path, ui: Path = HERE.parent, found: bool = False) -> list:
                 say(name, f"its list of parts has no {part}")
         have = {"./lib/" + f for f in listed.get(part, {}).get("files", [])}
         for e in (guide or {}).get("examples", []):
-            code, alone = (folder / e["markup"]).read_text("utf-8").strip(), text.get(f"try/{e['markup']}", "")
+            code, alone = named((folder / e["markup"]).read_text("utf-8").strip()), text.get(f"try/{e['markup']}", "")
             if code not in alone:
                 say(f"try/{e['markup']}", "is not the example, byte for byte")
             if code not in [c.rstrip("\n") for c in ours[page].codes] or code not in text[twin] or code not in [x["code"] for x in listed.get(part, {}).get("examples", [])]:

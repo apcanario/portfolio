@@ -1,5 +1,79 @@
 # Changelog
 
+## 2026-12-25 — Step LOOK-GEN: make your kit (no version)
+- **New page, `python3 ui/make/build.py`:** a person starts from the real drawing of any of the 15 looks or from the starter, changes colour, ground, contrast, corner, line, space, size and typeface as far as that drawing can carry it, and takes a zip: parts with their lock, the look, typefaces and drawings of others with their licences, a page that opens from the disk, a page to begin one's own, a DESIGN.md. One file, no request, no account.
+- **Effects for every look:** depth, six shadows, the light, thickness, tilt, perspective, five surfaces, two colours, an edge that glows, how it moves. All in the `look.css` of the kit; only the tilt has a small script.
+- **No kit that cannot be read:** a colour turns its hue and holds its luminance, and an effect goes under the words. Measured in pixels.
+- **A seed of five letters** gives the same kit each time, and the address holds the whole kit. The same from the command line: `node ui/make/make.mjs`.
+- **It is a page of the documentation,** and `ui/product/build.py` takes it into armory with the rest; `docs/.nojekyll` too. `faults()` of `ui/docs/check.py` takes `taken={repo, tag}` for the documentation of a version.
+- **Install** says: for an update get `take.py` of the new version first.
+- **The switchboard changes its look sooner again:** a tile far out of view waits until it comes near or until no other change comes, 300 ms, as the group "Form" did before the step DS-GROUPS. A test holds it.
+- No part, look, token or picture is different.
+
+## 2026-12-25 — Step DS-GROUPS: the parts by what a person does with them (no version)
+From two groups by folder, "Instruments" and "Standard parts", to eight by purpose. Why these: `docs/plans/ds-groups/README.md`. No look of a part is different, and the behaviour of one: the sphere swap gives its balls their places one frame after a new size, for WebKit called it an error of the page ("ResizeObserver loop").
+- **Eight groups:** Actions, Inputs and selection, Navigation, Layout and overlays, Lists and data, Feedback and status, Reading and media, Music. The dial with its fader and its number stands beside the slider, the meter with the status, and Music has only what one plays.
+- **The group is a field of the contract** (`"group"`), and `ui/lib/groups.json` has the names and the order. No file moved. `ui/test_groups.py` holds that each part has exactly one group that is known. The old `"group": "form"` of eight contracts said which tile the front check takes: it is `"tile": "form"` now.
+- **Documentation:** the menu, the first page, "Which part?", the search, the twins, `llms.txt`, `SKILL.md`, the list of Install and `parts.json` (`groups`) have the groups, and the alphabet in each. The name of a group stays at the head of the menu while its parts go by; the first page has a way to each group, and a part says its group over its name.
+- **Board:** a section for each group, in the same order, in one shadow root: `board_build.groups()`. A line of links over it goes to each group, and the switch of the sound stands at the inputs and at the music. The head counts all parts that are there: 47, and not the 20 native ones. `grid()`, `form()` and `instruments()` stay for a page that has them. The portfolio takes the board and the documentation again.
+- **The search** finds the ladder by "stepper", "wizard" and "steps of a process", and the glossary by "terms". Of two answers that are equal the one that says the word in more places comes first.
+- **The documentation has the name of the library, armory,** in the title and at the head of each page; a link to the `DESIGN.md` of each look; and what a stranger found: what the library does not have was not true, “Take it” says `--look`, "volume" finds the slider, and a copy with the looks to take alone shows no empty group "Apps".
+- **The first screen of the board** no longer has the twelve parts of before: it has the first group and the beginning of the second. Three tiles are 12 to 14 px higher, for in four looks a little of what is in them was cut.
+
+## 2026-12-25 — Step DS-5: the library as a thing of its own, named armory (no version)
+- **`python3 ui/product/build.py <folder>`** writes the library as a clean folder for strangers: parts, five looks, starter, engines, documentation, the check of a look, licence and public texts. The same commit gives the same bytes. It stops at a repo that is not public, a session id, a mail address, a key, or a typeface with no licence.
+- **The library has its own version, 0.1.0** (`ui/product/VERSION`), its own changelog and a public backlog. The number of the toolkit is another one. Nothing is published by this step: no tag, no release, no package.
+- **`ui/take.py` takes from an unpacked folder too,** with no network and no git. The old ways and the old locks are as they were. An app of ours goes on taking from here, not from armory: the guard knows only locks of this repo.
+- **All 15 looks are in the folder from 0.2.0 on.** What may not go out of a look is replaced there (`ui/product/looks.json`); the looks here are as they were. `take.py` brings `front.js` with rstr, with the two files that it imports: an app that has rstr gets three files more at its next take.
+- How a version is published, and what was looked for before: `docs/plans/ds-5/README.md`.
+
+## 2026-12-25 — Step DESIGN-MD: each look as one file for an agent (no version)
+- **`design/md/<look>/DESIGN.md`** for the 15 looks, in the open format of Google for a design system (github.com/google-labs-code/design.md, version alpha). A program makes them from the tokens, the CSS, the look's own words and the guides of the parts: `python3 design/md/make.py`. No look is different.
+- **How to use one with an agent:** `design/md/README.md`.
+- **A change of a token, of a look's first comment or of a guide** needs `make.py` after it, or `design/test_design_md.py` is red and says so.
+- **New development tool:** `@google/design.md` 0.5.0 (Apache-2.0), pinned. An app that takes a part gets nothing of it.
+
+## 2026-12-25 — Step TRAIN-9: what learning and the shop asked of the library (no version)
+From `docs/plans/learn-2/README.md` of learning and `docs/plans/sport-3/README.md` of shomen-sports. No look is different.
+- **`core.js` has only what each app uses.** `noThrow()` is in `ui/lib/strokes.js` and what field and select share in `ui/lib/entry.js`; `core.js` has 8.3 kB and had 13.4. `ui/take.py` brings them with the parts that import them, also into a folder that was taken before.
+- **An app that imports `noThrow` or `entry` from `core.js` itself must change that line:** `import { noThrow } from './strokes.js';`, and `take.py strokes` brings the file. An app whose own build reads one import line in each part finds two in field, select and the instruments that a finger draws on.
+- **Drawer:** one Escape closes the drawer alone, and not the tile that is open behind it; the page does not jump to the button. New: `data-behind="<id>"` makes the page behind the open drawer `inert`.
+- **Reader:** after a finger or a mouse on "Whole text" Space scrolls the page and does not open the list again; after a key the focus is on the list as before. New: `data-top`, for a text whose own title stands over its first step.
+- **Contents:** new: `data-line="40%"`, the height at which a place counts as read.
+- **Copy:** a clipboard that never answers takes a new tap after 8 seconds.
+- **Drawer, reader and sheet** ask `isSeen()` of `core.js`: in Safari before 17.4, which has no `checkVisibility()`, the first two stopped with an error.
+- **Contents and reader:** a box with `overflow-x: hidden` that has nothing to scroll is no pane, so the mark follows the page and the first step goes to its top.
+- **Two tests of the board** paint the page whole before each picture. They were red by chance.
+- **The test of the starter's standard parts** is in two halves, with the same parts and the same questions: on a slow machine of GitHub it took more than its 2 minutes.
+- **Disclosure:** a second form, with a button at any place, also under its text. No look here draws it: the app writes how the closed text folds.
+
+With LIB-KEYS, second part (`docs/plans/lib-keys/README.md`):
+- **Two fingers on a place with `touch-action: pan-y`:** a stroke to the side takes no tap away when its first px, up to 4, go up, down or slanting (ram found it). It is in `ui/lib/strokes.js`.
+- **`contents`:** a pane that scrolls has a line of its own, under its head. With `data-line` it is a part of the pane.
+- **Documentation:** the ten parts of the shop and of the reading are live in each look; Install names each part; the search knows `toc`, `lightbox`, `burger`, `accordion` and more; an example stores under names of its own and does not move the page round it; "Copy a whole page" works on the pages of parts with no script. Its scripts go out without their comments.
+- **Board:** a swipe that begins on the radar or the bloom scrolls the page, and no panel plays its entrance at the load. The portfolio takes the board and the documentation again.
+
+## 2026-12-25 — Step TRAIN-8: tests that wait for the picture, LIB-KEYS and TOOLS-1 (no version)
+- **About 160 waits in 35 test files end with a picture and not with a time alone:** `drawnAfter()` in `ui/tests/drawn.ts` waits as long as before, and then for two frames that were drawn. WebKit on GitHub was red by chance where a frame came late. No test asks for less.
+- **`ui/late.config.ts`** makes whole frames late on purpose and so finds such a test: 24 were red with it.
+- **The guides of slider, dial and meter** say what the library does itself since LIB-KEYS: after the way back of the browser it brings the words and the drawing in line, and a screen reader gets the words of the loudest number of the last second.
+
+## 2026-12-25 — Step LIB-KEYS: five quiet faults of the library (no version)
+- **List to edit:** a held key whose way up never comes (another window, a frame, Cmd on a Mac) no longer stops the next click.
+- **The way back of the browser:** the words, the thumb and the value of a slider, a dial and a touch pad agree. `core.js` does it for each part at `pageshow`, and the reset of a form too, which five parts did themselves. Take `core.js` with them.
+- **Touch pad:** "up" comes when the pad leaves the page under a finger, with no further move.
+- **Meter:** a screen reader finds the highest level since the last note, with its words, and not the silence after it.
+- **Glossary and picture dictionary** work in a page that keeps `html` still and scrolls its body. `finder.js` takes `scroller()` from `place.js`.
+- Tests for keys that nothing pressed: the pager, the queued switch, the touch pad.
+
+## 2026-12-25 — Step TOOLS-1: four faults of engines and tools (no version)
+- **Wake lock:** two times `awake(true)` left one lock too many in a browser whose lock has no `released`, and `awake(false)` gave back only the last one. Now each new lock gives the old one back. Nothing else is different; an app with `wake-lock` takes the file again. The template has it.
+- **Release:** `open` and `convert` keep CRLF, in the changelog and in each other file that they change. Before, a file with CRLF came back with LF, and the pull request showed all its lines as new. A file with both kinds gets the one that it has more of. The template has it.
+- **Pictures of a look:** `design/screens.mjs` waited for ever when the browser gave no answer to a new size of the window. Now it ends after 10 s and names the size: less than the 30 s of a test, or the test ends first and does not say why. `resize()` and `openParts()` of `design/parts.mjs` take that time as an option; 30 s as before for the others.
+- **Capture:** `--diff` reads one line of a pair as text, not whole files, and its report keeps no file in memory. It also says what is new when one file goes on where the other ends.
+- **Capture:** a state that fails is named, the others are taken, and the exit code is 1. The same command again takes only what is not there, also after a run that was stopped. `unfinished.json` in the folder says what the pictures were made of; with another build, states file, `--mut` or browser the run is refused. `--diff` says DIFFERENT for a folder that is not finished.
+- **Capture:** a promise that a state leaves behind fails that state, not the run; an address that cannot be read (`/%`) gets a 400; a build that changes while the capture runs is an error at the end.
+
 ## 2026-12-25 — Step TRAIN-7: NOTE-TAP, LIB-SHOP, LIB-LEARN and FIX-E together: what one had to know of the other (no version)
 - **Documentation:** the sentence of each look goes out one time. Each page script had all 15 in its data since DS-3, and no code read them: they stand on the page Foundations. With ten more names in the list of parts the page of a standard part was 89.56 kB, limit 89.5; now it has 88.95 kB. The portfolio takes the documentation again.
 - **The example of `continue` keeps the last page also when a person leaves at once.** The browser says `hashchange` a moment after the tap; who left before that, or came in by a link to a unit, lost the place. The example writes at `pagehide` and when it opens too. An app that copied it takes the new lines; the part itself is as it was.

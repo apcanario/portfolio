@@ -405,7 +405,7 @@ class Method(unittest.TestCase):
 
     def test_no_link_of_any_page_is_dead(self):
         import library   # build.main() writes this folder, build.build() does not (row PF-10)
-        self.addCleanup(shutil.rmtree, library.write(self.out, public=True))
+        self.addCleanup(shutil.rmtree, library.write(self.out))
         for f in self.out.rglob("index.html"):
             for href in re.findall(r'<a\b[^>]*\bhref="([^"#:?]+)(?:[#?][^"]*)?"', f.read_text(encoding="utf-8")):
                 target = (f.parent / href).resolve()

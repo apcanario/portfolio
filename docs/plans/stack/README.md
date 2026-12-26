@@ -7,4 +7,4 @@
 The page is data: `content/stack/page.toml` and `content/stack/diagrams/layers.json`. To change a text, change those (`docs/CONTRACT.md`, "The record of a page").
 
 ## When a number is old
-Each number is true at the commits in `ledger.py`. To read again: clone the repos into one folder, move the commits, run `ledger.py <folder>`, then `tools/check.py content/stack`. It names each number that the record no longer holds. Two are counted by hand, the first day of `fnt` and the built size of the handbook; the ledger says how.
+Each number is true at the commits in `ledger.py`. To read again: clone the repos into one folder, move the commits, run `ledger.py <folder>`, then `tools/check.py content/stack`. It names each number that the record no longer holds. Two are counted by hand, the first day of `fnt` and the built size of the handbook; the ledger says how. The size of the library is read at the pin of `tools/vendor/ui/PIN.toml`, from the copy that is here: a new pin makes it old.

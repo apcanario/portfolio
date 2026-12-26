@@ -148,14 +148,6 @@ What would have stopped it: tools/fetch.py asks the pinned token tools before it
 
 Section: Queue › Bundle 23 · R-T3, the review of the seven rewritten folders (after Pedro's look; one chat, this repo, read only in the project repos unless he says)
 
-### 109-method-counts-the-projects-in-two-places-and-ped · /method/ counts the projects in two places, and Pedro does not want them counted (S)
-
-
-
-### 120-the-size-of-the-library-on-stack-is-old-8-kb-now · The size of the library on /stack/ is old: 8 kB, now about 10 (S)
-
-Named by row DOCS-PIN-2 (25 Dec 2026). content/stack/page.toml, Library, keep: "All of its basic parts are 8 kB, compressed into one file." The same 11 files are 10,351 bytes at 82ddcaf; all 30 scripts of ui/lib/ without the instruments are 26,682. How to read again: docs/plans/stack/README.md. A public sentence: Pedro sees it before the merge.
-
 ### 122-the-blog-the-case-of-the-suite-and-vdo-on-work · The blog, the case of the suite, and vdo on /work/ (M · needs Pedro)
 
 Built and live with the pull request of branch `restructure/PF-BLOG`. Pedro reads both texts on the live site.
@@ -452,6 +444,10 @@ Section: Proposed
 
 
 
+### 120-the-size-of-the-library-on-stack-is-old-8-kb-now · The size of the library on /stack/ is old: 8 kB, now about 10 (S · closed 2026-12-26)
+
+Named by row DOCS-PIN-2 (25 Dec 2026). content/stack/page.toml, Library, keep: "All of its basic parts are 8 kB, compressed into one file." The same 11 files are 10,351 bytes at 82ddcaf; all 30 scripts of ui/lib/ without the instruments are 26,682. How to read again: docs/plans/stack/README.md. A public sentence: Pedro sees it before the merge.
+
 ### 119-home-hub-the-home-as-chapters-and-work · HOME-HUB: the home as chapters, and /work/ (M · closed 2026-12-25)
 
 The home shows a number and the thing it leads to. All projects are on `/work/`. Pedro said yes to the built page on 25 December 2026, with the process above the projects. What is open is its words.
@@ -615,6 +611,10 @@ Minutes: 10
 
 #### Answer
 Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and the new groups are in the pin since 26 December 2026. `/systems/` does not draw them yet: item 123. He did not speak of its two texts: they stay placeholders.
+
+### 109-method-counts-the-projects-in-two-places-and-ped · /method/ counts the projects in two places, and Pedro does not want them counted (S · closed 2026-12-26)
+
+
 
 ### 108-pf9-part-a-the-new-home-and-the-case-pipeline · PF9, part a: the new home and the case pipeline (M · closed 2026-12-23)
 

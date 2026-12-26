@@ -84,7 +84,7 @@ steps = [
 [[early.results]]
 title = "One library, many looks."
 steps = [
-  {label = "Before", text = "Eight of nine projects built their own buttons, each from zero."},
+  {label = "Before", text = "Most projects built their own buttons, each from zero."},
   {label = "Now", text = "[One library](../work/armory/) holds how a button works. A new look on it takes an agent about an hour."},
   {label = "Then", text = "The first app, esc, runs on it now, and a check of 388 screens found no visible change. It should make new apps easier to build and maintain."},
 ]

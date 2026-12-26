@@ -104,7 +104,7 @@ class Keys(unittest.TestCase):
         self.assertEqual(build.nav_of(hub, True), [("process/", "Process"), ("about/", "About"), ("cv/", "CV")])
         self.assertEqual([w for _, w in build.nav_of({**hub, "process": {}}, True)], ["About", "CV"], "no [process], no /process/, no link")
         with self.assertRaises(SystemExit):
-            build.nav_of({"nav": ["blog"]}, True)
+            build.nav_of({"nav": ["news"]}, True)
 
     def test_layout(self):
         page = self.draw(self.on)
@@ -238,7 +238,7 @@ class Chapters(unittest.TestCase):
 
     def test_the_home_of_the_repo(self):
         page, h = self.home(), self.site["home"]
-        self.assertEqual((h["layout"], self.site["nav"]), ("chapters", ["process", "work", "library", "about", "cv"]))
+        self.assertEqual((h["layout"], self.site["nav"]), ("chapters", ["process", "work", "library", "blog", "about", "cv"]))
         text = coverage.norm(re.sub(r"<[^>]+>", " ", page).replace("\u00a0", " "))
         for said in (h["small"], h["main"], h["opening"], *(c["label"] for c in h["chapters"] if "label" in c)):
             self.assertIn(coverage.norm(build.esc(said)), text)

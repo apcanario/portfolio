@@ -370,6 +370,7 @@
 .child { margin-top: var(--s4); border: var(--band-rule) solid var(--ink); }
 .child > a { position: relative; display: grid; grid-template-areas: "shot" "kind" "name" "line"; padding: var(--s3); text-decoration: none; }
 .child > a::after { content: "\2197"; position: absolute; bottom: var(--s3); right: var(--s3); font: 900 clamp(30px, 22px + 1.2vw, 40px)/1 var(--sans); color: var(--hi-fg); background: var(--hi-bg); padding: 0 3px; }
+.child .code { display: none; }
 .child .kind { grid-area: kind; margin-top: var(--s3); font-weight: 700; letter-spacing: .12em; }
 .child h4 { grid-area: name; margin: var(--s1) 0 0; font-size: clamp(36px, 4.3vw, 64px); font-weight: 900; font-stretch: 72%; line-height: .9; text-transform: uppercase; }
 .child .line { grid-area: line; margin: var(--s3) 48px 0 0; }

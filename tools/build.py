@@ -1055,9 +1055,9 @@ def live_shot(x, by_id, root):
 
 def child_tile(p, site, root):
     """A project inside the tile of the one before it (row PF-WORK): its picture, kind, name and first sentence, in one link to its case.
-    No number: the tile it is in has one."""
+    Its first stat is left out: the tile it is in has one."""
     c = p["case"]
-    return (f'<div class="child" id="p-{esc(p["id"])}"><a href="{root}{esc(p["href"])}"><span class="kind">{esc(c.get("kind", ""))}</span>'
+    return (f'<div class="child" id="p-{esc(p["id"])}"><a href="{root}{esc(p["href"])}"><span class="code">{number(p)}</span><span class="kind">{esc(c.get("kind", ""))}</span>'
             f'<h4>{esc(name_of(p))}</h4><p class="line">{inline((sentences(c.get("line", "")) or [""])[0])}</p>{tile_shot(p, home_conf(site), root=root)}</a></div>')
 
 

@@ -1,5 +1,16 @@
 # Portfolio: changelog
 
+## 2026-12-26 · Row PF-10, the next release: the pin of armory at 0.3.0 (branch `restructure/PF-ARMORY-030`)
+
+- Models: one Claude worker of the restructure run, unattended; no fresh reviewer.
+- Done: the steps of `docs/plans/pf-10/README.md`, "The next release of Armory". The pin of `tools/vendor/ui/` goes from `223aafa` to `29442da`, the merge of the toolkit's pull request 105 and the commit that the release `ui-v0.3.0` names. `[library].version` in `site.toml` is 0.3.0.
+- Seen by a visitor: Version 0.3.0 on `/systems/` and on each look; the version and the commit in the documentation; the notes of 0.3.0 on `/systems/library/changes.html`; one line with the version on the pages of `sphere` and `sphere-swap`. The two built sites were compared: no other text changed.
+- Decided: the notes come with the pin. They are the text of the release, which is public already.
+- Tests changed: none.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack.
+- Tried from outside, with the tag over the network: three parts and a look, then one more part; and one more part in the page of a kit. All work. For armory: `take.py` brings a part that is not in the kit with no markup and no look, and the README of the kit does not say so.
+- Not checked: the zip that is attached to the release, Firefox, Safari, phones.
+
 ## 2026-12-26 · Row PF-ARMORY: armory has its page, and stands where a visitor looks (branch `restructure/PF-ARMORY`)
 
 - Models: one Claude worker of the restructure run, unattended; one fresh reader of the texts.

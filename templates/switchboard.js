@@ -64,8 +64,14 @@
     // the board says it
     failed() { ready(); page.dataset.theme = page.dataset.mode; },
   });
-  // the page comes complete: what a look fades in when it comes does not fade in with the page (grid.css)
-  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => { for (const group of document.querySelectorAll('[data-first]')) group.removeAttribute('data-first'); })), { once: true });
+  // the page comes complete: what a look fades in when it comes does not fade in with the page (grid.css). SHOWN of tools/switchboard.py says why the tiles are visible for a moment
+  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const grid = document.getElementById('grid'), tiles = grid.shadowRoot.querySelectorAll('[data-item]');
+    for (const tile of tiles) tile.style.contentVisibility = 'visible';
+    grid.getBoundingClientRect();
+    grid.removeAttribute('data-first');
+    for (const tile of tiles) tile.style.contentVisibility = '';
+  })), { once: true });
   // the board dresses the parts that it puts in a moment after it is there, and the browser then paints parts of the tiles above again, a shade off:
   // their places are not painted, and played.js does not come, until a person does something, or until one is near. The places are kept (places() of tools/switchboard.py), and the names of the groups are there from the start
   if (places.length) {

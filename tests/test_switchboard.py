@@ -443,6 +443,11 @@ class Browser(Site):
             self.assertGreaterEqual(box["y"], 0)
             self.assertLessEqual(box["y"] + box["height"], size[1])
 
+    def test_a_part_that_waits_for_its_look_is_written_in_the_ink_of_the_page(self):
+        for mode in ("light", "dark"):
+            page = self.open(color_scheme=mode)
+            self.assertEqual(page.evaluate("[...new Set([...document.querySelectorAll('.played')].map(p => getComputedStyle(p).color))]"), [page.evaluate("getComputedStyle(document.body).color")], mode)
+
     def test_each_group_has_its_parts_at_each_width_and_a_link_to_it(self):
         words = [(g, name, sorted([*tiles, *played])) for g, name, tiles, played in switchboard.kit().standing(self.board)]
         where = """() => { const box = e => e.getBoundingClientRect(), names = [...document.querySelectorAll('.group')], out = names.map(n => [n.id.slice(6), n.innerText.split('\\n')[0], []]);
@@ -701,6 +706,10 @@ class Browser(Site):
             page.wait_for_function("() => !document.querySelector('[data-first]')")
             page.wait_for_timeout(60)
             self.assertEqual(page.evaluate(faded), 0, name)
+            page.evaluate("document.getElementById('grid').shadowRoot.querySelector('[data-item=disclosure]').scrollIntoView({ block: 'center' })")   # nor does a tile that the browser had left out until it came near
+            for _ in range(3):
+                page.evaluate("new Promise(done => requestAnimationFrame(done))")
+                self.assertEqual(page.evaluate(faded), 0, name)
         page = self.open("site/systems/rcl/", ready=False)
         page.wait_for_function("() => !document.querySelector('[data-first]')")
         page.click('#grid [data-part="tabs"] [value="week"]')

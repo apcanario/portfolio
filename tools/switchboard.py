@@ -210,7 +210,7 @@ def places(kit_, board):
 # The name of a group stays under the switches while its parts go by, and with it the switch of the sound. A look's own values are on the host, so the height is the page's (--names).
 # It is in grid.css and in the data of the board, which takes the linked sheet away at the first change of look
 STAYS = "[data-board-name]{position:sticky;z-index:8;top:calc(var(--names) - 32px)}[data-board-group]:first-child>[data-board-name]{top:var(--names)}"
-SHOWN = "addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => { for (const group of document.querySelectorAll('[data-first]')) group.removeAttribute('data-first'); })), { once: true });\n"
+SHOWN = "addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => { for (const group of document.querySelectorAll('[data-first]')) { const tiles = group.shadowRoot.querySelectorAll('[data-item]'); for (const tile of tiles) tile.style.contentVisibility = 'visible'; group.getBoundingClientRect(); group.removeAttribute('data-first'); for (const tile of tiles) tile.style.contentVisibility = ''; } })), { once: true });\n"   # the browser leaves out what is in a tile far down: its styles are worked out one time before, or it would fade in when it comes near
 SCROLLS = ("radar", "bloom")   # they only need a tap, and this page scrolls: a finger that moves on one scrolls it (data-swipe in their contracts; ui/docs/live.js does the same)
 
 

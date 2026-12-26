@@ -70,7 +70,8 @@ main [hidden] { display: none; }
 /* what the board's script puts in. The size of a tile is here: no look moves the page, and between two tiles and beside them a finger scrolls it. The rows are named (--in-1 to --in-3, places() of
    tools/switchboard.py), for the board hides a group until the drawings of the look are here, and what is under it must not come up and go down again. The three small ones (--trio,
    board_instruments.js of the pin) are one place; a low one is as wide as the page, and a tile from under it fills the row above it (dense) */
-.played { --trio: 1; --tile: max(340px, 100vw - 2 * var(--board-edge)); --place: calc(var(--tile) + 30px); display: grid; grid-template: var(--in-1) / minmax(0, 1fr); grid-auto-rows: var(--place); grid-auto-flow: dense; gap: 16px; padding-top: 16px; }
+.played { --trio: 1; --tile: max(340px, 100vw - 2 * var(--board-edge)); --place: calc(var(--tile) + 30px); display: grid; grid-template: var(--in-1) / minmax(0, 1fr); grid-auto-rows: var(--place); grid-auto-flow: dense; gap: 16px; padding-top: 16px;
+  font: 400 16px/1.5 var(--board-sans); color: var(--board-ink); }   /* #grid takes the page's words away: a part that waits for its look has them again */
 .played[hidden] { display: grid; }
 .played[data-held] { content-visibility: hidden; }
 .played[data-bare] > * { display: none; }   /* the names, before their tiles are here (played.js): they would take rows */

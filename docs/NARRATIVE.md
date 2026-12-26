@@ -64,6 +64,10 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 
 > My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper.
 
+**armory** (row PF-ARMORY, 26 Dec 2026. From Pedro's words of 24 Dec 2026, 10:50 UTC, cut and cleaned by a worker on his order; it went live unread, as the suite's did, so it is not approved word for word yet. It does not say what the AI's part was, rule 6: `[role].me` does)
+
+> The more I build, the more I need a very capable design system, with documentation for each component, like IBM's Carbon or Google's Material, so that you know when to use what. I wanted to make that available to the public, both the building blocks and the theming.
+
 **The home's Suite band** (row W1; `site.toml` `[suite]`. Pedro's words of 20 Dec 2026, 21:48 and 21:52, cut and joined by the text pipeline; he agreed it word for word on 20 Dec 2026, 23:43, with the second paragraph dropped and ram left out of the suite. Anxiety is not in it: it is said once, in esc)
 
 > grv, rstr, rlx, rdr and esc are one creative suite. They're useful apps with their own purposes, and they're also built as tools for decompression and relaxation, because they're meant to be tools of creativity without a specific goal, made for you to be present in the moment.

@@ -1,0 +1,11 @@
+{
+  "kind": "loop",
+  "caption": "How a part gets into armory. An app needs it, an agent builds it once and draws it in every look, a check opens each one, and I try it on the board.",
+  "source": "apcanario/toolkit, ui/front-check.md and portfolio/notes.md, read on 26 December 2026",
+  "roles": [
+    {"who": "App", "job": "Needs a part"},
+    {"who": "Agents", "job": "Build how it works, once, and draw it in every look"},
+    {"who": "Check", "job": "Opens the part in each look, by day and by night"},
+    {"who": "Me", "job": "I try it on the board and say what to change"}
+  ]
+}

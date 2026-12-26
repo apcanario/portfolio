@@ -49,7 +49,7 @@ ROWS = {
         ("The backlog line on the video visualiser is of 24 December 2026.", "note on the message of 24 December 2026", "2026-12-26"),
         ("Windows Media Player and Windows XP are named by Pedro as a reference; nothing of them is in vdo.", "note", "2026-12-26"),
         ("Evolve: how long a scene stays: 0 for good, 50 about four and a half minutes, 100 about 25 seconds.", "apcanario/vdo README.md", "862afc2"),
-        ("https://apcanario.github.io/suite/ https://apcanario.github.io/vdo/", "the live addresses", "2026-12-26"),
+        ("https://apcanario.github.io/suite/ https://apcanario.github.io/vdo/ https://apcanario.github.io/portfolio/work/armory/", "the live addresses", "2026-12-26"),
         ("Updated 2026-12-26. Started 2026-12-25.", "this folder", "2026-12-26"),
     ],
     "blog": [
@@ -88,7 +88,7 @@ ROWS = {
         ("The page could hang when the tempo was set again to what it is (item 162)", "apcanario/groovebox docs/CHANGELOG.md, GRV-6", "2026-12-25"),
         ("A finished step waited 12 h 19 min for a release tag from his laptop, 23 December 2026, 00:20 to 12:39 UTC: more than 12 hours.", "the log of the sprint", "2026-12-23"),
         ("289 pull requests merged in the public repos of apcanario: 93 on 23 December, 106 on 24 December, 90 on 25 December 2026.", "GitHub search, user:apcanario is:pr is:merged is:public merged:<day>", "2026-12-26, 00:06 UTC"),
-        ("https://apcanario.github.io/portfolio/systems/ https://apcanario.github.io/portfolio/work/suite/ https://apcanario.github.io/fnt/ https://apcanario.github.io/vdo/ https://github.com/apcanario/armory", "the live addresses", "2026-12-26"),
+        ("https://apcanario.github.io/portfolio/systems/ https://apcanario.github.io/portfolio/work/suite/ https://apcanario.github.io/fnt/ https://apcanario.github.io/vdo/ https://apcanario.github.io/portfolio/work/armory/", "the live addresses", "2026-12-26"),
         ("Blog. Three days in December. 2026-12-26. The days it names: the 21st, 22nd, 23rd, 24th and 25th of December 2026.", "this folder", "2026-12-26"),
     ],
 }

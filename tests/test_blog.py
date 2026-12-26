@@ -97,7 +97,7 @@ class Record(unittest.TestCase):
         post = BLOG["post"][-1]["id"]
         for edit, rule in ((("blog.toml", f'id = "{post}"', 'id = "Another One"'), "blog.shape"), (("blog.toml", "date = ", "day = "), "blog.shape"),
                            (("blog.toml", "summary = ", "about = "), "blog.shape"), (("blog.toml", "title = ", "title "), "toml.parse"),
-                           ((f"{post}.md", "289 pull", "290 pull"), "ledger.fact"), ((f"{post}.md", "(https://github.com", "(http://github.com"), "link.https"),
+                           ((f"{post}.md", "289 pull", "290 pull"), "ledger.fact"), ((f"{post}.md", "(https://apcanario", "(http://apcanario"), "link.https"),
                            ((f"{post}.md", "shots/vdo.jpg", "shots/nope.jpg"), "shots.missing")):
             with self.subTest(edit[1]):
                 self.assertIn(rule, self.rules(edit))

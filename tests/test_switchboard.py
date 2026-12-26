@@ -155,7 +155,7 @@ class Pages(Site):
         for path in self.pages:
             text = path.read_text(encoding="utf-8")
             for ref in re.findall(r'(?:src|href)="([^"#?:]+)"', text):
-                if re.search(r"\.\w+$", ref):
+                if re.search(r"\.\w+$", ref) and "systems/library/" not in ref:   # the documentation is written after the site (tests/test_library.py)
                     self.assertTrue((path.parent / ref).resolve().is_file(), f"{path}: {ref}")
         for css in self.top.glob("*/page.css"):
             for ref in re.findall(r"url\(([^)]+)\)", css.read_text(encoding="utf-8")):
@@ -163,10 +163,10 @@ class Pages(Site):
 
     def test_the_library_text_is_the_keys_and_nothing_without_it(self):
         for text in build.load_toml(ROOT / "site.toml")["switchboard"]["library"]:
-            self.assertIn(build.inline(text), self.index)
+            self.assertIn(build.inline(text), self.index)   # none since row PF-ARMORY
         with tempfile.TemporaryDirectory() as tmp:
             make(tmp, library=[], public=False)   # public, the band has the ways to the documentation (tests/test_library.py)
-            self.assertNotIn('id="library"', (pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8"))
+            self.assertNotRegex((pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8"), 'id="(?:library|told)"')
         with tempfile.TemporaryDirectory() as tmp:
             make(tmp, library=["One text.", "And one more."])
             text = (pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8")

@@ -1,0 +1,93 @@
+# armory, the design system (26 Dec 2026, row PF-ARMORY). Written from Pedro's dictations of 22 to 25 December 2026 and from the
+# public repos apcanario/armory and apcanario/toolkit, on his order of 26 December 2026: "Should be in loads of places, including its
+# own page". What each text rests on is in ledger.jsonl. There is no `use`: that line is his own (docs/CONTRACT.md).
+# No text names a version: site.toml [library].version is the one place.
+id = "armory"
+name = "armory"
+kind = "System"
+accent = "teal"
+line = "My design system, one visual system with every app theming it, free for anyone to use."
+why = "The more I build, the more I need a very capable design system, with documentation for each component, like IBM's Carbon or Google's Material, so that you know when to use what. I wanted to make that available to the public, both the building blocks and the theming."
+summary = "One set of components in lots of different looks, with its documentation and a page to make your own kit."
+status = "live"
+started = 2026-12-22
+updated = 2026-12-26
+
+[links]
+live = "https://apcanario.github.io/portfolio/systems/library/"
+documentation = "https://apcanario.github.io/portfolio/systems/library/"
+kit = "https://apcanario.github.io/portfolio/systems/library/make-your-kit.html"
+board = "https://apcanario.github.io/portfolio/systems/"
+github = "https://github.com/apcanario/armory"
+
+[role]
+me = "I decided how it should work, with the same behaviour everywhere and a look for each app. I played the first handpans, picked between directions for the looks and said when they were too wild. Agents built the parts and drew the looks."
+
+[outcome]
+result = "My apps can take their components from one place, and each one still looks like itself. Anyone else can take the same parts and make their own kit."
+learned = "Every app can be independent and still share a system that's universal. That way one place is able to sustain every project, and when I started my creative suite the design system was already plug and play."
+next = "Keep adding new components as I build, the actual components and not only the UI part."
+
+[[stats]]
+value = "15"
+label = "looks for the same set of parts"
+source = "apcanario/armory, README.md: \"There are 15 looks to take, each in light and dark.\""
+
+[[stats]]
+value = "66"
+label = "parts, from a button to a handpan"
+source = "apcanario/armory, README.md: 36 standard parts and 30 that few kits have"
+
+[[stats]]
+value = "388"
+label = "screens of esc checked, with no visible change"
+source = "apcanario/toolkit, portfolio/notes.md, G11; content/pipeline/case.toml: 388 screens, no visible change"
+
+[[stats]]
+value = "0"
+label = "packages to install, and it's free"
+source = "apcanario/armory, README.md: \"No package, no build step, no account, no request to a server. MIT licence.\""
+
+[[decisions]]
+title = "The UX is always the same, the UI adapts."
+key = true
+text = "The first handpans had a different layout in each look. I played four of them and decided that the UX has to be the same always, while the UI adapts. So now there's one layout, and each look decides the material, the light and how a hit shows."
+
+[[decisions]]
+title = "Every app themes it."
+key = true
+text = "I first decided on a shared kit of components, and dropped it because each app has its own look. armory shares how a button works and leaves the look to the app. It's one visual system, with every app theming it."
+
+[[decisions]]
+title = "Public and free."
+key = true
+text = "For a moment it was going to be just a showcase, with open source access coming soon. Then I said to make it public, accessible and free, and to start offering it. It's versioned, and the changelog and the backlog are public."
+
+[[decisions]]
+title = "Making the wheel more complete."
+key = false
+text = "Google has a standard for design systems, DESIGN.md, so every look here has a file like that. I'm just making the wheel more complete with everything that I'm adding, and then making it available for everyone else to use."
+
+[[changes]]
+title = "Too wild or too repetitive."
+text = "Sometimes the looks were too wild and sometimes too repetitive, so I asked a team of agents to review them. Toggles and small things had huge targets just to show off the theme, and the simple components were missing, like text areas and dropdowns. Those went in, and some of the looks were drawn again."
+
+[[changes]]
+title = "Too many instruments."
+text = "The showcase put a lot of things in the instruments category just because they appear in my instrument apps, like sliders. I asked to group the components according to industry standards, and now they're in eight groups by what you do with them."
+
+[[changes]]
+title = "A single thing."
+text = "The generator started on a page of its own, apart from the documentation, and I wanted it all merged. Now Make your kit is a page of the documentation. You start from one of the looks, play around with colours, corners, 3D and shadows, and download it."
+
+[method]
+started_as = "A shared kit of components"
+first_working = "Three parts in the looks of two apps"
+biggest_cut = "The shared kit"
+memory = "A changelog, a backlog and a contract for each part"
+review = "Agents that see only pictures of a look"
+judge = "A check that opens each part in each look"
+my_test = "The parts, live on the board"
+
+[cleared]
+people = []

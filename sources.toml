@@ -59,6 +59,12 @@ path = "portfolio/case"         # not there yet: content/suite/ is edited here a
                                 # portfolio/ holds only the template's notes; when the folder moves there, this is "portfolio"
 
 [[source]]
+id = "armory"
+repo = "apcanario/armory"       # public since 25 Dec 2026; built from the toolkit, never edited by hand
+ref = "main"
+path = "portfolio"              # not there: content/armory/ is edited here and its facts are read from git each day
+
+[[source]]
 id = "brain"
 local = true                    # row P1, 12 Dec 2026, on Pedro's word: its two repos are private (the second brain and
                                 # its data), so nothing is fetched; content/brain/ and its facts.json are kept here

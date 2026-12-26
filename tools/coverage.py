@@ -755,6 +755,7 @@ SITE_NOT_SHOWN = {
     "site.toml home.numbers[].from": "an input: the case's number the home shows",
     "site.toml switchboard.on": "a switch: /systems/ is the switchboard (row PF5)",
     "site.toml switchboard.library": "how the library is managed, on /systems/ when the switchboard is on (row PF5)",
+    "site.toml library.apps": "an input: the cases that say Built with armory on their deep page (row PF-ARMORY)",
     "site.toml library.public": "a switch: whether the site leads to the documentation of the library (row PF-10)",
     "site.toml method.case": "an input: the case whose texts are /method/ (row 113)",
     "site.toml method.moved": "an input: the addresses of before that lead to /method/",
@@ -813,7 +814,7 @@ def site_rows(root=ROOT, site_dir=None):
         if chapters and re.match(r"home\.(numbers|pictures)\b", path) or not chapters and path.startswith("home.chapters"):
             rows.append(("site.toml", path, "not shown", "an input of another layout of the home (row HOME-HUB)"))
             continue
-        if path.startswith("library.") and path != "library.public":   # row PF-10
+        if path.startswith("library.") and field not in SITE_NOT_SHOWN:   # row PF-10
             if not build.hook("library").conf(site)["public"]:
                 rows.append(("site.toml", path, "not shown", "the documentation of the library is not public ([library])"))
             elif path in ("library.repo", "library.releases"):

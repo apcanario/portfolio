@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-12-26 · Row PF-ARMORY: armory has its page, and stands where a visitor looks (branch `restructure/PF-ARMORY`)
+
+- Models: one Claude worker of the restructure run, unattended; one fresh reader of the texts.
+- Order: Pedro, 26 December 2026, 05:58 UTC: "Where is the armory linked in the portfolio? Should be in loads of places, including its own page or linked in design systems". Until then it stood in one sentence far down on `/systems/` and in the first post.
+- Built: the case of armory, `content/armory/`, with six pictures of the live pages and the ways to Make your kit, the documentation, the board and GitHub. It is the fourth of the large projects, in the group System of `/work/`, and a chapter of the home after the suite.
+- Built: armory at the top of `/systems/` and of each look, before the parts, in place of the band Library at the foot. Its two old texts are gone; the case and the documentation say it better.
+- Built: "Built with armory" on the deep page of the eight cases whose project takes parts from it (`[library].apps`). rlx is not one of them: it takes engines, not parts.
+- Linked: `/about/`, `/stack/` (the tool Library is armory now), `/method/` (two words of Pedro's approved texts are links; no word changed), the suite's case, the first post.
+- One name: armory, small, as in its own documentation. It was "Armory" in `site.toml`.
+- A case that has the live address under a second key shows that key's word: Documentation, not Live.
+- The fresh reader: five findings to repair and ten of taste. Repaired: parts said to be from the handbook that came from the course site, "the others followed" where some did, a review by agents told as his own, a line that pointed at what the playground looks lack, the order of the decision to go public. Of taste, nine taken.
+- Rejected: a number of the projects that use it (Pedro does not want his projects counted); a word in the bar (Systems is there); the version in a text.
+- Tests changed, each said here: the documentation may be led to from `/systems/` and from cases, and the band stands before the parts; the ways into `/systems/` leave the cases out, for their links may lead anywhere; a page of the documentation that `/systems/` names is asked for where the documentation is built. New: which pages lead to the case, and that an app says Built with armory only when it is in the list.
+
 ## 2026-12-26 · Row PF-10, second part: the documentation of Armory with "Make your kit" is public (branch `restructure/PF-10`)
 
 - Order: Pedro, 25 December 2026: "make it public and accessible and free", and, on the kit generator and the place of the link: "its linked in the portoflio as part of the systems work".

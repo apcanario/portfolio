@@ -225,6 +225,8 @@ def main(src):
         "year and gives no trust on the first day.", "the order for this page, 24 December 2026; the price is Microsoft's", "")
     row("The stages of the work: Idea, Plan, Look, Build, Release, Upkeep. The parts of the page: Websites, Apps, Desktop, what they share. The layers of the drawing, its own: idea, look, sound, data. Shared: Library, Engines, Tokens, Template, "
         "Gate, Guard, Release. The products: Academy, Wado-Ryū Handbook, RSTR, grv, esc, rdr, ram, rlx.", "content/*/case.toml, name; toolkit, README.md", "")
+    row("armory, the library under its name since 25 December 2026. Files of it, a lock of ui/lib in the repo: esc, rdr, ram, grv, RSTR, fnt, vdo, suite, Academy, Wado-Ryū Handbook. Read on 26 December 2026.",
+        "the lock of ui/lib in each repo, and apcanario/armory", "row PF-ARMORY")
     rule = "The build is Python standard library."
     if rule not in (here / "README.md").read_text(encoding="utf-8"):
         raise SystemExit("portfolio README.md: hard rule 2 is another one")

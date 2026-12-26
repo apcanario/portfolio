@@ -11,7 +11,7 @@
      #forms        > header (h2), #form > .cap > .name (the plain fields and buttons; its tracks are in grid.css too)
      #instruments  > header (h2, #sound), #played > .played-cap > .name (an instrument itself is in a shadow root of its own)
      #compare      one part in all looks: #compare-list > li > .one .cap; of an instrument, #sound stands in its header
-     #library
+     #library      armory, at the top: .lib-name, .line, .links; #told, texts about it after the parts
      #under        .app (.app-text, .screens), .foundations (.founds > .found)
      --foot        what the fixed bar covers at the foot of a phone: a toast of a look stays clear of it
      --n --m --cols --rows --below --few --more   the numbers of the bar, from the pin (board_build.py, dots)
@@ -137,7 +137,7 @@ main [hidden] { display: none; }
 
 /* ---------------------------------------------------------------- one part in all looks */
 
-[data-compare] :is(#grid, #forms, #library, #under, #played), [data-compare]:not([data-compare-played]) #instruments { display: none; }
+[data-compare] :is(#grid, #forms, #library, #told, #under, #played), [data-compare]:not([data-compare-played]) #instruments { display: none; }
 /* of an instrument: the switch of the sound stands beside the way back, and stays with it. A tile has the size that nine fields need under a finger */
 [data-compare] #instruments { position: sticky; z-index: 9; top: var(--bar-h); height: 44px; margin-bottom: -44px; padding-block: 0; border: 0; pointer-events: none; }
 [data-compare] #instruments > header { position: static; justify-content: flex-end; padding: 0; background: none; }
@@ -171,10 +171,18 @@ main [hidden] { display: none; }
 
 /* ---------------------------------------------------------------- the library, and the app behind the look */
 
-#library { border-top: var(--band-rule) solid var(--ink); }
-#library > p { max-width: 34em; margin: 0; font-size: max(var(--t-lead), 2.1vw); line-height: 1.35; text-wrap: pretty; }
-#library > p + p { margin-top: var(--s4); }
-#library > .links { margin-top: var(--s4); }
+/* at the top, before the parts: low, so that the first parts stay in the first view */
+#library { padding: var(--s3) var(--edge); }
+#library > p { max-width: 40em; margin: 0; font-size: 16px; line-height: 1.35; text-wrap: pretty; }
+#library > .lib-name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); font: 800 27px/44px var(--sans); }
+#library > .lib-name a { text-decoration: underline 2px; text-underline-offset: 4px; }
+#library > .lib-name .version { font: 400 13px/44px var(--mono); text-decoration-thickness: 1px; }
+#library > .links { display: flex; flex-wrap: wrap; gap: 0 var(--s4); max-width: none; margin: 0; }
+#library > .links li { padding: 0; border: 0; }
+#library > .links a { display: block; line-height: 44px; }
+#told { border-top: var(--band-rule) solid var(--ink); }
+#told > p { max-width: 34em; margin: 0; font-size: max(var(--t-lead), 2.1vw); line-height: 1.35; text-wrap: pretty; }
+#told > p + p { margin-top: var(--s4); }
 /* a swap does not pay for it while nobody sees it */
 #under { overflow-anchor: none; content-visibility: auto; contain-intrinsic-size: auto 1800px; }
 #under .band > h2 { margin-bottom: 0; }
@@ -232,6 +240,7 @@ main [hidden] { display: none; }
   main > * { grid-column: 1 / -1; min-width: 0; }
   main > .board-head { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 10px 0 10px var(--edge); }
   #of { display: none; }
+  main > #library { margin-bottom: 12px; }
   .board-head h1 { font-size: 27px; line-height: 28px; }
   /* one line high and as wide as the links under it: the seed itself is in the address, and in view where there is room */
   #seed { top: 10px; translate: none; }

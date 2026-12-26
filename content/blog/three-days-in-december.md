@@ -31,7 +31,7 @@ The suite needed a video app, so that afternoon I asked for a repo for one. It's
 ![suite](shots/suite.jpg "suite | A poster with letters from fnt, moving.")
 ![vdo](shots/vdo.jpg "vdo | A sphere made of flat shapes.")
 
-That evening I also wanted the design system online. At first I called it a showcase, with open source access coming soon. About half an hour later I changed my mind and said to make it public, accessible and free. It's called [armory](https://github.com/apcanario/armory), and it has versions, a changelog and a public backlog, so we mean business.
+That evening I also wanted the design system online. At first I called it a showcase, with open source access coming soon. About half an hour later I changed my mind and said to make it public, accessible and free. It's called [armory](https://apcanario.github.io/portfolio/work/armory/), and it has versions, a changelog and a public backlog, so we mean business.
 
 ## What broke
 

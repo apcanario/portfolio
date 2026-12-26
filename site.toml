@@ -4,7 +4,7 @@ thesis = "I build the tools I can't find."
 # The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
 stance = "Built for me. Shared with the world for free, except the one that holds my life."   # Pedro, 27 Nov 2026: "Built for me. Shared with the world for free." (true of all five then). 12 Dec 2026: brain is private, so the clause was added in the Personal Assistant chat on his word ("Just do it"); his to reword
 order = ["groovebox", "academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
-featured = ["brain", "pipeline", "suite"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026); the suite in the place of groovebox is his too (25 Dec 2026: "I would remove Groove and eventually replace it with the Creative Suite"). The home's heroes are [home].chapters
+featured = ["brain", "pipeline", "suite", "armory"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026); the suite in the place of groovebox is his too (25 Dec 2026: "I would remove Groove and eventually replace it with the Creative Suite"). The home's heroes are [home].chapters
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
 nav = ["process", "work", "blog", "about", "cv"]   # the bar's links, in order, of: work, process, method, systems, blog (content/blog/), about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
 hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
@@ -25,6 +25,7 @@ chapters = [
   {value = "1", label = "second brain coordinates my memory, all my projects and their processes", to = "brain"},
   {value = "1", label = "process that all of those projects share", to = "process"},
   {from = "suite / stats[0]", to = "suite"},
+  {from = "armory / stats[0]", to = "armory"},
   {from = "academy / stats[0]", to = "academy"},
   {value = "6", label = "apps built in 30 days, in my free time", to = "work"},
 ]
@@ -45,7 +46,7 @@ method = false     # true: the Method tiles
 # `live` of a group: things that are live and have no case, each a tile that leads to its address. The two titles are placeholders; the group with `suite = true` takes its title and its text from [suite].
 [[work.group]]
 title = "System"
-projects = ["brain", "pipeline"]
+projects = ["brain", "pipeline", "armory"]
 
 [[work.group]]
 title = "Suite"   # used only without the table [suite]
@@ -262,24 +263,25 @@ text = "ink"
 # (then take "systems" out of `nav` and set [home].systems = false).
 [switchboard]
 on = true
-# `line`: Systems on /process/ and the search text of /systems/; a placeholder in his voice since 25 December 2026 (the line that he approved on 24 December was no longer true), he writes his own later. `library`: how the library is managed, one text
-# per paragraph; a draft that waits for his yes (row PF10). The second one is a placeholder in his voice (row DOCS-PIN-2): it says why the parts beside the board are not there.
-line = "One list of components, live in lots of different looks."
-library = ["There's one library underneath every design system on this page, so a button always works the same way and each app still looks like itself. I keep adding to it as I build, and it should make creating new apps much simpler.",
-  "Not every part of it is on this page. Some need more room than a tile has, like the ones for reading a long text or looking through a shop, and a few small ones just don't have a tile here."]
+# `line`: Systems on /process/ and the search text of /systems/; a placeholder in his voice since 25 December 2026 (the line that he approved on 24 December was no longer true), he writes his own later. `library`: texts
+# about the library after the parts, one a paragraph; none since row PF-ARMORY: armory stands at the top of the page and has a page of its own.
+line = "armory, one list of components, live in lots of different looks."
+library = []
 
-# The documentation of the component library at /systems/library/ (row PF-10, 25 Dec 2026). Pedro, that day: "make it public
-# and accessible and free [...] let's start offering it", and that it is linked "as part of the systems work". public = true:
-# search engines may list it, the sitemap has it, and the band Library of /systems/ leads to it, not the bar and not the home.
-# false: the folder is not there and nothing names it. `line` is a placeholder in his voice; he writes his own later.
-# `version`: the release that the pin of tools/vendor/ui/PIN.toml belongs to. A new pin with a new release changes it.
+# armory, the design system, and its documentation at /systems/library/ (rows PF-10 and PF-ARMORY). Pedro, 25 Dec 2026: "make it public
+# and accessible and free [...] let's start offering it"; 26 Dec 2026, on where it is linked: "Should be in loads of places, including
+# its own page or linked in design systems". public = true: search engines may list the documentation, the sitemap has it, and
+# armory stands at the top of /systems/ and of each look, with its name, `line` and the ways to it. Its page is content/armory/. false: the
+# folder is not there and nothing names it. `line` is in his voice; he writes his own later. `version`: the release that the pin of
+# tools/vendor/ui/PIN.toml belongs to, and the one place of the site that has the number. A new pin with a new release changes it.
 [library]
 public = true
-name = "Armory"
-line = "It's called Armory and it's free to use. The documentation, the code and the releases are all public."
+name = "armory"
+line = "My design system, one set of parts in lots of different looks, free for anyone to use."
 repo = "https://github.com/apcanario/armory"
 releases = "https://github.com/apcanario/armory/releases"
 version = "0.2.0"
+apps = ["suite", "groovebox", "rstr", "rdr", "esc", "ram", "academy", "wado-ryu"]   # the cases whose project takes parts from armory (the lock file of the parts is in its repo): each says so, with a link
 
 # The Suite text (row W1): on /work/ under its five apps (row HOME-HUB); in the other layouts of the home a band. Without the table the apps stand there with no text. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word

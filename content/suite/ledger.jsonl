@@ -30,5 +30,5 @@
 {"id": "ac4bbba0761a8bc6", "text": "The backlog line on the video visualiser is of 24 December 2026.", "source": "note on the message of 24 December 2026", "locator": "2026-12-26", "kind": "event", "label": "Reported"}
 {"id": "5499900cd2a1d8aa", "text": "Windows Media Player and Windows XP are named by Pedro as a reference; nothing of them is in vdo.", "source": "note", "locator": "2026-12-26", "kind": "event", "label": "Reported"}
 {"id": "9efeacdb50a05e47", "text": "Evolve: how long a scene stays: 0 for good, 50 about four and a half minutes, 100 about 25 seconds.", "source": "apcanario/vdo README.md", "locator": "862afc2", "kind": "event", "label": "Reported"}
-{"id": "2b0a97bcf0c14fc7", "text": "https://apcanario.github.io/suite/ https://apcanario.github.io/vdo/", "source": "the live addresses", "locator": "2026-12-26", "kind": "event", "label": "Reported"}
+{"id": "b75912c05bd574f2", "text": "https://apcanario.github.io/suite/ https://apcanario.github.io/vdo/ https://apcanario.github.io/portfolio/work/armory/", "source": "the live addresses", "locator": "2026-12-26", "kind": "event", "label": "Reported"}
 {"id": "93500ffcd720395d", "text": "Updated 2026-12-26. Started 2026-12-25.", "source": "this folder", "locator": "2026-12-26", "kind": "event", "label": "Reported"}

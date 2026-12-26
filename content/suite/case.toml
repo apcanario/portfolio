@@ -20,7 +20,7 @@ me = "I asked for proposals, kept the strip at the bottom and the focus on the m
 
 [outcome]
 result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
-learned = "The design system is plug and play at this point, so the theme could come later. I wanted to figure out how the UX of it works before putting pen to paper on how it looks."
+learned = "The [design system](https://apcanario.github.io/portfolio/work/armory/) is plug and play at this point, so the theme could come later. I wanted to figure out how the UX of it works before putting pen to paper on how it looks."
 next = "An Android app of the suite."
 
 [[stats]]

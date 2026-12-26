@@ -43,7 +43,7 @@ text = "The first plan was a shared plugin that every project would load. My lon
 [[decisions]]
 title = "Every app is independent, and they all share one system."
 key = true
-text = "I decided on a shared kit of buttons and other parts, and ended up dropping it, because each app has its own look. The new library shares how a button works and leaves the rest to the app. Every app stays independent, and one place can sustain all of them."
+text = "I decided on a shared kit of buttons and other parts, and ended up dropping it, because each app has its own look. The [new library](../work/armory/) shares how a button works and leaves the rest to the app. Every app stays independent, and one place can sustain all of them."
 
 [[decisions]]
 title = "I plan the work, and agents build it."
@@ -85,7 +85,7 @@ steps = [
 title = "One library, many looks."
 steps = [
   {label = "Before", text = "Eight of nine projects built their own buttons, each from zero."},
-  {label = "Now", text = "One library holds how a button works. A new look on it takes an agent about an hour."},
+  {label = "Now", text = "[One library](../work/armory/) holds how a button works. A new look on it takes an agent about an hour."},
   {label = "Then", text = "The first app, esc, runs on it now, and a check of 388 screens found no visible change. It should make new apps easier to build and maintain."},
 ]
 

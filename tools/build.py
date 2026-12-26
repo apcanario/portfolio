@@ -2258,8 +2258,8 @@ def main():
     import library   # build() put tools/ on the path
     import switchboard
     site = load_toml(ROOT / "site.toml")
-    if switchboard.conf(site)["on"]:   # row DOCS-HOST: the library's own site
-        written.append(library.write(ROOT / "site", public=library.conf(site)["public"]))
+    if library.conf(site)["public"]:   # row DOCS-HOST: the library's own site
+        written.append(library.write(ROOT / "site"))
     written += filter(None, [sitemap(ROOT / "site", site.get("url", ""), leave=(f"{library.FOLDER}/try",))])   # an example is a part of a page
     for w in written:
         print("built", w.relative_to(ROOT))

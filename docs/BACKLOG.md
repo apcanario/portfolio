@@ -140,10 +140,6 @@ On 25 December 2026 a snapshot of wado-ryu with a token file that the token tool
 
 What would have stopped it: tools/fetch.py asks the pinned token tools before it replaces a good token file, as it asks check.py before it replaces a folder. Built in row SITE-REPAIR, with tests. The other half is in the toolkit: its check.mjs, which wado-ryu runs, does not know the rule that a name stands in one tier. Both changes for the other repos, word for word: docs/plans/site-repair/README.md.
 
-### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory ready to go public (S · waits for toolkit: the commit on main with the new groups of the board and the texts of armory)
-
-
-
 ## Ready
 
 ### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)
@@ -180,6 +176,10 @@ https://apcanario.github.io/portfolio/blog/three-days-in-december/
 ```
 You see: the case study of the suite and the first post
 Minutes: 10
+
+### 123-systems-shows-the-parts-in-the-eight-groups-of-t · /systems/ shows the parts in the eight groups of the library (M)
+
+
 
 ## Inbox
 
@@ -413,6 +413,10 @@ Section: Proposed
 
 ## Done
 
+### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory in public (S · closed 2026-12-26)
+
+
+
 ### 119-home-hub-the-home-as-chapters-and-work · HOME-HUB: the home as chapters, and /work/ (M · closed 2026-12-25)
 
 The home shows a number and the thing it leads to. All projects are on `/work/`. Pedro said yes to the built page on 25 December 2026, with the process above the projects. What is open is its words.
@@ -451,7 +455,7 @@ You see: the parts, the group Form and the instruments; tube is new, scifi, rstr
 Minutes: 10
 
 #### Answer
-Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and comes here with a new pin.
+Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and the new groups are in the pin since 26 December 2026. `/systems/` does not draw them yet: item 123.
 
 ### 116-docs-host-the-library-s-documentation-at-an-addr · DOCS-HOST: the library's documentation at an address that nothing links to (M · closed 2026-12-25)
 
@@ -575,7 +579,7 @@ You see: the switchboard. It was merged on 23 Dec 2026 (4b8b9ca)
 Minutes: 10
 
 #### Answer
-Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and comes here with a new pin. He did not speak of its two texts: they stay placeholders.
+Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and the new groups are in the pin since 26 December 2026. `/systems/` does not draw them yet: item 123. He did not speak of its two texts: they stay placeholders.
 
 ### 108-pf9-part-a-the-new-home-and-the-case-pipeline · PF9, part a: the new home and the case pipeline (M · closed 2026-12-23)
 

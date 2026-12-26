@@ -1,0 +1,110 @@
+# The front check
+
+Is a look complete, correct, and not a copy of another one? No person checks 15 looks, 22 parts and 2 modes by eye. How to make a look: `docs/pages/make-a-look.md`.
+
+```
+node ui/front-check.mjs <folder> --all                 # a look from outside, anywhere on the disk: all rules, and <name>-check.html with a picture of each fault
+python3 ui/front-check-live.py <folder>                # <name>-live.html: all parts live, to press
+node ui/front-check.mjs ui/fronts/<name>...            # exit 0: no fault, 1: faults, 2: it could not run
+node ui/front-check.mjs ui/fronts/rdr --part tabs,row  # while you draw: two parts, some seconds; the tiles of the form too: --part text-field
+node ui/front-check.mjs ui/fronts/* --json
+node ui/front-check.mjs ui/fronts/rstr --seed 51       # a look that throws by chance: another throw than the usual 0C4F-2A19
+cd ui && npx playwright test front-check               # the check itself: a planted fault for each rule
+```
+
+Needs Node 22, Python 3.11, and the Chromium of Playwright, or `VERIFY_CHROMIUM=<path>`.
+
+A line is: look, part, mode, state, rule, element, reason. Your look is also compared with the looks beside it in the same folder.
+
+**What runs when.**
+
+| | a look of this repo | a folder from outside | any folder with `--all` |
+|---|---|---|---|
+| the 12 parts of the board and the 12 beside it, the files, `alike` with the looks beside it | yes | yes | yes |
+| `right to left`, `long words`, `licence`, `token`, `dropped` | yes | no: `design/` calls it so | yes |
+| the instruments | no: `tests/lib-*.spec.ts` hold them | no | yes |
+| the looks of this repo beside it, `tint` | they are beside it | no | yes |
+| WebKit, the page of pictures | no | no | yes |
+
+`--part` takes the name of an instrument too. `--page <file>` writes the page without `--all`.
+
+| Rule | It fails when | How it is measured |
+|---|---|---|
+| `state` | a state of the contract looks as at rest; a hidden thing shows; an open sheet has no backdrop | under 12 pixels of the control change |
+| `contrast` | words under 4.5:1, or 3:1 from 24 px (18.7 px bold); a drawing in a button with no words, the mark of a switch or a summary, a slider, or the edge of a field under 3:1 | pixels: the ink of the words against what is behind them, at the worst tenth of the line, so a gradient, a picture and an opacity count |
+| `focus` | no mark, or less than 64 pixels of it at 3:1; **the frame cuts through a word**: a line of 8 pixels or more stands in the letters, of the control itself or beside it | pixels, also on the chosen one. For the cut: the page with no words, with the focus and without it. A ground behind the whole word is no cut. The day, month or year of a date that has the focus gets a ground of the browser: it is not judged. Also not judged: a word that the edge of a scrolled box cuts, and the space beside a word |
+| `press` | a press moves another target, changes its size by more than 1 px, hides it or shows it. Its own button may move | the boxes of all other controls of the tile, before and while it is held, also on the chosen one |
+| `picture` | more than three pictures of a look say nothing; a picture is in a control; a drawing looks like a control and is none | below, "Pictures" |
+| `order` | High stands left of Low, back is right of next, a button stands over the main one, a slider rises to the left | the middles of the controls at five widths (a sheet and a note at two), against the line `order` of the contract; for a slider two taps |
+| `hit size` | a control under 44 by 44 px | its box, or a larger place to tap that a pseudo element or a label gives |
+| `mode` | light and dark are the same picture | pixels of the tile, and of the open sheet or note |
+| `motion` | with reduced motion something moves: all but opacity, colours and shadows | the transitions and animations that the browser starts in each state |
+| `fit` | words are cut or lie on each other, a control leaves its tile, a long sheet does not scroll, a note covers `--foot`, the field moves when its error shows | boxes at screens of 320, 360, 390, 1000 and 1920 px, in the tiles of the board |
+| `mark size` | the mark of a checkbox or a radio is not 24 to 28 px | its box |
+| `missing` | a file, a part, or an element of a part is not there, `components.css` is empty, or nobody sees the words of the part | the markup against `lib/parts/<part>.html`; the last one not for a folder from outside without `--all` |
+| `markup words` | the markup has words of its own | |
+| `root selector`, `import`, `k- name`, `network` | `:root`, `html`, `body`; `@import` or a file outside the folder; a name of the old kit; a request | the files, and each request of the page |
+| `state write` | `front.js` writes ARIA, `value`, `hidden`, `open`, the focus | its text, and what changes when it starts |
+| `alike` | more than 80 % of the styles of a part are those of another look | box, border, radius, shadow, font, spacing, display of each element of the contract. Colour does not count, nor what the browser gives to both |
+| `tint` | 60 % or more of the parts have the drawing of one look of this repo | as `alike`, but the face and what follows from it (width, height, line, spacing) do not count. `tint_of = "<look>"` in `app.toml` says that it is meant |
+| `right to left` | with `dir="rtl"` a word or a control stays at its side, words are cut that were not, "page before" points the wrong way, or a slider fills from the other end than the finger | boxes, and pixels of the arrow and of the fill. A picture beside the words may stay |
+| `long words` | words that are 40 % longer are cut or lie on each other | as `fit`, at 360 and 1000 px |
+| `licence` | a face has no licence beside it; a reserved name has no note where the file is from (a file in `fonts/` with the name and a line `From <address>`); a font file that nothing uses | the files |
+| `dropped` | the browser does not know a selector, so it leaves the whole rule out | each selector of `components.css` |
+| `json` | `design/tokens.json`, `roles.json` or `app.toml` cannot be read | |
+| `token` | `hex` and the three numbers of a colour differ: only the numbers count; a colour is written as something else than `#rrggbb`; `roles.json` names a token that is not there | the files |
+| `contract`, `library style` | the check does not know a state of `lib/parts/*.json`; `lib.css` has a look | |
+
+**The instruments.** The model is the part with the layout of the library and with no look, so the rules hold for a look that nobody knows.
+
+| Rule | It fails when |
+|---|---|
+| `place` | something is more than 2 % of the tile (or 8 px) from its place in the bare part, or of another size, also from right to left; or a target moves under a finger |
+| `hit size` | something lies over a target and takes the finger |
+| `quiet` | one hit changes more than 1 % of the tile far from its field, or a hand more than 20 % (touch pad 12 %, harmony pad 50 %) |
+| `state` | one does not see the finger, the value, or "off"; two states differ in colour alone: on, off, now, waiting, the first of a beat |
+| `contrast` | as for a part: at rest, on, now, waiting, and under a finger |
+| `focus`, `mode`, `fit`, `missing`, `markup words`, `root selector`, `state write` | as for a part |
+| `motion` | it does not come to rest 4 s after the hand; with less motion something goes from place to place |
+| `library name` | the look gives a value to a custom property that the library writes for this instrument (`--size`, `--at`) |
+| `colour` | a colour in the CSS that is no token (`#…`, `rgb()`, `hsl()`), but for black and white |
+
+An instrument that a look does not draw is a note and no fault.
+
+**WebKit.** One run by day. A fault that Chromium has too is told one time; the others begin with "in WebKit". Not looked at there: hover and pressed, less motion, and the exact contrast of words (only words that nobody can read). What it found first, in WebKitGTK 2.52: a rule like `.box:has(.error:not([hidden])) .hint` does not follow the change there, so the hint and the error lie on each other. `.box:has(> .error:not([hidden])) .hint` and `.hint:has(+ .error:not([hidden]))` do. With no WebKit on the machine the check says so and goes on. `docs/plans/ds-4/webkitgtk.mjs` runs it in the WebKit of Ubuntu.
+
+**The parts beside the board** (`ui/lib/README.md`): tick-row, edit-list, tiles, gallery and so on, the forms `slider-ticks` and `halo`, and the instruments bands and breath-ring. A look can leave one out, and then it is not looked at. Their tiles are 288 to 595 px wide. The list and the heights: `BESIDE` in `front-check.mjs`. scenes is a canvas and is not here. The sheet of the gallery is that of the look, and `sheet` judges it; the squares in it are measured in `tests/lib-shop.spec.ts`.
+
+**The reading parts** (drawer, reader, contents, continue, wide, copy, theme, questions) are beside the board too, and are drawn in `reader.css`. The drawer and the open list of a reader are looked at closed and open, as a sheet is, and the drawer also where it stands in the page. What the rules ask of them more, all under `state`: a wide frame has a mark at the side with more, and none at the other; the theme button shows one of its two signs; the drawer has a scrim. It does not see: that the page behind the open drawer stays, and that a bar covers the text under it.
+
+**The parts of a form** (select, checkbox, radio, link, danger, search, alert, table) stand in a tile over the whole width of a phone, and are drawn in `components.css` or in `plain.css` beside it. What the rules above ask of them more:
+- `state`: on, off and some of them are three pictures in grey. The four signs of an alert have four forms. The act of a danger has another edge, corner or shadow than the way back. A link in a text has a line under it, one that leaves the site has a sign, and there is a rule for `:visited`: a browser does not say if it is drawn, so the check looks at `[data-visited]`.
+- `fit`: the act of a danger stands 12 px or more after the way back. In a table the head and the first column stay when the box scrolls, no row shows through them, and numbers stand at the right.
+- `hit size`: the words of a checkbox count as its place, and a link in a text has the height of its line.
+- It does not see the open list of a select: that is the browser's.
+
+**Same on purpose.** A state that a look does not draw has a line in `app.toml`. The key is part and state, or part and `mode`. A focus mark cannot be left out. A line that nothing needs is a fault.
+
+```toml
+[same_on_purpose]
+"field.read only" = "the app has no field that is read only"
+"card.mode" = "the hues of the slots are the same in both modes"
+```
+
+**Pictures.** Each drawing of a look is taken away one time, and what is gone from the screen is the drawing. A drawing is an `<i>` or an `<svg>` that holds nothing of the library, or a file in a background. What is larger than 52 px one way and higher than 8 px is a picture; what is smaller is a mark. What stands 6 px apart or less is one picture. What a person hardly sees (under 1.25:1, and nearly the same colour) is the ground. It is measured in the tile of a phone in both modes, in the tile of a screen of 1920 px in the first mode, and in the open sheet and the open note.
+
+- **It says something** when a value or a state changes 3 % of it, or 400 pixels: each tab, item and switch, the ends of a slider, a step of a pager, an open row, a wrong value, the note of a toast. The hover, the focus and the press do not count. **Three pictures of a look can say nothing.** Those in an open sheet and in a note count too.
+- **In a control** stand a word and a mark. A switch, a tab and a summary can be a picture when it shows their state. In the items of a choice a picture can say low, mid and high: that place is one of the three. A solid drawing as large as its control is the control itself, and one that goes all round it and leaves its middle free is its frame.
+- **It looks like a control** when it stands free and is a box of 24 to 96 px with a soft shadow or with an edge all round (a thin ring with nothing in it is no box); a disc or a ring of 40 to 96 px beside a slider; or three equal discs of more than 24 px (one disc in each row of a list is the mark of its row).
+- **It does not see**, and a person looks at it: a picture that a look paints with gradients or with `::before` and `::after` (that is the place of a ground: paper, a grid, the empty flaps of a board); a flat patch of colour with no edge that looks like a key; if what a picture says is true, or if words beside it only push it to another place; a mark that is smaller than 24 px; the pictures of the instruments.
+
+**Rulings.**
+- What is off (disabled, a pager at its end) has no contrast rule, as in WCAG. What is busy is not off: its words stay at 4.5:1.
+- The edge of a button with words has no rule, as in WCAG 1.4.11: the words say what it is. A field, a switch, a slider and a button with no words have one.
+- A state is judged as on a phone: `:active` with no hover beside it.
+
+**The group "Form"** of the switchboard (a normal field in each state, and the second, quiet, busy and disabled button) is judged as four tiles more: `text-field`, `typed-fields`, `fixed-fields`, `form-buttons`. It is no part and has no contract; its bare markup is `ui/gallery/board_form.html`. A look that has one of the four has all; a look that is not on the board can be without them.
+
+**Known faults.** `ui/front-known.json` holds the faults that were there on the day that a rule came, so CI stops new ones. A line that is repaired fails until it is out of the list. The pictures of rstr, fantasy and scifi wait for the new drawing of these looks (rows G, H and I of `docs/plans/ds-0/review.html`). A run says nothing about a line whose part it did not look at. `right to left` and `long words` have one line for each part. A look from outside begins with no list.
+
+**It does not see:** Firefox; a pressed control that looks like the chosen one, and a wrong value that looks like "on"; a colour by its name (`crimson`); a focus line that a shadow covers; words that left their plate; a rule with a wrong value; if a look is good; if an icon that means a direction turns, but for the pager; if opening is smooth; if "chosen" differs in more than its colour; a card or a row that holds a control; what `front.js` writes later through words that it builds.

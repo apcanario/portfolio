@@ -119,11 +119,7 @@ A part sends `partchange` before it changes. Read `e.detail`, not the element: t
 
 ## Which parts there are
 
-Standard parts: `button`, `card`, `choice`, `disclosure`, `edit-list`, `field`, `fit`, `grouped-list`, `hidden-controls`, `long-press`, `pager`, `row`, `sheet`, `slider`, `switch`, `tabs`, `tick-row`, `toast`. For a form: `alert`, `checkbox`, `danger`, `link`, `radio`, `search`, `select`, `table`. `card`, `row`, `alert`, `danger`, `link` and `radio` have no script.
-
-Instruments: `bands`, `bloom`, `breath-ring`, `cited-answer`, `dial`, `facets`, `film`, `filter-rail`, `find-all`, `glossary`, `handpan`, `ladder`, `language`, `line-in-place`, `meter`, `picked-card`, `picture-dictionary`, `queued-switch`, `radar`, `role-rows`, `scenes`, `sphere`, `sphere-swap`, `step-grid`, `strip`, `task-cards`, `thread`, `touch-pad`, `trail-reader`, `work-steps`.
-
-Looks to take: `eightbit`, `fantasy`, `minimal`, `scifi`, `tube`.
+{{names}}
 
 - `minimal`: black, white and one red, two sizes of type.
 - `eightbit`: drawings on a grid of large pixels.
@@ -137,10 +133,16 @@ A wrong name gets the list of that version as its answer.
 
 ```sh
 python3 take.py slider sheet --into lib            # two more, at the version that you have
-python3 take.py --tag ui-v0.2.0 --into lib         # an update: all that you have, at another version
 python3 take.py --drop slider --into lib           # one less
 python3 take.py --check lib                        # is each file the one of the lock? No network
 python3 take.py --into lib                         # all again, at the version that you have
+```
+
+**An update.** Get `take.py` of the new version first: an old one does not know the files that a new version brings. Then all that you have comes at that version:
+
+```sh
+curl -fsSO https://raw.githubusercontent.com/apcanario/toolkit/ui-v0.1.0/ui/take.py
+python3 take.py --tag ui-v0.1.0 --into lib
 ```
 
 - **An update** writes all files or none. Your version control shows which files are other ones. The markup in your page is yours, so no update touches it: when the markup of a part is another one, `take.py` says so. So commit `lib/` before you update, and look with `git diff lib/look/markup` what is new, often one class, and write that into your page. The [changelog](https://github.com/apcanario/toolkit/blob/main/CHANGELOG.md) says what else you must do.

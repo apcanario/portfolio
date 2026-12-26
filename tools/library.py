@@ -1,9 +1,8 @@
 """/systems/library/ (row DOCS-HOST): the documentation site of the component library. site.toml [library] says whether it is
-public (row PF-10): then search engines may list it and the site leads to it; else nothing names the address.
+public (row PF-10): then the folder is there, search engines may list it and /systems/ leads to it; else there is no folder.
 
-The pages are the toolkit's, ui/docs/ of the pin in tools/vendor/ui/PIN.toml: this file calls write_site() of that copy and
-writes no page of its own. `python3 tools/build.py` writes the folder after the site is built, while site.toml has
-[switchboard] on = true; build.build(), which the tests call, does not.
+The pages are the toolkit's, of the pin in tools/vendor/ui/PIN.toml: product() calls ui/product/build.py of that copy, and this file
+writes no page of its own. `python3 tools/build.py` writes the folder after the site is built; build.build(), which the tests call, does not.
 
 The hard rule "theme.css is the only stylesheet" has its second named exception here: this folder, whole. What holds it is
 docs/check.py of the pin, and not held() of tools/switchboard.py. tools/check.py --site runs it, and named() with it.
@@ -11,7 +10,9 @@ docs/check.py of the pin, and not held() of tools/switchboard.py. tools/check.py
 import importlib.util
 import pathlib
 import re
+import shutil
 import sys
+import tempfile
 import tomllib
 import urllib.parse
 
@@ -46,15 +47,6 @@ def is_public(path=SITE):
     return conf(tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8")))["public"]
 
 
-# An example keeps its state in localStorage, and here that is the storage of the whole site: the button of "theme" turned every page dark.
-# So each key that an example uses has a name in front. The code that a person reads and copies stays as it is.
-APART = """for (const does of ['getItem', 'setItem', 'removeItem']) {
-  const real = Storage.prototype[does];
-  Storage.prototype[does] = function (key, ...more) { return real.call(this, `example ${key}`, ...more); };
-}
-"""
-
-
 def docs(name, vendor=switchboard.VENDOR):
     """docs/<name>.py of the copy. It leaves no name and no path behind."""
     switchboard.check_copy(vendor)
@@ -71,26 +63,53 @@ def docs(name, vendor=switchboard.VENDOR):
     return module
 
 
-def write(out, vendor=switchboard.VENDOR, public=False):
-    """The folder in the built site `out`; returns its place. public: no page says noindex. write_site() empties a folder that is there: no look may have this name."""
+def write(out, vendor=switchboard.VENDOR):
+    """The folder in the built site `out`; returns its place. Only for a site that is public: else the folder is not there."""
     folder = pathlib.Path(out) / FOLDER
     if folder.exists():
         raise SystemExit(f"{FOLDER}/ is a page of the site already: the documentation needs another FOLDER (tools/library.py)")
     keep, sys.dont_write_bytecode = sys.dont_write_bytecode, True   # it loads the board of the copy
     try:
-        docs("build", vendor).write_site(pathlib.Path(vendor), folder, found=public)
+        product(folder, pathlib.Path(vendor))
     finally:
         sys.dont_write_bytecode = keep
-    for path in (folder / "js").glob("*.js"):   # what the pages run. try/lib/ is there to be read and copied: it keeps its comments
+    for path in (folder / "js").glob("*.js"):   # what the pages run. try/lib/ and make/ are there to be copied: they keep their comments
         path.write_text(switchboard.uncommented(path.read_text(encoding="utf-8")), encoding="utf-8")
-    tries = folder / "js" / "try.js"   # the first script of each page in try/
-    tries.write_text(APART + tries.read_text(encoding="utf-8"), encoding="utf-8")
     return folder
 
 
-def faults(site, vendor=switchboard.VENDOR, public=False):
-    """What docs/check.py of the pin says of the folder: a line for each fault."""
-    return docs("check", vendor).faults((pathlib.Path(site) / FOLDER).resolve(), pathlib.Path(vendor), found=public)
+ROOT_OF_KIT = ("CHANGELOG.md", "LICENSE", "design", "engines", "package-lock.json", "package.json", "tokens")   # of the toolkit's root; all else in the copy is of its ui/
+
+
+def product(folder, vendor):
+    """docs/ of the product Armory, as ui/product/build.py of the pin makes it for the public repo: the name, the version, the ways to take a part, and what must not go into
+    a kit. That script reads a commit with git; here it gets the files of the pinned copy, and the commit that PIN.toml names."""
+    pin = tomllib.loads((vendor / "PIN.toml").read_text(encoding="utf-8"))
+
+    def export(_, into):
+        for p in vendor.rglob("*"):
+            name = p.relative_to(vendor)
+            if p.is_file() and name.name != "PIN.toml" and "__pycache__" not in name.parts:
+                to = into / (name if name.parts[0] in ROOT_OF_KIT else "ui" / name)
+                to.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(p, to)
+        return pin["commit"], ""   # the day is asked for only by a version with no date of its own in its changelog
+    switchboard.check_copy(vendor)
+    spec = importlib.util.spec_from_file_location("library_product", vendor / "product" / "build.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.export = export
+    with tempfile.TemporaryDirectory() as tmp:
+        module.build(pathlib.Path(tmp) / "product")
+        shutil.copytree(pathlib.Path(tmp) / "product" / "docs", folder)
+
+
+def faults(site, vendor=switchboard.VENDOR, c=None):
+    """What docs/check.py of the pin says of the folder: a line for each fault. The repo and the version are those of site.toml [library] (or `c`), so
+    a pin of another version is a fault until site.toml has it too."""
+    c = c or conf(tomllib.loads(SITE.read_text(encoding="utf-8")))
+    taken = {"repo": c["repo"].removeprefix("https://github.com/"), "tag": f'ui-v{c["version"]}'}
+    return docs("check", vendor).faults((pathlib.Path(site) / FOLDER).resolve(), pathlib.Path(vendor), found=True, taken=taken)
 
 
 def named(site):

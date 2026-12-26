@@ -274,12 +274,12 @@ library = ["There's one library underneath every design system on this page, so 
 # false: the address is there and nothing names it. `line` is a placeholder in his voice; he writes his own later.
 # `version`: the release that the pin of tools/vendor/ui/PIN.toml belongs to. A new pin with a new release changes it.
 [library]
-public = false   # true with the new commit of the toolkit (docs/plans/pf-10/README.md): today's pages still say that there is no version
+public = true
 name = "Armory"
 line = "It's called Armory and it's free to use. The documentation, the code and the releases are all public."
 repo = "https://github.com/apcanario/armory"
 releases = "https://github.com/apcanario/armory/releases"
-version = "0.1.0"
+version = "0.2.0"
 
 # The Suite text (row W1): on /work/ under its five apps (row HOME-HUB); in the other layouts of the home a band. Without the table the apps stand there with no text. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word

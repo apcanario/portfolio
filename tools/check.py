@@ -1780,10 +1780,12 @@ def check_library(site, rep, public=None):
     import library
     public = library.is_public() if public is None else public
     there, names = (site / library.FOLDER).is_dir(), library.named(site)
-    if there:
-        for fault in library.faults(site, public=public):
+    if there and not public:
+        rep.error(site / library.FOLDER, 1, "site.library", "is there, and site.toml [library] says that it is not public", site)
+    if there and public:
+        for fault in library.faults(site):
             rep.error(site / library.FOLDER, 1, "site.library", fault, site)
-        if public and not any(f.suffix == ".html" for f, _ in names):   # the sitemap is no way for a person
+        if not any(f.suffix == ".html" for f, _ in names):   # the sitemap is no way for a person
             rep.error(site / library.FOLDER, 1, "site.library", "is public, and no page leads to it", site)
     for f, line in () if public else names:
         rep.error(f, line, "site.hidden", f"names {library.FOLDER}/, an address that nothing on the site may name", site)

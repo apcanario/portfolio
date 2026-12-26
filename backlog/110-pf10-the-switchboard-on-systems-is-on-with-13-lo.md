@@ -29,4 +29,4 @@ You see: the switchboard. It was merged on 23 Dec 2026 (4b8b9ca)
 Minutes: 10
 
 ## Answer
-Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and comes here with a new pin. He did not speak of its two texts: they stay placeholders.
+Pedro, 25 December 2026, 20:08 UTC, in short: the groups of the parts are wrong. That is his answer to this look; the board is being grouped again in the library, and the new groups are in the pin since 26 December 2026. `/systems/` does not draw them yet: item 123. He did not speak of its two texts: they stay placeholders.

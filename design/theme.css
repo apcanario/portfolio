@@ -671,6 +671,7 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .c-head .links { margin: 0; }
 .c-head .links li { border-top: 0; padding: 0; }
 .c-head .links:has(> li + li) { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3) var(--s4); max-width: none; }   /* more ways than one (armory): in a line, apart */
+.head-line:has(> .links > li + li) { row-gap: var(--s4); }
 
 /* the reading text of the brief: 14 px at the least, at every width (row R7 undoes X18's 13.5) */
 .decisions.key p { font-size: 15px; line-height: 1.38; max-width: var(--measure); margin: 0; }

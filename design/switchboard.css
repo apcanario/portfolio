@@ -173,8 +173,8 @@ main [hidden] { display: none; }
 
 /* at the top, before the parts: low, so that the first parts stay in the first view */
 #library { padding: var(--s3) var(--edge); }
-#library > p { max-width: 40em; margin: 0; font-size: 16px; line-height: 1.35; text-wrap: pretty; }
-#library > .lib-name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); font: 800 27px/44px var(--sans); }
+#library > p { max-width: 34em; margin: 0; font-size: 16px; line-height: 1.35; text-wrap: pretty; }
+#library > .lib-name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); max-width: none; font: 800 27px/44px var(--sans); }
 #library > .lib-name a { text-decoration: underline 2px; text-underline-offset: 4px; }
 #library > .lib-name .version { font: 400 13px/44px var(--mono); text-decoration-thickness: 1px; }
 #library > .links { display: flex; flex-wrap: wrap; gap: 0 var(--s4); max-width: none; margin: 0; }

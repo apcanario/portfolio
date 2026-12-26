@@ -12,7 +12,7 @@
 - A case that has the live address under a second key shows that key's word: Documentation, not Live.
 - The fresh reader: five findings to repair and ten of taste. Repaired: parts said to be from the handbook that came from the course site, "the others followed" where some did, a review by agents told as his own, a line that pointed at what the playground looks lack, the order of the decision to go public. Of taste, nine taken.
 - Rejected: a number of the projects that use it (Pedro does not want his projects counted); a word in the bar (Systems is there); the version in a text.
-- Tests changed, each said here: the documentation may be led to from `/systems/` and from cases, and the band stands before the parts; the ways into `/systems/` leave the cases out, for their links may lead anywhere; a page of the documentation that `/systems/` names is asked for where the documentation is built. New: which pages lead to the case, and that an app says Built with armory only when it is in the list.
+- Tests changed, each said here: the documentation may be led to from `/systems/` and from cases, and the band stands before the parts; the ways into `/systems/` leave the cases out, for their links may lead anywhere; a page of the documentation that `/systems/` names is asked for where the documentation is built; the name that is pressed before its file is here is one of the first row, for the second row ends at the bar of a phone now. New: which pages lead to the case, and that an app says Built with armory only when it is in the list.
 
 ## 2026-12-26 · Row PF-10, second part: the documentation of Armory with "Make your kit" is public (branch `restructure/PF-10`)
 

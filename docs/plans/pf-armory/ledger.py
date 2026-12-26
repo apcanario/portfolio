@@ -43,7 +43,7 @@ ROWS = [
     ("2026-12-22. The first kit, ten components, was merged and taken back on the same day.", f"{KIT} portfolio/notes.md, G6 and G9", TK),
     ("Each look had a layout of its own. Pedro played four. The handpan: one layout for all looks. A look decides material, light, type and how a hit shows.", f"{KIT} portfolio/notes.md, I1 and I2", TK),
     ("esc is the first app on the library, 23 December 2026: 388 recorded screens, the same before and after.", f"{KIT} portfolio/notes.md, G11; content/pipeline/case.toml", TK),
-    ("Agents build the parts and draw the looks, and Me, the owner, tries them on the board. The check opens each part of a look in both modes. The Board, the Tube, the Kit, the Handpan, the Slider and the Documentation are pictures of the pages of this site.", f"{KIT} ui/README.md, ui/front-check.md", TK),
+    ("Agents build the parts and draw the looks, and Me, the owner, asks for them and tries them on the board. Apps take them. The check opens each part of a look in both modes. The Board, the Tube, the Kit, the Handpan, the Slider and the Documentation are pictures of the pages of this site.", f"{KIT} ui/README.md, ui/front-check.md", TK),
     ("esc, rdr, ram, grv, rstr, fnt, vdo, suite, Academy and the karate handbook take parts of the library.", "the lock file of the parts in each repo", "2026-12-26"),
     ("https://apcanario.github.io/portfolio/systems/library/ https://apcanario.github.io/portfolio/systems/library/make-your-kit.html https://apcanario.github.io/portfolio/systems/ https://github.com/apcanario/armory https://apcanario.github.io/portfolio/work/esc/", "the live addresses", "2026-12-26"),
     ("Started 2026-12-22. Updated 2026-12-26.", "this folder", "2026-12-26"),

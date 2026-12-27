@@ -2,7 +2,7 @@
 
 ## 2026-12-27 · Row PF-13: no picture of a brief is cut on a phone (branch `sprint/PF-13`)
 
-- PF-13 · 2026-12-27 · 06:04 to @@ UTC · @@ min.
+- PF-13 · 2026-12-27 · 06:04 to 06:38 UTC · 34 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: item 062. The strip of each brief cut its phone screens and posters to 200 by 150 px, and the second and third ran off the screen.
 - Built: under 560 px the three shots stand in three equal columns from margin to margin, each one whole. At 390 px a picture is 115 px wide. The word Scroll and the rule at the edge are gone there, because nothing scrolls. From 560 px the strip looks as before.
@@ -16,7 +16,7 @@
 - The red run of `site` on b508376 (26 December, 20:18 UTC), a commit of its own: the site was deployed, one test failed. The test pressed a name that stood at 693 px, under the bar at 689, so the test tool scrolled the page to 381. The name stands at 646 when the site's fonts are there. With Space Mono refused and a wide font in its place, the three links of the library take a second row and the test fails with the same 381. The window of that test is 912 px high now, it was 844; no assertion changed.
 - Not proved: why Space Mono did not draw on that machine. A late font (448 loads under load), the older Chromium of the workflow and its set of fonts did not make the test red.
 - Item 123 is not closed: it asks for Pedro's look at the groups on `/systems/`.
-- The fresh reviewer found two errors and two minor points, all repaired: the rule pack did not load with its two calls in one scope (each has its own now: 102 page checks, as before); the links around the pictures showed no focus of the keyboard; and nothing tested a landscape shot or two shots on a phone.
+- The fresh reviewer found two errors and two minor points, all repaired: the rule pack did not load with its two calls in one scope (each has its own now: 102 page checks, as before); the links around the pictures showed no focus of the keyboard; and nothing tested a landscape shot or two shots on a phone. It confirmed the repairs. One minor point stays: the last line of the pack says 39 pages, not 51, because its reporter counts the first of the two calls; all 102 checks run. That line is the toolkit's.
 - Not checked: a real phone, and Safari.
 - Pictures: `docs/plans/pf-13/`.
 

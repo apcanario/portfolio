@@ -1,0 +1,211 @@
+"""Tests for row PF-11: the grid of every page, measured on the screen.
+
+What the reading of the whole site found by eye and a browser can see again: two rules with nothing between them, a rule in
+two halves that do not meet, a text on a rule, words and pictures outside the page's margins, a rule of two weights in one
+grid, the words of three drawings on three heights, a word under the plate of its neighbour. No figure here moves with the content.
+The library's own documentation (systems/library/) is the toolkit's and is left out, as in verify.spec.ts.
+
+DESIGN_SITE=<folder> measures a site that is already built.
+python3 -m unittest discover -s tests   (BROWSER_TESTS=1)
+"""
+import functools
+import http.server
+import io
+import os
+import pathlib
+import sys
+import tempfile
+import threading
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "tools"))
+import build  # noqa: E402
+from _browser import CHROME  # noqa: E402
+from test_drawings import pages  # noqa: E402
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:  # pragma: no cover
+    sync_playwright = None
+
+WIDTHS = (360, 390, 768, 1024, 1280, 1440)   # the row's three, and the first width of each layout between and after them
+
+# [what is wrong]. The board of the looks under systems/ is a page of the library's parts: of it only the row of the names is read (below).
+PROBE = r"""() => {
+  const out = [], W = document.documentElement.clientWidth, seen = e => e.checkVisibility({visibilityProperty: true});
+  const ruler = document.createElement('div');
+  ruler.style.cssText = 'position: absolute; visibility: hidden; width: var(--edge)';
+  document.body.append(ruler);
+  const edge = ruler.getBoundingClientRect().width;
+  ruler.remove();
+  const scrolls = e => { for (; e && e !== document.body; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowX)) return true; return false; };
+  const name = e => e.tagName.toLowerCase() + (e.getAttribute('class') ? '.' + e.getAttribute('class').trim().split(/\s+/)[0] : '');
+
+  // the texts (their ink: a capital's height round the middle of the line) and the pictures
+  const things = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode, e = n.parentElement;
+    if (!n.data.trim() || e.closest('script, style, noscript, svg') || !seen(e)) continue;
+    const range = document.createRange(), px = parseFloat(getComputedStyle(e).fontSize);
+    range.selectNodeContents(n);
+    for (const b of range.getClientRects()) {
+      const mid = (b.top + b.bottom) / 2;
+      things.push({e, text: true, l: b.left, r: b.right, t: mid - px * .36, b: mid + px * .36, said: n.data.trim().slice(0, 30)});
+    }
+  }
+  for (const e of document.querySelectorAll('img, svg, input')) if (seen(e)) {
+    const b = e.getBoundingClientRect();
+    if (b.width) things.push({e, l: b.left, r: b.right, t: b.top, b: b.bottom, said: name(e)});
+  }
+
+  // the rules: every border over or under a box at least a finger wide
+  const rules = [];
+  for (const e of document.querySelectorAll('main *, main, body > header, body > nav')) {
+    if (e.closest('svg') || !seen(e) || scrolls(e.parentElement)) continue;
+    const s = getComputedStyle(e), b = e.getBoundingClientRect();
+    if (b.width < 100 || s.display === 'inline' || parseFloat(s.borderLeftWidth) && parseFloat(s.borderRightWidth)) continue;   // a frame is no rule
+    for (const [side, y] of [['Top', b.top], ['Bottom', b.bottom]])
+      if (parseFloat(s[`border${side}Width`]) && s[`border${side}Color`] !== 'rgba(0, 0, 0, 0)' && s[`border${side}Style`] !== 'none') rules.push({e, y, l: b.left, r: b.right});
+  }
+  rules.sort((a, b) => a.y - b.y);
+  const meet = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l);
+  for (let i = 0; i < rules.length; i++) for (let j = i + 1; j < rules.length && rules[j].y - rules[i].y < 60; j++) {
+    const a = rules[i], b = rules[j];
+    if (b.y - a.y < 4 || meet(a, b) < 100 || a.e.matches('details')) continue;   // the last rule of a list of folds closes it
+    if (!things.some(x => x.b > a.y - 1 && x.t < b.y + 1)) out.push(`two rules with nothing between them: ${name(a.e)} "${a.e.textContent.trim().slice(0, 20)}" and ${name(b.e)}, ${Math.round(b.y - a.y)} px`);
+  }
+  for (const x of things) if (x.text && !x.e.closest('a, summary, button')) for (const a of rules)
+    if (meet(x, a) > 0 && a.y >= x.b - 2 && a.y - x.b < 8) out.push(`"${x.said}" stands on the rule of ${name(a.e)}, ${(a.y - x.b).toFixed(1)} px`);
+
+  // a term and its words: one rule over both, one line for both
+  for (const t of document.querySelectorAll('dt')) {
+    const d = t.nextElementSibling, a = t.getBoundingClientRect(), b = d.getBoundingClientRect();
+    if (!seen(t) || b.left < a.right - 1) continue;
+    if (parseFloat(getComputedStyle(t).borderTopWidth) && Math.abs(a.top - b.top) > .5) out.push(`the rule over "${t.textContent}" is in two halves, ${Math.abs(a.top - b.top).toFixed(1)} px apart`);
+  }
+
+  // the margins of the page. The plate of a figure's number and of the terrain hangs out of them by design
+  for (const x of things) {
+    if (x.e.closest('.fig-n, .fig, svg, .looks, nav.trio, .bar') || scrolls(x.e) || x.e.matches('svg')) continue;
+    if (x.l < edge - 1.5 || x.r > W - edge + 1.5) out.push(`"${x.said}" leaves the margin of ${edge} px: ${x.l.toFixed(1)} to ${(W - x.r).toFixed(1)}`);
+  }
+  // the box that an arrow (::after) is placed in
+  const frame = a => (getComputedStyle(a).position === 'static' ? a.offsetParent : a).getBoundingClientRect();
+  for (const a of document.querySelectorAll('.project > a:not(.live), .chap-to')) {   // the arrow of a row
+    const s = getComputedStyle(a, '::after'), r = frame(a).right - parseFloat(s.right);
+    if (s.position === 'absolute' && seen(a) && r > W - edge + 1.5) out.push(`the arrow of "${a.querySelector('h3, .name')?.textContent}" leaves the margin of ${edge} px: ${(W - r).toFixed(1)}`);
+  }
+  // a project's two ways in stand on one line
+  for (const a of document.querySelectorAll('.project > a.live')) {
+    const to = a.parentElement.querySelector('a:not(.live)'), top = frame(to).top + parseFloat(getComputedStyle(to, '::after').top);
+    if (seen(a) && Math.abs(a.getBoundingClientRect().top - top) > 1) out.push(`the live link of "${to.querySelector('h3').textContent}" stands ${(top - a.getBoundingClientRect().top).toFixed(1)} px over the arrow`);
+  }
+  // and the plate of the live link stands clear of the name under it
+  for (const a of document.querySelectorAll('.project > a.live')) for (const x of things) {
+    const b = a.getBoundingClientRect();
+    if (seen(a) && x.text && !a.contains(x.e) && x.l < b.right && x.r > b.left && x.t < b.bottom + 3 && x.b > b.top) out.push(`the live link stands on "${x.said}", ${(x.t - b.bottom).toFixed(1)} px`);
+  }
+  // the same words over drawings that stand side by side
+  for (const ul of document.querySelectorAll('.three')) {
+    const at = [...ul.querySelectorAll('.six')].filter(seen).map(o => o.getBoundingClientRect());
+    if (at.length > 1 && at[1].left > at[0].right && Math.max(...at.map(b => b.top)) - Math.min(...at.map(b => b.top)) > 1)
+      out.push(`the words over the drawings stand at ${at.map(b => b.top.toFixed(1))}`);
+  }
+  return [...new Set(out)];
+}"""
+
+NAMES = r"""() => {
+  const word = document.querySelector('#playground'), next = document.querySelector('.looks + .looks .switch');
+  const range = document.createRange();
+  range.selectNodeContents(word);
+  const words = [...range.getClientRects()].filter(b => b.width), n = next.getBoundingClientRect();
+  return {beside: words.some(b => b.top < n.bottom && b.bottom > n.top), room: n.left - Math.max(...words.map(b => b.right))};
+}"""
+
+
+@unittest.skipIf(sync_playwright is None or not CHROME, "needs Playwright and Chrome")
+class PageDesign(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if os.environ.get("DESIGN_SITE"):
+            cls.site = pathlib.Path(os.environ["DESIGN_SITE"]).resolve()
+        else:
+            tmp = tempfile.TemporaryDirectory()
+            cls.addClassCleanup(tmp.cleanup)
+            cls.site = pathlib.Path(tmp.name) / "site"
+            build.build(root=ROOT, out=cls.site)
+        quiet = type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(quiet, directory=str(cls.site)))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        cls.addClassCleanup(srv.server_close)
+        cls.addClassCleanup(srv.shutdown)
+        cls.url = f"http://127.0.0.1:{srv.server_address[1]}/"
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch(executable_path=CHROME)
+        cls.addClassCleanup(cls.browser.close)
+
+    def tab(self, width, scale=1):
+        ctx = self.browser.new_context(viewport={"width": width, "height": 900}, device_scale_factor=scale, reduced_motion="reduce")
+        self.addCleanup(ctx.close)
+        return ctx.new_page()
+
+    def open(self, page, path):
+        page.goto(self.url + path)
+        page.evaluate("document.fonts.ready.then(() => true)")
+
+    def test_every_page_keeps_the_grid(self):
+        read = [p for p in pages(self.site) if not p.startswith("systems/")]
+        self.assertTrue(read)
+        for width in WIDTHS:
+            page = self.tab(width)
+            for path in read:
+                self.open(page, path)
+                with self.subTest(page=path, width=width):
+                    self.assertEqual(page.evaluate(PROBE), [])
+
+    def test_the_name_of_the_second_group_is_clear_of_the_first_look(self):
+        """Under systems/: "Playground systems" stands beside "minimal", and the plate of a look that is on covers no letter of it."""
+        for width in (360, 390, 768, 1000, 1024, 1279, 1280, 1366, 1440):
+            page = self.tab(width)
+            self.open(page, "systems/minimal/")
+            got = page.evaluate(NAMES)
+            with self.subTest(width=width):
+                self.assertTrue(not got["beside"] or got["room"] >= 4, got)
+
+    def test_the_rules_between_the_parts_have_one_weight(self):
+        """The contents of a deep page: a rule of 1.5 px drawn as a box is 1 or 2 px by where it falls, as a border it has one weight."""
+        from PIL import Image
+        path = next(p for p in pages(self.site) if p.endswith("/deep/index.html"))
+        for width, scale in ((390, 1), (390, 2), (768, 1), (1280, 1), (1280, 2), (1440, 1)):
+            page = self.tab(width, scale)
+            self.open(page, path)
+            shot = Image.open(io.BytesIO(page.locator(".parts").screenshot())).convert("L")
+            y, ink = 5 * scale, []   # over the words
+            for x in range(1, shot.width):
+                if shot.getpixel((x, y)) < 128:
+                    ink[-1:] = [ink[-1] + 1] if shot.getpixel((x - 1, y)) < 128 and ink else ink[-1:] + [1]
+            with self.subTest(width=width, scale=scale):
+                self.assertTrue(ink)
+                self.assertEqual(len(set(ink)), 1, ink)
+
+    def test_the_probe_sees_each_fault(self):
+        """Its own proof: a page with each fault one time, and one without."""
+        head = ("<style>:root { --edge: 40px; } body { margin: 0; font: 16px/1.4 monospace; } main { padding: 0 40px; } "
+                "dl { display: grid; grid-template-columns: 100px 200px; } dt, dd, hr { margin: 0; border: 0; border-top: 1px solid; } p { margin: 20px 0; }</style><main>")
+        page = self.tab(800)
+        for html, fault in (("<p>words</p>", None),
+                            ("<div style='border-top: 1px solid; height: 20px; border-bottom: 1px solid'></div>", "nothing between"),
+                            ("<p style='margin: 0; border-bottom: 1px solid; line-height: 1'>words</p>", "stands on the rule"),
+                            ("<dl><dt style='position: relative; top: 5px'>term</dt><dd>words</dd></dl>", "in two halves"),
+                            ("<p style='margin-left: -6px'>words</p>", "leaves the margin")):
+            page.set_content(head + html)
+            got = page.evaluate(PROBE)
+            with self.subTest(fault=fault):
+                self.assertEqual(got, []) if fault is None else self.assertIn(fault, " ".join(got))
+
+
+if __name__ == "__main__":
+    unittest.main()

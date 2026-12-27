@@ -2401,7 +2401,7 @@ def build(root=ROOT, out=None):
             written += systems.write(out, site, projects, entries, sys.modules[__name__])
         return written
     finally:
-        ROOT = saved
+        ROOT, HAS_PRIVACY = saved, False   # a page that is made without the rest of the site has no /privacy.html to lead to
 
 
 def sitemap(out, base, leave=()):

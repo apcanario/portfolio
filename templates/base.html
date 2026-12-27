@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="tdm-reservation" content="1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
 <meta property="og:title" content="{{title}}">
@@ -22,6 +23,7 @@
 <main>
 {{body}}
 </main>
+{{foot}}
 <script>(function(){var b=document.querySelector(".theme-switch"),r=document.documentElement;if(!b||!window.matchMedia)return;var m=matchMedia("(prefers-color-scheme: dark)");function cur(){return r.getAttribute("data-theme")||(m.matches?"dark":"light")}function show(){var c=cur();b.textContent=c;b.setAttribute("aria-label","Theme: "+c+". Switch to "+(c==="dark"?"light":"dark"))}b.hidden=false;show();b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}show()});if(m.addEventListener)m.addEventListener("change",show)})();</script>
 </body>
 </html>

@@ -540,10 +540,12 @@ LAPTOP = (1280, 800)    # the laptop screen
 #   Liberation 412: 1848  1024: 1429  1280: 1532
 # Row PF-13 raised the three at 412 (1769, 1764, 1769 before): on a phone the three shots are whole, no longer cut to
 # 150 px, so the pilot is 118 or 119 px taller there. The wide sizes did not change.
+# Row PV-8 raised the three at 412 by 44 px (1887, 1882, 1888 before): that is the height of the foot of the site, which stands
+# under each page now. The brief itself has the room it had. The wide sizes hold the foot within the old budgets.
 BUDGETS = {
-    "web fonts":       {412: 1887, 1024: 1486, 1280: 1570},
-    "system fallback": {412: 1882, 1024: 1464, 1280: 1567},
-    "Liberation Sans": {412: 1888, 1024: 1469, 1280: 1572},
+    "web fonts":       {412: 1931, 1024: 1486, 1280: 1570},
+    "system fallback": {412: 1926, 1024: 1464, 1280: 1567},
+    "Liberation Sans": {412: 1932, 1024: 1469, 1280: 1572},
 }
 CEILINGS = {412: 2600, 1024: 1900, 1280: 1600}
 # The faces a brief is measured in: the web fonts; the system's fallback for them (every .woff2 request fails, so

@@ -3,6 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
+- Row PV-8: `/privacy.html` has Pedro's promise on data and AI, his words of 27 December 2026; the foot of each page leads there and each page has the mark of TDMRep, in the pull request of branch `run/PV-8`; its merge deploys. Next: the merge, by the conductor or Pedro; no question waits for him.
 - Row PF-32: the third change, "The system was managing itself.", and the point "What the process costs." are on `/method/`, Pedro's words of 27 December 2026, in the pull request of branch `run/PF-32`; its merge deploys. Next: the merge, by the conductor or Pedro; no question waits for him.
 - Row PF-31 (item 126): the shots of a strip have one height, each whole (on a phone a landscape one stands under the others), and the list of the repos has no numbers, in the pull request of branch `sprint/PF-31`; its merge deploys. Next: Pedro looks at the pictures in the pull request (phone), then merges it. After that he answers finding 19, five sizes of type: `docs/plans/pf-31/README.md`.
 - Row PF-11: the page design of the whole site is read again, 11 clear faults are repaired and 8 findings wait with a recommendation, in the pull request of branch `sprint/PF-11`; its merge deploys. Next: Pedro looks at the pictures in the pull request (phone), then merges it. Its findings 15 and 18 are built by row PF-31; 19 waits. 12, 13 and 14 are for the library (item 127).

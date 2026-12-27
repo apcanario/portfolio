@@ -1,5 +1,22 @@
 # Portfolio: changelog
 
+## 2026-12-27 · Row PV-8: the promise on data and AI, on `/privacy.html` (branch `run/PV-8`)
+
+- PV-8 · 2026-12-27 · 19:33 to 20:15 UTC · 42 min.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: Pedro, 27 December 2026, "add the privacy promise to the sites too", with words that he approved.
+- First the check, before any change: is the promise true? Yes. 265 built pages, read as files and opened in Chromium: 4,713 requests, each a GET to the site itself; no cookie, no analytics, no ad, no account, no frame of another site. The fonts are files of the site. Two things stay in the reader's own browser: the theme (`localStorage`) and the look of the library's pages (`sessionStorage`). The forms are samples of a part and one field of "Make your kit", which a script on the page reads. One sample does send: `systems/library/try/hidden-controls.bad-form.html`, the example of how not to do it, opened alone, puts what is typed into its own address on Enter, so GitHub gets it as part of an address. Nobody else does, and Pedro gets nothing. The file is the toolkit's, byte for byte.
+- Built: `content/privacy/` (his words, with their ledger) and the page `/privacy.html`, set as a post is. The foot of each page is the word "Privacy", set as the links that `/method/` ends on, without their arrow. The mark `<meta name="tdm-reservation" content="1">` stands in the head of each page.
+- The pages of the library are the toolkit's: `tools/library.py` puts the mark and the link into them after they are made, and stops the build when a new pin has no place for them. The examples in `systems/library/try/` stand in a frame of another page: they have the mark and no link.
+- On `/systems/`, on a phone, the room for the fixed bar is under the page now and not under `main`, or the bar would cover the foot. In print there is no foot: the CV stays one sheet.
+- Limits: the height of a brief at 412 px, 44 px more in each of three faces (`tests/test_coverage.py`): the height of the foot.
+- Tests: `tests/test_privacy.py`: the words, the link and the mark on each page, the way home, and no request to another host.
+- The fresh reviewer found no error in the words, the links or the mark, and two should-fix, both repaired: the arrow after "Privacy", and a sentence of this entry that said that no form sends. Its minor points stay: the test of the requests reads files, so it does not see an address that a script puts together; the way from the library is a whole address, so a local copy leads to the live site.
+- After the first push: the last sentence of "Copyright" is "Parts that come with their own licence keep it."; the conductor sent it with Pedro's yes of the same day. The page and the foot were read at 390, 1024 and 1440 px, light and dark.
+- The check `gate` was red one time, and rightly: the build kept its flag for the page, so the pages of `/systems/` that a test makes alone led to a `/privacy.html` that was not there. The build takes the flag back now. The tests, run file by file, had not shown it; in one process they do.
+- Not checked: a real phone, and Safari; "everything that I publish" was read for this site only.
+- The pictures: `docs/plans/pv-8/`.
+
 ## 2026-12-27 · Row PF-32: the lean method in the process case (branch `run/PF-32`)
 
 - PF-32 · 2026-12-27 · 15:38 to 15:48 UTC · 10 min.

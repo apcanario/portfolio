@@ -809,6 +809,11 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-stats { grid-area: stats; padding: 0; }
   .c-shots { grid-area: shots; padding-left: var(--pad); }
   .c-lead { grid-area: who; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }   /* row P3: a lead figure takes the third column */
+  /* row PF-14: that column is too narrow for the wide drawing (700 units), so it shows the phone one (328), whole, and
+     is never narrower than it */
+  .sheet:not(.no-shots):has(> .c-lead) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(calc(328px + var(--row-rule) + var(--s4) + var(--pad)), 1fr); }
+  .sheet:not(.no-shots) > .c-lead svg.viz-w { display: none; }
+  .sheet:not(.no-shots) > .c-lead svg.viz-n { display: block; }
   .c-key { grid-area: key; padding-left: var(--pad); padding-right: var(--pad); }
   .c-learned { grid-area: end; padding-left: var(--pad); }
   .deep-link { grid-area: deep; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }
@@ -1044,8 +1049,8 @@ svg.viz-w { display: none; }
 }
 /* the drawing grows with the type on wide screens (its text with it: 11 units are 13 px at 1440, 14 at 1920); a
    drawing then wider than its frame scrolls inside it */
-@media (min-width: 1440px) { figure.diagram svg.viz-w { zoom: 1.2; } }
-@media (min-width: 1920px) { figure.diagram svg.viz-w { zoom: 1.35; } }
+@media (min-width: 1440px) { figure.diagram svg { zoom: 1.2; } }
+@media (min-width: 1920px) { figure.diagram svg { zoom: 1.35; } }
 .viz text { font-family: var(--mono); font-variant-ligatures: none; fill: var(--ink); }
 .viz .t-label { font-size: 12px; font-weight: 700; }
 .viz .t-body { font-size: 11px; }

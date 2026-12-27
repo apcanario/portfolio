@@ -3,6 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
+- Row PF-14 (item 065): no text of a drawing is under 11 px, a test holds it, and the drawing of `/work/brain/` is whole on a wide screen, in the pull request of branch `sprint/PF-14`; its merge deploys. Next: Pedro looks at `docs/plans/pf-14/1280-light.jpg` in the pull request (phone), then merges it.
 - Row PF-13 (item 062): on a phone the pictures of each brief are whole, three side by side, and a tap opens one large, in the pull request of branch `sprint/PF-13`; its merge deploys. Next: Pedro looks at `docs/plans/pf-13/` in the pull request (phone), then merges it. Item 123 stays open: it asks for his look at `/systems/`, which this row does not touch.
 - Row PF-28 (item 123): `/systems/` and the page of each look draw the parts in the eight groups of the library, in the pull request of branch `sprint/PF-28`; its merge deploys. Next: Pedro looks at `/systems/` on the phone; his yes closes 123, and 060 after it. The names are the library's: a change of a group is a change there, and a new pin.
 - Row PF-21: Pedro's answers of 25 December 2026 closed 23 rows that waited for his look. Six stay open, each with its line "Still open": 005 (a fresh agent's look at every page), 015 (the numbers in light), 024 (two clauses of the academy text), 043 (the line on use of the second brain), 047 (a screen recording for each lead case), 060 (`/systems/`, after item 123).

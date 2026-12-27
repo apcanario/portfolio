@@ -1,5 +1,21 @@
 # Portfolio: changelog
 
+## 2026-12-27 · Row PF-14: every label of a drawing is whole and 11 px or more (branch `sprint/PF-14`)
+
+- PF-14 · 2026-12-27 · 09:10 to TIME.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: item 065, a note of 29 November 2026: the labels of the drawings reach 7 to 9 px at 1280, and the check misses them.
+- Found: that does not hold. The smallest text of the 24 drawings is 11.00 px on the screen, after the scaling, at 360, 390 and 1280 px. It was 11.00 px too in a build of 9734969, the commit of the note. The note was read by eye from a picture. No size changed.
+- Found by the same measuring, and repaired: on `/work/brain/`, from 1024 px, the drawing was 700 px wide in a column of 370 px (at 1280), so 7 of its labels were cut and nothing said that it scrolls.
+- Built: that column shows the drawing in its phone form, which the page already held, and is never narrower than it. The phone form grows from 1440 px as the wide one does. The page is 5 px higher at 1280.
+- Rejected: the wide drawing scaled into the column (its text would be 5.8 px), and a place across the page (another design).
+- No text changed.
+- Test: `tests/test_drawings.py` measures the text of each drawing on each page at 360, 390, 1024, 1280 and 1440 px, by the box on the screen: its size, if it is cut, if it lies on another, and if the page scrolls sideways. It was red on the 7 labels before the repair. On size it was never red on this site; a second test gives it a drawing scaled down to 7.2 px, and it sees it. A label that is only to be reached by scrolling inside a frame counts as cut.
+- Limits: none changed.
+- Not changed: at 320 px the frames of the drawings scroll by 36 px, as before. The row starts at 360.
+- Not checked: a real phone, and Safari.
+- The list of all drawings and the pictures: `docs/plans/pf-14/`.
+
 ## 2026-12-27 · Row PF-13: no picture of a brief is cut on a phone (branch `sprint/PF-13`)
 
 - PF-13 · 2026-12-27 · 06:04 to 06:38 UTC · 34 min.

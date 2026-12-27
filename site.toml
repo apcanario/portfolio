@@ -232,7 +232,7 @@ body = ["decisions[2].text", "drawing loop", "outcome.use", "fold decisions[3]",
 [[method.part]]
 id = "pipeline"
 title = "summary"
-body = ["why", "case.md 2", "role.me sentence 2", "case.md 3", "figure places", "outcome.result sentence 2", "fold decisions[0]", "fold decisions[1]", "fold changes[0]"]
+body = ["why", "case.md 2", "role.me sentence 2", "case.md 3", "figure places", "outcome.result sentence 2", "fold decisions[0]", "fold decisions[1]", "fold changes[0]", "fold changes[2]"]
 
 [[method.part]]
 id = "early"

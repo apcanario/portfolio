@@ -23,7 +23,7 @@ WORDS = [
     ("What I collect", "Nothing. There is no account, and no ads, analytics or tracking. I will never gather your data. I will never use this site, or anything that you do on it, to train AI or large language models. This holds for everything that I publish."),
     ("What the host sees", "The site is on GitHub. Like any host, GitHub gets the address of your connection when you open a page. I don't get it."),
     ("Changes", "That promise does not change. If another part of this page changes, the new text comes to this address with a new date."),
-    ("Copyright", "All rights reserved. You may not use my work, or any part of it, to train, test or improve AI or machine learning models, and you may not mine it for text and data. This reserves my rights under Article 4(3) of Directive (EU) 2019/790. Parts made by others keep their own licences."),
+    ("Copyright", "All rights reserved. You may not use my work, or any part of it, to train, test or improve AI or machine learning models, and you may not mine it for text and data. This reserves my rights under Article 4(3) of Directive (EU) 2019/790. Parts that come with their own licence keep it."),
 ]
 MARK = '<meta name="tdm-reservation" content="1">'
 OTHER = r"""["']?((?:https?:)?//[^)"'\s]+)"""

@@ -2,7 +2,7 @@
 
 ## 2026-12-27 · Row PF-14: every label of a drawing is whole and 11 px or more (branch `sprint/PF-14`)
 
-- PF-14 · 2026-12-27 · 09:10 to TIME.
+- PF-14 · 2026-12-27 · 09:10 to 09:41 UTC · 31 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: item 065, a note of 29 November 2026: the labels of the drawings reach 7 to 9 px at 1280, and the check misses them.
 - Found: that does not hold. The smallest text of the 24 drawings is 11.00 px on the screen, after the scaling, at 360, 390 and 1280 px. It was 11.00 px too in a build of 9734969, the commit of the note. The note was probably read by eye from a picture. No size changed.

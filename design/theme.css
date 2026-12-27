@@ -56,7 +56,7 @@
                  .cap) + figure.diagram: a folded figure (row R8). No verdict, ledger or insight on a page
      figures     .gallery (one sideways scroll-snap strip) > figure (.landscape: a shot wider than tall, drawn across the
                  column; img, figcaption .label .caption)  figure.diagram > .frame (scrolls) > svg.viz
-                 (.viz-n phone, .viz-w wide) + figcaption (.fig-n "FIG. 01", the caption, .source)
+                 (.viz-n phone and a brief's lead column from 1180 px, .viz-w wide) + figcaption (.fig-n "FIG. 01", the caption, .source)
      diagram     tools/viz.py inside svg.viz: g.box > rect (.node .dash .cut .solid .plate .num-bg) + text (.t-label
                  .t-body .t-note .t-link .t-tag .t-num .t-on .t-onnote .t-ontag); path.wire .rule, path.head (orange
                  arrowhead on its --x-edge), rect.lane .tick .track .bar .bar.peak; row R6: the loop's chain
@@ -793,10 +793,10 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .sheet:not(:has(> :is(.c-learned, .c-early))) > .deep-link { grid-column: 1 / -1; border-left: 0; padding-left: var(--pad); }
 }
 
-/* the grid from 1024 px: three columns. The shots across all three, or across two with a lead figure in the third; the
+/* the grid from 1024 px: three columns. The shots across all three, or, from 1180 px, across two with a lead figure in the third; the
    three key calls side by side, a column each; What I took from it across two, the way in in the third */
 @media (min-width: 1024px) {
-  /* three equal columns: at 1024 the third is 341 px, room for a diagram's 288 units beside its padding */
+  /* three equal columns; a lead figure stands in the third only from 1180 px (row PF-14, below) */
   .sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(320px, 1fr); padding: 0 var(--gut);
     grid-template-areas: "head summary summary" "stats stats stats" "shots shots who" "key key key"
                          "end end deep";
@@ -835,6 +835,17 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-key .decisions.key .decision:last-child { padding-right: 0; }
   /* the reading text grows with the screen, 15 px at 1024 to 18 at 2560 */
   .decisions.key p, .c-learned p { font-size: clamp(15px, 13px + .2vw, 18px); }
+}
+/* row PF-14: the third column never holds the wide drawing (700 units). From 1180 px it holds the phone one (328) whole, so
+   it shows that; under it, not even that, so the figure keeps its place of the tablet, under the shots */
+@media (min-width: 1180px) {
+  .sheet:not(.no-shots) > .c-lead svg.viz-w { display: none; }
+  .sheet:not(.no-shots) > .c-lead svg.viz-n { display: block; }
+}
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .sheet:not(.no-shots):has(> .c-lead) { grid-template-areas: "head summary summary" "stats stats stats" "shots shots shots" "who who who"
+                         "key key key" "end end deep"; grid-template-rows: auto auto auto auto auto 1fr; }
+  .sheet:not(.no-shots) > .c-lead { border-left: 0; padding-left: var(--pad); }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .deep-link { padding-right: var(--s5); }
@@ -1044,8 +1055,8 @@ svg.viz-w { display: none; }
 }
 /* the drawing grows with the type on wide screens (its text with it: 11 units are 13 px at 1440, 14 at 1920); a
    drawing then wider than its frame scrolls inside it */
-@media (min-width: 1440px) { figure.diagram svg.viz-w { zoom: 1.2; } }
-@media (min-width: 1920px) { figure.diagram svg.viz-w { zoom: 1.35; } }
+@media (min-width: 1440px) { figure.diagram svg { zoom: 1.2; } }
+@media (min-width: 1920px) { figure.diagram svg { zoom: 1.35; } }
 .viz text { font-family: var(--mono); font-variant-ligatures: none; fill: var(--ink); }
 .viz .t-label { font-size: 12px; font-weight: 700; }
 .viz .t-body { font-size: 11px; }

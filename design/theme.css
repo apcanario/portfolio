@@ -765,7 +765,8 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .c-summary :is(.why, .result), .deep-head .why { text-wrap: pretty; }
 @media (min-width: 560px) { .c-summary :is(.why, .result) { font-size: var(--t-body); } }
 /* a phone (row PF-13): no strip. The shots stand side by side in equal columns (three of different shapes share the row by
-   shape, so that they have one height: build.py, strip_css) from margin to margin, each one whole: about 115 px wide at 390, and a tap opens the file as wide as the screen. A landscape shot takes
+   shape, so that they have one height: build.py, strip_css) from margin to margin, each one whole: about 115 px wide at
+   390, and a tap opens the file as wide as the screen. A landscape shot takes
    the whole row; two shots, or a landscape one and its two others, make two columns */
 @media (max-width: 559px) {
   .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: var(--rh-gap) var(--s2);
@@ -1010,7 +1011,7 @@ details.fold > figure.diagram .frame { border-top: 0; padding-top: 0; }
    beside another, so that strip keeps its edge rule at every width, and the shot takes the rule's width back: 100% of
    a ruled strip is the column less the rule (tools/verify.py, rule shots: 3 px short at every width on the pilot) */
 .gallery:has(> figure.landscape):has(> figure:nth-child(2)) { border-right: var(--band-rule) solid var(--ink); }
-.gallery:has(> figure.landscape):has(> figure:nth-child(2)) > figure.landscape {
+.gallery:not(.even):has(> figure.landscape):has(> figure:nth-child(2)) > figure.landscape {
   width: min(calc(100% + var(--band-rule)), 1200px); }
 .gallery img { width: 100%; height: auto; border: var(--row-rule) solid var(--ink); }
 /* row PF-31: a strip of shots of more than one shape (.even, build.py) has one height: each shot whole and in its shape, its

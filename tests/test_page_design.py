@@ -134,7 +134,7 @@ NAMES = r"""() => {
 
 # Row PF-31: the strips of a case (.gallery on the deep page, .strip on the brief). In a row of a strip all shots have one height;
 # on the deep page and on a phone each is whole: in the shape of its file and not wider than the column, and the strip is as large
-# as it may be (its narrowest shot has --shot, or its widest the column). Each shot opens its own file.
+# as it may be (its narrowest shot has --shot, or its widest the column). No figure is wider than its shot. Each shot opens its own file.
 STRIPS = r"""async () => {
   await document.fonts.ready;
   for (const i of document.images) i.loading = 'eager';
@@ -153,6 +153,11 @@ STRIPS = r"""async () => {
       if (n && Math.abs(b.top - box[n - 1].top) < 1 && Math.abs(b.height - box[n - 1].height) > 1.5) out.push(`two heights in one strip: ${name} ${b.height.toFixed(1)}, the one before it ${box[n - 1].height.toFixed(1)}`);
       if ((deep || innerWidth < 560) && Math.abs(w - h * i.naturalWidth / i.naturalHeight) > 1.5) out.push(`${name} is cut or out of shape: ${w} x ${h}`);
       if (b.width > column + 1.5) out.push(`${name} is wider than the column: ${b.width.toFixed(1)} in ${column}`);
+      const f = i.closest('.gallery > *'), cap = f?.querySelector('figcaption'), was = f?.getBoundingClientRect().width;
+      if (cap) cap.style.width = 'min-content';   // a long word may be wider than a small shot
+      const word = cap ? cap.getBoundingClientRect().width : 0;
+      if (cap) cap.style.width = '';
+      if (was > Math.max(b.width, word) + 1.5) out.push(`a hole beside ${name}: ${b.width.toFixed(1)} in ${was.toFixed(1)}`);
       if (i.closest('a')?.href !== i.src) out.push(`${name} does not open its file`);
     });
     const wide = box.map(b => b.width);
@@ -303,6 +308,7 @@ class PageDesign(unittest.TestCase):
                             (strip((100, 100, 200), (300, 200, 200)), "out of shape"),
                             (strip((100, 200, 400), (300, 600, 400)), "wider than the column"),
                             (strip((100, 50, 100), (300, 150, 100)), "smaller than it may be"),
+                            (strip((100, 100, 200)).replace('<a ', '<a style="width:150px" '), "a hole beside"),
                             (strip((100, 100, 200), to="#"), "does not open")):
             page.set_content("<style>:root { --shot: 100px; } .gallery { display: flex; width: 500px; } a { flex: none; } img { display: block; }</style>" + html)
             got = page.evaluate(STRIPS)

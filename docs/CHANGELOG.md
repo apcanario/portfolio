@@ -13,7 +13,7 @@
 - Not changed: from 560 px the shots of a brief have one height already, cut to 3:4 or 4:5. No text changed, and no token.
 - Tests, in `tests/test_page_design.py`: one height, whole, inside the column, as large as it may be, on every strip at seven widths; a real tap on the smallest shot of a brief and of a deep page; the list of the repos. Red before on each. `tests/test_brief.py`: under 560 px a shot has its part of the row by shape, no longer always a third.
 - Limits of the rule pack (`verify.spec.ts`), least width of a shot: portrait on a brief 92 to 60 px, portrait on a deep page 200 to 80, landscape on a deep page 960 to 860. Every other page keeps 200 and 960.
-@REVIEW@
+- The fresh reviewer found one error, one should-fix and three minor points, all repaired: from 1280 px the box of a landscape shot kept its old width, so up to 330 px of nothing stood beside it (four cases); the new check did not see that, and does now; two comments; the time line of this entry.
 - Not checked: a real phone, and Safari.
 
 ## 2026-12-27 · Row PF-11: the page design of the whole site read again (branch `sprint/PF-11`)

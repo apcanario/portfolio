@@ -165,6 +165,12 @@ STRIPS = r"""async () => {
     if (deep && innerWidth < 560) box.forEach((b, n) => {
       if (lies[n] && (b.top < foot || b.width < column - 1.5)) out.push(`the landscape ${shots[n].getAttribute('src')} has no row of its own: ${b.width.toFixed(1)} in ${column}`);
     });
+    if (deep && innerWidth < 560) for (const at of [0, 1e6]) {   // and stays on the margin, whole, when the others scroll
+      const margin = strip.getBoundingClientRect().left + parseFloat(s.paddingLeft);
+      strip.scrollTo({left: at, behavior: 'instant'});
+      shots.forEach((i, n) => { const b = i.getBoundingClientRect(); if (lies[n] && shots.some((x, m) => !lies[m]) && Math.abs(b.left - margin) > 1) out.push(`the landscape ${i.getAttribute('src')} leaves the margin: ${b.left.toFixed(1)}, not ${margin}`); });
+      strip.scrollTo({left: 0, behavior: 'instant'});
+    }
     const wide = box.filter((b, n) => innerWidth >= 560 || !lies[n]).map(b => b.width);
     if (deep && innerWidth === 390 && Math.min(...wide) < 200) out.push(`too small to read on a phone: ${wide.map(Math.round)}`);
     if (deep && Math.min(...wide) < least - 2 && Math.max(...wide) < column - 4) out.push(`the strip is smaller than it may be: ${wide.map(Math.round)} in ${column}`);

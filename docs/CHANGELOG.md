@@ -2,7 +2,7 @@
 
 ## 2026-12-27 · Row PF-31: the shots of a strip have one height, the list of the repos no numbers (branch `sprint/PF-31`)
 
-- PF-31 · 2026-12-27 · 11:32 to 11:50 UTC · 18 min.
+- PF-31 · 2026-12-27 · 11:32 to 11:53 UTC · 21 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: findings 15 and 18 of row PF-11; for 19 only a proposal; 16 and 17 stay.
 - Cause of 15: on a deep page a portrait shot had one width and a landscape one the column, so the height followed from the shape of each file. Seven deep pages had more than one height in a strip, at every width: the five of the finding, and armory and rstr. On a phone the brief of rstr had two.

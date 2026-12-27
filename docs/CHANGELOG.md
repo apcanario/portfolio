@@ -2,7 +2,7 @@
 
 ## 2026-12-27 · Row PF-11: the page design of the whole site read again (branch `sprint/PF-11`)
 
-- PF-11 · 2026-12-27 · 10:29 to READY UTC · MIN min.
+- PF-11 · 2026-12-27 · 10:29 to 11:22 UTC · 53 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: read every page of the built site with the eyes, at 390 and 1280 px, in light and dark; make one list of findings; repair only clear faults.
 - Built: the list, `docs/plans/pf-11/README.md`: 19 findings on 51 pages, 11 repaired and 8 left with one recommendation each.

@@ -219,6 +219,21 @@ https://apcanario.github.io/portfolio/work/rcl/deep/
 You see: the suite first, with its six apps inside it, and rcl in Second brain; then the case of rcl
 Minutes: 10
 
+### 126-pf-11-the-findings-of-the-page-design-that-wait · PF-11: the findings of the page design that wait for Pedro (S · needs Pedro)
+
+Found by row PF-11, 27 December 2026. The pictures and one recommendation for each: docs/plans/pf-11/README.md. The 11 clear faults of that list are repaired by the row itself.
+
+#### For Pedro
+Device: phone
+App: Chrome
+Button: open the page, read the table "Left", then reply in a new chat on apcanario/portfolio
+Paste:
+```
+https://github.com/apcanario/portfolio/blob/main/docs/plans/pf-11/README.md
+```
+You see: a list of findings with pictures beside it; 15 to 19 are yours
+Minutes: 5
+
 ## Inbox
 
 ### 005-r2-fully-responsive · R2 Fully responsive (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)
@@ -310,6 +325,10 @@ Section: Proposed
 **P-check** (X52): `why.sentences`, a warning above three sentences. X53 is closed by A5: a new folder carries the placeholder until Pedro writes its passage.
 
 Section: Proposed
+
+### 127-pf-11-three-findings-for-the-library-then-a-new · PF-11: three findings for the library, then a new pin (S)
+
+Found by row PF-11, 27 December 2026. Repaired in the toolkit, not here: the button of eightbit (ui/concepts/eightbit/plain.css, line 58), the case of rcl (ui/fronts/rcl/app.toml, line 2), the margin of the token sheet (ui/tokens/showcase.css, line 6). What each needs: docs/plans/pf-11/README.md, findings 12, 13 and 14.
 
 ## Done
 

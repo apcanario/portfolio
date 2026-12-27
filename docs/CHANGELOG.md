@@ -1,5 +1,21 @@
 # Portfolio: changelog
 
+## 2026-12-27 · Row PF-31: the shots of a strip have one height, the list of the repos no numbers (branch `sprint/PF-31`)
+
+- PF-31 · 2026-12-27 · 11:32 to 12:10 UTC · 38 min.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: findings 15 and 18 of row PF-11; for 19 only a proposal; 16 and 17 stay.
+- Cause of 15: on a deep page a portrait shot had one width and a landscape one the column, so the height followed from the shape of each file. Seven deep pages had more than one height in a strip, at every width: the five of the finding, and armory and rstr. On a phone the brief of rstr had two.
+- Built: `tools/build.py` reads the shapes of a strip that has more than one, and writes one rule for it at the end of `site/theme.css` (a page has no CSS of its own). The height is that of the narrowest shot at its old width, but never so high that the widest passes the column. On a phone a landscape shot stands under the portrait ones, as wide as the column, as in a brief. No picture file changed and none is cropped. A strip of one shape is as it was.
+- Each shot of a deep page opens its file with a tap or a key, as on a brief since PF-13.
+- Rejected: on a phone, a landscape shot at one height with the others. That was the first form of this row; the portrait shots of armory, brain, groovebox and suite were 103 to 118 px wide at 390, too small to read, so the conductor held it. They have their 260 px again. In armory the eye now gets the shots 1, 2, 3, 6 and then 4, 5 on a phone; a screen reader still gets 1 to 6.
+- 18: the list on `/about/` is the links alone; its margin, its rules and the height of its rows are the same. The numbers of the cases stay everywhere else.
+- Not changed: from 560 px the shots of a brief have one height already, cut to 3:4 or 4:5. No text changed, and no token.
+- Tests, in `tests/test_page_design.py`: one height, whole, inside the column, as large as it may be, on every strip at seven widths, and no portrait one under 200 px at 390; a real tap on the smallest shot of a brief and of a deep page; the list of the repos. Red before on each. `tests/test_brief.py`: under 560 px a shot has its part of the row by shape, no longer always a third.
+- Limits of the rule pack (`verify.spec.ts`), least width of a shot: portrait on a brief 92 to 60 px, portrait on a deep page 200 to 170 (rstr at 320 px; at 390 the new test holds 200), landscape on a deep page 960 to 860. Every other page keeps 200 and 960.
+- The fresh reviewer found one error, one should-fix and three minor points, all repaired: from 1024 px the box of a landscape shot kept its old width, so up to 330 px of nothing stood beside it (four cases); the new check did not see that, and does now; two comments; the time line of this entry. It read the change of the phone too: no error, four minor points in the test, the comments and the records, all repaired.
+- Not checked: a real phone, and Safari.
+
 ## 2026-12-27 · Row PF-11: the page design of the whole site read again (branch `sprint/PF-11`)
 
 - PF-11 · 2026-12-27 · 10:29 to 11:22 UTC · 53 min.

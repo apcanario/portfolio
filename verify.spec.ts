@@ -24,9 +24,12 @@ function pages(dir: string, out: string[] = []): string[] {
 }
 
 // Row PF-13: on a phone the three shots of a brief stand side by side, whole, and a tap opens each as wide as the screen.
-// So a brief's portrait shot may be 92 px wide (its column at 320 px), not the pack's 200; every other page keeps the 200.
+// Row PF-31: and all shots of a strip have one height, each whole, so by its shape a brief's portrait shot may be 60 px wide (rstr,
+// 320 px), not the pack's 200, and a deep page's 80, beside a landscape one that fills the column. A landscape one beside portraits
+// of --shot may be 860 px wide, not 960. Every other page keeps the pack's 200 and 960. tests/test_page_design.py holds on each
+// strip that it is as large as it may be, and that a tap opens the smallest shot as wide as the screen.
 // tests/test_brief.py holds the other half on each brief: from 560 px a shot has its 200 px, and each one opens its file.
-const all = pages(base), brief = (p: string) => /^\/work\/[^/]+\/$/.test(p);
+const all = pages(base), brief = (p: string) => /^\/work\/[^/]+\/$/.test(p), deep = (p: string) => /^\/work\/[^/]+\/deep\/$/.test(p);
 const check = (name: string, pages: string[], thresholds = {}) => test.describe(name, () => verifySite({   // a scope each: the pack sets its mode one time in a scope
   base,
   pages,
@@ -38,5 +41,6 @@ const check = (name: string, pages: string[], thresholds = {}) => test.describe(
   rules: RULE_NAMES.filter((r) => r !== 'targets'),
 }));
 
-check('pages', all.filter((p) => !brief(p)));
-check('briefs', all.filter(brief), { shotPortrait: 92 });
+check('pages', all.filter((p) => !brief(p) && !deep(p)));
+check('deep', all.filter(deep), { shotPortrait: 80, shotLandscape: 860 });
+check('briefs', all.filter(brief), { shotPortrait: 60 });

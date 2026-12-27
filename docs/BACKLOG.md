@@ -223,16 +223,22 @@ Minutes: 10
 
 Found by row PF-11, 27 December 2026. The pictures and one recommendation for each: docs/plans/pf-11/README.md. The 11 clear faults of that list are repaired by the row itself.
 
+Row PF-31 (27 December 2026, branch `sprint/PF-31`; its merge deploys, after Pedro has looked):
+- 15 is built: all shots of a strip have one height, scaled and whole. Pictures: `docs/plans/pf-31/`.
+- 18 is built: the list of the repos has no numbers.
+- 16 and 17 stay as they are.
+- 19 still waits for his text. The words, now and proposed: `docs/plans/pf-31/README.md`.
+
 #### For Pedro
 Device: phone
 App: Chrome
-Button: open the page, read the table "Left", then reply in a new chat on apcanario/portfolio
+Button: open the page, read the table under "Finding 19", then reply in a new chat on apcanario/portfolio
 Paste:
 ```
-https://github.com/apcanario/portfolio/blob/main/docs/plans/pf-11/README.md
+https://github.com/apcanario/portfolio/blob/main/docs/plans/pf-31/README.md
 ```
-You see: a list of findings with pictures beside it; 15 to 19 are yours
-Minutes: 5
+You see: a small table, five sizes now and proposed
+Minutes: 2
 
 ## Inbox
 

@@ -1,5 +1,21 @@
 # Portfolio: changelog
 
+## 2026-12-27 · Row PF-31: the shots of a strip have one height, the list of the repos no numbers (branch `sprint/PF-31`)
+
+- PF-31 · 2026-12-27 · 11:32 to @END@.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: findings 15 and 18 of row PF-11; for 19 only a proposal; 16 and 17 stay.
+- Cause of 15: on a deep page a portrait shot had one width and a landscape one the column, so the height followed from the shape of each file. Seven deep pages had more than one height in a strip, at every width: the five of the finding, and armory and rstr. On a phone the brief of rstr had two.
+- Built: `tools/build.py` reads the shapes of a strip that has more than one, and writes one rule for it at the end of `site/theme.css` (a page has no CSS of its own). The height is that of the narrowest shot at its old width, but never so high that the widest passes the column. No picture file changed and none is cropped. A strip of one shape is as it was.
+- Each shot of a deep page opens its file with a tap or a key, as on a brief since PF-13, because on a phone the shots beside a landscape one are smaller now: 103 px wide at 390 in groovebox, 260 before.
+- Rejected: a landscape shot higher than the screen is wide allows, so that the others keep their size on a phone: it would not be whole on the screen. A row of its own for it: another layout.
+- 18: the list on `/about/` is the links alone; its margin, its rules and the height of its rows are the same. The numbers of the cases stay everywhere else.
+- Not changed: from 560 px the shots of a brief have one height already, cut to 3:4 or 4:5. No text changed, and no token.
+- Tests, in `tests/test_page_design.py`: one height, whole, inside the column, as large as it may be, on every strip at seven widths; a real tap on the smallest shot of a brief and of a deep page; the list of the repos. Red before on each. `tests/test_brief.py`: under 560 px a shot has its part of the row by shape, no longer always a third.
+- Limits of the rule pack (`verify.spec.ts`), least width of a shot: portrait on a brief 92 to 60 px, portrait on a deep page 200 to 80, landscape on a deep page 960 to 860. Every other page keeps 200 and 960.
+@REVIEW@
+- Not checked: a real phone, and Safari.
+
 ## 2026-12-27 · Row PF-11: the page design of the whole site read again (branch `sprint/PF-11`)
 
 - PF-11 · 2026-12-27 · 10:29 to 11:22 UTC · 53 min.

@@ -202,7 +202,7 @@ Every diagram has `kind`, `caption` and `source` (what it was read from, and whe
 
 ## shots/
 
-PNG or JPG, at most 1440 px wide and 300 KB. Phone screens at 720 px wide. A mockup is named `m-*` and captioned as a mockup. A screen of a version no longer live is named with it (`v1-*`).
+PNG or JPG, at most 1440 px wide and 300 KB. Phone screens at 720 px wide. A mockup is named `m-*` and captioned as a mockup. A screen of a version no longer live is named with it (`v1-*`). The shots of one strip may differ in shape: the page scales them to one height and crops none on the deep page and on a phone (row PF-31). A very wide one makes the others small on a phone.
 
 ## notes.md
 

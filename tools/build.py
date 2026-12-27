@@ -171,6 +171,36 @@ def mark_landscape(html_text, base):
     return FIGURE_IMG.sub(one, html_text)
 
 
+def one_height(strip, fixed=""):
+    """Row PF-31: a strip (.gallery, .strip) whose shots differ in shape gets the class `even` and one that says the
+    shapes in 1/10000 (width over height): the narrowest and the widest of a gallery, each one of a brief's. strip_css()
+    gives that class its rule. Shots of one shape have one height already: nothing changes."""
+    of = [round(int(w) / int(h) * 10000) for w, h in re.findall(r'<img src="[^"]+" width="(\d+)" height="(\d+)"', strip)]
+    if len(of) != strip.count("<figure") or max(of, default=0) - min(of, default=0) < 20:   # under a pixel or two of height
+        return strip
+    kind = "gallery" if 'class="gallery"' in strip else "strip"
+    return strip.replace(f'class="{kind}"', f'class="{kind} even r-' + "-".join(map(str, (min(of), max(of)) if kind == "gallery" else of)) + '"', 1)
+
+
+def strip_css(pages):
+    """The rules of the strips in `pages` (HTML) that one_height() marked. A page has no CSS of its own (hard rule 3), so they end
+    site/theme.css. A shot's frame (--row-rule) is no part of its shape: it comes off the width and is added to the height.
+
+    A gallery is as high as its narrowest shot was at --shot wide, but never so high that its widest passes the column. The
+    three of a brief on a phone share the row by their shapes; a landscape one has a row of its own there (theme.css)."""
+    rule, frame = [], "2 * var(--row-rule)"
+    tall = lambda wide, of: f"calc(({wide} - {frame}) / {of / 10000} + {frame})"
+    for kind, name in sorted(set(re.findall(r'class="(gallery|strip) even (r-[\d-]+)"', "".join(pages)))):
+        of = [int(n) for n in name[2:].split("-")]
+        if kind == "gallery":
+            column = "100cqw + var(--band-rule)" if of[1] > 10000 else "100cqw"   # a landscape shot takes the width of the edge rule back
+            rule.append(f".gallery.{name} img {{ height: min({tall('var(--shot)', of[0])}, {tall(column, of[1])}); }}")
+        elif max(of) <= 10000:
+            rule.append("@media (max-width: 559px) { .strip.%s { display: flex; } %s }" % (name, " ".join(
+                f".strip.{name} > :nth-child({n}) {{ flex: {x / 10000} 1 calc({frame}); }}" for n, x in enumerate(of, 1))))
+    return "".join("\n" + x for x in rule) + "\n" if rule else ""
+
+
 def cells(line):
     line = line.strip()
     if line.startswith("|"):
@@ -1517,6 +1547,9 @@ def deep_body(p, prev, nxt, topo, viz, site):
         html_ = mark_landscape(fragment, p["dir"])
         return html_.replace('<img src="shots/', '<img src="../shots/')   # the shots sit beside the brief
 
+    def opens(strip):   # row PF-31: as on the brief (row PF-13), each shot is the way to its own file
+        return re.sub(r'<img src="([^"]+)"[^>]*>', r'<a href="\1">\g<0></a>', strip)
+
     def band(anchor, title, inner):
         return f'<section class="band story" id="{anchor}"><h2>{inline(title)}</h2>{inner}</section>'
 
@@ -1526,7 +1559,7 @@ def deep_body(p, prev, nxt, topo, viz, site):
     if out.get("use"):   # Pedro's own line on use; absent, nothing is shown (row T2a)
         got += f'<p class="use">{inline(out["use"])}</p>'
     shot_md, text_md = split_shots(p["md"])
-    gallery = shots_from(render(shot_md, source=source)) if shot_md else ""
+    gallery = opens(one_height(shots_from(render(shot_md, source=source)))) if shot_md else ""
     story.append(band("what-i-got", "What I got", lead + got + gallery))
 
     if has["calls"]:
@@ -1634,6 +1667,7 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
         strip = re.sub(r'<figure data-mock(?: class="([^"]*)")?>',
                        lambda m: f'<figure class="{(m.group(1) + " ") if m.group(1) else ""}mock">', strip)
         # row PF-13: each picture is the way to its own file: small on a phone, it opens as wide as the screen
+        strip = one_height(f'<div class="strip" role="group" aria-label="Shots">{strip}</div>')
         strip = re.sub(r'<img src="([^"]+)"[^>]*>', r'<a href="\1">\g<0></a>', strip)
         # the count links where the deep page shows the shots: What I got
         count = (f'<a class="to" href="deep/#what-i-got"><span class="n">{len(figs)}</span> of '
@@ -1642,7 +1676,7 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
         # screen, as over the deep page's galleries)
         shots = (f'<section class="cell c-shots" id="shots"><h2 class="sub">Shots <span class="r">{count}'
                  f'<span class="cue" aria-hidden="true">Scroll</span></span></h2>'
-                 f'<div class="strip" role="group" aria-label="Shots">{strip}</div></section>')
+                 f'{strip}</section>')
     plist = deep_parts(p)
     deep_link = ('<nav class="cell block deep-link" aria-label="Deep dive"><a href="deep/">'
                  f'<span class="go">Deep dive</span>'
@@ -2153,9 +2187,9 @@ def about_page(site, projects, cv, has_systems=False):
     links = contact_links(a.get("linkedin", ""), a.get("contact", ""))
     repos = ""
     if a.get("link_repos"):
-        items = [(p, p["facts"].get("repo", "")) for p in projects]
-        lis = "".join(f'<li><span class="code">{number(p)}</span> <a href="https://github.com/{esc(r)}">{esc(r)}</a></li>'
-                      for p, r in items if re.fullmatch(r"[\w.-]+/[\w.-]+", r or ""))
+        items = [p["facts"].get("repo", "") for p in projects]
+        lis = "".join(f'<li><a href="https://github.com/{esc(r)}">{esc(r)}</a></li>'
+                      for r in items if re.fullmatch(r"[\w.-]+/[\w.-]+", r or ""))
         if lis:
             repos = f'<section class="band" id="repos"><h2>Repos</h2><ul class="links repos">{lis}</ul></section>'
     if has_systems:   # row G3: the one way into /systems/
@@ -2320,6 +2354,8 @@ def build(root=ROOT, out=None):
             (out / path).mkdir(parents=True, exist_ok=True)
             (out / path / "index.html").write_text(moved_page(site, path), encoding="utf-8")
             written.append(out / path / "index.html")
+        with (out / "theme.css").open("a", encoding="utf-8", newline="") as css:
+            css.write(strip_css(w.read_text(encoding="utf-8") for w in written))
         for w in written:
             only_stylesheet(w)
         if entries or HAS_SYSTEMS:   # their own check: systems.py holds the pages' two stylesheets, switchboard.py its pages'

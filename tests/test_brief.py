@@ -206,7 +206,7 @@ class R3(unittest.TestCase):
             lines = re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)(?:\s+"((?:[^"\\]|\\.)*)")?', md)[:3]
             want = [l for l in lines if not build.is_mockup(l[0])] + [l for l in lines if build.is_mockup(l[0])]
             html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
-            strip = html[html.index('class="strip"'):html.index('id="key-decisions"')]
+            strip = html[html.index('class="strip'):html.index('id="key-decisions"')]
             figs = re.findall(r'<figure( class="[^"]*")?><a href="[^"]+"><img src="([^"]+)"[^>]*></a>(?:<figcaption>(.*?)</figcaption>)?', strip)
             self.assertEqual([f[1] for f in figs], [w[0] for w in want], pid)
             for (cls, src, cap), (_, title) in zip(figs, want):
@@ -711,7 +711,8 @@ class Landing(unittest.TestCase):
     def test_no_picture_of_a_brief_is_cut_on_a_phone(self):
         """Row PF-13: on every brief, at 360 and 390 px, each picture is whole, nothing scrolls sideways, and a tap on a
         shot opens its file, as wide as the screen. verify.spec.ts lets a brief's shot be smaller than the pack's 200 px for
-        this, so here is what it no longer holds: from 560 px a shot is at least 200 px wide, and under it a third of the row."""
+        this, so here is what it no longer holds: from 560 px a shot is at least 200 px wide, and under it
+        its part of the row: a third, or by its shape where the three differ (row PF-31: one height)."""
         paths = [p.parent.relative_to(self.out).as_posix() for p in sorted((self.out / "work").glob("*/index.html"))]
         paths = [p for p in paths if 'http-equiv="refresh"' not in (self.out / p / "index.html").read_text(encoding="utf-8")]
         self.assertGreaterEqual(set(paths), {f"work/{pid}" for pid in CASES})
@@ -731,9 +732,10 @@ class Landing(unittest.TestCase):
                             bad.append((path, width, "a shot does not open its file"))
                         for wide in (*WIDTHS, 560) if width == 390 else ():
                             page.set_viewport_size({"width": wide, "height": 844})
-                            least = 200 if wide >= 560 else (wide - 2 * 14 - 2 * 8) / 3
-                            thin = page.locator(".c-shots img").evaluate_all("(all, least) => all.map(i => i.getBoundingClientRect().width).filter(w => w < least - 1)", least)
-                            bad += [(path, wide, f"a shot is {w} px wide, under {least}") for w in thin]
+                            row = 0 if wide >= 560 else wide - 2 * 14 - 2 * 8
+                            thin = page.locator(".c-shots img").evaluate_all("""(all, row) => { const of = all.map(i => i.naturalWidth / i.naturalHeight), sum = of.reduce((a, b) => a + b, 0);
+                                return all.map((i, n) => [i.getBoundingClientRect().width, row ? row * of[n] / sum : 200]).filter(([w, least]) => w < least - 1); }""", row)
+                            bad += [(path, wide, f"a shot is {w} px wide, under {least}") for w, least in thin]
                         page.set_viewport_size({"width": width, "height": 844})
                     if links:   # one tap, for real, on the last brief: the file, as wide as the screen
                         page.locator(".c-shots figure a").first.tap()
@@ -745,22 +747,22 @@ class Landing(unittest.TestCase):
         self.assertEqual(bad, [])
 
     def test_a_shot_shows_the_focus_of_the_keyboard(self):
-        """Row PF-13: a shot is a link, so its focus shows: over the picture, in both themes, on a phone and in the strip."""
+        """Row PF-13: a shot is a link, so its focus shows: over the picture, in both themes, on a phone and in the strip; and on the deep page (row PF-31)."""
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME)
             try:
                 for scheme in ("light", "dark"):
                     for width in (390, 600, 1280):
                         page = b.new_page(viewport={"width": width, "height": 900}, color_scheme=scheme)
-                        page.goto(f"{self.base}/work/rstr/")
-                        for i in range(page.locator(".strip a").count()):
+                        for path, i in [("", 0), ("", 1), ("", 2), ("deep/", 0), ("deep/", 5)]:
+                            page.goto(f"{self.base}/work/rstr/{path}")
                             page.keyboard.press("Tab")
-                            page.locator(".strip a").nth(i).focus()
+                            page.locator(":is(.strip, .gallery) a").nth(i).focus()
                             got = page.evaluate("""() => { const a = document.activeElement, i = a.firstElementChild, s = getComputedStyle(a), t = getComputedStyle(i), r = a.getBoundingClientRect(), q = i.getBoundingClientRect(), root = getComputedStyle(document.documentElement);
                                 const c = v => { const e = document.createElement('i'); e.style.color = `var(${v})`; document.body.append(e); const got = getComputedStyle(e).color; e.remove(); return got; };
                                 return [a.matches(':focus-visible'), Math.abs(r.width - q.width) < 1 && Math.abs(r.height - q.height) < 1, s.outlineColor === c('--orange') && s.outlineStyle, t.outlineColor === c('--on-orange') && t.outlineStyle,
                                         parseFloat(s.outlineOffset) <= -parseFloat(s.outlineWidth), parseFloat(t.outlineOffset) <= -parseFloat(s.outlineWidth) - parseFloat(t.outlineWidth)]; }""")
-                            self.assertEqual(got, [True, True, "solid", "solid", True, True], (scheme, width, i))   # two rings inside the picture, so no box cuts them and one of the two stands out on any picture
+                            self.assertEqual(got, [True, True, "solid", "solid", True, True], (scheme, width, path, i))   # two rings inside the picture, so no box cuts them and one of the two stands out on any picture
                         page.close()
             finally:
                 b.close()

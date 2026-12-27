@@ -6,13 +6,15 @@ Built on 27 December 2026. Pedro has not looked at it yet.
 
 | | Before | Now |
 |---|---|---|
-| Deep page | Portrait shots had one width, a landscape one the whole column, so a strip had two or three heights | One height: that of the narrowest shot at its old width, or less where the widest would pass the column |
+| Deep page | Portrait shots had one width, a landscape one the whole column, so a strip had two or three heights | One height: that of the narrowest shot at its old width, or less where the widest would pass the column. On a phone a landscape shot stands under the portrait ones, as wide as the column, as in a brief |
 | Brief, phone | Three equal columns | The same row; three of different shapes share it by shape (only rstr has them) |
 | Brief, from 560 px | One height, cut to 3:4 or 4:5 | Not changed |
 
 Changed: the deep pages of armory, brain, groovebox, rdr, rlx, rstr and suite, and the brief of rstr on a phone. The strips of academy, esc, ram, rcl and wado-ryu had one height already and look the same.
 
-On a phone the five shots beside a landscape one are smaller now (103 px wide at 390 in groovebox, 260 before), because the landscape one is whole on the screen. So each shot of a deep page opens its file with a tap, as on a brief since PF-13.
+On a phone the portrait shots keep their old width, 260 px at 390, or are wider (rdr, rlx); only the narrow ones of rstr are 216. Beside a landscape shot at one height they would be 103 to 118 px, too small to read, so the landscape one has a row of its own under them. It stays in place while the others scroll. Each shot of a deep page opens its file with a tap, as on a brief since PF-13.
+
+**The order in armory.** `case.md` has three portrait shots, two landscape ones, then a portrait one. On a phone the eye gets the four portrait shots first (1, 2, 3, 6) and the two landscape ones under them (4, 5). The order in the page has not changed: a screen reader and the Tab key go 1 to 6. In brain, groovebox and suite the landscape shot is the last one, so both orders are the same.
 
 ![The tap](390-tap-light.jpg)
 
@@ -22,9 +24,17 @@ On a phone the five shots beside a landscape one are smaller now (103 px wide at
 
 ![rlx, 390](390-rlx-light.jpg)
 
+![armory, 390](390-armory-light.jpg)
+
+![brain, 390](390-brain-light.jpg)
+
 ![groovebox, 390](390-groovebox-light.jpg)
 
-![groovebox, 390, the last shots](390-groovebox-end-light.jpg)
+![groovebox, 390, dark](390-groovebox-dark.jpg)
+
+![groovebox, 390, scrolled to the end](390-groovebox-end-light.jpg)
+
+![suite, 390](390-suite-light.jpg)
 
 ![The brief of rstr, 390](390-brief-rstr-light.jpg)
 

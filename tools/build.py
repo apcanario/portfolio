@@ -173,28 +173,32 @@ def mark_landscape(html_text, base):
 
 def one_height(strip, fixed=""):
     """Row PF-31: a strip (.gallery, .strip) whose shots differ in shape gets the class `even` and one that says the
-    shapes in 1/10000 (width over height): the narrowest and the widest of a gallery, each one of a brief's. strip_css()
-    gives that class its rule. Shots of one shape have one height already: nothing changes."""
+    shapes in 1/10000 (width over height), each one in its order. strip_css() gives that class its rule. Shots of one shape have one height already: nothing changes."""
     of = [round(int(w) / int(h) * 10000) for w, h in re.findall(r'<img src="[^"]+" width="(\d+)" height="(\d+)"', strip)]
     if len(of) != strip.count("<figure") or max(of, default=0) - min(of, default=0) < 20:   # under a pixel or two of height
         return strip
     kind = "gallery" if 'class="gallery"' in strip else "strip"
-    return strip.replace(f'class="{kind}"', f'class="{kind} even r-' + "-".join(map(str, (min(of), max(of)) if kind == "gallery" else of)) + '"', 1)
+    return strip.replace(f'class="{kind}"', f'class="{kind} even r-' + "-".join(map(str, of)) + '"', 1)
 
 
 def strip_css(pages):
     """The rules of the strips in `pages` (HTML) that one_height() marked. A page has no CSS of its own (hard rule 3), so they end
     site/theme.css. A shot's frame (--row-rule) is no part of its shape: it comes off the width and is added to the height.
 
-    A gallery is as high as its narrowest shot was at --shot wide, but never so high that its widest passes the column. The
+    A gallery is as high as its narrowest shot was at --shot wide, but never so high that its widest passes the column. On a
+    phone that is so of its portrait shots alone: a landscape one has a row of its own under them (theme.css). The
     three of a brief on a phone share the row by their shapes; a landscape one has a row of its own there (theme.css)."""
     rule, frame = [], "2 * var(--row-rule)"
     tall = lambda wide, of: f"calc(({wide} - {frame}) / {of / 10000} + {frame})"
     for kind, name in sorted(set(re.findall(r'class="(gallery|strip) even (r-[\d-]+)"', "".join(pages)))):
         of = [int(n) for n in name[2:].split("-")]
         if kind == "gallery":
-            column = "100cqw + var(--band-rule)" if of[1] > 10000 else "100cqw"   # a landscape shot takes the width of the edge rule back
-            rule.append(f".gallery.{name} img {{ height: min({tall('var(--shot)', of[0])}, {tall(column, of[1])}); }}")
+            tallest, up = tall("var(--shot)", min(of)), [x for x in of if x <= 10000]
+            column = "100cqw + var(--band-rule)" if max(of) > 10000 else "100cqw"   # a landscape shot takes the width of the edge rule back
+            rule.append(f".gallery.{name} img {{ height: min({tallest}, {tall(column, max(of))}); }}")
+            if up and len(up) < len(of):
+                rule.append(f"@media (max-width: 559px) {{ .gallery.{name} {{ display: grid; grid-template-columns: repeat({len(up)}, max-content); }} "
+                            f".gallery.{name} > :not(.landscape) img {{ height: min({tallest}, {tall('100cqw', max(up))}); }} }}")
         elif max(of) <= 10000:
             rule.append("@media (max-width: 559px) { .strip.%s { display: flex; } %s }" % (name, " ".join(
                 f".strip.{name} > :nth-child({n}) {{ flex: {x / 10000} 1 calc({frame}); }}" for n, x in enumerate(of, 1))))

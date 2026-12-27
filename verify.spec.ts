@@ -25,7 +25,7 @@ function pages(dir: string, out: string[] = []): string[] {
 
 // Row PF-13: on a phone the three shots of a brief stand side by side, whole, and a tap opens each as wide as the screen.
 // Row PF-31: and all shots of a strip have one height, each whole, so by its shape a brief's portrait shot may be 60 px wide (rstr,
-// 320 px), not the pack's 200, and a deep page's 80, beside a landscape one that fills the column. A landscape one beside portraits
+// 320 px), not the pack's 200, and a deep page's 170 (rstr, 320 px; at 390 px the test below holds the 200). A landscape one beside portraits
 // of --shot may be 860 px wide, not 960. Every other page keeps the pack's 200 and 960. These three numbers come
 // from the shots of today and may move with them. tests/test_page_design.py holds on each strip that it is as large as it may be,
 // and that a tap opens the smallest shot as wide as the screen.
@@ -43,5 +43,5 @@ const check = (name: string, pages: string[], thresholds = {}) => test.describe(
 }));
 
 check('pages', all.filter((p) => !brief(p) && !deep(p)));
-check('deep', all.filter(deep), { shotPortrait: 80, shotLandscape: 860 });
+check('deep', all.filter(deep), { shotPortrait: 170, shotLandscape: 860 });
 check('briefs', all.filter(brief), { shotPortrait: 60 });

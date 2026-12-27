@@ -134,7 +134,7 @@ NAMES = r"""() => {
 
 # Row PF-31: the strips of a case (.gallery on the deep page, .strip on the brief). In a row of a strip all shots have one height;
 # on the deep page and on a phone each is whole: in the shape of its file and not wider than the column, and the strip is as large
-# as it may be (its narrowest shot has --shot, or its widest the column). No figure is wider than its shot. Each shot opens its own file.
+# as it may be (its narrowest shot has --shot, or its widest the column); at 390 px no portrait one is under 200 px, so that it can be read. No figure is wider than its shot. Each shot opens its own file.
 STRIPS = r"""async () => {
   await document.fonts.ready;
   for (const i of document.images) i.loading = 'eager';
@@ -160,7 +160,13 @@ STRIPS = r"""async () => {
       if (was > Math.max(b.width, word) + 1.5) out.push(`a hole beside ${name}: ${b.width.toFixed(1)} in ${was.toFixed(1)}`);
       if (i.closest('a')?.href !== i.src) out.push(`${name} does not open its file`);
     });
-    const wide = box.map(b => b.width);
+    // on a phone a landscape shot stands apart from the portrait ones, under them and as wide as the column
+    const lies = shots.map(i => i.naturalWidth > i.naturalHeight), foot = Math.max(...box.filter((b, n) => !lies[n]).map(b => b.bottom));
+    if (deep && innerWidth < 560) box.forEach((b, n) => {
+      if (lies[n] && (b.top < foot || b.width < column - 1.5)) out.push(`the landscape ${shots[n].getAttribute('src')} has no row of its own: ${b.width.toFixed(1)} in ${column}`);
+    });
+    const wide = box.filter((b, n) => innerWidth >= 560 || !lies[n]).map(b => b.width);
+    if (deep && innerWidth === 390 && Math.min(...wide) < 200) out.push(`too small to read on a phone: ${wide.map(Math.round)}`);
     if (deep && Math.min(...wide) < least - 2 && Math.max(...wide) < column - 4) out.push(`the strip is smaller than it may be: ${wide.map(Math.round)} in ${column}`);
   }
   return out;

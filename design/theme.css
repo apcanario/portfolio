@@ -1019,6 +1019,14 @@ details.fold > figure.diagram .frame { border-top: 0; padding-top: 0; }
 .gallery { container-type: inline-size; }
 .gallery.even > figure, .gallery.even > figure.landscape { width: min-content; }
 .gallery.even img { width: auto; max-width: none; }
+/* on a phone a landscape shot stands under the portrait ones, as wide as the column, as in a brief: beside it they would be too
+   small to read. It stays in place (sticky) while they scroll. The order in the page, so for a screen reader, is case.md's */
+@media (max-width: 559px) {
+  .gallery.even:has(> :not(.landscape)) > :not(.landscape) { grid-row: 1; }
+  .gallery.even:has(> :not(.landscape)) > .landscape { grid-column: 1 / -1; position: sticky; left: var(--edge);
+    width: calc(100cqw + var(--band-rule)); margin-top: var(--s3); scroll-snap-align: none; }
+  .gallery.even:has(> :not(.landscape)) > .landscape img { width: 100%; height: auto; }
+}
 /* a shot is a link to its file, as in a brief (row PF-13), with the same focus */
 .gallery figure a { display: block; }
 .gallery figure a:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }

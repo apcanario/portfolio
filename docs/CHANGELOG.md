@@ -1,5 +1,25 @@
 # Portfolio: changelog
 
+## 2026-12-27 · Row PF-13: no picture of a brief is cut on a phone (branch `sprint/PF-13`)
+
+- PF-13 · 2026-12-27 · 06:04 to @@ UTC · @@ min.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: item 062. The strip of each brief cut its phone screens and posters to 200 by 150 px, and the second and third ran off the screen.
+- Built: under 560 px the three shots stand in three equal columns from margin to margin, each one whole. At 390 px a picture is 115 px wide. The word Scroll and the rule at the edge are gone there, because nothing scrolls. From 560 px the strip looks as before.
+- Built: each shot of a brief is a link to its own file, at every width. It opens as wide as the screen, and two fingers make it larger.
+- Decided: 115 px is too small to read a screen, so the tap gives the size. Rejected: a crop for the phone (it cuts, and each of the 36 pictures needs its own), and one picture under the other (up to 2,400 px of pictures on a brief that may have 2,600). Rejected too: a layer of the page's own over the brief; the browser shows a picture with no script and no new words.
+- No text changed.
+- Test, written first and red on all 12 briefs: at 360 and 390 px each picture is whole and in the screen, nothing scrolls sideways, the shots fill the width, and a tap opens the file. It reads the briefs that the build made, so a new one is in it.
+- Limits: the height budget of the pilot's brief at 412 px (`tests/test_coverage.py`) is 1887, 1882 and 1888 px for the three faces; it was 1769, 1764 and 1769. The pictures are higher. The rule is the same (the tallest measured plus 40), and the ceiling of 2600 stays.
+- Limits: the rule pack wants a portrait picture at least 200 px wide. For the 12 brief pages it is 92 px now (`verify.spec.ts`): the column at 320 px. Three whole pictures of 200 px each would take a brief past its 2600. The pack cannot tell a phone from a wide screen here, so the test of this row holds the 200 px on each brief from 560 px. All other pages keep the 200.
+- Changed: two tests that read the markup of a shot know the link around it.
+- The red run of `site` on b508376 (26 December, 20:18 UTC), a commit of its own: the site was deployed, one test failed. The test pressed a name that stood at 693 px, under the bar at 689, so the test tool scrolled the page to 381. The name stands at 646 when the site's fonts are there. With Space Mono refused and a wide font in its place, the three links of the library take a second row and the test fails with the same 381. The window of that test is 912 px high now, it was 844; no assertion changed.
+- Not proved: why Space Mono did not draw on that machine. A late font (448 loads under load), the older Chromium of the workflow and its set of fonts did not make the test red.
+- Item 123 is not closed: it asks for Pedro's look at the groups on `/systems/`.
+- The fresh reviewer: @@review
+- Not checked: a real phone, and Safari.
+- Pictures: `docs/plans/pf-13/`.
+
 ## 2026-12-26 · Row PF-28: /systems/ shows the parts in the eight groups of the library (branch `sprint/PF-28`)
 
 - PF-28 · 2026-12-26 · 18:54 to 19:55 UTC · 61 min.

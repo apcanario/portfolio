@@ -588,9 +588,9 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
    The brief (rows R7, T2b) is one .sheet of cells (section.cell, each headed by an h2.sub), in this order at every
    width: .c-head (kind, status, the live link, the name), .c-summary (p.why: the opening passage, row N2; then
    p.result), .c-stats, .c-shots (.strip: the first three shots, the product's before the mockups (figure.mock, a
-   dashed frame and .mock-tag), each cut from its top (4:3 on a phone, 3:4 from 1024 px) and labelled; the whole shot
-   and its caption are on the deep page; the heading counts them, the count links where the deep page shows them, and
-   where the strip is wider than the screen it cues the scroll), .c-lead (row P3: the diagram a
+   dashed frame and .mock-tag), each labelled and a link to its file: whole and side by side on a phone, cut from its
+   top from 560 px (3:4); its caption is on the deep page; the heading counts them, the count links where the deep page
+   shows them, and where the strip is wider than the screen it cues the scroll), .c-lead (row P3: the diagram a
    case names as its lead_figure), .c-key (The calls that shaped it: the three key calls, each h3 > a.to > .title, a
    link to it on the deep page, over its text), .c-learned (What I took from it),
    nav.deep-link (the orange way in: .go, and .code: how many parts and words). No verdict, no bar, no cost (row
@@ -717,17 +717,16 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 /* end X29 */
 /* the count and the cue on the heading's line. The cue, and a hard rule at the screen's edge, as over a gallery,
    show only where the strip is wider than the screen: three 200 px shots and two 12 px gaps (624 px) and both edges
-   fit from 672 px; two from 440 px; a landscape shot is drawn across the column, so it never fits beside another */
+   fit from 672 px; a landscape shot is drawn across the column, so it never fits beside another. Under 560 px there is
+   no strip (below) */
 .c-shots h2.sub .cue { display: none; margin-left: var(--s3); }
 .c-shots h2.sub .cue::after { content: " \2192"; }
-@media (max-width: 671px) {
+@media (min-width: 560px) and (max-width: 671px) {
   .c-shots:has(.strip > figure:nth-child(3)) .cue { display: inline; }
   .c-shots:has(.strip > figure:nth-child(3)) .strip { border-right: var(--band-rule) solid var(--ink); } }
-@media (max-width: 439px) {
-  .c-shots:has(.strip > figure:nth-child(2)) .cue { display: inline; }
-  .c-shots:has(.strip > figure:nth-child(2)) .strip { border-right: var(--band-rule) solid var(--ink); } }
-.c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .cue { display: inline; }
-.c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .strip { border-right: var(--band-rule) solid var(--ink); }
+@media (min-width: 560px) {
+  .c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .cue { display: inline; }
+  .c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .strip { border-right: var(--band-rule) solid var(--ink); } }
 
 /* row T2b: the result in the opening cell, and What I took from it (`learned`), set as the brief's reading text */
 .c-summary .result { font-size: 17px; line-height: 1.42; margin: 0; max-width: var(--measure); }
@@ -757,9 +756,16 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 /* no last line of one word under the name: `pretty` where the browser has it; elsewhere the plain wrap (no script) */
 .c-summary :is(.why, .result), .deep-head .why { text-wrap: pretty; }
 @media (min-width: 560px) { .c-summary :is(.why, .result) { font-size: var(--t-body); } }
-/* a phone: each shot of the strip is cut from its top, 4:3 (200 x 150 px: the top of a phone screen, the head of a
-   poster; the whole shot is on the deep page), so the first picture is on the first screen at 412 x 915 */
-@media (max-width: 559px) { .strip img { aspect-ratio: 4 / 3; } }
+/* a phone (row PF-13): no strip. The shots stand side by side in equal columns from margin to margin, each one whole, in
+   the shape of its file: about 115 px wide at 390, and a tap opens the file as wide as the screen. A landscape shot takes
+   the whole row; two shots, or a landscape one and its two others, make two columns */
+@media (max-width: 559px) {
+  .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: var(--rh-gap) var(--s2);
+    overflow: visible; margin: 0; padding: 0; }
+  .strip:has(> .landscape), .strip:not(:has(> figure:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strip figure, .strip figure.landscape { width: auto; }
+  .strip figure.landscape { grid-column: 1 / -1; }
+  .strip img { aspect-ratio: auto; } }
 
 /* a tablet (768 to 1023 px): two columns. The shots across both, and a lead figure under them; each key
    call a row, its title beside its text; What I took from it beside the way in */

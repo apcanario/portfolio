@@ -1633,6 +1633,8 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
                         else mark_landscape(f, p["dir"]) for f, mock in figs)
         strip = re.sub(r'<figure data-mock(?: class="([^"]*)")?>',
                        lambda m: f'<figure class="{(m.group(1) + " ") if m.group(1) else ""}mock">', strip)
+        # row PF-13: each picture is the way to its own file: small on a phone, it opens as wide as the screen
+        strip = re.sub(r'<img src="([^"]+)"[^>]*>', r'<a href="\1">\g<0></a>', strip)
         # the count links where the deep page shows the shots: What I got
         count = (f'<a class="to" href="deep/#what-i-got"><span class="n">{len(figs)}</span> of '
                  f'<span class="n">{total}</span> shots</a>')

@@ -176,7 +176,7 @@ Both are optional, and a case that has neither is as it was. `content/pipeline/`
 
 Markdown, no HTML, at most 250 words and at most six shots (each file counted once); above either `tools/check.py` warns, and above 1,500 words it fails. No fixed headings: it is the text of How it was built, and its shots.
 
-- Every image line is a shot. The deep page shows them all, in order, as one strip under What I got; the brief shows the first three (the product's before any mockup). The title is `label | caption`. A mockup only where the before and after is the point (`docs/TONE.md`).
+- Every image line is a shot. The deep page shows them all, in order, as one strip under What I got; the brief shows the first three (the product's before any mockup): on a phone side by side and whole, wider cut from the top, and each a link to its file. The title is `label | caption`. A mockup only where the before and after is the point (`docs/TONE.md`).
 - The rest is the text of How it was built: paragraphs, lists, `> quotes` (a quote's last line may be `-- who, when`). A `## ` heading is set as a sub-heading there.
 - A ```` ```diagram ```` block names a file of `diagrams/`; the page draws `loop` after `[role]` whatever the text says, and any other diagram the text names folds under it.
 

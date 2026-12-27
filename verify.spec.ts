@@ -22,13 +22,20 @@ function pages(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-verifySite({
+// Row PF-13: on a phone the three shots of a brief stand side by side, whole, and a tap opens each as wide as the screen.
+// So a brief's portrait shot may be 92 px wide (its column at 320 px), not the pack's 200; every other page keeps the 200.
+// tests/test_brief.py holds the other half on each brief: from 560 px a shot has its 200 px, and each one opens its file.
+const all = pages(base), brief = (p: string) => /^\/work\/[^/]+\/$/.test(p);
+const check = (pages: string[], thresholds = {}) => verifySite({
   base,
-  pages: pages(base),
+  pages,
   themeSwitch: { selector: '.theme-switch', attribute: 'data-theme' },
-  thresholds: { rhythm: 16, chainMax: 260 },
+  thresholds: { rhythm: 16, chainMax: 260, ...thresholds },
   scroll: ['.screens'],   // /systems/ with the switchboard on (row PF5): design/switchboard.css is not in theme.css
   knockout: 'svg.topo text',
   // `targets` is left out until Pedro reviews the buttons (docs/BACKLOG.md, Proposed rows)
   rules: RULE_NAMES.filter((r) => r !== 'targets'),
 });
+
+check(all.filter((p) => !brief(p)));
+check(all.filter(brief), { shotPortrait: 92 });

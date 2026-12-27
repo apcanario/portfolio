@@ -412,6 +412,7 @@ UI = (
     "Make your kit", "Documentation", "GitHub", "The board", "Built with",   # rows PF-10 and PF-ARMORY: the ways to armory, and the line of a case that takes its parts
     "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
     "Blog", "Posts",   # row PF-BLOG: /blog/, and the head of its list
+    "Privacy",   # row PV-8: the one word of the foot (foot_html)
     "Process",   # row HUB: /process/, the bar's word for Method, Stack and Systems
     "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
 )
@@ -538,6 +539,7 @@ PROCESS = None      # set by build(): what process_of() gives; None: the site ha
 HAS_LIBRARY = False   # set by build(): the design system is public and has its page, /work/<its name>/ (row PF-ARMORY)
 HAS_BLOG = False    # set by build(): the site has /blog/ (row PF-BLOG: content/blog/blog.toml)
 HAS_STACK = False   # set by build(): the site has /stack/ (row STACK: content/stack/page.toml)
+HAS_PRIVACY = False   # set by build(): the site has /privacy.html (row PV-8: content/privacy/page.toml)
 
 
 def library_of(site):
@@ -591,6 +593,13 @@ def nav_html(root, path):
     return "".join(f'<a href="{root}{href}"{cur(href)}>{word}</a>' for href, word in NAV)
 
 
+def foot_html(root):
+    """The foot of each page (row PV-8): the way to /privacy.html, set as the links that a page ends on."""
+    if not HAS_PRIVACY:
+        return ""
+    return f'<footer class="band ways"><ul class="links"><li><a href="{root}privacy.html">Privacy</a></li></ul></footer>'
+
+
 def page(site, title, description, root, body, path="", share=""):
     """`path` and `share` are relative to the site root. og:url, og:image and the canonical link are absolute,
     from site.toml's `url`; with no `url` they are left out, never emitted relative."""
@@ -606,7 +615,8 @@ def page(site, title, description, root, body, path="", share=""):
             tags += f'\n<meta property="og:image" content="{esc(base + share)}">'
     return fill(template("base.html"), {
         "title": esc(title), "description": esc(plain(description)), "root": root, "body": body,
-        "share": tags, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path)})
+        "share": tags, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path),
+        "foot": foot_html(root)})
 
 
 def number(p):
@@ -1853,7 +1863,8 @@ def moved_page(site, path):
     title = " · ".join(x for x in ("Method", site.get("title", "")) if x)
     return fill(template("base.html"), {
         "title": esc(title), "description": esc(plain(site.get("thesis", ""))), "root": root, "body": body,
-        "share": head, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path)})
+        "share": head, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path),
+        "foot": foot_html(root)})
 
 
 def field(case, path):
@@ -2175,6 +2186,24 @@ def process_page(site, projects):
                 path="process/", share=site_share(site, projects))
 
 
+# ---------------------------------------------------------------- privacy (row PV-8, 27 Dec 2026)
+
+def privacy_of(content):
+    """content/privacy/page.toml; None without it (then the site has no /privacy.html and no foot leads to it)."""
+    f = content / "privacy" / "page.toml"
+    return load_toml(f) if f.is_file() else None
+
+
+def privacy_page(site, projects, rec):
+    """/privacy.html: the date, the title and the parts, set as a post is. Each word is of content/privacy/page.toml, and is Pedro's."""
+    parts = "".join(f'<section class="band story part" id="{esc(x["id"])}"><h2 class="say">{esc(x["title"])}</h2><p>{esc(x["lead"])}</p></section>'
+                    for x in rec["part"])
+    body = (f'<article class="post"><section class="band hero page-head method-head"><p class="kind">{esc(rec["opening"])}</p>'
+            f'<h1 class="display">{esc(rec["title"])}</h1></section>{parts}</article>')
+    return page(site, " · ".join(x for x in (rec["title"], site.get("title", "")) if x), rec["summary"], "./", body, path="privacy.html",   # "./": an empty address in the bar would be this page
+                share=site_share(site, projects))
+
+
 # ---------------------------------------------------------------- about (row M1)
 
 def employer(cv):
@@ -2291,7 +2320,7 @@ def build(root=ROOT, out=None):
     """Write the site to `out` (default root/site). Returns the list of page paths written."""
     root = pathlib.Path(root)
     out = pathlib.Path(out) if out else root / "site"
-    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, HAS_BLOG, HAS_LIBRARY, PROCESS
+    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, HAS_BLOG, HAS_LIBRARY, HAS_PRIVACY, PROCESS
     saved, ROOT = ROOT, root
     try:
         site = load_toml(root / "site.toml")
@@ -2310,6 +2339,8 @@ def build(root=ROOT, out=None):
         NAV = nav_of(site, HAS_SYSTEMS)
         stack = stack_record(root / "content")
         HAS_STACK = bool(stack)
+        privacy = privacy_of(root / "content")
+        HAS_PRIVACY = bool(privacy)
         PROCESS = process_of(site, HAS_SYSTEMS, stack)
 
         if out.exists():
@@ -2353,6 +2384,9 @@ def build(root=ROOT, out=None):
             (out / slug_).mkdir()
             (out / slug_ / "index.html").write_text(html_, encoding="utf-8")
             written.append(out / slug_ / "index.html")
+        if privacy:
+            (out / "privacy.html").write_text(privacy_page(site, projects, privacy), encoding="utf-8")
+            written.append(out / "privacy.html")
         if blog:
             written += write_blog(out, site, projects, blog)
         for path in moved_addresses(site, projects):   # row 113: no address of before gives a dead page

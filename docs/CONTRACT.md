@@ -73,12 +73,13 @@ A project whose repos are private cannot be fetched (the workflow has no token).
 
 ## The record of a page (row STACK, 24 Dec 2026)
 
-A page that is no project keeps its texts in a folder of `content/` with `page.toml` in the place of `case.toml`. The one today is `content/stack/`, the page `/stack/`. It is no project: no tile, no peak, no number, not in `sources.toml`. Without the folder the site has no `/stack/` and no page links it.
+A page that is no project keeps its texts in a folder of `content/` with `page.toml` in the place of `case.toml`. There are two: `content/stack/`, the page `/stack/`, and `content/privacy/`, the page `/privacy.html` (below). It is no project: no tile, no peak, no number, not in `sources.toml`. Without the folder the site has no `/stack/` and no page links it.
 
 - `page.toml`: `title`, `summary` (the description tag), `opening`, `[links]`, then `[[part]]`, each with `id`, `title` and any of `lead` (a line in Pedro's voice), `note` (a line that explains), `stages`, `drawing` (a file of `diagrams/`), `numbers` (`value`, `text`), `facts` (`label` beside a `text`, `projects` or both) and `folds` (`title`, `text`; closed until a tap). `projects` are ids of `sources.toml`, or `site` for this repo; one that the site does not have at the moment is left out.
 - `stages`: the line of the work. A stage has `id`, `title`, `does`, `hands` (what it gives to the next) and `tools`; a tool has `name`, `use`, `where`, `why` and, where a source says it, `lost` (what was not chosen, and why), `before` (what stood there first) and `keep` (what it costs to look after). `tools/ridge.py` draws the map over them: a peak for each stage, as high as it has tools. `/process/` draws a layer for each tool, so the stages are six; their short names there are `[process] words` of `site.toml`. "Every project" in `where` is held by `HAS` in the ledger's script.
 - Each stage, tool, fact, fold and number has a `source`: where it was read. It is on no page.
 - `ledger.jsonl` is required, and the fact gate reads `page.toml` and `diagrams/` against it. For `/stack/` it is written by `docs/plans/stack/ledger.py`: each line word for word from a public repo at a commit that the script names, or measured on it.
+- **`/privacy.html`** (row PV-8, 27 Dec 2026): `content/privacy/page.toml` has a title, the date in `opening` and four parts, each one `lead`. Every word is Pedro's, approved by him; `tests/test_privacy.py` holds them word for word. Without the folder there is no page and no foot leads to it. A new text needs his word, and a new date. The promise is held too: that test fails when a page asks another host for anything.
 - Pedro's words are `opening`, each `lead`, and on `/stack/` what Release `does` (from `content/pipeline/`): no agent rewords them. The rest describes, in short lines.
 
 ## The blog (row PF-BLOG, 26 Dec 2026)

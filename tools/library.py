@@ -21,6 +21,7 @@ import switchboard
 
 FOLDER = "systems/library"   # to move the site, change this path; verify.spec.ts has it too, and a test holds the two equal
 TEXTS = {".html", ".css", ".js", ".json", ".txt", ".xml", ".md", ".svg", ".webmanifest", ".rss", ".atom"}
+MARK = '<meta name="tdm-reservation" content="1">'   # row PV-8: as templates/base.html has it
 KEYS = {"public": False, "name": "", "line": "", "repo": "", "releases": "", "version": "", "apps": []}   # site.toml [library]
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site.toml"
 
@@ -76,9 +77,26 @@ def write(out, vendor=switchboard.VENDOR):
         product(folder, pathlib.Path(vendor))
     finally:
         sys.dont_write_bytecode = keep
+    promised(folder, pathlib.Path(out))
     for path in (folder / "js").glob("*.js"):   # what the pages run. try/lib/ and make/ are there to be copied: they keep their comments
         path.write_text(switchboard.uncommented(path.read_text(encoding="utf-8")), encoding="utf-8")
     return folder
+
+
+def promised(folder, out):
+    """Row PV-8, on each page of the folder: the mark in its head and, when the site has /privacy.html, the way there in its foot. The address
+    is whole, for the check of the pin follows no link out of the folder. The pages in try/ stand in a frame of another page: the mark alone."""
+    base = tomllib.loads(SITE.read_text(encoding="utf-8")).get("url", "").strip().rstrip("/")
+    link = f'<a href="{base}/privacy.html">Privacy</a>' if base and (out / "privacy.html").is_file() else ""
+    for path in folder.rglob("*.html"):
+        text = path.read_text(encoding="utf-8")
+        text, heads = re.subn(r'(<meta charset="utf-8">)', rf"\1\n{MARK}", text, count=1, flags=re.I)
+        feet = 1
+        if link and (folder / "try") not in path.parents:
+            text, feet = re.subn(r'(<footer><nav\b.*?)(</nav>)', rf"\1{link}\2", text, count=1, flags=re.S)
+        if not heads or not feet:
+            raise SystemExit(f"{path}: no place for the mark or for the way to /privacy.html (tools/library.py, promised)")
+        path.write_text(text, encoding="utf-8")
 
 
 ROOT_OF_KIT = ("CHANGELOG.md", "LICENSE", "design", "engines", "package-lock.json", "package.json", "tokens")   # of the toolkit's root; all else in the copy is of its ui/

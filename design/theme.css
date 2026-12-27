@@ -577,6 +577,7 @@ dd { margin: var(--s1) 0 var(--s3); }
 .links li { padding: var(--s2) 0; border-top: var(--row-rule) solid var(--ink); }
 .links a { font: 700 clamp(12px, 11px + .1vw, 14px)/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
 .links a::after { content: " \2197"; }
+body > footer .links a::after { content: none; }   /* row PV-8: the foot is one word and no more */
 blockquote { margin-left: 0; padding-left: var(--s4); border-left: var(--band-rule) solid var(--ink);
   font-size: var(--t-lead); line-height: 1.4; }
 .band > blockquote { max-width: var(--measure); }
@@ -1495,7 +1496,7 @@ figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--
   .page-terrain { display: none; }   /* row S4: a page's own terrain is for the screen */
   :root:root:root { color-scheme: light; }
   @page { size: A4; margin: 11mm 13mm; }
-  .bar, .theme-switch { display: none !important; }
+  .bar, .theme-switch, body > footer { display: none !important; }   /* the foot leads to a page of the site: a sheet of paper has no use for it */
   body { font-size: 9pt; line-height: 1.3; }
   .cv .band { padding: 0 0 5pt; margin: 0 0 5pt; border-bottom-width: var(--row-rule); break-inside: avoid; }
   .cv .band > h2 { margin: 0 0 4pt; padding: 0 0 2pt; border-bottom-width: 1px; font-size: 8.5pt; }

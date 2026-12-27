@@ -32,7 +32,7 @@
 :root[data-wait] #themes .looks::before { opacity: 0; }
 :root:is([data-wait], [data-placed]) #themes .looks::before { transition: none; }
 @keyframes board-shown { to { opacity: 1; } }
-main { padding-bottom: var(--foot); }
+body { padding-bottom: var(--foot); }
 main [hidden] { display: none; }
 
 .board-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 52px; padding: 0 var(--edge); }

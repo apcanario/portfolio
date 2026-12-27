@@ -28,7 +28,7 @@ try:
 except ImportError:  # pragma: no cover
     sync_playwright = None
 
-WIDTHS = (360, 390, 1024, 1160, 1280, 1440, 1920)   # the row's three, the narrowest desktop, the narrowest lead column, and the two that draw larger
+WIDTHS = (360, 390, 1024, 1180, 1280, 1440, 1920)   # the row's three, the narrowest desktop, the narrowest lead column, and the two that draw larger
 FLOOR = 11
 NOT_OURS = "systems/library/"
 

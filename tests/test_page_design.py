@@ -112,6 +112,14 @@ PROBE = r"""() => {
     const at = [...ul.querySelectorAll('.six')].filter(seen).map(o => o.getBoundingClientRect());
     if (at.length > 1 && at[1].left > at[0].right && Math.max(...at.map(b => b.top)) - Math.min(...at.map(b => b.top)) > 1)
       out.push(`the words over the drawings stand at ${at.map(b => b.top.toFixed(1))}`);
+    for (const o of ul.querySelectorAll('.six')) if (seen(o)) {   // each word whole, on one line, and clear of the next one
+      const words = [...o.children].map(li => { const q = document.createRange(); q.selectNodeContents(li); return [...q.getClientRects()].filter(b => b.width); });
+      words.forEach((b, i) => {
+        const said = o.children[i].textContent;
+        if (b.length > 1) out.push(`"${said}" breaks in the middle`);
+        else if (i && b[0].left - words[i - 1].at(-1).right < 2) out.push(`"${said}" touches the word before it`);
+      });
+    }
   }
   return [...new Set(out)];
 }"""
@@ -192,15 +200,27 @@ class PageDesign(unittest.TestCase):
                 self.assertEqual(len(set(ink)), 1, ink)
 
     def test_the_probe_sees_each_fault(self):
-        """Its own proof: a page with each fault one time, and one without."""
+        """Its own proof: a page without a fault, and one for each."""
         head = ("<style>:root { --edge: 40px; } body { margin: 0; font: 16px/1.4 monospace; } main { padding: 0 40px; } "
-                "dl { display: grid; grid-template-columns: 100px 200px; } dt, dd, hr { margin: 0; border: 0; border-top: 1px solid; } p { margin: 20px 0; }</style><main>")
+                "dl { display: grid; grid-template-columns: 100px 200px; } dt, dd, hr { margin: 0; border: 0; border-top: 1px solid; } p, h3 { margin: 20px 0; } "
+                ".project { position: relative; } .project > a:not(.live)::after { content: '>'; position: absolute; top: 5px; right: 0; } .live { position: absolute; top: 5px; right: 40px; } "
+                ".three { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; } .six { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: break-word; }</style><main>")
+        row = "<div class='project' style='{}'><a><h3 style='{}'>a name that is long enough to stand under the link that is at the right of it</h3></a><a class='live' style='{}'>live</a></div>"
+        words = "<div class='three'><div class='six' style='{}'><i>idea</i><i>release</i></div><div class='six'><i>idea</i><i>release</i></div></div>"
         page = self.tab(800)
         for html, fault in (("<p>words</p>", None),
                             ("<div style='border-top: 1px solid; height: 20px; border-bottom: 1px solid'></div>", "nothing between"),
                             ("<p style='margin: 0; border-bottom: 1px solid; line-height: 1'>words</p>", "stands on the rule"),
                             ("<dl><dt style='position: relative; top: 5px'>term</dt><dd>words</dd></dl>", "in two halves"),
-                            ("<p style='margin-left: -6px'>words</p>", "leaves the margin")):
+                            ("<p style='margin-left: -6px'>words</p>", "leaves the margin"),
+                            (row.format("", "padding-top: 30px", ""), None),
+                            (row.format("margin-right: -9px", "padding: 30px 60px 0 0", "right: 60px"), "the arrow of"),
+                            (row.format("", "padding-top: 30px", "top: 0"), "over the arrow"),
+                            (row.format("", "margin: 0; padding-top: 20px", ""), "the live link stands on"),
+                            (words.format(""), None),
+                            (words.format("margin-top: 5px"), "the words over the drawings"),
+                            (words.format("width: 80px"), "breaks in the middle"),
+                            (words.format("width: 80px; white-space: nowrap"), "touches the word before")):
             page.set_content(head + html)
             got = page.evaluate(PROBE)
             with self.subTest(fault=fault):

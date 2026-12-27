@@ -889,12 +889,12 @@ main:has(> .tabs) .band > h3 + p.gallery-cue { margin-top: var(--rh-head); }
 .band.story > h2 + dl.role > :is(dt:first-child, dd:nth-child(2)) { border-top: 0; padding-top: 0; }
 @media (min-width: 600px) { .story > dl.role { grid-template-columns: 9rem minmax(0, 1fr); } .story > dl.role > dd { padding-left: 0; } }
 @media (min-width: 1024px) { .story > dl.role { grid-template-columns: var(--rail) minmax(0, 1fr); } }
-/* the contents grid (X26, Bundle 3 end pass): each part draws its own rules into the grid's gap, a border of --row-rule (a box
-   of 1.5 px was 1 or 2 px by where it fell, row PF-11)
+/* the contents grid (X26, Bundle 3 end pass): each part draws its own rules into the grid's gap, a border of --row-rule
    to its right (::after) and one below it (::before, past the corner); no ink ground behind the grid, so the cells a
    short last row leaves empty are the ground, closed by the rule above them and the last part's rule beside them
    (tests/test_brief.ContentsGrid). The grid clips what passes its content box: the outer parts' rules at the screen's
-   edge (past --wrap, in the gutter) and under the last row, where the band's own rule is */
+   edge (past --wrap, in the gutter) and under the last row, where the band's own rule is.
+   Row PF-11: a border and not a box of 1.5 px, which was 1 or 2 px thick by where it fell */
 .band > ol.parts { list-style: none; padding: 0; margin: calc(var(--s5) * -1) calc(var(--edge) * -1) calc(var(--s5) * -1);
   max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--row-rule);
   border-inline: var(--gut) solid var(--ground); overflow: clip; }
@@ -1344,14 +1344,17 @@ p + .among { margin-top: var(--s2); }
 @media (min-width: 768px) {
   .hub > .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .three p { max-width: none; margin-bottom: var(--s3); }
-  /* row PF-11: the names, the texts, the words of the stages and the drawings each on one line across the three */
+  .three a { display: flex; flex-direction: column; height: 100%; }
+  .band .three .six { margin-top: auto; }   /* the three drawings on one line, also where one text is longer */
+  .three > li, .three > li:first-child { border-top: 0; padding: 0 var(--s4); border-left: var(--row-rule) solid var(--ink); }
+  .three > li:first-child { padding-left: 0; border-left: 0; }
+  .three > li:last-child { padding-right: 0; }
+}
+@media (min-width: 1024px) {   /* row PF-11: where the words of the stages show, the names, the texts, the words and the drawings are each on one line */
   .three > li { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
   .three > li > a { display: grid; grid-row: span 4; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); }
   .band .three .six { margin-top: 0; }
   .three .sign { align-self: end; }
-  .three > li, .three > li:first-child { border-top: 0; padding: 0 var(--s4); border-left: var(--row-rule) solid var(--ink); }
-  .three > li:first-child { padding-left: 0; border-left: 0; }
-  .three > li:last-child { padding-right: 0; }
 }
 
 /* the map of /method/ (tools/route.py, row METHOD-2): .route-band, one sheet of it between two parts (.first-sheet

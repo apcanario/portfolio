@@ -326,6 +326,10 @@ Section: Proposed
 
 Section: Proposed
 
+### 127-pf-11-three-findings-for-the-library-then-a-new · PF-11: three findings for the library, then a new pin (S)
+
+Found by row PF-11, 27 December 2026. Repaired in the toolkit, not here: the button of eightbit (ui/concepts/eightbit/plain.css, line 58), the case of rcl (ui/fronts/rcl/app.toml, line 2), the margin of the token sheet (ui/tokens/showcase.css, line 6). What each needs: docs/plans/pf-11/README.md, findings 12, 13 and 14.
+
 ## Done
 
 ### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory in public (S · closed 2026-12-26)

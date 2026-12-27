@@ -287,14 +287,6 @@ Section: Proposed
 
 Section: Proposed
 
-### 065-p-small-diagram-text-under-11-px · P-small Diagram text under 11 px (S)
-
-**P-small Diagram text under 11 px** (X37): SVG labels scaled by viewBox reach 7 to 9 px at 1280 and the `small` floor misses them (seen with the old `verify.py`). A fault a reader sees.
-
-Measured 27 December 2026 (row PF-14, branch `sprint/PF-14`): the 7 to 9 px do not hold. The smallest text of the 24 drawings is 11.00 px on the screen, and it was 11.00 px in a build of 9734969, the commit of this note (29 November). It was read by eye from a picture. The measuring found another fault: on `/work/brain/`, from 1024 px, the drawing was 700 px wide in a column of 284 to 479 px, so 7 labels were cut at 1280. Repaired; its merge deploys, after Pedro has looked. The list and the pictures: `docs/plans/pf-14/`.
-
-Section: Proposed
-
 ### 066-p-look-look-calls-for-pedro · P-look Look calls for Pedro
 
 **P-look Look calls for Pedro**: orange in the light theme still close to dominant (X35, X62); the terrain's rings and heights read wrong in places (X33, X69, X70); passage and summary set alike (X54); the passages on the home (X51); `line` on the brief (X57); the Limits layout at 1024 (X34).
@@ -741,6 +733,14 @@ Section: Done
 T1 Tone (2026-12-10): Pedro's rule for every case study text and the length table, `docs/TONE.md`; the plan and its sources and the groovebox pilot in `docs/archive/`. Rows T2 and T3 build it.
 
 Section: Done
+
+### 065-p-small-diagram-text-under-11-px · P-small Diagram text under 11 px (S · closed 2026-12-27)
+
+**P-small Diagram text under 11 px** (X37): SVG labels scaled by viewBox reach 7 to 9 px at 1280 and the `small` floor misses them (seen with the old `verify.py`). A fault a reader sees.
+
+Measured 27 December 2026 (row PF-14, branch `sprint/PF-14`): the 7 to 9 px do not hold. The smallest text of the 24 drawings is 11.00 px on the screen, and it was 11.00 px in a build of 9734969, the commit of this note (29 November). It was probably read by eye from a picture. The measuring found another fault: on `/work/brain/`, from 1024 px, the drawing was 700 px wide in a column of 284 to 479 px, so 7 labels were cut at 1280. Repaired; its merge deploys, after Pedro has looked. The list and the pictures: `docs/plans/pf-14/`.
+
+Section: Proposed
 
 ### 062-p-strip-shots-cropped-on-the-phone · P-strip Shots cropped on the phone (S · closed 2026-12-27)
 

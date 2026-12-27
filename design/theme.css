@@ -56,7 +56,7 @@
                  .cap) + figure.diagram: a folded figure (row R8). No verdict, ledger or insight on a page
      figures     .gallery (one sideways scroll-snap strip) > figure (.landscape: a shot wider than tall, drawn across the
                  column; img, figcaption .label .caption)  figure.diagram > .frame (scrolls) > svg.viz
-                 (.viz-n phone, .viz-w wide) + figcaption (.fig-n "FIG. 01", the caption, .source)
+                 (.viz-n phone and a brief's lead column from 1160 px, .viz-w wide) + figcaption (.fig-n "FIG. 01", the caption, .source)
      diagram     tools/viz.py inside svg.viz: g.box > rect (.node .dash .cut .solid .plate .num-bg) + text (.t-label
                  .t-body .t-note .t-link .t-tag .t-num .t-on .t-onnote .t-ontag); path.wire .rule, path.head (orange
                  arrowhead on its --x-edge), rect.lane .tick .track .bar .bar.peak; row R6: the loop's chain
@@ -809,11 +809,6 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-stats { grid-area: stats; padding: 0; }
   .c-shots { grid-area: shots; padding-left: var(--pad); }
   .c-lead { grid-area: who; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }   /* row P3: a lead figure takes the third column */
-  /* row PF-14: that column is too narrow for the wide drawing (700 units), so it shows the phone one (328), whole, and
-     is never narrower than it */
-  .sheet:not(.no-shots):has(> .c-lead) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(calc(328px + var(--row-rule) + var(--s4) + var(--pad)), 1fr); }
-  .sheet:not(.no-shots) > .c-lead svg.viz-w { display: none; }
-  .sheet:not(.no-shots) > .c-lead svg.viz-n { display: block; }
   .c-key { grid-area: key; padding-left: var(--pad); padding-right: var(--pad); }
   .c-learned { grid-area: end; padding-left: var(--pad); }
   .deep-link { grid-area: deep; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }
@@ -840,6 +835,17 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
   .c-key .decisions.key .decision:last-child { padding-right: 0; }
   /* the reading text grows with the screen, 15 px at 1024 to 18 at 2560 */
   .decisions.key p, .c-learned p { font-size: clamp(15px, 13px + .2vw, 18px); }
+}
+/* row PF-14: the third column never holds the wide drawing (700 units). From 1160 px it holds the phone one (328) whole, so
+   it shows that; under it, not even that, so the figure keeps its place of the tablet, under the shots */
+@media (min-width: 1160px) {
+  .sheet:not(.no-shots) > .c-lead svg.viz-w { display: none; }
+  .sheet:not(.no-shots) > .c-lead svg.viz-n { display: block; }
+}
+@media (min-width: 1024px) and (max-width: 1159px) {
+  .sheet:not(.no-shots):has(> .c-lead) { grid-template-areas: "head summary summary" "stats stats stats" "shots shots shots" "who who who"
+                         "key key key" "end end deep"; grid-template-rows: auto auto auto auto auto 1fr; }
+  .sheet:not(.no-shots) > .c-lead { border-left: 0; padding-left: var(--pad); }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .deep-link { padding-right: var(--s5); }

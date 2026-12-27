@@ -34,3 +34,4 @@ Read again: `DRAWINGS_LIST=1 BROWSER_TESTS=1 python3 -m unittest tests.test_draw
 - `1280-light.jpg`, `1280-dark.jpg`: the drawing on `/work/brain/`, before and after.
 - `390-light.jpg`, `390-dark.jpg`: the same drawing on a phone. It did not change.
 - `page-1280-light.jpg`: the whole page after.
+- `page-1024-light.jpg`: the page after at 1024 px, where the drawing stands under the shots.

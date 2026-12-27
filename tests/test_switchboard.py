@@ -403,7 +403,8 @@ class Browser(Site):
         self.look(page, second)
 
     def test_a_name_that_is_pressed_before_its_file_is_here_opens_when_it_comes(self):
-        page = self.open()
+        # 912 px high, not 844: where Space Mono does not draw and the font in its place is wide, the ways of the library take one more row. In 844 px the name is then under the bar (693 against 689), and the click itself scrolls the page
+        page = self.open(size=(390, 912))
         held = []   # of the first part: what is under it ends at the bar, and a click there scrolls the page first
         page.route("**/played.js", lambda r: r.abort() if not held.append(r) and len(held) == 1 else None)
         name, view = page.locator('.cap[slot="button"] .name'), page.locator("#compare")

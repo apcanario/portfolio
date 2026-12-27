@@ -275,12 +275,6 @@ Still open, 26 December 2026: no answer of 25 December 2026 covers `/systems/`: 
 
 Section: Proposed
 
-### 062-p-strip-shots-cropped-on-the-phone · P-strip Shots cropped on the phone
-
-**P-strip Shots cropped on the phone** (X36, X42, X47, X55): the brief's shot strip trims phone screens and 3:4 posters to a 4:3 box from the top at 412, and the passages pushed the first shot lower on the first screen. One `theme.css` fix for every project. A fault a reader sees.
-
-Section: Proposed
-
 ### 063-p-targets-tap-targets-under-44-px · P-targets Tap targets under 44 px
 
 **P-targets Tap targets under 44 px** (restructure step C2, 21 Dec 2026; Pedro, the same day: leave the rule out, he reviews the buttons later). The rule pack's `targets` rule gave 6,072 findings on 77 elements: the header links 35 px tall, the theme switch 28 px, the Brief / Deep dive tabs. `verify.spec.ts` leaves the rule out. Open: raise the targets, exempt them (`@target <selector>` in `theme.css`) or lower the threshold, then put the rule back. No button was changed.
@@ -745,6 +739,14 @@ Section: Done
 T1 Tone (2026-12-10): Pedro's rule for every case study text and the length table, `docs/TONE.md`; the plan and its sources and the groovebox pilot in `docs/archive/`. Rows T2 and T3 build it.
 
 Section: Done
+
+### 062-p-strip-shots-cropped-on-the-phone · P-strip Shots cropped on the phone (S · closed 2026-12-27)
+
+**P-strip Shots cropped on the phone** (X36, X42, X47, X55): the brief's shot strip trims phone screens and 3:4 posters to a 4:3 box from the top at 412, and the passages pushed the first shot lower on the first screen. One `theme.css` fix for every project. A fault a reader sees.
+
+Built 27 December 2026 (row PF-13, branch `sprint/PF-13`); its merge deploys, after Pedro has looked. Under 560 px the three shots stand side by side, whole, from margin to margin, and a tap opens the file as wide as the screen. Pictures: `docs/plans/pf-13/`.
+
+Section: Proposed
 
 ### 058-h4 · H4
 

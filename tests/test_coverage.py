@@ -536,12 +536,14 @@ LAPTOP = (1280, 800)    # the laptop screen
 # tallest measured in that face at that size plus 40, so a brief that grows past it fails, and raising a budget is a
 # decision made in this file. Rows T2b and T2e: measured on the groovebox pilot (tests/fixtures/pilot/), Playwright's
 # Chromium, light and dark the same; its shots fill the row from 1024 px, so it is taller at 1280 than at 1024:
-#   web 412: 1729  1024: 1446  1280: 1530      system 412: 1724  1024: 1424  1280: 1527
-#   Liberation 412: 1729  1024: 1429  1280: 1532
+#   web 412: 1847  1024: 1446  1280: 1530      system 412: 1842  1024: 1424  1280: 1527
+#   Liberation 412: 1848  1024: 1429  1280: 1532
+# Row PF-13 raised the three at 412 (1769, 1764, 1769 before): on a phone the three shots are whole, no longer cut to
+# 150 px, so the pilot is 118 or 119 px taller there. The wide sizes did not change.
 BUDGETS = {
-    "web fonts":       {412: 1769, 1024: 1486, 1280: 1570},
-    "system fallback": {412: 1764, 1024: 1464, 1280: 1567},
-    "Liberation Sans": {412: 1769, 1024: 1469, 1280: 1572},
+    "web fonts":       {412: 1887, 1024: 1486, 1280: 1570},
+    "system fallback": {412: 1882, 1024: 1464, 1280: 1567},
+    "Liberation Sans": {412: 1888, 1024: 1469, 1280: 1572},
 }
 CEILINGS = {412: 2600, 1024: 1900, 1280: 1600}
 # The faces a brief is measured in: the web fonts; the system's fallback for them (every .woff2 request fails, so
@@ -1211,7 +1213,7 @@ class Pilot(unittest.TestCase):
         self.assertIn(f'<p class="result">{build.inline(out["result"])}</p>', b)
         self.assertIn(f'<p class="learned">{build.inline(out["learned"])}</p>', b)
         self.assertEqual(b.count('<li><span class="value">'), 4)
-        self.assertEqual(len(re.findall(r'<figure[^>]*><img src="shots/', b)), 3)
+        self.assertEqual(len(re.findall(r'<figure[^>]*><a href="[^"]+"><img src="shots/', b)), 3)
         keys = re.search(r'<div class="decisions key">(.*?)</div>', b, re.S).group(1)
         titles = re.findall(r'<span class="title">(.*?)</span>', keys)
         self.assertEqual(titles, [build.inline(d["title"]) for d in self.case["decisions"] if d["key"]])

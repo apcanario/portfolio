@@ -207,7 +207,7 @@ class R3(unittest.TestCase):
             want = [l for l in lines if not build.is_mockup(l[0])] + [l for l in lines if build.is_mockup(l[0])]
             html = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
             strip = html[html.index('class="strip"'):html.index('id="key-decisions"')]
-            figs = re.findall(r'<figure( class="[^"]*")?><img src="([^"]+)"[^>]*>(?:<figcaption>(.*?)</figcaption>)?', strip)
+            figs = re.findall(r'<figure( class="[^"]*")?><a href="[^"]+"><img src="([^"]+)"[^>]*></a>(?:<figcaption>(.*?)</figcaption>)?', strip)
             self.assertEqual([f[1] for f in figs], [w[0] for w in want], pid)
             for (cls, src, cap), (_, title) in zip(figs, want):
                 mock = build.is_mockup(src)
@@ -611,6 +611,31 @@ LAND = """async ({pages, strip}) => {
 }"""
 
 
+# Row PF-13: what of a brief is cut or runs off a phone. A picture is whole when its box has the shape of its file and
+# lies inside the screen and inside every box that clips it; a box scrolls sideways when it can and its content is wider.
+CUT = """async () => {
+  await document.fonts.ready;
+  for (const i of document.images) i.loading = 'eager';
+  await Promise.all([...document.images].map(i => i.decode()));
+  const bad = [], shots = [...document.querySelectorAll('.c-shots img')], clips = e => /auto|scroll|hidden|clip/.test(getComputedStyle(e).overflowX);
+  for (const i of document.querySelectorAll('main img')) {
+    const r = i.getBoundingClientRect(), s = getComputedStyle(i), name = i.getAttribute('src');
+    const w = r.width - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth), h = r.height - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth);
+    if (Math.abs(h - w * i.naturalHeight / i.naturalWidth) > 1 && !['contain', 'scale-down'].includes(s.objectFit)) bad.push(`${name} is cut: ${w} x ${h} of ${i.naturalWidth} x ${i.naturalHeight}`);
+    if (r.left < 0 || r.right > innerWidth) bad.push(`${name} runs off the screen: ${r.left} to ${r.right}`);
+    for (let e = i.parentElement; e !== document.body; e = e.parentElement) {
+      const b = e.getBoundingClientRect();
+      if (clips(e) && (r.left < b.left - .5 || r.right > b.right + .5 || r.top < b.top - .5 || r.bottom > b.bottom + .5)) bad.push(`${name} is cut by ${e.className || e.tagName}`);
+    }
+  }
+  for (const e of [document.documentElement, ...document.querySelectorAll('main *')])
+    if ((e === document.documentElement || clips(e)) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 1) bad.push(`${e.className || e.tagName} scrolls sideways: ${e.scrollWidth} in ${e.clientWidth}`);
+  const row = shots.map(i => i.getBoundingClientRect()), edge = parseFloat(getComputedStyle(document.querySelector('.c-shots')).paddingLeft);
+  if (row.length && (Math.abs(Math.min(...row.map(r => r.left)) - edge) > 1 || Math.abs(innerWidth - Math.max(...row.map(r => r.right)) - edge) > 1)) bad.push('the shots do not fill the width between the margins');
+  return [bad, shots.length];
+}"""
+
+
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Landing(unittest.TestCase):
     """R8 review: the bar is sticky (theme.css .bar), so a link to #anything landed with its target at y = 0, under the
@@ -682,6 +707,82 @@ class Landing(unittest.TestCase):
             finally:
                 b.close()
         return bad
+
+    def test_no_picture_of_a_brief_is_cut_on_a_phone(self):
+        """Row PF-13: on every brief, at 360 and 390 px, each picture is whole, nothing scrolls sideways, and a tap on a
+        shot opens its file, as wide as the screen. verify.spec.ts lets a brief's shot be smaller than the pack's 200 px for
+        this, so here is what it no longer holds: from 560 px a shot is at least 200 px wide, and under it a third of the row."""
+        paths = [p.parent.relative_to(self.out).as_posix() for p in sorted((self.out / "work").glob("*/index.html"))]
+        paths = [p for p in paths if 'http-equiv="refresh"' not in (self.out / p / "index.html").read_text(encoding="utf-8")]
+        self.assertGreaterEqual(set(paths), {f"work/{pid}" for pid in CASES})
+        bad = []
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for width in (360, 390):
+                    page = b.new_page(viewport={"width": width, "height": 844}, is_mobile=True, has_touch=True)
+                    for path in paths:
+                        page.goto(f"{self.base}/{path}/")
+                        found, shots = page.evaluate(CUT)
+                        self.assertTrue(shots or path[5:] not in SHOT_CASES, path)
+                        bad += [(path, width, f) for f in found]
+                        links = page.locator(".c-shots figure a").evaluate_all("all => all.map(a => [a.href, a.querySelector('img').src])")
+                        if len(links) != shots or any(to != src for to, src in links):
+                            bad.append((path, width, "a shot does not open its file"))
+                        for wide in (*WIDTHS, 560) if width == 390 else ():
+                            page.set_viewport_size({"width": wide, "height": 844})
+                            least = 200 if wide >= 560 else (wide - 2 * 14 - 2 * 8) / 3
+                            thin = page.locator(".c-shots img").evaluate_all("(all, least) => all.map(i => i.getBoundingClientRect().width).filter(w => w < least - 1)", least)
+                            bad += [(path, wide, f"a shot is {w} px wide, under {least}") for w in thin]
+                        page.set_viewport_size({"width": width, "height": 844})
+                    if links:   # one tap, for real, on the last brief: the file, as wide as the screen
+                        page.locator(".c-shots figure a").first.tap()
+                        page.wait_for_url(links[0][0])
+                        self.assertGreater(page.locator("img").bounding_box()["width"], .85 * width)
+                    page.close()
+            finally:
+                b.close()
+        self.assertEqual(bad, [])
+
+    def test_a_shot_shows_the_focus_of_the_keyboard(self):
+        """Row PF-13: a shot is a link, so its focus shows: over the picture, in both themes, on a phone and in the strip."""
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for scheme in ("light", "dark"):
+                    for width in (390, 600, 1280):
+                        page = b.new_page(viewport={"width": width, "height": 900}, color_scheme=scheme)
+                        page.goto(f"{self.base}/work/rstr/")
+                        for i in range(page.locator(".strip a").count()):
+                            page.keyboard.press("Tab")
+                            page.locator(".strip a").nth(i).focus()
+                            got = page.evaluate("""() => { const a = document.activeElement, i = a.firstElementChild, s = getComputedStyle(a), t = getComputedStyle(i), r = a.getBoundingClientRect(), q = i.getBoundingClientRect(), root = getComputedStyle(document.documentElement);
+                                const c = v => { const e = document.createElement('i'); e.style.color = `var(${v})`; document.body.append(e); const got = getComputedStyle(e).color; e.remove(); return got; };
+                                return [a.matches(':focus-visible'), Math.abs(r.width - q.width) < 1 && Math.abs(r.height - q.height) < 1, s.outlineColor === c('--orange') && s.outlineStyle, t.outlineColor === c('--on-orange') && t.outlineStyle,
+                                        parseFloat(s.outlineOffset) <= -parseFloat(s.outlineWidth), parseFloat(t.outlineOffset) <= -parseFloat(s.outlineWidth) - parseFloat(t.outlineWidth)]; }""")
+                            self.assertEqual(got, [True, True, "solid", "solid", True, True], (scheme, width, i))   # two rings inside the picture, so no box cuts them and one of the two stands out on any picture
+                        page.close()
+            finally:
+                b.close()
+
+    def test_two_shots_and_a_landscape_one_are_whole_on_a_phone(self):
+        """Row PF-13: no brief of today has them, so the page is changed here: a landscape shot takes the row, two shots the half each."""
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for width in (360, 390):
+                    page = b.new_page(viewport={"width": width, "height": 844})
+                    page.goto(f"{self.base}/work/suite/")
+                    page.evaluate("""() => { const f = document.querySelector('.strip figure'), i = f.querySelector('img'); f.className = 'landscape';
+                        i.width = 1600; i.height = 900; i.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"/>'); }""")
+                    self.assertEqual(page.evaluate(CUT), [[], 3], width)
+                    page.evaluate("document.querySelector('.strip figure').remove()")
+                    self.assertEqual(page.evaluate(CUT), [[], 2], width)
+                    wide = page.locator(".strip img").evaluate_all("all => all.map(i => i.getBoundingClientRect().width)")
+                    self.assertAlmostEqual(wide[0], (width - 28 - 8) / 2, delta=1)
+                    page.close()
+            finally:
+                b.close()
 
     def test_the_links_followed(self):
         # the brief's own anchors lead to the deep page; the deep page's contents and insight links stay on it

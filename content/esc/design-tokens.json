@@ -17,6 +17,13 @@
           "set": "sheet",
           "at": [],
           "selector": "#sheet"
+        },
+        {
+          "set": "desktop",
+          "at": [
+            "@media (min-width: 900px) and (min-height: 560px)"
+          ],
+          "selector": ":root"
         }
       ],
       "pairs": [
@@ -327,7 +334,15 @@
             "value": 440,
             "unit": "px"
           },
-          "$description": "Kit: sheet-width. The page column has the same width."
+          "$description": "The width of the page column."
+        },
+        "sheet-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 440,
+            "unit": "px"
+          },
+          "$description": "Kit: sheet-width. On a phone the sheet is as wide as the page column."
         },
         "press-scale": {
           "$type": "number",
@@ -527,6 +542,65 @@
           "$type": "string",
           "$value": "linear-gradient(145deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .05)), linear-gradient(165deg, color-mix(in srgb, {semantic.c1} 45%, {semantic.b1}), color-mix(in srgb, {semantic.c2} 35%, color-mix(in srgb, {semantic.b1}, {semantic.b2})) 60%, color-mix(in srgb, {semantic.c3} 30%, {semantic.b2}))",
           "$description": "On the sheet, which takes the slots from body."
+        }
+      }
+    },
+    "desktop": {
+      "semantic": {
+        "text-s": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          },
+          "$description": "The desktop layout (SPEC section 11.7): no text under 14 px."
+        },
+        "text-m": {
+          "$type": "dimension",
+          "$value": {
+            "value": 15,
+            "unit": "px"
+          }
+        },
+        "text-l": {
+          "$type": "dimension",
+          "$value": {
+            "value": 17,
+            "unit": "px"
+          }
+        },
+        "gap": {
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          }
+        },
+        "gap-wide": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "page-gap": {
+          "$type": "string",
+          "$value": "16px"
+        },
+        "page-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1264,
+            "unit": "px"
+          },
+          "$description": "1200 px, and 32 px of padding on each side."
+        },
+        "sheet-width": {
+          "$type": "dimension",
+          "$value": {
+            "value": 880,
+            "unit": "px"
+          }
         }
       }
     }

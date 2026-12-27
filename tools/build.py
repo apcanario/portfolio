@@ -171,9 +171,10 @@ def mark_landscape(html_text, base):
     return FIGURE_IMG.sub(one, html_text)
 
 
-def one_height(strip, fixed=""):
+def one_height(strip):
     """Row PF-31: a strip (.gallery, .strip) whose shots differ in shape gets the class `even` and one that says the
-    shapes in 1/10000 (width over height), each one in its order. strip_css() gives that class its rule. Shots of one shape have one height already: nothing changes."""
+    shapes in 1/10000 (width over height), each one in its order. strip_css() gives that class its rule. Shots of one
+    shape have one height already: nothing changes."""
     of = [round(int(w) / int(h) * 10000) for w, h in re.findall(r'<img src="[^"]+" width="(\d+)" height="(\d+)"', strip)]
     if len(of) != strip.count("<figure") or max(of, default=0) - min(of, default=0) < 20:   # under a pixel or two of height
         return strip

@@ -133,8 +133,9 @@ NAMES = r"""() => {
 }"""
 
 # Row PF-31: the strips of a case (.gallery on the deep page, .strip on the brief). In a row of a strip all shots have one height;
-# on the deep page and on a phone each is whole: in the shape of its file and not wider than the column, and the strip is as large
-# as it may be (its narrowest shot has --shot, or its widest the column); at 390 px no portrait one is under 200 px, so that it can be read. No figure is wider than its shot. Each shot opens its own file.
+# on the deep page and on a phone each is whole: in the shape of its file and not wider than the column, and the strip is as
+# large as it may be (its narrowest shot has --shot, or its widest the column). At 390 px no portrait one is under 200 px, so that
+# it can be read, and on a phone a landscape one has a row of its own. No figure is wider than its shot. Each shot opens its file.
 STRIPS = r"""async () => {
   await document.fonts.ready;
   for (const i of document.images) i.loading = 'eager';
@@ -323,6 +324,15 @@ class PageDesign(unittest.TestCase):
                             (strip((100, 100, 200)).replace('<a ', '<a style="width:150px" '), "a hole beside"),
                             (strip((100, 100, 200), to="#"), "does not open")):
             page.set_content("<style>:root { --shot: 100px; } .gallery { display: flex; width: 500px; } a { flex: none; } img { display: block; }</style>" + html)
+            got = page.evaluate(STRIPS)
+            with self.subTest(fault=fault):
+                self.assertEqual(got, []) if fault is None else self.assertIn(fault, " ".join(got))
+        page.set_viewport_size({"width": 390, "height": 900})
+        for html, fault in ((strip((100, 200, 400), (300, 360, 240)), None),
+                            (strip((100, 200, 400), (300, 150, 100)), "no row of its own"),
+                            (strip((100, 200, 400), (300, 360, 240)).replace("width:360px", "margin-left:20px;width:360px"), "leaves the margin"),
+                            (strip((100, 100, 200), (300, 360, 240)), "too small to read")):
+            page.set_content("<style>:root { --shot: 100px; } body { margin: 0; } .gallery { display: flex; flex-wrap: wrap; width: 360px; } a { flex: none; } img { display: block; }</style>" + html)
             got = page.evaluate(STRIPS)
             with self.subTest(fault=fault):
                 self.assertEqual(got, []) if fault is None else self.assertIn(fault, " ".join(got))

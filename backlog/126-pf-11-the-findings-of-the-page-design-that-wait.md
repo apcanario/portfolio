@@ -17,7 +17,7 @@ claim:
 Found by row PF-11, 27 December 2026. The pictures and one recommendation for each: docs/plans/pf-11/README.md. The 11 clear faults of that list are repaired by the row itself.
 
 Row PF-31 (27 December 2026, branch `sprint/PF-31`; its merge deploys, after Pedro has looked):
-- 15 is built: all shots of a strip have one height, scaled and whole. Pictures: `docs/plans/pf-31/`.
+- 15 is built: all shots of a strip have one height, scaled and whole; on a phone a landscape one stands under the others. Pictures: `docs/plans/pf-31/`.
 - 18 is built: the list of the repos has no numbers.
 - 16 and 17 stay as they are.
 - 19 still waits for his text. The words, now and proposed: `docs/plans/pf-31/README.md`.

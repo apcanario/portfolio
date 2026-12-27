@@ -744,6 +744,46 @@ class Landing(unittest.TestCase):
                 b.close()
         self.assertEqual(bad, [])
 
+    def test_a_shot_shows_the_focus_of_the_keyboard(self):
+        """Row PF-13: a shot is a link, so its focus shows: over the picture, in both themes, on a phone and in the strip."""
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for scheme in ("light", "dark"):
+                    for width in (390, 600, 1280):
+                        page = b.new_page(viewport={"width": width, "height": 900}, color_scheme=scheme)
+                        page.goto(f"{self.base}/work/rstr/")
+                        for i in range(page.locator(".strip a").count()):
+                            page.keyboard.press("Tab")
+                            page.locator(".strip a").nth(i).focus()
+                            got = page.evaluate("""() => { const a = document.activeElement, i = a.firstElementChild, s = getComputedStyle(a), t = getComputedStyle(i), r = a.getBoundingClientRect(), q = i.getBoundingClientRect(), root = getComputedStyle(document.documentElement);
+                                const c = v => { const e = document.createElement('i'); e.style.color = `var(${v})`; document.body.append(e); const got = getComputedStyle(e).color; e.remove(); return got; };
+                                return [a.matches(':focus-visible'), Math.abs(r.width - q.width) < 1 && Math.abs(r.height - q.height) < 1, s.outlineColor === c('--orange') && s.outlineStyle, t.outlineColor === c('--on-orange') && t.outlineStyle,
+                                        parseFloat(s.outlineOffset) <= -parseFloat(s.outlineWidth), parseFloat(t.outlineOffset) <= -parseFloat(s.outlineWidth) - parseFloat(t.outlineWidth)]; }""")
+                            self.assertEqual(got, [True, True, "solid", "solid", True, True], (scheme, width, i))   # two rings inside the picture, so no box cuts them and one of the two stands out on any picture
+                        page.close()
+            finally:
+                b.close()
+
+    def test_two_shots_and_a_landscape_one_are_whole_on_a_phone(self):
+        """Row PF-13: no brief of today has them, so the page is changed here: a landscape shot takes the row, two shots the half each."""
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME)
+            try:
+                for width in (360, 390):
+                    page = b.new_page(viewport={"width": width, "height": 844})
+                    page.goto(f"{self.base}/work/suite/")
+                    page.evaluate("""() => { const f = document.querySelector('.strip figure'), i = f.querySelector('img'); f.className = 'landscape';
+                        i.width = 1600; i.height = 900; i.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"/>'); }""")
+                    self.assertEqual(page.evaluate(CUT), [[], 3], width)
+                    page.evaluate("document.querySelector('.strip figure').remove()")
+                    self.assertEqual(page.evaluate(CUT), [[], 2], width)
+                    wide = page.locator(".strip img").evaluate_all("all => all.map(i => i.getBoundingClientRect().width)")
+                    self.assertAlmostEqual(wide[0], (width - 28 - 8) / 2, delta=1)
+                    page.close()
+            finally:
+                b.close()
+
     def test_the_links_followed(self):
         # the brief's own anchors lead to the deep page; the deep page's contents and insight links stay on it
         for pid in CASES:

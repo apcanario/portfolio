@@ -2,6 +2,7 @@
 // @rhythm), read from site/theme.css.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { test } from '@playwright/test';
 import { RULE_NAMES, verifySite } from 'toolkit/verify';
 
 const base = process.env.VERIFY_SITE ?? 'site';   // another built folder: VERIFY_SITE=<folder> npm run verify
@@ -26,7 +27,7 @@ function pages(dir: string, out: string[] = []): string[] {
 // So a brief's portrait shot may be 92 px wide (its column at 320 px), not the pack's 200; every other page keeps the 200.
 // tests/test_brief.py holds the other half on each brief: from 560 px a shot has its 200 px, and each one opens its file.
 const all = pages(base), brief = (p: string) => /^\/work\/[^/]+\/$/.test(p);
-const check = (pages: string[], thresholds = {}) => verifySite({
+const check = (name: string, pages: string[], thresholds = {}) => test.describe(name, () => verifySite({   // a scope each: the pack sets its mode one time in a scope
   base,
   pages,
   themeSwitch: { selector: '.theme-switch', attribute: 'data-theme' },
@@ -35,7 +36,7 @@ const check = (pages: string[], thresholds = {}) => verifySite({
   knockout: 'svg.topo text',
   // `targets` is left out until Pedro reviews the buttons (docs/BACKLOG.md, Proposed rows)
   rules: RULE_NAMES.filter((r) => r !== 'targets'),
-});
+}));
 
-check(all.filter((p) => !brief(p)));
-check(all.filter(brief), { shotPortrait: 92 });
+check('pages', all.filter((p) => !brief(p)));
+check('briefs', all.filter(brief), { shotPortrait: 92 });

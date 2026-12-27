@@ -700,6 +700,11 @@ blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: up
 .strip img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: top;
   border: var(--row-rule) solid var(--ink); }
 .strip figure.landscape img { aspect-ratio: auto; }
+/* a shot is a link to its file (row PF-13). Its focus is two rings inside the picture, the orange and in it the off-black: a
+   picture may have any colour, it hides the ground of the link, and the strip cuts what is outside it */
+.strip figure a { display: block; }
+.sheet .strip figure a:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
+.sheet .strip figure a:focus-visible img { outline: 3px solid var(--on-orange); outline-offset: -6px; }
 .strip figcaption { margin-top: var(--s2); font-size: 13px; line-height: 1.3; }
 .strip figcaption .label { margin-bottom: 0; }
 /* a mockup (build.py: shots/m-*), set after the product's shots: a dashed frame and the word MOCKUP, ink on the

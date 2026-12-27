@@ -1,5 +1,19 @@
 # Portfolio: changelog
 
+## 2026-12-27 · Row PF-32: the lean method in the process case (branch `run/PF-32`)
+
+- PF-32 · 2026-12-27 · 15:38 to 15:48 UTC · 10 min.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: two texts that Pedro approved on 27 December 2026, about 15:36 UTC, word for word on `/method/`.
+- Built: a third change in `content/pipeline/case.toml`, "The system was managing itself.", and a last point in "What I'm watching.", "What the process costs."; three lines in its ledger; `fold changes[2]` in `site.toml` `[method]`.
+- Decided: the change stands in the part `pipeline`, after "The tests were too slow.", closed until a tap like the others: it is about the process, and that part tells the process.
+- No other word changed: of all files of the built site, only `method/index.html` differs from the build before, and only by these two texts.
+- The check warns that the change has 80 words, and the contract says at most 65. The text is Pedro's and stays; the limit stays too.
+- No test changed: `tests/test_pages.py` reads each entry of `[method]` and each fold from the data, so it holds the new ones.
+- The fresh reviewer found no error and two minor points: the line in `docs/NEXT.md` now says who merges; the warning of the 80 words stays, for the reason above.
+- Not checked: a real phone, and Safari.
+- The pictures: `docs/plans/pf-32/`.
+
 ## 2026-12-27 · Row PF-31: the shots of a strip have one height, the list of the repos no numbers (branch `sprint/PF-31`)
 
 - PF-31 · 2026-12-27 · 11:32 to 12:10 UTC · 38 min.

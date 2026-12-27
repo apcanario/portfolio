@@ -1,5 +1,6 @@
 # The product pipeline: one process for all of the projects. Local content (sources.toml, `local = true`).
 # Every text a page shows is Pedro's, approved word for word on 23 December 2026: change none of them without his yes.
+# The third [[changes]] and the last point of "What I'm watching." are his too, approved on 27 December 2026 (row PF-32).
 # [method] is cut from the same texts, word for word; the names in the drawings and [early] `number` are taken from them.
 id = "pipeline"
 name = "Product pipeline"
@@ -63,6 +64,10 @@ text = "The tests before each deployment were becoming unbearably slow, so I set
 title = "Agents can't rewrite their own rules."
 text = "An AI agent that's trying hard to pass a test can also change the test. So the rules of my projects sit behind a lock, and any change to them waits for my yes. I found out that the first version of that lock had never been running, so now every safeguard gets tried out before I rely on it."
 
+[[changes]]
+title = "The system was managing itself."
+text = "An agent plans with me, another one hands out the work and a team builds it. The first two were using almost a third of my tokens just to keep track of everyone else. They're meant to be light trackers, so I cut the chain down. Now a script does the merges, each worker starts with half the load, only its own task and its own project, and I get called when there's something to settle or to look at."
+
 [early]
 lead = "These are the first results of the new process, read on 23 December 2026. They're promising."
 close = "I'll always be looking closely at the process, because a clean and lean process means clean and lean delivery. The more projects I add, the more these systems need to be kept in check and running smoothly."
@@ -105,6 +110,7 @@ points = [
   "**The full tests.** They run at night, on every design in rstr.",
   "**Projects out of step.** I want all of my projects on the same version of the process.",
   "**The library.** Whether the next apps keep their own look too.",
+  "**What the process costs.** The agents that manage the work should use less than 10% of the tokens.",
 ]
 
 [method]

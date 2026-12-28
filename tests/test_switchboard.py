@@ -70,6 +70,14 @@ class Pinned(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "nobody"):
             switchboard.looks_of(board, ROOT, projects)
 
+    def test_the_board_has_the_parts_that_every_look_draws_and_no_other(self):
+        lib, order = switchboard.VENDOR / "lib", json.loads((switchboard.VENDOR / "gallery" / "board.json").read_text(encoding="utf-8"))
+        waits = {n for names in json.loads((lib / "undrawn.json").read_text(encoding="utf-8"))["looks"].values() for n in names}
+        board = switchboard.kit().read(switchboard.VENDOR, check=False)
+        self.assertEqual([*board.form], [n for n in (*order["form"], *order["desk"]) if n not in waits])
+        for name, k in board.looks.items():
+            self.assertLessEqual({*board.bare, *board.form}, set(k.markup), name)
+
     def test_every_look_of_the_copy_draws_every_instrument(self):
         board = switchboard.kit().read(switchboard.VENDOR, check=False)
         self.assertGreater(len(board.played), 0)
@@ -312,7 +320,7 @@ class Browser(Site):
         page = self.open()
         self.look(page, "rcl")
         self.assertEqual(page.inner_text("#of"), "rcl")
-        self.assertEqual(page.eval_on_selector_all("#ways li:not([hidden]) a", "a => a.map(x => x.getAttribute('href'))"), ["../work/brain/"])
+        self.assertEqual(page.eval_on_selector_all("#ways li:not([hidden]) a", "a => a.map(x => x.getAttribute('href'))"), ["../work/rcl/"])
 
     def test_the_mode_the_address_and_the_sheet(self):
         second = self.looks[1]

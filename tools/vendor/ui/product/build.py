@@ -31,15 +31,15 @@ TEXTS = (  # ACCESS.md is made below
 STAYS = (".git", ".github")                      # of the public repo: not written here
 # what a stranger needs. Tests, the plans and the tools of the repo stay here
 WANTED = re.compile(r"""LICENSE
-    |ui/(take\.py|lib/(?!README).+|concepts/.+|fronts/[^/]+/((components|extra|plain|reader)\.css|(front|random|letters)\.js|app\.toml|roles\.json|LICENSE.*|design/tokens\.(css|json)|(markup|instruments|fonts)/.+)|docs/data/[\w-]+\.json|front-check[\w-]*\.(mjs|js|py|md)|front-known\.json|gallery/(board[\w-]*\.(js|json|py|html|template)|(frame|page)\.css|front_tokens\.py))
+    |ui/(take\.py|lib/(?!README).+|concepts/.+|fronts/[^/]+/((components|extra|plain|reader|desk)\.css|(front|random|letters)\.js|app\.toml|roles\.json|LICENSE.*|design/tokens\.(css|json)|(markup|instruments|fonts)/.+)|docs/data/[\w-]+\.json|front-check[\w-]*\.(mjs|js|py|md)|front-known\.json|gallery/(board[\w-]*\.(js|json|py|html|template)|(frame|page)\.css|front_tokens\.py))
     |engines/(?P<engine>[^/]+)/(?P=engine)(-native)?\.(js|json)
     |tokens/(build\.mjs|check\.mjs|(showcase|contrast|extract)\.py)""", re.X)
 # what take.py brings of the look of an app. In the source these looks are not in the list of a version (ui/files.py)
-OF_APPS = re.compile(r"ui/fronts/[^/]+/((components|extra|plain|reader)\.css|(front|random|letters)\.js|design/tokens\.css|LICENSE.*|(markup|instruments|fonts)/.+)")
+OF_APPS = re.compile(r"ui/fronts/[^/]+/((components|extra|plain|reader|desk)\.css|(front|random|letters)\.js|design/tokens\.css|LICENSE.*|(markup|instruments|fonts)/.+)")
 ALL_LOOKS = (
-    ("ui/docs/build.py", "The look of an app is an example.", "The look of an app is yours to take too."),
+    ("ui/docs/build.py", "The theme of an app is an example.", "The theme of an app is yours to take too."),
     ("ui/docs/build.py", "sorted(k.name for k in lib.board.looks.values() if k.invented)", "sorted(k.name for k in lib.board.looks.values())"),
-    ("ui/docs/live.js", "The look of an app, an example", "The look of an app, yours to take"),
+    ("ui/docs/live.js", "The theme of an app, an example", "The theme of an app, yours to take"),
 )
 TEXT = {".css", ".html", ".js", ".json", ".md", ".mjs", ".py", ".svg", ".template", ".toml", ".txt", ""}
 # what must be in no file that goes out: (what it is, how it looks)
@@ -117,7 +117,7 @@ def filled(text: str, words: dict[str, str], where: str) -> str:
 
 
 def for_docs(changelog: str, date: str) -> str:
-    """The page "Changes" reads `## <date> — <title>` and one list under it: the groups of Keep a Changelog become the first word of a line."""
+    """The page "Changelog" reads `## <date> — <title>` and one list under it: the groups of Keep a Changelog become the first word of a line."""
     out = []
     for entry in re.split(r"^## ", changelog, flags=re.M)[1:]:
         head, _, body = entry.partition("\n")
@@ -145,7 +145,6 @@ def readdressed(text: str, file: str, there: set[str], name: str, repo: str, ver
     text = text.replace(f"https://raw.githubusercontent.com/{SOURCE}/", f"https://raw.githubusercontent.com/{repo}/")
     text = re.sub(rf"(?<!\[{SOURCE}\]\()https://github\.com/{SOURCE}(?!\">{SOURCE}<)(?=/issues|\.git\b|[^\w/.-]|\.?$)", f"https://github.com/{repo}", text, flags=re.M)
     text = text.replace("Version 0, in work.", f"Version {version}.")
-    text = text.replace("with Git and Python 3.11.", "with Git and Python 3.9 or newer.")            # what take.py needs
     text = re.sub(r"(<|&lt;)toolkit(>|&gt;)", rf"\1{name}\2", text)
     return re.sub(r"(?<![\w/-])((?:\.\./)?)toolkit(?=/ui/| -b|\n|$)", rf"\1{name}", text, flags=re.M)
 
@@ -161,7 +160,7 @@ def export(at: str, into: Path) -> tuple[str, str]:
 
 
 def docs(src: Path, out: Path, words: dict[str, str], commit: str, date: str) -> None:
-    """The documentation. In the source the looks of the apps are examples; here each look is there to take. The page Install knows only the source, so its first note is another one."""
+    """The documentation. In the source the looks of the apps are examples; here each look is there to take. The pages by hand know only the source, so the first note of Install is another one, and the tag is this one on each page."""
     for file, old, new in ALL_LOOKS:
         (src / file).write_text((src / file).read_text("utf-8").replace(old, new), "utf-8")
     told = for_docs(filled((src / "ui/product/CHANGELOG.md").read_text("utf-8"), words, "CHANGELOG.md"), date)
@@ -172,8 +171,10 @@ def docs(src: Path, out: Path, words: dict[str, str], commit: str, date: str) ->
     page = re.sub(r" With no Python in your tests, \[taken\.mjs\][^\n]*", "", page).replace(" This is the way for a change that is not in a version yet.", "")
     note = f"> **You have the folder already?** Then you need no tag and no network: `python3 <{words['name']}>/ui/take.py tabs --look minimal --into lib` takes the files of the folder. The commands below take them from the tag `{words['tag']}`{'' if words['date'] else ', which comes when this version is published'}."
     apps = "".join(f"- `{p.parent.name}`: {tomllib.loads(p.read_text('utf-8'))['line']}\n" for p in sorted((src / "ui/fronts").glob("*/app.toml")))
-    page = re.sub(r"^(- `tube`: .*\n)(?!- `)", lambda m: f"{m[1]}\nThe look of a real app each:\n\n{apps}", page, flags=re.M)
-    install.write_text(re.sub(r"ui-v0\.1\.0", words["tag"], re.sub(r"^> \*\*There is no version yet\.\*\*.*$", lambda _: note, page, flags=re.M)), "utf-8")
+    page = re.sub(r"^(- `tube`: .*\n)(?!- `)", lambda m: f"{m[1]}\nThe theme of a real app each:\n\n{apps}", page, flags=re.M)
+    install.write_text(re.sub(r"^> \*\*There is no version yet\.\*\*.*$", lambda _: note, page, flags=re.M), "utf-8")
+    for one in install.parent.glob("*.md"):
+        one.write_text(one.read_text("utf-8").replace("ui-v0.1.0", words["tag"]), "utf-8")
     site = module(src / "ui/docs/build.py", "product_docs_build")
     if not hasattr(site, "TITLE"):
         stop("ui/docs/build.py has no TITLE: the pages would have another name than the library")

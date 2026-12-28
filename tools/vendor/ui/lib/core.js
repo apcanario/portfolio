@@ -4,10 +4,10 @@
 //   import './button.js'; import { mount } from './core.js'; mount(document);
 const PARTS = new Map(), KEY = Symbol.for('toolkit.lib.roots');
 const EACH = '[data-part]';
-const STATE = ['aria-checked', 'aria-pressed', 'aria-selected', 'aria-controls', 'disabled', 'hidden', 'min', 'max', 'data-text', 'data-at', 'data-count', 'data-controlled'];
+const STATE = ['aria-checked', 'aria-pressed', 'aria-selected', 'aria-controls', 'disabled', 'aria-busy', 'hidden', 'min', 'max', 'data-text', 'data-at', 'data-count', 'data-is', 'data-controlled', 'src'];
 let ids = 0;
 
-/** A part file calls this one time. sync(el, root): bring one part in line with its markup. strokes(el): a finger draws on it, so it calls noThrow() of strokes.js; this runs with data-controlled too. on: {event: handler(e, root)}; opens(el, root): more to sync in el. */
+/** A part file calls this one time. sync(el, root): bring one part in line with its markup. strokes(el): a finger draws on it, so it calls noThrow() of strokes.js; this runs with data-controlled too. on: {event: handler(e, root)}; opens(el, root): more to sync in el; gone(el): it is out of the page. */
 export function define(name, part) { PARTS.set(name, part); }
 
 export const all = (el, selector) => [...el.querySelectorAll(selector)];
@@ -93,12 +93,12 @@ export function mount(root = document) {
   roots.add(root);
   const off = new AbortController(), { signal } = off;
   for (const part of PARTS.values()) for (const [type, handler] of Object.entries(part.on ?? {})) {
-    // these do not bubble: they are heard on the way down
-    root.addEventListener(type, e => handler(e, root), { signal, capture: ['close', 'cancel', 'invalid'].includes(type) });
+    // these do not bubble, or must be heard before the app hears them (submit): on the way down
+    root.addEventListener(type, e => handler(e, root), { signal, capture: ['close', 'cancel', 'invalid', 'submit', 'beforetoggle', 'toggle', 'load', 'error'].includes(type) });
   }
   sync(root);
   // a reset, and the way back: the browser puts values in after it, and says no input
-  root.addEventListener('reset', ({ target }) => setTimeout(() => { if (target.isConnected) sync(target); }), { signal });
+  root.addEventListener('reset', /** @param {any} e */ ({ target }) => setTimeout(() => { if (target.isConnected) sync(target); }), { signal });
   addEventListener('pageshow', () => sync(root), { signal });
   // markup that comes later, and state that the app writes
   const seen = new MutationObserver(records => {
@@ -111,6 +111,7 @@ export function mount(root = document) {
       const at = /** @type {any} */ (r.target.nodeType === 1 ? r.target : r.target.parentElement);
       round(at);
       spoken(at?.closest('output[for]'));
+      for (const node of r.removedNodes) if (node.nodeType === 1) for (const el of within(node, EACH)) if (!el.isConnected) PARTS.get(el.dataset.part)?.gone?.(el);
       for (const node of r.addedNodes) if (node.nodeType === 1) { added.add(node); within(node, 'output[for]').forEach(spoken); }
     }
     // sync goes down: what is in an added element is done with it

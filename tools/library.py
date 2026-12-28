@@ -78,6 +78,7 @@ def write(out, vendor=switchboard.VENDOR):
     finally:
         sys.dont_write_bytecode = keep
     promised(folder, pathlib.Path(out))
+    kept(folder)
     for path in (folder / "js").glob("*.js"):   # what the pages run. try/lib/ and make/ are there to be copied: they keep their comments
         path.write_text(switchboard.uncommented(path.read_text(encoding="utf-8")), encoding="utf-8")
     return folder
@@ -97,6 +98,23 @@ def promised(folder, out):
         if not heads or not feet:
             raise SystemExit(f"{path}: no place for the mark or for the way to /privacy.html (tools/library.py, promised)")
         path.write_text(text, encoding="utf-8")
+
+
+MOVED = {"parts/*.html": {"examples": "the-part", "take-it": "install"}, "which.html": {"native-progress": "progress"}}   # {page: {the anchor of before: the one that has its text now}}
+
+
+def kept(folder):
+    """Row AM-5: an anchor of the pages of 0.3.0 that 0.4.0 calls by another name still leads to its text. It stands before the element of the new one, so it needs no script."""
+    for pages, ways in MOVED.items():
+        for path in folder.glob(pages):
+            text = path.read_text(encoding="utf-8")
+            for old, new in ways.items():
+                if f'id="{old}"' in text:
+                    continue
+                text, n = re.subn(rf'(<[^>]*\sid="{new}"[^>]*>)', rf'<span id="{old}"></span>\1', text, count=1)
+                if not n:
+                    raise SystemExit(f"{path}: no #{new}, to which #{old} leads (tools/library.py, MOVED)")
+            path.write_text(text, encoding="utf-8")
 
 
 ROOT_OF_KIT = ("CHANGELOG.md", "LICENSE", "design", "engines", "package-lock.json", "package.json", "tokens")   # of the toolkit's root; all else in the copy is of its ui/

@@ -1,5 +1,22 @@
 # Portfolio: changelog
 
+## 2026-12-28 · Row AM-5: the pin of armory at 0.4.0 (branch `run/AM-5`)
+
+- AM-5 · 2026-12-28 · 15:42 to 16:07 UTC · 25 min.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: the site takes armory 0.4.0, as row PF-10 did it for 0.3.0.
+- Done: the pin of `tools/vendor/ui/` goes from `29442da` to `dbb97a7`, the commit that the tag `ui-v0.4.0` of armory names; `[library].version` in `site.toml` is 0.4.0. What the pin makes, before this site adds its mark, link and old anchors, is byte for byte the `docs/` of that tag.
+- `/stack/`: the basic parts are 139 kB compressed, not 28: 91 files, not 32. Only the number changed, and its line in the ledger.
+- `/systems/`: 55 new parts are drawn by one look, `rcl`. The board of the pin gives each an empty tile, "Not drawn yet in this look.", in the 14 others, and its script to each page: 217 kB for the first view, and the limit is 150. So the board here has only the parts that every look draws (`drawn_by_all()` in `tools/switchboard.py`); a part comes by itself with the pin in which the last look draws it. All of them are in the documentation.
+- Old addresses: no page is gone. Three anchors were: `#examples` and `#take-it` of the 66 parts, `#native-progress` of `which.html`. They lead to their text again (`MOVED` in `tools/library.py`). `#count` was the empty line of the search that says how many it found, no place in a text; it has no way. 16 files that only the old pages loaded are gone too (`js/part.js`, `looks/*/index.json`).
+- The way "Case" of the look `rcl` leads to `/work/rcl/` now, and not to `/work/brain/`: the pin says so. The words of that look are a little larger.
+- Tests changed, none weaker: the heading "Use it when" may be an `h3`, as the new pages have it; the address of the case of `rcl` is `/work/rcl/`; one new test holds the old anchors, and one the parts of the board.
+- Limits: none changed.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack; home and menu at 390, 1024 and 1440 px, light and dark; the 135 addresses in `llms.txt`; 21 other pages at 390 and 1440 px, light and dark, before and after: 17 the same to the pixel, the 4 of `/systems/` with the new version number, and `rcl` as above.
+- The fresh reviewer found no error, no should-fix and four minor points; all four are repaired.
+- Not checked: a real phone, Firefox, Safari, the zip of the release.
+- The pictures: `docs/plans/am-5/`.
+
 ## 2026-12-27 · Row PV-8: the promise on data and AI, on `/privacy.html` (branch `run/PV-8`)
 
 - PV-8 · 2026-12-27 · 19:33 to 20:15 UTC · 42 min.

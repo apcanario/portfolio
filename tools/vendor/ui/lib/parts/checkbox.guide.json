@@ -7,9 +7,10 @@
   ],
   "not_when": [
     { "say": "it acts at once, with no form to send", "instead": "switch", "why": "a person who ticks a box looks for the button that saves it" },
+    { "say": "it is a setting of which one says that it is on or off, and the form saves it", "instead": "switch-field", "why": "\"Messages, on\" is how a person says it; a tick says that something is true or agreed" },
     { "say": "only one of them can be on", "instead": "radio", "why": "two boxes that turn each other off do what nobody expects of a box" },
     { "say": "a few short values stand beside each other, and each acts at once", "instead": "choice", "why": "a box and its words need a line of their own" },
-    { "say": "there are more than about ten", "instead": "none", "why": "no part has a list where one looks for many and picks them. Put them in groups first" }
+    { "say": "there are more than about ten", "instead": "multiselect", "why": "there some letters find each one, and the number stands at the field" }
   ],
   "app_gives": [
     "a native input in a label, with its words: a tap on the words counts too",
@@ -33,13 +34,13 @@
     "each box is a stop of the keyboard"
   ],
   "limits": [
-    "no public app runs on this part yet: so it is a trial",
+    "no public app runs on this component yet",
     "the leader is off until the script runs: the page cannot say \"some of them\" in its markup",
     "no error of its own: with required the browser shows one, in its own words",
     "one level: a leader does not lead another one",
-    "the looks are not tested from right to left",
+    "the themes are not tested from right to left",
     "no person has tested it with a screen reader"
   ],
-  "related": ["radio", "switch", "choice"],
-  "status": { "state": "trial", "since": "ffec0da", "reviewed": null }
+  "related": ["radio", "switch", "switch-field", "choice", "multiselect", "pick-rows"],
+  "status": { "state": "done", "since": "ffec0da", "reviewed": null }
 }

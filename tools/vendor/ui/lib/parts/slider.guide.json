@@ -10,7 +10,7 @@
     { "say": "a long list of amounts, one to a line, each with its name and its value", "seen": "rdr main.js: DEF, 43 ranges on five tabs (Harmony and Bloom share one), each with a label and an output, at db0bd61" },
     { "say": "one sees or hears the change while the finger moves", "seen": "rstr src/app/App.tsx: the range in ctlRow(), which draws the poster again at each step, at 652497f" },
     { "say": "a person drags over a long range and should feel how far the value went, without a look at it (ticks)", "seen": "esc engine/main.js: bind(), at 070c8f4" },
-    { "say": "the look shows that a finger is on the slider (ticks)", "seen": "esc front/parts.css: .slider.held, at 070c8f4" }
+    { "say": "the theme shows that a finger is on the slider (ticks)", "seen": "esc front/parts.css: .slider.held, at 070c8f4" }
   ],
   "not_when": [
     { "say": "some of them stand side by side and are turned while it sounds", "instead": "dial", "why": "a dial takes a drag from any place on it, and a touch alone changes nothing; a tap on a slider jumps" },
@@ -20,7 +20,7 @@
     { "say": "one finger sets two amounts at the same time", "instead": "touch-pad", "why": "two lines need two drags" },
     { "say": "it shows how loud something is, and nobody sets it", "instead": "meter", "why": "a line with a thumb asks for a finger" },
     { "say": "a person goes one on or one back, and looks at each", "instead": "pager", "why": "a drag passes over ten of them before one sees the first" },
-    { "say": "a person picks a least and a most on one line", "instead": "none", "why": "there is one thumb. Take two sliders with a name each, \"From\" and \"To\"" }
+    { "say": "a person picks a least and a most on one line", "instead": "range-slider", "why": "there is one thumb here, and two sliders with a name each can cross" }
   ],
   "app_gives": [
     "a native range with min, max, step and value",
@@ -47,14 +47,14 @@
     "a value that a key gives ticks as one that a finger gives. A tick is never the only sign: the words say the value"
   ],
   "limits": [
-    "one thumb: no range from this to that",
+    "one thumb: for a range from this to that take range-slider",
     "it lies flat. For one that stands up take dial:fader",
     "a finger that comes down on the track sets a value at once, also when it wanted to scroll the page",
     "data-text knows no plural and no number format: in such a language the app writes the output",
-    "the keys and the fill turn from right to left with the native range; the drawing of the looks is not tested so",
+    "the keys and the fill turn from right to left with the native range; the drawing of the themes is not tested so",
     "ticks: esc alone has them. With two of them under two fingers both lose the mark of the finger when one finger leaves",
     "no person has tested it with a screen reader"
   ],
-  "related": ["dial", "choice", "meter", "pager"],
-  "status": { "state": "stable", "since": "034ebda", "reviewed": null }
+  "related": ["range-slider", "dial", "choice", "meter", "pager"],
+  "status": { "state": "done", "since": "034ebda", "reviewed": null }
 }

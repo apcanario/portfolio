@@ -9,7 +9,8 @@
     { "say": "each answer needs some words before one can pick it", "instead": "radio", "why": "an option has one short line, and it is out of sight until one opens the list" },
     { "say": "a person knows the value and writes it faster than they find it", "instead": "field", "why": "a year of birth is four keys, and a list of a hundred lines" },
     { "say": "a person picks some of them, not one", "instead": "checkbox", "why": "a list where one picks many needs a key that is held, and nobody finds it" },
-    { "say": "a person looks for one of hundreds by its letters", "instead": "none", "why": "no combobox: this list goes to the first letters and does not get shorter" }
+    { "say": "a person looks for one of hundreds by its letters", "instead": "combobox", "why": "this list goes to the first letters and does not get shorter; that one does" },
+    { "say": "a tap does something, and no value stays", "instead": "menu", "why": "a select keeps what one chose and sends it with the form" }
   ],
   "app_gives": [
     "a native select with its options, and a label that is always in sight",
@@ -33,12 +34,12 @@
     "an error is said when it comes, and the list is heard as not valid"
   ],
   "limits": [
-    "no public app runs on this part yet: so it is a trial",
-    "the open list is the browser's: on a phone it is the wheel or the sheet of the phone, and no look reaches it",
+    "no public app runs on this component yet",
+    "the open list is the browser's: on a phone it is the wheel or the sheet of the phone, and no theme reaches it",
     "one line for an option: no picture and no second line",
-    "the looks are not tested from right to left",
+    "the themes are not tested from right to left",
     "no person has tested it with a screen reader"
   ],
-  "related": ["choice", "radio", "field"],
-  "status": { "state": "trial", "since": "ffec0da", "reviewed": null }
+  "related": ["choice", "radio", "field", "combobox"],
+  "status": { "state": "done", "since": "ffec0da", "reviewed": null }
 }

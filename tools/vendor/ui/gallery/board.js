@@ -16,6 +16,58 @@ import './select.js';
 import './checkbox.js';
 import './search.js';
 import './table.js';
+import './popover.js';
+import './tooltip.js';
+import './menu.js';
+import './toolbar.js';
+import './form.js';
+import './combobox.js';
+import './multiselect.js';
+import './top-bar.js';
+import './side-nav.js';
+import './breadcrumbs.js';
+import './many-tabs.js';
+import './pagination.js';
+import './dialog.js';
+import './side-panel.js';
+import './tag.js';
+import './progress.js';
+import './waiting.js';
+import './work-table.js';
+import './act-on-many.js';
+import './pick-rows.js';
+import './table-bar.js';
+import './help-button.js';
+import './split-button.js';
+import './right-click.js';
+import './field-extras.js';
+import './number-field.js';
+import './switch-field.js';
+import './tag-field.js';
+import './date-range.js';
+import './range-slider.js';
+import './edit-in-place.js';
+import './upload.js';
+import './page-head.js';
+import './form-steps.js';
+import './tree.js';
+import './two-panes.js';
+import './small-question.js';
+import './open-rows.js';
+import './own-columns.js';
+import './cells-to-edit.js';
+import './huge-table.js';
+import './list-to-select.js';
+import './move-by-hand.js';
+import './count.js';
+import './person.js';
+import './cut-words.js';
+import './several-notes.js';
+import './grey-forms.js';
+import './message-to-close.js';
+import './app-message.js';
+
+import './history.js';
 import { mount } from './core.js';
 
 const FACES = 600, LATE = 10_000, PAUSE = 300, SLOW = 1000, READ = 8000; // ms: how long a look waits for its faces, a person for a look, what is under the grid for a pause; when a slow look is said, and how long words stay
@@ -116,7 +168,7 @@ const near = name => { if (fronts[name]) load(name).then(() => warm([name]), () 
 // ---- the cells
 // the live elements of each cell, by name, in the order of the bare markup; and what a look put there
 // what a look put there and that stands in nothing else that it put there: with it goes all that is in it
-const outer = (root, places) => [root, ...places].flatMap(at => [...at.children]).filter(el => !el.dataset.el && !el.parentElement?.matches('select, table') && !('own' in el.dataset)); // the options and the rows are the app's, and what says so (data-own): no look stamps them
+const outer = (root, places) => [root, ...places].flatMap(at => [...at.children]).filter(el => !el.dataset.el && !el.parentElement?.matches('select, table') && !['own', 'line', 'field'].some(name => name in el.dataset)); // the options, the rows, a line for a column and a field for a column are the app's, and what says so (data-own): no look stamps them
 export const cellsOf = root => [...root.querySelectorAll('[data-cell]')].map(cell => {
   const live = {};
   for (const el of cell.querySelectorAll('[data-el]')) (live[el.dataset.el] ??= []).push(el);
@@ -134,7 +186,7 @@ export function dress(one, name) {
     const name = place.dataset.el, el = live[name][used[name] = (used[name] ?? -1) + 1];
     el.className = place.className;
     // what is in the top layer is not moved, only its children are: a move that is not atomic would close it
-    if (!el.matches('dialog, [popover], [data-part="toast"]')) move(place.parentNode, el, place);
+    if (!el.matches('dialog, [popover], [data-part="toast"]') || el.matches('[popover] [popover]:not(:popover-open)')) move(place.parentNode, el, place);
     el.append(...place.childNodes);
     place.remove();
   }
@@ -177,7 +229,12 @@ export function wear(root, cells, name, form) {
   if (all) late.clear();
   for (const one of cells) {
     const { cell, part } = one, has = draws(name, part), wait = all && has && far.has(cell.parentElement) && !(focus && cell.contains(focus)) && !cell.querySelector(OPEN);
-    if (all) { cell.parentElement.style.display = has ? '' : 'none'; cell.style.contentVisibility = wait ? 'hidden' : ''; }
+    if (all) {
+      // a part that waits for its drawing in this look (ui/lib/undrawn.json) keeps its tile and says so; what a look leaves out for good stays away
+      const note = cell.parentElement.querySelector('[data-board-undrawn]');
+      cell.parentElement.style.display = has || note ? '' : 'none'; cell.style.contentVisibility = wait ? 'hidden' : '';
+      if (note) { cell.toggleAttribute('data-board-waits', !has); note.style.display = has ? 'none' : ''; }
+    }
     if (wait) late.add(one); else if (has) dress(one, name);
   }
   scripts.set(root, starts(root, name));
@@ -191,7 +248,7 @@ export function atOnce(root) {
   requestAnimationFrame(() => setTimeout(put));
 }
 /** The page does not scroll behind an open sheet of this root. */
-export const lock = root => { for (const sheet of root.querySelectorAll('dialog')) new MutationObserver(() => page.toggleAttribute('data-sheet-open', sheet.open)).observe(sheet, { attributeFilter: ['open'] }); };
+export const lock = root => { for (const sheet of root.querySelectorAll('dialog')) new MutationObserver(() => page.toggleAttribute('data-sheet-open', sheet.matches('dialog:modal'))).observe(sheet, { attributeFilter: ['open'] }); };
 
 // ---- the swap
 const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', picked = {};

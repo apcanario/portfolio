@@ -12,7 +12,7 @@
     {"say": "the places are answers of a form", "instead": "choice", "why": "a ring round a list of answers says that they repeat, and they do not"}
   ],
   "app_gives": [
-    "the clock and the frame: call draw(part) in it, for the part never draws by itself",
+    "the clock and the frame: call draw(part) in it, for the component never draws by itself",
     "where each dot is now, and which dot was struck when",
     "a name for the radar and one for each mark",
     "what a mark does, in the listener of partchange",
@@ -39,5 +39,5 @@
     "where the browser has no container units (Chromium under 105) or no sin() in CSS (under 111) the focus mark is not at its place; a tap still is"
   ],
   "related": ["bloom", "strip", "step-grid", "handpan"],
-  "status": {"state": "trial", "since": "76e91f4", "reviewed": null}
+  "status": {"state": "done", "since": "76e91f4", "reviewed": null}
 }

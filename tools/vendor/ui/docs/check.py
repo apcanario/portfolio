@@ -14,6 +14,12 @@ from pathlib import Path
 from urllib.parse import unquote
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from words import changed, faults as other_words  # noqa: E402
+
+# the sections of a page of a part, in this order. A page can be without some of them
+ORDER = ("The component", "The markup", "Build with AI", "Install", "Why use it", "How to use it", "Get the most out of it", "Keys and access", "What it is made of", "Themes")
+INLINE = {"a", "small", "strong", "em", "mark", "span", "code"}
 VOID = {"area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr", "path", "circle"}
 
 
@@ -23,6 +29,7 @@ class Page(HTMLParser):
     def __init__(self, text: str):
         super().__init__(convert_charrefs=True)
         self.links, self.loads, self.ids, self.words, self.codes, self.controls, self.open = [], [], [], [], [], [], []
+        self.read = ""  # what a person reads or hears: the words and the names of things. A code in a line is "`"
         self.feed(text)
         self.close()
 
@@ -30,6 +37,12 @@ class Page(HTMLParser):
         a = dict(attrs)
         if tag not in VOID:
             self.open.append(tag)
+        if "template" not in self.open:
+            for name in ("aria-label", "title", "alt", "placeholder", "label"):
+                self.read += f"\n{a[name]}\n" if a.get(name) else ""
+            if a.get("name") == "description":
+                self.read += f"\n{a['content']}\n"
+        self.read += "" if tag in INLINE else "\n"
         if "id" in a and "template" not in self.open:
             self.ids.append(a["id"])
         if tag == "a" and "href" in a:
@@ -50,6 +63,7 @@ class Page(HTMLParser):
         if tag in self.open:
             while self.open.pop() != tag:
                 pass
+        self.read += "" if tag in INLINE else "\n"
 
     def handle_data(self, data):
         if self.open and self.open[-1] in ("script", "style"):
@@ -57,6 +71,8 @@ class Page(HTMLParser):
         if "pre" in self.open and "code" in self.open:  # a pre alone is a text of an example, as the one that the copy part copies
             self.codes[-1] += data
         self.words.append(data)
+        if "template" not in self.open and "pre" not in self.open:
+            self.read += "`" if "code" in self.open else data.replace("\n", " ")
 
 
 def flat(text: str) -> str:
@@ -142,6 +158,18 @@ def faults(out: Path, ui: Path = HERE.parent, found: bool = False, taken: dict |
             say(name, "a code with no button to copy it")
         if not re.search(r'<link rel="alternate" type="text/markdown"', text[name]):
             say(name, "does not name its twin")
+        for line in {line for line in page.read.split("\n") for line in other_words(line)}:
+            say(name, f'says "part" or "look" to a reader, and it is a component or a theme: "{line}"')
+        up = "../" * name.count("/")
+        nav = re.search(r'<nav class="side".*?</nav>', text[name], flags=re.S)
+        nav, home = nav[0] if nav else "", re.search(rf'<a class="home"[^>]* href="{re.escape(up)}index\.html"[^>]*>', text[name])
+        if not home or ('aria-current="page"' in home[0]) != (name == "index.html"):
+            say(name, "its name does not lead home, or does not say that this is the home")
+        heads = re.findall(r'<button type="button" data-el="head" aria-expanded="(true|false)"[^>]*>([^<]*)</button>(.*?)</div>', nav, flags=re.S)
+        if [h for _, h, _ in heads] != ["Get started", "Components", "Themes"] or any((is_open == "true") != ('aria-current="page"' in inside) for is_open, _, inside in heads):
+            say(name, "the section of this page is not the one that is open in the menu")
+        if nav.count('aria-current="page"') != (name != "index.html") or name != "index.html" and f'href="{up}{name}" aria-current="page"' not in nav:
+            say(name, "is not marked in the menu")
     for name, t in text.items():
         if name.endswith((".css", ".js")) and not name.startswith("try/") and re.search(r"""(?:@import|url\()\s*["']?(?:https?:)?//|fetch\(\s*["'`]https?:""", t):
             say(name, "asks another host")
@@ -152,14 +180,30 @@ def faults(out: Path, ui: Path = HERE.parent, found: bool = False, taken: dict |
                     say(name, f'"{to}" {why}')
             if re.search(r"\{\{\w+\}\}", prose):  # as build.py fills it; an object in JSX has two braces too
                 say(name, "a place that nobody filled")
+            for line in other_words(re.sub(r"\]\([^)]*\)", "]", prose)):
+                say(name, f'says "part" or "look" to a reader, and it is a component or a theme: "{line}"')
 
     data = json.loads(text.get("parts.json", "{}") or "{}")
     listed = {p["part"]: p for p in data.get("parts", [])}
     search = json.loads(text.get("search.json", "[]"))
     groups = json.loads((ui / "lib" / "groups.json").read_text("utf-8"))
+    far_as = json.loads((ui / "lib" / "states.json").read_text("utf-8"))
+    signs, coming = {s: f'<span class="sign {s}">{one["name"]}</span>' for s, one in far_as["states"].items()}, [c for c in far_as["coming"] if c["part"] not in parts]
+    for s, one in far_as["states"].items():
+        for file, line in (("components.html", f'{signs[s]} {one["means"]}'), ("components.md", f'({one["name"]}) {one["means"]}')):
+            if line not in text.get(file, ""):
+                say(file, f"does not say what {one['name']} means")
+    if data.get("states") != far_as["states"] or data.get("coming") != coming:
+        say("parts.json", "has other states than states.json")
+    for c in coming:
+        word = c["part"].replace("-", " ").capitalize()
+        if f'<strong>{word}</strong> {signs.get(c["state"])}</p>' not in text.get("components.html", "") or c["is"] not in text.get("components.md", ""):
+            say("components.html", f"does not say how far {c['part']} is, which is planned")
     under = lambda t, part, name: any(re.search(rf"^- (?:\*\*)?\[[^\]]+\]\(parts/{part}\.md\)", piece, flags=re.M) for piece in re.split(r"^#+ ", t, flags=re.M) if piece.split("\n", 1)[0] == name)
     if [(g["group"], g["name"]) for g in data.get("groups", [])] != list(groups.items()):
         say("parts.json", "has other groups than groups.json")
+    menus = {name: m[0] if (m := re.search(r'<nav class="side".*?</nav>', text[name], flags=re.S)) else "" for name in ours}
+    groups_in = {name: re.findall(r"<h2>(.*?)</h2>(.*?)(?=<h2>|</div>)", menu, flags=re.S) for name, menu in menus.items()}
     for part, (folder, contract, guide) in parts.items():
         page, twin = f"parts/{part}.html", f"parts/{part}.md"
         if page not in ours or twin not in text:
@@ -168,19 +212,31 @@ def faults(out: Path, ui: Path = HERE.parent, found: bool = False, taken: dict |
         for name, words in ((page, flat(" ".join(ours[page].words))), (twin, flat(re.sub(r"\]\([^)]*\)", "]", text[twin]).replace("\\", "")))):
             for value, of in (({k: v for k, v in contract.items() if k not in ("group", "tile")}, "contract"), (guide, "guide")):
                 for line in lines_of(value) if value else []:
-                    if flat(line) not in words:
+                    if flat(changed(line)) not in words:
                         say(name, f'the line of the {of} is not there: "{line}"')
         if part not in listed or listed[part]["contract"] != contract or listed[part]["guide"] != guide:
             say("parts.json", f"{part} is not what the contract and the guide say")
-        for file in ("index.html", "which.html", "index.md", "which.md", "llms.txt", "SKILL.md"):
+        state = guide["status"].get("state") if guide else "progress"
+        if state not in signs:
+            say(page, f"has no state: `status.state` in {part}.guide.json is {state!r}, and not one of {', '.join(signs)} (ui/lib/states.json)")
+        else:
+            for name, at in [("components.html", rf'parts/{part}\.html">[^<]*</a> SIGN</p>'), (page, r"<h1[^>]*>[^<]*</h1>\s*<p>SIGN</p>"), *((n, rf'parts/{part}\.html"[^>]*>[^<]*</a>SIGN') for n in ours)]:
+                if not re.search(at.replace("SIGN", re.escape(signs[state])), menus[name] if at.endswith("</a>SIGN") else text[name]):
+                    say(name, f"does not say that {part} is {far_as['states'][state]['name']}")
+        above = text[page].split('<main', 1)[1].split('</main>')[0].split('<section id="live"')[0]  # in a live part a heading is of the part
+        for name, order in ((page, re.findall(r"<h2\b[^>]*>(.*?)</h2>", above, flags=re.S)), (twin, re.findall(r"^## (.*)$", re.sub(r"^(`{3,}).*?^\1$", "", text[twin], flags=re.M | re.S), flags=re.M))):
+            if order != [h for h in ORDER if h in order] or not {"Install", "What it is made of", "Themes"} <= set(order):
+                say(name, f"has another order than the other pages: {', '.join(order)}")
+        if '<section id="live"' in text[page] and not text[page].index('id="contract"') < text[page].index('id="looks"') < text[page].index('<section id="live"'):
+            say(page, "the looks do not come last")
+        for file in ("components.html", "which.html", "components.md", "which.md", "llms.txt", "SKILL.md"):
             if f"parts/{part}.{'html' if file.endswith('.html') else 'md'}" not in text.get(file, ""):
                 say(file, f"does not name {part}")
-        for file in ("index.md", "llms.txt", "SKILL.md"):  # in its group, and in no other one
+        for file in ("components.md", "llms.txt", "SKILL.md"):  # in its group, and in no other one
             if (at := [n for n in groups.values() if under(text.get(file, ""), part, n)]) != [groups.get(contract.get("group"))]:
                 say(file, f"has {part} in {', '.join(at) or 'no group'}")
         for name in ours:
-            menu = re.search(r'<nav class="side".*?</nav>', text[name], flags=re.S)
-            if [h for h, piece in re.findall(r"<h2>(.*?)</h2><ul>(.*?)(?=<h2>|</nav>)", menu[0] if menu else "", flags=re.S) if f'parts/{part}.html"' in piece] != [groups.get(contract.get("group"))]:
+            if [h for h, piece in groups_in[name] if f'parts/{part}.html"' in piece] != [groups.get(contract.get("group"))]:
                 say(name, f"its menu has {part} in another group")
         if not any(e["to"] == page and e["group"] == groups.get(contract.get("group")) for e in search if "group" in e):
             say("search.json", f"does not find {part}")
@@ -197,12 +253,12 @@ def faults(out: Path, ui: Path = HERE.parent, found: bool = False, taken: dict |
             if code not in [c.rstrip("\n") for c in ours[page].codes] or code not in text[twin] or code not in [x["code"] for x in listed.get(part, {}).get("examples", [])]:
                 say(page, f"the code of {e['markup']} is another one")
             if (lost := set(re.findall(r"""["'](\./lib/[^"']+)["']""", code)) - have):
-                say(page, f"“Take it” does not bring {', '.join(sorted(lost))}, and {e['markup']} needs it")
+                say(page, f"“Install” does not bring {', '.join(sorted(lost))}, and {e['markup']} needs it")
             box = re.search(rf'<section class="example( bad)?">(?:(?!<section).)*?try/{re.escape(e["markup"])}"', text[page], flags=re.S)
             if not box or bool(box[1]) == e["good"] or f"<strong>{'Good.' if e['good'] else 'Not so.'}" not in box[0]:
                 say(page, f"{e['markup']} is not marked as {'good' if e['good'] else 'bad'}")
         if not all(f'../try/lib/{f}"' in text[page] for f in listed.get(part, {}).get("files", [])):
-            say(page, "“Take it” does not name all files")
+            say(page, "“Install” does not name all files")
         for line in (guide or {}).get("not_when", []):
             to = line["instead"].split(":")[0]
             if to in parts and f'href="../parts/{to}.html' not in text[page]:
@@ -212,9 +268,26 @@ def faults(out: Path, ui: Path = HERE.parent, found: bool = False, taken: dict |
             copy = out / "try" / "lib" / f.relative_to(ui / "lib")
             if not copy.is_file() or copy.read_bytes() != f.read_bytes():
                 say(f"try/lib/{f.relative_to(ui / 'lib').as_posix()}", "is not the file of the library")
+    if (out / "ready").is_dir():  # what an agent copies that has no Python
+        ready = json.loads((out / "ready" / "files.json").read_text("utf-8"))
+        if set(ready["components"]) != set(parts):
+            say("ready/files.json", "has not the components of the library")
+        for look, of in ready["themes"].items():
+            wanted = [*(f"ready/{look}/{f}" for f in of["files"]), *(f"ready/{look}/{f}" for part, one in ready["components"].items() if part not in of["not_drawn"] for f in [*one["look"], *(f"markup/{m}.txt" for m in one["markup"])])]
+            for file in [*wanted, *(f"try/lib/{f}" for one in ready["components"].values() for f in one["lib"])]:
+                if not (out / file).is_file():
+                    say(file, "is not there, and ready/files.json names it")
+            sheet = text.get(f"ready/{look}/look.css", "")
+            if "@import" in sheet:
+                say(f"ready/{look}/look.css", "asks for a file that nobody copies")
+            for file in set(re.findall(r"url\([\"']?((?!data:)[^)\"'#]+)", sheet)) - set(of["files"]):
+                say(f"ready/{look}/look.css", f"needs {file}, and ready/files.json does not name it")
+        for file in ("llms.txt", "SKILL.md"):
+            if missing := [n for n in ready["themes"] if f"`{n}`" not in text.get(file, "")]:
+                say(file, f"does not name the theme {', '.join(missing)}")
     starters = json.loads((ui / "gallery" / "board.json").read_text("utf-8")).get("starters", [])  # what a new look begins from: no switch has it
     for look in [p.parent for folder in ("fronts", "concepts") for p in (ui / folder).glob("*/app.toml") if p.parent.name not in starters]:
-        for file in ("look.css", "page.css", "index.json"):
+        for file in ("look.css", "page.css", "tabs.json"):
             if not (out / "looks" / look.name / file).is_file():
                 say(f"looks/{look.name}/{file}", "is not there")
         if f'data-value="{look.name}"' not in text.get("index.html", "") and f'value="{look.name}"' not in text.get("index.html", ""):

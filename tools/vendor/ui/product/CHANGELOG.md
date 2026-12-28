@@ -2,7 +2,88 @@
 
 What is new for a person who uses the library, the newest version first. The form is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with one group more: **Breaks**, which says what you must do. [VERSIONS.md](VERSIONS.md) says what the numbers mean.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-28
+
+### Added
+
+- **`menu`,** a few actions behind one button: the arrows, a first letter, an item that is off, one with a tick, a line between groups, and one level below. `rcl` draws it; the other looks do not yet.
+- **`popover`,** a small box that hangs on its button while the page stays in use. It finds its place: under, over or beside the button, and never outside the window. `rcl` draws it; the other looks do not yet.
+- **`tooltip`,** a few words about a control, for the mouse and for the keyboard. `rcl` draws it; the other looks do not yet.
+- **`toolbar`,** tools in one row, with one stop of the Tab key. What does not fit goes into a menu at its end, and comes back when there is room. `rcl` draws it; the other looks do not yet.
+- **`form`,** many fields in groups, in one column or two. A wrong form is not sent: a list at the top says what is missing or wrong, has the focus, and each line leads to its field. `rcl` draws it; the other looks do not yet.
+- **`combobox`,** search and pick: letters make a list of some hundred answers shorter, one is picked, and its value goes out with the form. Your app can find the answers itself, also slowly. `rcl` draws it; the other looks do not yet.
+- **`tag`,** a short word about a thing, with a cross when a person can take it away. The focus goes on to the next one. `rcl` draws it; the other looks do not yet.
+- **`multiselect`,** pick many: as `combobox`, but the list stays open and each answer gets a tick. The field says how many, two buttons pick all that is in view or none, and the form has one entry for each value. `rcl` draws it; the other looks do not yet.
+- **`top-bar`,** the head of an app: its name, its pages, a search and some tools in one row that stays. What has no room folds into its own button, and the button says which page is the current one. `rcl` draws it; the other looks do not yet.
+- **`side-nav`,** the main menu at the side of an app: in full, as a rail of pictures, or over the page on a phone. A closed group says that the current page is in it. `rcl` draws it; the other looks do not yet.
+- **`breadcrumbs`,** where a page stands and the way back up, in one line. With no room the steps in the middle fold into one button. `rcl` draws it; the other looks do not yet.
+- **`right-click`,** the menu of a thing at the mouse, with the right button, by key, or under a finger that holds. It is the menu that a button in the thing opens, and your app hears which thing it was. `rcl` draws it; the other looks do not yet.
+- **`field-extras`,** a field with a unit beside what one types, or a button that shows the password. `rcl` draws it; the other looks do not yet.
+- **`number-field`,** a number that a person types, or changes with minus and plus. It stays between its least and its most, and goes with the form like any number input. `rcl` draws it; the other looks do not yet.
+- **`switch-field`,** a setting in a form that is on or off, and is saved with the rest. For one that acts at once there is `switch`. `rcl` draws it; the other looks do not yet.
+- **`tag-field`,** the things that a person picked as tags in the field itself, each with a cross. All of it works by key. `rcl` draws it; the other looks do not yet.
+- **`date-range`,** a first and a last day: two native date fields, and one calendar where two presses pick both. A last day before the first stops the form. The names of the months and days and the first day of the week come from your app. `rcl` draws it; the other looks do not yet.
+- **`range-slider`,** a least and a most on one line. The two thumbs do not cross, each has a name, and both values go with the form. `rcl` draws it; the other looks do not yet.
+- **`edit-in-place`,** a value that a person reads, and changes with one press. Enter, a button and leaving the field save it, and Escape gives the old value back. What was typed stays until your app has written it. `rcl` draws it; the other looks do not yet.
+- **`upload`,** a place where files are picked or dropped, with a row for each one: how far it is, that it is there, or why not. All of it works by key, and a file that failed can be tried again. Your app sends the files, or the form does. `rcl` draws it; the other looks do not yet.
+- **`page-head`,** the top of a page: the way back up, its name, how the thing stands, and what one can do with it. On a phone all actions but the first go behind one button. `rcl` draws it; the other looks do not yet.
+- **`form-steps`,** a long form in steps. It checks a step before the next one comes, keeps each answer when a person goes back, and shows the step again in which something is wrong. Your app hears one submit with all answers. `rcl` draws it; the other looks do not yet.
+- **`small-question`,** a small box beside the button that was pressed: "Delete invoice 1042?". One box serves all things of a list, the focus is on the button that changes nothing, and it says when the work takes time or fails. `rcl` draws it; the other looks do not yet.
+- **`open-rows`,** rows of a table that show more below them. An arrow before the name opens the row, one button opens all, and what is below can come late. A sort takes both along, and it works with ticks and with a menu in the row. `rcl` draws it; the other looks do not yet.
+- **`own-columns`,** a table whose columns a person makes wider, moves or takes away, by drag, by press or by key. Your app hears how the columns stand and can put them back at the next visit. `rcl` draws it; the other looks do not yet.
+- **`cells-to-edit`,** a table in which one types as in a sheet. The arrows go from cell to cell, Enter saves and goes on, Escape gives the old value back. A person types on while your app saves, and what could not be saved stays in its cell. `rcl` draws it; the other looks do not yet.
+- **`huge-table`,** a table for thousands of rows, with no pages. Only the rows that one sees are in the page, and your app draws them. The ticks, the focus and the place stay, the arrows go through all of the list, and a screen reader hears how many rows there are. `rcl` draws it; the other looks do not yet.
+- **`list-to-select`,** a list beside what it is about: one row is chosen, by press or by key. The arrows go past a row and choose nothing, and a letter leads to a name. `rcl` draws it; the other looks do not yet.
+- **`move-by-hand`,** a list that a person puts in order: by dragging a handle, by a press on two buttons, or with the arrows. Each move is said to a screen reader, Escape puts the row back, and your app hears the new order one time. `rcl` draws it; the other looks do not yet.
+- **`person`,** a small picture of a person or a firm, with the name beside it. With no picture, or one that does not load, the letters of the name stand there. Some of them can stand in a row, with a button that opens the list of all. `rcl` draws it; the other looks do not yet.
+- **`message-to-close`,** a message in the page with a cross, and a button that tries again on the spot. When it goes, the focus goes on to the next thing. `rcl` draws it; the other looks do not yet.
+- **`app-message`,** one strip over the whole app: "No network". It comes by itself when the network goes, and says when it is back. One message at a time, the worst one first. `rcl` draws it; the other looks do not yet.
+- **`cut-words`,** a long text that stops after some lines, with a button that shows the rest. The button is there only when something is cut. The name of a file can be cut in the middle, so its end stays. `rcl` draws it; the other looks do not yet.
+- **`several-notes`,** short notes that something is done, one over the other, each with its own Undo. A new one takes the place of none, and one with an Undo stays until a person uses it or closes it. When there are many the older ones fold under a button. F8 goes to them and back. `rcl` draws it; the other looks do not yet.
+- **`grey-forms`,** the shape of what comes, in grey, until the data is there. It has the size of the real thing, so nothing on the page jumps, and it stands only where nothing stood before. `rcl` draws it; the other looks do not yet.
+- **`count`,** how many are new on a button or a link: "99+" to see, the whole number to hear, and nothing at 0. It can be a point with no number. `rcl` draws it; the other looks do not yet.
+- **`tree`,** a list with levels: folders in folders. A person opens a branch and chooses one thing, by finger, by mouse, with the arrows and with the first letters of its name. Your app can bring what is in a branch when it opens. `rcl` draws it; the other looks do not yet.
+- **`two-panes`,** two parts of a page with a bar between them that a person moves, also by key. A press closes the first one and brings it back. On a phone the two stand under each other. `rcl` draws it; the other looks do not yet.
+- **`choice` goes out with a form** when it holds a hidden textarea with a name. This works in all looks. A choice without one sends nothing, as before.
+- Repaired: in a `work-table` that was scrolled, a press on a head no longer moves the rows up.
+- Repaired: a `combobox` in a shadow root no longer throws an error when its form is reset.
+- **`work-table`,** `table` for up to 500 rows that a person works with. It says when the rows are on their way, did not come, or are none. One menu serves all rows, a second column can stay at its side, and one button shows long words whole. `rcl` draws it; the other looks do not yet.
+- **`table-bar`,** what stands over a table: the search, the tools, how many rows there are, and each filter that is on with a cross. One button takes them all away, and your app hears it one time. It has a place for the actions of ticked rows, so nothing moves when they come. `rcl` draws it; the other looks do not yet.
+- **`record-facts`,** all that is known of one customer or one order, in as many columns as have room. What is not there says so in words. `rcl` draws it; the other looks do not yet.
+- **`nothing-here`,** words in the place of a thing that is not there, with one step to do. `rcl` draws it; the other looks do not yet.
+- **`pick-rows`,** `work-table` with ticks: one row, some with Shift, all on the page, or the whole list. What is ticked stays when the rows are sorted or another page comes. `rcl` draws it; the other looks do not yet.
+- **`act-on-many`,** one line that says how many are ticked, also aloud, with what can be done with all of them. It is there with none ticked too, so nothing moves. `rcl` draws it; the other looks do not yet.
+- **`large-number`,** one number that matters, large, with its name and how it changed. More is not always better: your page says which way is bad, and the sign shows it with no colour too. `rcl` draws it; the other looks do not yet.
+- **`history`,** what happened to one thing, in the order of time: who did what, and when. A button brings the earlier ones, and the focus goes to the first that came. `rcl` draws it; the other looks do not yet.
+- **`state`,** how a thing stands in one or two words: open, late, done. Six kinds, each with a sign of its own form, so it is told with no colour. `rcl` draws it; the other looks do not yet.
+- **`help-button`,** a small sign beside a name that opens a few words about it on a click, for a finger too. They stay until a person closes them or goes on. `rcl` draws it; the other looks do not yet.
+- **`split-button`,** one main action, and an arrow beside it with the other ways to do the same thing. While the main action is busy the arrow is off. `rcl` draws it; the other looks do not yet.
+- **`many-tabs`,** `tabs` that are more than the row has room for. The rest is in a menu at the end of the row, and the chosen tab always stands in it. `rcl` draws it; the other looks do not yet.
+- **`pagination`,** the pages of a long list: one on, one back, the numbers, a field for a page that is far, and how many rows a page has. It works when nobody knows how many pages there are. `rcl` draws it; the other looks do not yet.
+- **`dialog`,** a box in the middle that stops the page until a person answers or closes it. Its name and its buttons stay in view while a long text scrolls. As a question (`role="alertdialog"`) it begins at the button that changes nothing, and a click beside it does not answer it. Two can stand over each other. `rcl` draws it; the other looks do not yet.
+- **`side-panel`,** more about one thing beside the page, which stays in use. A list opens it with each of its rows, and where there is no room it lies over the page. `rcl` draws it; the other looks do not yet.
+- **`progress`,** how far a longer job is, with the native bar. A screen reader hears the start and the end, and no step between. `rcl` draws it; the other looks do not yet.
+- **`waiting`,** a sign and a line of words while your app works and nobody knows how long. It shows after a second, and its end is always said. `rcl` draws it; the other looks do not yet.
+- **A dense size, for a mouse:** `data-size="dense"` on the page or on a box, and the controls in it are lower. With no such word nothing changes. `rcl` draws it; the other looks show the size for a finger.
+- **`lib/undrawn.json`** says which look does not draw which part yet. The board, the documentation and the check of a look name it too, and `take.py --look` says it when you take such a part.
+- **An AI builds from one address:** each component has the sentence to copy, with its name.
+
+### Changed
+
+- **The site has a home and one menu:** Get started, Components, Themes, Build with AI and Changelog. On a phone the key at the top opens it, on a wide screen it stands at the side, and the bar at the bottom is gone. The pages say "component" and "theme"; the names in the code (`data-part`, `partchange`, `--look`) and the addresses stay, so you have nothing to do.
+- **How far a part is:** `status.state` in a guide is now `done`, `update` or `progress`, and no longer `trial` or `stable`. If a program of yours reads it, change the words. `lib/states.json` says what each one means, and which parts are planned. The documentation shows it in the menu, in the list and on each page.
+- **The pages of the documentation** begin with the part itself, then say how to install it, why and how to use it, and end with the looks.
+- **`sheet`:** when what opened it is gone and another sheet lies under it, the focus goes into that one. `sheet.js` has a few functions more, for the two new parts. Your markup and your code stay as they are.
+- **The letters of the look `rcl` are larger and stronger:** none under 14 px, and none under 18 px is thin, in the dense size too. If you took this look, take it again and look at your own rules: some parts are a little higher or wider.
+- The check of a look (`front-check.mjs`) opens a look that has rules for `[data-size="dense"]` a second time in that size: there a target has 24 by 24 px or more, as WCAG 2.2 asks. For a finger it is 44 by 44 px, as before.
+
+### Fixed
+
+- **The danger button of `eightbit`** grows with its words. When they took two lines they lay on the inner frame of the button; now 6 px are clear on each side.
+
+### Breaks
+
+- Only if a button with `data-opens` opens a `<dialog>` that has no `data-part`: it does not open any more. Write `data-part="sheet"` on the `<dialog>`.
 
 ## [0.3.0] - 2026-12-26
 

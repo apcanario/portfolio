@@ -7,6 +7,8 @@ import re
 from dataclasses import dataclass, field
 from html import escape
 
+from words import changed
+
 
 @dataclass
 class Code:
@@ -27,6 +29,13 @@ class Link:
 @dataclass
 class Quiet:
     text: object
+
+
+@dataclass
+class Sign:
+    """How far a part is: a shape, a colour and a word (site.css, .sign). kind: the state, a key of ui/lib/states.json."""
+    text: str
+    kind: str
 
 
 @dataclass
@@ -118,8 +127,8 @@ CODE = re.compile(rf"""`([^`]+)`|((?:[a-z][\w-]*)?\[[a-z][\w-]*(?:="[^"]*")?\]|(
 
 
 def said(text: str) -> list:
-    """A line of a guide or a contract, with its code as code."""
-    out, at = [], 0
+    """A line of a guide, a contract or the changelog, with its code as code, and in the words of a reader: a component and a theme (words.py)."""
+    text, out, at = changed(text), [], 0
     for m in CODE.finditer(text):
         out += [text[at:m.start()], Code(m[1] or m[2])]
         at = m.end()
@@ -144,6 +153,8 @@ def inline(text) -> str:
             out += f"<strong>{inline(t.text)}</strong>"
         elif isinstance(t, Quiet):
             out += f"<small>{inline(t.text)}</small>"
+        elif isinstance(t, Sign):
+            out += f'<span class="sign {t.kind}">{t.text}</span>'
         else:
             out += f'<a href="{escape(t.to)}">{inline(t.text)}</a>'
     return out
@@ -221,7 +232,7 @@ def words(text) -> str:
         elif isinstance(t, Strong):
             own = words(t.text)
             out += f"**{own.strip()}**" + " " * (len(own) - len(own.rstrip()))
-        elif isinstance(t, Quiet):
+        elif isinstance(t, (Quiet, Sign)):
             out += f"({words(t.text)})"  # beside the line, on the page smaller
         else:
             out += f"[{words(t.text)}]({twin(t.to)})"

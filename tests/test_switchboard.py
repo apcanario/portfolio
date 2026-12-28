@@ -312,7 +312,7 @@ class Browser(Site):
         page = self.open()
         self.look(page, "rcl")
         self.assertEqual(page.inner_text("#of"), "rcl")
-        self.assertEqual(page.eval_on_selector_all("#ways li:not([hidden]) a", "a => a.map(x => x.getAttribute('href'))"), ["../work/brain/"])
+        self.assertEqual(page.eval_on_selector_all("#ways li:not([hidden]) a", "a => a.map(x => x.getAttribute('href'))"), [f'../work/{self.board.looks["rcl"].app["case"]}/'])
 
     def test_the_mode_the_address_and_the_sheet(self):
         second = self.looks[1]

@@ -8,14 +8,14 @@
   "not_when": [
     { "say": "a person sets it and sees it sound", "instead": "dial:fader", "why": "the fader has a place for this meter beside its track" },
     { "say": "a person sets the value", "instead": "slider", "why": "a meter takes no finger and no key" },
-    { "say": "it shows how far the work is", "instead": "native:progress", "why": "work goes one way, to its end; a meter goes up and falls many times in a second" },
+    { "say": "it shows how far the work is", "instead": "progress", "why": "work goes one way, to its end; a meter goes up and falls many times in a second" },
     { "say": "it is a fact that seldom changes: how full a disk is", "instead": "native:meter", "why": "the element of the browser needs no script, and it is said when a person comes there" },
     { "say": "a person reads the exact number", "instead": "none", "why": "write the number in words: nobody reads a number from a column that moves" },
     { "say": "it is some notes on one scale", "instead": "strip", "why": "a meter has one level, and a strip has a place for each note" },
     { "say": "a person follows a pace: in, hold, out", "instead": "breath-ring", "why": "a meter shows how loud it is and is never said aloud; a ring shows where a breath is, with its word" }
   ],
   "app_gives": [
-    "the number: level(part, value, words), 0 to 1, as often as the sound is measured. The part listens to no sound",
+    "the number: level(part, value, words), 0 to 1, as often as the sound is measured. The component listens to no sound",
     "a value that the ear agrees with: decibels put on 0 to 1, and not the sample itself. From -48 dB to 0 dB is a good start",
     "the words of each number, as it is then: a screen reader gets those of the loudest number of the last second, so a beat is not told as silence",
     "a last level(part, 0) when the sound stops, or the column stays up",
@@ -33,16 +33,16 @@
   "access": [
     "a screen reader finds the level and its words when a person goes there. It is never told of a change: it would never stop",
     "with less motion the column moves five times in a second, and the peak does not fall slowly",
-    "too loud must be said in words too: the part has no state for it"
+    "too loud must be said in words too: the component has no state for it"
   ],
   "limits": [
-    "little use yet: one public app has it, with code of its own. So it is a trial",
     "it stands up: there is no layout for one that lies flat",
+    "little use yet: one public app has it, with code of its own",
     "no scale with numbers, and no mark for \"too loud\"",
     "one column: for left and right take two",
-    "the looks draw it beside a fader. Alone it has the drawing, and the app gives the size",
+    "the themes draw it beside a fader. Alone it has the drawing, and the app gives the size",
     "no person has tested it with a screen reader"
   ],
   "related": ["dial", "slider"],
-  "status": { "state": "trial", "since": "f35c960", "reviewed": null }
+  "status": { "state": "update", "plan": "docs/plans/ar-17/README.md", "since": "f35c960", "reviewed": null }
 }

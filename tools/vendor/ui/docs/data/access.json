@@ -18,6 +18,52 @@
  ],
  "parts": [
   {
+   "part": "act-on-many",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-pick-rows.spec.ts",
+     "test": "by key: one stop for all ticks, the arrows go, Space ticks, Shift takes some, Control+A all, Escape none",
+     "say": "not pressed by a test: ArrowRight; Enter"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-pick-rows.spec.ts",
+     "test": "axe finds nothing: none ticked, some, all of the list, and the menu open; and the line alone",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "alert",
    "kind": "part",
    "cells": {
@@ -47,6 +93,97 @@
      "state": "held",
      "by": "ui/tests/swap-layout.spec.ts",
      "test": "axe finds no fault in any mode, with the sheet, the toast and an error open too"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "app-message",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-app-message.spec.ts",
+     "test": "news can be closed, and the focus goes on into the page",
+     "say": "not pressed by a test: a button of the strip tries again"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-app-message.spec.ts",
+     "test": "axe finds nothing: with each kind, and with nothing to say",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "breadcrumbs",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-breadcrumbs.spec.ts",
+     "test": "by key: the button opens the steps, Tab goes into them, Escape gives the focus back, and a link closes the box"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-breadcrumbs.spec.ts",
+     "test": "axe finds nothing: in the line, folded, and with the box open",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -133,6 +270,56 @@
    }
   },
   {
+   "part": "cells-to-edit",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-cells-to-edit.spec.ts",
+     "test": [
+      "from cell to cell by key: one stop, the arrows to the edges, Home and End, and out again",
+      "type as in a sheet: a digit opens the cell and takes the place of what stood there, Enter saves and goes one down",
+      "Escape gives the old value back and is for the field alone; Delete opens a cell empty and loses nothing"
+     ],
+     "say": "not pressed by a test: Tab in a field goes on to the next cell that one can change, and is open there; from the last one out of the table"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-cells-to-edit.spec.ts",
+     "test": "axe finds nothing: at rest, open, wrong, on its way and after a bad end",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "checkbox",
    "kind": "part",
    "cells": {
@@ -205,6 +392,56 @@
      "state": "held",
      "by": "ui/tests/swap-layout.spec.ts",
      "test": "axe finds no fault in any mode, with the sheet, the toast and an error open too"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "combobox",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-combobox.spec.ts",
+     "test": [
+      "500 answers: letters make the list shorter, one is picked by key alone, and its value goes out with the form",
+      "its roles and names; all answers are there again when it is opened, with the picked one in view",
+      "the whole words of one answer are that answer, with no regard to accents; words of two are none; nothing else is picked by itself"
+     ],
+     "say": "not pressed by a test: ArrowLeft, ArrowRight, End"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-combobox.spec.ts",
+     "test": "axe finds nothing: closed, open, with an answer marked, none found and wrong",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -331,6 +568,98 @@
    }
   },
   {
+   "part": "count",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "not needed",
+     "say": "nobody can press it: it takes no focus"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-count.spec.ts",
+     "test": "axe finds nothing: with numbers, with a point, and at 0",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "cut-words",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-cut-words.spec.ts",
+     "test": [
+      "a link in what is cut takes the focus: all of it is shown",
+      "by key: Enter and Space show all of it and cut it again, and the focus stays on the button"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-cut-words.spec.ts",
+     "test": "axe finds nothing: cut, open, and with nothing to cut",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "danger",
    "kind": "part",
    "cells": {
@@ -362,6 +691,106 @@
      "state": "held",
      "by": "ui/tests/swap-layout.spec.ts",
      "test": "axe finds no fault in any mode, with the sheet, the toast and an error open too"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "date-range",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-date-range.spec.ts",
+     "test": [
+      "one stop for the days: Tab goes from the days out of the box, which closes; the opener says if it is open",
+      "all by key: open, go to the first day, take it, go to the last one, take it; the box closes and the form has both",
+      "in a field Space, F4 and Alt with the arrow open this calendar",
+      "the keys of the days: a day, a week, the ends of the week, a month, a year",
+      "Escape closes it, also after the first of two days: nothing has changed, and it begins anew"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-date-range.spec.ts",
+     "test": "axe finds nothing: closed, open, between the two days, wrong and off",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "dialog",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-dialog.spec.ts",
+     "test": [
+      "the one on top holds the focus, and nothing under it can be pressed; a button closes the top one alone",
+      "two over each other: Escape closes the one on top, and the focus goes back two times"
+     ],
+     "say": "not pressed by a test: Enter"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-dialog.spec.ts",
+     "test": "axe finds nothing in the bare markup: closed, a form, a question, and long words",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -453,6 +882,57 @@
    }
   },
   {
+   "part": "edit-in-place",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-edit-in-place.spec.ts",
+     "test": [
+      "all by key: the words have a name, Enter opens the field with its words picked, Enter saves, and the focus is on the words",
+      "a textarea: Enter is a new line, Ctrl and Enter saves, and the caret begins at the end",
+      "Escape gives the old value back, also from a button of the field and also when what was typed is wrong",
+      "leaving saves, by key and by mouse, and a value that did not change is not sent"
+     ],
+     "say": "not pressed by a test: Meta+Enter"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-edit-in-place.spec.ts",
+     "test": "axe finds nothing: at rest, open, wrong, on its way and failed",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "edit-list",
    "kind": "part",
    "cells": {
@@ -485,6 +965,54 @@
     "wcag": {
      "state": "none",
      "say": "axe does not look at the page of these parts"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "field-extras",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-field-extras.spec.ts",
+     "test": [
+      "a unit is no part of the value and no stop of the keyboard; a press on it goes to the input",
+      "the password is seen and hidden again, by mouse and by key; the caret, the focus and the name stay"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-field-extras.spec.ts",
+     "test": "axe finds nothing: a unit, an error and a password that is seen",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -570,6 +1098,101 @@
    }
   },
   {
+   "part": "form-steps",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-form-steps.spec.ts",
+     "test": [
+      "by key: Tab goes over the steps that are open, the arrows go from step to step and stop at the ends",
+      "Enter in a field does what the button does: it goes on, and a wrong step stays",
+      "at 390 px one button says where one is, and opens the list"
+     ],
+     "say": "not pressed by a test: Enter"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-form-steps.spec.ts",
+     "test": "axe finds nothing: at the first step, wrong, in the middle, folded and with the list open",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "form",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-long-form.spec.ts",
+     "test": "a wrong form sent by key: it is not sent, the focus is on the list of errors, each line leads to its field, and the repaired form goes out"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-long-form.spec.ts",
+     "test": "axe finds nothing, empty and sent wrong",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "gallery",
    "kind": "part",
    "cells": {
@@ -605,6 +1228,46 @@
      "state": "held",
      "by": "ui/tests/lib-shop.spec.ts",
      "test": "axe finds no fault in a look, with a panel open, and in the sheet with all pictures"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "grey-forms",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "not needed",
+     "say": "it takes no focus"
+    },
+    "size": {
+     "state": "not needed",
+     "say": "nobody taps it"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "not needed",
+     "say": "it has no key"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-grey-forms.spec.ts",
+     "test": "axe finds nothing: at work, done and failed",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -653,6 +1316,51 @@
    }
   },
   {
+   "part": "help-button",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-help-button.spec.ts",
+     "test": "by key: Enter and Space open and close it, the focus stays, Tab goes through what is in it and closes it, Escape gives the focus back"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-help-button.spec.ts",
+     "test": "axe finds nothing: closed, and open",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "hidden-controls",
    "kind": "part",
    "cells": {
@@ -685,6 +1393,147 @@
     "wcag": {
      "state": "none",
      "say": "axe does not look at the page of these parts"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "history",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-history.spec.ts",
+     "test": "by key: the button is busy, the next ones come, and the focus is on the first of them",
+     "say": "not pressed by a test: Space"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-history.spec.ts",
+     "test": "axe finds nothing: at rest, on its way and failed",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "huge-table",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-huge-table.spec.ts",
+     "test": [
+      "the Tab key comes in at a row that one sees, and goes back to the one of before",
+      "by key through 10,000 rows: one on, a page on, to the end and back, and the row is always there",
+      "a key on a row that is out of view brings it back first",
+      "the tick in the head and Control+A are for all of the list"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-huge-table.spec.ts",
+     "test": "axe finds nothing: at the top, far down with the focus on a row that is out of view, and with rows on their way",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "large-number",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-large-number.spec.ts",
+     "test": "the name, the number and the trend are heard in one go, and the keyboard stops at the link alone"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-large-number.spec.ts",
+     "test": "axe finds nothing: in a band, alone and as a link",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -732,6 +1581,56 @@
    }
   },
   {
+   "part": "list-to-select",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-list-to-select.spec.ts",
+     "test": [
+      "one stop: at the chosen one, or at the first, and back there",
+      "by key: the arrows, a page, Home and End, and nothing is chosen on the way",
+      "a press, Enter and Space choose, one time each, and not one that is off",
+      "by letter: a name, a word with a space, the same letter again, and no accent"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-list-to-select.spec.ts",
+     "test": "axe finds nothing: with one chosen, with none, and with one that is off",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "long-press",
    "kind": "part",
    "cells": {
@@ -763,6 +1662,475 @@
     "wcag": {
      "state": "none",
      "say": "axe does not look at the page of these parts"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "many-tabs",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-many-tabs.spec.ts",
+     "test": "by key: one stop, an arrow goes to all ten and round, and the one with the focus is always seen",
+     "say": "not pressed by a test: ArrowDown"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-many-tabs.spec.ts",
+     "test": "axe finds nothing: all in the row, some in the menu, and with the menu open; a screen reader counts all ten",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "menu",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-hang.spec.ts",
+     "test": [
+      "menu: opens from the button with the focus on an item, the arrows go round, a letter finds one, Escape gives the focus back; roles and names",
+      "menu: one level below, by key and by mouse, and no more"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-hang.spec.ts",
+     "test": "axe finds nothing, with each box open",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "message-to-close",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-message-to-close.spec.ts",
+     "test": "by key: Enter closes it and the focus goes on, and an Enter that is held closes no second one",
+     "say": "not pressed by a test: the button tries again: busy, a bad end with other words, and a good end"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-message-to-close.spec.ts",
+     "test": "axe finds nothing: with four of them, after a bad end, and with an empty place",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "move-by-hand",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-move-by-hand.spec.ts",
+     "test": [
+      "who goes on puts it down where it is; another row in the hand too",
+      "by key: a handle takes it, the arrows move it, Enter puts it down, and each move is said",
+      "Escape puts it back, by key and in a drag, and the app hears nothing",
+      "Alt with an arrow moves one place at once, a key that is held takes it one time, and other keys do nothing"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-move-by-hand.spec.ts",
+     "test": "axe finds nothing: at rest, with a row in the hand, and after it",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "multiselect",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-multiselect.spec.ts",
+     "test": [
+      "500 answers: some are picked by key alone, the list stays open, and all values go out with the form",
+      "its roles and names: the number is read with the field, the names stand beside it, and the first picked one is in view",
+      "the buttons: all that one sees, and none; by key, in the way of the Tab key, and the list stays open"
+     ],
+     "say": "not pressed by a test: ArrowLeft, ArrowRight, End"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-multiselect.spec.ts",
+     "test": "axe finds nothing: closed, open, with one marked and one picked, none found and wrong",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "nothing-here",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "not needed",
+     "say": "it has no key of its own: its step is a native button or a link"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-work-table.spec.ts",
+     "test": "axe finds nothing: with rows, on their way, failed, with none, with the menu open; and nothing here alone",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "number-field",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-number-field.spec.ts",
+     "test": [
+      "one stop of the keyboard for each field, and the two buttons have names",
+      "by key: the arrows go one press, the page keys ten, to the end and no further; Home and End move the caret",
+      "Enter sends the form with the number, and a wrong one is stopped"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-number-field.spec.ts",
+     "test": "axe finds nothing: at rest, at an end, wrong and off",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "open-rows",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-open-rows.spec.ts",
+     "test": "by key: one stop for all arrows, Enter and Space open and close, the arrow keys go from row to row, and Tab goes into what is open"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-open-rows.spec.ts",
+     "test": "axe finds nothing: closed, open, on its way and after a bad end",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "own-columns",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-own-columns.spec.ts",
+     "test": "all by key: Tab goes through one line, the arrows go from line to line, and a column that moves keeps the focus",
+     "say": "not pressed by a test: a drag in a dialog: Escape is for the drag, and not for the dialog"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-own-columns.spec.ts",
+     "test": "axe finds nothing: closed, open, with one away and one wider; at 390 px nothing goes over the edge",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "page-head",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-page-head.spec.ts",
+     "test": "by key: Tab goes from action to action, the button opens the others, Escape gives the focus back"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-page-head.spec.ts",
+     "test": "axe finds nothing: in the line, folded, and with the box open",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -804,6 +2172,229 @@
      "state": "held",
      "by": "ui/tests/swap-layout.spec.ts",
      "test": "axe finds no fault in any mode, with the sheet, the toast and an error open too"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "pagination",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-pagination.spec.ts",
+     "test": [
+      "by key: Tab goes through all of it, and a step at its end is reached and heard as off",
+      "a press on a number, on a step, and the field: the app hears the page, and the focus goes with its number"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-pagination.spec.ts",
+     "test": "axe finds nothing: 1 page, 400, no known end, and narrow",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "person",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "not needed",
+     "say": "nobody can press it: the link round it takes the focus"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-person.spec.ts",
+     "test": "axe finds nothing: with a picture, with letters, with nobody, and in a group",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "pick-rows",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-pick-rows.spec.ts",
+     "test": "by key: one stop for all ticks, the arrows go, Space ticks, Shift takes some, Control+A all, Escape none"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-pick-rows.spec.ts",
+     "test": "axe finds nothing: none ticked, some, all of the list, and the menu open; and the line alone",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "popover",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-hang.spec.ts",
+     "test": "popover: the button opens it and says so, it has a name, the page stays in use",
+     "say": "not pressed by a test: Space"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-hang.spec.ts",
+     "test": "axe finds nothing, with each box open",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "progress",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "not needed",
+     "say": "it takes no focus"
+    },
+    "size": {
+     "state": "not needed",
+     "say": "nobody taps it"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "not needed",
+     "say": "it has no key"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-waiting.spec.ts",
+     "test": "axe finds nothing, in each state of both parts",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -892,6 +2483,51 @@
    }
   },
   {
+   "part": "range-slider",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-range-slider.spec.ts",
+     "test": "by key: two stops, a thumb goes up to the other one and no further, and the app never hears that they crossed"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-range-slider.spec.ts",
+     "test": "axe finds nothing: at rest, on one place and off",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "reader",
    "kind": "part",
    "cells": {
@@ -923,6 +2559,99 @@
      "state": "held",
      "by": "ui/tests/lib-learn.spec.ts",
      "test": "axe finds no fault in any look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "record-facts",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "not needed",
+     "say": "it has no key of its own: its action is a native button or a link"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-table-bar.spec.ts",
+     "test": "axe finds nothing: the bar with filters, with none, with the actions in its place; and the facts, which a screen reader has as names with values",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "right-click",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-right-click.spec.ts",
+     "test": [
+      "by key: Shift and F10, or the key for a menu, on what has the focus in a thing; the focus goes back to there",
+      "a right click opens the menu of that thing at the mouse, and it is the one that its button opens"
+     ],
+     "say": "not pressed by a test: native: a press on the button is what the test does"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-right-click.spec.ts",
+     "test": "axe finds nothing: at rest, and with the menu open at the mouse",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -1048,6 +2777,54 @@
    }
   },
   {
+   "part": "several-notes",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-several-notes.spec.ts",
+     "test": [
+      "by key: F8 goes to the newest and back; Enter takes one back, and the focus is on the next one, then where it was",
+      "Escape goes back and closes nothing; another key, or none"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-several-notes.spec.ts",
+     "test": "axe finds nothing: with no note, with some, folded and all open",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "sheet",
    "kind": "part",
    "cells": {
@@ -1081,6 +2858,103 @@
      "state": "held",
      "by": "ui/tests/swap-layout.spec.ts",
      "test": "axe finds no fault in any mode, with the sheet, the toast and an error open too"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "side-nav",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-side-nav.spec.ts",
+     "test": [
+      "by key: Tab goes through all rows, Enter and Space open a group, the box in the rail has its links after its head, Escape gives the focus back",
+      "over the page: Escape, the button, a click beside it, a link and a focus that goes on close it, and the focus goes back"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-side-nav.spec.ts",
+     "test": "axe finds nothing: in full, as a rail with a box, a tooltip, and over the page; the library changes nothing of the bare markup in full",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "side-panel",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-side-panel.spec.ts",
+     "test": [
+      "the page stays in use: nothing of it is covered, it scrolls, a press and a letter reach it, and Escape there is its own",
+      "a dialog over it: Escape closes the one on top, and the focus goes back two times, beside the page and over it"
+     ],
+     "say": "not pressed by a test: Enter"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-side-panel.spec.ts",
+     "test": "axe finds nothing in the bare markup: closed, beside the page, and over it",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -1128,6 +3002,188 @@
    }
   },
   {
+   "part": "small-question",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-small-question.spec.ts",
+     "test": [
+      "all by key: it opens with the focus on the one that changes nothing, Tab goes to the other one, Enter answers, and the focus is back",
+      "Escape is a no and is for this box alone, Tab goes out of it and closes it, and so does a click beside it"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-small-question.spec.ts",
+     "test": "axe finds nothing: open, on its way and after a bad end",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "split-button",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-split-button.spec.ts",
+     "test": "by key: two stops; Enter on the main one does it and opens nothing; the arrow opens the menu, a way is chosen, Escape and Tab close it"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-split-button.spec.ts",
+     "test": "axe finds nothing: closed, open, and busy",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "state",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "not needed",
+     "say": "nobody can press it: it takes no focus"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-state.spec.ts",
+     "test": "axe finds nothing: the six kinds, in a table and beside a title",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "switch-field",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-switch-field.spec.ts",
+     "test": "by key: Tab goes to each, Space turns it, Enter sends the form and turns nothing"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-switch-field.spec.ts",
+     "test": "axe finds nothing: on, off, wrong and disabled",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "switch",
    "kind": "part",
    "cells": {
@@ -1160,6 +3216,52 @@
      "state": "held",
      "by": "ui/tests/swap-layout.spec.ts",
      "test": "axe finds no fault in any mode, with the sheet, the toast and an error open too"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "table-bar",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-table-bar.spec.ts",
+     "test": "by key: the search, the tools as one stop, each filter, all of them; one filter after the other goes, and the last one gives the focus to the count",
+     "say": "not pressed by a test: Space; Backspace"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-table-bar.spec.ts",
+     "test": "axe finds nothing: the bar with filters, with none, with the actions in its place; and the facts, which a screen reader has as names with values",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -1239,6 +3341,102 @@
      "state": "held",
      "by": "ui/tests/swap-layout.spec.ts",
      "test": "axe finds no fault in any mode, with the sheet, the toast and an error open too"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "tag-field",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-tag-field.spec.ts",
+     "test": [
+      "all by key: type, pick, Backspace takes the last one away, and each value goes out with the form",
+      "all by key: the tags are one stop, the arrows walk over them and into the input, and the focus goes on when one is gone",
+      "Delete in the empty input takes nothing: all tags would go at once"
+     ],
+     "say": "not pressed by a test: Backspace with words in the input is of the words; one that is held stops when they are gone; with Ctrl it is of the browser; Space; ArrowDown"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-tag-field.spec.ts",
+     "test": "axe finds nothing: with tags, with none, with the list open and wrong",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "tag",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-tag.spec.ts",
+     "test": "a tag goes by key; the focus is on the next one, then on the one before, and at the end on the set; one with words only is no stop",
+     "say": "not pressed by a test: Backspace takes it away too; a key that is held takes one and not all; a key with Ctrl is of the browser"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-tag.spec.ts",
+     "test": "axe finds nothing",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",
@@ -1409,6 +3607,327 @@
    }
   },
   {
+   "part": "toolbar",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-toolbar.spec.ts",
+     "test": [
+      "one stop of the Tab key; the arrows go round, Home and End; a tool that is off is found; back in it is the tool of the last time",
+      "what does not fit goes into the menu, is used there by key alone, and comes back when there is room"
+     ],
+     "say": "not pressed by a test: Space; ArrowUp"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-toolbar.spec.ts",
+     "test": "axe finds nothing, with the menu closed and open",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "tooltip",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "not needed",
+     "say": "it takes no focus"
+    },
+    "size": {
+     "state": "not needed",
+     "say": "nobody taps it"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-hang.spec.ts",
+     "test": "tooltip: after a rest of the mouse, at once with the focus"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-hang.spec.ts",
+     "test": "axe finds nothing, with each box open",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "top-bar",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-top-bar.spec.ts",
+     "test": [
+      "the first stop is the link to the content: the focus goes there, and not under the bar",
+      "by key: a box opens, Escape closes it and gives the focus back; a search has the focus when it opens; a link closes the box"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-top-bar.spec.ts",
+     "test": "axe finds nothing: in the row, folded, and with each box open; it is the banner of the page",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "tree",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-tree.spec.ts",
+     "test": [
+      "one stop: Tab comes in at the chosen one and leaves from anywhere; the next time it is at the chosen one again",
+      "by key: the arrows go up and down, into a branch and out of it, Home and End to the ends, and nothing is chosen on the way",
+      "Enter and Space choose one, a press on the line too; a press on the arrow opens; the app hears each one time",
+      "by letter: the next one in view that begins with it, round to the top; letters that come soon are one word; an accent does not count"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-tree.spec.ts",
+     "test": "axe finds nothing: at rest, with all open, and on its way",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "two-panes",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-two-panes.spec.ts",
+     "test": [
+      "by key: the arrows move the bar, Home and End to the least sizes and no further, Enter closes and brings back",
+      "one under the other: the arrows up and down move it, those to the side do nothing"
+     ]
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-two-panes.spec.ts",
+     "test": "axe finds nothing: beside each other, closed, and under each other",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "upload",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "held",
+     "by": "ui/tests/lib-upload.spec.ts",
+     "test": "all by key: pick files, one fails, try it again, take one away, and the focus goes on"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-upload.spec.ts",
+     "test": "axe finds nothing: empty, wrong, with files in each state",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "waiting",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "not needed",
+     "say": "it takes no focus"
+    },
+    "size": {
+     "state": "not needed",
+     "say": "nobody taps it"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "not needed",
+     "say": "it has no key"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-waiting.spec.ts",
+     "test": "axe finds nothing, in each state of both parts",
+     "say": "on the bare part, with no look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
    "part": "wide",
    "kind": "part",
    "cells": {
@@ -1439,6 +3958,52 @@
      "state": "held",
      "by": "ui/tests/lib-learn.spec.ts",
      "test": "axe finds no fault in any look"
+    },
+    "person": {
+     "state": "none",
+     "say": "not tested"
+    }
+   }
+  },
+  {
+   "part": "work-table",
+   "kind": "part",
+   "cells": {
+    "contrast": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "contrast",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "focus": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "focus",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "size": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "hit size",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "motion": {
+     "state": "partly",
+     "by": "ui/front-check.mjs",
+     "test": "motion",
+     "say": "only in the looks that draw it: ui/lib/undrawn.json has the others"
+    },
+    "keys": {
+     "state": "partly",
+     "by": "ui/tests/lib-work-table.spec.ts",
+     "test": "by key: the buttons of the rows are one stop, the arrows go from row to row, and Enter opens the menu",
+     "say": "not pressed by a test: Space"
+    },
+    "wcag": {
+     "state": "partly",
+     "by": "ui/tests/lib-work-table.spec.ts",
+     "test": "axe finds nothing: with rows, on their way, failed, with none, with the menu open; and nothing here alone",
+     "say": "on the bare part, with no look"
     },
     "person": {
      "state": "none",

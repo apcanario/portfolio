@@ -194,7 +194,17 @@ class Public(unittest.TestCase):
         parts = [p.name.removesuffix(".guide.json") for p in lib.rglob("*.guide.json")]
         self.assertGreater(len(parts), 0)
         for name in parts:
-            self.assertIn("Use it when</h2>", (self.folder / "parts" / f"{name}.html").read_text(encoding="utf-8"), name)
+            self.assertRegex((self.folder / "parts" / f"{name}.html").read_text(encoding="utf-8"), r"<h[23][^>]*>Use it when</h[23]>", name)
+
+    def test_an_anchor_of_before_leads_to_its_text(self):
+        for pages, ways in library.MOVED.items():
+            found = list(self.folder.glob(pages))
+            self.assertTrue(found, pages)
+            for path in found:
+                text = path.read_text(encoding="utf-8")
+                for old, new in ways.items():
+                    self.assertEqual(text.count(f'id="{old}"'), 1, f"{path.name} #{old}")
+                    self.assertRegex(text, rf'<span id="{old}"></span><[^>]*\sid="{new}"', path.name)
 
     @unittest.skipUnless(CHROME, "no Chromium, or BROWSER_TESTS is not 1")
     def test_an_example_that_keeps_a_theme_leaves_the_theme_of_the_site(self):

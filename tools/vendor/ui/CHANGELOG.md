@@ -1,5 +1,370 @@
 # Changelog
 
+## 2026-12-28 — AM-4: armory 0.4.0 (no version of this repo)
+AM-4 · 2026-12-28 · 13:46 to 15:08 UTC · 82 min (63 min of them a wait: for the checks, and for the merge of AM-2)
+- **`ui/product/VERSION` is 0.4.0,** and what stood under "Unreleased" in `ui/product/CHANGELOG.md` has that number and its day. `VERSIONS.md` asks for no change: its number is filled in when the folder is built.
+- **One thing breaks for a user of 0.3.0,** and the changelog has it under "Breaks": `data-opens` opened each `<dialog>`, and now only one with `data-part`. The contract and the page Install always asked for `data-part="sheet"`. A fresh review found it, and it was tried in Chromium with both versions. All else was looked at beside the tag `ui-v0.3.0` of armory: `node ui/breaking.mjs` names no contract. All 66 parts of 0.3.0, taken in each of the 15 looks and then updated: no file went, no markup is another one, no colour name went, and 13 looks have the same style sheet byte for byte; `eightbit` and `rcl` are drawn in another way, and the changelog says so. No function that a file gave out went. Two looks of 0.3.0 pass the new check of a look. Of the 40 test files of the parts in 0.3.0, 35 are as they were (`ui/tests/lib-*.spec.ts`).
+- **The text of the release:** `docs/plans/ds-5/release-0.4.0.md`, each sentence out of the changelog.
+
+## 2026-12-28 — AM-2: an AI builds from the address (no version)
+AM-2 · 2026-12-28 · 11:00 to 14:01 UTC · 1 h 36 min, and 36 min parked (and 49 min of wait for Pedro's words, 12:56 to 13:45)
+- **The sentence on each component:** "Build with AI" stands before "Install", with the line to copy and the name of the component in it.
+- **`llms.txt` and `SKILL.md` begin with what to do,** in seven steps: choose, a theme, take, the page, the box, the events, try it. They stand one time, in `ui/docs/pages/steps.md`. The themes come with their colours and their typeface, and with the components that they do not draw.
+- **With no Python:** `ready/` has each theme to take as `take.py` would give it, in one style sheet with the layouts in it. The markup is there as `.txt`, for what fetches a page for an agent often gives it only the words of an HTML file. `ready/files.json` says which files go with which component.
+- **The proof:** three fresh agents with the sentence and a wish built a settings page that works, three of three, by touch and by key; so did one with no Python and no Git. What they stumbled over is repaired in the files, and three new ones built it again, three of three. A review found that the steps were too few for an instrument; with that repaired, three new ones and one with a handpan built again, four of four. `docs/plans/am-2/README.md`.
+- **Install** no longer says that a theme does not come by hand. A page of a component said "Python 3.11" where `take.py` needs 3.9.
+- **The copy key of the sentence** had a second line under it; the rule that should take it away was too weak.
+- **Pedro's words are in,** approved on 28 December: the line in the public changelog, the way to a theme by hand in Install, and the six instruments with one step more in Your first component. The public pages no longer say that there is no table for thousands of rows, for `huge-table` is there.
+
+## 2026-12-28 — AR-18.29: several notes, and grey forms (no version)
+AR-18.29 · 2026-12-28 · 11:43 to 12:44 UTC · 1 h 1 min
+- **`several-notes`:** short notes over the page, the newest on top, each with its own Undo. One with an Undo has no time that runs out: it stays until a person uses it or closes it. The fourth one folds the oldest under a button, and that button opens all of them. While the mouse, a finger or the focus is there, none goes and none folds. F8 goes to them and back, Escape goes back and closes nothing, and a double click closes one alone.
+- **`grey-forms`:** the shape of what comes, in grey and in its own place. When the data is there nothing on the page moves. It stands only where nothing stood before, so nobody loses the row that they read. With less motion all of it stands still.
+- **`toast`** does what it did. Its guide sends to `several-notes` where a second note can come, and it is "Done" now. What lets a finger go through a note that slides in is one function for both.
+- **The front check** knows both: the newest note is told from the others with no colour, all notes that are open stay in the screen and over the foot of the page, and each grey form is seen.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/notes-grey.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.28: message to close, and app message (no version)
+AR-18.28 · 2026-12-28 · 11:43 to 12:24 UTC · 41 min
+- **`message-to-close`:** a message in the page, near the thing it is about. It is heard when it comes, and it goes when a person closes it or when a second try works. After a try in vain other words stand in its place. Closed by key, the focus goes on to the next thing. The empty place takes no room.
+- **`app-message`:** one strip over the whole app. One message at a time, the worst one first. "No network" comes by itself after a second, and "The network is back" stays for six. It pushes the page down, stays at the top, and writes its height into `--app-message`.
+- **`top-bar`** stays under the strip when there is one. With none nothing changes.
+- **`message.js`:** what the two share. No component of its own.
+- **`alert`** is "done": what its page still promised, a way to close it and a place over the app, are these two.
+- **The front check** knows both components. The strip is looked at in each of its four kinds. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/messages.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.27: person, and cut words (no version)
+AR-18.27 · 2026-12-28 · 11:00 to 11:40 UTC · 40 min
+- **`person`:** a small picture of a person or a firm. With no picture, with one that does not load, and until it is there, one sees the letters of the name in the same square. A face can stand alone, large, or for nobody yet; a row of them ends in a button for the list of all.
+- **`cut-words`:** a text that is cut after 1 to 6 lines, and a button that shows all of it. It is there only when something is cut, in this width and this face. The name of a file can keep its end. A link in the cut piece opens it, and on paper all of it stands.
+- **The core** hears that a picture came or did not come (`load` and `error`, on the way down), and that its address changed (`src`).
+- **The front check** knows both parts. Words that are cut on purpose are asked when they are open; a cut text must have as many lines as were asked for, and a button that one sees.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/people-notes.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.26: move by hand, and count (no version)
+AR-18.26 · 2026-12-28 · 10:00 to 10:39 UTC · 39 min
+- **`move-by-hand`:** a list whose order a person makes. A handle to drag, by mouse and by finger; one press on it and two buttons in the row do the same; by key Enter takes the row, the arrows, Home and End move it, Enter puts it down and Escape puts it back. Alt with an arrow moves it one place at once. Each move is said. The app hears the new order one time, and a write that fails puts the row back.
+- **`count`:** how many are new, on a button, a link or a picture. One sees 99+ and hears 128; at 0 there is nothing. It can be a point with no number, or a quiet number.
+- **`plural.js`:** the words of the app for a number, out of `act-on-many` and shared with `count`. `act-on-many` does what it did.
+- **The front check** knows both parts: the row in the hand and the quiet count are told with no colour, and the point is seen. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/order-count.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.24: huge table, and list to select (no version)
+AR-18.24 · 2026-12-28 · 09:18 to 10:05 UTC · 47 min
+- **`huge-table`:** thousands of rows in one `work-table`, with no pages. The app draws the rows that one sees, and the library asks for them, keeps the room of the others and goes through all of them by key. The row with the focus stays in the page, and a screen reader gets the number of the list and of each row.
+- **`list-to-select`:** a list beside what it is about, in which one row is chosen, by press or by key. The arrows choose nothing.
+- **`pick-rows` in a huge table:** the tick in the head and Control+A are for the whole list, and with Shift the app says which rows lie between two. In a table of its own nothing changes.
+- **Repaired in `work-table`:** a head that got the focus moved the rows up by half a box when the table was scrolled.
+- **`letters.js`:** the first letters that lead to a name, out of `tree` and shared with `list-to-select`. `tree` does what it did.
+- **The front check** knows both parts. For the longer words of other languages it makes the longest word that the app names longer too, and a name in a huge table may then be cut at half of the box, as its contract says. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/huge-list.html`. How long it takes: `docs/plans/ar-18/measure-24.mjs`. No version, no tag.
+
+## 2026-12-28 — AM-1: the site of armory has a home and one menu (no version)
+AM-1 · 2026-12-28 · 08:16 to 10:05 UTC · 1 h 49 min
+- **A home** in place of the gallery: what armory is, that it is free and that it grows, three keys, the handpan to touch in each theme, and the line that a person gives to an AI, with its copy key. The name leads there from each page.
+- **One menu:** Get started, Components, Themes, Build with AI, Changelog, Search and GitHub, with sections that open and close. It is `side-nav` in a `top-bar`, the library's own. At the side from 1000 px (on "Make your kit" from 1280), behind the key at the top on a phone; the bar at the bottom is gone. The section of the page is open, the page is marked, and its headings stand under it. It works with no script too.
+- **"Component" and "theme"** for a reader, on each page, in its twin and in `llms.txt`. In the code a part stays a part. `ui/docs/words.py` knows the difference; `ui/docs/check.py` is red for the old words. The guides are written with the new ones.
+- **New pages:** all components, your first component (with a button), use in a framework, themes, Build with AI. The long page Install gave three of its sections to them.
+- **No old address is dead:** what moved has its old name, and the page goes on to the new place. `ui/docs/data/addresses.json` has the old ones, and a test asks for each.
+- **The weight:** a page of words loads 27 kB before a scroll, one of a standard component 88 kB as GitHub counts it (89 before), the home 199 (212 before). The search comes with its script when a person opens it, a page has the script of its own component, and the style sheet of the live components lost the layouts that no page shows. No limit changed. No version, no tag.
+- **What is true:** the home says "Many of them come in 15 themes", for 45 of the 111 components are drawn in one. Foundations and the backlog no longer say that there is no tree and no date picker, and the backlog no longer says so of a menu with levels: `tree`, `date-range` and `menu` are there.
+
+## 2026-12-28 — AR-18.23: own columns, and cells to edit (no version)
+AR-18.23 · 2026-12-28 · 07:54 to 09:26 UTC · 1 h 32 min
+- **`own-columns`:** a person makes a column of `work-table` wider or narrower, moves it, or takes it away. One box has a line for each column, by press and by key; a bar at the end of a head does the width by drag. The app hears all columns as they stand and can put them back at the next visit.
+- **`cells-to-edit`:** one types in the cells of `work-table` as in a sheet. The arrows go from cell to cell, a letter or Enter opens the field in its place, Enter saves and goes down, Escape gives the old value back. A person types on while a value is on its way; what could not be saved stays in its cell and says so.
+- **The front check** knows both parts. No limit changed.
+- **The documentation:** a page of a part carried the layouts of all parts of a desktop app, though it shows none of them live. They are out: 79 kB and not 90. The limit of the test stays under 90.
+- **The guides** of `table` and `work-table` send a person who writes in the cells to `cells-to-edit`.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/cells-columns.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.25: large number, and history (no version)
+AR-18.25 · 2026-12-28 · 07:19 to 08:28 UTC · 1 h 9 min
+- **`large-number`:** one number that matters, large, with its name and how it changed against what. The app says if the way it goes is bad, for more late invoices are up and not good. A number that is on its way, or that is not there, says so in words. One that leads to its list is a link, all of it.
+- **Some beside each other:** the names, the numbers and the trends of a line stand at one height each, also when one of them needs two lines.
+- **`history`:** who did what, and when, with a heading for each day. What went wrong and what still goes on have marks of their own form. "Show earlier" is busy until the app has the next ones; then the focus is on the first that came. When they do not come, a line says so and the button works again.
+- **The front check** looks at the signs of both parts as at those of `state`. No limit changed.
+- **The guide of `thread`** leads to `history` when the hour matters.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/numbers-history.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.22: a small question, and rows that open (no version)
+AR-18.22 · 2026-12-28 · 06:38 to 08:20 UTC · 1 h 42 min
+- **`small-question`:** a small box that asks "Delete invoice 1042?" beside the button that was pressed. One box serves all things of a list. The focus is on the button that changes nothing, and a held key answers nothing. Work that takes time is said in the box, and so is a bad end. When the thing is gone the focus goes to the next one.
+- **`open-rows`:** a row of `work-table` shows more below it. An arrow before the name opens it, one button opens all, and what is below can come late or be loaded again. All arrows are one stop of the keyboard.
+- **`table`:** a sort takes what is below a row along. **`work-table`:** a wait, a menu or a button that stands below a row is no longer taken for that of the table. **`pick-rows`:** from the arrow the Tab key goes to the tick of the same row, and a part below a row can have a value of its own. An app with no such rows sees no change.
+- **All boxes that hang** (`hang.js`): the focus goes back one time. The browser tells late that a box has closed, and a person who had let go meanwhile was called back.
+- **With no script** all rows are open.
+- **The front check** knows both parts, also while something is on its way and after a bad end. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/ask-open.html`. No version, no tag.
+
+## 2026-12-28 — TK-31: a page that stood still in a test (no version)
+TK-31 · 2026-12-28 · 04:38 to 07:59 UTC · 2 h 39 min, and 42 min parked
+- **No part changed.** In two runs on GitHub a page of the board stopped, in the test that opens the toast and the sheet. It could not be made to hang: 0 of 374 runs of the whole test with `modal()` and 0 of 373 with the sheet from before it, 627 of the 747 in the Chromium of GitHub.
+- **The cause is not known.** In one of the two it was not the opening of the sheet: the press never reached it.
+- **`ui/tests/stands-still.ts`:** when a test of `swap-layout.spec.ts` is red, the log says what stood still: the script of the page, its pictures, or the whole browser. It changes no result and no limit.
+
+## 2026-12-28 — PV-12: a new product begins with its page about privacy (no version)
+PV-12 · 2026-12-28 · 03:55 to 07:29 UTC · 41 min, and 2 h 53 min parked
+- **The template:** a new page, app or site has the page about privacy with the approved words, a link to it, and `<meta name="tdm-reservation" content="1">` in the head of each published page, also of an old address that leads on. An engine has no page.
+- **Red when one is missing:** a changed sentence, the link, the mark, and each place that says `TO FILL IN` (the date, the contact, and in a page or an app what it keeps on the phone). So a new product is red until a person has given these.
+- **Before it is published** a person checks that each sentence is true there: accounts, analytics, crash reports, what a server sees. `template/README.md` (point 9), the last words of `copier copy`, and `README.md` and `docs/NEXT.md` of the product say so.
+- **An update** brings no page to an older product and does not make its check red. In an older site the old addresses that lead on get the mark.
+- **The licence** of the toolkit does not change. No version, no tag.
+
+## 2026-12-28 — AM-3: the page of a part, and how far each part is (no version)
+AM-3 · 2026-12-28 · 01:45 to 07:24 UTC · 2 h 36 min, and 3 h 3 min parked
+- **One order for each page of the site:** the part with no look, Install, Why use it, How to use it, Get the most out of it, Keys and access, What it is made of, and last the Looks. `part_page()` in `ui/docs/build.py` makes it from the contract and the guide, so a new part gets it with no work, and `ui/docs/check.py` is red for another order.
+- **One state for each part,** in place of "stable" and "trial": done, needs an update, in progress, not done yet. Each has a shape, a colour and a word, the same in the menu, in the list and on the page. The field is `status.state` of the guide; the names and what each one means are in `ui/lib/states.json`. `ui/test_states.py` is red for a part with no state, for a part that is "done" while a look does not draw it, and for an update that no file has planned (`status.plan`).
+- **The parts that are planned** stand in the list too, 15 of them from AR-17, with no page. One leaves the list when its contract comes.
+- **105 guides:** the new state, and "so it is a trial" is out of the limits. Where a change is planned or a fault is known, the first limit says it; four parts got the line about Safari before 17.4 that the backlog had already.
+- **The weight:** a page of a standard part loads 83 kB before a scroll; it was 86. No limit changed. No version, no tag.
+
+## 2026-12-28 — AR-18.21: tree, and two panes (no version)
+AR-18.21 · 2026-12-28 · 05:19 to 06:49 UTC · 1 h 30 min
+- **`tree`:** a list with levels. A person opens a branch and chooses one thing. All of it is one stop of the keyboard: the arrows go up, down, into a branch and out of it, Home and End to the ends, and the first letters of a name lead to it. The arrows choose nothing. An app can bring what is in a branch when it opens.
+- **A closed branch** that holds the chosen thing says so, and a branch that closes round the focus takes it.
+- **`two-panes`:** a bar between two parts of a page goes by finger, by mouse and by key, never past the least size of each part. Enter or a press closes the first part and brings it back with the size that it had. Where the two have no room they stand under each other, and there is no bar.
+- **With no script** all branches are open, and both parts are there.
+- **The front check** knows both parts: a line of a tree, its arrow, and the bar are targets now. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/tree-panes.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.20: head of a page, and form in steps (no version)
+AR-18.20 · 2026-12-28 · 04:38 to 06:17 UTC · 1 h 39 min
+- **`page-head`:** the way back up, the name of the page as its h1, the part `state` beside it, one line under it, and the actions. Where the actions have no room beside each other, all but the first go behind one button. Each action stands in the page one time, so the app has one listener. An app that changes its pages itself brings the focus to the name.
+- **`form-steps`:** round the part `form`. It shows one step at a time, and a line over it says which ones are done, where one is and what is to come. To go on, the answers of the step must be right; to go back asks nothing and loses nothing. The app hears one `submit`, after the last step, with all answers.
+- **A wrong answer in an earlier step** brings that step, with the list of errors, also when the server said no after the last one. A line of the list leads into its field in each step.
+- **On a phone** one button says "Step 2 of 4: Delivery" and opens the list. With no script all fields and the button that sends are there.
+- **`form`:** a field of a step that is still to come is not asked. A form with no steps is as before.
+- **`room.js`:** one element that stands in the page where there is room, and in a box behind its button where there is none. It is no part; both parts use it.
+- **The front check** knows both parts. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/order-steps.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.19: edit in place, and upload (no version)
+AR-18.19 · 2026-12-28 · 03:55 to 05:25 UTC · 53 min, and 37 min waited for the checks
+- **`edit-in-place`:** a value stands in the page as words, and a press makes a field of it, round the part `field`. Enter, the save button and leaving the field save. Escape gives the old value back, with the focus on it, and what is round it hears no Escape: a dialog stays open.
+- **A write that takes time or fails:** the listener gives its promise in `e.detail.until`, as with `edit-list`. The field stays open and read only until the app has the value. When the write fails, what was typed is still there, and a line says so.
+- **`upload`:** a native file input over the place where files are dropped, so by key, by voice and by finger it is the browser's own. Files that come later are added, a wrong type and a file that is too large do not get in, and each file has a row with the part `progress` in it. One that failed can be tried again in its place.
+- **The files go with the form,** without those that were refused or failed. An app that sends them itself calls `went()`, `arrived()` and `failed()`.
+- **A file that is dropped beside the place** is not opened by the browser, which would take the page away.
+- **`said.js`:** a row that gets another file is a new thing for a screen reader, so its first line comes a moment later and is heard.
+- **The front check** knows both parts. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/edit-files.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.18: from, to, and a slider with two ends (no version)
+AR-18.18 · 2026-12-28 · 03:13 to 04:39 UTC · 47 min, and 39 min parked
+- **`date-range`:** a first and a last day, each a native date input in a `field`, and one calendar at a button beside them. Two presses pick both, in any order, and then the box closes. All of it works by key: a day, a week, the ends of the week, a month, a year, as in the date picker of the W3C. Escape leaves the fields as they were, also after the first of the two days.
+- **The words of the calendar and the first day of the week are of the app:** twelve months, seven heads in the order of the week, and how a day is read aloud. The library has no name of a month in it.
+- **A last day before the first is not valid,** so no form goes out with it. The error of the last field says it, and goes when either of the two is put right. An error that the app wrote there stays.
+- **`range-slider`:** two native ranges on one track. The thumb that moves stops at the other one, and the app never hears that they crossed. Each has a name ("Price from") and the words of its value. A finger takes the nearer thumb; when both are on one place, the first move says which one goes. A touch that becomes a scroll of the page changes nothing.
+- **`calendar.js`:** the days of a month and their keys, in a file of its own that is no part, for the row AR-18.17 to take over.
+- **The front check** knows both parts. A finger at the right end of a slider is asked for a higher sum of its values: with one thumb that is the same question. No limit changed.
+- **The documentation is lighter:** its scripts carried the layouts of the parts of a desktop app, which no page of it shows live. The page of `tabs` went from 90 to 87 kB; its limit of 90 stayed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/from-to.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.16: choice in a form, and tags in a field (no version)
+AR-18.16 · 2026-12-28 · 02:40 to 04:33 UTC · 1 h 53 min
+- **`choice`:** what is chosen goes out with a form, when the part has a hidden textarea with a name (`data-el="value"`). One of many is one entry, some of many are one entry each, and none is no entry: as with native radios and checkboxes, which the test holds beside it. A reset brings the first state back, and a fieldset that is off takes it out. With no textarea nothing changes. It has no new drawing, so it holds in all looks.
+- **`tag-field`:** round the input of a `multiselect`, with a tag for each answer that is picked. Backspace in the empty input takes the last one away, the arrows walk over the tags, and all of them are one stop of the Tab key. After one is gone the focus is on the next one, and a screen reader hears which one it was.
+- **The list of a field with tags** is as wide as the whole field, and goes along when the tags take one more line.
+- **Repaired beside it:** a `combobox` in a shadow root threw an error when its form was reset, and kept its open question; a `multiselect` outside its form (`form="..."`) is reset with it.
+- **The front check** knows the part, and that two of its lines are for the ear alone. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/choice-tags.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.15: number, and switch in a form (no version)
+AR-18.15 · 2026-12-28 · 02:02 to 04:24 UTC · 1 h 6 min, and 1 h 16 min parked
+- **`number-field`:** a number that a person types, or changes with a minus and a plus. The arrows go one press, Page Up and Page Down ten. A button that has nowhere to go is off. One press can go further than the smallest step (`data-by`).
+- **`switch-field`:** a setting in a form that is on or off, and is saved with the rest. `switch` stays the one that acts at once.
+- **The values of both go with the form as those of the browser's own fields do,** for they are such fields: a native number input, and a native checkbox with the role switch. A reset, a fieldset that is off and `required` work with no code of ours.
+- **A wheel over a number that has the focus** scrolls the page. In Chromium it changed the number, and nobody saw it.
+- **The part `form`** takes the error of a switch away too, when the app took its rule away.
+- **Repaired beside it, for each field with an error:** one that stands outside its form (`form="..."`) loses its error when that form is reset, and a reset that the app stops keeps it.
+- **The front check** knows both parts. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/number-switch.html`. No version, no tag.
+
+## 2026-12-28 — TK-30: a test of a finger in the trail reader was red now and then (no version)
+TK-30 · 2026-12-28 · 01:36 to 06:08 UTC · 26 min, and 4 h 6 min parked
+- **The cause:** "a finger on the text" in `ui/tests/lib-trail.spec.ts` brought the text to its end by script. A script stops at a whole pixel, and the end of this text is 0.23 px further. Chromium then gives all of the next stroke to that rest, and the page does not move.
+- **Why only now and then:** mostly the text still rolled after the first stroke, and that carried it over the rest. When a slow machine sent the strokes late, nothing rolled.
+- **The test** comes to the end with a finger now, as a person does, and each stroke rests before the finger goes up, so nothing rolls by chance. It also asks that the stroke which comes to the end leaves the page where it is. No limit changed, and no part.
+- **A find in the part, not repaired:** after Back to a page that was left at its end, the first stroke is lost in the same way. It stands in `ui/product/BACKLOG.md`.
+
+## 2026-12-28 — AR-18.14: right click, and a field with extras (no version)
+AR-18.14 · 2026-12-28 · 01:15 to 04:09 UTC · 68 min, and 1 h 46 min parked
+- **`right-click`:** the menu that a button in a line opens comes at the mouse too: with the right button, with Shift+F10 or the key for a menu, and with a finger that holds. It is the same menu, and the app hears which thing it was for. Round a `work-table` it needs one word on each row. The browser keeps its own menu on a link, in a field, on marked words and with Shift.
+- **`field-extras`:** a unit before or after what one types (€, kg), and a button that shows the password. A password that is seen is hidden again before its form is sent.
+- **`menu`:** one menu can serve many buttons: it has the name of the button that opens it, and that button alone says that it is open. With one button nothing changes.
+- **The code that finds the place of a box (`hang.js`)** closes a menu at the mouse when the thing under it scrolls out of its box. When the app draws the buttons again, an open box stays with the one of the same id or value, and closes when there is none.
+- **The front check** knows both parts. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/right-field.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.13: help button, and split button (no version)
+AR-18.13 · 2026-12-28 · 00:53 to 04:02 UTC · 49 min, and 2 h 20 min parked
+- **`help-button`:** a small sign beside a name that opens a few words about it on a click. They stay until a person closes them or goes on, so a finger has them too. At a field it stands at the end of the line.
+- **`split-button`:** one main action, and an arrow with the other ways to do the same thing. The menu hangs on both buttons. While the main action is busy the arrow is off.
+- **The code that finds the place of a box (`hang.js`)** knows a split button as one thing, and hears `data-from="end"`: the box ends where its button ends. A box with no such word stands where it stood.
+- **The front check** knows both parts. No limit changed. On the board the group "Actions" has a sixth tile, so at 1920 px its first row is full: the test asks for 6 there, and asked for 5.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/help-split.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.12: state (no version)
+AR-18.12 · 2026-12-28 · 00:52 to 01:05 UTC · 12 min, and 1 h 32 min parked
+- **`state`:** how a thing stands, in one or two words with a sign: open, late, done. Six kinds, written as `data-kind`: none, `info`, `work`, `success`, `warning`, `fault`. It has no code and takes no focus.
+- **Told with no colour:** each kind has a sign with a form of its own, and the words say it too. The red is for a fault alone.
+- **The front check** knows the part: each kind has a sign, at 3:1, and no two signs have one form when the colour is out of the picture; in a narrow column no word breaks into letters. No limit changed.
+- **The guide of `tag`** no longer names "Draft" as a tag: that is a state, and it says so.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/state.html`. No version, no tag.
+
+## 2026-12-27 — AR-18.11: a bar over a table, and the facts of a record (no version)
+AR-18.11 · 2026-12-27 · 23:29 to 01:55 UTC · 40 min, and 106 min parked
+- **`table-bar`:** the search, the tools, how many rows there are, and each filter that is on with a cross. "Take all away" tells the app one time and not once for each filter. When the last filter goes, the focus is at the number of rows. It filters nothing.
+- **The place for the ticked rows:** `instead`, in the bar and empty. The part `act-on-many` of AR-18.10 can stand in it, over the search and the tools, and the table does not move.
+- **`record-facts`:** names with their values, in as many columns as have room, four at most, or with the names at the side. It has no code, only a layout.
+- **The documentation** can say how an app takes a part that has a layout and no code.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/table-facts.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.10: rows to tick, and one line to act on many (no version)
+AR-18.10 · 2026-12-27 · 23:27 to 01:52 UTC (28 December) · 1 h 24 min, and 1 h 1 min parked
+- **`pick-rows`:** a frame round `work-table`. A person ticks one row, some with Shift, all on this page, or all of the list. What is ticked is a list of values in a hidden field, so a sort, a filter and another page keep it.
+- **`act-on-many`:** one line that is there with nothing ticked too, so nothing moves. It says how many are ticked, also aloud, and has the tools for all of them; what has no room is in its menu. The app gives the words, one form for each plural of its language.
+- **`work-table`** has room for the ticks before the names, and both stay at their side. From the tick of a row Tab goes to the button of the same row. With no ticks it is as before.
+- **Two planted faults of AR-18.9** (`docs/plans/ar-18/faults-9.mjs`, 10 and 16) name the new text of the lines that they change.
+- **The front check** knows both parts: the line has one height, with none ticked and with 1,234. Of words that end in three dots it measures the words, and not the room after the dots. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/pick-rows.html`. No version, no tag.
+
+## 2026-12-27 — AR-18.7: dialog, and a panel beside the page (no version)
+AR-18.7 · 2026-12-27 · 22:23 to 23:33 UTC · 70 min
+- **`dialog`:** a box in the middle. Its name and its buttons stay in view, and what is between them scrolls. As a question it begins at the button that changes nothing. Two over each other: Escape closes the one on top, and the focus goes back two times.
+- **`side-panel`:** beside the page, which gets narrower and stays in use. Each row of a list opens it, and the focus goes back to that row. Where there is no room it lies over the page and holds the focus.
+- **`sheet`:** its code is now for all three (`modal()` in `sheet.js`). New for it: when its opener is gone and another sheet lies under it, the focus goes there.
+- **Other than the plan of AR-17:** it wanted both as states of `sheet`. The reasons are in `docs/plans/ar-18/README.md`, under AR-18.7.
+- **The front check** knows both parts. What lies over the page as a native dialog is no longer read as cut by the tile round it. No limit changed. In the search of the documentation "dialog" and "modal" now lead to `dialog` and no longer to `sheet`.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/dialog-panel.html`. No version, no tag.
+
+## 2026-12-28 — TK-29: a test of two tints was over its time on a slow runner (no version)
+TK-29 · 2026-12-27 · 23:54 to 00:54 UTC (28 December) · 18 min, and 42 min parked
+- **The cause:** "two tints of one look" in `ui/tests/front-check-outside.spec.ts` made the whole check of 21 parts in each of two looks, and read 37 parts of the starter beside them. On GitHub that took from 57 s to more than its 120 s, with the runner.
+- **The new parts were not the cause yet:** the starter does not draw the parts of AR-18, so the test had the same 21 parts before them and after, and the same times. It would have grown with the first of them that the starter draws.
+- **The test** has four parts now, `card`, `disclosure`, `pager` and `row`, in the two tints and in the look they are tints of. It asks more than before: each tint is named a tint of that look, and each pair of the three was compared, in these four parts and no other. On GitHub it took 13.9 s on a slow runner and 9.6 s on a faster one. Its limit went from 120 to 60 s.
+- **Each part of the starter itself is looked at** in the tests "the starter: each ..." in the same file, light and dark. A new short test asks that each drawing in its folder is in one of them, one time.
+- **Other tests that grow with the parts** are named in `docs/NEXT.md`. None was changed. No version, no tag.
+
+## 2026-12-27 — AR-18.9: nothing here, and a table for work (no version)
+AR-18.9 · 2026-12-27 · 22:23 to 00:30 UTC · 86 min, and 41 min parked
+- **`work-table`:** a frame round the part `table`, for 500 rows of 20 columns. It says that the rows are on their way, that they did not come, or that there are none. One menu for all rows, and the arrows go from row to row. A second column and the buttons of the rows stay at their side. Long words are cut, and one button shows them whole. `table` did not change.
+- **`nothing-here`:** words in the place of a thing that is not there, and the one step that a person can do. It has no code.
+- **The limit stands in the contract,** 500 rows of 20 columns: a sort takes 0.2 to 0.3 s here, and 0.8 to 1.6 s on a processor that is 4 times slower. To measure: `docs/plans/ar-18/measure-9.mjs`.
+- **Other than the plan of AR-17:** it wanted these states in `table`, in all looks. The reasons are in `docs/plans/ar-18/README.md`, under AR-18.9.
+- **The front check** knows both parts, and asks of the work table that nothing shows through what stays. No limit changed. In the search of the documentation "data grid" now leads to `work-table`.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/work-table.html`. No version, no tag.
+
+## 2026-12-27 — AR-18.6: many tabs, and the pages of a list (no version)
+AR-18.6 · 2026-12-27 · 21:37 to 00:09 UTC (28 December) · 1 h 22 min, and 1 h 10 min parked
+- **`many-tabs`:** a frame round the part `tabs`. What has no room is in a menu at the end of the row; the chosen tab, and the one with the focus, always stand in the row. An arrow goes to each tab, and a screen reader counts all of them. `tabs` did not change.
+- **`pagination`:** one on, one back, the numbers with a first and a last one, a field for a page that is far, and how many rows a page has. 1 page, 7, 400, and a list whose end nobody knows. Seven places, or five on a phone; the steps stand before them and never move.
+- **Other than the plan of AR-17:** it wanted the menu in `tabs`. The reasons are in `docs/plans/ar-18/README.md`, under AR-18.6.
+- **The front check** knows both parts, and looks at them in a wide place too. No limit changed. In the search of the documentation the word "pagination" now leads to `pagination` and no longer to `pager`.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/tabs-pages.html`. No version, no tag.
+
+## 2026-12-27 — TK-27: the change of look on a slow runner is judged (no version)
+TK-27 · 2026-12-27 · 23:04 to 23:39 UTC · 35 min
+- **The cause:** the tests "CPU 6x" of `ui/tests/swap.spec.ts` measure the runner and correct their times by it, 1.5 times at the most. Beyond 1.5 they were red with "runner too slow to judge" before they looked at the times. In the red run of pull request 117 the runner was 1.4 to 1.7 times slower than normal, and each time was under the limit with a correction of 1.5 alone.
+- **Now** the correction stops at 1.5 and the limit is asked of what comes out. A time that is under the limit so is under it with a larger correction too, so nothing passes that the full correction would call slow. Over the limit on such a runner is red as before, and the sentence says that nobody can tell which of the two it is.
+- **No limit changed:** 200 ms, 1.5 times, 52 ms for the normal runner, 3 second looks. The two searches at CPU 6x did it this way already.
+- **`swap.spec.ts:318`** (reduced motion) has another cause, in pull request 118 and not in the machine: see `docs/NEXT.md`.
+
+## 2026-12-27 — AR-20: letters of rcl that one can read (no version)
+AR-20 · 2026-12-27 · 19:24 to 20:49 UTC · 85 min
+- **The type of the look rcl is larger and stronger,** at its source, the tokens: `--t-mono` 12.5 to 14 px, `--t-text` 15 to 16 px, `--t-row` 16 to 17 px. New are `--w-text` (400), the weight of all letters under 18 px, which were 300, and `--t-read` (16 px), for running text, which does not get smaller in the dense size.
+- **Dense:** text 13 to 14 px, rows of a list 14 to 15 px, the small words 12.5 to 14 px. A row still has 28 px.
+- **About 50 sizes that stood in the CSS** of the parts take a token now. Letters of 18 px and more keep their thin weight.
+- **Room:** in tiles under 200 px the tabs and the rows stand closer; two fields in a tile of 230 px, the folded pages in a window of 340 px and the dense table too. The words in the breath ring stand in two short lines, clear of the ring. No limit of a check changed. The bar of `progress` stands on whole pixels, whatever is said under it.
+- **Tests:** `ui/tests/board-rcl.spec.ts` reads each text of each part, light and dark, for a finger and dense, at 390 and 1440 px; `ui/test_rcl.py` reads the files. In `ui/tests/front-check.spec.ts` a planted page in the top bar is 28 px high and not 30, for its point covered too little of the larger letters to be found; and the button of the folded steps is found without its mark in the dense size too.
+- **The template** of a new product carries the new letters (`template/carry.py`).
+- **`design/md/styles.py`** takes the size of a `font:` that has its weight from a token too, and not the weight. The other `DESIGN.md` files stay as they were.
+- **The picture:** `docs/plans/ar-20/phone.jpg` and `wide.jpg`. No version, no tag.
+
+## 2026-12-27 — TK-28: a test of the menu at the side was red now and then (no version)
+TK-28 · 2026-12-27 · 21:25 to 22:20 UTC · 55 min
+- **The cause:** the box of a group is open at once, and gets its place in the frame after it, before the browser draws. The test asked between the two when that frame was late, and found the box where the browser puts it with no place: 1024 where 1000 is the limit. It could be red from left to right too (0 where 24 is the limit).
+- **A person does not see it:** in Chromium, with a mouse and with a key, the first picture had the box in its place, 160 times of 160, half of them on a CPU six times slower. So no part changed, and no limit.
+- **A second cause in the same test,** found on GitHub: over the page the menu is seen at once, and the focus goes into it when the browser tells of it (`toggle`), a task of its own. On a CPU six times slower that was one or two pictures later in 21 of 50 openings. The end is always right, so the test waits for that event, here and in the test of Escape.
+- **The test** waits for that frame. A new one reads the first picture that the browser draws, by mouse and by key, in both directions. Two planted faults, a place that comes late and one that comes one picture late, are found (`docs/plans/ar-18/faults-5.mjs`, 62 and 63).
+
+## 2026-12-27 — AR-18.5: the menu at the side, and breadcrumbs (no version)
+AR-18.5 · 2026-12-27 · 18:07 to 19:07 UTC · 60 min
+- **`side-nav`, the main menu at the side:** in full, folded to a rail of pictures, or over the page where the window is narrow; one element in all three. In the rail a group opens as a box beside it, and the words of a row are its tooltip. A closed group says that it holds the current page. The app hears the change and keeps the rail.
+- **`breadcrumbs`, the way back up:** one line that never becomes two. With no room the steps in the middle fold into one button; then the last step is cut first.
+- **Other than the plan of AR-17:** it wanted the rail as a third state of `drawer`. It is a part of its own; the reasons are in `docs/plans/ar-18/README.md`.
+- **The front check** knows both parts, and looks at the menu four times: in full, as a rail, with the box of a group, over the page. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/side-crumbs.html`. No version, no tag.
+
+## 2026-12-27 — AR-18.8: progress bar, and waiting (no version)
+AR-18.8 · 2026-12-27 · 17:53 to 18:37 UTC · 44 min
+- **`progress`:** how far a longer job is, on the native element, with a known or an unknown amount, done and stopped. The app writes one word, `data-is`, and how far it is. A screen reader hears the start and the end, and no step between.
+- **`waiting`:** a sign and a line of words while nobody knows how long it takes, in one line or in the place of what comes. It shows after a second; a shorter wait shows nothing, and its end is said all the same. What loads has `aria-busy`.
+- **`ui/lib/said.js`** is what the two share: one live region with a line for each state. **`core.js`** looks at `data-is` too, and tells a part that it is out of the page (`gone`).
+- **The front check** looks at both ends of the two parts, and that the bar at work, with no known end and stopped are three pictures with no colour. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/waiting.html`. No version, no tag.
+
+## 2026-12-27 — AR-18.4: pick many, and the bar at the top (no version)
+AR-18.4 · 2026-12-27 · 17:04 to 17:50 UTC · 46 min
+- **`multiselect`, pick many:** letters make a list of up to about 500 answers shorter, and each one that is picked gets a tick while the list stays open. The field says how many and which. One button picks all that is in view, one picks none. The form has one entry for each value. A slow app, none found and nothing picked work as in `combobox`.
+- **`top-bar`, the head of an app:** name, pages, search, tools and account in one row that stays. What has no room folds into its button, the search first and then the pages; the button says which page is the current one. The first stop of the keyboard is a link to the content.
+- **`ui/lib/pick-list.js`** is new and no part: what `combobox` and `multiselect` do in the same way. `combobox` does what it did, and its list, when it scrolls, is no stop of the Tab key any more. **`hang.js`** also serves a box that is an element of a part.
+- **The front check** knows both parts, and looks at the bar folded and in 760 px. No limit changed. Two things are read in another way: the link to the content is hidden by the library until it has the focus, and with words 40 % longer the name of the page at the folded button may be cut with three dots, as its contract says.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/many-bar.html`. No version, no tag.
+
+## 2026-12-27 — AR-18.3: tag, and search and pick (no version)
+AR-18.3 · 2026-12-27 · 15:46 to 16:29 UTC · 43 min
+- **`combobox`, search and pick:** letters make a list of up to about 500 answers shorter, one is picked by key or mouse, and its value goes out with the form. Words that are no answer are an error, and stay. With `data-asks` the app finds the answers: it is asked when a person rests, the list says that it looks, and an old question is aborted.
+- **`tag`:** a short word about a thing, with a cross when a person can take it away. The focus goes to the next cross, and at the end to the set.
+- **`ui/lib/core.js`** looks at `aria-busy` too. **`hang.js`** tells a box how wide its button is (`--hang-at`). **`form.js`** knows the new field.
+- **The front check** knows answers of a list as targets, and looks at the two lines under it: waiting, and none found. It read the words of an open popover as cut by what stands round it in the markup; a popover lies over the page, so they are read whole now. No limit changed.
+- **The documentation:** no script of the site has a part of a desktop app in it: no page shows one live.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/tag-pick.html`. No version, no tag.
+
+## 2026-12-27 — AR-18.2: toolbar and long form (no version)
+AR-18.2 · 2026-12-27 · 13:21 to 15:11 UTC · 110 min
+- **`toolbar`:** tools in one row with one stop of the Tab key, the arrows, Home and End. What does not fit goes into the part `menu` at its end and comes back when there is room; the focus stays in the row.
+- **`form`:** fields in groups, one column or two, words for what need not be filled in. A wrong form is not sent: the focus goes to a list of errors at the top, and each line leads to its field. `look(form)` does it in code, after a server said no.
+- **`ui/lib/core.js`** hears `submit` on the way down, before the app. No part before this one listened to it.
+- **The front check** looks at a form a second time after it was sent wrong. Its pictures can be higher than the screen for such a part; the limits of its rules are the same.
+- **The documentation:** the script of a page of words has no part of a desktop app in it (22 kB with gzip, 30 is the limit).
+- **A test that lost a race in WebKit:** `ui/tests/board-form.spec.ts`, "the button that empties the search", waits for the picture before its click. One frame came after 4 s there, measured in WebKitGTK on `main` too; the click has 3 s, as before.
+- **The template of an app** has `toolbar.css` and `form.css` beside the two scripts.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/tools-form.html`. No version, no tag.
+
+## 2026-12-27 — AR-19: three small faults of the library, two of the demo pictures (no version)
+AR-19 · 2026-12-27 · 12:34 to 12:48 UTC · 13 min
+- **eightbit, the danger button:** 10 px over and under its words, as at their sides. With two lines they lay on the inner frame; the button grows now.
+- **rcl:** `case` in `ui/fronts/rcl/app.toml` is `rcl`, and was `brain`. Nothing in this repo reads it; the portfolio does, with its next pin.
+- **The token sheet:** `--sx-margin` on the page that holds it is its margin, left and right. With no such property the margin is the one of before.
+- **The demo of AR-18.1:** on a phone the search field has the whole line (a fault of the demo page, not of the library). `phone.jpg` shows each piece whole, and `pictures.mjs` stops when something is cut. The other pictures are new too, with the same margin at each side.
+
+## 2026-12-27 — AR-18.1: the base of the parts of a desktop app (no version)
+AR-18.1 · 2026-12-27 · 09:27 to 11:45 UTC · 2 h 18 min, in two sessions
+- **Three new parts:** `menu`, `popover`, `tooltip`, each with contract, guide, examples and tests. Native `popover`; `ui/lib/hang.js` is the one piece of code that finds the place, for these and for each later box. The keys come from the pages of the W3C, read on this day.
+- **The dense size:** `data-size="dense"`, a new optional state of 22 parts. `hit size` of the front check asks 24 by 24 px there (WCAG 2.2, 2.5.8), and 44 by 44 px everywhere else, as before.
+- **"Not drawn yet" in one place,** `ui/lib/undrawn.json`: the front check, `ui/test_undrawn.py`, the board, the documentation and `take.py` read it. It begins with these three parts and the dense size in the 14 other looks and the starter, and only gets shorter.
+- **A check got stronger:** a look of this repo that lacks a part beside the board was passed over in silence. Now it is a fault, or a line of the list. The dense size is measured in the four tiles of the board that hold a field or a button too.
+- **The look:** rcl alone, `desk.css` and three files of markup. To press: `docs/plans/ar-18/desk.html`.
+- **A test that lost a race:** `ui/tests/lib-facets.spec.ts`, "a tap right after a word", holds the clock of the page between the word and the tap; on a slow machine the tap came after the 120 ms of the part. It now also finds a wait that is shorter than 100 ms. The late count of the app is a test of its own, with the real clock.
+- No version, no tag, and nothing in the public "Not planned". The proposed words: `docs/plans/ar-18/README.md`.
+
+## 2026-12-27 — GR-17: the nightly template gives the parts the history (no version)
+GR-17 · 2026-12-27 · 09:20 to 09:30 UTC · 10 min
+- **`workflows/full-nightly.yml`:** the checkout of the repo in the job `parts` has `fetch-depth: 0`. With the shallow one, a proof that builds an older version of the app (`git archive <commit>`) stopped at `fatal: not a tree object`. The jobs `plan` and `unit` stay shallow.
+- **A repo with a copy:** `drift.py` calls it "not the toolkit's" until the repo takes the new one (`template/tasks.py nightly` of a toolkit with this line, not of an older pin) or gives its reason in `[on_purpose]` `nightly`.
+
+## 2026-12-27 — AR-17: what other design systems have and this library lacks (no version)
+AR-17 · 2026-12-27 · 06:05 to 06:20 UTC · 15 min
+- **Documents only,** in `docs/plans/ar-17/`: a table of 101 things from Carbon, Material 3, Fluent 2, Atlassian, Ant Design and React Spectrum beside our 66 parts, each claim with its page; the 13 slices for the next row; a short list for Pedro.
+- **What it found:** 17 are there, 34 are there but not enough, 50 are missing. For a desktop B2B app 25 are a must, 37 should come, 13 later, 9 are proposed to go out.
+- **Proposed, not decided:** one look first (rcl, with the starter), and the public "not planned" for date picker, huge table, menu with levels and tree goes away.
+
+## 2026-12-26 — The library passes the loose type check of an app (no version)
+- `ui/lib/core.js`: the handler of `reset` says its type. The line failed `gate/adopt/tsconfig.check.json` in esc and rdr, so they could not take the library. A comment only: the code does the same.
+
 ## 2026-12-25 — Step LOOK-GEN: make your kit (no version)
 - **New page, `python3 ui/make/build.py`:** a person starts from the real drawing of any of the 15 looks or from the starter, changes colour, ground, contrast, corner, line, space, size and typeface as far as that drawing can carry it, and takes a zip: parts with their lock, the look, typefaces and drawings of others with their licences, a page that opens from the disk, a page to begin one's own, a DESIGN.md. One file, no request, no account.
 - **Effects for every look:** depth, six shadows, the light, thickness, tilt, perspective, five surfaces, two colours, an edge that glows, how it moves. All in the `look.css` of the kit; only the tilt has a small script.
@@ -165,7 +530,6 @@ Backlog item 33 of ram has the list. No name and no argument has changed: `inter
 - **WebKit gives a click for a tap only where an element listens for one,** and the listeners of the library are on the document: a tap on a radar or a bloom in a page that scrolls was lost there. The surface listens itself now, and so does the stage of the sphere.
 - The sphere measures how fast the ball goes by the clock: on a slow machine it seemed too fast, and the names stayed away.
 - `docs/plans/lib-swipe/touch-webkit.mjs`: real touches for a WebKit (WebKitGTK), for the one of Playwright has no door for a stroke.
-
 
 ## 2026-12-24 — Steps I8, I10, I11, FIX-F, four looks, GRV-2 and RDR-4 together: what one had to know of the other (no version)
 - **29 instruments and 12 tiles of "Form" on the switchboard, 15 looks.** The order: the pads, the dials, the steps, radar, bloom, strip, the sphere with the picked card, the thread, the filter rail and the swap, the handbook, the book, the parts for reading. An instrument can hold another one (I8), share one drawing file with others (`drawn_in`, I9 to I11) and have a typeface of its own in that file (I10).

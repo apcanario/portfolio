@@ -10,7 +10,8 @@
     { "say": "a value is not right", "instead": "field", "why": "the error must stay, beside the value, until it is repaired" },
     { "say": "it is always true, such as \"no network\"", "instead": "alert", "why": "it stays in the page as long as it is so" },
     { "say": "one sees the result where the finger is, and nothing is lost", "instead": "none", "why": "a tick that turns on says it already: a note says it a second time" },
-    { "say": "it shows how far the work is", "instead": "native:progress", "why": "a note cannot be changed step by step: each new word is said again" }
+    { "say": "a second one can come while the first is there, and each has a way back", "instead": "several-notes", "why": "there each note keeps its own Undo" },
+    { "say": "it shows how far the work is", "instead": "progress", "why": "a note cannot be changed step by step: each new word is said again" }
   ],
   "app_gives": [
     "the region, in the page from the start and empty of news: a screen reader hears only what comes into a region that it knows",
@@ -35,14 +36,14 @@
     "the note does not take the focus. A person with a keyboard finds it at its place in the page: put the region soon after what opens it"
   ],
   "limits": [
-    "little use yet: one public app has the case, with code of its own. So it is a trial",
-    "one at a time: a new note takes the place of the old one, and its Undo with it",
+    "one at a time: a new note takes the place of the old one, and its Undo with it. Where that can happen take several-notes",
+    "little use yet: one public app has the case, with code of its own",
     "one region for a page",
     "six seconds are short for some people: data-time=\"0\" lets it stay, and it needs its close button then",
     "with no script it does not come",
-    "the looks are not tested from right to left",
+    "the themes are not tested from right to left",
     "no person has tested it with a screen reader"
   ],
-  "related": ["alert", "sheet", "field"],
-  "status": { "state": "trial", "since": "361cd11", "reviewed": null }
+  "related": ["several-notes", "alert", "sheet", "field"],
+  "status": { "state": "done", "since": "361cd11", "reviewed": null }
 }

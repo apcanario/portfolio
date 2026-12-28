@@ -29,6 +29,7 @@ import pathlib
 import re
 import sys
 import tomllib
+import types
 
 HERE = pathlib.Path(__file__).resolve().parent
 VENDOR = HERE / "vendor" / "ui"
@@ -66,7 +67,18 @@ def kit(vendor=VENDOR):
         sys.dont_write_bytecode, sys.path[:] = keep, [p for p in path if p != folder]
         for n in names:
             sys.modules.pop(n, None)
+    module.json = types.SimpleNamespace(**{**vars(json), "loads": functools.partial(drawn_by_all, pathlib.Path(vendor))})
     return module
+
+
+def drawn_by_all(vendor, text, **how):
+    """What the board reads as JSON, and of the list of its parts (board.json) only those that every look draws (row AM-5). The pin gives a part that waits
+    for its drawing (lib/undrawn.json) an empty tile in the other looks, and its script to each page. It comes by itself with the pin in which the last look draws it."""
+    found = json.loads(text, **how)
+    if isinstance(found, dict) and "desk" in found and "parts" in found:
+        waits = {n for names in json.loads((vendor / "lib" / "undrawn.json").read_text(encoding="utf-8"))["looks"].values() for n in names}
+        found["desk"] = {n: word for n, word in found["desk"].items() if n not in waits}
+    return found
 
 
 def looks_of(board, root, projects):

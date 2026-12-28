@@ -12,7 +12,7 @@ cd ui && npx playwright test swap.spec -g "CPU 6x" --workers 1   # the time of a
 | Part | The library does | State is in |
 |---|---|---|
 | button | turns `aria-pressed`, when the app wrote it | `aria-pressed` |
-| choice | one of many (radios, one tab stop, arrows choose) or many (`data-many`) | `aria-checked`, `aria-pressed` |
+| choice | one of many (radios, one tab stop, arrows choose) or many (`data-many`); with a textarea in it the value goes out with a form | `aria-checked`, `aria-pressed`, a textarea with a value on each line |
 | switch | role, a tap turns it | `aria-checked` |
 | slider | `--at` for the fill, the words, also of an `<output for="id">` elsewhere | the native range |
 | tabs | roles, arrows, shows the panel | `aria-selected`, `hidden` |
@@ -25,6 +25,61 @@ cd ui && npx playwright test swap.spec -g "CPU 6x" --workers 1   # the time of a
 | checkbox | the one that leads the others (`data-all`): some of them | native `checked`, `indeterminate` |
 | search | the button that empties it; the number that is found is said | the native value, `hidden` |
 | table | sorts by a head; the box scrolls and has a name (`table.css`: its layout) | `aria-sort` |
+| popover | the place of the box, its name, one Escape for one box, the focus back | native popover, `aria-expanded` |
+| tooltip | when the words come and go; the place | native popover |
+| menu | roles, arrows, a letter, a tick, one level below; the place | native popover, `aria-checked` |
+| toolbar | one stop of the Tab key, the arrows; what does not fit goes into the menu and comes back (`toolbar.css`: its layout) | `data-away`, `aria-pressed` |
+| form | stops a wrong form, shows the list of errors and brings the focus to it; a line leads to its field (`form.css`: one column or two) | the browser's validity, `hidden` |
+| tag | a cross takes it away; the focus goes to the next one; the cross has the name of its tag | the tags that are there |
+| combobox | the list gets shorter while one types, the keys, the mark, one answer is picked and its value goes out; asks an app that is slow (`combobox.css`: its layout) | an input with the value, `aria-selected`, `data-now`, `aria-busy` |
+| multiselect | as combobox, but the list stays open, each answer has a tick, the field says how many, and the form gets one entry for each value (`multiselect.css`: its layout) | a textarea with a value on each line, `aria-selected`, `data-now`, `aria-busy` |
+| tag-field | round the input of a `multiselect`: a tag for each answer that is picked; Backspace takes the last one away, the arrows walk over them, all are one tab stop (`tag-field.css`: its layout) | `hidden` on the tags; the values are of the multiselect |
+| top-bar | folds what has no room into its button, says there which page is the current one, brings the focus to the content (`top-bar.css`: its layout) | `popover` on what is folded, `data-away`, `aria-current` |
+| side-nav | the main menu at the side: folds to a rail of pictures, where a group is a box beside it and the words of a row are its tooltip; lies over the page where the window is narrow; a closed group says that it holds the current page (`side-nav.css`: its layout) | `data-rail`, `popover`, `aria-expanded`, `aria-current` |
+| breadcrumbs | one line; folds the steps in the middle into their button when there is no room (`breadcrumbs.css`: its layout) | `popover` on what is folded, `data-away`, `data-cut` |
+| many-tabs | round `tabs`: what has no room is in the menu at the end of the row; the chosen tab, and the one with the focus, always stand in the row (`many-tabs.css`: its layout) | `data-away` on a tab that is not seen, `hidden` on its item |
+| pagination | the numbers with a first and a last one, seven places or five, a field for a page that is far, the rows on a page; a list with no known end (`pagination.css`: its layout) | `data-at`, `data-count`, `aria-current`, `aria-disabled` |
+| dialog | on the code of `sheet`: where the focus goes first, a click beside it that loses nothing, a body that scrolls between head and foot, and the app can say no (`dialog.css`: its layout, five sizes) | native `dialog`, `role="alertdialog"` for a question |
+| side-panel | on the code of `sheet`: beside the page, which stays in use, or over it where there is no room; several openers share one panel (`side-panel.css`: its layout) | native `dialog`, `aria-expanded` on its openers |
+| progress | says the start and the end and no step; a full bar when it is done; the words of the app are the value | native `progress`, `data-is`, `hidden` |
+| waiting | shows its sign and its words after a second, always says the end; what loads is busy (`waiting.css`: the end is heard and not seen) | `data-is`, `hidden`, `aria-busy` |
+| nothing-here | no code: words in the place of a thing that is not there, and one step | - |
+| work-table | round `table`: on its way, there, nothing here, failed; one menu for all rows, and the arrows go from row to row; a second column that stays; long words cut or whole (`work-table.css`: its layout) | `hidden`, `data-bare`, `data-two`, `data-whole`, `tabindex` on the buttons of the rows |
+| pick-rows | round `work-table`: ticks for one, some, the page and the whole list; what is ticked is a list of values and stays with a sort and another page | native `checked` and `indeterminate`, the hidden field `value`, `tabindex` on the ticks |
+| act-on-many | one line: how many are ticked, said aloud, and the tools for all of them (`act-on-many.css`: its layout) | `hidden`, `data-bare`, `data-count` (by `pick-rows`) |
+| table-bar | the search, the tools, how many there are and the filters that are on, in one bar: one word to the app when all filters go, and the focus of what went; a place for the actions of the ticked rows, which moves nothing (`table-bar.css`: its layout) | `hidden` on the button for all filters and on the place |
+| record-facts | no code: the facts of one record in as many columns as have room (`record-facts.css`: its layout) | - |
+| state | no code: a word that says how a thing stands, and its kind | - |
+| help-button | a sign that opens a few words on a click; they stay, and go when the focus goes on | native `popover`, `aria-expanded`, `aria-controls` |
+| split-button | the arrow is off while the main button is busy; the menu hangs on both buttons (`split-button.css`: its layout) | `aria-disabled` and `data-waits` on the arrow |
+| right-click | the menu of a thing at the mouse, at a finger that holds, or by key: it presses the button of the thing and hangs its menu at the point; says which thing (`right-click.css`: a hold marks no words) | none: that of the menu |
+| field-extras | in a `field`: a unit that leads to the input, a password that is shown and hidden again before it is sent (`field-extras.css`: its layout) | `aria-pressed`, native `type` |
+| number-field | in a `field`: minus, plus and the page keys round a native number input; min, max and step are the browser's, a button at its end is off, a wheel scrolls the page (`number-field.css`: its layout) | native `value`, `aria-disabled` on the buttons |
+| switch-field | a native checkbox with the role switch, with a hint and an error as in `field`; its value goes with the form by itself | native `checked` |
+| date-range | in two `field`s: the last day is not before the first; one calendar where two presses pick both, with the words and the first day of the week of the app (`date-range.css`: its layout; `calendar.js`: the days of a month and their keys, for a later part too) | native `value` of two date inputs, `data-is` on the days |
+| range-slider | two thumbs on one track that do not cross; a finger takes the nearer one; the words of each (`range-slider.css`: its layout) | native `value` of two ranges, `--low`, `--high`, `data-held` |
+| edit-in-place | round a `field`: a value as words, and a field after a press; Enter and leaving save, Escape gives the old value back; a write that takes time or fails (`edit-in-place.css`: its layout) | native `value`, `hidden`, `data-is` |
+| upload | round a `field` with a native file input: files are picked or dropped, checked, kept together and sent by the app, with a `progress` in a row for each (`upload.css`: its layout) | native `files` of the input, `data-is` of each `progress`, `data-refused`, `data-over` |
+| page-head | the name of a page as its h1, its `state`, one line under it and its actions; where they have no room, all but the first go behind one button (`page-head.css`: its layout) | `popover` on the fold, `data-away` on its button |
+| form-steps | round a `form`: its groups one after the other, with a line that says which steps are done; each step is checked when one goes on, and the app hears one submit (`form-steps.css`: its layout) | `aria-current="step"`, `data-is` on the steps, `hidden` on the pages |
+| tree | a list in a list: branches that open, one thing chosen; one stop of the Tab key, the arrows, Home, End and the first letters (`tree.css`: its layout) | `aria-expanded`, `aria-selected`, `data-holds` on a closed branch that holds the chosen one |
+| small-question | a small box beside the button that was pressed: "Delete invoice 1042?"; one box for all things of a kind, the focus on the button that changes nothing, a write that takes time (`hang.css`: its layout) | `:popover-open`, `aria-expanded` on its buttons, `data-is` |
+| open-rows | round `work-table`: an arrow before the name opens what is below the row; one stop for all arrows, one button for all rows (`open-rows.css`: its layout) | `aria-expanded` on the arrows, `hidden` on what is below |
+| own-columns | round `work-table`: a person makes a column wider, moves it, or takes it away, in one box with a line for each, or with a bar at the end of a head (`own-columns.css`: its layout) | `hidden`, `data-wide` and the order of the heads |
+| cells-to-edit | round `work-table`: one types in the cells as in a sheet; the arrows go from cell to cell, one field for each column, a write that takes time or fails (`cells-to-edit.css`: its layout) | `aria-readonly`, `aria-busy` and `aria-invalid` on the cells, `data-is` |
+| huge-table | round `work-table` or `pick-rows`: thousands of rows, of which those that one sees are in the page. It asks the app for them, keeps the room of the others, and goes through all of them by key (`huge-table.css`: its layout) | `data-total`, `data-at` on the rows, `aria-rowcount`, `aria-rowindex` |
+| list-to-select | one row of a list is chosen, by press or by key; the arrows choose nothing (`list-to-select.css`: its layout) | `aria-selected` on the rows |
+| move-by-hand | a list that a person puts in order: a handle to drag, two buttons that do the same, the arrows by key; each move is said, and the app hears the new order one time (`move-by-hand.css`: its layout) | the order of the rows, `data-held`, `aria-pressed` on the handles |
+| count | how many are new, on a thing: a short number that one sees, the whole one that one hears, nothing at 0 (`count.css`: its layout) | `hidden`, its two texts |
+| person | a small picture of a person or a firm, and the letters of the name when there is none (`person.css`: its layout) | the letters, `data-is` |
+| cut-words | a text that is cut after some lines, and a button that shows all of it, there only when something is cut (`cut-words.css`: its layout) | `data-open`, `aria-expanded`, `hidden` on the button and its words |
+| several-notes | notes over the page, the newest on top, each with its own way back; one with a way back has no time, and more than three fold under a button (`several-notes.css`: its layout) | native popover, `hidden` and `data-folded` on the notes, `data-open` |
+| grey-forms | grey shapes in the place of what comes, only where nothing stands yet; they go when the content is there (`grey-forms.css`: its layout) | `data-is`, `hidden`, `aria-busy` |
+| message-to-close | a message in the page: heard when it comes, closed by a cross or by a try that works; the focus goes on to the next thing (`message-to-close.css`: its layout; `message.js`: what it shares with `app-message`) | `hidden` on the message, `aria-busy` on its button |
+| app-message | one strip over the whole app: the worst one first and one at a time; it hears the network by itself, and says how high it stands (`app-message.css`: its layout) | `data-is` on the messages, `hidden`, `--app-message` on the page |
+| two-panes | two panes and a bar between them that goes by finger, mouse and key, and closes the first one; with no room they stand under each other (`two-panes.css`: its layout) | `aria-valuenow` on the bar, `--at`, `data-folded`, `data-under` |
+| large-number | no code: a number with its name and how it changed; the numbers of a line stand at one height (`large-number.css`: its layout) | - |
+| history | the button for more: busy until the app has them, a word when they do not come, and the focus on the first one that came (`history.css`: its layout) | `aria-busy` on the button, `data-is`, `hidden` |
 | radio, link, danger, alert | no code: native elements and a contract file | |
 | card, row | no code: a contract file only | |
 
@@ -144,9 +199,26 @@ cd ui && npx playwright test swap.spec -g "CPU 6x" --workers 1   # the time of a
 - **Language switch** (`instruments/language.js`): `data-t="key"` on an element and `data-t-attr="placeholder:key"` for its attributes, or the app draws the page itself in the listener. The line that one reads stays, and `lang` is right, also on a word that is missing in the new language. `e.detail.until = import('./words.pt.js').then(m => m.default)` waits for a file. The app remembers the choice; `best()` finds the first one.
 - **A layout of the library names its own properties after the part** (`--step-line`, `--item-high`): `--line`, `--head`, `--side` and `--high` are tokens of some looks, and a value on the part would take them away in that look.
 
+**A box beside its button** (`hang.js`, from AR-18.1; to play: `docs/plans/ar-18/desk.html`). `hang(box, at)` holds an open popover at a button, or at anything with `getBoundingClientRect()`: a point of the mouse is `{ getBoundingClientRect: () => new DOMRect(x, y, 0, 0) }`, and `openMenu(menu, point)` is the way for a menu on the right button, which is not built. Under, over or beside, never outside the window; it goes along with a scroll in any box, and closes when the button is out of view. The open boxes stand in one list, and Escape closes the last one alone. A later part that opens a box takes `listens(name)` for its events and has nothing of its own to place.
+- **A toolbar and its menu** hold each tool two times, with one value: a tool in the row, and an item in the menu. One of the two is shown. No node is moved, so an app that draws its page itself keeps what it drew. The items click their tools: the app listens to the tools.
+- **A long form** has its lines of errors in the markup, hidden. `look(form)` shows them in code, after a server said no.
+- **Search and pick** (`combobox`) has its value in an input of its own with `hidden`, which goes out with the form, and its words in another one with no name. With `data-asks` the app finds the answers: it gets the text and a `signal`, writes the options, and takes `aria-busy` away.
+- **Pick many** (`multiselect`) has its values in a textarea with `hidden`, one on each line. The library puts one entry for each into the form, so `getAll(name)` gives them all. What it shares with `combobox` is in `pick-list.js`, which is no part.
+- **Tags in a field** (`tag-field`) stand round the input of a `multiselect`. The markup has a tag for each answer, and the library shows those that are picked: no node is made. An app whose answers come later adds the tag before the answer is picked.
+- **A choice in a form** (`choice`) has the same textarea as `multiselect`, and the same entries come out of it. With no textarea it sends nothing, as before.
+- **The bar at the top** (`top-bar`) has each link one time: `<nav data-el="fold" id="pages">` stands in the row, or it is a box that `<button data-el="open" popovertarget="pages">` opens. The library writes `popover` on it and takes it away.
+- **The menu at the side** (`side-nav`) stands in a column that the app gives it. `data-side="(min-width: 700px)"` says where it has room; under it `<button data-el="opener" popovertarget="menu" data-away>` opens it, as in a `top-bar`. The app keeps the rail: `partchange` with `{rail}`, and `data-rail` before `mount()`.
+- **Tabs that do not fit** (`many-tabs`) are the part `tabs` in a frame, with a menu beside it that has each tab a second time. A tab that is away is not seen and is still there: an arrow goes to it, and a screen reader counts it. Listen at the tabs.
+- **The pages of a list** (`pagination`) have seven empty buttons, and the library writes the numbers. With no `data-count` nobody knows how many there are; the app writes it when the last page is found. `partchange` has `{at}`, and `{at, size}` when a person takes other rows on a page.
+- **A box over the page, in three ways:** `sheet` comes from where the look puts it, `dialog` stands in the middle, `side-panel` stands beside the page. All three are the native dialog, and `modal()` in `sheet.js` has what they do in one way: two over each other, one Escape for the one on top, the focus back. `dialog` and `side-panel` send `partchange` with `{open, item}` each time, and `preventDefault()` keeps it as it is.
+- **The panel beside the page** (`side-panel`) stands in one row with the page: `<div data-el="frame"><main data-el="page">…</main><dialog data-part="side-panel" data-side="(min-width: 900px)">`. Write what is in it in `partchange`, for the row in `item`.
+- **A wait** (`progress`, `waiting`; what they share is in `said.js`) is one word that the app writes, `data-is`: `work`, then `done` or `failed`. The library shows the line of that word in a live region, so a screen reader hears the start and the end. A count goes into `value`, which is not in that region.
+- **Two sizes.** `data-size="dense"` on the page or on a box. A look draws it; the state `dense` in a contract says that the part has it.
+- **What a look does not draw yet** stands in `undrawn.json`, and nowhere else. `ui/test_undrawn.py` says how a new slice adds its parts.
+
 **Use a part.** `import './slider.js'; import { mount } from './core.js'; mount(document);` and write the markup with `data-part` and `data-el`: `parts/<part>.html` is the bare markup, `parts/<part>.json` the contract. `mount()` gives back `stop()`; a second mount of one root throws.
 
-**What few parts share is beside `core.js`:** `strokes.js` has `noThrow()`, for a part that a finger draws on; `entry.js` is for field and select. They are no parts and have no contract. `take.py` brings each with the parts that import it, and `take.py strokes` brings it for a canvas of an app.
+**What few parts share is beside `core.js`:** `strokes.js` has `noThrow()`, for a part that a finger draws on; `entry.js` is for field and select; `hang.js` finds the place of a box beside its button (`popover`, `tooltip`, `menu`). They are no parts and have no contract. `take.py` brings each with the parts that import it, and `take.py strokes` brings it for a canvas of an app.
 
 **Listen.** `el.addEventListener('partchange', e => …)` comes before the change; `preventDefault()` keeps the state as it is. The `detail` of each part is in its contract.
 

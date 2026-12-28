@@ -40,3 +40,4 @@ Not published.
 - 2026-12-25: a new test was red 1 time in 20 and the page was right: the browser of the tests loses some new tabs, also on an empty page with one link. It was measured there first, then the test was changed.
 - 2026-12-25, measured on GitHub: with the two halves the check of a pull request took 238, 258 and 225 s in its first three runs; the limit is 300.
 - 2026-12-25: three colour names stood in two groups of the token file. The site looked right, but the portfolio, which reads the same file, lost its page of this design system. A test holds the names in one group now.
+- 2026-12-27: a short page on privacy, with a promise: Pedro collects no data, tracks nobody and trains no AI. A session had changed the 60 YouTube frames into plain links to make that true to the letter; Pedro took it back the same day. The promise is about what he does as the developer, and the films stay in the page.

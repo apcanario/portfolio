@@ -75,8 +75,9 @@ def drawn_by_all(vendor, text, **how):
     """What the board reads as JSON, and of the list of its parts (board.json) only those that every look draws (row AM-5). The pin gives a part that waits
     for its drawing (lib/undrawn.json) an empty tile in the other looks, and its script to each page. It comes by itself with the pin in which the last look draws it."""
     found = json.loads(text, **how)
-    if isinstance(found, dict) and "desk" in found and "parts" in found:
-        waits = {n for names in json.loads((vendor / "lib" / "undrawn.json").read_text(encoding="utf-8"))["looks"].values() for n in names}
+    waiting = vendor / "lib" / "undrawn.json"   # a pin with nothing that waits can be without it
+    if isinstance(found, dict) and "desk" in found and "parts" in found and waiting.exists():
+        waits = {n for names in json.loads(waiting.read_text(encoding="utf-8"))["looks"].values() for n in names}
         found["desk"] = {n: word for n, word in found["desk"].items() if n not in waits}
     return found
 

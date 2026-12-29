@@ -1,5 +1,21 @@
 # Portfolio: changelog
 
+## 2026-12-28 · Row AM-8: the pin of armory at 0.5.0 (branch `run/AM-8`)
+
+- AM-8 · 2026-12-28 · 23:50 to 00:05 UTC (29 December) · 15 min.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: the site takes armory 0.5.0, as row AM-5 did it for 0.4.0.
+- Done: the pin of `tools/vendor/ui/` goes from `dbb97a7` to `3c6c620`, the commit that the tag `ui-v0.5.0` of armory names; `[library].version` in `site.toml` is 0.5.0. What the pin makes, before this site adds its mark, link and old anchors, is byte for byte the `docs/` of that tag.
+- A visitor sees on `/systems/library/`: the menu as a field of its own at the left edge, with groups that open and close; the search as a field at the top of each page; eight new components. `/systems/` and each look have the new version number.
+- The commit of the tag is no merge, and `tools/fetch.py` took only a merge on the toolkit's `main`. Each merge after it also has parts that are not in 0.5.0, so none of them is the release. Now `release` in `PIN.toml` names the public release, and a commit of `main` that is no merge is taken only when the commit of that tag says that it was built from it (`built_from()`). Without `release` the rule is as before. No test held this rule; two do now. For armory: item 128.
+- `/stack/`: the basic parts are 157 kB compressed, not 139: 99 files, not 91. Only the number changed, and its line in the ledger.
+- Old addresses: no file and no anchor of the build before is gone; all 185 addresses of the live sitemap are in the new build.
+- Limits: none changed.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack; sidebar and search at 390, 1024 and 1440 px, light and dark: "/" goes to the field, "tab" finds, Enter opens the page Tabs; 26 other pages at 390 and 1440 px, light and dark, before and after: only the digit of the version differs, on `/systems/` and its looks (the number on `/stack/` stands in a closed fold). The look `rstr` draws a picture that differs at each load, also in the build before.
+- The fresh reviewer found no error, one should-fix (the rule pack was still running: it ended green) and two minor points, both repaired in the words.
+- Not checked: the live address (it comes with the merge), a real phone, Firefox, Safari.
+- The pictures: `docs/plans/am-8/`.
+
 ## 2026-12-28 · Row AM-5: the pin of armory at 0.4.0 (branch `run/AM-5`)
 
 - AM-5 · 2026-12-28 · 15:42 to 16:07 UTC · 25 min.

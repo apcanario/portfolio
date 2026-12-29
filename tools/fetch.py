@@ -38,6 +38,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import stat
 import subprocess
@@ -324,6 +325,17 @@ def ui_differs(ui):
                   if n not in sums or n not in there or hashlib.sha256(there[n].read_bytes()).hexdigest() != sums[n])
 
 
+def built_from(tmp, pin, commit):
+    """Row AM-8: a commit of main that is no merge is taken only when a public release was built from it. `release` of the pin is "<owner>/<repo> <tag>";
+    the commit that the tag names says what it was built from."""
+    repo, tag = pin["release"].split()
+    clone = pathlib.Path(tmp) / "release"
+    git("clone", "--quiet", "--no-checkout", "--depth", "1", "--branch", tag, f"{BASE_URL}{repo}.git", str(clone))
+    said = re.search(rf"^Built from ui/ of {re.escape(pin['repo'])} at ([0-9a-f]{{7,40}})\.$", git("log", "-1", "--format=%B", cwd=clone), re.M)
+    if not said or not commit.startswith(said[1]):
+        raise FetchError(f"{commit} is not a merge commit, and {tag} of {repo} was not built from it")
+
+
 def take_ui(tmp, pin):
     """({name in the copy: bytes}, commit) from the pinned commit. Read from git's objects, never through a checkout."""
     clone = pathlib.Path(tmp) / "toolkit"
@@ -332,7 +344,9 @@ def take_ui(tmp, pin):
     commit = git("rev-parse", "--verify", f"{pin['commit']}^{{commit}}", cwd=clone)
     git("merge-base", "--is-ancestor", commit, "HEAD", cwd=clone)   # fails when it is not on main
     if len(git("rev-list", "--parents", "-n1", commit, cwd=clone).split()) < 3:
-        raise FetchError(f"{commit} is not a merge commit")
+        if not pin.get("release"):
+            raise FetchError(f"{commit} is not a merge commit")
+        built_from(tmp, pin, commit)
 
     def blobs(patterns):
         out = {}

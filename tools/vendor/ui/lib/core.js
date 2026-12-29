@@ -21,6 +21,8 @@ export const partOf = (e, name) => e.target.closest?.(`[data-part="${name}"]`);
 export const idOf = (el, root) => { while (!el.id) { const id = `part-${++ids}`; if (!root.getElementById(id)) el.id = id; } return el.id; };
 /** Can a person see it? Safari before 17.4 has no checkVisibility(). */
 export const isSeen = el => el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible' && !el.closest('details:not([open]) > :not(summary)');
+/** A box that must not go up or down for the focus that came just now. Safari goes to it a moment later, also with preventScroll and for a head that sticks: then the place is put back. */
+export const holdTop = (box, top = box.scrollTop) => { setTimeout(() => setTimeout(() => { if (box.scrollTop !== top) box.scrollTop = top; })); };
 const is = (el, name) => el.getAttribute(name) === 'true';
 export const isOff = el => el.disabled || is(el, 'aria-disabled');
 export const isControlled = el => el.hasAttribute('data-controlled');
@@ -78,12 +80,38 @@ export function arrows(e, group, root, kind) {
   if (!kind.many) pick(group, goal, root, kind);
 }
 
+// what the parts still have to do for a reset: { e, run }
+const owed = new Set();
+const pay = one => { if (owed.delete(one) && !one.e.defaultPrevented) one.run(); };
+/** In a listener of reset: the browser puts the first values back after the event, and says nothing. run() lets go of what the part kept of the old ones. It runs when they are back: before the next event that a part hears, before sync() and before the library looks at a change of the page, else with a timer, and all parts together. The timer alone comes too late: a script that writes after its reset(), and on a busy machine a letter, are there before it. Not when the app stopped the reset. */
+export function afterReset(e, run) { const one = { e, run }; owed.add(one); setTimeout(resetDone); }
+/** All that is owed is done now. A reset whose event still runs has not put its values back, so it waits. */
+export const resetDone = () => { for (const one of owed) if (!one.e.eventPhase) pay(one); };
+
 const look = (el, root) => { const part = PARTS.get(el.dataset.part); part?.strokes?.(el); if (!isControlled(el)) part?.sync?.(el, root); };
 /** Bring `el`, and every part in it, in line with its markup. An app calls it after it sets the value of a range in code. */
 export function sync(el) {
+  resetDone();
   const root = el.getRootNode();
   for (const one of within(el, EACH)) look(one, root);
   for (const part of PARTS.values()) part.opens?.(el, root);
+}
+
+/** From right to left an arrow goes to its own side in a native slider and in native radios. Chromium does that, Safari goes the other way: so it is done here, with the events of the browser. */
+function turned(e) {
+  const at = e.target, back = e.key === 'ArrowRight';
+  if (!back && e.key !== 'ArrowLeft' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !at.matches?.('input:is([type="range"], [type="radio"])') || getComputedStyle(at).direction !== 'rtl' || getComputedStyle(at).writingMode !== 'horizontal-tb') return; // one that stands upright has its least value below with rtl
+  if (at.type === 'radio') {
+    const list = all(at.getRootNode(), 'input[type="radio"]').filter(one => one === at || one.name && one.name === at.name && one.form === at.form && !one.matches(':disabled') && isSeen(one)), to = list[(list.indexOf(at) + (back ? -1 : 1) + list.length) % list.length];
+    e.preventDefault();
+    if (to !== at) { to.focus(); to.click(); }
+    return;
+  }
+  if (at.step === 'any') return;
+  e.preventDefault();
+  const was = at.value;
+  if (back) at.stepDown(); else at.stepUp();
+  if (at.value !== was) for (const type of ['input', 'change']) at.dispatchEvent(new Event(type, { bubbles: true, composed: type === 'input' }));
 }
 
 /** Put the listeners on a root: the document or a shadow root. Gives back stop(). A second mount on the same root throws, also from another copy of this file. */
@@ -92,16 +120,20 @@ export function mount(root = document) {
   if (roots.has(root)) throw new Error('toolkit parts: this root is mounted already (are two copies of the library in the page?)');
   roots.add(root);
   const off = new AbortController(), { signal } = off;
+  // before any part hears it
+  for (const type of new Set([...PARTS.values()].flatMap(part => Object.keys(part.on ?? {})))) root.addEventListener(type, resetDone, { signal, capture: true });
   for (const part of PARTS.values()) for (const [type, handler] of Object.entries(part.on ?? {})) {
     // these do not bubble, or must be heard before the app hears them (submit): on the way down
     root.addEventListener(type, e => handler(e, root), { signal, capture: ['close', 'cancel', 'invalid', 'submit', 'beforetoggle', 'toggle', 'load', 'error'].includes(type) });
   }
+  root.addEventListener('keydown', turned, { signal });
   sync(root);
   // a reset, and the way back: the browser puts values in after it, and says no input
   root.addEventListener('reset', /** @param {any} e */ ({ target }) => setTimeout(() => { if (target.isConnected) sync(target); }), { signal });
   addEventListener('pageshow', () => sync(root), { signal });
   // markup that comes later, and state that the app writes
   const seen = new MutationObserver(records => {
+    resetDone();
     // `added`: new, with all that is in it. `changed`: only the part itself is looked at, for an app may write a word for each step of a drag
     const added = new Set(), changed = new Set();
     const round = el => { for (let up = el?.closest(EACH); up; up = up.parentElement?.closest(EACH)) changed.add(up); };

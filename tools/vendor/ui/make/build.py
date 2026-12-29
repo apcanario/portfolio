@@ -41,6 +41,7 @@ def load(path: Path, name: str):
 
 
 take = load(UI / "take.py", "kit_take")
+board_each = load(UI / "gallery/board_each.py", "kit_each")
 
 STARTER = "ui/concepts/starter"
 WORDS = {  # the demo of the sheet speaks of the switchboard, and a kit has none
@@ -161,7 +162,7 @@ def look(name: str, home: str, names: list[str], made: dict, source) -> dict:
     """One look, as a kit needs it: its markup, its CSS in pieces, its scripts, its files, its values."""
     text = lambda n: source.read(n).decode("utf-8").replace("\r\n", "\n")
     plain = {n for n in names if f"{take.PATH}/parts/{n}.json" in source.there}
-    everything = take.look_of(name, sorted({q for p in names for q in made[p]}), source)
+    everything = take.look_of(name, sorted({q for p in names for q in made[p]}), source, by_hand=True)
     forms, scripts, own, files = {}, {}, {}, {}
     plates = json.loads((HERE / "plates.json").read_text("utf-8")).get(name, {"button": [], "tile": [], "round": 0})
     for path, body in everything.items():
@@ -185,8 +186,19 @@ def look(name: str, home: str, names: list[str], made: dict, source) -> dict:
         one = sheet(css, "div:where([data-cell])" if n == "components" else PLAIN, plates)
         faces += one.pop("pages")
         sheets.append({"classes": classes(css), "always": n == "components", **one})
+    # what the base draws in this look: its markup is that of the library, and a kit puts it in a box as each other part, with the ground of the look as its place
+    moved = set(take.based(source.there)) & {*forms} if f"{home}/theme.css" in source.there else set()
+    base = {}
+    if moved := {f for f in moved if not {f"{home}/markup/{f}.html", f"{home}/instruments/{f}.html"} & {*source.there}}:
+        weighed = lambda css, theme=False: take.in_page(take.weighed(css, theme=theme, page=False))
+        draws = {f: [d for d in take.drawings(re.findall(r'data-part="([\w-]+)"', text(take.bare_of(f, source.there))) + [f]) if d in take.based(source.there)] for f in sorted(moved)}
+        places = board_each.places(UI).replace("background: var(--a-page)", "background: «ti»var(--a-page)")
+        base = {"names": weighed(text(f"{take.DRAW}/names.css")), "draw": {d: weighed(text(f"{take.DRAW}/{d}.css")) for d in take.drawings({d for f in moved for d in draws[f]})},
+                "of": draws, "theme": weighed(text(f"{home}/theme.css"), True) + weighed(places)}
+        for f in sorted(moved):
+            forms[f]["html"] = f'<div data-cell="{f}"><div data-place="{f}">\n{forms[f]["html"].strip()}\n</div></div>\n'
     toml = tomllib.loads(text(f"{home}/app.toml"))
-    return {"name": name, "line": toml.get("line", ""), "forms": forms, "scripts": scripts, "own": own, "files": files, "faces": faces, "sheets": sheets,
+    return {"name": name, "base": base, "line": toml.get("line", ""), "forms": forms, "scripts": scripts, "own": own, "files": files, "faces": faces, "sheets": sheets,
             "tokens": tokens(text(f"{home}/design/tokens.css")), "roles": json.loads(text(f"{home}/roles.json")), "plates": plates}
 
 

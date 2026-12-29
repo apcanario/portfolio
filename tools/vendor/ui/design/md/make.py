@@ -189,16 +189,30 @@ class Look:
             out[name] = {"duration": f"{ms:g}ms", **({"timingFunction": curve} if EASE.fullmatch(curve) and not curve.startswith("linear(") else {})}
         return out
 
+    def based(self, part: str) -> str:
+        """The drawing of a part that the base draws in this look (ui/lib/draw/), with the token of the look in the place of each name `--a-...`."""
+        read = lambda path: looks.bare(path.read_text("utf-8"))
+        theme, names = read(self.front / "theme.css"), {}
+        for sheet in (read(UI / "lib/draw/names.css"), theme):
+            for body in re.findall(r"(?m)^:root \{([^}]*)\}", sheet):
+                names |= dict(re.findall(r"(--a-[\w-]+):\s*([^;]+);", body))
+        text = read(UI / "lib/draw" / f"{part}.css") + theme
+        while (more := re.sub(r"var\((--a-[\w-]+)\)", lambda m: names.get(m[1], m[0]), text)) != text:
+            text = more
+        return text
+
     def components(self) -> dict:
         """What the CSS gives the elements of each part, when it is the value of a token and nothing else."""
         out, mode = {}, self.base.set
-        sheet = styles.rules(self.css["components.css"])
+        drawn = styles.rules(self.css["components.css"])
         colour = lambda n: f"{{colors.{mode}.{n}}}" if n in self.colours[mode] else None
         length = lambda n: f"{{spacing.{n}}}" if n in self.spaces else self.value(n) if n in self.lengths else None
         takes = {"backgroundColor": ("background-color", colour), "textColor": ("color", colour), "rounded": ("border-radius", lambda n: f"{{rounded.{n}}}" if n in self.radii else None),
                  "padding": ("padding", length), "height": ("min-height", length), "typography": ("font-size", lambda n: f"{{typography.{n}}}" if n in self.sizes else None)}
         for part in looks.PARTS:
-            tree = styles.tree((self.front / "markup" / f"{part}.html").read_text("utf-8"))
+            own = self.front / "markup" / f"{part}.html"
+            tree = styles.tree((own if own.exists() else UI / "lib/parts" / f"{part}.html").read_text("utf-8"))
+            sheet = drawn if own.exists() else styles.rules(self.based(part))
             chosen = styles.chosen(json.loads((UI / "lib/parts" / f"{part}.json").read_text("utf-8")))
             first = {}
             for node in tree:
@@ -265,6 +279,8 @@ class Look:
         why = [f"{w[0].upper()}{w[1:]}." for w in self.app.get("same_on_purpose", {}).values()]
         guides = {g["part"]: g for f in sorted((UI / "lib").glob("*/*.guide.json")) if (g := json.loads(f.read_text("utf-8")))}
         drawn = {kind: [n for n in guides if (self.front / kind / f"{n}.html").exists()] for kind in ("markup", "instruments")}
+        based = {f.stem for f in (UI / "lib" / "draw").glob("*.css")} if (self.front / "theme.css").exists() else set()      # drawn by the base, with one markup for all looks
+        drawn["markup"] = [n for n in guides if n in drawn["markup"] or n in based]
         said = lambda names: listed(f"**{n}**: {guides[n]['is']}" for n in names)
 
         sections = {

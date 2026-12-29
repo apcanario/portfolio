@@ -1,0 +1,54 @@
+/* The place of a part that the base draws, on the board and in the front check: the ground of the theme, and where the part stands. Not in the library: an app has its own page. [data-place] is what `stamp` of ui/take.py puts round the part. */
+[data-place] { box-sizing: border-box; container-type: size; position: relative; overflow: hidden; min-width: 0; min-height: 0; display: grid; align-content: center; padding: calc(16px - 4px * var(--a-dense)); background: var(--a-page); color: var(--a-ink); font: var(--a-weight) var(--a-size)/1.4 var(--a-font); }
+[data-place]::before { content: ""; position: absolute; z-index: 4; inset: 0; box-sizing: border-box; border: var(--a-hair) solid var(--a-line); pointer-events: none; }
+[data-place="menu"], [data-place="popover"], [data-place="tooltip"], [data-place="split-button"], [data-place="dialog"], [data-place="small-question"], [data-place="several-notes"] { place-content: center; grid-auto-flow: column; gap: 12px; padding: 0; }
+[data-place="tag"] { place-content: center; gap: 12px; padding: 12px; }
+[data-place="person"], [data-place="cut-words"] { align-content: start; justify-items: start; gap: calc(16px - 6px * var(--a-dense)); }
+[data-place="cut-words"] > [data-part] { width: 100%; }
+/* a list of files, two beside each other */
+[data-place="file-preview"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: calc((16 - 6 * var(--a-dense)) * var(--a-unit)); }
+[data-place="comments"], [data-place="large-picture"], [data-place="chart"], [data-place="plan"], [data-place="doors"], [data-place="compare"], [data-place="stage"], [data-place="handles"], [data-place="page-strip"], [data-place="signature"] { align-content: start; } [data-place="stage"] > [data-part], [data-place="handles"] > [data-part] { --stage-high: 260px; } [data-place="handles"] { grid-template-columns: minmax(0, 1fr); } [data-place="page-strip"] > [data-part] { --strip-tile: 72px; }
+/* it stands at the foot of its tile, as at the foot of a window */
+[data-place="foot-bar"] { contain: layout; }
+[data-place="floating-button"] { contain: layout; --foot: 0px; }
+[data-place="two-lists"] { grid-template-columns: minmax(0, 1fr); align-content: start; }
+[data-place="button-group"] { align-content: start; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+[data-place="several-notes"] { gap: 0; }
+/* seven days in a tile of 288 px: less air at the sides, for each of them has a seventh */
+[data-place="month"] { justify-items: center; padding-inline: 8px; }
+[data-place="toolbar"] { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+[data-place="side-panel"] { grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-content: stretch; padding: 0; } [data-place="side-panel"] > [data-el="frame"] { height: 100%; }
+/* three lines of 48 px stand in a tile of 180 */
+[data-place="right-click"] { padding-block: 8px; }
+/* AR-21.4, the parts of a form */
+[data-place]:is([data-place="number-field"], [data-place="field-extras"], [data-place="switch-field"], [data-place="edit-in-place"]) { gap: calc(12px - 6px * var(--a-dense)); }
+[data-place]:is([data-place="form"], [data-place="form-steps"]) { grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto; }
+[data-place]:is([data-place="field"], [data-place="select"], [data-place="search"], [data-place="checkbox"], [data-place="radio"], [data-place="text-field"], [data-place="typed-fields"], [data-place="fixed-fields"]) { align-content: start; } /* no hint in these: the free line under each is left out, and the names stand clear of the mark of the focus */
+[data-place]:is([data-place="text-field"], [data-place="typed-fields"], [data-place="fixed-fields"]) { gap: 12px; --a-field-air: 5px; } [data-place]:is([data-place="text-field"], [data-place="typed-fields"], [data-place="fixed-fields"]) > [data-part="field"] { grid-template-rows: auto auto; } [data-place][data-place="fixed-fields"] { gap: 9px; padding-block: 11px; }
+/* the part has the margin itself, so it is as wide in the dense size and its open list stays open */
+[data-place][data-place="form-steps"] { padding: 0; } [data-place="form-steps"] > [data-part] { padding: calc(16px - 4px * var(--a-dense)); }
+@container (max-width: 340px) { [data-place]:is([data-place="checkbox"], [data-place="radio"]) { padding-block: 10px; } }
+/* on the board alone, the same as in frame.css for the fields drawn by hand: a layer for each, or Chromium paints a part of the tile again, one step of colour beside the rest */
+@media (prefers-reduced-motion: reduce) { [data-board-tiles] [data-place] :is(input:not([type="range"]), textarea) { will-change: transform; } }
+/* AR-21.5: a table fills its tile, and its rows scroll in it */
+[data-place="work-table"], [data-place="pick-rows"], [data-place="open-rows"], [data-place="own-columns"], [data-place="cells-to-edit"], [data-place="huge-table"] { grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-content: stretch; }
+[data-place="act-on-many"], [data-place="pagination"] { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+[data-place="table-bar"], [data-place="history"] { grid-template-columns: minmax(0, 1fr); }
+/* AR-21.6, the parts of the frame. A bar, a menu at the side and the way back up stand at the edge of their tile, as at the edge of a page */
+[data-place]:is([data-place="top-bar"], [data-place="side-nav"], [data-place="breadcrumbs"]) { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; }
+[data-place="side-nav"] { grid-template-rows: minmax(0, 1fr); } [data-place="side-nav"] > [data-part="side-nav"]:not([popover]) { height: 100%; }
+[data-place]:is([data-place="many-tabs"], [data-place="tree"], [data-place="list-to-select"], [data-place="move-by-hand"], [data-place="two-panes"], [data-place="page-head"]) { grid-template-columns: minmax(0, 1fr); } [data-place]:is([data-place="many-tabs"], [data-place="tree"], [data-place="list-to-select"], [data-place="move-by-hand"]) { align-content: start; }
+[data-place="many-tabs"] { padding: 12px; } [data-place="tree"] { padding: calc(12px - max(0px, var(--a-hit) - 44px) / 2) 12px; } [data-place="two-panes"] { grid-template-rows: minmax(0, 1fr); align-content: stretch; } [data-place="two-panes"] p { margin: 0; }
+[data-place]:is([data-place="product-menu"], [data-place="commands"], [data-place="tour"]) { place-content: center; grid-auto-flow: column; gap: 12px; padding: 0; }
+/* AR-21.7, how it goes. The strip over the whole app stands at the edge of its tile, as at the edge of a page */
+[data-place]:is([data-place="progress"], [data-place="waiting"], [data-place="grey-forms"], [data-place="message-to-close"], [data-place="error-page"], [data-place="used-space"]) { grid-template-columns: minmax(0, 1fr); } [data-place]:is([data-place="progress"], [data-place="waiting"]) { gap: calc(20px - 6px * var(--a-dense)); } [data-place="used-space"] { gap: calc(28px - 10px * var(--a-dense)); }
+[data-place="app-message"] { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; } [data-place="message-to-close"] { align-content: start; }
+/* AR-22.1, the components that each theme drew by hand before. Rows go to the edge of a tile where the theme has no inset, and a text with its bar fills it */
+[data-place]:is([data-place="contents"], [data-place="continue"], [data-place="copy"], [data-place="edit-list"], [data-place="fit"], [data-place="grouped-list"], [data-place="hidden-controls"], [data-place="link"], [data-place="long-press"], [data-place="questions"], [data-place="reader"], [data-place="slider-ticks"], [data-place="table"], [data-place="tick-row"], [data-place="wide"]) { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+[data-place]:is([data-place="tick-row"], [data-place="long-press"]) { padding: min(12px, var(--a-inset)); gap: var(--a-rows-gap); } [data-place][data-place="bands"] { padding: 12px; } [data-place][data-place="fit"] { gap: max(6px, var(--a-rows-gap)); } [data-place="grouped-list"] { align-content: start; }
+[data-place][data-place="fit"] { grid-template-columns: 3fr 2fr; } [data-place][data-place="link"] { align-content: start; padding: 10px calc(16px - 4px * var(--a-dense)) 6px; }
+[data-place][data-place="contents"] { grid-template: minmax(0, 1fr) / minmax(104px, 2fr) 3fr; align-content: stretch; gap: 14px; } [data-place="contents"] > [data-part] { align-self: start; }
+[data-place]:is([data-place="hidden-controls"], [data-place="table"], [data-place="bands"]) { grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-content: stretch; } [data-place][data-place="table"] { padding: 0; } [data-place="table"] > [data-part]:focus-visible { outline: 0; } [data-place="table"]:has(> :focus-visible)::after { content: ""; position: absolute; z-index: 5; inset: calc(2px - 2px * var(--a-dense)); border: 3px solid var(--a-focus); border-radius: inherit; pointer-events: none; }
+[data-place][data-place="reader"] { padding: 0; align-content: start; overflow: auto; }
+[data-place]:is([data-place="theme"], [data-place="halo"]) { place-content: center; } [data-place][data-place="drawer"] { padding: 12px; } [data-place="halo"] > [data-part] { width: 162px; }
+[data-place][data-place="breath-ring"] { grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-content: stretch; padding: 14px; }

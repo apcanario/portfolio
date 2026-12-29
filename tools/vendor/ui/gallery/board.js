@@ -47,11 +47,37 @@ import './tag-field.js';
 import './date-range.js';
 import './range-slider.js';
 import './edit-in-place.js';
+import './file-preview.js';
 import './upload.js';
 import './page-head.js';
 import './form-steps.js';
 import './tree.js';
+import './table-in-levels.js';
+import './filter-rules.js';
+import './comments.js';
+import './large-picture.js';
+import './machine-mark.js';
+import './old-notes.js';
+import './at-name.js';
+import './text-editor.js';
+import './foot-bar.js';
+import './picture-row.js';
+import './chart.js';
+import './plan.js';
+import './doors.js';
+import './compare.js';
+import './stage.js';
+import './handles.js';
+import './undo.js';
+import './page-strip.js';
+import './signature.js';
+import './any-colour.js';
+import './month.js';
+import './date.js';
+import './stars.js';
 import './two-panes.js';
+import './floating-button.js';
+import './two-lists.js';
 import './small-question.js';
 import './open-rows.js';
 import './own-columns.js';
@@ -88,7 +114,9 @@ const sheetOf = css => { const s = new CSSStyleSheet(); s.replaceSync(css); retu
 const template = html => { const t = document.createElement('template'); t.innerHTML = html; return t; };
 const ALWAYS = [lib, frame].map(sheetOf), PLAYED = sheetOf(played?.css ?? '');
 // while the look changes nothing moves: the grid cuts in one frame
-const CUT = sheetOf(':host, *, *::before, *::after, *::backdrop { transition: none !important; animation: none !important; }');
+// The empty layer is for speed: with a layer that comes or goes the browser works out the styles of the root at once. Without it Chromium first asks each element of the root, also those of the hundred tiles
+// that wait, about each rule that came or went: 45 ms at CPU 6x between two looks of the base, more than the styles themselves (docs/plans/tk-44/README.md)
+const CUT = sheetOf('@layer cut; :host, *, *::before, *::after, *::backdrop { transition: none !important; animation: none !important; }');
 
 // ---- chance: one seed for the page, in the address and in view (#seed) while a look throws by it. A new one, and the way back
 const read = text => /^[0-9a-f]{1,4}-?[0-9a-f]{0,4}$/i.test(text ?? '') ? parseInt(text.replace('-', ''), 16) >>> 0 : null, chance = () => crypto.getRandomValues(new Uint32Array(1))[0];
@@ -154,14 +182,22 @@ function take(name, { css, markup, under, instruments: own }) {
   const made = new Map(), once = css => made.get(css) ?? made.set(css, sheetOf(css)).get(css);
   for (const [part, { html, css }] of Object.entries(own ?? {})) if (instruments.bare[part]) { front.markup[part] = spread(html, instruments.bare[part]); front.worn[part] = once(css); }
   // the plain set of a form is a quarter of the CSS of a look: a grid without it changes its look about a tenth sooner
-  [front.sheet, front.form] = css.split('/*form*/').map(sheetOf);
+  const [mine, form] = css.split('/*form*/');
+  front.sheet = sheetOf(mine);
+  if (form !== undefined) {
+    front.form = sheetOf(form);
+    // the same in pieces: [parts, CSS, parts, CSS, …], marked by board_build.py (PIECE). What stands before the first mark is for all, and so is a piece with no name
+    const cut = ['', ...form.split(/\/\*part:([\w -]*)\*\//)];
+    front.pieces = cut.flatMap((names, i) => i % 2 || !cut[i + 1].trim() ? [] : [{ parts: names ? names.split(' ') : null, css: cut[i + 1], sheet: null }]);
+  }
   // a look that draws with a script (front.js), and by chance: its markup gets the throw of the seed here, so a change of look has nothing to draw
   front.own = globalThis.switchboardFronts?.[name];
   if (front.own?.draw) later(() => throwOf(front));
 }
 for (const name of names) if (fronts[name].markup) take(name, { css: still.textContent, ...fronts[name] });
 
-const within = (ms, promise) => { let late; return Promise.race([promise, new Promise((_, no) => { late = setTimeout(no, ms, new Error('too late')); })]).finally(() => clearTimeout(late)); };
+/** A promise, or 'too late' after so many ms. A timer that comes late itself says that the page was busy, and not the network: what is there already has its turn first. In Safari a board that dressed itself for 10 s took another look than the one in its address. */
+const within = (ms, promise) => { let late; return Promise.race([promise, new Promise((_, no) => { const wait = more => { const from = performance.now(); late = setTimeout(() => { if (more && performance.now() - from > ms + 500) wait(false); else no(new Error('too late')); }, ms); }; wait(true); })]).finally(() => clearTimeout(late)); };
 const faces = name => Promise.all([...document.fonts].filter(f => f.family.replace(/["']/g, '').startsWith(`${name}/`)).map(f => f.load().catch(() => {})));
 const loads = {};
 /** A promise that a look is in the page, with its faces. One request for each look; one that failed can be asked for again. */
@@ -176,7 +212,7 @@ const near = name => { if (fronts[name]) load(name).then(() => warm([name]), () 
 // ---- the cells
 // the live elements of each cell, by name, in the order of the bare markup; and what a look put there
 // what a look put there and that stands in nothing else that it put there: with it goes all that is in it
-const outer = (root, places) => [root, ...places].flatMap(at => [...at.children]).filter(el => !el.dataset.el && !el.parentElement?.matches('select, table') && !['own', 'line', 'field'].some(name => name in el.dataset)); // the options, the rows, a line for a column and a field for a column are the app's, and what says so (data-own): no look stamps them
+const outer = (root, places) => [root, ...places].flatMap(at => [...at.children]).filter(el => !el.dataset.el && !el.parentElement?.matches('select, table, [data-place] [data-el]') && !['own', 'line', 'field'].some(name => name in el.dataset)); // the options, the rows, a line for a column and a field for a column are the app's, and what says so (data-own): no look stamps them. In a part that the base draws ([data-place]) all of it is the app's, as the cells of a row
 export const cellsOf = root => [...root.querySelectorAll('[data-cell]')].map(cell => {
   const live = {};
   for (const el of cell.querySelectorAll('[data-el]')) (live[el.dataset.el] ??= []).push(el);
@@ -202,7 +238,20 @@ export function dress(one, name) {
 }
 /** `form`: with the sheet of the plain set (the group "Form"). */
 export const plain = part => whole && !!grid.querySelector(`[data-board-plain] > [data-cell="${part}"]`);
+/** Does the base draw this part in this look? Its CSS is in the sheet of the form, for the field is one of the parts that a root can show alone. */
+export const placed = (name, part) => !!fronts[name].markup?.[part]?.content.querySelector('[data-place]');
 export const sheets = (name, form) => [...ALWAYS, fronts[name].sheet, ...form && fronts[name].form ? [fronts[name].form] : []];
+/** The sheets of a root for the frame of a change: of the base only the drawings of the parts that a person sees. The browser asks each element about each rule for a name (data-el), so the drawings of the
+    hundred parts that wait cost more than all else in that frame: 748,000 questions for 429 elements (docs/plans/tk-44/README.md). settled() puts the whole sheet there again. */
+const partly = new WeakMap(); // root -> puts the whole sheet there. Not told by the cut: that of an earlier change can be taken away in the middle of this one
+function inFrame(root, name, form, shown) {
+  const { pieces } = fronts[name];
+  partly.delete(root);
+  if (!form || !pieces || pieces.length < 2) return sheets(name, form);
+  const parts = new Set(shown.flatMap(cell => [...cell.querySelectorAll('[data-part]')].map(el => el.dataset.part)));
+  partly.set(root, () => { partly.delete(root); root.adoptedStyleSheets = [...sheets(name, form), ...root.adoptedStyleSheets.includes(CUT) ? [CUT] : []]; });
+  return [...sheets(name), ...pieces.filter(one => !one.parts || one.parts.some(p => parts.has(p))).map(one => one.sheet ??= sheetOf(one.css))];
+}
 /** The sheets of an instrument in a look, or nothing when the look does not draw it. */
 export const worn = (name, part) => fronts[name].worn?.[part] && [PLAYED, ...sheets(name), fronts[name].worn[part]];
 /** Does a look draw this part, or this tile of the group "Form"? A look that is not here yet: nobody knows, so yes. */
@@ -214,29 +263,38 @@ const scripts = new WeakMap(); // root -> what stops the script of the look in i
 const far = new Set(), late = new Set(), OPEN = 'dialog[open], :popover-open';
 function overtake(list) {
   if (!list.length) return;
+  partly.get(grid)?.(); // these are not in the drawings of the frame
   atOnce(grid);
   for (const one of list) { late.delete(one); dress(one, now.theme); one.cell.style.contentVisibility = ''; }
   scripts.get(grid)?.();
   scripts.set(grid, starts(grid, now.theme));
 }
+/** Tells `meet` which of these a person sees, or nearly. What stands behind the bar at the foot of a phone is not seen: with it a change of look dressed one tile more. */
+export function inSight(all, meet) {
+  const bar = document.getElementById('bar'), covered = () => bar && getComputedStyle(bar).position === 'fixed' ? `${16 - bar.offsetHeight}px` : '10%';
+  let seen, foot;
+  const watch = () => { const now = covered(); if (now === foot) return; foot = now; seen?.disconnect(); seen = new IntersectionObserver(meet, { rootMargin: `10% 0px ${now}` }); for (const one of all) seen.observe(one); };
+  watch();
+  addEventListener('resize', watch);
+}
 if (whole) {
   // a tile that the look of now does not draw has no box: it is not far, for the next look can put it in view
-  const seen = new IntersectionObserver(list => {
+  inSight(cells.map(one => one.cell.parentElement), list => {
     for (const { target, isIntersecting, boundingClientRect } of list) if (isIntersecting || !boundingClientRect.height) far.delete(target); else far.add(target);
     overtake([...late].filter(one => !far.has(one.cell.parentElement)));
-  }, { rootMargin: '10% 0px' });
-  for (const { cell } of cells) seen.observe(cell.parentElement);
+  });
 }
 /** A root in another look. The live elements move to their new places; the focus and the caret stay. Nothing moves in the frame of the change: settled() ends that. */
 export function wear(root, cells, name, form) {
+  form ||= cells.some(one => placed(name, one.part));
   const focus = root.activeElement, caret = focus?.matches('input[type="text"], input[type="password"], input[type="search"], textarea') && [focus.selectionStart, focus.selectionEnd, focus.selectionDirection];
-  root.adoptedStyleSheets = [...sheets(name, form), CUT];
+  const all = whole && root === grid, waits = ({ cell, part }) => all && draws(name, part) && far.has(cell.parentElement) && !(focus && cell.contains(focus)) && !cell.querySelector(OPEN), waiting = new Set(cells.filter(waits));
+  root.adoptedStyleSheets = [...inFrame(root, name, form, cells.filter(one => !waiting.has(one) && draws(name, one.part)).map(one => one.cell)), CUT];
   for (const el of [...root.children]) if (el.matches('style, link')) el.remove();
   scripts.get(root)?.();
-  const all = whole && root === grid;
   if (all) late.clear();
   for (const one of cells) {
-    const { cell, part } = one, has = draws(name, part), wait = all && has && far.has(cell.parentElement) && !(focus && cell.contains(focus)) && !cell.querySelector(OPEN);
+    const { cell, part } = one, has = draws(name, part), wait = waiting.has(one);
     if (all) {
       // a part that waits for its drawing in this look (ui/lib/undrawn.json) keeps its tile and says so; what a look leaves out for good stays away
       const note = cell.parentElement.querySelector('[data-board-undrawn]');
@@ -248,7 +306,7 @@ export function wear(root, cells, name, form) {
   scripts.set(root, starts(root, name));
   if (focus && root.activeElement !== focus) { focus.focus({ preventScroll: true }); if (caret) focus.setSelectionRange(...caret); }
 }
-export const settled = (root, name, form) => { if (root.adoptedStyleSheets.includes(CUT)) root.adoptedStyleSheets = sheets(name, form); };
+export const settled = (root, name, form) => { partly.get(root)?.(); if (root.adoptedStyleSheets.includes(CUT)) root.adoptedStyleSheets = sheets(name, form || [...root.querySelectorAll('[data-cell]')].some(cell => placed(name, cell.dataset.cell))); };
 /** The same for the mode alone. */
 export function atOnce(root) {
   const put = (...cut) => { root.adoptedStyleSheets = [...root.adoptedStyleSheets.filter(s => s !== CUT), ...cut]; };
@@ -269,7 +327,22 @@ const modeOf = name => { const has = ['light', 'dark'].filter(m => !fronts[name]
 export const address = () => `?${new URLSearchParams({ theme: now.theme, mode: now.mode, ...now.part && { part: now.part }, ...(throws(now.theme) || now.part && Object.keys(fronts).some(throws)) && { seed } })}${location.hash}`;
 export const stay = () => { try { history.replaceState(history.state, '', address()); } catch { /* a frame with no address of its own */ } };
 
-let turn = 0, rest, below = dressed, fresh = true;
+/** Calls `then` when no other change came for a pause, that begins with the frame that shows the change. From the tap on, a frame that is late takes the pause away: all that waits was drawn in that same frame,
+    which made it as long as ten, and the next one too (docs/plans/tk-44/README.md). */
+export function rested(then) {
+  let mine = 0, rest;
+  return () => {
+    const one = ++mine;
+    clearTimeout(rest);
+    requestAnimationFrame(() => setTimeout(() => { if (one === mine) rest = setTimeout(then, PAUSE); }));
+  };
+}
+const calm = rested(() => {
+  overtake([...late]);
+  const under = document.getElementById('under'), front = fronts[now.theme];
+  if (under && front.under && below !== now.theme) { under.innerHTML = front.under; below = now.theme; }
+});
+let turn = 0, below = dressed, fresh = true;
 function show(theme, mode = now.part ? now.mode : modeOf(theme)) {
   const front = fronts[theme], other = theme !== now.theme, swap = other || (still.isConnected && !!front.sheet);
   // the first mode does not fade in
@@ -295,12 +368,7 @@ function show(theme, mode = now.part ? now.mode : modeOf(theme)) {
     settled(grid, theme, whole);
   }));
   // what is under the grid costs as much as half a swap, so it waits until no other swap comes
-  clearTimeout(rest);
-  rest = setTimeout(() => {
-    overtake([...late]);
-    const under = document.getElementById('under');
-    if (under && front.under && below !== theme) { under.innerHTML = front.under; below = theme; }
-  }, PAUSE);
+  calm();
 }
 
 let wanted = null, words = 0;
@@ -383,8 +451,9 @@ async function warm(list) {
   document.body.append(away);
   for (const name of list) {
     away.dataset.mode = modeOf(name);
-    root.adoptedStyleSheets = [...sheets(name, whole), CUT];
-    for (const one of copies) if (draws(name, one.part)) dress(one, name);
+    root.adoptedStyleSheets = [...sheets(name, whole || copies.some(one => placed(name, one.part))), CUT];
+    // a part that this look does not draw is not there: it would stand with no CSS, and the browser counts each thing that moves, also one that nobody sees
+    for (const one of copies) { const has = draws(name, one.part); one.cell.toggleAttribute('data-board-waits', !has); if (has) dress(one, name); }
     await drawn();
     await drawn();
   }

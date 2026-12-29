@@ -240,9 +240,17 @@ https://github.com/apcanario/portfolio/blob/main/docs/plans/pf-31/README.md
 You see: a small table, five sizes now and proposed
 Minutes: 2
 
-### 128-a-release-of-armory-is-built-from-a-merge-commit · A release of armory is built from a merge commit of the toolkit (S)
+### 129-the-example-of-plan-in-the-documentation-can-be · The example of plan in the documentation can be read in dark (S)
 
+Found by row AM-10. In dark the first example of `plan` (0.6.0, try/ of the documentation) has white words on a white box, and Today is nearly black on dark. The example draws light grounds and takes the words of the dark page. The repair belongs to the toolkit; here it comes with a pin.
 
+### 130-systems-shows-the-components-that-all-looks-but · /systems/ shows the components that all looks but rstr draw (M)
+
+Found by row AM-10. Since 0.6.0 14 themes draw 115 components with one markup, but lib/undrawn.json of the pin still names 90 in eleven looks and in starter, and rstr has none of them. So the rule of row AM-5 (only what every look draws) keeps /systems/ at 24 tiles. When `comments` comes there, held() of tools/switchboard.py stops the build: it reads the shadow root up to the first </template>, and this component has one of its own.
+
+### 131-the-commit-of-a-release-of-armory-says-what-it-w · The commit of a release of armory says what it was built from (S)
+
+Found by row AM-10. The commit of ui-v0.6.0 does not have the line. It did no harm, because the release is from a merge commit; for another one built_from() of tools/fetch.py would refuse the pin.
 
 ## Inbox
 
@@ -341,6 +349,10 @@ Section: Proposed
 Found by row PF-11, 27 December 2026. Repaired in the toolkit, not here: the button of eightbit (ui/concepts/eightbit/plain.css, line 58), the case of rcl (ui/fronts/rcl/app.toml, line 2), the margin of the token sheet (ui/tokens/showcase.css, line 6). What each needs: docs/plans/pf-11/README.md, findings 12, 13 and 14.
 
 ## Done
+
+### 128-a-release-of-armory-is-built-from-a-merge-commit · A release of armory is built from a merge commit of the toolkit (S · closed 2026-12-29)
+
+
 
 ### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory in public (S · closed 2026-12-26)
 

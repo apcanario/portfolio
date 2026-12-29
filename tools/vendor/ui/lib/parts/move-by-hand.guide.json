@@ -13,6 +13,11 @@
   ],
   "not_when": [
     {
+      "say": "the rows have days, and what counts is when each one is done",
+      "instead": "plan",
+      "why": "it shows the days, and there a bar is moved to others"
+    },
+    {
       "say": "a person renames the rows too, takes some away and adds new ones",
       "instead": "edit-list",
       "why": "it has a field in each row, and two buttons are enough for a list that seldom changes its order"
@@ -36,6 +41,11 @@
       "say": "files come from outside the page",
       "instead": "upload",
       "why": "it takes what is dropped from another window"
+    },
+    {
+      "say": "the rows are pages, and one knows them by how they look",
+      "instead": "page-strip",
+      "why": "small pages stand beside each other there, and are turned and deleted too"
     }
   ],
   "app_gives": [
@@ -70,7 +80,7 @@
     "the one in the hand is told by its state (pressed) and not by its colour alone"
   ],
   "limits": [
-    "no app has it yet, and only the look rcl draws it (ui/lib/undrawn.json)",
+    "no app has it yet, and only rcl, esc, portfolio and grv draw it (ui/lib/undrawn.json)",
     "one row at a time, and up and down alone",
     "within one list: a row does not go to another one",
     "a row that is taken by key and left with the keyboard is put down where it is, and not back",
@@ -80,8 +90,10 @@
   "related": [
     "edit-list",
     "own-columns",
+    "two-lists",
     "list-to-select",
-    "work-table"
+    "work-table",
+    "page-strip"
   ],
   "status": {
     "state": "progress",

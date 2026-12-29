@@ -72,11 +72,13 @@
     "no person has tested it with a screen reader"
   ],
   "related": [
+    "comments",
     "popover",
     "tag",
     "state",
     "history",
-    "list-to-select"
+    "list-to-select",
+    "file-preview"
   ],
   "status": {
     "state": "progress",

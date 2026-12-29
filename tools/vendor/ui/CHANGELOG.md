@@ -1,5 +1,580 @@
 # Changelog
 
+## 2026-12-29 — AM-9: armory 0.6.0 (the library; no version of the toolkit)
+AM-9 · 2026-12-29 · 20:26 to 21:21 UTC · 55 min
+- **The version:** `ui/product/VERSION` is 0.6.0, and "Unreleased" of `ui/product/CHANGELOG.md` became `[0.6.0]`. 27 new components, and one markup for 115 components in 14 themes. The text for the release: `docs/plans/ds-5/release-0.6.0.md`. The source is `main`.
+- **What breaks for a user of 0.5.0:** markup to copy again, 88 components in `rcl`, 25 in each other theme, none in `rstr`. Tried with all 141 names of 0.5.0 in 15 themes, updated to a build of this branch: no file gone, no export gone, no colour name gone at the top of a `look.css`. In the ten themes of values, and in `rstr`, the old markup looks as before.
+- **The `take.py` of 0.5.0 stops at this version.** It knows no base: an update with it took 88 markups of `rcl` away and brought none. The list of armory has form 2 now, which it refuses, with the address of the new one. The new one reads both forms. The review found it.
+- **A second break that the review found:** all themes but `rcl` and `rstr` draw the 63 components now, over the CSS of a user who drew one of them.
+- **The changelog of the library was wrong in 27 places:** "the other looks do not yet". `take.py` brings each new component in 14 themes. The guides of 28 components say so too. And "Fixed" named faults of components that nobody had yet.
+- **Repaired in the public folder:** the check of a look did not start, for `ui/touched.mjs`, `ui/each.mjs` and `ui/each/` were not in the build. And the page of `ui/example/` named the folder `toolkit`, which a stranger does not have. A test for each, red before (`ui/test_product.py`).
+- **The check of a look** finds 0 faults in `minimal`, `academy` and `starter` of 0.5.0, as looks from outside, without `--all`.
+
+## 2026-12-29 — TK-49: a change of look with the chart in view (no version)
+TK-49 · 2026-12-29 · 18:12 to 20:57 UTC · 2 h 45 min
+- **`chart` takes about 70 ms less of a change of look at CPU 6x:** between the four looks that draw it, in turns on one machine, 258 ms before and 182 now in the middle. The limit is 200, as before. The picture is the same: 210 pictures as markup, 70 of them and 16 pairs of the tile dot by dot.
+- **The cause:** the chart measured its words one by one, with something new in the page between two of them, so the browser worked out styles and layout 9 times and more in one change. It put each mark into the page by itself, and it had a closed table laid out to ask if it scrolls. Now 3 rounds are left: the new look, the words, the picture (`docs/plans/tk-49/README.md`).
+- **It was in all four looks that draw a chart,** and not in two. After a look with no chart, the chart comes one frame later, and no test held that time.
+- **`ui/tests/swap.spec.ts` asks it of the chart too,** each of the four looks straight after another one of them, and in each run it finds a slow chart that is planted. `ui/tests/lib-chart.spec.ts` counts the rounds, with no clock. Nine more planted faults, each found.
+- **On a normal runner of GitHub** the four looks have 118 to 132 ms (job 162780463919). On the machine of this session, which was not quiet, five runs in a row of the last code were green, three of them only in the second measure of the judge, for one of three times was a stall. A series before it had one red of five, with grv at 204.
+
+## 2026-12-29 — TK-53: the checks hold their times (no version)
+TK-53 · 2026-12-29 · 18:46 to 20:39 UTC · 1 h 53 min
+- **The check of 13 looks is one run, and was 14 tests.** Each of them opened all looks after it again, only to be compared, up to 78 visits. `node ui/front-check.mjs --apart` opens each look one time, `esc` one time more for its pieces, and compares all pairs. It runs in the job `units (design)` (`design/test_looks.py`), which ended after 5 minutes, and no more in `board`.
+- **The planted faults left `board`,** and `ui` gave half of its own away: they run in the job `design`, which ended after 3 minutes (`verify/tests/front-check.spec.ts`). The list of the faults in the parts of a desktop app is a file of its own now, `ui/tests/front-check/desk.ts`, and each second line runs in the other job.
+- **The documentation site is built one time for a run,** and was built by each worker (`ui/tests/docs-site.ts`).
+- **The four parts of `board` are cut by the times of five runs,** for each file the one in the middle (`node ui/times.mjs --write <run> <run> ...`). One run is one machine for each part, and they differ by 1.5 times.
+- **Tried and taken back:** three tests at a time in `board`. Here they gained 30 %, on GitHub almost nothing, and two tests ran into their limit.
+- **No test, fault, width, look or limit is left out or wider.** The tests that open the whole board are not cut: for the two that were looked at, nothing else sees what they would no longer see (`docs/plans/tk-53/README.md`). They still grow with each component.
+- The minutes on GitHub are in the pull request.
+
+## 2026-12-29 — AR-24: what it costs to begin with armory, beside Carbon and Material, and the plan (no version)
+AR-24 · 2026-12-29 · 19:51 to 20:11 UTC · 20 min
+- **A plan alone:** `docs/plans/ar-24/README.md`. No component, no script and no test changed.
+- **Eleven fresh agents** put a button, tabs, a dialog and a theme into an app and then changed the theme: armory 0.5.0 in plain HTML, React, Vue, Svelte and an app that exists, Carbon in three of these, MUI in two, Material Web in one. The numbers: `tries.json`; what they were told and the check: `brief.md`, `accept.mjs`.
+- **To put it in:** 3 to 8 steps with armory, against 3 in React and 4 in the app that exists with MUI. The lines by hand are near: 74 to 95, against 58 to 105.
+- **To change the theme:** 2 to 6 steps against 1 to 2, for `button`, `sheet` and `tabs` have another markup in each theme.
+- **`dialog` was used in none of the five tries:** in 0.5.0 one theme draws it. On `main` all but `rstr` do.
+- **Weight in the same React app:** 7.6 kB for the three, MUI 73.8 kB, Carbon 52.1 kB with the styles in use and 147.7 kB with all.
+- **The order:** publish `main`; `button` and `sheet`, then `tabs`, of AR-22; the page takes the theme; and an npm package after that. The rows AR-24.1 to .19 are corrected or new, each with its "done means".
+
+## 2026-12-29 — AR-23.9: a theme sets how doors, compare and file preview move (no version)
+AR-23.9 · 2026-12-29 · 18:12 to 19:26 UTC · 1 h 14 min
+- **Kind, time and curve are one name for each part,** as in `stage` and `page-strip`: `--doors-slide`, `--compare-glide` and `--preview-come`. Each is a CSS transition, and `none` is one too. With no value the parts move as before, by `--a-fast` and `--a-ease`.
+- **`file-preview` had no movement, and has none now.** A theme that wants one gives `--preview-come`, and says from which opacity and size the picture comes: `--preview-from-ink`, `--preview-from-size`. Only the coming moves.
+- **`doors`:** under each other, the name that was pressed is brought back into the window also when a theme moves only what is in a door. Before, the code waited for the doors alone.
+- Nothing else was fixed in the sheets of the three: no shadow, no fade, no bounce.
+- `ui/tests/lib-theme-movement.spec.ts`, 7 tests: a trial theme changes all three by values alone, in each of the four themes; a planted fixed movement, shadow or blur is found.
+- **The same as before:** 360 pictures and 288 movements beside those of `main`, in four themes, light and dark, 0 differ (`docs/plans/ar-23/same-9.mjs`).
+
+## 2026-12-29 — AR-22.1: twenty shared components get the one markup (no version)
+AR-22.1 · 2026-12-29 · 14:47 to 18:41 UTC · 3 h 54 min
+- **20 components that each theme drew by hand** have one markup, and their layout and default drawing in the base (`ui/lib/draw/`): `contents`, `continue`, `copy`, `drawer`, `edit-list`, `fit`, `grouped-list`, `hidden-controls`, `link`, `long-press`, `questions`, `reader`, `slider-ticks`, `table`, `theme`, `tick-row`, `wide`, and the instruments `bands`, `breath-ring` and `halo`. In rcl, esc, portfolio and grv only the character of the theme is left, in `theme.css`.
+- **The row says 22.** `scenes` and `strip` are in that 22 and also in the 8 instruments that it says not to touch. They wait for the last part.
+- **The way for all shared ones:** `take.py`, the board, the front check, the template, the documentation and "Make your kit" take a shared component from the base, an instrument and a form of a part too. The ten themes from values alone give the one markup as well, for these 20 and for `field`, `select`, `checkbox`, `radio` and `search` taken alone. Old markup in a `[data-cell]` keeps its drawing in the ten.
+- **Movement is made of names:** how a drawer comes, a sign that turns, a note that fades, the small breath ring. A theme can take each of them away.
+- **The app of AR-21.8 holds each of the 20 in all 14 themes** (`ui/tests/lib-example.spec.ts`): light and dark, large and dense, 390, 1024 and 1440 px, under a hand and a press, with words 40 percent longer. It found weak words under a press in three places, and words out of their box in four themes; repaired.
+- **Repaired in `take.py`:** a selector with four brackets in each other lost its head with no word, and a rule for `:active` was there at rest.
+- **Before and after,** 2,208 pairs of pictures, and each difference with its name: `docs/plans/ar-22/README.md`. Which component is in which of the four parts stands there too.
+- No version, no tag, no limit changed.
+
+## 2026-12-29 — TK-52: the step that fetches the code gets a second try (no version)
+TK-52 · 2026-12-29 · 17:51 to 18:17 UTC · 26 min
+- **`ci.yml`:** each `actions/checkout` has a limit of 2 minutes, and when it does not end with success, the same step runs one time more, with the same limit. When that one fails too, the job is red. In 3 of 308 checkouts on 29 December the step took 26 to 31 minutes, where the median is 9 s.
+- **Tried on GitHub** with a first step that must fail in each of the 11 jobs that fetch the code (run 52579909458): nine asked for a branch that is not there, and two for a server that does not answer. Those two were stopped after 2 min 0 s. The second step had the code after 4 to 12 s, in a folder that the action had emptied. One job was red there for another cause: the test of the drawer that TK-51 repairs, which was not in main yet. Not tried: a stop in the middle of a fetch from GitHub itself. For that the code of the action was read: it empties the folder, or resets and cleans it when the first try had come to its end.
+
+## 2026-12-29 — TR-6: a train of four, TR-5, AR-23.6, AR-23.5 and TK-51 (no version)
+TR-6 · 2026-12-29 · 16:57 to 17:33 UTC · 36 min
+- Four pull requests that were done come to main in one; AR-23.5 (#205) went ahead of it on the way. Nothing new is built, and their entries are below as they were.
+- **`undo`, `page-strip` and `signature` stand in the shared lists,** beside `handles`. They were written before TK-43 was there, and a train moves nothing. Each list is one line of many words, so it was put together word by word from both sides and their common beginning.
+- **Two rows had written a number of parts into one test of the front check,** 127 and 128. TR-5 counts the parts there, and that stays.
+- **Three rows had repaired the same test of the drawer** (`ui/tests/lib-docs.spec.ts`), each in its way. That of TK-51 stays: it waits for the end of the slide and for each example, and looks after the close too. The waits of AR-23.6 and TR-5 are for the end of the slide too.
+- The board says 137 shown and 110 parts now. Each generated file was made again: the board, the access table, the DESIGN.md files, the copies of the template and the pages beside the plans.
+- **AR-22.1 (#202) is not in it.** When the first two were merged in, at 17:00 UTC, it had red checks of its own.
+
+## 2026-12-29 — TK-51: three tests of the site that came and went (no version)
+TK-51 · 2026-12-29 · 16:31 to 17:25 UTC · 54 min
+- **Two faults of the page, repaired.**
+  - The example of `tiles` went to its panel at the moment it opened, when the panel was 0 px high. It grew to 150 px after that and ended 76 px under the window, in 17 of 17 runs. It goes there after the motion now.
+  - An example that was ready before the script of its page said its height to nobody, and stayed cut off at its foot: 7 of 96 runs on a busy machine, 170 px where 195 were needed. It says it once more when the page hears (`ui/docs/try.js`). A new test holds the script of the page back, and was red 8 of 8 before.
+- **"drawer: the live one plays in its tile":** the drawer does not move the page. The test pressed "Close" in the last pixel of the slide, and Playwright tried again and scrolled the page itself first: 472 px, the same number as in job 162626041855. It waits for the end of the slide now. A second cause: an example over it that loads late makes the page 90 px lower.
+- **"bloom: a swipe that begins on the live part":** the page had 109 px to go under the place where the finger began. The two examples over it get 8 and 48 px lower when they load, and 109 less 48 is the 61 that was seen; the test asks for more than 100. The examples are loaded first now, and the finger has 209 px.
+- **"an example that brings something into view itself":** it was right to be red. It was green when it looked in the middle of the motion. It asks now when all stands still.
+- Each of them is green 40 of 40 with 16 at a time, and red 16 of 16 with a planted fault: the site that does not put the page back when the drawer opens, and a page that moves while the drawer closes; a part that swallows the finger; the old example of `tiles`, and one that goes nowhere. The test of the drawer looks after the close too now. No limit and no time to wait is longer.
+
+## 2026-12-29 — AR-23.5: page strip and signature (no version)
+AR-23.5 · 2026-12-29 · 15:19 to 16:54 UTC · 1 h 35 min
+- **`page-strip`:** the pages of a document, small, in a grid. A person ticks some and moves, turns or deletes them together. The mouse drags a page anywhere on it, a finger by its grip, so a finger on a page scrolls. Buttons, a place to type and keys do all of it too, each step is said, and "Undo" takes each one back.
+- **`signature`:** a name by hand, drawn or typed. `picture(part)` gives the app a PNG, black on nothing and cut to its ink. The component stores nothing and sends nothing. The two ways are kept apart, so to change the way loses neither.
+- **200 pages, measured** at CPU 6x: `docs/plans/ar-23/frames-5.mjs`. Each act takes 92 to 250 ms until it is painted, and 1 of about 170 frames of a drag with a scroll takes over 50 ms.
+- `rcl`, `esc`, `portfolio` and `grv` draw both, with no rule in a theme; the other looks say "not drawn yet".
+- `wordsFor()` of `ui/lib/plural.js` takes a key, for an element with more than one group of words.
+- 32 tests in `lib-page-strip.spec.ts` and `lib-signature.spec.ts`. None opens the board. 77 planted faults in the code (`docs/plans/ar-23/faults-5.mjs`) and 5 in the look, each found.
+- The tests of the board ask for the button "<name> in all looks" by its whole name: "Page strip" has "Strip" in it.
+
+## 2026-12-29 — AR-23.6: undo, the steps of a whole tool (no version)
+AR-23.6 · 2026-12-29 · 16:00 to 17:29 UTC · 1 h 29 min
+- **`undo`:** steps back and forward by two buttons and by Ctrl Z, Ctrl Shift Z and Ctrl Y (on a Mac the command key). The app calls `did(part, { words, back, forward })` for each thing that a person did, and the component holds the order. `back()`, `forward()`, `clear()` and `stepsOf()` are for the app.
+- **In a field the keys take back the typing,** outside it the step of the tool. No key goes on to the browser there, for Chrome would take back the typing in a field that was left.
+- **What went back is said aloud,** and stands beside the buttons. The same sentence two times is heard two times.
+- **A limit:** 100 steps, or `data-most`. The oldest go.
+- A step can give a promise: its button is busy so long, no second one starts, and one that fails stays where it was.
+- `rcl`, `esc`, `portfolio` and `grv` draw it, with no rule in a theme; the other looks say "not drawn yet". `edit-list`, `several-notes` and `text-editor` keep their own last step, and no line of their code changed.
+- 17 tests in `lib-undo.spec.ts`. None opens the board. 46 planted faults in the code (`docs/plans/ar-23/faults-6.mjs`) and 4 in the look.
+- **A test that was red now and then is repaired** (`lib-docs.spec.ts`, "drawer: the live one plays in its tile"), red on two other branches this day too. It pressed "Close" while the drawer was still gliding in, and Playwright scrolls the page when a press does not reach its button at once. It waits now until the drawer is at rest. What it asks for is the same.
+
+## 2026-12-29 — TR-5: a train of four, TR-4, the repair of TK-45, AR-23.4 and TK-43 (no version)
+TR-5 · 2026-12-29 · 15:59 to 17:16 UTC · 1 h 17 min (16 min of it a wait for the checks on GitHub)
+- Four pull requests that were done come to main in one; TR-4 (#199) went ahead of it on the way. Nothing new is built, and their entries are below as they were.
+- **TK-43 met the rows that came after it.** `file-preview`, `stage` and `handles` keep their lines in the old lists, and `qr-code` stands in its own file alone. The lists are one line of many words, so each was put together again word by word from both sides and their common beginning, and then read.
+- **Code that TK-43 moved had been changed in its old place,** and git says nothing of that. Two changes went along: a font of the machine may be away while a test waits for the letters (TK-46, now in `ui/tests/words.ts`), and a planted fault names the scenes that it needs (TK-48, now in `ui/tests/front-check/planted.ts` and `lib-planted.spec.ts`).
+- **TK-43 got a newer head while the train was built** (`a1c8bfdb`: the four parts of `board` are cut better, and `front` takes a piece of `esc`), and it is in. Its own merge with main and this one were made apart, and say the same. How the parts are cut takes both now: what the first part has beside its tests (TK-46), and the number of tests of today (TK-43).
+- The page of TK-45 about its measures has the newer words of TK-45 where TR-4 had put a note beside the older ones.
+- **A test came and went on GitHub, and is repaired:** "drawer: the live one plays in its tile, and the page stays" (`ui/tests/lib-docs.spec.ts`). It pressed "Close" while the drawer still slid its last pixel. Playwright tries such a button again and scrolls the page to another place for it, 472 px here. The test waits for the end of the slide now, and asks what it asked. No component changed.
+
+## Unreleased — TK-43: a new component starts its own checks (no version)
+TK-43 · 2026-12-29 · 09:23 to 16:36 UTC · 7 h 13 min
+- **A new component changes no shared list.** What the board, the check, the site and the tests ask of each component stands in `ui/each/<name>.json`, and before in a line in each of ten lists. `qr-code` is the first one. A line in an old list still works, and starts all; the log says so and names the file. How to add one: `ui/lib/README.md`, "A new component".
+- **A pull request that adds a component** runs its tests, the check of it in each look, its page of the site, and one pass of the shared tests over a board with its tile and a few others. Also a guide alone starts its page and no more, and the tests of some components together (the pads, the steps, the book) are left out when nothing reaches them.
+- **The file of a component can take nothing away from another one:** a selector in it that could match elsewhere is an error. The review found that hole.
+- **The tests of the board itself open a board with seven tiles of a desktop app** and all the CSS and scripts, so a new tile costs them nothing. The tests that ask each tile have all of them on main.
+- **One page answers all questions of a width.** The board was opened again for the room for the words, and walked a third time for the size of each control. All widths, looks, modes and rules are as before; the size of each control is asked at eight widths now, and was at four.
+- **A test that opens a page for each look opens the files and not the one file,** which has 15 looks in it. The one file has its own tests as before.
+- **The work stands on other machines:** the 110 planted faults that show each rule, and two of the three pieces of the check of `esc`, run in the jobs `board`; `ui` and `front` have less. Each is still made one time.
+- **The four parts of `board` are cut by the tests that are there now.** They were cut by the numbers of an older run, so each new test moved all cuts. The first run on GitHub showed it: 24 minutes for one part and 7 for another, with the 15 long checks of the looks all in one. A long file also has the time of each eighth of its tests now (`ui/tests/times.json`).
+- **Numbers.** One new component: about 27 of 98 minutes of the test time of `board` (752 tests and not 2444). Two test components of ordinary size more on main, in the ten files that open the board: 1511 s and 1511 s; two of the largest: 1428 and 1445 s. Main beside this, the same load: `swap-layout`, `board-text`, `board-instruments`, `board` and `swap` 1645 and 1344 s. The minutes on GitHub are in the pull request.
+- **No part, look, state, width, rule or limit is left out on main.**
+
+## 2026-12-29 — AR-23.4: a box with handles (no version)
+AR-23.4 · 2026-12-29 · 14:47 to 15:38 UTC · 51 min
+- **`handles`:** a thing on a `stage` that a person moves, sizes and turns: a picture, a text, or, with `data-kind="crop"`, the frame that says what stays of a picture.
+- **Five numbers in and out,** in px of the work and in degrees: `boxOf()`, `put()`, five attributes, and `partchange` with the numbers of before. At each zoom the same place has the same numbers; a test drags at seven sizes, 100 to 800 %.
+- **A handle is 44 px to the finger at each zoom,** round a large box, a small one and in each corner of the work. A test presses round each of the nine, at four sizes and with five boxes.
+- **Nobody has to drag:** each number has a field with a minus and a plus, and a box with the focus goes by key: the arrows, with Shift the size, R turns it.
+- **`stage` got `over()`,** for what lies over the work: it leaves half a handle free round it, tells where it is, and gives a hand that comes down on it. Two fingers are the stage's, also when the first is on the box. A stage with no box is as before.
+- `rcl`, `esc`, `portfolio` and `grv` draw it, with no rule in a theme; the other looks say "not drawn yet".
+- 19 tests in `lib-handles.spec.ts`. None opens the board. 60 planted faults in the code (`docs/plans/ar-23/faults-4.mjs`) and 3 in the look. The front check asks for 3:1 of the line and the handles, on a dark work and on a light one.
+
+## Unreleased — TK-45, a repair: a year that is not drawn holds its real height (no version)
+TK-45 · 2026-12-29 · 15:24 to 15:52 UTC · 28 min
+- **The list of `thread` gets no shorter while a person scrolls.** A year that was not drawn yet was held at 128 px and drawn at 112, so the list lost 16 px with each small year that came near, and the scroll bar moved. It holds the height that it is drawn with now, a full year too (`--thread-high` in `ui/lib/instruments/thread.css`), in each look, also dense.
+- This is why the test "in the frame of a change of look the browser works out the years in view alone, and nothing moves" came and went on GitHub. The test did not change. It was green 30 times of 30 with eight tests at once on 4 processors, and 30 of 30 with late frames.
+- An open year that was never in view still holds the height of a closed one until it comes near.
+
+## 2026-12-29 — TR-4: a train of four, TR-3 (TK-48 and TK-35), AR-23.2, TK-46 and the end of TK-45 (no version)
+TR-4 · 2026-12-29 · 14:13 to 15:53 UTC · 1 h 40 min
+- Four pull requests that were done come to main in one. AR-21.8 (#196) and AR-23.3 (#198) went ahead of it on the way. Nothing new is built, and their entries are below as they were.
+- **Two of them met in `ui/front-check.mjs`:** `states()` takes the name of a scene since TK-48, and the elements to look at since AR-23.2. It takes both now, and the two forms of an upload are scenes with the names `saves` and `fills`, by day and by night. One test more holds that.
+- **Repaired in the records:** in `portfolio/notes.md` the line of the picture of TK-41 was lost on the way, and is back. In `ui/product/CHANGELOG.md` `doors` and `compare` stood twice, and stand one time. The blocks of `portfolio/notes.md` stand in the order of the merges again.
+- **A test of TK-45 came and went,** red on GitHub now and then, here and on TK-46: a year that was never drawn has a guessed height, and its real one some frames after it comes near. The test measured in between. It waits now until the list stands still, for ten frames and by no clock. No component changed, and it asks what it asked.
+- **TK-45 has reached its aim,** in the one run of its last code on GitHub: 104 to 124 ms in all 15 looks, where 140 was asked. Its own words, written before that run, say that it is not reached.
+
+## 2026-12-29 — TK-46: the nightly run in WebKit (no version)
+TK-46 · 2026-12-29 · 11:33 to 15:41 UTC · 248 min
+- **Fifteen faults of the library and one of the board in Safari's engine, repaired.** Each red test has its cause in `docs/plans/tk-46/README.md`.
+  - From right to left an arrow went the wrong way in a native slider and in native radios: `slider`, `range-slider`, `stars`, `radio`, `chart` (`ui/lib/core.js`).
+  - Safari scrolls to what has the focus a moment later, and undid what a part had done: `table-in-levels` left a cell under the names, `side-panel` lost its place, and a table went up or down when a button in its head got the focus (`holdTop()` in `core.js`).
+  - A table straight in a dialog with no height of its own had a height of 0, so nobody saw a row (`data-flat`, from `work-table.js`).
+  - `cut-words`: a link in what is cut got the focus and stayed out of sight. `list-to-select` and `move-by-hand`: the focus was lost with its row. `number-field`: one less did nothing in an empty field. `chart` and `button-group`: an error in the console at a new size.
+  - `text-editor`: Backspace did not take the first line out of a heading or a list, and words copied in Safari brought spaces that do not break.
+- **Faults of the tests.** The letters of a test page are the same in each browser and on each machine now (`ui/tests/desk-page.ts`); a test asks after WebKit has scrolled; what only Chromium has (forced colours, its accessibility tree, a finger and a keyboard of a phone that a test drives) says so in its `test.skip`.
+- **The night is not green yet:** the board is still too slow in WebKit in the four looks of the base (`docs/NEXT.md`).
+- **The board in WebKit** went from 1.8 to 38 s for one test in two days: a hundred parts, and 1,900 rules that WebKit could not sort, so it asked each of them of each element. The last step of its build gives most of them a key (`keyed()` in `ui/gallery/board_build.py`), with the same weight and the same elements. One pass of styles takes 1.2 s and not 1.9. And a board that was busy for 10 s showed another look than the one in its address: a timer that is late itself waits once more now.
+- **The six parts of the night end together:** they are cut by the time of the tests in WebKit (`ui/tests/times-webkit.json`, `node ui/times.mjs --webkit`). There a test may take 90 s and wait 15 s, for the runner has no graphics card. No limit that a test judges by is changed.
+
+## 2026-12-29 — AR-23.3: stage, the place where the work lies (no version)
+AR-23.3 · 2026-12-29 · 13:44 to 14:33 UTC · 49 min
+- **`stage`:** one piece of work that is larger than its room lies whole in its place: a page, a slide, a picture, a poster. A person moves it and comes nearer, up to 800 %, by finger, mouse, wheel, key and button. "Width" brings a page to the width of the place, at its top.
+- **One finger has a way out:** it moves the work while there is more of it on that side, and else it scrolls the page. So does the wheel, and an arrow key.
+- **Zoom stands one time,** in `ui/lib/zoom.js`: `large-picture`, `compare` and `stage` use it. The two taps moved there from `large-picture`, which does what it did.
+- **A large page moves with no stop:** 12,000 words at CPU 6x, pulled: no frame over 50 ms in three runs, and 950 to 2,117 ms with the way that `large-picture` writes its place. `docs/plans/ar-23/frames-3.mjs`.
+- The app hears `{zoom, x, y, scale}` when the work rests, to draw a canvas sharper. `place()` puts it there.
+- `rcl`, `esc`, `portfolio` and `grv` draw it, with no rule in a theme; the other looks say "not drawn yet".
+- `take.py` takes a name that is a component and an engine too as the component, and as the engine with `--engines`: `stage` is both.
+- 16 tests in `lib-stage.spec.ts`. None opens the board. 44 planted faults in the code (`docs/plans/ar-23/faults-3.mjs`) and 4 in the look. The front check asks for 3:1 of the two lines that say which piece one sees.
+
+## 2026-12-29 — AR-23.2: file preview, and what upload and progress got (no version)
+AR-23.2 · 2026-12-29 · 12:23 to 14:49 UTC · 2 h 26 min (46 min of it a wait for the checks on GitHub)
+- **`file-preview`:** one file as a tile, with its picture or first page, its name and its size. With no picture a sheet with the end of the name; when a picture cannot be shown the sheet is torn in two and a word says it. No two of the states look alike with no colour. When the name is a link, all of the tile is the target. `show(part, file, picture)` puts a file in it.
+- **`upload` got four things, each only when the markup asks for it:** one file fills the whole place, when its row stands in the area; `data-paste` takes files that are pasted, in the part or from anywhere in the page where nobody writes; `saves(part, one, all)` gives the function of the app to "Save" at each file and to "Save all"; `data-progress` names a progress that stands outside its row.
+- **`progress` writes its share as `--at`,** 0 to 1, on the part, as `slider` does. With no known end it is `initial`.
+- **A page with the older upload and progress stays as it is:** two pages of AR-18 at 390 and 1440 px, by day and by night, are the same pixel by pixel, and no older test of the two changed what it expects. Two things in the contract grew: `partchange` has `{what: "save", items}`, and only for a page with the new buttons.
+- `rcl`, `esc`, `portfolio` and `grv` draw it; the other looks say "not drawn yet". One rule in the file of grv, none in the others.
+- 11 tests for `file-preview`, 16 more for `upload`, one more for `progress`. None opens the board. 76 planted faults in the code (`docs/plans/ar-23/faults-2.mjs`) and 4 in the look.
+- One line of `lib-docs.spec.ts` asks no more what a line meets that lies on the last pixel of the window: its end is under it, and the next window has all of it.
+- **The front check looks at an upload in three forms.** Its planted faults count as long runs now: `MANY` in `ui/tests/front-check/side-by-side.ts` is 9 and not 10.
+
+## 2026-12-29 — TR-3: a train of two, TK-48 and TK-35, on top of TR-2 (no version)
+TR-3 · 2026-12-29 · 13:28 to 14:27 UTC · 59 min (13 min of it a wait for the checks)
+- Two repairs of the front check that were done come to main in one. Nothing new is built, and their entries are below as they were.
+- One test of `template` was red on GitHub for a cause that main has too: git cleaned up in the background in a copy of the repo while the test took the folder away. The two tests that make such a copy turn that off in it (`template/test_adopt.py`, `test_template.py`).
+
+## Unreleased — TK-48: no planted fault of the front check comes near the 30 s of its test (no version)
+TK-48 · 2026-12-29 · 10:59 to 13:21 UTC · 142 min (31 min of it a wait for the checks)
+- **The longest case takes 16 to 18 s, and 27 s before,** on a machine that is nearly as slow as the runner with the red (30.4 s there). With three of its four processors 20 to 21 s, and 27 s before. The aim of 15 and 20 s is reached for all but a few cases, by up to 1 s in the last runs and 3 s in one before.
+- **The cause:** a part as `pick-rows` or `side-nav` stands in several scenes (as it opens, with room for all, as a rail, over the page), and the check walked through all controls in each of them, for a fault that shows in one. Of the 18 s of a case of `pick-rows` alone on the machine, 14 were these walks.
+- **A case says the scenes that its fault needs,** at the end of its line. The check takes them as `scenes`. All that is no walk (words, contrast, sizes, widths) is still looked at in each scene, and without `scenes` the check walks as before: so in `front`, and for a person.
+- **With no fault, a long part is cut in two lines** that have all its scenes together: the second one says `'not'`, so a new scene is in it by itself. A test holds that, and one that a wrong name of a scene is told.
+- **The step is not slower:** 490 to 529 s, and 636 s before; with three processors 576 to 628 s, and 637 s before.
+- **`chart` and `plan` stand with the long runs:** they have few controls and are long all the same. Among the short ones a case of `plan` took 18 to 20 s.
+- No limit changed, no fault is gone, and each is found by the same rules as before.
+
+## 2026-12-29 — TK-35: the front check reads a page that stands still (no version)
+TK-35 · 2026-12-29 · 10:15 to 12:54 UTC · 2 h 39 min (about 1 h 45 min of it a wait for the measurements of time)
+- **"side-panel stays at the right" came and went, for the check read one half before a move and the other half after it.** It makes the window wide, and the browser tells the page so with the next picture. Until then the panel lies over the page, and after it stands beside it. In rcl it stood at the right over the page and at the left beside it, so with the move between the two readings it was at the right both times. Caught in the act at 9ab6904: +780 px from the middle before the turn, +117 after it.
+- **"contrast / pick-in-levels / branch open" came and went, for Chromium tells a page of a new size of the window that is none.** It does so while it takes a picture of a piece of the window: seen 2 times in some 15,000 pictures, one of them on an empty page, with the processes of the browser stopped now and then. The component draws itself again at a new size and closes the branch that the check had opened by hand, and when that lies between the picture of the ground and that of the words, the words have 1.0:1. The run that was red was not seen from inside; what was seen is such a message between two pictures here, and that it gives this find and no other.
+- **Neither is wrong for a person.** The panel changes its place in one step, and a branch that a person opened stays open at any new size. No component changed.
+- **One place for both** (`STANDS` in `ui/front-check.mjs`): each reading waits until the page has heard of the new size and has had its frames, in each page where a script hears of the window, and a new size that is none is told to nobody. No rule waits by itself.
+- **Three planted cases more** in `ui/tests/front-check.spec.ts`: both faults made on purpose, a panel that really stays at the right, and words on an open branch that are really too weak.
+- **Slowed machine** (three busy processes, and the processes of the browser stopped at random for up to 0.2 s): 30 of 30 right for `side-panel`, 30 of 30 for the branch, and 30 of 30 for a panel that changes its side as rcl had it. The check before this row had 30 of 30 there too, so rare are both; the proof is in the cases that make them.
+- **Time:** the planted faults of `ui` 12.3 and 12.0 min, and 12.3 and 12.2 before, in turns on one machine with 4 processors. `front`, the four looks with six components, 48.0 s and 49.1 s before, the mean of four pairs. The first repair waited in each page, and `ui` took 6 % more.
+- **No limit changed, and no test, state, width or look is left out.**
+
+## 2026-12-29 — AR-21.8: one app, 14 themes (no version)
+AR-21.8 · 2026-12-29 · 13:05 to 14:20 UTC · 1 h 15 min
+- **`ui/example/`:** an app of 20 components, a list of invoices. `take.py --look <theme>` gives it another theme, and changes files in `lib/look/` and the lock: no HTML, no script.
+- **Ten themes from values alone:** academy, ram, rdr, rlx, wado, minimal, scifi, eightbit, fantasy and tube have a `values.css`, 25 to 44 names and no rule for a component. `take.py` reads it where a look has no `theme.css`. The board and the front check do not know these ten yet: the check takes 13.5 of its 30 minutes for four.
+- **The same test in all 14** (`ui/tests/lib-example.spec.ts`): one page for each theme, and the whole way through the app, light and dark, at 390, 1024 and 1440 px, and the list dense at the three. It never opens the board.
+- **Repaired in the base:** a loud button that is nearly black, or has the colour of what is pressed, did not answer a hand or a press. A line comes under its words now (`--a-band`; 0px in rcl, esc, portfolio and grv, which show it in their own way). And the letters in the search over a table have a name, `--a-size-search`.
+- **rcl, pixel by pixel** (`docs/plans/ar-21/same.mjs`): the six components whose drawing this step touches (`page-head`, `dialog`, `split-button`, `edit-in-place`, `table-bar`, `form`), in each state of the contracts: 3,954 pairs, none differs. For the others the CSS of rcl is the same, but for the two new names and one line of the button that is 0px high there.
+- **The public pages** say that most components keep their markup when the theme changes, and which do not: `themes.md`, `first-component.md`, `steps.md`, the README of the product. The pages of the components name the themes that come from values.
+- The report, with what is not proved: `docs/plans/ar-21/report.md`. To press: `docs/plans/ar-21/app.html`. No version, no tag, and no limit changed.
+
+## 2026-12-29 — TR-2: a train of three, TK-45, TK-47 and AR-23.1 (no version)
+TR-2 · 2026-12-29 · 12:34 to 13:28 UTC · 54 min
+- Three pull requests that were done and green come to main in one. Nothing new is built, and their entries are below as they were.
+
+## Unreleased — TK-45: a change of look with the thread in view (no version)
+TK-45 · 2026-12-29 · 09:56 to 13:23 UTC · 207 min
+- **The years of a thread are worked out in one round and not in two.** A row says if it is in view (`data-view`), and is then `content-visibility: visible`; the others are `auto` as before (`ui/lib/instruments/thread.js`, `thread.css`). Copy both files together.
+- **The board leaves the years out of view out** in the frame of a change, and takes them back in the task after it (`ui/gallery/board_instruments.js`).
+- 360 to 545 elements for one change and not 594 to 742, and about 126 ms and not 160 in the middle look, main and this in turns on one machine. Five runs in a row were green at 1.51 to 1.62 times slower, one look in one of them only at the second measure. On a normal runner of GitHub 104 to 124 ms in each look, in one run of the last code; the largest cost that is left is the small points round the discs. The limit of 200, the cap and the fixed work are the same.
+- No drawing changed. The cause with its measures: `docs/plans/tk-45/README.md`.
+
+## 2026-12-29 — AR-23.1: doors, and compare (no version)
+AR-23.1 · 2026-12-29 · 10:38 to 12:03 UTC · 1 h 25 min
+- **`doors`:** panels side by side of which one is open. The others stay in view as strips with their names, and a press slides them. What is in a door is as wide as the open one from the beginning, so no word breaks anew on the way. With less than 220 px for the open one they lie under each other: in 358 px that is so for 5, and not for 2 or 3.
+- **`compare`:** two states of one thing on each other and a line between them. The line is a native range, and a finger, the mouse and a press on the picture write it too. A press on a name shows all of that state, the next one brings the line back. Two pictures of different size lie on each other and none is stretched.
+- **All that is dragged has a key and a single press:** the line, and the picture when it is nearer (four buttons). One finger never takes the scroll of the page: up and down it is the page's, nearer too.
+- **Zoom is one file,** `ui/lib/zoom.js`, taken out of `large-picture`, which does what it did. Its 21 tests are the same, and its planted faults follow the lines that moved.
+- **The front check reads words that stand on their side,** and takes a line over a picture as something that must have 3:1 on dark and on light.
+- `rcl`, `esc`, `portfolio` and `grv` draw both; the other looks say "not drawn yet". Two rules in the file of rcl, none in the others.
+- `lib-doors.spec.ts` and `lib-compare.spec.ts` test the two alone, 31 tests in 12 s here. 50 planted faults in the code and 6 in the look are found. No new test opens the board.
+
+## Unreleased — TK-47: two touch tests that came and went (no version)
+TK-47 · 2026-12-29 · 11:33 to 11:56 UTC · 23 min
+- **Both were faults of the test; no component changed.** Chromium multiplies the places of a test's fingers by the size of the page in its last frame, so a pinch was larger or smaller with each frame between two moves (`lib-steps.spec.ts`). And the page ran for 0.3 s after the stroke of the test, so on a busy machine the finger came to a page that stood, and that is a tap (`lib-radar.spec.ts`).
+- **Now:** the page grows in the last move of the pinch alone, 1.600 times with any wait; and the stroke is always a throw of 2 s, with the radar under the finger and a line that says when the page ran no more. No limit changed.
+- `LATE=1` makes the machine late at the right place in both tests. Two planted faults are new: a pinch that is held, and a mark that turns when a finger stops the page. The causes: `docs/plans/tk-47/README.md`.
+
+## 2026-12-29 — AR-18.46: a plan with bars (no version)
+AR-18.46 · 2026-12-29 · 08:19 to 11:17 UTC · 2 h 58 min (58 min of it a wait for the checks)
+- **`plan`:** bars on a line of time, one for each piece of work, with the days, the weeks, the months or the years over them, as many as have room. The native list stands in the component and is the only place of the days. With no script it is there, open.
+- **It moves by key, by button, by mouse and by finger.** A press or Enter takes a bar into the hand, the arrows move it by a day, with Shift they change its length, Enter puts it down and Escape brings it back. Six buttons do the same. The app hears it one time, and a write that fails puts the bar back.
+- **Right with no colour:** what waits is empty, what is done is full, what is late has strokes, a point in time is a square on its corner, and a word stands beside the name. The front check measures it.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. No theme adds a rule. The 11 others and the starter say "not drawn yet". No limit of a check changed.
+- **No line goes through a name:** the lines of the days stand in the rows, where a bar can be.
+- To press: `docs/plans/ar-18/plan.html`. No version, no tag.
+
+## Unreleased — TK-44: a change of look in the four looks of the base (no version)
+TK-44 · 2026-12-29 · 08:28 to 10:39 UTC · 131 min
+- **Changes of 2 s are gone.** What waits for a pause waited 300 ms from the tap. When a frame was late, a hundred tiles were drawn in it. The pause begins with the frame now (`ui/gallery/board.js`, `rested`).
+- **The frame of a change has less to do** in esc, grv, portfolio and rcl: it wears the drawings of the parts in view alone, the browser works out the root at once and not element by element, a toolbar measures itself one time, and a tile behind the bar of a phone waits. 81 to 103 ms with the `picked-card` in view on GitHub, and 133 to 176 before. The limit of 200 is the same.
+- `ui/lib/toolbar.js`: a second sync in one task, with nothing changed between, measures and writes nothing. An app that took it takes the file again when its row is slow; nothing else changes.
+- No drawing changed. The cause with its measures: `docs/plans/tk-44/README.md`.
+
+## 2026-12-29 — AR-21.7: the seven that say how it goes (no version)
+AR-21.7 · 2026-12-29 · 07:22 to 10:38 UTC · 3 h 16 min
+- **One markup in rcl, esc, portfolio and grv** for `progress`, `waiting`, `grey-forms`, `message-to-close`, `app-message`, `error-page` and `used-space`. Until now rcl alone drew them. With them the four themes draw each component of a desktop app.
+- **New in the markup:** the two ways of `error-page` are buttons of the library: `Try again` says `data-kind="main"`, and the link beside it has `data-part="button"`.
+- **New names for a theme:** `--a-fault` and `--a-on-fault`, the ground of what went wrong and the sign on it; `--a-empty`, the grey of what is free or not there yet; `--a-used` and `--a-used-over`, the full part of a bar; `--a-weak`, how strong the quiet words of a message are.
+- **One drawing for each thing:** `app-message` brings the cells of `message-to-close`; `upload` and `work-table` have the bar and the wait of `progress` and `waiting`, and no copy of them.
+- **The themes keep their character.** esc: a bar is a tube with light in it, the wall of an error page is a row of lights, a message is a plate of glass. portfolio: what went wrong, and the head of what is on its way, stand on the orange. grv: a message and a bar stand in a dark window; more than there is room for has the hatched frame of the app.
+- **rcl, pixel by pixel** (`docs/plans/ar-21/same.mjs`), each state of the contracts, light, dark, dense, right to left, forced colours, and a window as narrow as a phone: 1,660 pairs, 510 differ. `waiting` and `grey-forms`: none. Each difference:
+  - `error-page`, 420 pairs: the soft edge of a block, at most 21 of 255 steps. The hole in the wall is empty now and not painted over, so it is right on a page that is a gradient. The focus on the link beside `Try again` has the red mark of the look; it had the one of the browser;
+  - a button of a message that tries again keeps its stripes under a hand; they went away;
+  - with forced colours: a busy button of a message has a dashed line, for the system takes the stripes away; the tick of `progress` and the signs of `used-space` have the ink of the system, where some could not be seen in the dark;
+  - `upload`, `open-rows` and `pick-rows`: none. `work-table` at 595 px: the edge of one word, which falls on another state in each run.
+- **`ui/fronts/rcl/desk.css` is gone,** for the base draws all that stood in it. The pages of `docs/plans/ar-18/` have their old rules in `desk-by-hand.css`.
+- **Tests:** the planted faults of the seven in `front-check.spec.ts` stand in the theme now, with the same results; none went away. `lib-base.spec.ts` has the seven in three tests of the frame and no new test. The tests for a part that a look does not draw look at ram, for esc draws all. The loops of `test_desk.py` over `desk.css` hold for a look that brings one.
+
+## 2026-12-29 — AR-18.45: charts, points (no version)
+AR-18.45 · 2026-12-29 · 08:28 to 09:40 UTC · 1 h 12 min (46 min of it a wait for the checks on GitHub)
+- **`chart` with `data-kind="points"`:** the third kind, for two numbers of each thing. A column with `data-kind="along"` on its head says where each row stands along the foot, and gives that scale its name.
+- **Honest:** no line joins the points. A row with no place is not drawn and is counted in words. Two rows at one point make a larger one.
+- **Right with no colour:** four forms, the main one full and the others open. The front check measures it.
+- **By mouse** one reads the nearest point, by key each row, also two at one point.
+- **Drawn in** rcl, esc, portfolio and grv, with one markup. No limit of a check changed.
+- To press: `docs/plans/ar-18/points.html`. No version, no tag.
+
+## 2026-12-29 — TK-41: a reset lets go at once, and a stall is no slow list (no version)
+TK-41 · 2026-12-29 · 07:02 to 08:54 UTC · 112 min
+- **What comes right after a reset of a form stays.** The parts let go of what they kept in a timer, so a script that writes after its `reset()`, and on a busy machine the letter of a person, came before it. That was the red test of `at-name` on `main`, and an app can meet it: `at-name` kept the old pick, `combobox` took words away that were written again, `combobox` and `multiselect` never asked the app, `upload` had the old file back and not the new one, `text-editor` undid the reset, and an error, a step of `form-steps`, a move in `two-lists` or a month that came after it went away.
+- **One repair for all:** `afterReset()` in `ui/lib/core.js`. It runs when the browser has put the first values back: before the next event that a part hears, before `sync()` and before the library looks at a change, else with the timer. A `combobox` outside its form is brought in line too. `tag-field`, `date`, `any-colour`, `choice`, `stars`, `date-range`, `time-field` and `pick-in-levels` did not have the fault. `ui/tests/lib-reset.spec.ts` has a case for each part that did.
+- **A test of time takes no single number any more:** `ui/tests/steady.ts` measures one time, and when that is over the limit five times more, each on a new page. The middle of the five is judged, corrected by the fixed work of `swap-judge.ts`, so a stall is no slow list. A green test costs what it did. In it: `multiselect`, `combobox`, `pick-rows`, `own-columns`, `thread`; and the 5,000 files of `guard/test_guard.py` take the middle of three. No limit changed.
+- Seven planted faults of `docs/plans/ar-18` follow the lines that moved.
+- The wait that TK-40 put into the test of `at-name` is out again, for the part needs none now.
+
+## 2026-12-29 — TK-40: the checks do not grow with each component (no version)
+TK-40 · 2026-12-29 · 06:52 to 08:33 UTC · 1 h 41 min (about 45 min of it a wait for checks and for 178)
+- **A pull request that changes one component checks that one, and those that take something from it** (`ui/touched.mjs`): in the front check, its planted faults, the files of tests with the name of a component, and the pages of the site and of the guides. The log of each job says what was left out and why. main checks all, as before.
+- **On any doubt all is checked:** a push to main, the night, a person at a machine, no base, another base than main, a file that is new, gone or renamed, and each file that nobody wrote down as harmless. So the drawings of the base, the tokens and the CSS of a look, the helpers of the library and of the tests, the check itself and a style sheet whose rules can reach another component start all. A job of `board` that cannot fetch the base is red, for the other parts would be cut from another list. `ui/touched.test.mjs` plants a fault for each of these.
+- **The four parts of `board` end together.** Playwright cut them by the number of tests, so one took 18 minutes and another 6. Now by the time of the tests (`ui/tests/times.json`).
+- **The front check of the 12 looks that the base does not draw runs on the four machines of `board`** (`ui/tests/lib-looks.spec.ts`), and `front` checks the other four and compares all 16 with each other. A person who runs the command has all 16 in one run, as before.
+- **What was done two times is done once:** the board at each width, the room for the words and the view of one part open a page one time for all widths (each width is still the first one of some pages, but no longer of each look and mode); axe reads the whole board while all is closed, and with the sheet, the note and the error open it reads those three, what opened them and the bar; the page of a part that is on no board is not opened to see that; a look that is only here to be compared is asked for no part that nobody holds against it.
+- **One test is gone:** "a tint that says so is no fault". "Two tints of one look stand beside each other" holds the same: with the fault planted that the check does not read what `app.toml` says, both were red.
+- **`node ui/times.mjs`** says where the time of the three jobs goes, in the newest run of main beside the one 12 runs before it, for each step and each file of tests.
+- **A test that was red on main** (`at-name`, two with one name) wrote into the field in the same moment as the reset. It waits one task now, as the part does.
+- **No part, look, state, width, rule or limit is left out on main.**
+
+## 2026-12-29 — AR-18.44: charts, bars (no version)
+AR-18.44 · 2026-12-29 · 07:22 to 08:19 UTC · 57 min
+- **`chart` with `data-kind="bars"`:** the second kind, on the table, scale, words and keys of the lines. Beside each other, in a pile (`data-pile`), or lying (`data-lying`), where a long name is whole.
+- **Honest:** a bar begins at 0, always. No number is an empty place, 0 is a thick line on the ground, and under 0 a bar goes the other way. A pile that lacks a number has a broken line over it.
+- **Right with no colour:** the main bar is full, the others have a filling of their own. The front check measures it.
+- **By key:** in bars that lie, down is the next row.
+- **A repair for lines too:** a minus on a page from right to left stands before its number.
+- **Drawn in** rcl, esc, portfolio and grv, with one markup. No limit of a check changed.
+- To press: `docs/plans/ar-18/bars.html`. No version, no tag.
+
+## 2026-12-29 — TK-38: the tests of the front check run side by side (no version)
+TK-38 · 2026-12-29 · 05:18 to 08:04 UTC · 166 min
+- **The step "The front check finds one planted fault per rule" takes about 70 % of its time:** 449 s, and 604 and 680 s before, on one machine with 4 processors. On GitHub 8 min 18 s, and 10 min 17 s before, one run each. The 60 % that were asked for are not reached.
+- **The machine stood 42 % idle:** each of the four workers waited for the next frame of a screen with one tab. Now the runs of a group go on side by side (`ui/tests/front-check/side-by-side.ts`): 12 tabs in all for the short ones. The long ones keep one tab in each worker: beside others they passed the 30 s of a test on GitHub.
+- **A run is one step for the test runner.** It wrote a step and read the stack for each of the hundreds of calls to the browser: half of the work in Node.
+- **The instruments keep the load they had:** the check looks at a hit by the clock, and with 12 tabs on GitHub it missed a planted flash of 0.4 s.
+- **No test, fault, part, state, width, look or limit changed,** and `ui/front-check.mjs` is the same file. A run that began before its test is held to the 30 s of a test as a whole.
+
+## 2026-12-29 — AR-18.43: charts, lines (no version)
+AR-18.43 · 2026-12-29 · 03:49 to 08:02 UTC · 253 min
+- **`chart`:** the numbers of a table as lines. The native table stands in the component, closed under the picture, and is the only place of the numbers. With no script it is there, open.
+- **Honest:** an empty cell is a gap in the line. The scale begins at 0; where that would make all lines flat it begins later, says so in words beside the unit, and its foot is a broken line. Rows with a date stand where the date is.
+- **Right with no colour:** each line has a stroke, a point and a name of its own, and the main one is thick. The front check measures it.
+- **By mouse, finger and key:** one stop, the arrows go from row to row, and the row with its numbers stands over the plot, so nothing covers the lines. A screen reader hears the same.
+- **For bars, points and a plan over time:** scale, axes, table and keys stand ready, `ui/lib/scale.js` and `docs/plans/ar-18/README.md`.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. The 11 others and the starter say "not drawn yet". No limit of a check changed.
+- To press, with a switch for the four themes: `docs/plans/ar-18/chart.html`. No version, no tag.
+
+## 2026-12-29 — AR-21.6: the thirteen of the frame (no version)
+AR-21.6 · 2026-12-29 · 02:29 to 07:05 UTC · 276 min (141 min of it a wait for the checks, for TK-37 and for AR-21.5)
+- **One markup in rcl, esc, portfolio and grv** for `top-bar`, `side-nav`, `breadcrumbs`, `many-tabs`, `page-head`, `product-menu`, `commands`, `tree`, `list-to-select`, `move-by-hand`, `two-panes`, `pick-in-levels` and `tour`. Until now rcl alone drew them. With them a whole page changes its theme with one line: `docs/plans/ar-21/frame.mjs` puts one together and takes its picture.
+- **New in the markup:** the first act of `page-head`, and `Next` and `Done` of `tour`, say `data-kind="main"`. The button "More" of `page-head` is a `data-part="button"`. The button of `top-bar` that shows a lens and no word says `data-sign="lens"`.
+- **New names for a theme:** the quiet ink on the soft ground (`--a-quiet-soft`), nine squares and a step up as signs.
+- **The themes keep their character.** esc: the name of the app in the letters of its titles, and the glass of its sheet for what opens. portfolio: the page where one is stands on the orange, the name in the narrow heavy letters. grv: what one presses to go somewhere is a key, the one where one is has the teal, and a tour speaks in a dark window.
+- **rcl, pixel by pixel** (`docs/plans/ar-21/same.mjs`), each state of the contracts, light, dark, dense, right to left, forced colours, and a window as narrow as a phone: 10,197 pairs, 2,913 differ (1,190 of them are the lens of `top-bar`). Each difference:
+  - `top-bar`: the lens is one form now and not a picture in a mask, so its edge differs, in each picture. Dense and folded it is 13 px wide: the button had left it 8. The field of the search is 28 px high there with letters of 14, as each dense field; it was 32 and 18;
+  - `commands`: a command that has the focus itself has its frame inside its row, and the box does not cut it any more;
+  - `side-nav`, dense and over the page: as wide as in the large size, 86 % of the window and not 208 px;
+  - `side-nav` in the rail: the words that come out beside a picture have the counted letters of each tooltip;
+  - `two-panes`, one over the other, folded, from right to left: its arrow points down, as from left to right. It pointed up;
+  - `pick-in-levels` that is wrong: its arrow stands half a pixel lower, in the middle of the line; dense its words stand 1 px lower. Its value, which nobody sees, is 1 px and no longer 4;
+  - what is pressed or open stands on the full tone, and its mark of the focus and its point have the ink of that, not the red: `top-bar`, `side-nav`, `breadcrumbs`, `many-tabs`, `product-menu`, `tree`, `list-to-select`. In the dark the red had 2.4 to 1 there;
+  - with forced colours the signs, the points and the bars have the colours of the system, the row in the hand is `Highlight`, and why a marked command is off can be read;
+  - left as it was: the red bar at the edge of a marked command and of a chosen street has 2.4 to 1 in the dark. The full ground says it too.
+- **The pages of `docs/plans/ar-18/`** have the markup of their day. What drew the frame there stands in `frame-by-hand.css` beside them, and what the frame and the tables had together in `desk-by-hand.css`. All of them look as before: compared at 1200 px, and at 390 px dense.
+- **The guides of the thirteen** say that four themes draw them.
+- **Tests:** `lib-base.spec.ts` has the rules of an app for links, lists, headings and its own margins, the contrast of each word at rest and under a hand in light and dark, and the signs with forced colours. The 59 planted faults of the thirteen in `front-check.spec.ts` stand in the theme now; none went away.
+- The markup by hand of the 13 in rcl is gone, and the CSS that only it used: `desk.css` has 122 lines that are not blank now, with the ten of tables gone too, and had 458 before the two rows.
+
+## 2026-12-29 — AR-18.41: a text editor (no version)
+AR-18.41 · 2026-12-29 · 02:34 to 05:58 UTC · 108 min, and 1 h 36 min parked
+- **`text-editor`:** a field for a longer text with headings, lists, bold, italic and links, with the tools in a `toolbar` over it. By key too: Ctrl B, I, K, Z. A word, a tool and a paste are each one step of the way back.
+- **A paste brings no foreign code into the page.** It is read as data and drawn anew, with new nodes: nine tags, and no attribute but the address of a link. The same holds for a drop, for a keyboard that puts in more than letters, and for a text that was saved. Nothing is fetched. A picture is left out, and a line says so.
+- **The value** is that of a native textarea that nobody sees: it goes with the form, can be required, and comes back with a reset. `cleanNodes()` of `rich-text.js` gives clean nodes for a page that shows such a text.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. esc gives the box for a link the ground of its other boxes. The 11 others and the starter say "not drawn yet".
+- **`take.py`** keeps a rule for `::highlight(name)`; before, the browser dropped it. **The front check** knows the editor.
+- To press, with a switch for the four themes: `docs/plans/ar-18/day-report.html`. No version, no tag.
+
+## 2026-12-29 — AR-18.42: a QR code (no version)
+AR-18.42 · 2026-12-29 · 03:17 to 05:09 UTC · 112 min
+- **`qr-code`:** the address of a link, or a short text, as a code that the camera of a phone reads. The same link stands beside it, so nobody needs a camera. The code is made in the page: no request, and nobody else sees the text.
+- **Four things that it says in the place of the code:** it is on its way, it is too old (with a button for a new one), a phone has read it, and the text is too long. The place keeps its size, and the focus is never lost.
+- **Made to be read:** dark on light by night too, four squares of free ground round it, and each square a whole number of pixels, 3 or more.
+- **Proved with no phone:** the squares are the same as those of another encoder in all 20 sizes and four levels (`ui/qr-code.test.mjs`). ZXing or jsQR read each of 864 pictures of the drawn component: four themes, light and dark, large and dense, from 1 to 666 bytes, straight, turned, blurred, small, from the side, and as a poor photo (`docs/plans/ar-18/read-42.py`). No real phone was here.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. No theme has a line of its own for it. The 11 others and the starter say "not drawn yet".
+- **The front check** knows it, and asks for 7:1 between the squares and their ground, the dark ones on the light. No limit changed.
+- **One new tool for the tests:** `jsqr` 1.4.0 (Apache-2.0), a decoder. Nothing of it goes to a page or an app.
+- To press, with a switch for the four themes: `docs/plans/ar-18/phone-code.html`. No version, no tag.
+
+## 2026-12-29 — AR-18.40: a picture row (no version)
+AR-18.40 · 2026-12-29 · 02:34 to 05:24 UTC · 1 h 11 min, and 1 h 39 min parked
+- **`picture-row`:** pictures or cards beside each other, as many whole ones as there is room for, and the rest one step away. The row is a list that the browser scrolls, so a finger, a wheel and the Tab key work with no script.
+- **By key and by button:** the arrows go to the next picture, Home and End to the ends, and two buttons go on by as many as are in view. The focus stays on the button, also at the end. A line and a few words say which ones are in view, and a screen reader hears it one time, when the row stands still.
+- **It never moves by itself.** When all of them fit, the buttons are not there.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. No theme has a line of its own for it. The 11 others and the starter say "not drawn yet".
+- **The front check** knows it, and measures the line. It leaves out a picture that is wholly beside what is in view, and finds one that is cut. No limit changed.
+- To press, with a switch for the four themes: `docs/plans/ar-18/picture-row.html`. No version, no tag.
+- **`month`, `date` and `at-name` follow the forms of AR-21.4:** `date` has the box of a field from `draw/field.css`, `month` the letters of the calendar in `date-range`, and the list of `at-name` is that of a `combobox`: glass in esc, keys in grv. The names that stood two times in `draw/names.css` and in the themes stand there one time.
+- **Holds** AR-18.17, AR-18.39 and AR-18.42, each with an entry of its own.
+
+## 2026-12-29 — AR-18.39: a name with @, and a foot bar (no version)
+AR-18.39 · 2026-12-29 · 01:38 to 02:28 UTC · 50 min
+- **`at-name`:** while a person writes, `@` opens a list of people under the field, and another sign, as `#`, a list of things. The letters make it shorter, the first name is marked, and Enter or Tab puts it into the text. The form gets the text, and beside it the values of those who are named. The names are in the markup, or the app finds them.
+- **Safe in a chat:** an app that sends with Enter does not hear the Enter that takes a name. One Ctrl Z takes a name back.
+- **`foot-bar`:** the three to five main places of an app at the foot of a phone, as native links. The open one has a line, stronger words and a stronger sign. In a wide bar the sign stands beside the words. The bar says how high it is as `--foot`, so the last row of the page, a floating button and what has the focus are clear of it.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. rcl has no line of its own; portfolio and grv give the mark their orange, and in esc the open place is pressed into the glass. The 11 others and the starter say "not drawn yet".
+- **The front check** knows both. No limit changed.
+- To press, with a switch for the four themes: `docs/plans/ar-18/name-foot.html`. No version, no tag.
+
+## 2026-12-29 — AR-18.17: a month, and a date (no version)
+AR-18.17 · 2026-12-29 · 01:07 to 01:49 UTC · 42 min
+- **`month`:** the days of one month in the page, to pick one from. The arrows go through the days, a month and a year; Enter takes one. A day that is not free (`data-off`: a date, or a day of the week) is struck out: the arrows reach it, and nothing picks it. The app hears of another month before it comes, and can write which days of it are not free.
+- **`date`:** one day in a field, typed into the browser's own date input or picked from the same `month` in a box beside it. A day that is not free is held back when it is typed too.
+- **The words, and the first day of the week,** come from the app. The value is that of a native date input in both, so it goes with a form and a reset brings it back.
+- **`date-range` stays as it is.** It has the same code for the days (`ui/lib/calendar.js`), and not yet the same markup: that change is in the backlog.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. The 11 others and the starter say "not drawn yet".
+- **What the guides say of a day:** `field`, `date-range`, `time-field`, `field-extras` and `select` send a person to `date`, and not to the input of the browser alone.
+- **The front check** knows both. One measure of the board changed (`ui/tests/swap-layout.spec.ts`): a day of `month` in a tile of 288 px may be 36 px wide or more, for seven stand in a row. Its height stays 44 px.
+- To press, with a switch for the four themes: `docs/plans/ar-18/one-day.html`. No version, no tag.
+
+## 2026-12-29 — AR-21.5: the ten of tables (no version)
+AR-21.5 · 2026-12-29 · 00:02 to 05:22 UTC · 320 min (about 185 min of it a wait for checks, for AR-21.4 and for TK-37)
+- **One markup in rcl, esc, portfolio and grv** for `work-table`, `pick-rows`, `act-on-many`, `table-bar`, `open-rows`, `own-columns`, `cells-to-edit`, `huge-table`, `pagination` and `history`. Until now rcl alone drew them. Ten files of markup went out of rcl, and 157 lines of its CSS.
+- **Each theme keeps the character of its app.** esc: a table is a plate of glass, and the page that is open is pressed in. portfolio: the heads are labels in capitals over the thick line, and orange is what is on: the head that sorts, a tick, the page that is open. grv: a table is a dark window with a yellow head where it sorts, ticks are teal, and pages and tools are keys.
+- **A table scrolls by itself** in a place with a height of its own, and the line under it stays. That was a rule of the tile of rcl, so an app had to write it. It is in the layout now (`ui/lib/work-table.css` and the five round it; `pick-rows.css` is new).
+- **The order of the CSS:** what stands in other parts comes first, so the part round it has the last word (`INNER` in `ui/take.py`). A work table stands in five others, and by the alphabet it came after them.
+- **Three new names for a theme:** `--a-sign-sort` and `--a-sign-sorted`, the arrows of a head, and `--a-tool-out`, how far a tool stands out of the edge so that its word begins at the edge.
+- **The main action in a bar over a table** says `data-kind="main"`, and is the one loud key among the words.
+- **rcl, pixel by pixel** (`docs/plans/ar-21/same.mjs`): 9,775 pairs of pictures in each state of the contracts, light, dark, dense, right to left, with forced colours, and in a window as narrow as a phone. 2,868 differ, all of them for one of these reasons:
+  - `table-bar`: the lens and the cross of the search are those of the base since AR-21.4: the cross is 12 px and not 14, the lens differs at its edge, and so does the place of the mark of the focus. With the focus in it the grounds of the tags differ by 1 or 2 of 255;
+  - `own-columns`: the button "Columns" keeps its words under the mouse while its box is open. They had the colour of the ground there. In the dense size it ends at the edge; it stood 8 px outside;
+  - `act-on-many`, dense, also in `pick-rows`: the line is 30 px high, as the bar whose place it takes. It was 32, from a rule for another toolbar. Its cross is as wide as high; it was squeezed to 12 by 14 px;
+  - the menu of `act-on-many` has the mark of the focus and the soft ground of each other menu. They were mixed for the dark line that it opens from;
+  - with forced colours the signs, the ticks and the points have the colours of the system, and the line for many is a frame on the ground of the page.
+  - With these put back (`OLD=1`) and without forced colours: 7,889 pairs, and only the search of `table-bar` differs (72). In some runs the columns of `work-table` stand less than a pixel elsewhere; the old drawing against itself does the same.
+- **A find, repaired:** the words below a row of `open-rows` did not wrap in an app, for its style sheet has `table.css` after `open-rows.css`. The board has them the other way round, so nobody saw it. A test at 390 px holds it.
+- **A find, repaired:** in the markup of rcl a line of `history` that begins with a name had it at its end: "paid 240.00Mill Bakery". An app that copied it had that too. The new one is right.
+- **Tests:** one page with the tables, the same hands on it in each theme, light and dark (`ui/tests/lib-base.spec.ts`): tick, open, edit, take a column away, turn a page, and all words at 4.5 to 1. The signs of the tables are in the test with forced colours. The faults that a test plants in the ten stand in `theme.css` now, with the same results. No limit changed.
+- **The review found two errors, both in grv by day:** a button, a field or a switch in a table, and the pages of a list in a box that opens, had light words on light keys (1.08 to 1). It also found that a table in a popover was 0 px wide in each theme, that rules of a page for `th`, `td`, `li`, `label` and headings moved the ten, and two weak hovers in grv. All are repaired, and the tests measure them now.
+- **The tile of `pagination`** on the board is 38 px higher, for the fields of esc and the keys of grv.
+- **The front check** took the tools of the line for many as controls of `pick-rows` too, for they say `data-part="button"` now: a quarter more pictures, and on a slow runner three planted faults passed their 30 s. In `pick-rows` it looks at the first of them, with the focus, which is new; `act-on-many` has all of them in each state, as before. No limit changed.
+- **The guides of the ten** say that four themes draw them.
+- **The pages of the older rows** (`docs/plans/ar-18/`) keep the old drawing in `table-by-hand.css` there.
+
+## 2026-12-29 — TK-37: the front check does no work two times (no version)
+TK-37 · 2026-12-29 · 02:29 to 04:50 UTC · 141 min
+- **The check of all 16 looks takes 7 min 55 s and not 14 min 26 s,** on one machine: 55 %. It says the same lines: 65 without the list of known faults, none with it.
+- **A tab waited most of its time.** Each picture waits for two frames of a screen, so the machine stood half idle. Three tabs share a processor now (`jobs`), and each wait is as long as before.
+- **What was done two times is done once:** a page that nobody touched is not opened again and not taken again, a smaller picture is cut out of the larger one, the selectors of a look are asked for once and not for each part, and steps that follow each other go in one trip.
+- **A page opens with less work:** the sheets of a look stand in it as `<style>`, so the browser reads only what it needs.
+- **No part, look, state, width, rule or limit changed.** One wait is longer: on a new page the check waits 120 ms for the first line of a region, which it met by luck before.
+- One planted fault more, an `@import` with a semicolon in its address, and a test that a piece of a picture is the picture.
+
+## 2026-12-28 — AR-21.4: the thirteen of forms, and with them field, select, checkbox, radio and search (no version)
+AR-21.4 · 2026-12-28 · 22:30 to 02:33 UTC (29 December) · 4 h 03 min (in it about 1 h 50 min of wait for checks and for the rows before it)
+- **One markup in rcl, esc, portfolio and grv** for `form`, `combobox`, `multiselect`, `tag-field`, `number-field`, `field-extras`, `switch-field`, `range-slider`, `date-range`, `time-field`, `upload`, `edit-in-place` and `form-steps`. Until now rcl alone drew them.
+- **`field`, `select`, `checkbox`, `radio` and `search` too:** each of the four themes drew them by hand, with boxes of its own round the elements. That markup is gone in the four, and the CSS that only it used. The 11 other themes draw them as before.
+- **What asks for something is drawn one time,** in `ui/lib/draw/field.css`: the name, the box, the line under it, and a button in the box. A select and a field beside each other have one height now.
+- **New names for a theme,** in a block of their own in `names.css`: the letters of a name over a field, the ground and the ink of a wrong value, what one has chosen, the box of a tick, the knob and the way of a slider, and the signs.
+- **The themes keep their character:** esc has its slanted small names, the sunk glass and the raised knob. portfolio fills a wrong value with its orange, and what is chosen too. grv prints its names small, a wrong value has the hatched red frame, a radio is a lamp in its window, a switch is a window with a key in it, and an answer, a day and a time are keys on a plate under a dark window with the month.
+- **What is lost, on purpose:** the tile of `field` had one large number in each theme (rcl with its line of days, grv with a window over it). It is the field of a form now, as an app has it.
+- **rcl, pixel by pixel** (`docs/plans/ar-21/same.mjs`), each state of the contracts, light, dark, dense, right to left, forced colours, and a window as narrow as a phone. The same, but for:
+  - `field`, `select` and `search`: 44 px high with letters of 18 px, as each field in a form. They were 48 and 21 beside it. Their hint is in the counted letters;
+  - `combobox`, `multiselect` and `tag-field`, dense: 28 px and letters of 14, as the fields beside them. They stayed large by mistake. Their list has one line round it and not a second one inside at the top and at the foot: that came from `list-to-select`, which has the same class;
+  - `combobox` and `multiselect` that are off: their arrow does not answer a hand any more;
+  - `time-field`: the time stands under its name. It stood 8 px further in;
+  - from right to left, the red point of an error has its 7 px on the side of the words;
+  - `switch-field`: a wrong one keeps its red line under the mouse. A black line came over it;
+  - `search`, `combobox`, `multiselect`, `tag-field` and `field-extras` that are read only have the broken line of a field that is read only. In the old drawing `search` had it, and the others looked as if one could write in them;
+  - `search` that is off: its cross is as quiet as its lens;
+  - `upload`: with a file over it, the place stays full under the mouse too. It turned grey there, with its words in the colour of the page, and nobody could read them;
+  - `multiselect`: one or two pixels of a letter differ by 1 of 255;
+  - with forced colours the signs, the ticks, the points and the thumbs have the colours of the system;
+  - the arrow "try again" of `upload` differs in 5 pixels at its edge, by at most 5 of 255.
+- **What is wrong can be read in each theme,** and what stands in a window too. portfolio fills a wrong value with its orange, and the units, the tags and the signs in the box go with it now. In grv a value to edit and a wrong place for files were dark on dark, or light on light, in a box that opens. A new test measures all of these in the four themes, right and wrong, on the page, in a box and in the head of a panel. It reads `any-colour`, `two-lists` and `comments` too, which came at the same time, and found two of them dark on dark or light on light in a window of grv.
+- **An app with rules of its own for `label`, `li` and `input`** does not move or change them. The test knows these rules now.
+- **"Make your kit" has the base too:** it takes five of these. A kit of the four themes has the one markup, in the same box as its other components (`ui/test_make.py`, rule for rule as `take.py`). The tile of such a part takes two colours as the tiles beside it do; a test on GitHub found it darker, with words at 4.1 to 1. The sweep of random kits (`ui/make/sweep.mjs`) missed a line at the lower edge of a box, one row under what it measured, and sees it now: 200 kits, no fault.
+- **The board, the documentation, the template and each `DESIGN.md`** draw them from the base. Two faults came out on the way and are repaired: the view of one component in all themes, and the page of `field` on the site, had none of its drawing.
+- **The front check** looked for a sign that lies on the words of a field among the elements beside it. In the one markup the name and the hint stand there too, so it asks now if they are on the same line, and it measures a sign that is painted in `::before` or `::after`. The faults that a test plants in the eighteen stand in `theme.css` now, with the same results. No limit changed.
+- **Four tiles of the board** are 4 to 10 px higher, for the fields of esc and the keys of grv.
+- **The pages of the older rows** (`docs/plans/ar-18/`) have the markup of their day. They keep its drawing in `form-by-hand.css` there, and are the same to the pixel.
+
+## 2026-12-29 — TK-36: the board does not move when its letters come late (no version)
+TK-36 · 2026-12-29 · 01:07 to 01:51 UTC · 44 min
+- **Why `board.spec.ts` ("no cell moves while the looks change in one page", 1440 px) was red now and then, with 0.010732827620643648:** the first look was measured in the letters of the system. "Approve, Send back, Decline" had no room in a line then, and `button-group` put them under each other (0.0070281). When Inter came, they went back (0.0037047). The sum is the number of GitHub, to the last digit. A machine that has Inter does not show it.
+- **Stand-in letters:** Arial, Liberation Sans or Roboto, and Times New Roman or Liberation Serif, made as wide and as high as the two families of esc, stand behind them on the board (`STAND_INS` in `ui/gallery/board_build.py`). No component and no theme changed.
+- **A second fault in the same number:** in a page that comes in pieces the first group of the switches took the room of the second, and gave it back (up to 0.0094 alone). The first picture waits until both are there: `<link rel="expect">` in `ui/gallery/board.template`.
+- **Numbers,** 1440 px, on a machine with no Inter, the letters 700 ms late: before, 80 of 80 loads were over the limit of 0.01, at most 0.01255; after, 0 of 80, at most 0.00166 (40 with the CPU as it is, 40 with it 4 times slower). No limit changed. The last picture is the same to the pixel at 390 and 1440 px, in both forms, each painted whole and with the CPU as it is.
+- **Six new tests** hold the letters back, and stop the page in the middle of its switches, at three widths each. Five of them were red before; the switches at 768 px did not move before either. A tile that was moved on purpose is found, by the old test too (0.0256).
+
+## 2026-12-29 — AR-18.38: any colour, and stars (no version)
+AR-18.38 · 2026-12-29 · 00:00 to 00:55 UTC · 55 min
+- **`any-colour`:** a field for any colour. One types a code (`#2f6f8f`, `2f6f8f`, `abc`, `rgb()`, `hsl()`) or a name, and the form gets `#rrggbb`. A button beside it shows the colour and opens a box: an area for how strong and how light, the hue, and the ready colours of the app with their names. What is no colour is not valid, and the field says so when one leaves it.
+- **`stars`:** a person gives one to five, as native radios with one stop of the keyboard, reads what was given in words, and can take it back. Or it shows a score: 4.3 fills three tenths of the fifth star, with the number beside it. Small, it is one star and a number.
+- **All of it by key:** the arrows move the point on the area by one percent, with Shift by ten.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. rcl has no line of its own. In portfolio the stars that one gives stand on its orange. The 11 others and the starter say "not drawn yet".
+- **New names for a theme:** `--a-sign-star`, `-star-none`, `-stars`, `-stars-none`, and `--a-hues`, which is what is measured and which no theme changes.
+- **The front check** knows both. No limit changed.
+- To press, with a switch for the four themes: `docs/plans/ar-18/paint-stars.html`. No version, no tag.
+
+## 2026-12-29 — AR-18.37: floating button, and two lists (no version)
+AR-18.37 · 2026-12-29 · 00:00 to 00:48 UTC · 48 min
+- **`floating-button`:** the main action of a page, in reach at the foot of the window: one button, or a button with a menu. Its words go while a person reads down and come back on the way up. By key it is reached before the page, and the browser scrolls what has the focus clear of it.
+- **`two-lists`:** what is there and what is chosen. One ticks some and moves them over, back, and up or down, by finger, by mouse and by key. After a move the focus is on the next one, and never lost. A search in each list hides and takes no tick away. The values go with a form, in their order.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. By hand is only the character of rcl: the red sign on the button, and the ground of the page under a hand. The 11 others and the starter say "not drawn yet".
+- **The front check** knows both. No limit changed. The window of the seed test of rstr is 8000 px high and not 6000, for the board above it has two tiles more.
+- To press, with a switch for the four themes: `docs/plans/ar-18/main-lists.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.35: comments, and a large picture (no version)
+AR-18.35 · 2026-12-28 · 22:30 to 00:17 UTC (29 December) · 1 h 47 min (55 min of it a wait for AR-21.3, AR-18.36 and the checks)
+- **`comments`:** what people said about a thing, with the answers under it, and a field. A person can answer, change their own words, or take them away. What was typed stays in the field until the app has it, so a write that fails loses no word. The focus is on what is new, and never lost when one goes.
+- **`large-picture`:** a small picture opens over the whole page. One comes nearer (+ and -), moves over it (the arrows), turns it (R) and goes to the next one. By mouse and by finger too. A small map with a red frame says which piece one sees. When the large file does not come, the small one stands there and words say so.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. By hand is only the character of rcl: a field is a line at its foot. The 11 others and the starter say "not drawn yet".
+- **Five new signs for a theme:** `--a-sign-plus`, `-minus`, `-next`, `-turn` and `-lock`.
+- **The full button under a hand** in esc and grv has a line now and no tint: in grv its words were too weak, and in esc nobody saw the hand.
+- **The front check** knows both. No limit changed.
+- To press, with a switch for the four themes: `docs/plans/ar-18/talk-pictures.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.36: machine mark, and old notes (no version)
+AR-18.36 · 2026-12-28 · 23:00 to 00:57 UTC (29 December) · 1 h 57 min (in it 52 min of wait for the checks)
+- **`machine-mark`:** says that a machine wrote these words, or worked out this value. A strip of points stands along the words, and a button with an M of the same points opens from what it was made, when, and how wrong it can be. For one value in a line there is a small one, the sign alone.
+- **`old-notes`:** what the app has told, to read again, in a box at a button. The button says how many are new. A note is new until a person had it in view and the box closed; one further down stays new. It can keep what a toast or `several-notes` says, and what is taken back there goes from here too.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. By hand is one rule for rcl: the number on a button that a hand fills is the other way round. The 11 others and the starter say "not drawn yet".
+- **One new name for a theme,** `--a-sign-machine`: the M.
+- **The front check** knows both. A new note must be told from one that was seen with no colour, and an empty list must say so.
+- This is the end of the list "later" of AR-17, but for "Plan with bars", which is not built, and what AR-18.35 brings.
+- It stands on AR-21.3: the two boxes take the edge, the corner and the shadow that a box has there.
+- To press, with a switch for the four themes: `docs/plans/ar-18/mark-notes.html`. No version, no tag.
+
+## 2026-12-28 — AR-21.3: the twelve that open over the page (no version)
+AR-21.3 · 2026-12-28 · 18:20 to 22:44 UTC · 4 h 24 min (in it about 100 min of wait for checks)
+- **Twelve more with one markup:** `menu`, `popover`, `tooltip`, `split-button`, `button-group`, `help-button`, `right-click`, `small-question`, `dialog`, `side-panel`, `several-notes` and `toolbar`. With the eight of AR-21.2 that is 20 in rcl, esc, portfolio and grv. The twelve files of markup went out of rcl, and 51 lines of its CSS.
+- **A default field** is in the base, as the button is, for the dialog and the help button have one in them. The tile of the field stays drawn by hand until AR-21.4.
+- **Three kinds of button more or less loud:** `main`, `danger` (the thick line) and `quiet`, as an attribute and not a class.
+- **rcl is the same,** pixel by pixel (`docs/plans/ar-21/same.mjs`, now with a window as narrow as a phone too), but for these, each on purpose:
+  - with forced colours the point of a busy button, the line round a tooltip and the point of a tool that is on are seen; they went away there. The three points of a line in `right-click` are three; they were one bar. The tick and the arrow of a menu are seen;
+  - "More" of a toolbar stays full under the mouse while its menu is open; it lost its sign there;
+  - the thin cross of a note differs by at most 10 of 255 at its edge.
+- **A find:** the markup of `side-panel` in rcl had the panel before the page. So it stood on the left and the rows were as narrow as their words, on the board and in an app that copied it. The new markup is right.
+- **A theme with a pill for a corner:** a box that opens has at most 20 px, or it cuts its words. A test holds it.
+- **A rule of a page for each `button`** does not reach the bare buttons in a part any more with its corner, shadow, letters or least width, nor one for each `input` the fields of `filter-rules`.
+- **esc:** what lies over the page is the glass of the sheet of its app. Before that its notes shared 81 % of their styles with grv, and the limit is 80. Its button group has letters of 14 px: with 15 the three words did not fit in a tile of 312 px, and the page moved while it came in.
+- **grv has the character of its app:** the words on keys in small letters, a dark window for what tells something (popover, small question, help, notes, the head of a dialog and of a panel), the items of a menu and the tools of a bar as keys on a plate, the one that is on in its colour, and the hatched frame round a key that works. Only `theme.css` changed, 47 lines now; no HTML and no layout. Before and after: `docs/plans/ar-21/grv-390.jpg`, `grv-1440.jpg`.
+- **What stands in a box that opens can be read:** a new test measures each kind of button, a field with its help, tools and a menu there, in each theme. A theme can give such a box a ground of its own, and its names go down to all that stands in it: the first cut of grv had light words on light keys.
+- **portfolio:** two facts of a record stand beside each other on a phone of 390 px.
+- **A busy loud button** has its point in the ink of its words. In a theme whose mark is the colour of that button the point was not seen.
+- **The board warms up each look on a copy that nobody sees.** A part that a look does not draw stood there with no CSS, and the browser counted it as a thing that moves. It is left out now.
+- **The front check** of all looks has no fault that is not in the list of known ones. No limit changed. The faults that a test plants in the twelve stand in `theme.css` now, with the same results.
+
+## 2026-12-28 — AM-7: armory 0.5.0 (the library; no version of the toolkit)
+AM-7 · 2026-12-28 · 22:27 to 23:01 UTC · 34 min (18 min of them a wait for the checks of the source commit)
+- **The version:** `ui/product/VERSION` is 0.5.0, and "Unreleased" of `ui/product/CHANGELOG.md` became `[0.5.0]`. Eight new components, the site in one grid with its search in the bar, and three repairs. The text for the release: `docs/plans/ds-5/release-0.5.0.md`.
+- **The source is commit 3c6c6203eb1b8f294484b96d4009a5f4d1ba2206, and not `main`:** the base (AR-21) is on `main` for eight components only, and does not go out in halves.
+- **One thing breaks since 0.4.0:** an app that writes progress into the title or the text of `message-to-close` or `app-message` while the button works. The button is free at once now, and a second press calls the app again. The review found it; the changelog of the library says what to do.
+- **Nothing else does:** 121 components in 15 looks, taken with 0.4.0 and updated: no file gone, no markup changed, no colour name gone, and the style sheets of `academy` and `rcl` alone are other ones. No contract changed (`node ui/breaking.mjs --since dbb97a77`). The new check of a look finds 0 faults in two looks of 0.4.0.
+- **The row "Search" is out of the menu of the site:** the field in the bar is on each page.
+- **Two repairs had no line in the changelog of the library** and have one now: `date-range` (TK-34) and the picture of `toast` in `academy` (AR-18.30).
+
+## 2026-12-28 — AR-18.34: table in levels, and filter rules (no version)
+AR-18.34 · 2026-12-28 · 21:12 to 22:10 UTC · 58 min
+- **`table-in-levels`:** rows that hold other rows, with the same columns for all, so a sum opens to what it is made of. All of it goes by key: the arrows go from row to row, open and close, and go into the cells and back. Rows can come when a row is opened: it says that they are on their way, or that they did not come, and then a press asks again.
+- **`filter-rules`:** a filter from rules. In a group all of them must be true ("and"), and one group is enough ("or"). The whole filter stands on top as one sentence, and a screen reader hears it after each change. The app gets the rules as data and can put saved ones back.
+- **Drawn in four themes** by the base, with one markup: rcl, esc, portfolio and grv. By hand is only the character of rcl: a field is a line at its foot, and the first level is one size larger. The 11 others and the starter say "not drawn yet".
+- **One new name for a theme,** `--a-inset`: how far words stand in from the edge of a ground that is not that of the page. esc and grv set it.
+- **The front check** knows both. The filter rules are higher than a phone, so the window of the check is as high as they are; no limit changed. From right to left it compares each word with itself, and not with the one at the same place in the list.
+- **The board:** a change of look took the cells of the rows away, for it held them for a drawing of the look. What stands in a component of the base is the app's now (`ui/gallery/board.js`).
+- **The armory site:** the row "Search" is out of the menu, for the field at the top is always there. With no script the menu leads to the same page with "Choose a component".
+- To press, with a switch for the four themes: `docs/plans/ar-18/levels-rules.html`. No version, no tag.
+
+## 2026-12-28 — AR-21.2, repair: a link named `node_modules` is out of the repo (no version)
+AR-21.2 · 2026-12-28 · 21:12 to 21:14 UTC · 2 min
+- **What was wrong:** the last merge into AR-21.2 took a link of the builder's machine with it, `node_modules`, which leads nowhere elsewhere. A checkout of `main` put it in the place of the installed modules. If yours are gone: `npm ci`.
+- **Why it got in:** `.gitignore` had `node_modules/`, and that is for a folder and not for a link. Now it is `node_modules`, for both.
+
+## 2026-12-28 — AR-21.2: the base, and the first eight components (no version)
+AR-21.2 · 2026-12-28 · 16:20 to 18:20 UTC · 2 h 0 min (in it about 60 min of wait for checks)
+- **One markup, four themes:** `state`, `tag`, `count`, `large-number`, `record-facts`, `nothing-here`, `person` and `cut-words` have a default drawing in `ui/lib/draw/`, made of names. rcl, esc, portfolio and grv each have a `theme.css`, and the markup is that of the library in each. Until now rcl alone drew them.
+- **An app changes one line:** `take.py` gives the same markup for each theme, with no class and no box round it. Old and new parts stand on one page.
+- **rcl is the same:** 998 pairs of pictures, before and after, with each state of the eight contracts, light, dark, dense, right to left and with forced colours (`docs/plans/ar-21/same.mjs`). 0 pixels differ but in 35 pictures with forced colours, and those are a repair: the cross of a tag and the point of a busy button went away there, and are seen now; a count and its point have the colours of the system.
+- **Not compared:** a button that is pressed on, or has a sign. rcl drew these only in the button's own tile.
+- **The layout stands one time:** `ui/test_base.py` is red when a theme sets the layout of a component with no written reason. None does.
+- **`button` in the base** is for what stands in other components. Its own tile stays drawn by hand until AR-22.
+- **A page keeps its own names:** the tokens of a look are `--theme-...` there, so a `--bg` of the page is not the one of the look.
+- **A change of look costs as before:** the names of the base stand on the box of each part, and not on the root of the board. There each element had them, and a change to esc took 26 ms of styles in place of 17 (Chromium, no brake).
+- **The board needs no `take.py`:** `ui/gallery/board_base.py` has the same code, and a test holds the two equal.
+- **The template** takes the base too: a new product with one of the four looks has these eight.
+- **The front check** reads `theme.css`, and looks at the dense size of what the base draws in each theme. No limit changed. The 27 faults that a test plants in these eight stand in `theme.css` now, with the same results.
+
 ## 2026-12-28 — AM-6: the menu and the search of the armory site, in one grid of lines (no version)
 AM-6 · 2026-12-28 · 19:34 to 20:28 UTC · 54 min
 - **The menu opens and closes:** a press on the name of the open component closes its nine places, and the next press opens them; Enter and Space do the same. So do the eight groups, each with its number of components. It stays so on the next page, for as long as the tab is open. Where the current page is out of sight, the closed group or section that has it is marked.

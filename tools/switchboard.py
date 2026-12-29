@@ -29,7 +29,6 @@ import pathlib
 import re
 import sys
 import tomllib
-import types
 
 HERE = pathlib.Path(__file__).resolve().parent
 VENDOR = HERE / "vendor" / "ui"
@@ -56,8 +55,10 @@ def check_copy(vendor=VENDOR):
 def kit(vendor=VENDOR):
     """The toolkit's board_build.py, from the copy. It leaves no name behind: another copy can be loaded after it."""
     check_copy(vendor)
-    names, keep = ("board_build", "board_still", "board_foundations"), sys.dont_write_bytecode
-    folder, path = str(vendor / "gallery"), list(sys.path)
+    folder, path, keep = str(vendor / "gallery"), list(sys.path), sys.dont_write_bytecode
+    names = ("board_build", *sorted(p.stem for p in (pathlib.Path(vendor) / "gallery").glob("board_*.py") if p.stem != "board_build"))   # it, and what it imports by name
+    for n in names:   # a script of the pin can leave one of its own copy behind
+        sys.modules.pop(n, None)
     sys.dont_write_bytecode = True
     try:
         spec = importlib.util.spec_from_file_location(names[0], vendor / "gallery" / "board_build.py")
@@ -67,19 +68,20 @@ def kit(vendor=VENDOR):
         sys.dont_write_bytecode, sys.path[:] = keep, [p for p in path if p != folder]
         for n in names:
             sys.modules.pop(n, None)
-    module.json = types.SimpleNamespace(**{**vars(json), "loads": functools.partial(drawn_by_all, pathlib.Path(vendor))})
+    drawn_by_all(module.board_each)
     return module
 
 
-def drawn_by_all(vendor, text, **how):
-    """What the board reads as JSON, and of the list of its parts (board.json) only those that every look draws (row AM-5). The pin gives a part that waits
-    for its drawing (lib/undrawn.json) an empty tile in the other looks, and its script to each page. It comes by itself with the pin in which the last look draws it."""
-    found = json.loads(text, **how)
-    waiting = vendor / "lib" / "undrawn.json"   # a pin with nothing that waits can be without it
-    if isinstance(found, dict) and "desk" in found and "parts" in found and waiting.exists():
-        waits = {n for names in json.loads(waiting.read_text(encoding="utf-8"))["looks"].values() for n in names}
-        found["desk"] = {n: word for n, word in found["desk"].items() if n not in waits}
-    return found
+def drawn_by_all(lists):
+    """The list of the board's parts (order() of board_each.py: board.json, and the parts with a file of their own in each/) gives only those that every look draws (row AM-5).
+    The pin gives a part that waits for its drawing (undrawn()) an empty tile in the other looks, and its script to each page. It comes by itself with the pin in which the last look draws it."""
+    whole = lists.order
+
+    def order(ui):
+        said = whole(ui)
+        waits = {n for names in lists.undrawn(ui).values() for n in names}
+        return {**said, "desk": {n: word for n, word in said.get("desk", {}).items() if n not in waits}}
+    lists.order = order
 
 
 def looks_of(board, root, projects):

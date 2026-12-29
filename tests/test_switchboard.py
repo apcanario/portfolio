@@ -73,10 +73,24 @@ class Pinned(unittest.TestCase):
     def test_the_board_has_the_parts_that_every_look_draws_and_no_other(self):
         lib, order = switchboard.VENDOR / "lib", json.loads((switchboard.VENDOR / "gallery" / "board.json").read_text(encoding="utf-8"))
         waits = {n for names in json.loads((lib / "undrawn.json").read_text(encoding="utf-8"))["looks"].values() for n in names}
+        for f in (switchboard.VENDOR / "each").glob("*.json"):   # since 0.6.0 a component can have a file of its own, and stand in neither list
+            own = json.loads(f.read_text(encoding="utf-8"))
+            order["desk"][f.stem] = own["word"]
+            waits |= {f.stem} if own.get("undrawn") else set()
         board = switchboard.kit().read(switchboard.VENDOR, check=False)
         self.assertEqual([*board.form], [n for n in (*order["form"], *order["desk"]) if n not in waits])
         for name, k in board.looks.items():
             self.assertLessEqual({*board.bare, *board.form}, set(k.markup), name)
+
+    def test_the_kit_leaves_no_name_and_no_path_behind(self):
+        """Another copy can be loaded after it, and must not get a file of this one (board_each.py and board_base.py came with 0.6.0)."""
+        left = lambda: [n for n in sys.modules if n.startswith("board_")]  # noqa: E731
+        for n in left():   # of a test before this one
+            sys.modules.pop(n)
+        path = list(sys.path)
+        switchboard.kit()
+        self.assertEqual(left(), [])
+        self.assertEqual(sys.path, path)
 
     def test_every_look_of_the_copy_draws_every_instrument(self):
         board = switchboard.kit().read(switchboard.VENDOR, check=False)

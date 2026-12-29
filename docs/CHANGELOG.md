@@ -1,5 +1,24 @@
 # Portfolio: changelog
 
+## 2026-12-29 · Row AM-10: the pin of armory at 0.6.0 (branch `run/AM-10`)
+
+- AM-10 · 2026-12-29 · 22:14 to @@ UTC · @@ min.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: the site takes armory 0.6.0, as row AM-8 did it for 0.5.0.
+- Done: the pin of `tools/vendor/ui/` goes from `3c6c620` to `39b248f`, from which the tag `ui-v0.6.0` (`c5a71b5`) was built; `[library].version` in `site.toml` is 0.6.0. What the pin makes, before this site adds its mark, link and old anchors, is byte for byte the `docs/` of that tag: 4660 files. The commit is a merge, so `PIN.toml` has no `release` any more; item 128 is closed.
+- A visitor sees 27 new components on `/systems/library/`, and on `/systems/` the field, the select, the search, the checkbox and the radio of `esc`, `grv`, `portfolio` and `rcl` drawn anew. The changelog of the release says so under "Breaks". All looks there are 16 px higher at 390 px: two tiles of the library are higher.
+- The pin takes more: `ui/each*`, `ui/example/`, `ui/touched.mjs` and `ui/front-known.json`. The release has them, and `qr-code` stands only in `ui/each/`.
+- The build stopped at `held()`. The cause was not there: the pin reads the list of the board's parts in a new file, `board_each.py`, so the filter of row AM-5 (only what every look draws) did nothing, and `/systems/` got 113 tiles in place of 24. One of them has a `<template>` of its own, at which `held()` stopped. `drawn_by_all()` now stands at `order()` of that file, and `kit()` removes the name of each script of the board and not only of three. The test of row AM-5 was red before the repair; it reads `ui/each/` too, and one new test holds the names.
+- `/stack/`: the basic parts are 275 kB compressed, not 157: 129 files, not 99. Only the number changed, and its line in the ledger.
+- Old addresses: no file and no anchor of the build before is gone; the 193 addresses of the live sitemap and the 142 in the live `llms.txt` are all in the new build.
+- The download from the tag, in an empty folder, word for word as the README of armory says: `take.py`, `--check`, the page with tabs, switch and slider in light and dark, `--look tube`, and the documentation all work.
+- Limits: none changed.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack; the 27 new pages and 4 others at 390, 1024 and 1440 px, light and dark: no fault, no page wider than the window; 52 pages outside the documentation before and after. Outside `/systems/` only the number on `/stack/` and `sitemap.xml` differ, by the bytes of the files.
+- Found, for the backlog: the example of `plan` cannot be read in dark (the toolkit's); `/systems/` stays at 24 tiles; the commit of the tag does not say what it was built from.
+- @@REVIEW
+- Not checked: the live address (it comes with the merge), a real phone, Firefox, Safari.
+- The pictures: `docs/plans/am-10/`.
+
 ## 2026-12-28 · Row AM-8: the pin of armory at 0.5.0 (branch `run/AM-8`)
 
 - AM-8 · 2026-12-28 · 23:50 to 00:05 UTC (29 December) · 15 min.

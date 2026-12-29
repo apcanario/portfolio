@@ -26,6 +26,10 @@ A line is: look, part, mode, state, rule, element, reason. Your look is also com
 | the looks of this repo beside it, `tint` | they are beside it | no | yes |
 | WebKit, the page of pictures | no | no | yes |
 
+**It reads a page that stands still.** After a new size of the window each reading waits two frames when a script of the page hears of the window, so media queries, panels and boxes have their place (`STANDS` in `front-check.mjs`). And the page does not hear of a new size that is none: Chromium says one now and then while it takes a picture. A new rule needs no wait of its own for either.
+
+On GitHub the job `front` checks three of the four looks that the base draws and one of the three pieces of esc; the job `units (design)` checks the other two and the other looks (`APART` and `--apart` in `front-check.mjs`, `design/test_looks.py`). The faults planted in the parts of a desktop app (`tests/front-check/desk.ts`) run in two halves, each second line of the list: one in the job `ui`, one in the job `design` (`verify/tests/front-check.spec.ts`). What the check asks of one component stands in `ui/each/<name>.json`, and more of it in `<name>.check.mjs` and `<name>.page.js` beside it (`ui/lib/README.md`, "A new component"); the older ones have a line in the lists of `front-check.mjs` and `front-check-page.js`. A pull request looks at the parts that it reaches (`touched.mjs`), and main at all of them.
+
 `--part` takes the name of an instrument too. `--page <file>` writes the page without `--all`.
 
 | Rule | It fails when | How it is measured |
@@ -84,15 +88,15 @@ An instrument that a look does not draw is a note and no fault.
 - `hit size`: the words of a checkbox count as its place, and a link in a text has the height of its line.
 - It does not see the open list of a select: that is the browser's.
 
-**What opens beside its button** (menu, popover, tooltip) is drawn in `desk.css`, and is looked at closed and open. The menu has the states off, on (a tick) and "level below open". The place is the library's: `tests/lib-hang.spec.ts` holds it, in the middle, at each edge, in a box that scrolls and over a dialog.
+**What opens beside its button** (menu, popover, tooltip) is drawn by the base (`lib/draw/`), and is looked at closed and open. The menu has the states off, on (a tick) and "level below open". The place is the library's: `tests/lib-hang.spec.ts` holds it, in the middle, at each edge, in a box that scrolls and over a dialog.
 
-**The toolbar and the long form** are drawn in `desk.css` too. The toolbar is looked at in tiles of 288 to 595 px, so with a menu for the rest and without; its places are read after the library has put away what does not fit. The form is looked at as it opens, and a second time after an empty one is sent, in a higher tile: the list of errors, a line that is repaired, the errors at the fields, dense, from right to left and with longer words.
+**The toolbar and the long form** are drawn by the base (`lib/draw/`) too. The toolbar is looked at in tiles of 288 to 595 px, so with a menu for the rest and without; its places are read after the library has put away what does not fit. The form is looked at as it opens, and a second time after an empty one is sent, in a higher tile: the list of errors, a line that is repaired, the errors at the fields, dense, from right to left and with longer words.
 
-**The tag, and search and pick** are drawn in `desk.css` too. The field is looked at closed and open: an answer that is marked, picked, off; then the two lines under the list, while it waits and with none found. What lies in an open popover is cut by nothing that stands round it in the markup.
+**The tag, and search and pick** are drawn by the base (`lib/draw/`) too. The field is looked at closed and open: an answer that is marked, picked, off; then the two lines under the list, while it waits and with none found. What lies in an open popover is cut by nothing that stands round it in the markup.
 
 **Pick many, and the bar at the top** are drawn there too. The bar is looked at three times: folded in the tile of a phone, with the box of its pages open, and in 760 px, where all of it must stand in the row. The link to the content is looked at while it has the focus: at all other times the library hides it.
 
-**Progress and waiting** are drawn in `desk.css` too. Each is looked at at work and at both ends: its words are there, a good end of `waiting` is not seen, and with no colour the bar at work, the one with no known end and the one that failed are three different pictures.
+**Progress and waiting** are drawn by the base (`lib/draw/`) too. Each is looked at at work and at both ends: its words are there, a good end of `waiting` is not seen, and with no colour the bar at work, the one with no known end and the one that failed are three different pictures.
 
 **State** is drawn there too. Each of its six kinds has a sign that one sees (3:1), and no two signs have one form when the colour is out of the picture. In the narrowest column no word breaks into letters.
 
@@ -120,6 +124,42 @@ An instrument that a look does not draw is a note and no fault.
 
 **A button group, and a time** are drawn there too. One button of the group is made busy, and one must see that each of the others waits. The time is looked at chosen, taken, wrong, empty and off, closed and with its box open.
 
+**A table in levels, and filter rules** are drawn there too, by the base in each theme with a `theme.css`. In the table one row is looked at open, on its way and not come, and its first cell under a hand and pressed. The rules are looked at with three, with none, and with a test that asks for no value. They are higher than a phone, so the window of the check is as high as they are: what is under its edge is in no picture.
+
+**Comments, and a large picture** are drawn there too, by the base. The comments are looked at with none, with a field for an answer and for a change, on their way and failed, and with one that goes, that did not go, that is gone and that is new. The large picture is opened, and looked at a step nearer: there the four buttons can be pressed, and the piece in the map needs 3:1. Then turned, on its way and not come.
+
+**A machine mark, and old notes** are drawn there too, by the base in each theme with a `theme.css`. Both are looked at closed and open. A new note must be told from one that was seen with no colour, and with no notes the words that say so must be there.
+
+**Picture row** is drawn there too, by the base in each theme with a `theme.css`. It is looked at at its beginning, and with a button at its end. The piece of its line that is in view must have 3:1. Its words that are heard and not seen are left out.
+
+**QR code** is drawn there too, by the base in each theme with a `theme.css`. It is looked at with its code, while it waits, when it is too old, when a phone has read it, and with a text that is too long. In each mode the squares must be dark on light with 7:1.
+
+**File preview, and what is new in upload** are drawn there too. Of the four files two have a picture, one has none and one is broken; then all of them are on their way, with none and broken, and no two of these look alike with no colour. The upload is looked at two times more: with a button that saves in a row and one for all, and with one file that fills the place, where the air at its three free sides is measured, and a file over it.
+
+**Doors, and compare** are drawn there too, by the base in each theme with a `theme.css`. Of the doors each strip is a target, and what is in a closed one is not asked for. Compare is looked at at rest, with the line held and off, with all of one state, and nearer, where four more buttons stand; the line must be seen on both pictures.
+
+**Page strip** is drawn there too. A page that is ticked and one in the hand differ from the others with no colour, and the line that says where they go must have 3:1. **Signature** is looked at with both ways: the paper to draw on, and then the field with typed words.
+
+**Stage** is drawn there too. It is looked at two steps nearer: there each of its buttons can be pressed. The two lines that say which piece one sees must have 3:1 against the room they stand in, and what lies on the stage is not asked for: it is of the app.
+
+**Handles** is drawn there too, a box on a stage. Its line, a handle and the disc that turns it are looked at on a work that is all dark and on one that is all light, each beside the same place with none: 3:1 on both. What lies on the stage is cut by it on purpose, and is not asked for. The buttons of the stage and of the numbers are looked at in each state in their own tiles; here it is their size, their room and their words. That a handle has 44 px at each size of the work is asked in `lib-handles.spec.ts`.
+
+**Undo** is drawn there too, with two steps left and one that went back: so both buttons can be pressed, and the line says what went.
+
+**Plan** is drawn by the base in each theme with a `theme.css`. Four pieces of work get the same days, one done, one late, one that waits and one that is a point in time: each bar must have 3:1, and be told from the three others with no colour. Then it is looked at with one in the hand, where its buttons are measured too, with its list open, and with no work at all.
+
+**Chart** is drawn there too, by the base in each theme with a `theme.css`. It gets four lines: each must have 3:1, and be told from the three others with no colour. The same is asked of its four bars and its four points. Points get a scale along the foot too, and its words are read. A foot that is not 0 must look like another one than 0. Then it is looked at with its table open, with new numbers on their way, after a try that failed, and with no number at all.
+
+**At name, and a foot bar** are drawn there too, by the base in each theme with a `theme.css`. At name is looked at closed and open, with a name marked, while the names are on their way, and with none found. In the foot bar the open place must be told from the others with no colour.
+
+**Month, and date** are drawn there too, by the base in each theme with a `theme.css`. In both the picked day, today and a day that is not free must each be told from the others. A date is looked at closed and open. In a place of 358 px a day has 44 px; in a narrower one it has a seventh of the room, and only its height is held to 44.
+
+**A text editor** is drawn there too, by the base in each theme with a `theme.css`. It is looked at closed and with the box for a link open, with a wrong address, and after a paste whose picture was left out.
+
+**Any colour, and stars** are drawn there too, by the base in each theme with a `theme.css`. Any colour is looked at closed and open, with no colour beside white, and with a code that is none. In the stars a full one must be told from an empty one with no colour, both where one gives them and in a score. A star that is full because a later one is chosen is not looked at alone.
+
+**A floating button, and two lists** are drawn there too, by the base. The button is looked at closed, with its menu, and small: then it is a square with its sign, and never less than a finger needs. The two lists are looked at with ticks, with nothing in one of them, with a search that finds nothing, and with one that went over just now, which must be told with no colour.
+
 **A list of commands, and a tour** are drawn there too. The list is opened: a command is looked at marked and not marked, and must be told with no colour; then with answers on their way, with none and with some found. The tour is looked at from its second step on: the thing that it speaks of must look as before, and the line round it needs 3:1.
 
 **An error page, and a used space** are drawn there too. The page is looked at in each of its three kinds: each has a sign, and no two have one form with no colour. After a try that did not work its other words are seen. A used space is looked at large and small, always at the same number: good, nearly full, full, over the limit and not known each look different with no colour, and what is used has 3:1 against what is left. The name and the line of a small one are heard and not seen, as the contract says, so the check does not look for them on the picture.
@@ -128,7 +168,7 @@ An instrument that a look does not draw is a note and no fault.
 
 **The dense size.** A look with a rule for `[data-size="dense"]` is opened a second time in it, in each part whose contract has the state `dense`: a control is lower than for a finger (`state`), a target has 24 by 24 px (`hit size`: the least of WCAG 2.2, 2.5.8), words fit and have their contrast, and the mark of the focus is there and in no word. The rule for a finger stays as it was: 44 by 44 px.
 
-**Not drawn yet.** `lib/undrawn.json` says, for each look of this repo, which part, which state of a part, or which state of all parts (`*.dense`) it does not draw yet. The run names them in a note. What a look of this repo lacks and the list does not have is a fault, also for a part beside the board; what it draws and the list still has is one too. `test_undrawn.py` holds that the list only gets shorter. A look from outside is on no list, and can leave these out.
+**Not drawn yet.** `lib/undrawn.json`, and `undrawn` in `each/<name>.json`, says, for each look of this repo, which part, which state of a part, or which state of all parts (`*.dense`) it does not draw yet. The run names them in a note. What a look of this repo lacks and the list does not have is a fault, also for a part beside the board; what it draws and the list still has is one too. `test_undrawn.py` holds that the list only gets shorter. A look from outside is on no list, and can leave these out.
 
 **Same on purpose.** A state that a look does not draw has a line in `app.toml`. The key is part and state, or part and `mode`. A focus mark cannot be left out. A line that nothing needs is a fault.
 

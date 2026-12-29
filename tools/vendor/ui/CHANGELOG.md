@@ -1,5 +1,68 @@
 # Changelog
 
+## 2026-12-28 — AM-6: the menu and the search of the armory site, in one grid of lines (no version)
+AM-6 · 2026-12-28 · 19:34 to 20:28 UTC · 54 min
+- **The menu opens and closes:** a press on the name of the open component closes its nine places, and the next press opens them; Enter and Space do the same. So do the eight groups, each with its number of components. It stays so on the next page, for as long as the tab is open. Where the current page is out of sight, the closed group or section that has it is marked.
+- **One grid:** the menu is a field from the bar to the foot of the window, at the left edge. Full lines divide the bar, the menu, the content, its sections and the cells of the lists, in two weights and in the colour of the text. The page takes the whole width, with three columns of components from 1600 px. No round corner in the frame.
+- **The search is a field in the bar,** on a phone too, and its answers stand in a list under it. No `<dialog>`, no dimmed page. It finds from the first letter; "/" goes to it, the arrows go through the answers, Enter opens, Escape empties it. It says how many it found, and shows the best six: before, it said "6 found" for any number.
+- **The checks:** `ui/docs/check.py` holds the number of each group. New in `ui/tests/lib-docs.spec.ts`: each line of ten pages, and of the frame of "Make your kit", is followed to both of its ends at 390, 1024, 1440 and 1920 px. No limit changed.
+- `ui/lib/`, `ui/fronts/` and `ui/gallery/` are as they were.
+
+## 2026-12-28 — TK-34: a box that is opened again at once comes in at the right place (no version)
+TK-34 · 2026-12-28 · 18:38 to 20:07 UTC · 89 min
+- **`time-field`, `date-range`, `pick-in-levels`:** take a value and open the box again at once, and the focus is on the value just taken. Before, on a slow machine, it was on the old one.
+- **`time-field`, `date-range`, the way back:** opened by key from the field, closed, and then the button: the focus stays at the button. Before, it could jump back to the field, and then the next Enter opened nothing.
+- **The cause:** the browser tells of an opening and a closing with `toggle`, some time later. The three cleared only then what belonged to the time before. They clear it now as the box opens, and the way back as soon as the focus is back.
+- **Tests:** nine new tests do all before `toggle` comes. The test of a low window waits for the first picture before it measures the box: until then the box is as high as the window, and nobody sees it. No test left out, no limit changed.
+
+## 2026-12-28 — TK-32: a slow runner is told from a slow look with a part in view (no version)
+TK-32 · 2026-12-28 · 14:25 to 17:38 UTC · 193 min (81 min of them a wait: for the checks, and for the merge of AR-21)
+- **The cause:** the machine stalls, for a moment or for some seconds, and the tests of a change of look with a part in view took the middle of three times and never looked again. Two stalls in three rounds made a look red. The thread is the part nearest to the limit, so it was red most. No look was slow again and again.
+- **The judge (`judgeRounds` in `ui/tests/swap-judge.ts`):** when a look is over the limit, all looks are measured one time more, on a new page, in five rounds, with a measure of the runner of its own. A look that is over in both is red.
+- **What is left:** on a busy machine these tests can still be red with no slow look. On the machine of the step that came down from 14 of 30 runs with the old rule to 4, on the same times.
+- **As before:** 200 ms, the cap of 1.5 for a slow runner, the first measure of three rounds, all eight tests. The clock of these tests is 240 s, 120 before, so that a second measure ends in the judge.
+- **By hand:** `SWAP_PLANT=800000` makes a look slow, and it was red in 12 of 12 runs; with `SWAP_STALL=1` too it is a stall, gone in the second measure: it was forgiven in 10 of 10, and 4 of these runs were red for other looks, in slow minutes of the machine. 250000 and 400000 bring the look only to the limit.
+
+## 2026-12-28 — AR-21: the plan of the base (no version)
+AR-21 · 2026-12-28 · 16:09 to 16:19 UTC · 10 min
+- **One markup for each component, in each theme:** the plan is `docs/plans/ar-21/README.md`. The four themes rcl, esc, portfolio and grv have the same tree of names in all 74 components that they share; only classes, ornaments and in five the order differ. The 63 that rcl draws alone need no class.
+- **A trial with three components** (button, work-table, dial) in those four themes, light and dark, at three widths: one HTML, 201 checks, 0 red. esc, portfolio and grv needed two or three rules of their own.
+- **A page made with armory 0.4.0** keeps each pixel with the base beside it, in the four themes; tried with button, dial, slider and tabs.
+- Nothing in `ui/` changed.
+
+## 2026-12-28 — AR-18.33: commands, and a tour (no version)
+AR-18.33 · 2026-12-28 · 13:14 to 15:41 UTC · 147 min (of them 42 min waited for AR-18.31 and AR-18.32)
+- **`commands`:** Ctrl K opens one field from anywhere, on a Mac the command key with K. A few letters find each command and each page, and Enter runs the marked one. The list is closed and the focus is back, with the place in the text, before the command runs, so a command can open a dialog. A button does the same for a finger.
+- **`tour`:** small boxes, each beside its thing. The thing stays clear, with a red line round it, and the rest of the page is under a veil and waits. Enter goes on, Escape ends it, and at the end the focus and the page are where they were. A step about a thing that this screen does not show is left out and not counted.
+- **Shared code:** `hang.js` gives out how it finds a place, `sheet.js` has one more function that the two use, and `pick-list.js` works for a list with no value of its own. No other component does anything else.
+- **The front check** knows both. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/find-round.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.32: pick in levels, and product menu (no version)
+AR-18.32 · 2026-12-28 · 13:14 to 15:39 UTC · 2 h 25 min (with the wait for GitHub and for the release)
+- **`pick-in-levels`:** a street in a town in a country, in one field. The levels stand side by side, and where they have no room there is one at a time with a way back. All of it goes by key, and the focus is on the button again when the box closes. A level can come from the server when it is opened: the box says that it is on its way, or that it did not come.
+- **`product-menu`:** nine small squares in the head of an app that open the links to the other products of the firm, with the one of now marked. The seldom ones come after a press. A link closes the box, and the focus is on the button.
+- **The front check** knows both: the levels side by side, one alone, on its way and not come, and all products. In its small window it makes the levels narrow for one look, so that the branches are seen too. No limit changed. The board test leaves out one input that nobody sees, as it does that of `combobox`.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/levels-products.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.31: button group, and time (no version)
+AR-18.31 · 2026-12-28 · 12:26 to 15:37 UTC · 3 h 11 min
+- **`button-group`:** two or three buttons that answer one question. While one is busy the others wait, and no press comes through, so nobody approves and declines the same order. All have one width. With no room in one line all of them stand under each other, the main one on top.
+- **`time-field`:** a native time input, and a box beside it with the times that the app offers, four in a line. One press takes a time. A taken one is struck out, and what min, max or step do not allow is off by itself. Any other right time can be typed.
+- **The front check** knows both. It reads the words of a native time input as it reads those of a date input. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/answer-time.html`. No version, no tag.
+
+## 2026-12-28 — AR-18.30: error page, and used space (no version)
+AR-18.30 · 2026-12-28 · 12:26 to 15:33 UTC · 187 min
+- **`error-page`:** what stands in the place of a page that does not open: not found, no right to see it, or a fault. It says what happened and the way on. A button tries again on the spot, and says when that was in vain. The app can bring the focus to its title.
+- **`used-space`:** how much of a place is full, "8 of 10 GB", with the native `meter`. Nearly full, full and over the limit each bring a line that is heard one time. A small one stands in a cell of a table.
+- **`message.js`:** the second try of a message is that of the error page too. For the two parts that had it one thing is new: other words that come while it tries end that try, and the button is free.
+- **`toast` in academy:** its picture has a limit in width. On the board it stands beside the tall tile of `used-space` now, and it went out of its own. At the size of before not one pixel changed.
+- **One test is two:** the ticks and the line for many of the front check needed 23 to 29 s together on GitHub, and 30 is their limit. Each has a test of its own now, with the same checks and the same limit.
+- **The guide of `meter`** sent "how full a disk is" to the native element; it sends to `used-space` now, and so does `progress`.
+- **The front check** knows both. The page is looked at in each kind, the space large and small in each way that it stands, with no colour. New, for this part alone: the name and the line of a small used space are heard and not seen, so the check does not look for them, nor the text check of the board for the name. No limit changed.
+- **The look:** rcl alone; the 14 others and the starter say "not drawn yet". To press: `docs/plans/ar-18/no-page-space.html`. No version, no tag.
+
 ## 2026-12-28 — AM-4: armory 0.4.0 (no version of this repo)
 AM-4 · 2026-12-28 · 13:46 to 15:08 UTC · 82 min (63 min of them a wait: for the checks, and for the merge of AM-2)
 - **`ui/product/VERSION` is 0.4.0,** and what stood under "Unreleased" in `ui/product/CHANGELOG.md` has that number and its day. `VERSIONS.md` asks for no change: its number is filled in when the folder is built.

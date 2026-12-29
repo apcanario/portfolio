@@ -342,5 +342,46 @@ class FetchTest(unittest.TestCase):
                 self.assertRaisesRegex(F.FetchError, r"rejected the folder\n    bad "):
             REAL_CHECK(self.content)
 
+
+class PinTest(unittest.TestCase):
+    """take_ui(): which commit of the library the pin may name (row AM-8)."""
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.base = pathlib.Path(d.name)
+        (self.base / "o").mkdir()
+        p = mock.patch.object(F, "BASE_URL", f"file://{self.base}/")
+        p.start()
+        self.addCleanup(p.stop)
+        make_repo(self.base, "kit", {"ui/lib/a.js": b"1"}, extra=two_roots)   # main: the first commit, and a merge
+        out = lambda *a: subprocess.run(["git", *a], cwd=self.base / "o" / "kit.git", check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+        self.merge, self.plain = out("rev-parse", "main"), out("rev-parse", "main^1")
+
+    def release(self, name, says):
+        def tagged(work):
+            sh("commit", "-q", "--allow-empty", "-m", f"kit 1\n\n{says}\n", cwd=work)
+            sh("tag", "v1", cwd=work)
+        make_repo(self.base, name, {"a": b"a"}, extra=tagged)
+
+    def take(self, commit, **pin):
+        with tempfile.TemporaryDirectory() as tmp:
+            return F.take_ui(tmp, {"repo": "o/kit", "commit": commit, "take": ["ui/lib/*"], **pin})
+
+    def test_a_merge_commit_needs_no_release(self):
+        self.assertEqual(self.take(self.merge), ({"lib/a.js": b"1"}, self.merge))
+
+    def test_another_commit_is_taken_only_when_a_release_was_built_from_it(self):
+        with self.assertRaisesRegex(F.FetchError, "is not a merge commit"):
+            self.take(self.plain)
+        self.release("free", f"Built from ui/ of o/kit at {self.plain[:7]}.")
+        self.assertEqual(self.take(self.plain, release="o/free v1"), ({"lib/a.js": b"1"}, self.plain))
+        self.release("else", f"Built from ui/ of o/kit at {self.merge[:7]}.")
+        with self.assertRaisesRegex(F.FetchError, "was not built from"):
+            self.take(self.plain, release="o/else v1")
+        with self.assertRaises(F.FetchError):
+            self.take(self.plain, release="o/free v2")
+
+
 if __name__ == "__main__":
     unittest.main()

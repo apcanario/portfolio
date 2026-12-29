@@ -46,7 +46,7 @@ FRAME = ("tooltip", "side-nav", "top-bar")  # the components of the library that
 NAMES = {"elements": "Elements", "opener": "What opens it", "layout": "Layout", "order": "Order", "states": "States", "events": "Events", "calls": "Calls", "gestures": "Gestures", "release": "When a finger goes up", "rule": "The rule", "browser": "What the browser does",
          "sets": "The library writes", "controlled": "When your app draws the state (data-controlled)", "front_draws": "A theme draws", "library_never": "The library never", "also": "It is also"}
 # what other kits and people call a part, for the search alone: no page shows it
-ALSO = {"act-on-many": "bulk actions batch actions selection bar contextual action bar action bar for selected", "alert": "banner callout notice", "breadcrumbs": "breadcrumb trail path you are here", "button": "cta", "checkbox": "tick box", "choice": "segmented control chips button group", "combobox": "autocomplete typeahead searchable select dropdown with search lookup suggestions", "count": "badge notification dot counter unread bubble indicator number of new", "person": "avatar initials profile picture user photo persona face pile avatar group", "several-notes": "toast stack snackbar queue notifications flags notification stack multiple toasts undo sonner toaster", "grey-forms": "skeleton skeleton screen placeholder shimmer loading placeholder ghost content loader", "message-to-close": "inline message inline alert notification dismissible closable callout message bar retry error message", "app-message": "banner system message global alert offline no network connection lost maintenance announcement strip", "cut-words": "truncate truncation ellipsis show more show less read more line clamp overflow text expandable", "contents": "toc table of contents scrollspy", "continue": "resume bookmark", "copy": "clipboard", "danger": "destructive confirm", "dialog": "modal popup window confirm alert dialog overlay", "date-range": "date range picker daterange calendar start end from to period datepicker", "dial": "knob rotary volume", "edit-in-place": "inline edit editable text click to edit rename quick edit",
+ALSO = {"act-on-many": "bulk actions batch actions selection bar contextual action bar action bar for selected", "alert": "banner callout notice", "breadcrumbs": "breadcrumb trail path you are here", "button": "cta", "checkbox": "tick box", "choice": "segmented control chips button group", "combobox": "autocomplete typeahead searchable select dropdown with search lookup suggestions", "count": "badge notification dot counter unread bubble indicator number of new", "person": "avatar initials profile picture user photo persona face pile avatar group", "several-notes": "toast stack snackbar queue notifications flags notification stack multiple toasts undo sonner toaster", "grey-forms": "skeleton skeleton screen placeholder shimmer loading placeholder ghost content loader", "message-to-close": "inline message inline alert notification dismissible closable callout message bar retry error message", "button-group": "buttons joined connected action group approve decline segmented buttons button bar", "pick-in-levels": "cascader cascading select cascade treeselect tree select nested dependent multi level hierarchy country city miller columns drill down", "product-menu": "app switcher app launcher waffle menu product switcher suite nine dots grid menu workspace switcher", "time-field": "time picker timepicker clock hours minutes slots time slot appointment booking schedule", "commands": "command palette command menu cmdk spotlight search quick actions quick open launcher keyboard shortcut ctrl k", "tour": "guided tour product tour onboarding walkthrough coach marks spotlight feature discovery intro hints", "error-page": "404 not found 403 forbidden access denied no permission unauthorized 500 server error result page something went wrong oops exception fallback error boundary", "used-space": "storage quota usage meter gauge disk space capacity limit plan usage bar allowance", "app-message": "banner system message global alert offline no network connection lost maintenance announcement strip", "cut-words": "truncate truncation ellipsis show more show less read more line clamp overflow text expandable", "contents": "toc table of contents scrollspy", "continue": "resume bookmark", "copy": "clipboard", "danger": "destructive confirm", "dialog": "modal popup window confirm alert dialog overlay", "date-range": "date range picker daterange calendar start end from to period datepicker", "dial": "knob rotary volume", "edit-in-place": "inline edit editable text click to edit rename quick edit",
         "disclosure": "accordion collapse expander", "drawer": "burger hamburger menu sidebar offcanvas", "field": "text input", "field-extras": "input group addon prefix suffix affix unit currency show password reveal eye", "form-steps": "wizard stepper steps multi step form multi-step progress tracker progress indicator checkout onboarding", "page-head": "page header title bar heading actions subheader hero", "small-question": "popconfirm popover confirm confirmation bubble are you sure delete confirm", "open-rows": "expandable rows row expansion row details nested row master detail accordion table collapsible", "own-columns": "column resize resizing reorder columns show hide columns column picker column chooser visibility table settings customize view", "cells-to-edit": "editable cells editable table inline edit grid spreadsheet data entry excel edit cell datagrid", "huge-table": "virtual table virtualized virtualised virtual scroll infinite scroll windowing large data big table thousands of rows data grid", "list-to-select": "listbox list box selectable list master detail list view inbox single select sidebar list", "move-by-hand": "drag and drop reorder sortable list sort by hand rearrange rank drag handle", "tree": "tree view treeview file explorer folders hierarchy nested list outline", "large-number": "statistic stat kpi metric figure number card big number trend dashboard tile", "history": "timeline activity log audit log audit trail activity feed changes events", "two-panes": "splitter split pane resizable panels resizer divider master detail", "form": "long form fieldset validation error summary two columns required", "glossary": "terms definitions vocabulary description list", "help-button": "toggletip infotip info button contextual help question mark more information", "ladder": "stepper wizard progress tracker steps of a process", "gallery": "lightbox carousel slideshow", "many-tabs": "overflow tabs scrollable tabs tab bar more tabs", "menu": "dropdown actions kebab", "multiselect": "multi select picker checkbox list pick many", "number-field": "stepper spinner spinbutton spin button quantity numeric input counter plus minus increment", "nothing-here": "empty state blank slate no results no data placeholder", "pager": "previous next", "pagination": "page numbers paging paginator pages of a table rows per page", "pick-rows": "row selection selectable rows select all bulk select multi select table checkbox column", "popover": "popup flyout dropdown panel hovercard", "progress": "loading bar progressbar percent upload determinate indeterminate", "questions": "faq quiz", "record-facts": "description list key value pairs descriptions details labeled value properties", "range-slider": "dual slider two thumbs double slider min max price range multi thumb", "right-click": "context menu contextmenu secondary click shortcut menu", "search": "searchbox", "select": "dropdown listbox",
         "side-nav": "side navigation side menu sidebar navigation rail app menu left nav", "sheet": "bottom sheet action sheet", "side-panel": "side sheet details pane inspector master detail aside split view", "slider": "range volume", "state": "status label lozenge status light status indicator health badge", "split-button": "combo button button with menu main action", "switch": "toggle", "switch-field": "toggle in a form checkbox boolean setting", "table": "comparison table", "table-bar": "table toolbar filter bar search bar active filters applied filters", "tag": "chip label pill badge token removable filter", "tag-field": "tag picker tags input chips input token field multi select with chips tokenizer", "theme": "dark mode light mode", "toast": "snackbar notification", "toolbar": "action bar command bar button group overflow", "tooltip": "hint hover bubble title", "upload": "file uploader dropzone drop zone drag and drop attachment attach files file input", "top-bar": "app bar header navbar navigation bar masthead", "waiting": "spinner loader loading indicator activity busy throbber", "work-table": "data grid data table datagrid row actions sticky columns fixed columns frozen columns sortable", "wide": "horizontal scroll"}
 TABS = [("Elements", None), ("States", ["states"]), ("Events", ["events", "calls"]), ("Rules", ["library_never", "sets", "controlled", "front_draws"])]
@@ -642,31 +642,37 @@ def commit_of(ui: Path) -> str:
     return got.stdout.strip() if not got.returncode else ""
 
 
+# what a person opened and closed in the menu stays so on the next page (page.js keeps it). Here and not in page.js, so that nothing moves after the first picture
+KEPT = "<script>try { for (const [id, open] of Object.entries(JSON.parse(sessionStorage.getItem('library menu')) ?? {})) document.querySelector(`.side [aria-controls=\"${id}\"]`)?.setAttribute('aria-expanded', open); } catch { /* private: all is as it comes */ }</script>"
+
+
 def menu(lib: Library, path: str, blocks: list) -> str:
-    """The one menu of the site, a side-nav of the library: at the side of a wide screen, over the page on a phone. The section of the page is open, and under the page stand its headings."""
+    """The one menu of the site, a side-nav of the library: at the side of a wide screen, over the page on a phone. The section of the page is open, and under the page stand its headings. Sections, groups and the page itself open and close."""
     up = "../" * path.count("/")
     word = lambda to: MENU_SAYS.get(to) or BY_HAND.get(to[:-5], pretty(to[:-5]))
     has = lambda to: to != KIT or lib.kits
     own = [(i, name) for i, name in heads(blocks)] if path.startswith("parts/") or path[:-5] in lib.pages else []
-    marks = "<ul>" + "".join(f'<li><a href="#{i}">{escape(name)}</a></li>' for i, name in own) + "</ul>" if own else ""
+    # what is on this page. The name of the page opens and closes it (page.js); with no script it is open
+    places = f"places-{path.split('/')[-1][:-5]}"
+    marks = f'<ul id="{places}">' + "".join(f'<li><a href="#{i}">{escape(name)}</a></li>' for i, name in own) + "</ul>" if own else ""
 
-    def entry(to, name, after="", more=""):
-        here = ' aria-current="page"' if to == path and not more else ""
-        return f'<li data-el="entry"><a data-el="link" href="{to if re.match("https:", to) else up + to}"{here}{more}>{escape(name)}</a>{after}{marks if here else ""}</li>'
+    def entry(to, name, after=""):
+        here = (' aria-current="page"' + (f' aria-expanded="true" aria-controls="{places}"' if marks else "")) if to == path else ""
+        return f'<li data-el="entry"><a data-el="link" href="{to if re.match("https:", to) else up + to}"{here}>{escape(name)}</a>{after}{marks if here else ""}</li>'
 
     def section(name, pages):
         inside = f'<ul data-el="list">{"".join(entry(to, word(to)) for to in pages if has(to))}</ul>'
         if name == "Components":
-            inside += "".join(f'<h2>{title}</h2><ul data-el="list">{"".join(entry(p.page, p.word, inline([lib.sign(p.state)])) for p in lib.of(g))}</ul>' for g, title in lib.groups.items())
+            inside += "".join(f'<section data-el="group"><h2><button type="button" data-el="head" aria-expanded="true" aria-controls="of-{g}">{title} <small>{len(lib.of(g))}</small></button></h2><ul data-el="body" id="of-{g}">{"".join(entry(p.page, p.word, inline([lib.sign(p.state)])) for p in lib.of(g))}</ul></section>' for g, title in lib.groups.items())
         is_open = path in pages or name == "Components" and path.startswith("parts/")
         return f'<li data-el="group"><button type="button" data-el="head" aria-expanded="{str(is_open).lower()}" aria-controls="of-{slug(name)}">{name}</button><div data-el="body" id="of-{slug(name)}">{inside}</div></li>'
 
     placed = {to for pages in MENU.values() for to in pages} | {"build-with-ai.html"}
-    last = [entry("build-with-ai.html", "Build with AI"), *(entry(f"{n}.html", word(f"{n}.html")) for n in lib.pages if f"{n}.html" not in placed), entry("changes.html", "Changelog"), entry("which.html", "Search", more=' data-opens="find"'), entry(REPO, "GitHub")]
+    last = [entry("build-with-ai.html", "Build with AI"), *(entry(f"{n}.html", word(f"{n}.html")) for n in lib.pages if f"{n}.html" not in placed), entry("changes.html", "Changelog"), entry(REPO, "GitHub")]
     # it comes as a popover, so its button works with no script too. On a wide screen site.css shows it at the side at once, and the library makes it a part of the page
     wide = 1280 if path == KIT else 1000
     return (f'<nav class="side" id="menu-of-site" data-part="side-nav" data-el="side-nav" data-side="(min-width: {wide}px)" popover aria-label="Menu"><button type="button" data-el="close">Close</button>'
-            f'<ul data-el="list">{"".join(section(name, pages) for name, pages in MENU.items())}{"".join(last)}</ul></nav>')
+            f'<ul data-el="list">{"".join(section(name, pages) for name, pages in MENU.items())}{"".join(last)}</ul></nav>{KEPT}')
 
 
 def moved(path: str, blocks: list) -> str:
@@ -693,18 +699,14 @@ def frame(lib: Library, path: str, title: str, blocks: list, script: str, head: 
 {head}<script src="{up}{script}" defer></script>
 </head>
 <body{' class="first"' if path == "index.html" else ' class="making"' if path == KIT else ""}>
-<header class="top" data-part="top-bar" data-el="top-bar"><a class="skip" data-el="skip" href="#main">To the text</a><button type="button" class="opener" data-el="opener" popovertarget="menu-of-site" aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 4.5h16M2 10h16M2 15.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><a class="home" data-el="name" href="{up}index.html"{here("index.html")}>{TITLE}</a><div data-el="end"><a class="find" data-el="tool" href="{up}which.html" data-opens="find">Search</a></div></header>
+<header class="top" data-part="top-bar" data-el="top-bar"><a class="skip" data-el="skip" href="#main">To the text</a><button type="button" class="opener" data-el="opener" popovertarget="menu-of-site" aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 4.5h16M2 10h16M2 15.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><a class="home" data-el="name" href="{up}index.html"{here("index.html")}>{TITLE}</a><form class="find" id="find" role="search" action="{up}which.html" data-from="{up}"><div data-part="field" data-el="field"><label data-el="label" for="query"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M13 13l5 5M2.5 8.5a6 6 0 1 0 12 0a6 6 0 1 0-12 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Search</span></label><input data-el="input" id="query" type="search" placeholder="A name, a need or a word" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-keyshortcuts="/"></div><div class="answers"><p id="found-now" role="status"></p><ul id="results" class="results"></ul></div></form></header>
 <div class="page">
 {menu(lib, path, blocks)}
 <main id="main" tabindex="-1">
 {moved(path, blocks)}{html(blocks)}
 </main>
-</div>
 <footer><nav aria-label="Foot">{"".join(f'<a href="{up}{to}"{here(to)}>{name}</a>' for to, name in foot)}</nav><p>{lib.stand()}</p><p>MIT licence. <a href="{REPO}">The code</a>. <a href="{path.split('/')[-1][:-5]}.md">This page as Markdown</a>.</p></footer>
-<dialog id="find" data-part="sheet" data-el="sheet" data-from="{up}">
-<header><h2 data-el="heading">Search</h2><button type="button" data-part="button" data-el="close">Done</button></header>
-<div data-el="body"><div data-part="field" data-el="field"><label data-el="label" for="query">A name, a need or a word</label><input data-el="input" id="query" type="search" autocomplete="off" enterkeyhint="go" autofocus></div><p id="found-now" role="status"></p><ul id="results" class="results"></ul></div>
-</dialog>
+</div>
 </body>
 </html>
 """
@@ -780,7 +782,7 @@ def no_desk(lib: Library) -> str:
 
 
 def scripts(lib: Library, out: Path) -> None:
-    """js/page.js: the library's own parts for the frame. js/find.js: the search, when a person opens it. js/which.js: with both, and the list of needs. js/part-<part>.js: with the board, for a standard part. js/reader.js and js/extra.js: for the parts that no board has (SHEETS). js/play.js: with the instruments. try.js: in the page of an example."""
+    """js/page.js: the library's own parts for the frame. js/find.js: the search, when a person goes to its field. js/which.js: with both, and the list of needs. js/part-<part>.js: with the board, for a standard part. js/reader.js and js/extra.js: for the parts that no board has (SHEETS). js/play.js: with the instruments. try.js: in the page of an example."""
     kit, board, small = lib.kit, lib.board, lib.kit.small
     (out / "js").mkdir()
     data = json.loads(kit.data(replace(board, frame=board.frame + ONE_CELL)))
@@ -794,7 +796,7 @@ def scripts(lib: Library, out: Path) -> None:
     words_alone = replace(board, form={n: f for n, f in board.form.items() if not f["desk"] or n in FRAME})
     # a page with one standard part has no part of the group "Form" live, and a page with nothing live has the frame alone, and what its words use: tabs, disclosures, the search
     grid_alone = replace(board, form={n: f for n, f in board.form.items() if n in FRAME})
-    small_frame = replace(grid_alone, bare={n: b for n, b in board.bare.items() if n in ("button", "disclosure", "field", "sheet", "tabs")})
+    small_frame = replace(grid_alone, bare={n: b for n, b in board.bare.items() if n in ("button", "disclosure", "field", "tabs")})
     (out / "js" / "page.js").write_text(bare(kit.script(small_frame, (page,)) + "\n"), "utf-8")
     (out / "js" / "find.js").write_text(bare("'use strict';\n{\n" + kit.joined([HERE / "find.js"]) + "\n}\n"), "utf-8")
     (out / "js" / "which.js").write_text(bare(kit.script(small_frame, ("../docs/find.js", page, "../docs/which.js")) + "\n"), "utf-8")

@@ -240,6 +240,10 @@ https://github.com/apcanario/portfolio/blob/main/docs/plans/pf-31/README.md
 You see: a small table, five sizes now and proposed
 Minutes: 2
 
+### 128-a-release-of-armory-is-built-from-a-merge-commit · A release of armory is built from a merge commit of the toolkit (S)
+
+
+
 ## Inbox
 
 ### 005-r2-fully-responsive · R2 Fully responsive (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)

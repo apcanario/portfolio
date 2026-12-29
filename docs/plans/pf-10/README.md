@@ -10,7 +10,7 @@ The documentation of the component library stands at `/systems/library/`. It is 
 
 ## The next release of Armory (0.3.0)
 "Make your kit" is newer than the release 0.2.0. A kit works, and its lock names the commit of the toolkit beside the tag, but the page Changes has the page under Unreleased. After Pedro has published 0.3.0:
-1. `tools/vendor/ui/PIN.toml`: `commit` is the merge commit on the toolkit's `main` that has `ui/product/VERSION` 0.3.0. Then `python3 tools/fetch.py --ui`.
+1. `tools/vendor/ui/PIN.toml`: `commit` is the merge commit on the toolkit's `main` that has `ui/product/VERSION` 0.3.0. When the release was built from a commit that is no merge, that commit, and `release` names the release (row AM-8). Then `python3 tools/fetch.py --ui`.
 2. `site.toml` `[library].version = "0.3.0"`.
 3. The checks of `docs/RUN.md`, with the browser tests and the rule pack.
 

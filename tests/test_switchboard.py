@@ -642,6 +642,28 @@ class Browser(Site):
             self.assertEqual([page.evaluate("made"), page.get_attribute(self.SOUND, "aria-pressed")], [1, "true"])
             self.assertEqual(self.errors, [])
 
+    def test_a_look_that_the_library_draws_has_the_signs_and_the_rows_of_its_instruments(self):
+        """Row AM-14: with armory 0.7.0 a queued switch had no switch, a search no lens, a fader no thumb and the rows of `facets` no drawing in esc, grv, portfolio and rcl (mended())."""
+        page = self.open(size=(1024, 900))
+
+        def cell(part, name):
+            found = page.locator(f'[data-cell="{part}"]').first
+            found.scroll_into_view_if_needed()
+            page.wait_for_function("([cell, name]) => cell.getRootNode().host.dataset.wears === name", arg=[found.element_handle(), name])
+            return found
+
+        for name in ("grv", "academy", "portfolio", "rcl", "esc"):   # academy is drawn by hand and has signs of its own: a sign is there one time, not two
+            self.look(page, name)
+            for part, count in {"fader": 1, "queued-switch": 4, "glossary": 1, "picture-dictionary": 1}.items():
+                with self.subTest(look=name, part=part):
+                    seen = "cell => [...cell.querySelectorAll('[data-lamp], [data-lens], [data-thumb]')].filter(sign => sign.getBoundingClientRect().width > 4).length"
+                    self.assertEqual(cell(part, name).evaluate(seen), count)
+            if name != "academy":
+                with self.subTest(look=name, part="facets"):   # a row there is drawn as a task card
+                    row = "cell => { const s = getComputedStyle(cell.querySelector('[data-card] > details')); return [s.backgroundColor, s.borderBottomWidth, s.borderBottomStyle, s.borderRadius] }"
+                    self.assertEqual(cell("facets", name).evaluate(row), cell("task-cards", name).evaluate(row))
+        self.assertEqual(self.errors, [])
+
     def test_a_finger_scrolls_the_page_beside_an_instrument_and_plays_on_it(self):
         page = self.open(has_touch=True, is_mobile=True)
         cdp = page.context.new_cdp_session(page)

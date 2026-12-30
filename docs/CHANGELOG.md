@@ -1,5 +1,26 @@
 # Portfolio: changelog
 
+## 2026-12-30 · Row AM-14: the pin of armory at 0.7.0 (branch `run/AM-14`)
+
+- AM-14 · 2026-12-30 · TIME
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: the site takes armory 0.7.0, as row AM-10 did it for 0.6.0.
+- Done: the pin of `tools/vendor/ui/` goes from `39b248f` to `54cbd45`, the merge on the toolkit's `main` from which the tag `ui-v0.7.0` (`815e391`) was built; `[library].version` in `site.toml` is 0.7.0. The commit of the tag does not say what it was built from, so the bytes do: of the 3276 files that both have, 3270 are the same, and the other six differ only in what the release takes out or adds (a licence, three texts on a look, a sign of `wado`). The merge after it has parts that are not in 0.7.0.
+- The site does not use `take.py`: the pin brings the new markup of the 45 components with their drawing, so the old markup stands nowhere.
+- A visitor sees on `/systems/` and on the pages of `esc`, `grv`, `portfolio` and `rcl` these components drawn anew: a button, a tab row, a card, a sheet, a toast and the instruments are plainer, and the pictures behind some of them are gone. The release says so under "Breaks". The other ten looks differ only in the number of the version, light and dark; a sphere that turns stands at another moment. `rstr` draws by chance.
+- The documentation is a site of its own since row AM-12, and it was at 0.7.0 already: 42 of its files read live are byte for byte those of the tag. The old addresses here stay at 0.6.0, as row AM-12 closed them.
+- The cause of five broken tiles: in the four looks a queued switch had no switch, a search no lens, a fader no thumb, and the rows of `facets` had no drawing. The library is right; its board is not, and the toolkit's own board shows the same. It takes a sign in the bare markup for the drawing of the look before and removes it, and it does not bring the drawing of the task cards to `facets`. A copy in `tools/vendor/ui/` is not changed here, so `mended()` in `tools/switchboard.py` puts both right in what the build writes. Item 135 takes it out with the pin that has the repair.
+- Rejected: to take the toolkit's `main` of today, which has changes that are not in 0.7.0 and the same fault; to go online with the five tiles as they were.
+- `/stack/`: the basic parts are 294 kB compressed, not 275: 139 files, not 129. Only the number changed, and its line in the ledger.
+- Old addresses: no file and no anchor of the build before is gone; the 54 addresses of the live sitemap are all in the new build, and each of the 495 old pages of the documentation has its page in 0.7.0.
+- Tests: one new browser test, red in all four looks without `mended()`. No test changed.
+- Limits: none changed.
+CHECKED
+- Found, for the backlog: in `rcl` at 390 px the pager says "2 of 5" in three lines (the toolkit's, in item 135); `/systems/` stays at 24 tiles (item 130).
+REVIEW
+- Not checked: the live address (it comes with the merge), a real phone, Firefox, Safari.
+- The pictures: `docs/plans/am-14/`.
+
 ## 2026-12-30 · Row PF-34: hikiteOS takes the first place, the suite is its first chapter (branch `run/PF-34`)
 
 - PF-34 · 2026-12-30 · 15:18 to 17:05 UTC · 64 min, and 43 min parked.

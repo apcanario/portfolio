@@ -37,7 +37,7 @@ NEEDS = "needs JavaScript"
 SHEETS = ("components.css", "plain.css")  # what a look draws: its parts, and the parts of a form
 DESK = "desk.css"  # the parts of a desktop app: a look can be without one, and then ui/lib/undrawn.json says so
 FORM_FROM = "/*form*/"  # in the CSS of a look: from here on only the group "Form" needs it, and board.js gives it to no other root
-PIECE = re.compile(r"(/\*part:[\w -]*\*/)")  # in the CSS of the base: from here on it is the drawing of these parts, or of all. In the frame of a change of look board.js wears what is in view alone (piecesOf)
+PIECE = re.compile(r"(/\*part:[\w -]*\*/)")  # in the CSS of the base, of the library, of a theme and of the instruments: from here on it is for these parts, or for all. In the frame of a change of look board.js wears what is in view alone (needed)
 FINGER, HANDS = '<i data-el="finger"></i>', 4  # how many fingers a pad of the board takes: the part leaves it to the app
 BOOK = "book"  # the file in which a look draws the glossary, the picture dictionary, the film and the language switch: it can have a typeface of its own
 SOUNDS = {"handpan", "touch-pad", "dial", "step-grid", "radar", "bloom", "strip"}  # the parts that the board gives a sound (board_instruments.js): their groups have the switch
@@ -84,6 +84,7 @@ class Board:
     undrawn: dict = field(default_factory=dict)  # look -> what it does not draw yet (ui/lib/undrawn.json)
     form: dict = field(default_factory=dict)    # tile of the group "Form" -> { bare, word, part }: the library's fields and buttons as an app has them, and the parts of a form (part: it has a contract)
     scripts: list = field(default_factory=list)  # whose scripts the page has, when these are more than it shows (fewer())
+    wide: set = None  # the small tiles that have a whole row of a phone, when a board with more tiles says it (fewer()); else alone() does
 
 
 # ---- reading ---------------------------------------------------------------------------------------------------------------------------
@@ -233,6 +234,71 @@ def serves(name: str, css: str) -> list:
     return sorted(parts)
 
 
+def without(one: str) -> set | None:
+    """The parts (and the tiles of the base) without which a selector matches nothing: one of them has to be there. None: it can match with none of them. Of :is(), :where() and :has() each choice has to ask for one;
+    what stands in :not() asks for nothing. Of more than one that has to be there, the last is enough."""
+    text, found, inner, deep, at = one, None, [], 0, 0
+    for m in re.finditer(r"""\[data-(?:part|place)="([\w-]+)"\]|\[[^\]]*\]|"[^"]*"|[()]""", text):
+        if m[0] == "(":
+            at = m.end() if not deep else at
+            head = re.search(r":(is|where|has)$", text[:m.start()]) if not deep else head
+            deep += 1
+        elif m[0] == ")":
+            deep -= 1
+            if not deep and head:
+                inner.append(text[at:m.start()])
+        elif m[1] and not deep:
+            found = {m[1]}
+    if found:
+        return found
+    for each in inner:
+        asked = [without(o) for o in board_base.apiece(each)]
+        if None not in asked and (found is None or len(set().union(*asked)) < len(found)):
+            found = set().union(*asked)
+    return found
+
+
+def pieced(css: str) -> str:
+    """CSS with a mark before each run of rules that the same parts need (PIECE). No rule moves, so each has the place and the weight that it had. A block (@media, @container) is one rule, for all that is in it.
+    Keyframes go with the rule before them: in the frame of a change nothing moves."""
+    def of(css):
+        out = set()
+        for head, body in board_base.rules(css):
+            name = re.sub(r"/\*.*?\*/", "", head, flags=re.S).strip()
+            if body is None:
+                return None
+            if name.startswith("@keyframes"):
+                continue
+            asked = [of(body)] if name.startswith(("@media", "@container", "@supports")) else [None] if name.startswith("@") else [without(o) for o in board_base.apiece(name)]
+            if None in asked:
+                return None
+            out.update(*asked)
+        return out
+    out, last = "", False
+    for head, body in board_base.rules(css):
+        rule = head if body is None else f"{head}{{{body}}}"
+        parts = of(rule)
+        if parts != last and parts != set():
+            out += f"/*part:{' '.join(sorted(parts or []))}*/"
+            last = parts
+        out += rule
+    return out + css[len(PIECE.sub("", out)):]  # what stands after the last rule
+
+
+def art_of(ui: Path) -> str:
+    """The rules for the place for art, as a piece of the base."""
+    path = ui / "lib" / "art.css"
+    return f"/*part:*/{board_base.weighed(path.read_text('utf-8'), page=False)}" if path.exists() else ""
+
+
+def less_art(ui: Path, css: str) -> str:
+    """The base for a page that has these rules in its fixed sheet (Board.lib): in the sheet of a look they would be dressed and undressed with each change of look, and that was 9 % more work for styles."""
+    art = keyed(art_of(ui))
+    if css and art not in css:
+        raise SystemExit("ui/gallery/board_build.py: the rules for the place for art are not where they were in the base")
+    return css.replace(art, "", 1) if art else css
+
+
 def based(front: Path, names=None) -> tuple[dict, str]:
     """({part: its markup}, the CSS) of the parts that the base draws in a look that has a theme.css: one markup for all looks, that of the library (ui/lib/draw/). names: those that are asked for."""
     if not (front / "theme.css").exists():
@@ -250,9 +316,23 @@ def based(front: Path, names=None) -> tuple[dict, str]:
     nested = [p for p in there if any(f'data-part="{p}"' in bare[q] for q in parts)]
     used, draw = sorted({*(p for p in parts if p in there), *nested}), lambda p: read(f"{board_base.DRAW}/{p}.css")
     # what base_of() of board_base.py puts together, with a mark before each piece
-    css = "".join(f"/*part:{' '.join(serves(p, draw(p)))}*/{board_base.weighed(draw(p), page=False)}" for p in ["names", *board_base.drawings(used)])
-    css += "/*part:*/" + board_base.weighed(read(f"{front.resolve()}/theme.css"), theme=True, page=False) + board_base.weighed(board_each.places(ui if (ui / "gallery" / "board_places.css").exists() else UI), page=False)
+    drawn = [f"/*part:{' '.join(serves(p, draw(p)))}*/{board_base.weighed(draw(p), page=False)}" for p in ["names", *board_base.drawings(used)]]
+    css = "".join([drawn[0], art_of(ui), *drawn[1:]])
+    css += pieced(board_base.weighed(read(f"{front.resolve()}/theme.css"), theme=True, page=False) + board_base.weighed(board_each.places(ui if (ui / "gallery" / "board_places.css").exists() else UI), page=False))
     return {p: board_base.stamp(p, bare[p]) for p in parts}, keyed(css)
+
+
+def played_by_base(front: Path, names: list, there: list) -> dict:
+    """The instruments that the base draws in a look with a theme.css, as read_played() gives those by hand. The values and the rules of the theme are in the sheet of the look, so each brings its drawing alone.
+    there: the parts whose drawing the sheet of the look has already."""
+    drawn = based(front, list(names))[0]
+    ui = front.parents[1] if (front.parents[1] / "lib" / "draw").exists() else UI
+    has = lambda p: (ui / "lib" / "draw" / f"{p}.css").exists()
+    def one(n):
+        parts = [p for p in dict.fromkeys([*parts_of(ui if (ui / "lib" / "instruments" / f"{n}.html").exists() else UI, n), n]) if has(p) and p not in there]
+        css = "".join(board_base.weighed((ui / "lib" / "draw" / f"{p}.css").read_text("utf-8"), page=False) for p in parts)
+        return {"html": re.sub(r"\s*\n\s*", "", drawn[n]), "css": small(keyed(css)), "js": ""}
+    return {n: one(n) for n in names if n in drawn}
 
 
 def drawn_by(front: Path, names: list) -> tuple[dict, str]:
@@ -292,14 +372,15 @@ def read_look(front: Path, parts: list, check: bool = True, played: list = (), f
     if (book := front / "instruments" / f"{BOOK}.css").exists() and any(played):  # a drawing can need a face of its own; it is of the document, as the others
         faces.append(for_document(book.read_text("utf-8"))[0])
     # a look that draws no tile of the group "Form" has no group; one that draws a tile draws all
-    tiles = form if any((front / "markup" / f"{n}.html").exists() for n in form) else []
+    tiles = form if (front / "theme.css").exists() or any((front / "markup" / f"{n}.html").exists() for n in form) else []
     new, base = based(front, [*parts, *tiles, *desk])
+    base = less_art(front.parents[1] if (front.parents[1] / "lib" / "draw").exists() else UI, base)
     markup = {p: re.sub(r"\s*\n\s*", "", (front / "markup" / f"{p}.html").read_text("utf-8")) for p in [*parts, *tiles, *(n for n in desk if (front / "markup" / f"{n}.html").exists())] if p not in new}
     markup |= new
     if base:
         css[1:] = ["\n".join([*css[1:], base])]
     styles, faces = with_stand_ins(f"\n{FORM_FROM}\n".join([small(tokens + css[0]), *map(small_pieces, css[1:])]), small("".join(faces)))
-    return Look(front.name, app["name"], front, app, styles, faces, markup, three(tokens, json.loads((front / "roles.json").read_text("utf-8"))), front.parent.name == "concepts", read_played(front, played), read_front(front))
+    return Look(front.name, app["name"], front, app, styles, faces, markup, three(tokens, json.loads((front / "roles.json").read_text("utf-8"))), front.parent.name == "concepts", {n: by[n] for by in [{**read_played(front, played), **played_by_base(front, played, [*parts, *tiles, *desk])}] for n in played if n in by}, read_front(front))
 
 
 def read(ui: Path = UI, check: bool = True) -> Board:
@@ -320,7 +401,7 @@ def read(ui: Path = UI, check: bool = True) -> Board:
     if m := re.search(r'min="(\d+)" max="(\d+)" value="(\d+)"', bare.get("slider", "")):  # the library sets it on the part; before that, and with no script, it is here
         low, high, at = map(int, m.groups())
         frame += f':where([data-part="slider"]){{--at:{(at - low) / (high - low):g}}}'
-    board = Board(ui, looks, bare, small((ui / "lib" / "lib.css").read_text("utf-8")), frame)
+    board = Board(ui, looks, bare, small("".join((ui / "lib" / f).read_text("utf-8") for f in ("art.css", "lib.css") if (ui / "lib" / f).exists())), frame)
     if board_each.each(ui) or (ui / "lib" / "undrawn.json").exists():
         board.undrawn = board_each.undrawn(ui)
         for n, k in looks.items():
@@ -342,11 +423,12 @@ def read(ui: Path = UI, check: bool = True) -> Board:
 
 def fewer(board: Board, desk: list) -> Board:
     """The same board with the tiles of these parts of a desktop app and no other of them. All the CSS and all the scripts stay, so what one part does to the page or to another part is still there.
+    And each tile is as wide as there: two small ones that a tile left out stood between do not share a row of a phone, or a test here would look at a tile that the board does not have.
     The tests of the board itself open it: a tile costs time in each of them, and none of them looks at it (ui/tests/looks.ts)."""
     if lost := set(desk) - {n for n, f in board.form.items() if f["desk"]}:
         raise SystemExit(f"no such tile: {', '.join(sorted(lost))}")
     keep = lambda n: n not in board.form or not board.form[n]["desk"] or n in desk
-    return replace(board, scripts=[*board.bare, *board.form], form={n: f for n, f in board.form.items() if keep(n)}, looks={n: replace(k, markup={p: html for p, html in k.markup.items() if keep(p)}) for n, k in board.looks.items()})
+    return replace(board, scripts=[*board.bare, *board.form], wide=alone(board), form={n: f for n, f in board.form.items() if keep(n)}, looks={n: replace(k, markup={p: html for p, html in k.markup.items() if keep(p)}) for n, k in board.looks.items()})
 
 
 def records(board: Board) -> dict:
@@ -419,6 +501,22 @@ def standing(board: Board) -> list:
     return [(g, name, tiles, played) for g, name in names.items() if (tiles := some(g, [*board.bare, *board.form])) or some(g, board.played) for played in [some(g, board.played)]]
 
 
+def alone(board: Board) -> set:
+    """On a phone a small tile is half of a row: the last one of an odd number in a row has the whole of it."""
+    if board.wide is not None:
+        return board.wide
+    wide = set()
+    for _, _, tiles, _ in standing(board):
+        run = []
+        for n in [*tiles, None]:
+            if n in board.bare:
+                run.append(n)
+            else:
+                wide |= {run[-1]} if len(run) % 2 else set()
+                run = []
+    return wide
+
+
 def jumps(board: Board, play: bool = True) -> str:
     """A way to each group of the page. play as in groups()."""
     return '<nav id="jumps" aria-label="Groups">' + "".join(f'<a href="#group-{g}"{"" if tiles else " data-board-play"}>{escape(name)}</a>' for g, name, tiles, _ in standing(board) if tiles or play) + "</nav>"
@@ -432,19 +530,11 @@ def sound() -> str:
 def groups(board: Board, look: Look, styles: str, tag: str = "main", play: bool = True) -> str:
     """All parts of the board, a section for each group: its tiles, dressed as in grid(), and then the parts that board_instruments.js puts in (.played). One shadow root holds the sections; the names stand in the page.
     play=False: a page with no script for those parts. A group with nothing else is not there then."""
-    out, names = "", ""
+    out, names, wide = "", "", alone(board)
     for g, name, tiles, played in standing(board):
         played = played if play else []
         if not tiles and not played:
             continue
-        # on a phone a small tile is half of a row: the last one of an odd number in a row has the whole of it
-        wide, run = set(), []
-        for n in [*tiles, None]:
-            if n in board.bare:
-                run.append(n)
-            else:
-                wide |= {run[-1]} if len(run) % 2 else set()
-                run = []
         # the tile of a part that some look does not draw yet stays, and says so: the words stand in the page, as the names do
         hide, waits = ' style="display:none"', lambda n: n in board.form and board.form[n]["desk"]
         note = lambda n: f'<div data-board-undrawn{hide if n in look.markup else ""}><slot name="undrawn-{n}"></slot></div>' if waits(n) else ""
@@ -525,16 +615,27 @@ def data(board: Board, inline: bool = False, under: dict | None = None) -> str:
     """The JSON for <script type="application/json" id="fronts">. inline: with the looks in it; the CSS of the first one is in the page already."""
     first = next(iter(board.looks))
     looks = {n: {"name": k.word, "new": k.app["new"], **({"invented": True} if k.invented else {}), **({"markup": k.markup, "under": (under or {}).get(n, ""), **({"instruments": drawn_as(k)} if k.played else {}), **({} if n == first else {"css": k.css})} if inline else {})} for n, k in board.looks.items()}
-    return json.dumps({"lib": board.lib, "frame": board.frame, **({"played": {"css": board.played_css, "bare": board.played}} if board.played else {}), "fronts": looks}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return json.dumps({"lib": pieced(board.lib), "frame": board.frame, **({"played": {"css": pieced(board.played_css), "bare": board.played}} if board.played else {}), "fronts": looks}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def inks_of(path: Path) -> list:
+    """What an instrument takes of ui/lib/draw/: the scripts with which the base draws on its canvas. They come before it."""
+    names = re.findall(r"^import [^\n]*'\.\./draw/([\w-]+)\.js';", path.read_text("utf-8"), flags=re.M) if path.parent.name == "instruments" else []
+    return [path.parents[1] / "draw" / f"{n}.js" for n in dict.fromkeys((*(["ink"] if names else []), *names))]
 
 
 def joined(paths: list) -> str:
     """Modules as one classic script: each file in a function of its own. After core.js comes what some of them share beside it (strokes.js, entry.js, hang.js, room.js, pick-list.js, said.js, calendar.js, letters.js, plural.js, scale.js, zoom.js, rich-text.js, message.js): no part, so no list names it. And long-press.js, a part that right-click.js takes its end of a hold from."""
+    paths = list(dict.fromkeys(q for p in paths for q in (*inks_of(p), p)))
     out, texts = [], {p: p.read_text("utf-8") for p in paths}
     shared = [f for core in paths if core.name == "core.js" for n in ("strokes", "entry", "hang", "room", "pick-list", "said", "calendar", "long-press", "letters", "plural", "scale", "zoom", "rich-text", "message") if (f := core.with_name(f"{n}.js")) not in texts and any(re.search(rf"^import .*/{n}\.js';", t, flags=re.M) for t in (*texts.values(), *([core.with_name("message.js").read_text("utf-8")] if n == "said" and any("/message.js'" in t for t in texts.values()) else [])))]  # message.js takes said.js
     shared += [f for core in paths if core.name == "core.js" for f in beside_core(core, [*texts.values()], [*paths, *shared])]
     for path in [q for p in paths for q in ([p, *shared] if p.name == "core.js" else [p])]:
         code = path.read_text("utf-8")
+        if path.name == "core.js" and any(p.name == "art.js" for p in paths):
+            code = code.replace("import('./art.js')", "Promise.resolve($art)")
+        if path.name == "ink.js":            # the board has no look with a draw.js of its own
+            code = code.replace("import('../art.js')", "Promise.resolve($art)" if any(p.name == "art.js" for p in paths) else "Promise.resolve({ instruments: async () => ({}) })")
         code = re.sub(r"^import '[./]+(?:[\w-]+/)*[\w-]+\.js';\n", "", code, flags=re.M)
         code = re.sub(r"^import (\{[^}]*\}) from '[./]+(?:[\w-]+/)*([\w-]+)\.js';", lambda m: f"const {m[1].replace(' as ', ': ')} = ${m[2].replace('-', '_')};", code, flags=re.M)
         code = re.sub(r"^import \* as (\w+) from '[./]+(?:[\w-]+/)*([\w-]+)\.js';", lambda m: f"const {m[1]} = ${m[2].replace('-', '_')};", code, flags=re.M)
@@ -560,9 +661,9 @@ def beside_core(core: Path, texts: list, known: list) -> list:
     return found
 
 
-def script(board: Board, own: tuple = ("board.js", "board_form.js", "board_sound.js", "board_data.js", "board_turns.js", "board_tasks.js", "board_reading.js", "board_book.js", "board_instruments.js", "board_compare.js")) -> str:
-    """The library and the board."""
-    lib = [board.ui / "lib" / "core.js", *(f for p in board.scripts or [*board.bare, *board.form] if (f := board.ui / "lib" / f"{p}.js").exists())]
+def script(board: Board, own: tuple = ("board.js", "board_groups.js", "board_form.js", "board_sound.js", "board_data.js", "board_turns.js", "board_tasks.js", "board_reading.js", "board_book.js", "board_instruments.js", "board_compare.js"), art: bool = True) -> str:
+    """The library and the board. art: with the file that makes the place for art in it. Without it core.js asks for art.js beside this script, when a look wants one."""
+    lib = [*([f] if art and (f := board.ui / "lib" / "art.js").exists() else []), board.ui / "lib" / "core.js", *(f for p in board.scripts or [*board.bare, *board.form] if (f := board.ui / "lib" / f"{p}.js").exists())]
     if "board_instruments.js" in own:
         # an instrument can be another one with more in its markup: then it has no script of its own (the harmony pad is the touch pad with lanes)
         lib += [f for n in dict.fromkeys(("frames", *(m for name in board.played for part in (*parts_of(board.ui, name), name) for m in made_of(board.ui, part)))) if (f := board.ui / "lib" / "instruments" / f"{n}.js").exists()]

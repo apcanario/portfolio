@@ -28,7 +28,8 @@ def rules(css: str):
 
 DRAW = f"{PATH}/draw"
 # a part of an old page stands in a [data-cell], and no rule of the base reaches into one. The board marks the cell of a part that the base draws with [data-place]
-APART = ":where(:not([data-cell] *), [data-place] *, [data-place])"
+# the one <p data-place> that a script of the library writes ("1 of 4" in the large view of a picture dictionary) is no such mark, or a rule of the base would reach into old markup
+APART = ":where(:not([data-cell] *), [data-place] *, [data-place]:not([data-el='about'] > p))"
 # in a shadow root: the cell of a part of the base. Not its place alone, for a box that opens stands beside the place
 CELLED = "[data-cell]:has(> [data-place])"
 BARE = ":where(:not([class]))"      # for a page whose old markup stands in no cell (template/): it has a class on each element, and the one markup has none. So there an element of a new part gets no class of the app: that goes on a box round it
@@ -41,7 +42,10 @@ INNER = ["button", "field", "menu", "message-to-close", "nothing-here", "popover
 ASKS = {"select", "search", "combobox", "multiselect"}
 # the base draws these in some looks, and the other looks draw them by hand. A row of AR-22 that moves some of them adds them here
 SHARED = {"field", "select", "search", "checkbox", "radio",
-          "contents", "continue", "copy", "drawer", "edit-list", "fit", "grouped-list", "hidden-controls", "link", "long-press", "questions", "reader", "slider-ticks", "table", "theme", "tick-row", "wide", "bands", "breath-ring", "halo"}
+          "contents", "continue", "copy", "drawer", "edit-list", "fit", "grouped-list", "hidden-controls", "link", "long-press", "questions", "reader", "slider-ticks", "table", "theme", "tick-row", "wide", "bands", "breath-ring", "halo",
+          "alert", "button", "choice", "danger", "disclosure", "gallery", "row", "sheet", "switch", "tabs", "tiles", "toast",
+          "cited-answer", "dial", "facets", "fader", "film", "filter-rail", "find-all", "glossary", "ladder", "language", "line-in-place", "number-drag", "picked-card", "picture-dictionary", "queued-switch", "role-rows", "step-grid", "task-cards", "thread", "trail-reader", "work-steps",
+          "bloom", "card", "handpan", "harmony-pad", "pager", "radar", "scenes", "slider", "sphere", "sphere-swap", "strip", "touch-pad"}
 
 
 def based(there) -> list[str]:
@@ -58,8 +62,8 @@ def stamp(part: str, bare: str) -> str:
     """The markup of a part that the base draws, as a look has one: a place, and in it each element that stands at the top of the markup. dress() puts the live ones there, with all that is in them.
     A part of SHARED has a place for each element in it, for a look that draws it by hand has boxes of its own round them: else such a box would go with what is in it."""
     deep = part in SHARED or set(re.findall(r'data-part="([\w-]+)"', bare)) <= SHARED
-    # a drawer and what lies behind it stand after the place, or the place would cut them
-    over_page = lambda n: n[1].get("data-part") == "drawer" or "data-scrim" in n[1]
+    # a drawer and what lies behind it stand after the place, or the place would cut them. A sheet and a note stand there too: when the look changes, what is open is not moved, or it would close
+    over_page = lambda n: n[1].get("data-part") in ("drawer", "sheet", "toast") or "data-scrim" in n[1]
     place = lambda n: f'<i data-el="{n[1]["data-el"]}">' + ("".join(place(c) for c in n[2] if not isinstance(c, str) and "data-el" in c[1]) if deep else "") + "</i>"
     top = [n for n in Tree(bare).top[2] if not isinstance(n, str)]
     return f'<div data-place="{part}">' + "".join(place(n) for n in top if not over_page(n)) + "</div>" + "".join(place(n) for n in top if over_page(n))
@@ -113,4 +117,4 @@ def over(home: str, there) -> str | None:
 
 def base_of(home: str, parts: list[str], read, page: bool = True, apart: str = APART, sheet: str = "theme.css") -> str:
     """The base for these parts in one look, as CSS. read(name): the text of a file of the toolkit. The tokens of the look are not in it."""
-    return "".join(weighed(read(f"{DRAW}/{p}.css"), page=page, apart=apart) for p in ["names", *drawings(parts)]) + weighed(read(f"{home}/{sheet}"), theme=True, page=page, apart=apart)
+    return "".join(weighed(read(p), page=page, apart=apart) for p in [f"{DRAW}/names.css", f"{PATH}/art.css", *(f"{DRAW}/{p}.css" for p in drawings(parts))]) + weighed(read(f"{home}/{sheet}"), theme=True, page=page, apart=apart)

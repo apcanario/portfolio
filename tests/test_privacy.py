@@ -40,7 +40,7 @@ class Privacy(unittest.TestCase):
         cls.site = build.load_toml(ROOT / "site.toml")
         cls.base = cls.site["url"]
         if library.conf(cls.site)["public"]:
-            library.write(cls.out)
+            library.write(cls.out, build)
         cls.pages = {p.relative_to(cls.out).as_posix(): p.read_text(encoding="utf-8") for p in sorted(cls.out.rglob("*.html"))}
 
     def test_the_page_says_the_approved_words_and_no_others(self):
@@ -51,10 +51,7 @@ class Privacy(unittest.TestCase):
         self.assertEqual(re.findall(r"<h2[^>]*>(.*?)</h2>", main), [head for head, _ in WORDS])
 
     def test_the_foot_of_each_page_leads_to_it(self):
-        framed = f"{library.FOLDER}/try/"   # an example in a frame of another page, whose foot has the link
         for name, text in self.pages.items():
-            if name.startswith(framed):
-                continue
             with self.subTest(name):
                 foot = re.findall(r"<footer\b.*?</footer>", text[text.rfind("</main>"):], re.S)
                 self.assertEqual(len(foot), 1)

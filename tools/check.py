@@ -119,9 +119,8 @@ names employers by design. Content folders are never exempt.
                               closed <details> but its summary (a <details> itself is fine: its summary shows), nothing
                               under `hidden`
 
---site also checks the documentation of the component library (row DOCS-HOST; tools/library.py), when the site has it:
-  site.library                a fault that docs/check.py of the pin finds in its folder. The folds above are not asked there:
-                              its pages are the toolkit's
+--site also checks the addresses that the documentation of armory had here (row AM-12; tools/library.py):
+  site.library                one of them is gone, leads to another page or gives other bytes; or no page leads to the new site
   site.hidden                 another file of the site names its address, in a link or in any other text
 
 --site also fails on `site.employer`: site.toml [about] name_employer = true while denylist.txt holds an employer
@@ -1773,24 +1772,25 @@ def check_site(site, rep=None, denylist=None, root=ROOT, site_toml=None):
 
 
 def check_library(site, rep, public=None):
-    """site.library and site.hidden: the documentation of the component library (row DOCS-HOST), when the site has it. `public`:
-    site.toml [library] (row PF-10). Public, something must lead to it; else nothing may name it."""
+    """site.library and site.hidden: the documentation of armory and the addresses that it had here (row AM-12; tools/library.py). `public`:
+    site.toml [library] (row PF-10). Public, a page must lead to its site and each old address must be there; a file that names an old one is a warning, and an error when it is not public."""
     if str(TOOLS) not in sys.path:
         sys.path.insert(0, str(TOOLS))
     import library
     public = library.is_public() if public is None else public
-    there, names = (site / library.FOLDER).is_dir(), library.named(site)
+    there, new = (site / library.FOLDER).is_dir(), tomllib.loads(library.SITE.read_text(encoding="utf-8")).get("library", {}).get("site", "")
     if there and not public:
         rep.error(site / library.FOLDER, 1, "site.library", "is there, and site.toml [library] says that it is not public", site)
-    if public and names and not there:   # a dead way. A site that names nothing (a test's) needs no folder
-        rep.error(site / library.FOLDER, 1, "site.library", "is not there, and pages lead to it", site)
+    if public and not there and library.leads(site, new):   # a site that leads nowhere (a test's) needs no folder
+        rep.error(site / library.FOLDER, 1, "site.library", "is not there: the old addresses of the documentation give a dead page", site)
     if there and public:
         for fault in library.faults(site):
             rep.error(site / library.FOLDER, 1, "site.library", fault, site)
-        if not any(f.suffix == ".html" for f, _ in names):   # the sitemap is no way for a person
-            rep.error(site / library.FOLDER, 1, "site.library", "is public, and no page leads to it", site)
-    for f, line in () if public else names:
-        rep.error(f, line, "site.hidden", f"names {library.FOLDER}/, an address that nothing on the site may name", site)
+        if not library.leads(site, new):
+            rep.error(site / library.FOLDER, 1, "site.library", f"no page leads to {new}", site)
+    for f, line in library.named(site):
+        # public, the old address still leads on, so a project's text that names it must not stop the daily deploy; tests/test_library.py holds that none does
+        (rep.warn if public else rep.error)(f, line, "site.hidden", f"names {library.FOLDER}/, an old address: a link goes to site.toml [library].site", site)
 
 
 # ---------------------------------------------------------------- the built pages' folds (row R8)

@@ -1217,7 +1217,7 @@ def work_page(site, projects, topo):
             first, rest = tiles(items[:1], True), items[2:] if both else items[1:]
             chapter = child_tile(items[1][1], site, "../") if both else ""
             out += (f'<section class="band group umbrella" id="{slug(title)}"><h2>{esc(title)}</h2><div class="over"><ul class="projects">{first}</ul>'
-                    f'<div class="first{"" if both else " alone"}" id="suite">{chapter}<div class="group-text">{text}</div></div></div>'
+                    f'<div class="chapter-one{"" if both else " alone"}" id="suite">{chapter}<div class="group-text">{text}</div></div></div>'
                     + (f'<ul class="projects small under">{tiles(rest, True, 3)}</ul>' if rest else "") + "</section>\n")
             continue
         rows = tiles(items, False)

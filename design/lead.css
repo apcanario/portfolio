@@ -252,7 +252,7 @@
    .chap > .chap-in   h2.num (.value .stat-label) and .chap-b (h3 or h2.name, then p.fact, p.line or the ways of the process)
    a.chap-to          a link with the arrow of a project's row; .old: an address of the home before, with no size
    .group             a group of /work/: h2, ul.small
-   .umbrella          the group of hikiteOS: .over (its large tile, then .first: the suite as a .child, and .group-text) and ul.under, the apps in one frame
+   .umbrella          the group of hikiteOS: .over (its large tile, then .chapter-one: the suite as a .child, and .group-text) and ul.under, the apps in one frame
    .has-child         a project with a row of its own that holds a .child, its visible side: a framed link with a large picture */
 
 .old { position: absolute; top: 0; }
@@ -327,6 +327,8 @@
 .umbrella :is(#p-suite, .child) .shot img { object-position: 50% 79%; }   /* the grid with all six apps */
 .umbrella .group-text { padding: var(--s4) 0; }
 /* the suite, the first chapter of hikiteOS (row PF-34): its framed tile, and the text beside it from 1024 px */
+.umbrella .child > a { grid-template-columns: minmax(0, 1fr); }
+.umbrella .child .line { max-width: var(--measure); }
 .umbrella .child .shot { margin-top: 0; aspect-ratio: 4 / 3; }
 @media (min-width: 768px) and (max-width: 899px) { .umbrella > .under > .project .kind { margin-top: calc(var(--s5) + var(--s4) + var(--s1)); } }   /* narrow tiles: the words under the second home */
 .project > a.live.home2 { white-space: nowrap; }
@@ -380,10 +382,10 @@
   .over > .projects > .project > a:not(.live)::after { right: calc(50% + var(--s5) / 2); }
   .over > .projects > .project > a.live { right: calc(50% + var(--s5) / 2 + 56px); }
   .over > .projects > .project h3 { font-size: clamp(100px, 10.6vw, 154px); }
-  .umbrella .first:not(.alone) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: var(--s5); padding: var(--s5) 0; }
-  .umbrella .first > .child { margin: 0; }
-  .umbrella .first:not(.alone) > .group-text { display: block; padding: 0; }
-  .umbrella .first:not(.alone) > .group-text > p + p { margin-top: var(--s4); }
+  .umbrella .chapter-one:not(.alone) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: var(--s5); padding: var(--s5) 0; }
+  .umbrella .chapter-one:not(.alone) > .child { margin: 0; }
+  .umbrella .chapter-one:not(.alone) > .group-text { display: block; padding: 0; }
+  .umbrella .chapter-one:not(.alone) > .group-text > p + p { margin-top: var(--s4); }
 }
 
 /* what a project holds, inside its tile (row PF-WORK) */

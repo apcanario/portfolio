@@ -664,6 +664,15 @@ class Browser(Site):
                     self.assertEqual(cell("facets", name).evaluate(row), cell("task-cards", name).evaluate(row))
         self.assertEqual(self.errors, [])
 
+    def test_the_ornament_of_a_look_is_there_on_each_way_to_it(self):
+        """Row AM-14: the lines on the card of portfolio came with its address and not with its switch, for the library asks a grid one time (adorn() of templates/switchboard.js)."""
+        page = self.open("site/systems/?theme=academy", size=(1440, 900))
+        art = "() => document.getElementById('grid').shadowRoot.querySelector('[data-cell=\"card\"] [data-art]')?.getBoundingClientRect().width ?? 0"
+        for name, there in (("portfolio", True), ("academy", False), ("rcl", True)):
+            self.look(page, name)
+            page.wait_for_timeout(300)
+            self.assertEqual(page.evaluate(art) > 10, there, name)
+
     def test_a_finger_scrolls_the_page_beside_an_instrument_and_plays_on_it(self):
         page = self.open(has_touch=True, is_mobile=True)
         cdp = page.context.new_cdp_session(page)
@@ -734,9 +743,13 @@ class Browser(Site):
                     # a busy browser paints parts of a tile again: gradients 2 of 255 off, and about 150 dots on the edge of thin lines. A fade is over 1000 dots
                     dots = sum(ImageChops.difference(shots[-2], shots[-1]).convert("L").histogram()[4:])
                     self.assertLess(dots, 300, (scheme, size))
-                self.assertIsNone(page.get_attribute("#grid", "data-first"))   # and a panel that a person opens fades in as before
-                page.click('#grid [data-part="tabs"] [value="week"]')
-                self.assertGreater(page.evaluate("document.getElementById('grid').shadowRoot.getAnimations().length"), 0)
+                self.assertIsNone(page.get_attribute("#grid", "data-first"))   # and a panel that a person opens fades in as before: asked where motion is wanted, for since armory 0.7.0 no look fades it in with less motion
+                page = self.open(size=size, color_scheme=scheme)
+                page.wait_for_function("() => !document.querySelector('[data-first]')")
+                faded = "document.getElementById('grid').shadowRoot.getAnimations().filter(a => a.transitionProperty === 'opacity').length"
+                self.assertEqual(page.evaluate(faded), 0)
+                page.click('#grid [data-cell="disclosure"] details:not([open]) summary')
+                self.assertGreater(page.evaluate(faded), 0)
 
     def test_with_no_script_the_grid_is_there_and_the_switches_are_links(self):
         page = self.open(ready=False, java_script_enabled=False)

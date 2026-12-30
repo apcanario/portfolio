@@ -268,7 +268,7 @@ Found by row PF-34. `content/hikite/` is a copy that is made by hand, and so are
 
 ### 135-the-board-of-the-toolkit-keeps-the-signs-of-its · The board of the toolkit keeps the signs of its instruments (S)
 
-Found by row AM-14. In armory 0.7.0 the library is right and its board is not (the toolkit's own board has the same): in esc, grv, portfolio and rcl the first dress() of ui/gallery/board.js removes an <i> of the bare markup with no data-el (data-lamp, data-lens, data-cross, data-way, data-thumb), for cellsOf() takes it for a stamp of the look before; and played_by_base() of board_build.py gives facets no drawing for its rows, which are task cards. This site repairs both in tools/switchboard.py. Also there: in rcl at 390 px the pager says "2 of 5" in three lines, one word in each.
+Found by row AM-14. In armory 0.7.0 the library is right and its board is not (the toolkit's own board has the same): in esc, grv, portfolio and rcl the first dress() of ui/gallery/board.js removes an <i> of the bare markup with no data-el (data-lamp, data-lens, data-cross, data-way, data-thumb), for cellsOf() takes it for a stamp of the look before; and played_by_base() of board_build.py gives facets no drawing for its rows, which are task cards. The hand of the dial (draw/dial.css, ::after) is a square that turns, and its corners take the finger beside the dial. asked() of lib/core.js reads --a-art one time for a root, so after a change of look the board has no ornament on the card of portfolio and rcl. This site repairs the first three in mended() of tools/switchboard.py and the last in adorn() of templates/switchboard.js. Also there: in rcl and portfolio at 390 px the pager says "2 of 5" in three lines, one word in each.
 
 ## Inbox
 

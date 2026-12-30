@@ -2,7 +2,7 @@
 
 ## 2026-12-30 · Row AM-14: the pin of armory at 0.7.0 (branch `run/AM-14`)
 
-- AM-14 · 2026-12-30 · TIME
+- AM-14 · 2026-12-30 · 18:53 to 19:54 UTC · 1 h 1 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: the site takes armory 0.7.0, as row AM-10 did it for 0.6.0.
 - Done: the pin of `tools/vendor/ui/` goes from `39b248f` to `54cbd45`, the merge on the toolkit's `main` from which the tag `ui-v0.7.0` (`815e391`) was built; `[library].version` in `site.toml` is 0.7.0. The commit of the tag does not say what it was built from, so the bytes do: of the files of the pin that the tag has too, all but six are the same, and those six are what the release says in another way (a licence of icons, the line on `rcl`, and the line, two comments and the emblem of `wado`). The merge after it has parts that are not in 0.7.0.

@@ -18,6 +18,7 @@ import tempfile
 import threading
 import tomllib
 import unittest
+import unittest.mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -233,6 +234,25 @@ class About(unittest.TestCase):
         self.assertEqual(build.bio_html({"bio": "One."}, "bio"), '<p class="bio">One.</p>')
         self.assertIn(f'href="{a["linkedin"]}"', self.html)
         self.assertIn(f"<h1 class=\"display\">{build.thesis_html(SITE['title'])}</h1>", self.html)   # row S4: one orange word
+
+    def test_the_photo_is_whole_named_and_light_on_a_phone(self):
+        """Row PF-35. Both files come from tools/photo.py: one shape, no data of the camera (it can hold a place)."""
+        photo = re.search(r'<picture class="portrait">.*?</picture>(?=\s*<div class="bio-text">)', self.html).group(0)
+        size = {n: build.image_size(self.out / "about" / n) for n in ("pedro.jpg", "pedro-phone.jpg")}
+        at = {n: f'width="{w}" height="{h}"' for n, (w, h) in size.items()}
+        self.assertIn(f'<img src="pedro.jpg" alt="Pedro Canário" {at["pedro.jpg"]}>', photo)
+        self.assertIn(f'<source media="(max-width: 1023px)" srcset="pedro-phone.jpg" {at["pedro-phone.jpg"]}>', photo)
+        (w, h), (pw, ph) = size.values()
+        self.assertLessEqual(abs(pw * h / w - ph), 1, "a new photo: python3 tools/photo.py <file> writes both")
+        for n, most in (("pedro.jpg", 400_000), ("pedro-phone.jpg", 120_000)):
+            data = (self.out / "about" / n).read_bytes()
+            self.assertLess(len(data), most, n)
+            self.assertNotIn(b"Exif", data, n)
+            self.assertNotIn(b"http://ns.adobe.com", data, n)
+
+    def test_without_the_photo_the_page_is_as_before(self):
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(build, "ROOT", pathlib.Path(tmp)):
+            self.assertEqual(build.photo_html(SITE), "")
 
     def test_the_mail_address_stands_beside_linkedin_on_about_and_cv(self):
         a = SITE["about"]

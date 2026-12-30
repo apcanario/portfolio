@@ -563,7 +563,7 @@ class Every(unittest.TestCase):
         text = "\n".join(coverage.plain(p) for p in parts)
         ui = {coverage.norm(s) for s in build.UI} | {coverage.norm(w) for w in viz.UI_WORDS}
         ui.add(coverage.norm(build.initials(SITE["title"])))
-        ui |= {coverage.norm(build.short({"id": d.name})) for d in (self.root / "content").iterdir()}
+        ui |= {coverage.norm(build.short({"id": d.name, "case": {}})) for d in (self.root / "content").iterdir()}
         for path in PAGES:
             p = Texts()
             p.feed(read(self.out, path))

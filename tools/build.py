@@ -479,8 +479,18 @@ def display_order(projects, site):
 
 
 def short(p):
-    """The project's short code. The contract has no field for one, so it is the id upper-cased."""
-    return p["id"].upper()
+    """The project's short code. The contract has no field for one, so it is the id upper-cased; a name of AS_WRITTEN is its own code."""
+    return name_of(p) if name_of(p) in AS_WRITTEN else p["id"].upper()
+
+
+AS_WRITTEN = ("hikiteOS",)   # names that no page sets in capitals or breaks (Pedro, 30 Dec 2026: "exactly as is, lowercase is mandatory")
+AS_WRITTEN_AT = re.compile(rf'(?<=>)(\s*)({"|".join(map(re.escape, AS_WRITTEN))})(?=\s*</(?!title|desc|text|option))')
+
+
+def as_written(body):
+    """Each such name that stands alone in an element, in a span that keeps it as it is on one line (design/theme.css .as-is). In a
+    sentence nothing changes it."""
+    return AS_WRITTEN_AT.sub(r'\1<span class="as-is">\2</span>', body)
 
 
 def name_of(p):
@@ -678,7 +688,7 @@ def page(site, title, description, root, body, path="", share=None, kind="websit
         if data:
             tags += f'\n<script type="application/ld+json">{json.dumps(data, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>'
     return fill(template("base.html"), {
-        "title": esc(title), "description": esc(plain(description)), "root": root, "body": body,
+        "title": esc(title), "description": esc(plain(description)), "root": root, "body": as_written(body),
         "share": tags, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path),
         "foot": foot_html(root)})
 

@@ -215,7 +215,7 @@ class R3(unittest.TestCase):
                 self.assertEqual(cap.startswith('<span class="mock-tag">Mockup</span>'), mock, f"{pid} {src}")
                 label = re.sub(r"^\d+\.\s+", "", title.partition("|")[0].strip()) if "|" in title else ""
                 if label:
-                    self.assertIn(f'<span class="label">{build.inline(label)}</span>', cap, f"{pid} {src}")
+                    self.assertIn(build.as_written(f'<span class="label">{build.inline(label)}</span>'), cap, f"{pid} {src}")
             total = len(set(re.findall(r'!\[[^\]]*\]\(\s*(shots/[^\s)"]+)', md)))
             self.assertIn(f'<span class="n">{len(figs)}</span> of <span class="n">{total}</span> shots', html, pid)
             self.assertIn('<span class="cue" aria-hidden="true">Scroll</span>', html, pid)

@@ -226,6 +226,33 @@ class PageDesign(unittest.TestCase):
                 with self.subTest(page=path, width=width):
                     self.assertEqual(page.evaluate(PROBE), [])
 
+    def test_the_name_hikiteos_is_as_written_and_on_one_line(self):
+        """Pedro, 30 Dec 2026: "exactly as is, lowercase is mandatory", and never in two lines. On each page that has the name, from 280 to 2560 px:
+        no letter in another case, one line, and the names in the large type inside their box."""
+        probe = """() => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n, seen = 0;
+          while ((n = w.nextNode())) { const e = n.parentElement; if (e.closest('script, style, title, desc')) continue;
+            for (const m of n.data.matchAll(/hikite\\s*OS/gi)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); seen++;
+              const said = `${e.tagName} "${n.data.trim().slice(0, 40)}"`, box = r.getBoundingClientRect(), head = e.closest('h1, h3');
+              if (m[0] !== 'hikiteOS' || (!e.closest('svg') && getComputedStyle(e).textTransform !== 'none')) out.push(`${said}: not as written`);
+              if (!e.closest('.band.umbrella > h2') && r.getClientRects().length > 1) out.push(`${said}: in two lines`);
+              if (head && (box.right > head.getBoundingClientRect().right + 1 || box.right > innerWidth)) out.push(`${said}: out of its box`); } }
+          return [seen, out]; }"""
+        read = [p for p in pages(self.site) if not p.startswith("systems/") and "hikiteOS" in (self.site / p).read_text(encoding="utf-8")]
+        self.assertLessEqual({"index.html", "work/index.html", "work/hikite/index.html", "work/hikite/deep/index.html", "work/esc/index.html"}, set(read))
+        page = self.tab(280)
+        for path in read:
+            self.open(page, path)
+            for width in (280, 320, 360, 390, 412, 600, 767, 768, 1023, 1024, 1280, 1440, 1920, 2560):
+                page.set_viewport_size({"width": width, "height": 900})
+                with self.subTest(page=path, width=width):
+                    seen, bad = page.evaluate(probe)
+                    self.assertGreater(seen, 0)
+                    self.assertEqual(bad, [])
+        self.open(page, "work/index.html")   # the proof that it can fail
+        page.set_viewport_size({"width": 320, "height": 900})
+        page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .umbrella #p-hikite h3 { font-size: 120px !important; }")
+        self.assertTrue({"not as written", "in two lines"} <= {x.rsplit(": ", 1)[1] for x in page.evaluate(probe)[1]})
+
     def test_the_shots_of_a_strip_have_one_height(self):
         cases = [p for p in pages(self.site) if p.startswith("work/") and p != "work/index.html"]
         self.assertTrue(cases)

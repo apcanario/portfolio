@@ -159,6 +159,7 @@ pre { padding: var(--s3); border: var(--row-rule) solid var(--ink); overflow-x: 
 /* a headline breaks between words, never inside one (tools/verify.py, rule words): break-word only as a last resort
    for a word wider than the screen, and it leaves a word's width as the least a box can shrink to */
 h1, h2, h3, h4 { margin: 0; line-height: 1; overflow-wrap: break-word; }
+.as-is { text-transform: none; white-space: nowrap; }   /* a name with letters of its own, hikiteOS (AS_WRITTEN in tools/build.py) */
 h1, .display { font-weight: 900; font-stretch: 68%; text-transform: uppercase; letter-spacing: -.02em;
   font-size: clamp(64px, 22vw, max(168px, 11vw)); line-height: .84; margin: 0 0 var(--s4); }
 h3 { font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: var(--t-h3); line-height: 1;

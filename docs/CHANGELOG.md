@@ -2,7 +2,7 @@
 
 ## 2026-12-30 · Row PF-34: hikiteOS takes the first place, the suite is its first chapter (branch `run/PF-34`)
 
-- PF-34 · 2026-12-30 · 15:18 to 16:07 UTC · 49 min.
+- PF-34 · 2026-12-30 · 15:18 to 17:05 UTC · 64 min, and 43 min parked.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: Pedro, 30 December 2026: "The portfolio needs an update. The suite is hikiteOS now, the story became different. Do we tell it?"
 - Done: the case of hikiteOS is at `/work/hikite/`, with the 16 texts that Pedro approved that day (row PF-33), word for word. On the home its chapter has the place of the suite, with the case's own number ("14 tools for files, next to six creative apps") and line, so no new sentence was needed. On `/work/` it is the hero, the suite stands under it as its first chapter with its text, then the six apps. The tile of the suite is smaller and has no Live link and no number any more: both are on its page.
@@ -11,6 +11,7 @@
 - Link picture and tags as in row WP-2: `design/root/link-hikite.jpg`, the structured data, and a description of the deep page in `[head]`, which is text 2 of the 16.
 - Ruling: the draft in hikite had a `summary` that was not among the 16. `line` is used in its place. Not among the 16 and new on the site: the words of the drawing on the deep page (`diagrams/loop.json`) and the alternative texts of the six pictures. They are in the pull request for Pedro.
 - Rejected: a copy of `notes.md` and `proposed/` of hikite, whose repo is private: they hold words of Pedro that he did not release.
+- After the review, Pedro's order: "right hikiteOS exactly as is, lowercase is mandatory", and never in two lines. The site sets names in capitals; this one is now hikiteOS in every title, link, tab, caption and terrain label. The large title on `/work/` takes its size from the width of the screen. The other names stay in capitals.
 - Tests: the test of the suite as hero is now the test of hikiteOS, the suite and the apps; new tests for the two homes, and for a folder that is left out. The rule that the live link stands on the arrow's line does not hold for the second link: that one has a rule of its own, close under the first. hikite has no `learned`, as rcl.
 - Limits: the words of a short page, 300 -> 302 for hikite alone (`SHEET_APPROVED`). Its approved texts are 302 words, and an approved text is not cut.
 - The fresh reviewer found no error, two should-fix and five minor points. Repaired: the lost place on the deep page of the suite; the missing line above on the tile of the suite; the limit of words is wider for one case only; the reason of the narrower line stands in the CSS; the times of this entry; no empty list where a case has no `next`. Not changed: Live and hikiteOS on a tile are under 24 px high, but one stands 24 px under the other, which is the least that WCAG 2.2 asks for.

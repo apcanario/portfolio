@@ -308,7 +308,7 @@ class Chapters(unittest.TestCase):
             shot = re.search(r'<img src="\.\./work/([\w-]+)/(shots/[^"]+)"', part)
             self.assertTrue(shot and (ROOT / "content" / shot[1] / shot[2]).is_file(), part[:80])
         names = re.match(r"(.+?) are one creative suite\.", self.site["suite"]["text"][0])[1]
-        shown = [x.lower() for x in re.findall(r"<h3>([^<]+)</h3>", hero)[1:]]
+        shown = [x.lower() for x in re.findall(r"<h3>([^<]+)</h3>", hero) if x != "hikiteOS"]   # its own name stands in a span (build.as_written)
         self.assertEqual(re.split(r", | and ", names), shown)
 
     def test_one_of_hikite_and_the_suite_is_left_out(self):
@@ -336,7 +336,7 @@ class Chapters(unittest.TestCase):
             for pid, second in conf["homes"].items():
                 first = own.get(pid) or by_id[pid]["case"]["links"]["live"]
                 tile = re.search(rf'<li class="[^"]*" id="(?:p|live)-{pid}">.*?</li>', page, re.S).group(0)
-                self.assertEqual(re.findall(r'<a class="live[^"]*" href="([^"]+)">([^<]+)</a>', tile), [(first, "Live"), (second, name)], pid)
+                self.assertEqual(re.findall(r'<a class="live[^"]*" href="([^"]+)">([^<]+)</a>', tile.replace('<span class="as-is">hikiteOS</span>', "hikiteOS")), [(first, "Live"), (second, name)], pid)
                 if pid in by_id:
                     self.assertTrue(build.case_links(by_id[pid], "../../").startswith(f'<li class="live"><a href="{first}">Live</a></li><li><a href="{second}">{name}</a></li>'), pid)
             for root in ("../../", "../../../"):

@@ -1,5 +1,9 @@
 # Portfolio: changelog
 
+## 2026-12-30 · Row MP-1: the Minto Pyramid Principle (branch `run/MP-1`)
+- MP-1 · 2026-12-30 · 13:42 to 13:43 UTC · 1 min.
+- `AGENTS.md` has one rule more: all text for Pedro follows the Minto Pyramid Principle.
+
 ## 2026-12-30 · Row DM-1: the site at https://pedrocanario.info/ (branch `run/DM-1`)
 
 - DM-1 · 2026-12-30 · 11:38 to 11:57 UTC · 18 min.

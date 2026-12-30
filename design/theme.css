@@ -274,7 +274,7 @@ main { display: block; }
    768 px; under the bar "More work" (.more-head) the others follow (ul.projects.follow > li.project.follow): compact
    rows on a phone (code and kind, a smaller name, the stat on one line, no `line`), smaller squares from 768 px,
    three across, five from 1024 px. The grid's own stance square is not drawn here (the stance band shows to 1023 px).
-   Also: .page-terrain, a page's own terrain band (about, CV; never printed); ol.outside, the about page's numbered list. */
+   Also: .page-terrain, a page's own terrain band (about, CV; never printed) */
 .band > .more-head { display: flex; justify-content: space-between; max-width: none; margin: 0 calc(var(--edge) * -1); padding: var(--s3) var(--edge) var(--s2);
   border-top: var(--band-rule) solid var(--ink); border-bottom: var(--row-rule) solid var(--ink);
   font: 700 var(--t-label)/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
@@ -1224,7 +1224,7 @@ svg.viz-w { display: none; }
   .habits li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 1024px) { .band > .habits { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .band > h2 + figure.diagram .frame { border-top: 0; padding-top: 0; }
-/* the argument a page opens on, under its name (/method/); ol.habits.lessons (/about/ Outside work, /systems/) is set
+/* the argument a page opens on, under its name (/method/); ol.habits.lessons (/systems/ with the switchboard off) is set
    as ol.habits is, its number on the plate */
 .page-head .argument { margin: var(--s3) 0 0; max-width: var(--measure); font-size: clamp(19px, 14px + .8vw, 30px); line-height: 1.3;
   font-weight: 700; text-wrap: pretty; }
@@ -1422,11 +1422,13 @@ p + .among { margin-top: var(--s2); }
 .band.sec > .hd { display: block; margin: 0; padding: 0; border: 0; font: 900 clamp(44px, 26px + 3.6vw, 84px)/.92 var(--sans); font-stretch: 72%;
   letter-spacing: -.01em; text-transform: uppercase; }
 .band.sec > .lede { max-width: 34em; margin: 20px 0 0; font-size: clamp(19px, 16.6px + .6vw, 26px); line-height: 1.42; }
+.lede > p { margin: 0; }
+.lede > p + p { margin-top: 18px; }
 .sec > .hub { margin-top: 36px; }
 .sec .three { border-top: var(--row-rule) solid var(--ink); list-style: none; margin: 0; padding: 0; }
 .sec .three a { padding-top: var(--s3); padding-bottom: var(--s3); }
 .sec .three a::after { top: var(--s3); font-size: 24px; }
-.sec .three > li:last-child > a { padding-bottom: 0; }
+@media (max-width: 1279px) { .sec .three > li:last-child > a { padding-bottom: 0; } }   /* in one row the three drawings stand on one foot */
 .ar { display: inline-grid; place-content: center; flex: none; width: 1.15em; height: 1.15em; background: var(--orange); color: var(--on-orange);
   font: 900 1em/1 var(--sans); font-stretch: 100%; }
 .onward { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 28px; padding-top: 24px; border-top: var(--row-rule) solid var(--ink);

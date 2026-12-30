@@ -1,7 +1,7 @@
 """The pictures of the projects (row PF-36), on the home and on /work/. Standard library only; every line of them is data or
 computed here, so a picture never moves between two builds.
 
-  large(pid)              the picture of a large project: "armory", a white a on a mosaic of twenty squares, three of them a
+  large(pid, name)        the picture of a large project: "armory", a white a on a mosaic of twenty squares, three of them a
                           map; "hikite", its sign on its gradient, over a map
   square(pid, name, colour)  the square of any other project: its name in white over a map, on its colour. A project with no
                           map of its own yet has one of the others, the same at each build
@@ -83,7 +83,8 @@ def frame(cls, x, inner):
     return f'<svg class="pic {cls}" viewBox="{x} 0 800 640" aria-hidden="true">{inner}</svg>'
 
 
-def large(pid):
+def large(pid, name):
+    """A large project with no picture of its own yet has its name on the blue of the mosaic, so a new one asks for no code."""
     if pid == "armory":
         return frame(
             "armory",
@@ -100,7 +101,7 @@ def large(pid):
             f'<rect x="840" width="800" height="640" fill="url(#sky)"/><g class="map">{contours("hikite")}</g>'
             f'<svg class="lg" x="1090" y="170" width="300" height="300" viewBox="2 2 12 12">{HALF}</svg>',
         )
-    raise SystemExit(f"site.toml [[work.large]]: tools/pictures.py has no large picture of {pid!r}; it has armory and hikite")
+    return square(pid, name, B)
 
 
 def square(pid, name, colour):

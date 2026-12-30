@@ -14,16 +14,15 @@ hero_who = true   # row S2: the name and the about headline over the thesis, so 
 # the terrain, the other projects as small tiles in `order`, Suite, and About. The stance is not on the new home.
 [home]
 layout = "story"      # "lead": the home of 23 December 2026; "today": the one before it. Row PF-36, 30 Dec 2026: the story uses small, main, opening
-                      # and the five texts under it, the `thesis`, [process] and [[work.large]]; the other keys are for the other two
+                      # and the four texts under it, the `thesis`, [process] and [[work.large]]; the other keys are for the other two
 small = "Senior Director of Product Management, User Experience Design"   # the small line over the headline: his title alone, no name and no employer beside it (row PF-36)
 main = "I'm a product strategist who executes, from idea to release."   # the main line, at most 10 words, one word marked with *stars* or the last in orange; empty: the thesis is the headline
 # the opening passage, at most 90 words; empty: no passage
 opening = "I've created strategies, launched products and managed teams. I don't execute every part of the process, but I've been through it enough times to know how to command AI on my behalf. My career started in UX, the middle of that process, and I've spent it as the bridge between product management and product development. I still build in my free time, but not for the sake of it. Each project starts with a strategy and solves a problem, even a small, personal one. That keeps me sharp."
 # The texts of the story, Pedro's yes to each on 30 December 2026 (row PF-36). The head over `why_text` is the `thesis`.
-process_text = "Every project goes through the same process, from idea to release. AI does a lot of the work, and I decide what's worth building, how it should look and when it's ready."
-brain_text = "It all runs on my second brain, which coordinates my memory and all of my projects."
-brain_link = "Learn more about it"
-why_text = "I love tech and I genuinely love tinkering, so most of these started as something I wanted for myself, to make my own life easier. I build them to keep learning and to see how far I can push myself. If other people find them useful too, that's awesome, and that's why they're free and most of the code is public for anyone to fork."
+process_text = "All of my projects share one process. I plan out the scope of the work, a team of agents sets out to do it, and until I give the green light, it doesn't get deployed."
+brain_link = "Learn more about this process in my second brain project"
+why_text = "I'm building tools because I love tech, because I love tinkering. At the end of the day, I'm making apps for myself. It's all about the process of learning and making things that make my life easier. If other people find that useful too, that's awesome. That's why I'm giving it all away for free. Most of it has the GitHub repositories public for people to fork."
 all_text = "See all my projects"
 # `numbers`, for layout "lead": two or three: {from = "academy / stats[0]"} (a case's number under the case's own label) or {value = "12", label = "..."}; a label has at most 12 words
 numbers = [
@@ -52,15 +51,15 @@ method = false     # true: the Method tiles
 # the first sentence of its case. A tile with a `name` and an address `live` is a thing that has no case: it leads to the app itself.
 # The pictures are drawn by tools/pictures.py.
 [work]
-lede = "Most of this started as something I wanted for myself. The apps are free, and most of the code is public for anyone to fork."
+lede = "All of my projects are in this page. They're things that make sense for me, and all of them are solving problems, even if it's very small and personal problems."
 
 [[work.large]]
 id = "armory"
-line = "My design system: one set of components that takes on 15 different looks, so every app can be its own thing and still work the same way. It's open source, and anyone can make their own look with it."
+line = "My design system, a free resource that shares how a button works and leaves the look to the app. I can give the same app to different people and they can create their themes and off they go, with their apps all working in the same way and the front end looking completely different."
 
 [[work.large]]
 id = "hikite"
-line = "One place in the browser to convert, edit and sign your files, and to make posters, fonts, video and music. There's no account, and your files never leave your device."
+line = "An always evolving system of interconnected tools. You can come for the easy converter, stay because you can edit right away, and create right there without having to know design or video or music. You open the website and it does it all locally, without ever going into the cloud, and you don't even open an account."
 
 [[work.tile]]
 id = "brain"
@@ -158,10 +157,13 @@ name_employer = true    # H3: whether the about page names the employer. True si
 link_repos = true       # the five source repos are public
 
 
-# Outside work, a band of /about/: Pedro's text of 30 December 2026 (row PF-36). The nine rows of before: git history.
+# Outside work, a band of /about/: Pedro's text of 30 December 2026 (row PF-36); a blank line starts a new paragraph. The nine rows of before: git history.
 [outside]
 title = "Outside work"
-text = "I spend a lot of my time on sports, mostly triathlon, running and karate, where I hold a black belt and coach. I've done a marathon in 4:38, a half in 1:54 and an Olympic triathlon in 2:54, and my goal is to stay healthy enough to keep trying new sports and pushing myself into new adventures."
+text = """
+Outside of my work in tech, I spend a lot of time with sports. I'm a multi-sport athlete doing triathlon, karate and other types of sports, I'm also a karate coach, and I hold a black belt in karate. 4:38 marathon, 1:54 half marathon, 2:54 Olympic triathlon, and my goal in life is to continue being healthy enough to try new sports and push myself further into new adventures.
+
+I love Lord of the Rings and anything Tolkien. I love cinema, and I love anything that has to do with food, whether it's eating it or cooking it. Anything that gathers people around a table is something that brings me true joy."""
 
 
 # References from https://www.pedrocanario.info/recommendations (read 27 Nov 2026, row M1). Name, role and link as that
@@ -245,19 +247,19 @@ opening = "case.md 4"
 [[process.way]]
 id = "method"
 name = "Method"
-says = "How I think. From a lot of ideas to one release."
+says = "The one that goes from idea to release, which is how I think about things."
 labels = [["Idea", "a lot of them"], ["Plan", "cut down, put in order"], ["Look", "drawn for each product"], ["Build", "agents build and check"], ["Release", "with my green light"]]
 
 [[process.way]]
 id = "stack"
 name = "Stack"
-says = "How it's built. A few lean layers, and my apps share most of them."
+says = "The how. How everything is built and how I keep things lean."
 labels = [["Checks", "the same for every project"], ["Engines", "sound, canvas, chance"], ["armory", "the components"], ["Look", "colours, type, sizes"], ["App", "what you hold"]]
 
 [[process.way]]
 id = "systems"
 name = "Systems"
-says = "How it feels. What I've learned as a designer goes into one library, and every new app starts from it."
+says = "How the experience is made, through the eyes of a veteran who's building that library himself."
 labels = [["One app", "needs a component"], ["armory", "learns it and keeps it"], ["The next apps", "each in its own look"]]
 
 # /method/ (row 113, 24 Dec 2026). Pedro, that day: the page is the pipeline method, one thing, "the way that I interact

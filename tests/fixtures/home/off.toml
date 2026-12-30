@@ -18,7 +18,6 @@ pace = true
 totals = true
 method = true
 process_text = ""
-brain_text = ""
 brain_link = ""
 why_text = ""
 all_text = ""

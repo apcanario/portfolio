@@ -105,7 +105,7 @@ class Drawing(unittest.TestCase):
     def test_a_drawing_never_moves_between_two_builds(self):
         """In two processes with two hash seeds: the three drawings, and each picture of a project (row PF-36)."""
         code = ("import sys, hashlib; sys.path.insert(0, 'tools'); import pictures, process; x = ('a', 'b'); "
-                "all = [process.method_sign([x] * 5), process.stack_sign([x] * 5), process.systems_sign([x] * 3), pictures.large('armory'), pictures.large('hikite'), "
+                "all = [process.method_sign([x] * 5), process.stack_sign([x] * 5), process.systems_sign([x] * 3), pictures.large('armory', 'armory'), pictures.large('hikite', 'hikiteOS'), "
                 "pictures.square('rlx', 'rlx', '#ec84a0'), pictures.square('a-new-one', 'New one', '#ec84a0')]; print(hashlib.sha256(''.join(all).encode()).hexdigest())")
         said = {subprocess.run([sys.executable, "-c", code], cwd=ROOT, env={**os.environ, "PYTHONHASHSEED": seed}, capture_output=True, text=True, check=True).stdout for seed in ("1", "2")}
         self.assertEqual(len(said), 1)
@@ -118,8 +118,7 @@ class Drawing(unittest.TestCase):
         svg = pictures.square("wado-ryu", "Wado-Ryū Handbook", "#d14a62")
         self.assertEqual(re.findall(r"<text[^>]*>([^<]+)</text>", svg), ["Wado-Ryū", "Handbook"])
         self.assertIn('fill="#d14a62"', svg)
-        with self.assertRaises(SystemExit):
-            pictures.large("rlx")
+        self.assertEqual(pictures.large("rlx", "rlx"), pictures.square("rlx", "rlx", pictures.B))   # a large project with no picture of its own
 
 
 if __name__ == "__main__":

@@ -240,8 +240,7 @@ class About(unittest.TestCase):
             self.assertIn(f'<p class="bio">{build.inline(p.strip())}</p>', self.html)
         self.assertEqual(build.bio_html({"bio": "One."}, "bio"), '<p class="bio">One.</p>')
         self.assertIn(f'href="{a["linkedin"]}"', self.html)
-        for text in SITE["outside"].values():
-            self.assertIn(build.inline(text), self.html)
+        self.assertIn(build.paras(SITE["outside"]["text"]), self.html)
 
     def test_the_photo_is_whole_named_and_light_on_a_phone(self):
         """Row PF-35. Both files come from tools/photo.py: one shape, no data of the camera (it can hold a place)."""

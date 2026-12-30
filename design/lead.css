@@ -198,18 +198,18 @@
   .small > .t1 { width: 100%; } .small > .t2 { width: 50%; } .small > .t3 { width: 33.333%; }
   :is(#more, .group) > .small > .t-end { border-right-color: transparent; }
   :is(#more, .group) > .small > .t-first > :is(a:not(.live), .row) { padding-left: var(--pad); }   /* on the page's own left edge */
-  :is(#more, .group) > .small:not(.under) > .t-end:not(.has-child) > :is(a:not(.live), .row) { padding-right: var(--pad); }   /* and on its right one */
-  :is(#more, .group) > .small:not(.under) > .t-end:not(.has-child) > a:not(.live)::after { right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .t-end:not(.has-child) > a.live { right: calc(var(--pad) + 40px); }
+  :is(#more, .group) > .small > .t-end > :is(a:not(.live), .row) { padding-right: var(--pad); }   /* and on its right one */
+  :is(#more, .group) > .small > .t-end > a:not(.live)::after { right: var(--pad); }
+  :is(#more, .group) > .small > .t-end > a.live { right: calc(var(--pad) + 40px); }
   .leading > .project .line + .fact { flex-direction: column; align-items: flex-start; gap: var(--s1); }
 }
 @media (min-width: 1024px) and (max-width: 1439px) {
   .small > .d1 { width: 100%; } .small > .d2 { width: 50%; } .small > .d3 { width: 33.333%; } .small > .d4 { width: 25%; }
   :is(#more, .group) > .small > .d-end { border-right-color: transparent; }
   :is(#more, .group) > .small > .d-first > :is(a:not(.live), .row) { padding-left: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .d-end:not(.has-child) > :is(a:not(.live), .row) { padding-right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .d-end:not(.has-child) > a:not(.live)::after { right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .d-end:not(.has-child) > a.live { right: calc(var(--pad) + 40px); }
+  :is(#more, .group) > .small > .d-end > :is(a:not(.live), .row) { padding-right: var(--pad); }
+  :is(#more, .group) > .small > .d-end > a:not(.live)::after { right: var(--pad); }
+  :is(#more, .group) > .small > .d-end > a.live { right: calc(var(--pad) + 40px); }
 }
 @media (min-width: 1440px) {
   .small > .w1 { width: 100%; } .small > .w2 { width: 50%; } .small > .w3 { width: 33.333%; } .small > .w4 { width: 25%; }
@@ -220,9 +220,9 @@
   .small > .w7.w-first { width: calc((100% - 40px) / 7 + 40px); }   /* its deeper margin is no loss of room for its words */
   :is(#more, .group) > .small > .w-end { border-right-color: transparent; }
   :is(#more, .group) > .small > .w-first > :is(a:not(.live), .row) { padding-left: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .w-end:not(.has-child) > :is(a:not(.live), .row) { padding-right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .w-end:not(.has-child) > a:not(.live)::after { right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .w-end:not(.has-child) > a.live { right: calc(var(--pad) + 40px); }
+  :is(#more, .group) > .small > .w-end > :is(a:not(.live), .row) { padding-right: var(--pad); }
+  :is(#more, .group) > .small > .w-end > a:not(.live)::after { right: var(--pad); }
+  :is(#more, .group) > .small > .w-end > a.live { right: calc(var(--pad) + 40px); }
 }
 
 /* ---------------------------------------------------------------- the suite and About on a wide screen */

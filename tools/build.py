@@ -413,7 +413,7 @@ UI = (
     "Blog", "Posts",   # row PF-BLOG: /blog/, and the head of its list
     "Privacy",   # row PV-8: the one word of the foot (foot_html)
     "Process",   # row HUB: /process/, the bar's word for Method, Stack and Systems
-    "Repos", "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
+    "References", "Design systems", "Systems", "Summary", "Experience", "Certificates", "Skills", "Languages", "Referees",
 )
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
 
@@ -896,7 +896,7 @@ def suite_band(site):
 
 # ---------------------------------------------------------------- home, the new order (row PF4)
 
-STORY = ("process_text", "brain_text", "brain_link", "why_text", "all_text")   # the texts of layout "story" (row PF-36), each of them needed there
+STORY = ("process_text", "brain_link", "why_text", "all_text")   # the texts of layout "story" (row PF-36), each of them needed there
 HOME = {"layout": "today", "small": "", "main": "", "opening": "", "numbers": [], "pictures": {}, "systems": False,
         "process": False, "pace": True, "totals": True, "method": True, **{k: "" for k in STORY}}   # site.toml [home]: each key and its default, which is the home as it was
 MAIN_WORDS, OPENING_WORDS, LABEL_WORDS, VALUE_CHARS = 10, 90, 12, 8   # the opening: 80 until row PF9; Pedro's has 89
@@ -1110,7 +1110,7 @@ def large_projects(site, projects, root, level):
         if not p or not p["page"]:   # tools/gate.py left its folder out: the others still publish
             warn(f"{where}: {x['id']} is not on the site; left out")
             continue
-        out += (f'<article id="p-{esc(p["id"])}"><a href="{root}{esc(p["href"])}">{hook("pictures").large(p["id"])}'
+        out += (f'<article id="p-{esc(p["id"])}"><a href="{root}{esc(p["href"])}">{hook("pictures").large(p["id"], name_of(p))}'
                 f'<h{level}><span>{esc(name_of(p))}</span> {ARROW}</h{level}></a><p>{inline(x["line"])}</p></article>')
     return f'<div class="duo">{out}</div>' if out else ""
 
@@ -1123,7 +1123,7 @@ def story_home(site, projects, conf):
         raise SystemExit(f"site.toml [home]: layout \"story\" needs {', '.join(missing) or '[work]'}")
     by_id = {p["id"]: p for p in projects}
     brain = by_id.get("brain")
-    strip = (f'<span class="old" id="p-brain"></span><a class="onward" href="{esc(brain["href"])}"><span>{inline(conf["brain_text"])} <b>{inline(conf["brain_link"])}</b></span>{ARROW}</a>'
+    strip = (f'<span class="old" id="p-brain"></span><a class="onward" href="{esc(brain["href"])}"><b>{inline(conf["brain_link"])}</b>{ARROW}</a>'
              if brain and brain["page"] else "")
     process = (f'<section class="band sec" id="process"><h2 class="hd">Process</h2><p class="lede">{inline(conf["process_text"])}</p>'
                f'<div class="hub">{hook("process").rows(PROCESS["ways"], "", 3)}</div>{strip}</section>\n') if PROCESS else ""   # a site without [process]: no part
@@ -2289,7 +2289,7 @@ def about_page(site, projects, cv):
     out = site.get("outside", {})
     if out and not (isinstance(out, dict) and out.get("title") and out.get("text")):
         raise ValueError("site.toml: [outside] has a title and a text")
-    outside = (f'<section class="band sec split" id="outside"><h2 class="hd">{inline(out["title"])}</h2><p class="lede">{inline(out["text"])}</p></section>'
+    outside = (f'<section class="band sec split" id="outside"><h2 class="hd">{inline(out["title"])}</h2><div class="lede">{paras(out["text"])}</div></section>'
                if out else "")
     refs = sorted(references(site), key=lambda r: r.get("place", 99))   # the order of this page; /cv/ keeps that of the file
     band = ""

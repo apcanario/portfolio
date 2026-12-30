@@ -239,7 +239,7 @@ class Story(unittest.TestCase):
         page, h = self.home(), self.site["home"]
         self.assertEqual((h["layout"], self.site["nav"]), ("story", ["process", "work", "blog", "about", "cv"]))
         text = coverage.norm(re.sub(r"<[^>]+>", " ", page[page.index("<main>"):]).replace("\u00a0", " "))
-        said = [h["small"], h["main"], h["opening"], h["process_text"], *(w["says"] for w in self.site["process"]["way"]), h["brain_text"], h["brain_link"],
+        said = [h["small"], h["main"], h["opening"], h["process_text"], *(w["says"] for w in self.site["process"]["way"]), h["brain_link"],
                 self.site["thesis"], h["why_text"], *(x["line"] for x in self.site["work"]["large"]), h["all_text"]]
         at = [text.index(coverage.norm(build.esc(x))) for x in said]
         self.assertEqual(at, sorted(at), "each text once, in the order of the story")

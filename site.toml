@@ -42,6 +42,14 @@ pace = false       # true: the Pace band
 totals = false     # true: the Totals band
 method = false     # true: the Method tiles
 
+# The words of a page for its head alone: the browser tab, a search engine and a shared link (row WP-2). Pedro approved each one on
+# 30 December 2026. The page itself shows other words, from their own fields; a page that is not named here has the same words in both places.
+[head]
+"/" = {title = "Pedro Canário, product strategist"}
+"/cv/" = {description = "I lead product management and experience design across a global supply chain portfolio: order, warehouse and transport management."}
+"/process/" = {description = "I have a lot of ideas, and not all of them are good. The more of them I test, the faster I get to the good ones."}
+"/work/groovebox/deep/" = {description = "A phone groovebox for deep house, techno, drum and bass and their neighbours, with every sound synthesized in the browser."}
+
 # /work/ (row HOME-HUB, 25 Dec 2026): the home of all projects, in groups. A project that no group names is in the last one.
 # The group with `suite = true` is the hero (row PF-WORK, 26 Dec 2026, on Pedro's word): it takes its title and its text from
 # [suite], shows its first project large and the others inside it, each with its picture. The other two titles are placeholders.

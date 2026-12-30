@@ -1,0 +1,17 @@
+---
+id: 133-the-link-picture-of-a-case-says-when-it-is-old
+type: code
+size: S
+state: ready
+blocked_by: []
+touches:
+needs_pedro:
+place:
+model:
+done_when: a check names each case or post whose name or summary is not the one drawn on design/root/link-<id>.jpg, and each one that has no such picture
+claim:
+---
+
+# The link picture of a case says when it is old
+
+Found by row WP-2. The words are drawn on the picture, and a project's folder can change its summary each night. The page then says the new words in og:image:alt and the picture still has the old ones. Nothing says so today. A list of the drawn words beside the pictures is enough for a check; a new picture is made by hand.

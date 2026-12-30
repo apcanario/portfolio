@@ -32,6 +32,7 @@ import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
 VENDOR = HERE / "vendor" / "ui"
+LOOK = "{}, one of the looks of armory: one list of components, live."   # the description of the page of a look, in its head alone (row WP-2); Pedro approved it on 30 December 2026
 KEYS = {"on": False, "line": "", "library": []}
 esc = functools.partial(html.escape, quote=True)
 
@@ -354,7 +355,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
     # /systems/<look>/
     for name, k in looks.items():
         path, word = top / name / "index.html", k.word
-        page = build.page(site, title(word), c["line"], "../../", body(k, word, "../", True)
+        page = build.page(site, title(word), LOOK.format(name), "../../", body(k, word, "../", True)
                           + f'<section class="band"><p class="more-link"><a href="../?theme={name}">All looks</a></p></section>', path=f"systems/{name}/", share=share)
         path.write_text(framed(page, path, "../../", ["../board.css", "page.css"], ["../grid.css", "look.css"], ["front.js"] * bool(k.front) + ["../parts.js"], k.mode), encoding="utf-8")
         written.append(path)

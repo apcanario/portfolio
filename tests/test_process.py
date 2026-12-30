@@ -44,7 +44,10 @@ class Process(unittest.TestCase):
         for path in ("", *(f"{i}/" for i in IDS)):
             self.assertNotIn(build.inline(text), read(self.out, path), path)
         said = re.search(r'<meta name="description" content="([^"]+)">', self.html).group(1)
-        self.assertEqual(said, build.esc(text))
+        cut = SITE["head"]["/process/"]["description"]   # row WP-2: sentences of the opening, one left out, for the head alone
+        self.assertEqual(said, build.esc(cut))
+        for sentence in build.sentences(cut):
+            self.assertIn(sentence, build.sentences(build.plain(text)))
         self.assertIn(f"<title>Process · {SITE['title']}</title>", self.html)
 
     def test_a_row_for_each_page_here_and_on_the_home(self):

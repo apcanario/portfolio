@@ -601,19 +601,45 @@ def foot_html(root):
     return f'<footer class="band ways"><ul class="links"><li><a href="{root}privacy.html">Privacy</a></li></ul></footer>'
 
 
-def page(site, title, description, root, body, path="", share=""):
-    """`path` and `share` are relative to the site root. og:url, og:image and the canonical link are absolute,
-    from site.toml's `url`; with no `url` they are left out, never emitted relative."""
+def base_of(site):
+    """The address of the site, site.toml's `url`, with its last slash; "" without one."""
+    base = site.get("url", "").strip()
+    return base if base.endswith("/") or not base else base + "/"
+
+
+def link_picture(name, alt):
+    """The picture of a shared link (row WP-2): a file of design/root/, 1200 x 630, and the words that it shows. None without the file."""
+    return (name, alt) if (ROOT / "design" / "root" / name).is_file() else None
+
+
+def head_texts(site, path):
+    """site.toml [head]: the title or the description of a page for its head alone, where the page itself shows other words (row WP-2)."""
+    own = site.get("head", {}).get(f"/{path}", {})
+    if set(own) - {"title", "description"}:
+        raise SystemExit(f'site.toml [head] "/{path}": title and description, no other key')
+    return own
+
+
+def page(site, title, description, root, body, path="", share=None, kind="website", data=None):
+    """`path` is relative to the site root, and so is the picture of `share`, (picture, its words). og:url, og:image and the canonical link are absolute,
+    from site.toml's `url`; with no `url` they are left out, never emitted relative. A shot in the place of a link picture has
+    no words and no size. `kind`: og:type. `data`: the structured data of the page (schema.org)."""
     if PROCESS and path in [f'{w["id"]}/' for w in PROCESS["ways"]]:   # row HUB: the switch at the top of the three pages
         body = hook("process").switch(PROCESS["ways"], path.rstrip("/")) + body
-    base = site.get("url", "").strip()
-    tags = ""
+    own, base = head_texts(site, path), base_of(site)
+    title, description = own.get("title", title), own.get("description", description)
+    tags = f'<meta property="og:type" content="{kind}">'
     if base:
-        base = base if base.endswith("/") else base + "/"
-        tags = (f'<link rel="canonical" href="{esc(base + path)}">\n'
+        tags = (f'<link rel="canonical" href="{esc(base + path)}">\n{tags}\n'
                 f'<meta property="og:url" content="{esc(base + path)}">')
-        if share:
-            tags += f'\n<meta property="og:image" content="{esc(base + share)}">'
+        picture, words = share or ("", "")
+        if picture:
+            tags += f'\n<meta property="og:image" content="{esc(base + picture)}">'
+        if words:
+            tags += ('\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
+                     f'\n<meta property="og:image:alt" content="{esc(words)}">\n<meta name="twitter:card" content="summary_large_image">')
+        if data:
+            tags += f'\n<script type="application/ld+json">{json.dumps(data, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>'
     return fill(template("base.html"), {
         "title": esc(title), "description": esc(plain(description)), "root": root, "body": body,
         "share": tags, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path),
@@ -1186,10 +1212,10 @@ def home(site, projects, topo, entries=()):
     conf = home_conf(site)
     if conf["layout"] == "chapters":
         return page(site, site.get("title", ""), conf["main"].replace("*", "") or site.get("thesis", ""), "./",
-                    chapter_home(site, projects, conf), path="", share=site_share(site, projects))
+                    chapter_home(site, projects, conf), path="", share=site_share(site, projects), data=json.loads(template("home.ld.json")))
     if conf["layout"] == "lead":
         return page(site, site.get("title", ""), conf["main"].replace("*", "") or site.get("thesis", ""), "./",
-                    lead_home(site, projects, topo, conf, entries), path="", share=site_share(site, projects))
+                    lead_home(site, projects, topo, conf, entries), path="", share=site_share(site, projects), data=json.loads(template("home.ld.json")))
     by_id = {p["id"]: p for p in projects}
     featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
     others = [p for p in projects if p not in featured]
@@ -1222,11 +1248,24 @@ def home(site, projects, topo, entries=()):
 
 
 def site_share(site, projects):
-    """The site's share image (the home's, and the method, about and CV pages', which have no shot of their own): the
-    first share shot of the featured projects, then of the rest."""
+    """The site's link picture (of the home and of every page that has none of its own) and its words, the main line. Without the
+    file: the first share shot of the featured projects, then of the rest."""
     by_id = {p["id"]: p for p in projects}
     featured = [by_id[pid] for pid in site.get("featured", []) if pid in by_id]
-    return next((s for s in map(share_shot, featured + projects) if s), "")
+    return (link_picture("link.png", home_conf(site)["main"].replace("*", "") or site.get("thesis", ""))
+            or (next((s for s in map(share_shot, featured + projects) if s), ""), ""))
+
+
+def case_share(p):
+    """The link picture of a case, on both its pages, and its words: the name and the summary. A case with no picture yet keeps its shot."""
+    c = p["case"]
+    return link_picture(f"link-{p['id']}.jpg", f'{name_of(p)}: {plain(c.get("summary") or c.get("line", ""))}') or (share_shot(p), "")
+
+
+def person(site):
+    """Pedro as the maker in the structured data of a case or a post; templates/home.ld.json says the rest about him under the same @id."""
+    return {"@type": "Person", "@id": base_of(site) + "#pedro", "name": site.get("title", "")}
+
 
 # ---------------------------------------------------------------- case
 
@@ -1748,12 +1787,16 @@ def case_pages(p, prev, nxt, topo, viz, site=None):
     deep = deep_body(p, prev, nxt, topo, viz, site)
     words = reader_words(deep)
     brief = brief_body(p, prev, nxt, site, words, viz)
-    share = share_shot(p)
+    share, base = case_share(p), base_of(site)
+    data = {"@context": "https://schema.org", "@type": "CreativeWork", "url": f"{base}work/{p['id']}/", "name": name_of(p), "genre": c.get("kind", ""),
+            "description": plain(c.get("summary") or c.get("line", "")), "image": base + share[0], "creator": person(site)}
+    if not share[0]:
+        del data["image"]
     name_kind = [x for x in (name_of(p), c.get("kind", "")) if x]
     title = " · ".join(name_kind + [x for x in (site.get("title", ""),) if x])
     deep_title = " · ".join(name_kind[:1] + ["Deep dive"] + name_kind[1:] + [x for x in (site.get("title", ""),) if x])
     return (page(site, title, c.get("summary") or c.get("line", ""), "../../", brief, path=f"work/{p['id']}/",
-                 share=share),
+                 share=share, data=data),
             page(site, deep_title, c.get("line") or c.get("summary", ""), "../../../", deep,
                  path=f"work/{p['id']}/deep/", share=share))
 
@@ -1855,8 +1898,7 @@ def moved_page(site, path):
     """The page at an address of before: it sends the browser on to /method/ at once, and shows the link for a
     reader whose browser does not."""
     root = "../" * path.count("/")
-    base = site.get("url", "").strip()
-    base = base if base.endswith("/") or not base else base + "/"
+    base = base_of(site)
     return leading_page(site, path, "Method", f"{root}method/", f'<meta http-equiv="refresh" content="0; url={root}method/">\n<meta name="robots" content="noindex">'
                         + (f'\n<link rel="canonical" href="{esc(base)}method/">' if base else ""))
 
@@ -2143,8 +2185,12 @@ def post_page(site, projects, blog, x):
             f'<h1 class="display">{esc(x["title"])}</h1>{first}</section>{"".join(bands)}</article>'
             f'<nav class="band ways" aria-label="{esc(blog["title"])}"><ul class="links"><li><a href="../">{esc(blog["title"])}</a></li></ul></nav>')
     found = re.search(r"\]\(\s*(shots/[^\s)\"]+)", md)
-    return page(site, f'{x["title"]} · {site.get("title", "")}', x["summary"], "../../", body, path=f"blog/{x['id']}/",
-                share=f"blog/{x['id']}/{found.group(1)}" if found else site_share(site, projects))
+    share = (link_picture(f"link-{x['id']}.jpg", f'{x["title"]}: {plain(x["summary"])}')
+             or ((f"blog/{x['id']}/{found.group(1)}", "") if found else site_share(site, projects)))
+    base, path = base_of(site), f"blog/{x['id']}/"
+    data = {"@context": "https://schema.org", "@type": "BlogPosting", "url": base + path, "headline": x["title"], "description": plain(x["summary"]),
+            "datePublished": str(x["date"]), "image": base + share[0], "author": {**person(site), "url": base}}
+    return page(site, f'{x["title"]} · {site.get("title", "")}', x["summary"], "../../", body, path=path, share=share, kind="article", data=data)
 
 
 def write_blog(out, site, projects, blog):
@@ -2267,7 +2313,7 @@ def about_page(site, projects, cv, has_systems=False):
         "facts": dl(facts), "links": links, "repos": repos, "references": band, "outside": outside})
     title = " · ".join(x for x in ("About", site.get("title", "")) if x)
     return page(site, title, a.get("headline", "") or site.get("thesis", ""), root, body, path="about/",
-                share=site_share(site, projects))
+                share=site_share(site, projects), data=json.loads(template("about.ld.json")))
 
 
 # ---------------------------------------------------------------- CV (row M1)
@@ -2365,6 +2411,8 @@ def build(root=ROOT, out=None):
         if (root / "design" / "fonts").is_dir():
             shutil.copytree(root / "design" / "fonts", out / "fonts")
         (out / ".nojekyll").write_text("", encoding="utf-8")
+        if (root / "design" / "root").is_dir():   # row WP-2: the icons, the manifest, the link pictures and robots.txt, as they are
+            shutil.copytree(root / "design" / "root", out, dirs_exist_ok=True)
 
         written = [out / "index.html"]
         (out / "index.html").write_text(home(site, projects, topo, entries), encoding="utf-8")

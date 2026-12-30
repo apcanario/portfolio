@@ -1,0 +1,28 @@
+{
+ "@context": "https://schema.org",
+ "@type": "ProfilePage",
+ "url": "https://pedrocanario.info/about/",
+ "mainEntity": {
+  "@type": "Person",
+  "@id": "https://pedrocanario.info/#pedro",
+  "name": "Pedro Canário",
+  "url": "https://pedrocanario.info/",
+  "jobTitle": "Senior Director of Product Management, User Experience Design",
+  "worksFor": {
+   "@type": "Organization",
+   "name": "Infios"
+  },
+  "description": "Strategist who takes products from idea to release.",
+  "homeLocation": {
+   "@type": "Place",
+   "name": "Porto, Portugal"
+  },
+  "alumniOf": {
+   "@type": "CollegeOrUniversity",
+   "name": "Universidade do Porto"
+  },
+  "sameAs": [
+   "https://www.linkedin.com/in/apcanario"
+  ]
+ }
+}

@@ -498,6 +498,10 @@ class Pages(unittest.TestCase):
                 page = (self.out / "work" / pid / rel).read_text(encoding="utf-8")
                 self.assertIn(f'<link rel="canonical" href="{base}{path}">', page)
                 self.assertRegex(page, r'<meta name="description" content="[^"]{20,}">')
+                if (ROOT / "design" / "root" / f"link-{pid}.jpg").is_file():   # row WP-2: its link picture, on both pages
+                    self.assertEqual(re.findall(r'<meta property="og:image" content="([^"]+)">', page), [f"{base}link-{pid}.jpg"])
+                    self.assertTrue((self.out / f"link-{pid}.jpg").is_file())
+                    continue
                 if not first:   # row PF9: a case with no shot has no share image
                     self.assertNotIn("og:image", page)
                     continue

@@ -17,7 +17,7 @@ import systems  # noqa: E402
 
 
 def make(out, vendor=None, library=None, public=None):
-    """Write theme.css, the fonts, the shots and the pages of /systems/ into `out`; returns the pages' paths."""
+    """Write theme.css, the fonts, the files of the root, the shots and the pages of /systems/ into `out`; returns the pages' paths."""
     out = pathlib.Path(out).resolve()
     site = build.load_toml(ROOT / "site.toml")
     site["switchboard"] = {**site["switchboard"], "on": True, **({} if library is None else {"library": list(library)})}
@@ -27,6 +27,7 @@ def make(out, vendor=None, library=None, public=None):
     out.mkdir(parents=True, exist_ok=True)
     (out / "theme.css").write_text(contrast.theme_css(ROOT), encoding="utf-8")
     shutil.copytree(ROOT / "design" / "fonts", out / "fonts")
+    shutil.copytree(ROOT / "design" / "root", out, dirs_exist_ok=True)   # the icons that every page names (row WP-2)
     for p in projects:
         if p["page"] and (p["dir"] / "shots").is_dir():
             shutil.copytree(p["dir"] / "shots", out / "work" / p["id"] / "shots")

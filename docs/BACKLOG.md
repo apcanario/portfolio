@@ -258,6 +258,10 @@ Found by row DM-1. The portfolio stands at https://pedrocanario.info/ since 30 D
 
 Row AM-12, 30 December 2026: the documentation stands at https://armory-kit.com/, and `at_home()` is gone. The sentence "Read ... llms.txt and use armory to build" there still names the address of before. It works: that address leads to the file here, which stays and says the new one. Of the six files only `fronts/portfolio/app.toml` is still in the pin.
 
+### 133-the-link-picture-of-a-case-says-when-it-is-old · The link picture of a case says when it is old (S)
+
+Found by row WP-2. The words are drawn on the picture, and a project's folder can change its summary each night. The page then says the new words in og:image:alt and the picture still has the old ones. Nothing says so today. A list of the drawn words beside the pictures is enough for a check; a new picture is made by hand.
+
 ## Inbox
 
 ### 005-r2-fully-responsive · R2 Fully responsive (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)

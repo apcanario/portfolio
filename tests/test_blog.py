@@ -106,18 +106,20 @@ class Record(unittest.TestCase):
 
 
 class Live(unittest.TestCase):
-    ROW = {"name": "vdo", "kind": "Video", "line": "A line.", "live": "https://example.org/"}
+    ROW = {"name": "vdo", "colour": "#4d9ad6", "line": "A line.", "live": "https://example.org/"}
+
+    def tile(self, row):
+        site = build.load_toml(ROOT / "site.toml")
+        return build.work_page({**site, "work": {"lede": "A line.", "tile": [row]}}, [])
 
     def test_the_whole_tile_leads_to_the_address(self):
-        with mock.patch.object(build, "INSIDE", None):   # with no second home: that one is in test_home_lead.py (row PF-34)
-            html = build.live_row(self.ROW, "t1", "x")
-        self.assertEqual(re.findall(r'href="([^"]+)"', html), ["https://example.org/"])
-        self.assertIn('id="live-vdo"', html)
+        tile = re.search(r'<article id="live-vdo">.*?</article>', self.tile(self.ROW), re.S).group(0)
+        self.assertEqual(re.findall(r'href="([^"]+)"', tile), ["https://example.org/"])
 
     def test_a_wrong_entry_stops_the_build(self):
-        for bad in ({**self.ROW, "line": ""}, {**self.ROW, "live": "http://example.org/"}, {k: v for k, v in self.ROW.items() if k != "kind"}, {**self.ROW, "colour": "red"}):
+        for bad in ({**self.ROW, "line": ""}, {**self.ROW, "live": "http://example.org/"}, {k: v for k, v in self.ROW.items() if k != "line"}, {**self.ROW, "colour": "red"}, {**self.ROW, "kind": "Video"}):
             with self.assertRaises(SystemExit):
-                build.live_row(bad, "t1", "x")
+                self.tile(bad)
 
 
 if __name__ == "__main__":

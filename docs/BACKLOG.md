@@ -368,6 +368,10 @@ Found by row PF-11, 27 December 2026. Repaired in the toolkit, not here: the but
 
 ## Done
 
+### 136-pf-36-a-home-that-tells-one-story-a-grid-of-work · PF-36: a home that tells one story, a grid of work, a larger menu (M · closed 2026-12-30)
+
+
+
 ### 128-a-release-of-armory-is-built-from-a-merge-commit · A release of armory is built from a merge commit of the toolkit (S · closed 2026-12-29)
 
 

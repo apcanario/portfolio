@@ -190,9 +190,9 @@ class Public(unittest.TestCase):
             json.loads((self.folder / name).read_text(encoding="utf-8"))
 
     def test_the_pages_that_lead_to_the_case_of_armory(self):
-        """Row PF-ARMORY: the home, /work/, /about/, /stack/, /method/, the suite, the post and each case of [library].apps; no app that takes no part of it."""
+        """Row PF-ARMORY: the home, /work/, /stack/, /method/, the suite, the post and each case of [library].apps; no app that takes no part of it."""
         leads = {p.relative_to(self.out).parent.as_posix() for p in self.out.rglob("index.html") if "work/armory/" in p.read_text(encoding="utf-8")}
-        self.assertLessEqual({".", "work", "about", "stack", "method", "systems", "work/suite", "blog/three-days-in-december"}, leads)
+        self.assertLessEqual({".", "work", "stack", "method", "systems", "work/suite", "blog/three-days-in-december"}, leads)
         for p in build.load_projects(self.root / "content", self.site):
             page = self.out / "work" / p["id"] / "deep" / "index.html"
             if page.is_file():

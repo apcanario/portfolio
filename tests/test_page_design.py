@@ -93,38 +93,20 @@ PROBE = r"""() => {
   }
   // the box that an arrow (::after) is placed in
   const frame = a => (getComputedStyle(a).position === 'static' ? a.offsetParent : a).getBoundingClientRect();
-  for (const a of document.querySelectorAll('.project > a:not(.live), .chap-to')) {   // the arrow of a row
+  for (const a of document.querySelectorAll('.project > a:not(.live), .three a')) {   // the arrow of a row
     const s = getComputedStyle(a, '::after'), r = frame(a).right - parseFloat(s.right);
-    if (s.position === 'absolute' && seen(a) && r > W - edge + 1.5) out.push(`the arrow of "${a.querySelector('h3, .name')?.textContent}" leaves the margin of ${edge} px: ${(W - r).toFixed(1)}`);
+    if (s.position === 'absolute' && seen(a) && r > W - edge + 1.5) out.push(`the arrow of "${a.querySelector('h2, h3')?.textContent}" leaves the margin of ${edge} px: ${(W - r).toFixed(1)}`);
   }
-  // a project's two ways in stand on one line
-  for (const a of document.querySelectorAll('.project > a.live:not(.home2)')) {
-    const to = a.parentElement.querySelector('a:not(.live)'), top = frame(to).top + parseFloat(getComputedStyle(to, '::after').top);
-    if (seen(a) && Math.abs(a.getBoundingClientRect().top - top) > 1) out.push(`the live link of "${to.querySelector('h3').textContent}" stands ${(top - a.getBoundingClientRect().top).toFixed(1)} px over the arrow`);
+  // what stands side by side is level (row PF-36): the drawings of the three squares on one foot, the pictures of the projects in one row
+  for (const [list, what, side] of [['.three', '.sign', 'bottom'], ['.duo', '.pic', 'top'], ['.squares', '.pic', 'top']]) for (const ul of document.querySelectorAll(list)) {
+    const at = [...ul.querySelectorAll(what)].filter(seen).map(o => o.getBoundingClientRect());
+    at.forEach((b, n) => { const up = at[n - 1];
+      if (n && b.left > up.right && Math.abs(b[side] - up[side]) > 1) out.push(`the pictures of ${list} are not level: ${up[side].toFixed(1)} and ${b[side].toFixed(1)}`);
+      if (n && list !== '.three' && Math.abs(b.width - up.width) > 1) out.push(`the pictures of ${list} have two widths: ${up.width.toFixed(1)} and ${b.width.toFixed(1)}`); });
   }
-  // the second home of an app (row PF-34) stands close under its live link, on the same right edge
-  for (const a of document.querySelectorAll('.project > a.home2')) {
-    const b = a.getBoundingClientRect(), up = a.previousElementSibling.getBoundingClientRect();
-    if (seen(a) && (b.top < up.bottom || b.top > up.bottom + 8 || Math.abs(b.right - up.right) > 1)) out.push(`the second home of "${a.parentElement.querySelector('h3').textContent}" stands ${(b.top - up.bottom).toFixed(1)} px under the live link`);
-  }
-  // and the plate of the live link stands clear of the name under it
-  for (const a of document.querySelectorAll('.project > a.live')) for (const x of things) {
-    const b = a.getBoundingClientRect();
-    if (seen(a) && x.text && !a.contains(x.e) && x.l < b.right && x.r > b.left && x.t < b.bottom + 3 && x.b > b.top) out.push(`the live link stands on "${x.said}", ${(x.t - b.bottom).toFixed(1)} px`);
-  }
-  // the same words over drawings that stand side by side
-  for (const ul of document.querySelectorAll('.three')) {
-    const at = [...ul.querySelectorAll('.six')].filter(seen).map(o => o.getBoundingClientRect());
-    if (at.length > 1 && at[1].left > at[0].right && Math.max(...at.map(b => b.top)) - Math.min(...at.map(b => b.top)) > 1)
-      out.push(`the words over the drawings stand at ${at.map(b => b.top.toFixed(1))}`);
-    for (const o of ul.querySelectorAll('.six')) if (seen(o)) {   // each word whole, on one line, and clear of the next one
-      const words = [...o.children].map(li => { const q = document.createRange(); q.selectNodeContents(li); return [...q.getClientRects()].filter(b => b.width); });
-      words.forEach((b, i) => {
-        const said = o.children[i].textContent;
-        if (b.length > 1) out.push(`"${said}" breaks in the middle`);
-        else if (i && b[0].left - words[i - 1].at(-1).right < 2) out.push(`"${said}" touches the word before it`);
-      });
-    }
+  for (const a of document.querySelectorAll('.three a')) for (const x of things) {   // and the arrow of a square is clear of its words
+    const s = getComputedStyle(a, '::after'), f = a.getBoundingClientRect(), l = f.right - parseFloat(s.right) - parseFloat(s.width), t = f.top + parseFloat(s.top);
+    if (x.text && a.contains(x.e) && x.r > l && x.t < t + parseFloat(s.height) && x.b > t) out.push(`"${x.said}" runs into its arrow`);
   }
   return [...new Set(out)];
 }"""
@@ -232,9 +214,9 @@ class PageDesign(unittest.TestCase):
         probe = """() => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n, seen = 0;
           while ((n = w.nextNode())) { const e = n.parentElement; if (e.closest('script, style, title, desc')) continue;
             for (const m of n.data.matchAll(/hikite\\s*OS/gi)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); seen++;
-              const said = `${e.tagName} "${n.data.trim().slice(0, 40)}"`, box = r.getBoundingClientRect(), head = e.closest('h1, h3');
+              const said = `${e.tagName} "${n.data.trim().slice(0, 40)}"`, box = r.getBoundingClientRect(), head = e.closest('h1, h2, h3');
               if (m[0] !== 'hikiteOS' || (!e.closest('svg') && getComputedStyle(e).textTransform !== 'none')) out.push(`${said}: not as written`);
-              if (!e.closest('.band.umbrella > h2') && r.getClientRects().length > 1) out.push(`${said}: in two lines`);
+              if (r.getClientRects().length > 1) out.push(`${said}: in two lines`);
               if (head && (box.right > head.getBoundingClientRect().right + 1 || box.right > innerWidth)) out.push(`${said}: out of its box`); } }
           return [seen, out]; }"""
         read = [p for p in pages(self.site) if not p.startswith("systems/") and "hikiteOS" in (self.site / p).read_text(encoding="utf-8")]
@@ -250,7 +232,7 @@ class PageDesign(unittest.TestCase):
                     self.assertEqual(bad, [])
         self.open(page, "work/index.html")   # the proof that it can fail
         page.set_viewport_size({"width": 320, "height": 900})
-        page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .umbrella #p-hikite h3 { font-size: 120px !important; }")
+        page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .duo h2 > span { max-width: 60px; } .duo .as-is { overflow-wrap: anywhere; }")
         self.assertTrue({"not as written", "in two lines"} <= {x.rsplit(": ", 1)[1] for x in page.evaluate(probe)[1]})
 
     def test_the_shots_of_a_strip_have_one_height(self):
@@ -309,15 +291,83 @@ class PageDesign(unittest.TestCase):
                 self.assertLess(p["x"] + p["w"], text["x"])
                 self.assertAlmostEqual(p["x"], s["x"], delta=60)   # the head runs over the margin
 
-    def test_the_list_of_the_repos_has_no_numbers(self):
-        """Row PF-31: it had the numbers of the cases, with holes. A row is the link alone, on the margin of the list and no higher than it was."""
+    def test_the_menu_of_a_phone(self):
+        """Row PF-36: behind one button, as large as the screen; Escape, a link and a wider window close it; the focus stays in it and the page
+        behind stands still. On a page of the board too, which keeps its own switch of the mode, and on the page of a token file."""
+        for path in ("", "cv/", "systems/", "systems/groovebox/", "work/rlx/deep/"):
+            page = self.tab(390)
+            self.open(page, path)
+            button, menu, state = page.locator(".burger"), page.locator("#menu"), lambda: page.locator(".burger").get_attribute("aria-expanded")
+            with self.subTest(page=path):
+                self.assertEqual((button.get_attribute("aria-label"), state(), menu.is_visible()), ("Menu", "false", False))
+                page.evaluate("scrollTo(0, 60)")
+                at = page.evaluate("scrollY")
+                button.focus()
+                page.keyboard.press("Enter")
+                self.assertEqual((state(), menu.is_visible()), ("true", True))
+                box = menu.bounding_box()
+                self.assertEqual((box["x"], box["width"], round(box["y"] + box["height"])), (0, 390, 900))
+                self.assertEqual(menu.locator("a").all_inner_texts()[-2:], ["LinkedIn", "Email"])
+                small = page.locator(".bar :is(a, button)").evaluate_all("all => all.map(x => x.getBoundingClientRect()).filter(r => r.width && (r.height < 44 || r.width < 44)).length")
+                self.assertEqual(small, 0)
+                page.mouse.move(200, 500)
+                page.mouse.wheel(0, 400)
+                page.wait_for_timeout(100)
+                self.assertEqual(page.evaluate("scrollY"), at)
+                count = page.locator(".bar :is(a, button):visible").count()
+                for key in ("Tab", "Shift+Tab"):
+                    for _ in range(count + 1):
+                        page.keyboard.press(key)
+                        self.assertTrue(page.evaluate("!!document.activeElement.closest('.bar')"))
+                page.keyboard.press("Escape")
+                self.assertEqual((state(), menu.is_visible(), page.evaluate("document.activeElement.className")), ("false", False, "burger"))
+                self.assertFalse(page.evaluate("!!document.querySelector('[inert]')"))
+                button.click()
+                page.set_viewport_size({"width": 1024, "height": 900})
+                page.wait_for_function("document.querySelector('.burger').getAttribute('aria-expanded') === 'false'")
+                self.assertFalse(page.evaluate("!!document.querySelector('body > [inert]')"))
+                self.assertFalse(button.is_visible())
+                self.assertEqual(page.evaluate("document.activeElement.className"), "bar-home")   # the button is gone, so the focus is on the name
+                self.assertTrue(page.locator(".bar-nav a").first.is_visible())
+
+    def test_the_switch_and_the_links_of_the_menu(self):
         page = self.tab(390)
         self.open(page, "about/")
-        rows = page.locator(".repos li").evaluate_all("""all => all.map(li => { const a = li.querySelector('a'), s = getComputedStyle(li), room = ['paddingTop', 'paddingBottom', 'borderTopWidth'].reduce((n, k) => n + parseFloat(s[k]), 0);
-            return [li.textContent.trim() === a.textContent.trim(), Math.abs(li.getBoundingClientRect().left - a.getBoundingClientRect().left) < 1,
-                    li.getBoundingClientRect().height - room <= Math.ceil(parseFloat(getComputedStyle(a).lineHeight)) + 1]; })""")
-        self.assertTrue(rows)
-        self.assertEqual([r for r in rows if r != [True] * 3], [])
+        page.locator(".burger").click()
+        before = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        page.locator(".theme-switch").click()
+        self.assertNotEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), before)
+        self.assertRegex(page.locator(".theme-switch").get_attribute("aria-label"), r"^Theme: dark\. Switch to light$")
+        page.locator(".bar-nav a", has_text="Work").click()
+        page.wait_for_url("**/work/")
+        self.assertFalse(page.locator("#menu").is_visible())
+
+    def test_without_script_the_links_are_there(self):
+        for width in (320, 390, 1024):
+            ctx = self.browser.new_context(viewport={"width": width, "height": 900}, java_script_enabled=False)
+            self.addCleanup(ctx.close)
+            page = ctx.new_page()
+            page.goto(self.url + "work/")
+            with self.subTest(width=width):
+                links = page.locator(".bar-nav a")
+                self.assertEqual(links.count(), 5)
+                for n in range(5):
+                    box = links.nth(n).bounding_box()
+                    self.assertTrue(links.nth(n).is_visible() and box["x"] + box["width"] <= width and box["height"] >= 44)
+                self.assertFalse(page.locator(".burger").is_visible())
+
+    def test_the_words_of_the_three_squares_are_eleven_px_or_more(self):
+        """Row PF-36: the squares have words now, and stand beside each other only where a third of the width has room for them."""
+        for width in (320, 375, 390, 767, 768, 1024, 1279, 1280, 1440):
+            page = self.tab(width)
+            for path in ("", "process/"):
+                self.open(page, path)
+                got = page.locator(".sign").evaluate_all("""all => all.map(s => { const k = s.getScreenCTM().a, w = document.documentElement.clientWidth;
+                    return [Math.min(...[...s.querySelectorAll('text')].map(t => k * parseFloat(getComputedStyle(t).fontSize))), Math.max(...[...s.querySelectorAll('text')].map(t => t.getBoundingClientRect().right)) <= w]; })""")
+                with self.subTest(width=width, page=path):
+                    self.assertEqual(len(got), 3)
+                    self.assertGreaterEqual(min(x for x, _ in got), 10.99)
+                    self.assertTrue(all(ok for _, ok in got))
 
     def test_the_name_of_the_second_group_is_clear_of_the_first_look(self):
         """Under systems/: "Playground systems" stands beside "minimal", and the plate of a look that is on covers no letter of it."""
@@ -349,9 +399,11 @@ class PageDesign(unittest.TestCase):
         head = ("<style>:root { --edge: 40px; } body { margin: 0; font: 16px/1.4 monospace; } main { padding: 0 40px; } "
                 "dl { display: grid; grid-template-columns: 100px 200px; } dt, dd, hr { margin: 0; border: 0; border-top: 1px solid; } p, h3 { margin: 20px 0; } "
                 ".project { position: relative; } .project > a:not(.live)::after { content: '>'; position: absolute; top: 5px; right: 0; } .live { position: absolute; top: 5px; right: 40px; } "
-                ".three { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; } .six { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: break-word; }</style><main>")
+                ":is(.three, .duo) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; } .three a { position: relative; display: block; } .three a::after { content: '>'; position: absolute; top: 0; right: 0; width: 10px; height: 20px; } "
+                "svg { display: block; width: 100px; height: 50px; }</style><main>")
         row = "<div class='project' style='{}'><a><h3 style='{}'>a name that is long enough to stand under the link that is at the right of it</h3></a><a class='live' style='{}'>live</a></div>"
-        words = "<div class='three'><div class='six' style='{}'><i>idea</i><i>release</i></div><div class='six'><i>idea</i><i>release</i></div></div>"
+        three = "<div class='three'><a style='{}'>words<svg class='sign' style='{}'></svg></a><a>words<svg class='sign'></svg></a></div>"
+        duo = "<div class='duo'><a><svg class='pic' style='{}'></svg></a><a><svg class='pic'></svg></a></div>"
         page = self.tab(800)
         for html, fault in (("<p>words</p>", None),
                             ("<div style='border-top: 1px solid; height: 20px; border-bottom: 1px solid'></div>", "nothing between"),
@@ -360,12 +412,12 @@ class PageDesign(unittest.TestCase):
                             ("<p style='margin-left: -6px'>words</p>", "leaves the margin"),
                             (row.format("", "padding-top: 30px", ""), None),
                             (row.format("margin-right: -9px", "padding: 30px 60px 0 0", "right: 60px"), "the arrow of"),
-                            (row.format("", "padding-top: 30px", "top: 0"), "over the arrow"),
-                            (row.format("", "margin: 0; padding-top: 20px", ""), "the live link stands on"),
-                            (words.format(""), None),
-                            (words.format("margin-top: 5px"), "the words over the drawings"),
-                            (words.format("width: 80px"), "breaks in the middle"),
-                            (words.format("width: 80px; white-space: nowrap"), "touches the word before")):
+                            (three.format("", ""), None),
+                            (three.format("", "margin-top: 5px"), "are not level"),
+                            (three.format("text-align: right", ""), "runs into its arrow"),
+                            (duo.format(""), None),
+                            (duo.format("margin-top: 5px"), "are not level"),
+                            (duo.format("width: 90px"), "have two widths")):
             page.set_content(head + html)
             got = page.evaluate(PROBE)
             with self.subTest(fault=fault):

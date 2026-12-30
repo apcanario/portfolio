@@ -198,18 +198,18 @@
   .small > .t1 { width: 100%; } .small > .t2 { width: 50%; } .small > .t3 { width: 33.333%; }
   :is(#more, .group) > .small > .t-end { border-right-color: transparent; }
   :is(#more, .group) > .small > .t-first > :is(a:not(.live), .row) { padding-left: var(--pad); }   /* on the page's own left edge */
-  :is(#more, .group) > .small:not(.under) > .t-end:not(.has-child) > :is(a:not(.live), .row) { padding-right: var(--pad); }   /* and on its right one */
-  :is(#more, .group) > .small:not(.under) > .t-end:not(.has-child) > a:not(.live)::after { right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .t-end:not(.has-child) > a.live { right: calc(var(--pad) + 40px); }
+  :is(#more, .group) > .small > .t-end > :is(a:not(.live), .row) { padding-right: var(--pad); }   /* and on its right one */
+  :is(#more, .group) > .small > .t-end > a:not(.live)::after { right: var(--pad); }
+  :is(#more, .group) > .small > .t-end > a.live { right: calc(var(--pad) + 40px); }
   .leading > .project .line + .fact { flex-direction: column; align-items: flex-start; gap: var(--s1); }
 }
 @media (min-width: 1024px) and (max-width: 1439px) {
   .small > .d1 { width: 100%; } .small > .d2 { width: 50%; } .small > .d3 { width: 33.333%; } .small > .d4 { width: 25%; }
   :is(#more, .group) > .small > .d-end { border-right-color: transparent; }
   :is(#more, .group) > .small > .d-first > :is(a:not(.live), .row) { padding-left: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .d-end:not(.has-child) > :is(a:not(.live), .row) { padding-right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .d-end:not(.has-child) > a:not(.live)::after { right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .d-end:not(.has-child) > a.live { right: calc(var(--pad) + 40px); }
+  :is(#more, .group) > .small > .d-end > :is(a:not(.live), .row) { padding-right: var(--pad); }
+  :is(#more, .group) > .small > .d-end > a:not(.live)::after { right: var(--pad); }
+  :is(#more, .group) > .small > .d-end > a.live { right: calc(var(--pad) + 40px); }
 }
 @media (min-width: 1440px) {
   .small > .w1 { width: 100%; } .small > .w2 { width: 50%; } .small > .w3 { width: 33.333%; } .small > .w4 { width: 25%; }
@@ -220,9 +220,9 @@
   .small > .w7.w-first { width: calc((100% - 40px) / 7 + 40px); }   /* its deeper margin is no loss of room for its words */
   :is(#more, .group) > .small > .w-end { border-right-color: transparent; }
   :is(#more, .group) > .small > .w-first > :is(a:not(.live), .row) { padding-left: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .w-end:not(.has-child) > :is(a:not(.live), .row) { padding-right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .w-end:not(.has-child) > a:not(.live)::after { right: var(--pad); }
-  :is(#more, .group) > .small:not(.under) > .w-end:not(.has-child) > a.live { right: calc(var(--pad) + 40px); }
+  :is(#more, .group) > .small > .w-end > :is(a:not(.live), .row) { padding-right: var(--pad); }
+  :is(#more, .group) > .small > .w-end > a:not(.live)::after { right: var(--pad); }
+  :is(#more, .group) > .small > .w-end > a.live { right: calc(var(--pad) + 40px); }
 }
 
 /* ---------------------------------------------------------------- the suite and About on a wide screen */
@@ -248,164 +248,23 @@
   .products ~ #about > dl > :is(dt, dd):nth-child(-n+2) { border-top: 0; padding-top: 0; }
 }
 
-/* ---------------------------------------------------------------- the home as chapters, and /work/ (row HOME-HUB)
-   .chap > .chap-in   h2.num (.value .stat-label) and .chap-b (h3 or h2.name, then p.fact, p.line or the ways of the process)
-   a.chap-to          a link with the arrow of a project's row; .old: an address of the home before, with no size
-   .group             a group of /work/: h2, ul.small
-   .umbrella          the group of hikiteOS: .over (its large tile, then .chapter-one: the suite as a .child, and .group-text) and ul.under, the apps in one frame
-   .has-child         a project with a row of its own that holds a .child, its visible side: a framed link with a large picture */
-
-.old { position: absolute; top: 0; }
-.chap { padding-top: var(--s4); padding-bottom: var(--s4); }
-.chap .chap-to { position: relative; display: flow-root; min-height: 44px; text-decoration: none; }
-.chap-to::after { content: "\2197"; position: absolute; right: 0; bottom: 0; display: grid; place-content: center; width: 32px; height: 32px;
-  background: var(--orange); color: var(--on-orange); font: 900 26px/1 var(--sans); }
-.chap-to:is(:has(> h3:only-child), :has(> .chap-b > .name)) { display: flex; align-items: center; }   /* a name alone: its arrow beside it */
-.chap-to:is(:has(> h3:only-child), :has(> .chap-b > .name))::after { top: 50%; bottom: auto; transform: translateY(-50%); }
-.chap :is(h3, .name) { margin: 0; font-size: clamp(36px, 24px + 2.6vw, 72px); font-weight: 900; font-stretch: 72%; line-height: .95; text-transform: uppercase; }
-.chap .chap-to > h3, .chap a > .chap-b { padding-right: 48px; }
-.chap-to:is(:hover, :focus-visible) :is(h3, .name) { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
-.num { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); align-items: center; margin: 0 0 var(--s3); font: inherit; }
-.num .value { min-width: 48px; font-size: 64px; line-height: .9; }
-.num .stat-label { margin: 0; color: var(--ink); font-size: clamp(12px, 11px + .2vw, 15px); letter-spacing: .04em; }
-.chap .fact { display: flex; align-items: baseline; gap: var(--s3); margin: var(--s2) 0 0; font: 400 var(--t-label)/1.4 var(--mono); }
-.chap .fact .value { font-size: 28px; }
-.chap .fact .stat-label { display: inline; margin: 0; color: var(--quiet); font-size: inherit; letter-spacing: 0; text-transform: none; }
-.chap .line { margin: var(--s2) 0 0; max-width: var(--measure); font-size: var(--t-small); line-height: 1.4; }
-.chap-b > .three { list-style: none; margin: var(--s3) 0 0; padding: 0; border-top: var(--row-rule) solid var(--ink); }
-.chap-b > .three > li:last-child > a { padding-bottom: 0; }
-@media (min-width: 768px) {
-  .chap-in { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: var(--s5); align-items: center; }
-  .chap-in > :only-child { grid-column: 1 / -1; }
-  .num { margin: 0; }
-  .chap-b.hub { align-self: start; }
-  .chap a.chap-in::after { top: 50%; bottom: auto; transform: translateY(-50%); }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  .chap-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
-  :is(.chap, .hub) .six { visibility: hidden; height: 0; margin: 0 !important; }   /* no room for the six words in a third of this width */
-  .band.hub .sign { margin-top: auto; }   /* row PF-11: with no words over them the drawings still stand on one foot */
-}
-@media (min-width: 1024px) { .num .value { font-size: 88px; } :is(.chap, .hub) .six > li { white-space: nowrap; } }
-@media (min-width: 768px) {
-  .chap > div.chap-in { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); }   /* the three drawings take the whole row */
-}
-@media (min-width: 1024px) {   /* the opening alone stands over the second column of the chapters */
+@media (min-width: 1024px) {   /* the opening alone stands in the second of two columns (row PF-36) */
   .opening:has(> .opening-text:only-child) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: var(--s5); padding-top: var(--s3); }
   .opening > .opening-text:only-child { grid-column: 2; }
 }
-@media (max-width: 419px) { .bar:has(.bar-nav > :nth-child(4)) { letter-spacing: 0; } .bar:has(.bar-nav > :nth-child(4)) .bar-sub { display: none; } .bar:has(.bar-nav > :nth-child(4)) .bar-home { min-width: 40px; } }
-@media (max-width: 359px) { .bar:has(.bar-nav > :nth-child(5)) .bar-nav, .bar:has(.bar-nav > :nth-child(5)) { gap: var(--s1); } }   /* five words beside the button at 320 px */
 
+/* the posts of /blog/: a group of small tiles, the way /work/ had them until row PF-36 */
 .group { padding: 0; }
 .band.group > h2 { margin: 0; }
-.group .code { display: none; }                          /* the groups are not in the order of the numbers */
+.group .code { display: none; }                          /* a post has no number */
 .group .project .line { display: block; max-width: 34em; }
 .group .project .kind { padding-top: 6px; }
-.group-text > p { margin: 0; max-width: var(--measure); }
-.group-text > p + p { margin-top: var(--s4); }
 @media (max-width: 767px) { .group .project > a:not(.live) { column-gap: 0; grid-template-areas: "code kind" "name name" "line line" "fact fact"; } }
-@media (max-width: 767px) { .group .project .kind { padding-bottom: var(--s1); } .group .project > a.live { margin-top: 0; } .group .over > .projects > .project > a.live { top: var(--s4); } }   /* row PF-11: on the line of the arrow beside it */
+@media (max-width: 767px) { .group .project .kind { padding-bottom: var(--s1); } .group .project > a.live { margin-top: 0; } }   /* row PF-11: on the line of the arrow beside it */
 @media (min-width: 768px) {
   .group { padding: 0 var(--gut); }
   .band.group > h2 { margin-inline: calc(var(--gut) * -1); }
   .group .code { display: block; visibility: hidden; }   /* its line stays, so no name runs into the arrow */
   .group .small > .project .line { margin-top: var(--s3); font-size: var(--t-small); line-height: 1.4; }
   .group .small > .project .fact { margin-top: auto; padding-top: var(--s4); }
-}
-
-/* hikiteOS, the hero of /work/ (rows PF-WORK and PF-34): its large tile, the suite with its text, and the apps inside it, in a frame set in from the edges */
-.band.umbrella { padding: 0 var(--edge) var(--s5); }
-.band.umbrella > h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* the large tile says it; still read aloud */
-.umbrella .projects { margin: 0; }
-.umbrella .shot { overflow: hidden; }
-.umbrella .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.over > .projects > .project { padding: var(--s4) 0 0; }
-.over > .projects > .project h3 { font-size: min(20vw, 170px); }   /* hikiteOS on one line: 3.9 em */
-.over > .projects > .project .line { max-width: 32em; font-size: var(--t-lead); }
-.over .shot { display: block; margin-top: var(--s4); aspect-ratio: 4 / 3; border: var(--row-rule) solid var(--ink); }
-.umbrella :is(#p-suite, .child) .shot img { object-position: 50% 79%; }   /* the grid with all six apps */
-.umbrella .group-text { padding: var(--s4) 0; }
-/* the suite, the first chapter of hikiteOS (row PF-34): its framed tile, and the text beside it from 1024 px */
-.umbrella .child > a { grid-template-columns: minmax(0, 1fr); }
-.umbrella .child .line { max-width: var(--measure); }
-.umbrella .child .shot { margin-top: 0; aspect-ratio: 4 / 3; }
-@media (min-width: 768px) and (max-width: 899px) { .umbrella > .under > .project .kind { margin-top: calc(var(--s5) + var(--s4) + var(--s1)); } }   /* narrow tiles: the words under the second home */
-.project > a.live.home2 { white-space: nowrap; }
-.project > a.live + a.live.home2 { margin-top: 24px; }   /* under Live, both on the right, as far apart as WCAG 2.2 asks for small targets */
-.umbrella > .under { border: var(--band-rule) solid var(--ink); }
-@media (max-width: 767px) {
-  .group .over .project > a:not(.live) { grid-template-areas: "code kind" "name name" "line line" "fact fact" "shot shot"; }
-  .over .shot { grid-area: shot; }
-  .over > .projects > .project > a:not(.live)::after { right: 0; top: var(--s4); }
-  .over > .projects > .project > a.live { right: 56px; }
-  .under > .project { padding: var(--s3); }
-  .group .under > .project > a:not(.live) { grid-template-areas: "code kind" "name name" "line line" "fact fact" "shot shot"; }
-  .under .shot { grid-area: shot; display: block; margin-top: var(--s3); aspect-ratio: 16 / 10; border: var(--row-rule) solid var(--ink); }
-  .umbrella .under .shot img { object-position: 50% 12%; }   /* past the bar of each app, on what it makes */
-  .umbrella .under > [id^="live-"] .shot img { object-position: 50% 26%; }
-  .under > .project > a:not(.live)::after { right: var(--s3); }
-  .under > .project > a.live { right: calc(var(--s3) + 48px); }
-}
-@media (min-width: 768px) {
-  .umbrella .project .code { display: none; }
-  .over > .projects { display: block; }
-  .over > .projects > .project:nth-child(n) { aspect-ratio: auto; container-type: normal; margin: 0; padding: var(--s5) 0 0; border: 0; }
-  .over > .projects > .project > a:not(.live) { display: flex; height: auto; padding: 0; }
-  .over > .projects > .project > a:not(.live)::after { top: var(--s5); right: 0; font-size: 40px; }
-  .over > .projects > .project > a.live { top: var(--s5); right: 56px; }
-  .over > .projects > .project .kind { margin-top: 0; }
-  .over > .projects > .project h3 { margin-top: var(--s2); }
-  .over > .projects > .project .line { margin-top: var(--s3); }
-  .over > .projects > .project .fact { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s3); }
-  .over > .projects > .project .fact .value { font-size: 40px; }
-  .over > .projects > .project .fact .stat-label { font-size: var(--t-label); }
-  .over .shot { width: 100%; }
-  .umbrella .group-text { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s5); padding: var(--s5) 0; }
-  .umbrella .group-text > p + p { margin-top: 0; }
-  .umbrella > .under > .project > a:not(.live) { display: flex; }
-  .umbrella > .under { margin: 0; }
-  .umbrella > .under > .project { padding: 0; }
-  .umbrella > .under > .project:nth-last-child(-n+3) { border-bottom: 0; }
-  .umbrella > .under > .project h3 { font-size: clamp(44px, 4.3vw, 72px); }
-  .umbrella > .under > .project > a:not(.live) { padding: var(--s4) !important; }   /* over the page's deeper first margin: the frame is the edge here */
-  .umbrella > .under .shot { display: block; width: 100%; margin-top: auto; aspect-ratio: 1; border: var(--row-rule) solid var(--ink); }
-  .umbrella > .under .line:has(+ .shot), .umbrella > .under .fact { margin-bottom: var(--s4); }
-  .umbrella > .under > .project .fact { margin-top: var(--s4); padding-top: 0; }
-}
-@media (min-width: 1024px) {   /* the words left, the picture right; the arrow and Live stay with the words */
-  .over > .projects > .project > a:not(.live) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s5);
-    grid-template-rows: auto auto auto 1fr; }
-  .over > .projects > .project > a > :not(.shot) { grid-column: 1; }
-  .over .shot { grid-column: 2; grid-row: 1 / -1; margin-top: 0; }
-  .over > .projects > .project .fact { align-self: end; }
-  .over > .projects > .project > a:not(.live)::after { right: calc(50% + var(--s5) / 2); }
-  .over > .projects > .project > a.live { right: calc(50% + var(--s5) / 2 + 56px); }
-  .over > .projects > .project h3 { font-size: clamp(100px, 10.6vw, 154px); }
-  .umbrella .chapter-one:not(.alone) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: var(--s5); padding: var(--s5) 0; }
-  .umbrella .chapter-one:not(.alone) > .child { margin: 0; }
-  .umbrella .chapter-one:not(.alone) > .group-text { display: block; padding: 0; }
-  .umbrella .chapter-one:not(.alone) > .group-text > p + p { margin-top: var(--s4); }
-}
-
-/* what a project holds, inside its tile (row PF-WORK) */
-.small > .has-child h3 { font-size: 44px; }
-.child { margin-top: var(--s4); border: var(--band-rule) solid var(--ink); }
-.child > a { position: relative; display: grid; grid-template-areas: "shot" "kind" "name" "line"; padding: var(--s3); text-decoration: none; }
-.child > a::after { content: "\2197"; position: absolute; bottom: var(--s3); right: var(--s3); font: 900 clamp(30px, 22px + 1.2vw, 40px)/1 var(--sans); color: var(--hi-fg); background: var(--hi-bg); padding: 0 3px; }
-.child .code { display: none; }
-.child .kind { grid-area: kind; margin-top: var(--s3); font-weight: 700; letter-spacing: .12em; }
-.child h4 { grid-area: name; margin: var(--s1) 0 0; font-size: clamp(36px, 4.3vw, 64px); font-weight: 900; font-stretch: 72%; line-height: .9; text-transform: uppercase; }
-.child .line { grid-area: line; margin: var(--s3) 48px 0 0; }
-.child .shot { grid-area: shot; overflow: hidden; aspect-ratio: 4 / 5; border: var(--row-rule) solid var(--ink); }
-.child .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.child > a:is(:hover, :focus-visible) h4 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
-@media (min-width: 768px) {
-  .small > .has-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
-  .small > .has-child > a:not(.live) { position: relative; }
-  .small > .has-child h3 { font-size: clamp(56px, 4.3vw, 72px); }
-  .has-child > .child { margin: var(--s4) var(--pad) var(--s4) 0; }
-  .has-child > .child > a { height: 100%; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--s4);
-    grid-template-areas: "shot kind" "shot name" "shot line"; }
-  .has-child > .child .kind { margin-top: 0; }
 }

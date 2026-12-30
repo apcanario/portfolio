@@ -131,6 +131,11 @@ USES = [
     ("peak label (.topo text) on its knockout (rect.kb, row X30)", (".topo text", "fill"), [(".topo .kb", "fill")], 4.5),
     ("commit count (.topo text.v) on its plate (rect.vb)", (".topo text.v", "fill"), [(".topo .vb", "fill")], 4.5),
     ("theme switch", (".theme-switch", "color"), [(".theme-switch", "background")], 4.5),
+    ("the page you are on, in the open menu of a phone (row PF-36)", (".menu-open .bar-nav a[aria-current]::first-line", "color"),
+     [(".menu-open .bar-nav a[aria-current]::first-line", "background"), (".menu-open .menu", "background")], 4.5),
+    ("the arrow of a way on (.ar, row PF-36)", (".ar", "color"), [(".ar", "background")], 4.5),
+    ("the way to all projects (.onto, row PF-36)", (".onto", "color"), [(".onto", "background")], 4.5),
+    ("its arrow (.onto .ar)", (".onto .ar", "color"), [(".onto .ar", "background")], 4.5),
     # diagrams (row C2, tools/viz.py): every text role on the box or plate it sits in
     ("diagram label in a box (.viz text on .viz .node)", (".viz text", "fill"), [(".viz .node", "fill"), GROUND], 4.5),
     ("diagram label on a connector plate (.viz .plate)", (".viz text", "fill"), [(".viz .plate", "fill")], 4.5),

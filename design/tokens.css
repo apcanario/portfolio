@@ -24,7 +24,7 @@
   --wrap: 1440px;
   --gut: max(0px, (100vw - var(--wrap)) / 2);
   --edge: calc(var(--pad) + var(--gut));
-  --bar-h: clamp(44px, 40px + .6vw, 56px);
+  --bar-h: 60px;
   --lh-label: 1.6;
   --measure: 30em;
   --t-body: clamp(17px, 15.6px + .22vw, 20px);
@@ -70,6 +70,7 @@
 @media (min-width: 768px) {
   :root {
     --pad: 32px;
+    --bar-h: 72px;
   }
 }
 @media (min-width: 1024px) {

@@ -370,7 +370,7 @@ class Provenance(unittest.TestCase):
         cls.tmp, cls.out = built()
         cls.ui = {coverage.norm(s) for s in build.UI} | {coverage.norm(w) for w in viz.UI_WORDS}
         # computed: the bar's initials, from site.toml's title
-        cls.ui.add(coverage.norm(build.initials(build.load_toml(ROOT / "site.toml").get("title", ""))))
+        cls.ui.add(coverage.norm(build.load_toml(ROOT / "site.toml").get("title", "")))
 
     @classmethod
     def tearDownClass(cls):
@@ -546,10 +546,12 @@ LAPTOP = (1280, 800)    # the laptop screen
 # 150 px, so the pilot is 118 or 119 px taller there. The wide sizes did not change.
 # Row PV-8 raised the three at 412 by 44 px (1887, 1882, 1888 before): that is the height of the foot of the site, which stands
 # under each page now. The brief itself has the room it had. The wide sizes hold the foot within the old budgets.
+# Row PF-36: a budget is the brief under the bar, for the menu is 60 and 72 px high now. Each number is that of before less the height
+# of the bar of before (44, 47 and 48 px), so the brief has the room it had and no more. A ceiling is still the whole page, the bar too.
 BUDGETS = {
-    "web fonts":       {412: 1931, 1024: 1486, 1280: 1570},
-    "system fallback": {412: 1926, 1024: 1464, 1280: 1567},
-    "Liberation Sans": {412: 1932, 1024: 1469, 1280: 1572},
+    "web fonts":       {412: 1887, 1024: 1439, 1280: 1522},
+    "system fallback": {412: 1882, 1024: 1417, 1280: 1519},
+    "Liberation Sans": {412: 1888, 1024: 1422, 1280: 1524},
 }
 CEILINGS = {412: 2600, 1024: 1900, 1280: 1600}
 # The faces a brief is measured in: the web fonts; the system's fallback for them (every .woff2 request fails, so
@@ -565,7 +567,7 @@ FACES = {
 
 @unittest.skipUnless(sync_playwright and CHROME, "needs Playwright and Chrome")
 class Browser(unittest.TestCase):
-    """Rows R3, R4 and R7: the pilot's brief, the whole page from the top of the bar to the end of the pager, is within its
+    """Rows R3, R4 and R7: the pilot's brief, from under the bar to the end of the page, is within its
     budget (BUDGETS: per face, at 412, 1024 and 1280 px) in both themes and in fallback faces too, and no budget is
     past its ceiling; no case page scrolls sideways at 360, 412, 768 or 1280 px."""
 
@@ -591,7 +593,7 @@ class Browser(unittest.TestCase):
         cls.tmp.cleanup()
 
     def height(self, width, height, scheme, face="web fonts"):
-        """The pilot's brief's page height at one screen size in one of FACES, fonts and images loaded."""
+        """(the whole page, the page without its bar): the heights of the pilot's brief at one screen size in one of FACES, fonts and images loaded."""
         block, css = FACES[face]
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME)
@@ -605,14 +607,15 @@ class Browser(unittest.TestCase):
                     page.add_style_tag(content=css)
                 page.evaluate("""async () => { await document.fonts.ready; for (const i of document.images) i.loading = 'eager';
                                  await Promise.all([...document.images].map(i => i.decode().catch(() => null))); }""")
-                return page.evaluate("document.documentElement.scrollHeight")
+                return page.evaluate("(h => [h, h - document.querySelector('.bar').offsetHeight])(document.documentElement.scrollHeight)")
             finally:
                 b.close()
 
     def within(self, size, faces):
         for face in faces:
             for scheme in ("light", "dark") if face == "web fonts" else ("light",):   # the scheme changes no metric
-                h, budget = self.height(*size, scheme, face), BUDGETS[face][size[0]]
+                (whole, h), budget = self.height(*size, scheme, face), BUDGETS[face][size[0]]
+                self.assertLessEqual(whole, CEILINGS[size[0]], f"{scheme}, {face}: the whole page at {size[0]} px")
                 self.assertLessEqual(h, budget, f"{scheme}, {face}: the brief is {h} px at {size[0]} px, over its "
                                                 f"budget of {budget}")
 

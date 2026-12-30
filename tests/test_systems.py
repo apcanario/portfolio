@@ -61,9 +61,9 @@ class Pages(unittest.TestCase):
         index = (self.out / "systems" / "index.html").read_text(encoding="utf-8")
         self.assertEqual(sorted(re.findall(r'<h3><a href="([\w-]+)/">', index)), self.ids)
 
-    def test_a_system_page_has_no_script_and_two_stylesheets(self):
+    def test_a_system_page_has_no_script_but_the_menu_and_two_stylesheets(self):
         for pid, text in self.pages().items():
-            self.assertNotIn("<script", text, pid)
+            self.assertEqual(re.findall(r"<script.{0,12}", text), ["<script>/* menu */("], pid)   # row PF-36
             self.assertNotRegex(text, r"\sstyle=|<style\b", pid)
             self.assertEqual(re.findall(r'rel="stylesheet" href="([^"]+)"', text), ["../../theme.css", "../systems.css"], pid)
 
@@ -95,7 +95,7 @@ class Pages(unittest.TestCase):
     def test_the_ways_in(self):
         linking = [str(p.relative_to(self.out)) for p in self.out.rglob("*.html")
                    if not {"systems", "blog", "work"} & set(p.relative_to(self.out).parts) and "systems/" in p.read_text(encoding="utf-8")]
-        self.assertEqual(sorted(linking), ["about/index.html", "index.html", "method/index.html", "process/index.html", "stack/index.html"])   # the text of a post and the links of a case may lead anywhere (row PF-ARMORY: armory); row 113: /method/ ends on the way to Systems; row STACK: /stack/ too; row HUB: /process/ and the band of the home
+        self.assertEqual(sorted(linking), ["index.html", "method/index.html", "process/index.html", "stack/index.html"])   # the text of a post and the links of a case may lead anywhere (row PF-ARMORY: armory); row 113: /method/ ends on the way to Systems; row STACK: /stack/ too; row HUB: /process/ and the band of the home; row PF-36: /about/ has no list of ways any more
 
     def test_the_built_site_passes_the_denylist(self):
         self.assertEqual(check.check_site(self.out).errors(), [])

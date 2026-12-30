@@ -77,7 +77,7 @@ class Keys(unittest.TestCase):
         for said in (h["small"], h["main"], h["opening"], *(n["label"] for n in h["numbers"])):
             self.assertIn(coverage.norm(build.esc(said)), text)
         self.assertNotIn("systems-band", page)   # row HUB: the Process band is in its place
-        band = re.search(r'<section class="band hub bare".*?</section>', page, re.S).group(0)
+        band = re.search(r'<section class="band hub".*?</section>', page, re.S).group(0)
         self.assertEqual(re.findall(r'href="([^"]+)"', band), ["method/", "stack/", "systems/"])
         self.assertNotRegex(re.sub(r"<[^>]+>|&#x27;", " ", band), r"\d")
         self.assertNotRegex(page, r"\d\d / \d\d")
@@ -219,8 +219,8 @@ class Keys(unittest.TestCase):
         self.assertNotRegex((ROOT / "design" / "lead.css").read_text(encoding="utf-8"), r"(?m)[{;]\s*--[\w-]+\s*:", "no token here")
 
 
-class Chapters(unittest.TestCase):
-    """Row HOME-HUB: the repo's own home, a number and the thing it leads to in each chapter, and /work/, all projects."""
+class Story(unittest.TestCase):
+    """Row PF-36: the repo's own home, which tells one story, and /work/, the large projects and a square for each other one."""
 
     def setUp(self):
         self.site = build.load_toml(ROOT / "site.toml")
@@ -229,116 +229,88 @@ class Chapters(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
 
-    def home(self, chapters=None):
-        site = {**self.site, "home": {**self.site["home"], **({"chapters": chapters} if chapters is not None else {})}}
-        return build.home(site, self.projects, None)
+    def home(self, **keys):
+        return build.home({**self.site, "home": {**self.site["home"], **keys}}, self.projects, None)
 
-    def work(self, groups=None):
-        return build.work_page({**self.site, **({"work": {"group": groups}} if groups is not None else {})}, self.projects, None)
+    def work(self, **conf):
+        return build.work_page({**self.site, "work": {**self.site["work"], **conf}}, self.projects)
 
     def test_the_home_of_the_repo(self):
         page, h = self.home(), self.site["home"]
-        self.assertEqual((h["layout"], self.site["nav"]), ("chapters", ["process", "work", "blog", "about", "cv"]))
-        text = coverage.norm(re.sub(r"<[^>]+>", " ", page).replace("\u00a0", " "))
-        for said in (h["small"], h["main"], h["opening"], *(c["label"] for c in h["chapters"] if "label" in c)):
-            self.assertIn(coverage.norm(build.esc(said)), text)
+        self.assertEqual((h["layout"], self.site["nav"]), ("story", ["process", "work", "blog", "about", "cv"]))
+        text = coverage.norm(re.sub(r"<[^>]+>", " ", page[page.index("<main>"):]).replace("\u00a0", " "))
+        said = [h["small"], h["main"], h["opening"], h["process_text"], *(w["says"] for w in self.site["process"]["way"]), h["brain_link"],
+                self.site["thesis"], h["why_text"], *(x["line"] for x in self.site["work"]["large"]), h["all_text"]]
+        at = [text.index(coverage.norm(build.esc(x))) for x in said]
+        self.assertEqual(at, sorted(at), "each text once, in the order of the story")
         self.assertNotIn("<img", page)
-        self.assertEqual((page.count("<h1"), page.count("<h2")), (1, len(h["chapters"]) + 1), "one for each chapter, and About")
-
-    def test_the_chapters_keep_the_order_of_the_table(self):
-        ids = {"process": "process", "work": "projects"}
-        for rows in (self.site["home"]["chapters"], self.site["home"]["chapters"][::-1]):
-            want = [ids.get(c["to"], f'p-{c["to"]}') for c in rows]
-            self.assertEqual(re.findall(r'<section class="band chap" id="([\w-]+)"', self.home(rows)), want)
-
-    def test_a_chapter_does_not_say_its_number_twice(self):
-        page = self.home([{"from": "academy / stats[0]", "to": "academy"}])
-        band = re.search(r'<section class="band chap" id="p-academy">.*?</section>', page, re.S).group(0)
-        self.assertEqual(band.count('class="stat-label"'), 1)
-        self.assertIn('class="line"', band)
+        self.assertEqual(re.findall(r"<h([12])", page), ["1", "2", "2"])
+        hero = re.search(r'<section class="band hero lead-hero">.*?</section>', page, re.S).group(0)   # Pedro, 30 Dec 2026: the title alone
+        for word in (self.site["title"], "Infios"):
+            self.assertNotIn(word, hero)
+        self.assertNotIn("Infios", re.search(r"<main>.*?</main>", page, re.S).group(0))
+        self.assertIn('<a class="onto" href="work/">', page)
 
     def test_every_address_of_the_home_before_lands(self):
-        """The ids of the bands and tiles of layout "lead" are all on the new home, each once."""
+        """The ids of the bands and tiles of layout "lead", and those of the chapters (row HOME-HUB), are all on the new home, each once."""
         lead = {**self.site, "home": {**self.site["home"], "layout": "lead"}}
         before = set(re.findall(r'<(?:section|li|div)[^>]* id="([\w-]+)"', build.home(lead, self.projects, None)))
-        ids = re.findall(r' id="([\w-]+)"', self.home())
+        before |= {"process", "method", "stack", "systems", "projects", "opening", "about", "reference", *(f'p-{p["id"]}' for p in self.projects)}
+        ids = re.findall(r' id="([\w-]+)"', re.sub(r"<svg.*?</svg>", "", self.home(), flags=re.S))
         self.assertGreater(len(before), 10)
         self.assertEqual(before - set(ids), set())
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_a_wrong_chapter_stops_the_build_and_a_lost_number_does_not(self):
-        for bad in ([], [{"value": "1", "label": "a", "to": "nowhere"}], [{"value": "1", "to": "work"}], [{"value": "1", "label": "a", "to": "work", "note": "x"}]):
-            with self.assertRaises(SystemExit):
-                self.home(bad)
-        with contextlib.redirect_stderr(io.StringIO()) as said:
-            page = self.home([{"from": "academy / stats[9]", "to": "academy"}])
-        self.assertIn('id="p-academy"', page)
-        self.assertIn("left out", said.getvalue())
+    def test_every_address_of_work_before_lands(self):
+        ids = re.findall(r' id="([\w-]+)"', re.sub(r"<svg.*?</svg>", "", self.work(), flags=re.S))
+        self.assertLessEqual({"hikiteos", "suite", "system", "more-work", "live-fnt", "live-vdo", *(f'p-{p["id"]}' for p in self.projects)}, set(ids))
+        self.assertEqual(len(ids), len(set(ids)))
 
-    def test_a_project_that_is_left_out_does_not_stop_the_home(self):
+    def test_a_text_that_is_missing_stops_the_build(self):
+        for key in ("small", "main", "opening", *build.STORY):
+            with self.assertRaisesRegex(SystemExit, key):
+                self.home(**{key: ""})
+
+    def test_a_project_that_is_left_out_does_not_stop_the_site(self):
         """tools/gate.py takes a folder that fails its check out of the site; the others still publish."""
-        self.projects = [p for p in self.projects if p["id"] != "academy"]
-        with contextlib.redirect_stderr(io.StringIO()) as said:
-            page = self.home()
-        self.assertNotIn('id="p-academy"', page)
-        self.assertIn('id="p-brain"', page)
-        self.assertIn("academy is not on the site", said.getvalue())
-        self.assertNotIn('id="p-academy"', self.work())
+        everyone = self.projects
+        for gone in ("armory", "academy", "brain"):
+            self.projects = [p for p in everyone if p["id"] != gone]
+            with contextlib.redirect_stderr(io.StringIO()) as said:
+                pages = self.home(), self.work()
+            self.assertIn(f"{gone} is not on the site", said.getvalue())
+            for page in pages:
+                self.assertNotIn(f'work/{gone}/', page)
+                self.assertIn("work/hikite/", page)
 
-    def test_work_has_every_project_once(self):
-        page = self.work()
-        ids = re.findall(r'<(?:li class="project[^"]*"|div class="child") id="p-([\w-]+)">', page)
-        self.assertEqual(sorted(ids), sorted(p["id"] for p in self.projects))
-        for t in self.site["suite"]["text"]:
-            self.assertIn(build.inline(t), page)
+    def test_work_has_every_project_once_in_the_order_of_the_table(self):
+        page, conf = self.work(), self.site["work"]
+        want = [*(f'p-{x["id"]}' for x in conf["large"]), *(f'p-{x["id"]}' if "id" in x else f'live-{x["name"]}' for x in conf["tile"])]
+        self.assertEqual(re.findall(r'<article id="([\w-]+)">', page), want)
+        self.assertEqual({p["id"] for p in self.projects} - {i.removeprefix("p-") for i in want}, set())
+        for x in (*conf["large"], *conf["tile"]):
+            self.assertIn(build.inline(x["line"]), page)
         self.assertNotRegex(page, r'href="(?:work|method)/')
 
-    def test_hikite_is_first_then_the_suite_then_the_six_apps(self):
-        """Row PF-34, 30 Dec 2026: hikiteOS is the hero of /work/, the suite its first chapter with its own text, and the apps fall under both."""
-        page = self.work()
-        bands = re.findall(r'<section class="band group[^"]*" id="([\w-]+)">(.*?)</section>', page, re.S)
-        self.assertEqual([b for b, _ in bands], ["hikiteos", "system", "more-work"])
-        tiles = {b: re.findall(r'<(?:li class="project[^"]*"|div class="child") id="(?:p|live)-([\w-]+)">', html) for b, html in bands}
-        self.assertEqual(tiles, {"hikiteos": ["hikite", "suite", "fnt", "rstr", "vdo", "rdr", "groovebox", "esc"],
-                                 "system": ["brain", "rcl", "pipeline", "armory"], "more-work": ["academy", "wado-ryu", "ram", "rlx"]})
-        hero = dict(bands)["hikiteos"]
-        places = [hero.index(s) for s in ('id="p-hikite"', 'id="suite"', 'id="p-suite"', build.inline(self.site["suite"]["text"][0]), 'class="projects small under"', 'id="live-fnt"')]
-        self.assertEqual(places, sorted(places), "hikiteOS, the suite, its text, then the apps")
-        for part in [*re.findall(r"<li .*?</li>", hero, re.S), re.search(r'<div class="child".*?</div>', hero, re.S).group(0)]:
-            shot = re.search(r'<img src="\.\./work/([\w-]+)/(shots/[^"]+)"', part)
-            self.assertTrue(shot and (ROOT / "content" / shot[1] / shot[2]).is_file(), part[:80])
-        names = re.match(r"(.+?) are one creative suite\.", self.site["suite"]["text"][0])[1]
-        shown = [x.lower() for x in re.findall(r"<h3>([^<]+)</h3>", hero) if x != "hikiteOS"]   # its own name stands in a span (build.as_written)
-        self.assertEqual(re.split(r", | and ", names), shown)
-
-    def test_one_of_hikite_and_the_suite_is_left_out(self):
-        """tools/gate.py can leave a folder out: the other then has the first place, and the text of [suite] and its address stay."""
-        everyone = self.projects
-        for gone, left in (("hikite", "suite"), ("suite", "hikite")):
-            self.projects = [p for p in everyone if p["id"] != gone]
-            page = self.work()
-            hero = page[:page.index('id="system"')]
-            self.assertNotIn(f'id="p-{gone}"', page)
-            self.assertRegex(hero, rf'<li class="project[^"]*" id="p-{left}">')
-            self.assertNotIn('class="child"', hero)
-            self.assertIn('id="suite"', hero)
-            self.assertIn(build.inline(self.site["suite"]["text"][0]), hero)
-        self.projects = everyone
+    def test_a_square_leads_to_the_case_or_to_the_live_app(self):
+        """An app with no case leads to the app itself. A case that has a live app links it on its own page."""
+        page, by_id = self.work(), {p["id"]: p for p in self.projects}
+        for x in self.site["work"]["tile"]:
+            tile = re.search(rf'<article id="{"p" if "id" in x else "live"}-{x.get("id") or x["name"]}">.*?</article>', page, re.S).group(0)
+            self.assertEqual(re.findall(r'href="([^"]+)"', tile), [f'../{by_id[x["id"]]["href"]}' if "id" in x else x["live"]])
+        for p in self.projects:
+            live = p["case"].get("links", {}).get("live")
+            if live:
+                self.assertIn(f'<li class="live"><a href="{live}">', build.case_links(p, "../../"), p["id"])
 
     def test_each_app_names_both_homes(self):
-        """Row PF-34: the app's own address and its address in hikiteOS, on its tile and on both pages of its case; the suite leads to the case."""
+        """Row PF-34: the app's own address and its address in hikiteOS, on both pages of its case; the suite leads to the case."""
         conf, by_id = self.site["inside"], {p["id"]: p for p in self.projects}
         name = build.name_of(by_id[conf["case"]])
-        own = {x["name"]: x["live"] for g in self.site["work"]["group"] for x in g.get("live", [])}
-        self.assertEqual(sorted(conf["homes"]), sorted(self.site["work"]["group"][0]["projects"][2:]))
         with mock.patch.object(build, "INSIDE", build.inside_of(self.site, self.projects)):
-            page = self.work()
             for pid, second in conf["homes"].items():
-                first = own.get(pid) or by_id[pid]["case"]["links"]["live"]
-                tile = re.search(rf'<li class="[^"]*" id="(?:p|live)-{pid}">.*?</li>', page, re.S).group(0)
-                self.assertEqual(re.findall(r'<a class="live[^"]*" href="([^"]+)">([^<]+)</a>', tile.replace('<span class="as-is">hikiteOS</span>', "hikiteOS")), [(first, "Live"), (second, name)], pid)
-                if pid in by_id:
-                    self.assertTrue(build.case_links(by_id[pid], "../../").startswith(f'<li class="live"><a href="{first}">Live</a></li><li><a href="{second}">{name}</a></li>'), pid)
+                first = by_id[pid]["case"]["links"]["live"]
+                self.assertTrue(build.case_links(by_id[pid], "../../").startswith(f'<li class="live"><a href="{first}">Live</a></li><li><a href="{second}">{name}</a></li>'), pid)
             for root in ("../../", "../../../"):
                 self.assertIn(f'<li><a href="{root}work/{conf["case"]}/">{name}</a></li>', build.case_links(by_id["suite"], root))
             self.assertNotIn(name, build.case_links(by_id["ram"], "../../"))
@@ -348,53 +320,19 @@ class Chapters(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 build.inside_of({"inside": bad}, self.projects)
 
-    def test_rcl_is_inside_the_second_brain(self):
-        """Pedro, 26 Dec 2026: "It's the second brain's child". Its picture, its name and one link, to its case; private, so no Live."""
-        page = self.work()
-        tile = re.search(r'<li class="[^"]*has-child[^"]*" id="p-brain">.*?</li>', page, re.S).group(0)
-        child = tile[tile.index('<div class="child" id="p-rcl"'):]
-        self.assertEqual(re.findall(r'href="([^"]+)"', tile), ["../work/brain/", "../work/rcl/"])
-        self.assertIn('src="../work/rcl/shots/', child)
-        self.assertNotIn(">Live<", tile)
-        self.assertEqual(page[page.index('id="system"'):].count('class="child"'), 1)   # the suite is the child of hikiteOS, above (row PF-34)
-        everyone = self.projects
-        for gone, left in (("brain", "rcl"), ("rcl", "brain")):   # a folder is left out: the other has a plain tile
-            self.projects = [p for p in everyone if p["id"] != gone]
-            page = self.work()
-            self.assertNotIn(f'id="p-{gone}"', page)
-            self.assertRegex(page, rf'<li class="project[^"]*" id="p-{left}">')
-            self.assertNotIn("has-child", page)
-        self.projects = everyone
-        for bad in ({"projects": ["rlx"], "child": "ram"}, {"projects": ["rlx", "ram"], "child": "rlx"}):
+    def test_a_project_no_table_names_comes_last(self):
+        tiles = [x for x in self.site["work"]["tile"] if x.get("id") != "rlx"]
+        page = self.work(tile=tiles)
+        self.assertEqual(re.findall(r'<article id="([\w-]+)">', page)[-1], "p-rlx")
+        p = next(p for p in self.projects if p["id"] == "rlx")
+        self.assertIn(build.inline(build.sentences(p["case"]["line"])[0]), page)
+
+    def test_a_wrong_table_stops_the_build(self):
+        a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]
+        for bad in ({"tile": []}, {"lede": ""}, {"group": []}, {"tile": [a, a]}, {"tile": [{**a, "colour": "red"}]}, {"tile": [{**a, "note": "x"}]},
+                    {"tile": [{**a, "id": b["id"]}]}, {"large": [{"id": b["id"]}]}, {"large": [{**b, "id": "rlx"}]}):
             with self.assertRaises(SystemExit):
-                self.work([{"title": "A", **bad}, {"title": "B"}])
-
-    def test_the_way_to_work_counts_the_case_studies(self):
-        def said():
-            band = re.search(r'id="projects">.*?</section>', self.home(), re.S).group(0)
-            return coverage.norm(re.sub(r"<[^>]+>", " ", re.search(r"<h2.*?</h2>", band).group(0)))
-        cases = [d for d in (ROOT / "content").iterdir() if (d / "case.toml").is_file()]
-        self.assertEqual(said(), f"{len(cases)} project case studies")
-        self.projects[-1]["page"] = False   # no case study yet: not counted
-        self.assertEqual(said(), f"{len(cases) - 1} project case studies")
-        for bad in ({"count": "apps", "label": "a", "to": "work"}, {"count": "cases", "value": "3", "label": "a", "to": "work"}, {"count": "cases", "to": "work"}):
-            with self.assertRaises(SystemExit):
-                self.home([bad])
-
-    def test_a_lost_picture_does_not_stop_the_page(self):
-        x = {"name": "vdo", "shot": "suite/gone.jpg"}
-        with contextlib.redirect_stderr(io.StringIO()) as said:
-            self.assertEqual(build.live_shot(x, {p["id"]: p for p in self.projects}, "../"), "")
-        self.assertIn("suite/gone.jpg", said.getvalue())
-
-    def test_a_project_no_group_names_is_in_the_last_group(self):
-        page = self.work([{"title": "One", "projects": ["rlx"]}, {"title": "Two"}])
-        self.assertEqual(re.findall(r'id="p-([\w-]+)"', page[page.index('id="two"'):]), [p["id"] for p in self.projects if p["id"] != "rlx"])
-
-    def test_a_wrong_group_stops_the_build(self):
-        for bad in ([], [{"projects": ["rlx"]}], [{"title": "A", "projects": ["rlx"]}, {"title": "B", "projects": ["rlx"]}], [{"title": "A", "colour": "red"}]):
-            with self.assertRaises(SystemExit):
-                self.work(bad)
+                self.work(**bad)
 
 
 class Built(unittest.TestCase):
@@ -411,7 +349,7 @@ class Built(unittest.TestCase):
 
     def test_every_text_node_is_accounted_for(self):
         ui = {coverage.norm(s) for s in build.UI} | {coverage.norm(w) for w in viz.UI_WORDS}
-        ui.add(coverage.norm(build.initials(build.load_toml(self.root / "site.toml")["title"])))
+        ui.add(coverage.norm(build.load_toml(self.root / "site.toml")["title"]))
         text = corpus(self.root, [d.name for d in (self.root / "content").iterdir() if d.is_dir()])
         for path in ("",):
             p = Texts()

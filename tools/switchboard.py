@@ -274,18 +274,18 @@ def held(text, path, sheets, scripts, inline=0):
 
 
 def framed(page_html, path, root, sheets, inside, scripts, mode, head=""):
-    """This site's frame, without its two inline scripts and its theme button: the board has the one switch of the mode.
+    """This site's frame with its menu, without the two inline scripts of the theme and its button: the board has the one switch of the mode.
     `mode`: that of the tiles, so that the frame agrees with them. On the page of one look the tiles are still, so it always has one; on /systems/ with none the device decides."""
     text = re.sub(r"<script\b.*?</script>\n?", "", page_html, count=1, flags=re.S)
     cut = text.rindex("<script>")
     text = text[:cut] + re.sub(r"<script>.*?</script>\n?", "", text[cut:], flags=re.S)
-    text = re.sub(r'<button class="theme-switch"[^>]*>[^<]*</button>\n?', "", text)
+    text = re.sub(r'<button class="theme-switch".*?</button>', "", text)
     if mode:
         text = text.replace('<html lang="en">', f'<html lang="en" data-theme="{mode}">', 1)
     more = "".join(f'<link rel="stylesheet" href="{s}">\n' for s in sheets)
     text = text.replace(f'href="{root}theme.css">\n', f'href="{root}theme.css">\n{more}<meta name="theme-color" content="">\n{head}', 1)
     text = text.replace("</body>", "".join(f'<script src="{s}" defer></script>\n' for s in scripts) + "</body>", 1)
-    return held(text, path, [f"{root}theme.css", *sheets, *inside], scripts, 1 if head else 0)
+    return held(text, path, [f"{root}theme.css", *sheets, *inside], scripts, 2 if head else 1)   # the menu (row PF-36), and what the head of the board reads
 
 
 HEAD = ("<script>(function(d,m){var q=new URLSearchParams(location.search),n=q.get('theme'),k=q.get('mode');if(!(n in m))n=Object.keys(m)[0];"

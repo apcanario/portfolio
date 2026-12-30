@@ -4,7 +4,7 @@ thesis = "I build the tools I can't find."
 # The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
 stance = "Built for me. Shared with the world for free, except the one that holds my life."   # Pedro, 27 Nov 2026: "Built for me. Shared with the world for free." (true of all five then). 12 Dec 2026: brain is private, so the clause was added in the Personal Assistant chat on his word ("Just do it"); his to reword
 order = ["suite", "rcl", "groovebox", "academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
-featured = ["brain", "pipeline", "hikite", "armory"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026); the suite in the place of groovebox is his too (25 Dec 2026: "I would remove Groove and eventually replace it with the Creative Suite"). hikiteOS in the place of the suite since 30 Dec 2026 (row PF-34). The home's heroes are [home].chapters
+featured = ["brain", "pipeline", "hikite", "armory"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026); the suite in the place of groovebox is his too (25 Dec 2026: "I would remove Groove and eventually replace it with the Creative Suite"). hikiteOS in the place of the suite since 30 Dec 2026 (row PF-34). The home shows [[work.large]]
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
 nav = ["process", "work", "blog", "about", "cv"]   # the bar's links, in order, of: work, process, method, systems, blog (content/blog/), about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
 hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
@@ -13,29 +13,24 @@ hero_who = true   # row S2: the name and the about headline over the thesis, so 
 # line, the opening beside the numbers, the `featured` projects as large tiles, Process, one reference, the thesis over
 # the terrain, the other projects as small tiles in `order`, Suite, and About. The stance is not on the new home.
 [home]
-layout = "chapters"   # "lead": the home of 23 December 2026; "today": the one before it. Row HOME-HUB, 25 Dec 2026: chapters use
-                      # small, main, opening and chapters; the keys below them are for the other two
-small = "Senior Director of Product Management, User Experience Design, at Infios"   # the small line over the headline; empty: [about].headline
+layout = "story"      # "lead": the home of 23 December 2026; "today": the one before it. Row PF-36, 30 Dec 2026: the story uses small, main, opening
+                      # and the four texts under it, the `thesis`, [process] and [[work.large]]; the other keys are for the other two
+small = "Senior Director of Product Management, User Experience Design"   # the small line over the headline: his title alone, no name and no employer beside it (row PF-36)
 main = "I'm a product strategist who executes, from idea to release."   # the main line, at most 10 words, one word marked with *stars* or the last in orange; empty: the thesis is the headline
 # the opening passage, at most 90 words; empty: no passage
 opening = "I've created strategies, launched products and managed teams. I don't execute every part of the process, but I've been through it enough times to know how to command AI on my behalf. My career started in UX, the middle of that process, and I've spent it as the bridge between product management and product development. I still build in my free time, but not for the sake of it. Each project starts with a strategy and solves a problem, even a small, personal one. That keeps me sharp."
-# The chapters of the home, in order: a number (`from` a case, or a `value` and a `label`) and the thing it leads `to`: a
-# project's id, "process" or "work". A picture is on no chapter. Change the order here and nowhere else.
-chapters = [
-  {value = "1", label = "second brain coordinates my memory, all my projects and their processes", to = "brain"},
-  {value = "1", label = "process that all of those projects share", to = "process"},
-  {from = "hikite / stats[1]", to = "hikite"},
-  {from = "armory / stats[0]", to = "armory"},
-  {from = "academy / stats[0]", to = "academy"},
-  {count = "cases", label = "project case studies", to = "work"},   # the number is counted at the build: the projects with a case
-]
+# The texts of the story, Pedro's yes to each on 30 December 2026 (row PF-36). The head over `why_text` is the `thesis`.
+process_text = "All of my projects share one process. I plan out the scope of the work, a team of agents sets out to do it, and until I give the green light, it doesn't get deployed."
+brain_link = "Learn more about this process in my second brain project"
+why_text = "I'm building tools because I love tech, because I love tinkering. At the end of the day, I'm making apps for myself. It's all about the process of learning and making things that make my life easier. If other people find that useful too, that's awesome. That's why I'm giving it all away for free. Most of it has the GitHub repositories public for people to fork."
+all_text = "See all my projects"
 # `numbers`, for layout "lead": two or three: {from = "academy / stats[0]"} (a case's number under the case's own label) or {value = "12", label = "..."}; a label has at most 12 words
 numbers = [
   {value = "1", label = "second brain coordinates my memory, all my projects and their processes"},
   {value = "1", label = "process that all of those projects share"},
   {count = "cases", label = "project case studies"},
 ]
-pictures = {brain = "map.jpg", hikite = "home.jpg", suite = "apps.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot. The suite's group on /work/ reads it too
+pictures = {brain = "map.jpg", hikite = "home.jpg", suite = "apps.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot. 
 process = true     # true: the Process band, the way to Method, Stack and Systems (row HUB)
 systems = false    # true: the Systems band, the way to /systems/, where the Process band is off
 pace = false       # true: the Pace band
@@ -51,45 +46,107 @@ method = false     # true: the Method tiles
 "/process/" = {description = "I have a lot of ideas, and not all of them are good. The more of them I test, the faster I get to the good ones."}
 "/work/groovebox/deep/" = {description = "A phone groovebox for deep house, techno, drum and bass and their neighbours, with every sound synthesized in the browser."}
 
-# /work/ (row HOME-HUB, 25 Dec 2026): the home of all projects, in groups. A project that no group names is in the last one.
-# The group with `suite = true` is the hero (row PF-WORK, 26 Dec 2026, on Pedro's word): it shows its first project large, then the
-# suite as its first chapter with the text of [suite] (`child`, row PF-34, 30 Dec 2026), then the others in one frame, each with its
-# picture. The other two titles are placeholders.
-# `live` of a group: things that are live and have no case, each a tile that leads to its address, at the place where
-# `projects` has its name; `shot`, a picture of the case that shows it: "<id>/<file>".
-[[work.group]]
-title = "hikiteOS"   # read aloud only: the large tile shows the name
-suite = true
-child = "suite"
-projects = ["hikite", "suite", "fnt", "rstr", "vdo", "rdr", "groovebox", "esc"]
-live = [
-  {name = "fnt", kind = "Typeface", line = "A full Latin typeface, everything as sliders, no predefined choices.", live = "https://apcanario.github.io/fnt/", shot = "suite/font.jpg"},   # a draft: the line is a sentence of the first post
-  {name = "vdo", kind = "Video", line = "Moving pictures made of flat shapes, light and ink, and they move to a beat.", live = "https://apcanario.github.io/vdo/", shot = "suite/film.jpg"},
-]
+# /work/ (row PF-36, 30 Dec 2026): `lede` under its name, then the large projects, which the home shows too, then a square for each other
+# one, in this order. The words and the colours are Pedro's yes to the drawing of that day. A project that stands in no table comes last, with
+# the first sentence of its case. A tile with a `name` and an address `live` is a thing that has no case: it leads to the app itself.
+# The pictures are drawn by tools/pictures.py.
+[work]
+lede = "All of my projects are in this page. They're things that make sense for me, and all of them are solving problems, even if it's very small and personal problems."
 
-[[work.group]]
-title = "System"
-projects = ["brain", "rcl", "pipeline", "armory"]
-child = "rcl"   # a project that stands inside the tile of the one before it (Pedro, 26 Dec 2026: "It's the second brain's child")
+[[work.large]]
+id = "armory"
+line = "My design system, a free resource that shares how a button works and leaves the look to the app. I can give the same app to different people and they can create their themes and off they go, with their apps all working in the same way and the front end looking completely different."
 
-[[work.group]]
-title = "More work"
-projects = ["academy", "wado-ryu", "ram", "rlx"]
+[[work.large]]
+id = "hikite"
+line = "An always evolving system of interconnected tools. You can come for the easy converter, stay because you can edit right away, and create right there without having to know design or video or music. You open the website and it does it all locally, without ever going into the cloud, and you don't even open an account."
+
+[[work.tile]]
+id = "brain"
+colour = "#4f74d2"
+line = "Coordinates my memory and all of my projects and processes."
+
+[[work.tile]]
+id = "pipeline"
+colour = "#3c9f85"
+line = "One process manages all of my projects, from idea to release."
+
+[[work.tile]]
+id = "rcl"
+colour = "#8472cf"
+line = "The visible side of my second brain: a globe of everything I've filed, that I can search and ask questions."
+
+[[work.tile]]
+id = "groovebox"
+colour = "#e08142"
+line = "A phone groovebox for deep house, techno, drum and bass and their neighbours."
+
+[[work.tile]]
+id = "rstr"
+colour = "#f9613a"
+line = "Posters inside design rules: pick a mood or a style, shuffle, type, export."
+
+[[work.tile]]
+id = "esc"
+colour = "#3fa9a5"
+line = "A handpan that plays itself over rain, birds and waves, with a pad to play and guided breathing."
+
+[[work.tile]]
+name = "vdo"
+live = "https://apcanario.github.io/vdo/"
+colour = "#4d9ad6"
+line = "Moving pictures made of flat shapes, light and ink, and they move to a beat."
+
+[[work.tile]]
+id = "rdr"
+colour = "#f5787a"
+line = "Rings that play themselves: slow, blooming melodies over chords that glide into each other."
+
+[[work.tile]]
+name = "fnt"
+live = "https://apcanario.github.io/fnt/"
+colour = "#e0aa3e"
+line = "A full Latin typeface, everything as sliders, no predefined choices."
+
+[[work.tile]]
+id = "academy"
+colour = "#d9727f"
+line = "A school with one student, built around what I want to know and what I am missing."
+
+[[work.tile]]
+id = "wado-ryu"
+colour = "#d14a62"
+line = "A bilingual training reference for the students and instructors of the Portuguese Wado-Ryū association."
+
+[[work.tile]]
+id = "ram"
+colour = "#8fab42"
+line = "A day planner for what I say yes to and what I say no to."
+
+[[work.tile]]
+id = "rlx"
+colour = "#ec84a0"
+line = "Small endless games for one thumb, in a summer-sunset pixel look."
+
+[[work.tile]]
+id = "suite"
+colour = "#b060a2"
+line = "My apps for fonts, posters, video and music inside one wrapper."
 
 # hikiteOS and what is in it (row PF-34, 30 Dec 2026). `case`: its case, whose name is the word of each link. `chapters`: the cases that
-# lead to that case. `homes`: the address of each app in hikiteOS; its page and its tile on /work/ name it beside the app's own.
+# lead to that case. `homes`: the address of each app in hikiteOS; its page names it beside the app's own.
 # An app with no page of its own there yet has the address of create, the page there that leads to it.
 [inside]
 case = "hikite"
 chapters = ["suite"]
-homes = {esc = "https://hikite.org/escape/", fnt = "https://hikite.org/create.html", rstr = "https://hikite.org/create.html", vdo = "https://hikite.org/create.html", rdr = "https://hikite.org/create.html", groovebox = "https://hikite.org/create.html"}
+homes = {esc = "https://hikite.org/escape/", rstr = "https://hikite.org/create.html", rdr = "https://hikite.org/create.html", groovebox = "https://hikite.org/create.html"}
 
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
-headline = "Strategist who takes products from idea to release."   # Pedro's, word for word (row PF9b, 24 Dec 2026); the same line is in cv.toml
-# Pedro's, approved word for word on 23 Dec 2026 (row PF9); a blank line starts a new paragraph. Before: git history.
+headline = "Senior Director of Product Management, *User Experience Design*"   # his title is the headline of the page (Pedro, 30 Dec 2026, row PF-36); cv.toml keeps the line of before
+# Pedro's, approved word for word on 23 Dec 2026 (row PF9) and its first sentence on 30 Dec 2026 (row PF-36); a blank line starts a new paragraph. Before: git history.
 bio = """
-I'm Senior Director of Product Management, User Experience Design, at Infios, where I look after product management and experience design for supply chain software, so order, warehouse and transport management, and lately the AI agents going into them. I took my first job in UX to pay the bills, while I was still finishing my master's thesis in type design. I never left, because I love technology. From there I built and ran a global design team, and moved into product strategy. I've been part of many product releases at Jscrambler, Critical TechWorks and Infios.
+At Infios I look after product management and experience design for supply chain software, so order, warehouse and transport management, and lately the AI agents going into them. I took my first job in UX to pay the bills, while I was still finishing my master's thesis in type design. I never left, because I love technology. From there I built and ran a global design team, and moved into product strategy. I've been part of many product releases at Jscrambler, Critical TechWorks and Infios.
 
 That's also why I still build. I like to stay up to date with what's happening, and I believe a leader needs to know how to execute, and has to love at least part of it, to be able to relate to teams, partners and clients."""
 location = "Porto, Portugal"
@@ -100,45 +157,13 @@ name_employer = true    # H3: whether the about page names the employer. True si
 link_repos = true       # the five source repos are public
 
 
-# Outside work, a band of /about/ (row S3, 13 Dec 2026; Pedro: "paint me outside of the work
-# ... a curious person. The sports (all of them), the coaching, cinema, avid tolkien fan, car enthusiast,
-# tech geek, mythology lover"). Each row is a `title` and a `text` in the first person, from what he has said about
-# himself (the vault and the assistant's memory); nothing about health. `outside_lead` is the band's first line.
-[[outside]]
-title = "Karate"
-text = "I started Wado-Ryū when I was six and stopped at eighteen. I went back in 2025, got my black belt in 2026 and went to the WIKF Global Cup in Athens that October. I lost all my fights and it was a great experience anyway, I call it my retirement tour. These days I train when I can and I help coach the team at SC Braga, where I'm also the team manager."
+# Outside work, a band of /about/: Pedro's text of 30 December 2026 (row PF-36); a blank line starts a new paragraph. The nine rows of before: git history.
+[outside]
+title = "Outside work"
+text = """
+Outside of my work in tech, I spend a lot of time with sports. I'm a multi-sport athlete doing triathlon, karate and other types of sports, I'm also a karate coach, and I hold a black belt in karate. 4:38 marathon, 1:54 half marathon, 2:54 Olympic triathlon, and my goal in life is to continue being healthy enough to try new sports and push myself further into new adventures.
 
-[[outside]]
-title = "Running and the sea"
-text = "I started running in 2019 and since then I've done a marathon and an Olympic triathlon. Next I want a half marathon under 1:45, in 2027. I also love the ocean, and when the sea is rough I go bodysurfing."
-
-[[outside]]
-title = "Music"
-text = "I spent ten years at the conservatory in Braga, playing flute and piano and singing in the choir. After that I had a rock band, got into producing drum and bass and wrote a solo piano soundtrack for a short film. grv and rdr come from those years."
-
-[[outside]]
-title = "Cinema"
-text = "I go to the cinema a lot, ideally when the room is empty, and I'll happily rewatch a film I like. My favourite is Garden State."
-
-[[outside]]
-title = "Tolkien"
-text = "The Lord of the Rings is my favourite book. I saw The Fellowship of the Ring at the cinema in Braga in 2001 and it's still the thing that shaped me the most. Aragorn has been my role model ever since."
-
-[[outside]]
-title = "History and mythology"
-text = "I like ancient history and mythology, and what I knew had a lot of gaps, so I'm going through it properly. I finished Greece, I'm on Rome now, and Egypt, Persia and the Norse come after. That's what I built the Academy for."
-
-[[outside]]
-title = "Cars"
-text = "I'm a car person. I drove an Alfa Romeo Stelvio and just moved to a Volvo XC60 plug-in hybrid, and I watch a lot of videos of people building cars and converting vans."
-
-[[outside]]
-title = "Computers"
-text = "I build my own PCs, the one I have now is pink and white, and I keep a small server at home for my files and films."
-
-[[outside]]
-title = "And the rest"
-text = "Then there's Magic: The Gathering, cooking and watches. I don't really drop hobbies, I just keep adding them."
+I love Lord of the Rings and anything Tolkien. I love cinema, and I love anything that has to do with food, whether it's eating it or cooking it. Anything that gathers people around a table is something that brings me true joy."""
 
 
 # References from https://www.pedrocanario.info/recommendations (read 27 Nov 2026, row M1). Name, role and link as that
@@ -147,7 +172,8 @@ text = "Then there's Magic: The Gathering, cooking and watches. I don't really d
 # `text` is the recommendation in full, verbatim: empty here, because the page could not be read whole from the build
 # chat (the host was refused by its network proxy; a summarising reader gave only names, roles, links and one short
 # quote each). Pedro pastes each text before confirming; the build stops on a confirmed reference with no text.
-# `pull` is the line the home quotes, verbatim from `text` (the build checks it is a substring); `home = true` picks it.
+# `quote` is what /about/ shows of it before a reader opens the whole, word for word, with … where it starts or ends inside a sentence, and `place` its
+# place there (row PF-36). `pull` is the line the home of layout "lead" quotes, verbatim from `text` (the build checks it is a substring); `home = true` picks it.
 # The page lists four people; the row named three. The fourth is kept here for Pedro's call.
 # Row S2 (13 Dec 2026), on Pedro's word ("real references from colleagues and former bosses you can add"): the four
 # are confirmed. `text` is each recommendation in full, word for word from Pedro's screenshots of
@@ -155,6 +181,8 @@ text = "Then there's Magic: The Gathering, cooking and watches. I don't really d
 # "Change to new company name, infios"); inside a text the name stays as its author wrote it.
 [[references]]
 name = "Gary Jarvis"
+place = 1
+quote = "…he isn’t just a theorist, he executes very well. Pedro has had a direct impact on both the quality of our products and the efficiency of our teams…"
 role = "Senior Vice President Product Management @ Infios"
 link = "https://www.linkedin.com/in/gary-jarvis-1b023119/"
 text = """I’m writing to highly recommend Pedro Canario. An extraordinary, authentic UX leader with unmatched passion for his craft. I’ve had the privilege of working alongside Pedro at Koerber for 2.5 years, and his impact has been transformative not only on the product but across the entire organization.
@@ -170,6 +198,8 @@ confirmed = true
 
 [[references]]
 name = "Nathan Guideau"
+place = 4
+quote = "…I have seen Pedro become the “full package” – he is a skilled, hands-on experience designer, a strong leader, and knowledgeable on product management and product led growth practices."
 role = "Vice President Product Management @ Infios"
 link = "https://www.linkedin.com/in/nguideau/"
 text = """I am thrilled to recommend Pedro Canario. I’ve had the pleasure of working with Pedro for the last four years. Working closely together to ensure that the fundamental building blocks of our new Platform experience not only look great but are also easy to use, portable, and accessible.
@@ -184,6 +214,8 @@ confirmed = true
 
 [[references]]
 name = "Frank D'Andrea"
+place = 2
+quote = "From the start, Pedro demonstrated remarkable leadership, growing and mentoring the team while delivering value early and consistently."
 role = "Former Product Management Director @ Infios"
 link = "https://www.linkedin.com/in/frankdandrea/"
 text = """I had the pleasure of working with Pedro Canário at Körber Supply Chain, where he was our first UX hire as we expanded our design team into Portugal. From the start, Pedro demonstrated remarkable leadership, growing and mentoring the team while delivering value early and consistently. His thoughtful approach to user experience not only enhanced our products but also established a design language that will shape the company’s future.
@@ -196,6 +228,8 @@ confirmed = true
 
 [[references]]
 name = "Filipe Lima"
+place = 3
+quote = "He is an active listener, sharp strategist, and fervent team player. I would work with him again in a heartbeat."
 role = "Product Marketing Manager @ CodeSandbox"
 link = "https://www.linkedin.com/in/filipeslima/"
 text = "I worked with Pedro at Jscrambler before and during their Series A round, scaling Product, Marketing and Design. Pedro became a source of guidance for these teams and proactively led the Marketing team in defining and growing the go-to-market strategy. He is an active listener, sharp strategist, and fervent team player. I would work with him again in a heartbeat."
@@ -203,31 +237,30 @@ home = false
 confirmed = true
 
 # /process/ (row HUB, 24 Dec 2026): the way to Method, Stack and Systems. `opening` is an entry of the case that [method]
-# names, Pedro's text word for word. `words` are the six stages of the drawing, in the order of the stages of
-# content/stack/page.toml. Each [[process.way]] is a page: its `name`, what it `says` on /process/, and the `caption` of its
-# drawing in the start page's band. Each text stands here once; what Systems says is [switchboard] `line`.
-# Pedro approved what each page says, the captions and the six words, word for word, on 24 December 2026. No build chat rewords them.
+# names, Pedro's text word for word. Each [[process.way]] is a page: its `name`, what it `says` and the `labels` of its drawing
+# (tools/process.py), a pair for each plate from the foot to the top. The three squares stand on /process/ and on the home, with
+# the same words, his yes of 30 December 2026 (row PF-36). The five names of Method are the first five stages of content/stack/page.toml.
 # Delete the table and the site has no /process/ (then name the pages in `nav` and give [method] its `opening` back).
 [process]
 opening = "case.md 4"
-words = ["Idea", "Plan", "Look", "Build", "Release", "Upkeep"]
 
 [[process.way]]
 id = "method"
 name = "Method"
-says = "Who does what between me and the agents, until I give the green light."
-caption = "How. From a lot of ideas to one release."
+says = "The one that goes from idea to release, which is how I think about things."
+labels = [["Idea", "a lot of them"], ["Plan", "cut down, put in order"], ["Look", "drawn for each product"], ["Build", "agents build and check"], ["Release", "with my green light"]]
 
 [[process.way]]
 id = "stack"
 name = "Stack"
-says = "What my websites and apps are made of, and what they share."
-caption = "With what. One layer for each tool."
+says = "The how. How everything is built and how I keep things lean."
+labels = [["Checks", "the same for every project"], ["Engines", "sound, canvas, chance"], ["armory", "the components"], ["Look", "colours, type, sizes"], ["App", "what you hold"]]
 
 [[process.way]]
 id = "systems"
 name = "Systems"
-caption = "What it looks like. One button, from sketch to app."
+says = "How the experience is made, through the eyes of a veteran who's building that library himself."
+labels = [["One app", "needs a component"], ["armory", "learns it and keeps it"], ["The next apps", "each in its own look"]]
 
 # /method/ (row 113, 24 Dec 2026). Pedro, that day: the page is the pipeline method, one thing, "the way that I interact
 # with AI then feeds the pipeline"; no list of lessons, habits or beliefs. The page's body is the texts of the case
@@ -289,7 +322,7 @@ text = "ink"
 # (then take "systems" out of `nav` and set [home].systems = false).
 [switchboard]
 on = true
-# `line`: Systems on /process/ and the search text of /systems/; a placeholder in his voice since 25 December 2026 (the line that he approved on 24 December was no longer true), he writes his own later. `library`: texts
+# `line`: the search text of /systems/; a placeholder in his voice since 25 December 2026 (the line that he approved on 24 December was no longer true), he writes his own later. `library`: texts
 # about the library after the parts, one a paragraph; none since row PF-ARMORY: armory stands at the top of the page and has a page of its own.
 line = "armory, one list of components, live in lots of different looks."
 library = []
@@ -310,7 +343,7 @@ releases = "https://github.com/apcanario/armory/releases"
 version = "0.7.0"
 apps = ["hikite", "suite", "groovebox", "rstr", "rdr", "esc", "ram", "academy", "wado-ryu"]   # the cases whose project takes parts from armory (the lock file of the parts is in its repo): each says so, with a link
 
-# The Suite text (row W1): on /work/ under its five apps (row HOME-HUB); in the other layouts of the home a band. Without the table the apps stand there with no text. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
+# The Suite text (row W1): a band of the home in its layouts "lead" and "today"; on no page since row PF-36 (the suite has its case). Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word
 # on 20 Dec 2026, 23:43 ("Agreed"). The suite is these five; ram is not in it (his word, the same message). Sources and
 # the words that are not his: docs/archive/2026-12-20-W1-fresh-review.md. Delete the table and the band is gone.

@@ -72,7 +72,7 @@ class Stack(unittest.TestCase):
     def test_nothing_else_is_on_the_page(self):
         names = [str(v) for f in ROOT.glob("content/*/case.toml") for k, v in tomllib.loads(f.read_text(encoding="utf-8")).items() if k in ("name", "kind")]
         parts = [*corpus_strings(PAGE), *corpus_strings(json.loads((FOLDER / "diagrams" / "layers.json").read_text(encoding="utf-8"))), *names, SITE["title"]]
-        ui = {coverage.norm(s) for s in build.UI} | {coverage.norm(w) for w in viz.UI_WORDS} | {coverage.norm(build.initials(SITE["title"]))}
+        ui = {coverage.norm(s) for s in build.UI} | {coverage.norm(w) for w in viz.UI_WORDS} | {coverage.norm(SITE["title"])}
         p = Texts()
         p.feed(self.html)
         self.assertEqual([n for _, n in p.out if not allowed(n, "\n".join(coverage.plain(x) for x in parts), ui)], [])
@@ -121,9 +121,10 @@ class Stack(unittest.TestCase):
         for row, ids in zip(rows, want):
             self.assertEqual(re.findall(r'href="([^"]+)"', row), [build.SITE_REPO if i == "site" else "../" + by_id[i]["href"] for i in ids])
 
-    def test_reached_from_method_and_about_and_not_from_the_bar(self):
+    def test_reached_from_method_process_and_the_home_and_not_from_the_bar(self):
         self.assertIn('<a href="../stack/">Stack</a>', re.search(r'<nav class="band ways".*?</nav>', read(self.out, "method/"), re.S).group(0))
-        self.assertIn('<a href="../stack/">Stack</a>', read(self.out, "about/"))
+        for path, way in (("process/", "../stack/"), ("", "stack/")):   # row PF-36: the list on /about/ is out
+            self.assertRegex(read(self.out, path), rf'<li[^>]*><a href="{way}"><h\d>Stack</h\d>')
         for path in ("", "method/", "stack/"):
             self.assertNotIn("stack/", re.search(r'<nav class="bar-nav".*?</nav>', read(self.out, path)).group(0))
         for way in ("../method/", "../systems/"):

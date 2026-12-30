@@ -134,7 +134,7 @@ class Unconfirmed(unittest.TestCase):
         blob = every_file_text(self.out)
         low = blob.casefold()
         for r in SITE["references"]:
-            for key in ("name", "role", "link", "text", "pull"):
+            for key in ("name", "role", "link", "text", "pull", "quote"):
                 v = r.get(key, "")
                 if v.strip():
                     self.assertNotIn(v.casefold(), low, f"{r['name']} {key}")
@@ -156,12 +156,12 @@ class Unconfirmed(unittest.TestCase):
 
 class Confirmed(unittest.TestCase):
     """The fixture: one confirmed reference. It shows in full on /about/, quoted on the home, named on /cv/. The layout is the
-    one with a quote: the home as chapters has none (row HOME-HUB)."""
+    one with a quote: the home that tells one story has none (row PF-36)."""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.root, cls.out = build_in(cls.tmp.name, site_edit=lambda t: confirm_fixture(t).replace('layout = "chapters"', 'layout = "lead"'))
+        cls.root, cls.out = build_in(cls.tmp.name, site_edit=lambda t: confirm_fixture(t).replace('layout = "story"', 'layout = "lead"'))
 
     @classmethod
     def tearDownClass(cls):
@@ -206,6 +206,11 @@ class Confirmed(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no text"):
                 build_in(tmp, site_edit=lambda t: t + FIXTURE_REF.replace('text = """', 'xtext = """'))
 
+    def test_quote_not_in_text_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "quote is not in its text"):
+                build_in(tmp, site_edit=lambda t: t + FIXTURE_REF + 'quote = "…an invented line"\n')
+
     def test_pull_not_in_text_stops_the_build(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "pull is not in its text"):
@@ -225,7 +230,9 @@ class About(unittest.TestCase):
 
     def test_from_site_toml(self):
         a = SITE["about"]
-        for key in ("headline", "location", "education"):
+        self.assertIn(f'<h1 class="display title">{build.thesis_html(a["headline"])}</h1>', self.html)   # row PF-36: his title is the headline
+        self.assertEqual(a["headline"].replace("*", ""), CV["role"][0]["title"])
+        for key in ("location", "education"):
             self.assertIn(build.inline(a[key]), self.html, key)
         ps = [p for p in a["bio"].split("\n\n") if p.strip()]
         self.assertEqual(len(ps), 2)   # row PF9: a blank line starts a paragraph
@@ -233,7 +240,7 @@ class About(unittest.TestCase):
             self.assertIn(f'<p class="bio">{build.inline(p.strip())}</p>', self.html)
         self.assertEqual(build.bio_html({"bio": "One."}, "bio"), '<p class="bio">One.</p>')
         self.assertIn(f'href="{a["linkedin"]}"', self.html)
-        self.assertIn(f"<h1 class=\"display\">{build.thesis_html(SITE['title'])}</h1>", self.html)   # row S4: one orange word
+        self.assertIn(build.paras(SITE["outside"]["text"]), self.html)
 
     def test_the_photo_is_whole_named_and_light_on_a_phone(self):
         """Row PF-35. Both files come from tools/photo.py: one shape, no data of the camera (it can hold a place)."""
@@ -280,19 +287,23 @@ class About(unittest.TestCase):
             _, out = build_in(tmp, site_edit=lambda t: t.replace("name_employer = true ", "name_employer = false"))
             self.assertNotIn(">Employer<", read(out, "about/"))
 
-    def test_repo_links_from_facts(self):
-        for d in (ROOT / "content").iterdir():
-            f = d / "facts.json"
-            if f.exists():
-                repo = json.loads(f.read_text(encoding="utf-8"))["repo"]
-                if not repo:   # row P1: a private project names no repo, so the page links none
-                    self.assertNotIn('href="https://github.com/"', self.html)
-                    continue
-                self.assertIn(f'href="https://github.com/{repo}"', self.html)
-        with tempfile.TemporaryDirectory() as tmp:
-            _, out = build_in(tmp, site_edit=lambda t: t.replace("link_repos = true", "link_repos = false"))
-            self.assertNotIn("<h2>Repos</h2>", read(out, "about/"))   # row PF10: the band stays for its link to /systems/
-            self.assertNotIn('class="links repos"', read(out, "about/"))
+    def test_each_reference_is_a_quote_that_opens_to_the_whole(self):
+        """Row PF-36: four references in the order of `place`: words of the text, then who says them, then the whole text behind a press."""
+        said = re.findall(r'<article class="said">.*?</article>', self.html, re.S)
+        refs = sorted(SITE["references"], key=lambda r: r["place"])
+        self.assertEqual(len(said), len(refs))
+        for html, r in zip(said, refs):
+            self.assertIn(r["quote"].strip("…"), " ".join(r["text"].split()))
+            shown, whole = html.split("<details>")
+            self.assertIn(f'<blockquote>{build.inline(r["quote"])}</blockquote>', shown)
+            self.assertIn(f'<a href="{r["link"]}">{build.esc(r["name"])}</a></cite> <span class="role">{build.inline(r["role"])}</span>', shown)
+            self.assertIn(f'<summary>Read the full reference</summary>{build.paras(r["text"])}</details>', whole)
+
+    def test_no_list_of_the_repos_and_its_address_stays(self):
+        """Row PF-36: the list is out; a link to /about/#repos still lands."""
+        self.assertNotIn("github.com", self.html)
+        self.assertIn('<span class="old" id="repos"></span>', self.html)
+
 
 
 PF9B = ROOT / "docs" / "plans" / "pf9b"
@@ -411,7 +422,7 @@ class Method(unittest.TestCase):
 
     def test_the_case_is_reached_from_the_home_and_from_the_list_of_work(self):
         work = read(self.out, "work/")   # row HOME-HUB: the list of all projects
-        self.assertRegex(work, rf'<li class="project[^"]*" id="p-{self.pid}"><a href="\.\./method/">')
+        self.assertRegex(work, rf'<article id="p-{self.pid}"><a href="\.\./method/">')
         self.assertIn('href="method/"', read(self.out))
         for page in (work, read(self.out)):
             self.assertNotIn(f'work/{self.pid}/"', page)
@@ -496,10 +507,10 @@ class CVPage(unittest.TestCase):
             self.assertIn(build.inline(e["what"]), self.html)
 
     def test_not_in_the_project_list(self):
-        groups = re.findall(r'<section class="band group" id="[\w-]+">(.*?)</section>', read(self.out, "work/"), re.S)
-        self.assertTrue(groups)
-        for band in groups:
-            self.assertNotIn("cv/", band)
+        tiles = re.findall(r"<article.*?</article>", read(self.out, "work/"), re.S)
+        self.assertTrue(tiles)
+        for tile in tiles:
+            self.assertNotIn("cv/", tile)
 
     def test_print_block(self):
         css = re.sub(r"/\*.*?\*/", "", THEME, flags=re.S)
@@ -562,7 +573,7 @@ class Every(unittest.TestCase):
             parts.append(d.name)
         text = "\n".join(coverage.plain(p) for p in parts)
         ui = {coverage.norm(s) for s in build.UI} | {coverage.norm(w) for w in viz.UI_WORDS}
-        ui.add(coverage.norm(build.initials(SITE["title"])))
+        ui.add(coverage.norm(SITE["title"]))
         ui |= {coverage.norm(build.short({"id": d.name, "case": {}})) for d in (self.root / "content").iterdir()}
         for path in PAGES:
             p = Texts()

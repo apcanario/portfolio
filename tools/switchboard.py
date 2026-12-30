@@ -246,7 +246,7 @@ def mended(played):
 
 
 def used(css, parts):
-    """The style sheet of a look without the drawings of parts that this site does not show: board_build.py marks each piece with the parts that it is for (row AM-14: a seventh of esc's)."""
+    """The style sheet of a look without the drawings of parts that this site does not show: board_build.py marks each piece with the parts and the tiles that it is for."""
     pieces = re.split(r"(?=/\*part:[\w -]*\*/)", css)
     names = [re.match(r"/\*part:([\w -]+)\*/", p) for p in pieces]
     return "".join(p for p, m in zip(pieces, names) if not m or "/*form*/" in p or parts & {*m[1].split()})
@@ -311,7 +311,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         return ways(apps[name], up) if apps[name] else "" if looks[name].invented else f'<li class="live"><a href="{up}">Live</a></li>'
 
     data = json.loads(kit_.data(board))
-    parts = {*re.findall(r'data-part="([\w-]+)"', "".join([*data["played"]["bare"].values(), *(kit_.groups(board, k, "", "div", True) for k in looks.values())]))}
+    parts = {*re.findall(r'data-(?:part|cell|place)="([\w-]+)"', "".join([*data["played"]["bare"].values(), *(kit_.groups(board, k, "", "div", True) for k in looks.values())]))}
     # the files that every page shares, and those of one look
     found = {n: foundations(kit_, k) for n, k in looks.items()}
     under = lambda n, up, wait: app_band(apps[n], up, build, wait) + found[n][0]

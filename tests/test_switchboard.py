@@ -105,6 +105,10 @@ class Script(unittest.TestCase):
         self.assertEqual(switchboard.uncommented(js), "const a = 'x'; // stays\nconst b = `\n// text\n`;\nconst c = 1 / 2;\n")
 
 
+    def test_a_look_keeps_each_drawing_that_names_a_part_or_a_tile_of_the_site(self):
+        css = "a{}/*part:*/b{}/*part:slider sheet*/c{}/*part:month*/d{}/*form*//*part:text-field form*/e{}/*part:form*/f{}"
+        self.assertEqual(switchboard.used(css, {"slider", "text-field"}), "a{}/*part:*/b{}/*part:slider sheet*/c{}/*part:month*/d{}/*form*//*part:text-field form*/e{}")
+
     def test_the_board_in_two_files_is_the_whole_board(self):
         kit = switchboard.kit()
         board = kit.read(switchboard.VENDOR, check=False)
@@ -215,6 +219,14 @@ class Pages(Site):
             make(tmp, library=["One text.", "And one more."])
             text = (pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8")
         self.assertIn('<h2>Library</h2><p>One text.</p><p>And one more.</p>', text)
+
+    def test_the_style_sheet_of_a_look_has_the_drawings_of_all_its_tiles(self):
+        tiles = {*self.board.bare, *self.board.form, *self.board.played}
+        with tempfile.TemporaryDirectory() as tmp:
+            switchboard.kit().write_files(self.board, pathlib.Path(tmp), {n: "" for n in self.looks})
+            for name in self.looks:
+                whole, here = (re.findall(r"/\*part:([\w -]+)\*/", (folder / name / "look.css").read_text(encoding="utf-8")) for folder in (pathlib.Path(tmp), self.top))
+                self.assertEqual([n for n in here if tiles & {*n.split()}], [n for n in whole if tiles & {*n.split()}], name)
 
     def test_the_first_view_is_in_the_budget(self):
         first = self.looks[0]

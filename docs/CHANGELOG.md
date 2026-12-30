@@ -2,7 +2,7 @@
 
 ## 2026-12-30 · Row DM-1: the site at https://pedrocanario.info/ (branch `run/DM-1`)
 
-- DM-1 · 2026-12-30 · 11:38 to @@:@@ UTC · @@ min.
+- DM-1 · 2026-12-30 · 11:38 to 11:57 UTC · 18 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: Pedro, 30 December 2026, "Got a domain for my portfolio, hikite and armory". The portfolio stands at the root of the domain, and no more under /portfolio/ of apcanario.github.io.
 - Done: `url` in `site.toml` is the new address, so the canonical link, og:url, og:image and `sitemap.xml` name it. Eight links in texts and the four addresses in the case of armory go there too; no word of a sentence is changed. The rows "the live addresses" of three ledgers have the new ones, read on 30 December, because the fact gate asks for them; their two scripts write the same.

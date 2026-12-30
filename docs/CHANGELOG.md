@@ -1,5 +1,9 @@
 # Portfolio: changelog
 
+## 2026-12-30 · Row MP-1: the Minto Pyramid Principle (branch `run/MP-1`)
+- MP-1 · 2026-12-30 · 13:42 to 14:07 UTC · 1 min, no work from 13:43 to 14:07.
+- `AGENTS.md` has one rule more: all text for Pedro follows the Minto Pyramid Principle.
+
 ## 2026-12-30 · Row AM-12: the old place of armory leads to https://armory-kit.com/ (branch `run/AM-12`)
 
 - AM-12 · 2026-12-30 · 13:21 to 13:42 UTC · 21 min.

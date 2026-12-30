@@ -4,14 +4,15 @@
 
 - PF-35 · 2026-12-30 · 15:08 to @@ UTC · @@ min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
-- Order: Pedro, 30 December 2026: "The black and white photo that was on my previous Portfolio that you replaced on the url, we need to put it somewhere in my portfolio site to give it a bit of personal touch."
+- Order: Pedro, 30 December 2026: a photo of him on the site "to give it a bit of personal touch". The first was the black and white one of his old site; at 15:11 UTC he sent another ("Use this"), then "Use it in color". That one is on the page, and the first is in no commit.
 - Done: from 1024 px the photo has the empty left column of `/about/`, as high as the bio with its table and links, or as wide as the column when it is wide. On a phone it is as wide as the text, over the bio. It is never cut.
-- The file is a stand-in, cut from his screenshot of the old site (610 x 1101 px). `python3 tools/photo.py <file>` writes the two files of `design/about/` from the original: 83 kB for the desktop and 58 kB for a phone today, with no data of the camera, because an original can hold the place where it was taken. The original is a row of `backlog/`.
-- Ruling: from 600 to 1023 px, which the row does not name, the photo is half as wide as the text. At full width it would be about 1300 px high on a tablet.
+- `python3 tools/photo.py <file>` writes the two files of `design/about/`: 1200 x 1800 px and 115 kB for the desktop, 780 x 1170 px and 33 kB up to 1023 px. Only the size changes. They carry no data of the camera, because an original can hold the place where it was taken.
+- Ruling: from 600 to 1023 px, which the row does not name, the photo is half as wide as the text. At full width it would be about 1100 px high on a tablet.
 - Rejected: a picture made light by the build. The build has no package, and Pillow would be its first.
 - Tests: in `tests/test_pages.py` the names, sizes, weights and the missing camera data; in `tests/test_page_design.py` the place at five widths, with the photo of the day and with a wide one.
 - Limits: none changed.
-- Checked: the site before and after: only `/about/` and the rules of `.portrait` in `theme.css` differ. No layout shift with the photo 0.7 s late, at 390, 820, 1024 and 1440 px, light and dark. @@TESTS
+- The fresh reviewer found one error, one should-fix and two minor points, all repaired. The error, which the new test found too: from 1024 px the photo ended 16 px under the links, because the list has a margin at its foot. The tool now stops on a file of 16 bits, which it made white, and turns the colours of another profile into sRGB; no file with such a profile was at hand to try. The should-fix was the backlog row of the first photo, which is gone with it. The reviewer confirmed the repairs, before the photo changed.
+- Checked: the site before and after: only `/about/` and the rules of `.portrait` in `theme.css` differ. No layout shift that can be seen (0.00003 at most, the same without the photo) with the photo 0.7 s late, at 390, 820, 1024 and 1440 px, light and dark. @@TESTS
 - Not checked: the live address (it comes with the merge), a real phone, Firefox, Safari.
 - The picture: `docs/plans/pf-35/look.jpg`.
 

@@ -2,7 +2,7 @@
 
 ## 2026-12-30 · Row WP-2: icons, link pictures and the words for a search engine (branch `run/WP-2`)
 
-- WP-2 · 2026-12-30 · 14:06 to @@END@@ UTC · @@MIN@@ min.
+- WP-2 · 2026-12-30 · 14:06 to 14:40 UTC · 34 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: the approved part of package WP-1 for this site. Pedro, 30 December 2026: "All approved except the hikite icon."
 - Done: `design/root/` has 22 files that the build copies to the root as they are: six icons, the manifest, `robots.txt` and 14 link pictures. Every page has the icons, `og:type`, the picture with its size and its words, and `twitter:card`. The home, `/about/`, each case and each post have structured data (JSON-LD).
@@ -12,9 +12,13 @@
 - Tests: `tests/test_head.py` is new, red before the change. Three tests changed with the row: the picture of a case, the description of `/process/`, and the small builder of `/systems/`, which copies the root files too. `tools/coverage.py` looks for each text of `[head]` in the head of its page.
 - Limits: none changed.
 - Checked: all 104 titles and descriptions, the 22 files, the four examples of structured data and the lines of the head against the package, by a script: the same. The site before and after: the part that a reader sees is the same byte for byte on every page, no file is gone, `tdm-reservation` and `llms.txt` are as before. Each file of the root answers 200 over HTTP. `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack (104 of 104).
-- @@REVIEW@@
+- The fresh reviewer found no error, no should-fix and three minor points. Repaired: the test of `/process/` says what to do when its opening changes; item 133 also asks for the text of `[head]` that can go old.
+- Ruling: the link picture of the second brain stays. A model name can be read in the app's screen on it; Pedro approved this picture, and the screen is public already on `/work/brain/`.
 - Not checked: the live address (it comes with the merge), a real phone, Firefox, Safari, how a chat app or a search engine shows a link.
 - The picture: `docs/plans/wp-2/tab.png`.
+## 2026-12-30 · Row MP-1: the Minto Pyramid Principle (branch `run/MP-1`)
+- MP-1 · 2026-12-30 · 13:42 to 14:07 UTC · 1 min, no work from 13:43 to 14:07.
+- `AGENTS.md` has one rule more: all text for Pedro follows the Minto Pyramid Principle.
 
 ## 2026-12-30 · Row AM-12: the old place of armory leads to https://armory-kit.com/ (branch `run/AM-12`)
 

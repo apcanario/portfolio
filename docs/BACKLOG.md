@@ -260,7 +260,7 @@ Row AM-12, 30 December 2026: the documentation stands at https://armory-kit.com/
 
 ### 133-the-link-picture-of-a-case-says-when-it-is-old · The link picture of a case says when it is old (S)
 
-Found by row WP-2. The words are drawn on the picture, and a project's folder can change its summary each night. The page then says the new words in og:image:alt and the picture still has the old ones. Nothing says so today. A list of the drawn words beside the pictures is enough for a check; a new picture is made by hand.
+Found by row WP-2. The words are drawn on the picture, and a project's folder can change its summary each night. The page then says the new words in og:image:alt and the picture still has the old ones. Nothing says so today. A list of the drawn words beside the pictures is enough for a check; a new picture is made by hand. The same holds for the description of `/work/groovebox/deep/` in site.toml `[head]`: it is cut from the `line` of `content/groovebox/case.toml`, which the daily fetch can change.
 
 ## Inbox
 

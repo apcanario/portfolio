@@ -14,10 +14,10 @@ started = 2026-12-22
 updated = 2026-12-26
 
 [links]
-live = "https://apcanario.github.io/portfolio/systems/library/"
-documentation = "https://apcanario.github.io/portfolio/systems/library/"
-kit = "https://apcanario.github.io/portfolio/systems/library/make-your-kit.html"
-board = "https://apcanario.github.io/portfolio/systems/"
+live = "https://pedrocanario.info/systems/library/"
+documentation = "https://pedrocanario.info/systems/library/"
+kit = "https://pedrocanario.info/systems/library/make-your-kit.html"
+board = "https://pedrocanario.info/systems/"
 github = "https://github.com/apcanario/armory"
 
 [role]

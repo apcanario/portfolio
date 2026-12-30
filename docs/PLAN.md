@@ -230,7 +230,7 @@ Override if: the breadth has to be seen without opening a case; then the home's 
 ## 11. Parked
 
 - P1 Push trigger from the project repos (`repository_dispatch`), one fine-grained token.
-- P2 A custom domain.
+- P2 A custom domain (done 30 December 2026, row DM-1: https://pedrocanario.info/).
 - P3 Screenshots made by each project's own script on every release (rlx has `tools/play-screenshots.py`).
 - P4 Share images made with RSTR.
 - P5 A visit counter with no cookies. The handbook's own lesson was that it had no usage measurement.

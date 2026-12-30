@@ -22,7 +22,7 @@ App: Chrome
 Button: open the page, look, then reply in a new chat on apcanario/portfolio
 Paste:
 ```
-https://apcanario.github.io/portfolio/systems/
+https://pedrocanario.info/systems/
 ```
 You see: a line of links to eight groups, and the parts under their names; the slider is in "Inputs and selection"
 Minutes: 5

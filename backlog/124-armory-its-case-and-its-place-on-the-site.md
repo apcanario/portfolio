@@ -24,8 +24,8 @@ App: Chrome, then the Claude app
 Button: open each link, then send what is not your voice to a new chat on apcanario/portfolio
 Paste:
 ```
-https://apcanario.github.io/portfolio/work/armory/deep/
-https://apcanario.github.io/portfolio/systems/
+https://pedrocanario.info/work/armory/deep/
+https://pedrocanario.info/systems/
 ```
 You see: the case study of armory, and armory at the top of Systems
 Minutes: 5

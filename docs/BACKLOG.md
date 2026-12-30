@@ -162,8 +162,8 @@ App: Chrome, then the Claude app
 Button: open each link, then send what is not your voice to a new chat on apcanario/portfolio
 Paste:
 ```
-https://apcanario.github.io/portfolio/work/suite/deep/
-https://apcanario.github.io/portfolio/blog/three-days-in-december/
+https://pedrocanario.info/work/suite/deep/
+https://pedrocanario.info/blog/three-days-in-december/
 ```
 You see: the case study of the suite and the first post
 Minutes: 10
@@ -178,7 +178,7 @@ App: Chrome
 Button: open the page, look, then reply in a new chat on apcanario/portfolio
 Paste:
 ```
-https://apcanario.github.io/portfolio/systems/
+https://pedrocanario.info/systems/
 ```
 You see: a line of links to eight groups, and the parts under their names; the slider is in "Inputs and selection"
 Minutes: 5
@@ -195,8 +195,8 @@ App: Chrome, then the Claude app
 Button: open each link, then send what is not your voice to a new chat on apcanario/portfolio
 Paste:
 ```
-https://apcanario.github.io/portfolio/work/armory/deep/
-https://apcanario.github.io/portfolio/systems/
+https://pedrocanario.info/work/armory/deep/
+https://pedrocanario.info/systems/
 ```
 You see: the case study of armory, and armory at the top of Systems
 Minutes: 5
@@ -213,8 +213,8 @@ App: Chrome, then the Claude app
 Button: open each link, then send what you want different to a new chat on apcanario/portfolio
 Paste:
 ```
-https://apcanario.github.io/portfolio/work/
-https://apcanario.github.io/portfolio/work/rcl/deep/
+https://pedrocanario.info/work/
+https://pedrocanario.info/work/rcl/deep/
 ```
 You see: the suite first, with its six apps inside it, and rcl in Second brain; then the case of rcl
 Minutes: 10
@@ -251,6 +251,10 @@ Found by row AM-10. Since 0.6.0 14 themes draw 115 components with one markup, b
 ### 131-the-commit-of-a-release-of-armory-says-what-it-w · The commit of a release of armory says what it was built from (S)
 
 Found by row AM-10. The commit of ui-v0.6.0 does not have the line. It did no harm, because the release is from a merge commit; for another one built_from() of tools/fetch.py would refuse the pin.
+
+### 132-the-files-of-armory-name-the-new-address-of-the · The files of armory name the new address of the site (S)
+
+Found by row DM-1. The portfolio stands at https://pedrocanario.info/ since 30 December 2026. Six files of the copy in `tools/vendor/ui/` still name the address of before; they are never edited here. The source is `apcanario/toolkit`: `ui/docs/build.py` (`SITE`, the address that a person gives to an AI), `ui/docs/README.md`, `ui/docs/pages/build-with-ai.md`, `ui/fronts/portfolio/app.toml` (`live`), `ui/product/README.md` (the README of the public repo armory) and `design/md/portfolio/DESIGN.md`, which is made from the front. The built site is right already: `at_home()` in `tools/library.py` puts the address of `site.toml` in the place of `SITE`. The old address leads to the new one (301), so nothing is broken meanwhile. The repair comes here with a pin.
 
 ## Inbox
 

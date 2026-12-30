@@ -1,5 +1,20 @@
 # Portfolio: changelog
 
+## 2026-12-30 · Row DM-1: the site at https://pedrocanario.info/ (branch `run/DM-1`)
+
+- DM-1 · 2026-12-30 · 11:38 to 11:57 UTC · 18 min.
+- Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
+- Order: Pedro, 30 December 2026, "Got a domain for my portfolio, hikite and armory". The portfolio stands at the root of the domain, and no more under /portfolio/ of apcanario.github.io.
+- Done: `url` in `site.toml` is the new address, so the canonical link, og:url, og:image and `sitemap.xml` name it. Eight links in texts and the four addresses in the case of armory go there too; no word of a sentence is changed. The rows "the live addresses" of three ledgers have the new ones, read on 30 December, because the fact gate asks for them; their two scripts write the same.
+- The documentation of armory says a whole address in one sentence, "Read ... llms.txt and use armory to build", on 158 pages and in 158 texts for an AI. It comes from a pinned file of the toolkit, which is not edited here. `at_home()` in `tools/library.py` puts the address of `site.toml` in its place in the built folder; the pages of armory keep their path. Item 132 asks the toolkit for the new address in its own files.
+- One new test, red before the change: no file of the built site names the address of before, and that sentence names ours.
+- Not done, on purpose: no CNAME file (a deploy by a workflow ignores it); done items of the backlog, the archive, old entries here and the mockups of `docs/plans/home-hub/` keep the old address, as history.
+- No link counted on /portfolio/: each link in the built site is relative, and none climbs over the root.
+- Limits: none changed.
+- Checked: the site before and after is the same, byte for byte, but for the address (4939 files). Served at the root of an address: all 550 pages at 390 and 1440 px, 1100 loads, 77262 links; no failed request, no script error, no dead link but `/install` and `/looks` in `try/contents.bad-pages.html`, a sample of how not to do it, as before; `try/button.bad-link.html`, another one, goes to `/hours/` on a tap, and that page is not there either. The old address of each of the 220 pages in the live sitemap leads with one 301 to a page that answers on the new domain, `llms.txt` of the library too. `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack.
+- The fresh reviewer found no error, no should-fix and three minor points: a comment, `docs/PLAN.md`, a word here; all three are repaired.
+- Not checked: the heads of the live pages (they come with the merge), www.pedrocanario.info (this place may not open it), a real phone, Firefox, Safari.
+
 ## 2026-12-29 · Row AM-10: the pin of armory at 0.6.0 (branch `run/AM-10`)
 
 - AM-10 · 2026-12-29 · 22:14 to 22:44 UTC · 29 min.

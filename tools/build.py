@@ -5,7 +5,7 @@ Pages: /, /work/<id>/ (the brief), /work/<id>/deep/ (the deep dive), /method/, /
 folder; the last three are row M1's, /method/ as it is now row 113's, the two case pages row R3's), and /systems/ with /systems/<id>/ (row G3,
 tools/systems.py, from each source's token file). Shots are copied next to the brief (the deep page
 reads them from ../shots/); design/fonts/ is copied to site/fonts/. Links are relative, so
-the site works under any base path (GitHub Pages serves it under /portfolio/).
+the site works under any base path (the domain serves it at the root; /portfolio/ until row DM-1).
 
 A project is any folder of content/ with a case.toml or a facts.json; its id is the folder name. One with a
 case.toml gets a page; one with only facts.json (no case study yet) is a home row and a terrain peak with no link.

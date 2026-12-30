@@ -12,7 +12,7 @@ That same day I dropped something. I had decided on a shared kit of buttons and 
 
 esc, my handpan app, was the first one to move onto that library. A check compared 388 screens before and after, and they were the same.
 
-Then we tried a playable handpan in every look, and each look came with its own layout. I played the first four and that wasn't what I wanted. The UX is always the same, and the UI adapts. By that night there was one handpan in 13 looks, and you can play it on the [systems page](https://apcanario.github.io/portfolio/systems/).
+Then we tried a playable handpan in every look, and each look came with its own layout. I played the first four and that wasn't what I wanted. The UX is always the same, and the UI adapts. By that night there was one handpan in 13 looks, and you can play it on the [systems page](https://pedrocanario.info/systems/).
 
 ## The 24th
 
@@ -24,14 +24,14 @@ The sci-fi look of the design system didn't go as well. The one from the day bef
 
 ## The 25th
 
-Before going to sleep I had asked for five suggestions of how my creative apps could become one suite. I had them in the morning, and by the evening five apps were running in the same wrapper. There's more in [the case study](https://apcanario.github.io/portfolio/work/suite/).
+Before going to sleep I had asked for five suggestions of how my creative apps could become one suite. I had them in the morning, and by the evening five apps were running in the same wrapper. There's more in [the case study](https://pedrocanario.info/work/suite/).
 
 The suite needed a video app, so that afternoon I asked for a repo for one. It's called [vdo](https://apcanario.github.io/vdo/), and it went live before midnight. My favourites are the flat scenes, where simple shapes mimic a 3D space.
 
 ![suite](shots/suite.jpg "suite | A poster with letters from fnt, moving.")
 ![vdo](shots/vdo.jpg "vdo | A sphere made of flat shapes.")
 
-That evening I also wanted the design system online. At first I called it a showcase, with open source access coming soon. About half an hour later I changed my mind and said to make it public, accessible and free. It's called [armory](https://apcanario.github.io/portfolio/work/armory/), and it has versions, a changelog and a public backlog, so we mean business.
+That evening I also wanted the design system online. At first I called it a showcase, with open source access coming soon. About half an hour later I changed my mind and said to make it public, accessible and free. It's called [armory](https://pedrocanario.info/work/armory/), and it has versions, a changelog and a public backlog, so we mean business.
 
 ## What broke
 

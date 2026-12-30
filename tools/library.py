@@ -77,11 +77,28 @@ def write(out, vendor=switchboard.VENDOR):
         product(folder, pathlib.Path(vendor))
     finally:
         sys.dont_write_bytecode = keep
+    at_home(folder, pathlib.Path(vendor))
     promised(folder, pathlib.Path(out))
     kept(folder)
     for path in (folder / "js").glob("*.js"):   # what the pages run. try/lib/ and make/ are there to be copied: they keep their comments
         path.write_text(switchboard.uncommented(path.read_text(encoding="utf-8")), encoding="utf-8")
     return folder
+
+
+def at_home(folder, vendor):
+    """Row DM-1: the pages, and the texts for an AI, say the whole address of this folder. The pin has it as SITE of docs/build.py, a file that is not
+    edited here, so where the site stands elsewhere ours goes in its place."""
+    base = tomllib.loads(SITE.read_text(encoding="utf-8")).get("url", "").strip().rstrip("/")
+    said = re.search(r'^SITE = "(https://[^"]+/)"', (vendor / "docs" / "build.py").read_text(encoding="utf-8"), re.M)
+    if not said:
+        raise SystemExit(f"{vendor}/docs/build.py: no SITE, the address that the pages say (tools/library.py, at_home)")
+    if not base or said[1] == f"{base}/{FOLDER}/":
+        return
+    for path in folder.rglob("*"):
+        if path.is_file() and path.suffix.lower() in TEXTS:
+            text = path.read_text(encoding="utf-8")
+            if said[1] in text:
+                path.write_text(text.replace(said[1], f"{base}/{FOLDER}/"), encoding="utf-8")
 
 
 def promised(folder, out):

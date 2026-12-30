@@ -3,7 +3,7 @@
 A drawing is an <svg> with <text> in it. Its text has a size of its own, and then the drawing is scaled (viewBox, zoom,
 the label groups' `scale`), so the size in the CSS is not the size a person reads. Chrome measures it here, after all of it,
 on every page of the built site at seven widths: no text under 11 px, none cut, none on another, nothing sideways.
-The library's own documentation (systems/library/) is the toolkit's and is left out, as in verify.spec.ts.
+The old addresses of armory's documentation (systems/library/) lead away and are left out, as in verify.spec.ts.
 
 DRAWINGS_SITE=<folder> measures a site that is already built; DRAWINGS_LIST=1 prints the list of the drawings.
 python3 -m unittest discover -s tests   (BROWSER_TESTS=1)

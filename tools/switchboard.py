@@ -313,7 +313,7 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         three ways to it; beside the name its version. Nothing while its documentation is not public. No heading: the h1 of the page comes after it."""
         if not lib["public"]:
             return ""
-        docs, name = f"{up}{documentation.FOLDER}/", esc(lib["name"])
+        docs, name = lib["site"], esc(lib["name"])
         to = ((f"{docs}make-your-kit.html", "Make your kit"), (docs, "Documentation"), (lib["repo"], "GitHub"))
         name = f'<a href="{up}work/{name}/">{name}</a>' if own_page else name
         return (f'<section class="band" id="library" aria-label="{esc(lib["name"])}"><p class="lib-name">{name} <a class="version" href="{esc(lib["releases"])}">Version {esc(lib["version"])}</a></p><p class="line">{build.inline(lib["line"])}</p><ul class="links">'

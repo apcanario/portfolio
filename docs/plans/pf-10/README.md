@@ -1,5 +1,7 @@
 # PF-10: the mail address, and the documentation of Armory with "Make your kit" (25 and 26 December 2026)
 
+**Since row AM-12 (30 December 2026) the documentation stands at https://armory-kit.com/ and none of this is made here any more: `docs/CONTRACT.md`, "The documentation of armory". What follows is history.**
+
 The documentation of the component library stands at `/systems/library/`. It is public since the second part of this row. Pedro, 25 December 2026: "make it public and accessible and free", and on the place of the link: "its linked in the portoflio as part of the systems work". So `/systems/` leads to it, and not the home or the bar.
 
 ## How it is made

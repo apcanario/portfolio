@@ -822,7 +822,7 @@ def site_rows(root=ROOT, site_dir=None):
         if path.startswith("library.") and field not in SITE_NOT_SHOWN:   # row PF-10
             if not build.hook("library").conf(site)["public"]:
                 rows.append(("site.toml", path, "not shown", "the documentation of the library is not public ([library])"))
-            elif path in ("library.repo", "library.releases"):
+            elif path in ("library.site", "library.repo", "library.releases"):
                 add("site.toml", path, value in pages["systems/"].hrefs, "systems/ #library href")
             else:
                 add("site.toml", path, text_on("systems/", value), "systems/ #library")

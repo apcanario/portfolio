@@ -45,7 +45,7 @@ ROWS = [
     ("esc is the first app on the library, 23 December 2026: 388 recorded screens, the same before and after.", f"{KIT} portfolio/notes.md, G11; content/pipeline/case.toml", TK),
     ("Agents build the parts and draw the looks, and Me, the owner, asks for them and tries them on the board. Apps take them. The check opens each part of a look in both modes. The Board, the Tube, the Kit, the Handpan, the Slider and the Documentation are pictures of the pages of this site.", f"{KIT} ui/README.md, ui/front-check.md", TK),
     ("esc, rdr, ram, grv, rstr, fnt, vdo, suite, Academy and the karate handbook take parts of the library.", "the lock file of the parts in each repo", "2026-12-26"),
-    ("https://pedrocanario.info/systems/library/ https://pedrocanario.info/systems/library/make-your-kit.html https://pedrocanario.info/systems/ https://github.com/apcanario/armory https://pedrocanario.info/work/esc/", "the live addresses", "2026-12-30"),
+    ("https://armory-kit.com/ https://armory-kit.com/make-your-kit.html https://pedrocanario.info/systems/ https://github.com/apcanario/armory https://pedrocanario.info/work/esc/", "the live addresses", "2026-12-30"),
     ("Started 2026-12-22. Updated 2026-12-26.", "this folder", "2026-12-26"),
 ]
 

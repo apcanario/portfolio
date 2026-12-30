@@ -10,7 +10,8 @@ const base = process.env.VERIFY_SITE ?? 'site';   // another built folder: VERIF
 // Every page, as the pack lists them, but an address that moved (row 113: /work/pipeline/, its deep page, /beliefs/):
 // such a page sends the browser to /method/ at once, so there is nothing on it to measure. tests/test_pages.py holds
 // that each one leads to /method/.
-// Nor is the library's documentation here (tools/library.py, FOLDER): its pages are the toolkit's, with a theme and a check of their own.
+// Nor are the old addresses of armory's documentation (tools/library.py, FOLDER): its pages lead to https://armory-kit.com/ in the same way, and
+// tests/test_library.py holds that.
 const NOT_OURS = 'systems/library';
 function pages(dir: string, out: string[] = []): string[] {
   if (relative(base, dir).split(sep).join('/') === NOT_OURS) return out;

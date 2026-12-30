@@ -275,16 +275,17 @@ on = true
 line = "armory, one list of components, live in lots of different looks."
 library = []
 
-# armory, the design system, and its documentation at /systems/library/ (rows PF-10 and PF-ARMORY). Pedro, 25 Dec 2026: "make it public
+# armory, the design system, and its documentation, at `site` (rows PF-10, PF-ARMORY and AM-12). Pedro, 25 Dec 2026: "make it public
 # and accessible and free [...] let's start offering it"; 26 Dec 2026, on where it is linked: "Should be in loads of places, including
-# its own page or linked in design systems". public = true: search engines may list the documentation, the sitemap has it, and
-# armory stands at the top of /systems/ and of each look, with its name, `line` and the ways to it. Its page is content/armory/. false: the
-# folder is not there and nothing names it. `line` is in his voice; he writes his own later. `version`: the release that the pin of
+# its own page or linked in design systems". public = true: armory stands at the top of /systems/ and of
+# each look, with its name, `line` and the ways to it. Its page is content/armory/. false: nothing leads to the documentation, and its old
+# addresses here, /systems/library/, are not there. `line` is in his voice; he writes his own later. `version`: the release that the pin of
 # tools/vendor/ui/PIN.toml belongs to, and the one place of the site that has the number. A new pin with a new release changes it.
 [library]
 public = true
 name = "armory"
 line = "My design system, one set of parts in lots of different looks, free for anyone to use."
+site = "https://armory-kit.com/"   # the documentation, a site of its own since 30 Dec 2026 (row AM-12)
 repo = "https://github.com/apcanario/armory"
 releases = "https://github.com/apcanario/armory/releases"
 version = "0.6.0"

@@ -98,9 +98,14 @@ PROBE = r"""() => {
     if (s.position === 'absolute' && seen(a) && r > W - edge + 1.5) out.push(`the arrow of "${a.querySelector('h3, .name')?.textContent}" leaves the margin of ${edge} px: ${(W - r).toFixed(1)}`);
   }
   // a project's two ways in stand on one line
-  for (const a of document.querySelectorAll('.project > a.live')) {
+  for (const a of document.querySelectorAll('.project > a.live:not(.home2)')) {
     const to = a.parentElement.querySelector('a:not(.live)'), top = frame(to).top + parseFloat(getComputedStyle(to, '::after').top);
     if (seen(a) && Math.abs(a.getBoundingClientRect().top - top) > 1) out.push(`the live link of "${to.querySelector('h3').textContent}" stands ${(top - a.getBoundingClientRect().top).toFixed(1)} px over the arrow`);
+  }
+  // the second home of an app (row PF-34) stands close under its live link, on the same right edge
+  for (const a of document.querySelectorAll('.project > a.home2')) {
+    const b = a.getBoundingClientRect(), up = a.previousElementSibling.getBoundingClientRect();
+    if (seen(a) && (b.top < up.bottom || b.top > up.bottom + 6 || Math.abs(b.right - up.right) > 1)) out.push(`the second home of "${a.parentElement.querySelector('h3').textContent}" stands ${(b.top - up.bottom).toFixed(1)} px under the live link`);
   }
   // and the plate of the live link stands clear of the name under it
   for (const a of document.querySelectorAll('.project > a.live')) for (const x of things) {

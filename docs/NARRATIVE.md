@@ -60,6 +60,10 @@ As agreed on 29 Nov 2026. Each goes into its project's `portfolio/case.toml` as 
 
 > I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system.
 
+**hikite** (hikiteOS. Pedro approved it word for word on 30 Dec 2026, 15:16 UTC, row PF-33)
+
+> Sometimes I just need to zip something, sign a PDF or turn a picture into a JPEG, and the tools for that are usually gatekept by a paywall or an account. I wanted one place for all of them that's free and doesn't take your files. I decided what it should be, and AI built it.
+
 **suite** (row PF-BLOG, 26 Dec 2026. Cut and joined by a worker from Pedro's words of 24 Dec 2026, 21:50 and 25 Dec 2026, 12:37 UTC, on his order; it went live on his word, "They go live and i check them live", so it is not approved word for word yet. It does not say what the AI's part was, rule 6: `[role].me` does)
 
 > My creative apps each lived on their own, and I wanted them connected, so that a font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time. The apps stay as they are. The suite has a mirror version of each one, put together to look the same within one wrapper.

@@ -791,7 +791,7 @@ class Landing(unittest.TestCase):
         for pid in CASES:
             deep = self.targets.get(f"/work/{pid}/deep/", [])
             # row T2b: the contents' five parts, each call
-            for frag in ("what-i-got", "calls", "how-it-was-built", "what-changed", "next" if pid == "rcl" else "what-i-took"):
+            for frag in ("what-i-got", "calls", "how-it-was-built", "what-changed", "next" if pid in ("rcl", "hikite") else "what-i-took"):
                 self.assertIn(frag, deep, pid)
             self.assertTrue(any(f.startswith("d-") for f in deep), pid)
         self.assertGreater(sum(map(len, self.targets.values())), 60)

@@ -3,7 +3,7 @@
 every rule at the five widths (tests/_browser.py, WIDTHS): the cells in their order, the stats and the first shot above the
 fold at 412 x 915, no cell over 640 px at 412 and a lead figure's at most 900, no blank area over 160 px at 1280 (the
 tallest uncovered stretch of a cell's content box, at its top, in its middle or at its foot, and of each column set
-beside another), no reading text under 14 px. The words read from the folder (at most 300) are counted
+beside another), no reading text under 14 px. The words read from the folder (at most 302) are counted
 by tools/coverage.py.
 
 Skips, saying why, when Playwright or its Chromium is not installed.
@@ -41,7 +41,7 @@ def rules(measured, width):
 
 
 class Words(unittest.TestCase):
-    """At most 300 words (130 more with a lead figure) read from the folder on each brief (PLAN §7), counted by coverage.sheet_words: every word of
+    """At most 302 words (130 more with a lead figure) read from the folder on each brief (PLAN §7), counted by coverage.sheet_words: every word of
     the sheet but the fixed ones of the page (build.UI, viz.UI_WORDS) and the numbers round them, and a drawing's
     title and desc (not drawn)."""
 

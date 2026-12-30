@@ -1,0 +1,12 @@
+{
+  "kind": "loop",
+  "caption": "I say what I want, agents build it, another agent reviews it, a check opens it in a browser, and I look at it on my phone.",
+  "source": "AGENTS.md, docs/CHANGELOG.md and portfolio/notes.md of hikite, 28 to 30 December 2026",
+  "roles": [
+    {"who": "Me", "job": "What it should do, what stays out, and how it looks"},
+    {"who": "Agents", "job": "They research, draw and build, each tool in a folder of its own"},
+    {"who": "Another agent", "job": "A fresh look at what was built, by one that did not build it"},
+    {"who": "Check", "job": "Each page in a browser, on a phone and a desk, also with no network"},
+    {"who": "Me, again", "job": "I open it and say what to change"}
+  ]
+}

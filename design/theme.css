@@ -395,7 +395,7 @@ main { display: block; }
 .project .kind { display: block; margin-top: var(--s2); font-weight: 700; letter-spacing: .12em; }
 /* row R9: the line, reading text (at least 14 px), under the kind, held to the measure; on a phone it and the stat
    take the row's full width, the arrow sits beside the code and the name, which keep clear of it */
-.project .line { margin: var(--rh-gap) 0 0; max-width: var(--measure); font: 400 var(--t-small)/1.4 var(--sans);
+.project .line { margin: var(--rh-gap) 0 0; max-width: calc(var(--measure) - 1em); font: 400 var(--t-small)/1.4 var(--sans);
   font-stretch: 100%; text-transform: none; letter-spacing: 0; }
 .project .fact { margin: var(--s1) 0 0; font: 400 var(--t-label)/1.4 var(--mono); }
 .project .line + .fact { margin-top: var(--rh-gap); }

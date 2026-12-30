@@ -252,7 +252,7 @@
    .chap > .chap-in   h2.num (.value .stat-label) and .chap-b (h3 or h2.name, then p.fact, p.line or the ways of the process)
    a.chap-to          a link with the arrow of a project's row; .old: an address of the home before, with no size
    .group             a group of /work/: h2, ul.small
-   .umbrella          the group of the suite: .over (its large tile, .group-text) and ul.under, its apps in one frame
+   .umbrella          the group of hikiteOS: .over (its large tile, then .first: the suite as a .child, and .group-text) and ul.under, the apps in one frame
    .has-child         a project with a row of its own that holds a .child, its visible side: a framed link with a large picture */
 
 .old { position: absolute; top: 0; }
@@ -314,18 +314,23 @@
   .group .small > .project .fact { margin-top: auto; padding-top: var(--s4); }
 }
 
-/* the suite, the hero of /work/ (row PF-WORK): its large tile and the text, and its apps inside it, in a frame set in from the edges */
+/* hikiteOS, the hero of /work/ (rows PF-WORK and PF-34): its large tile, the suite with its text, and the apps inside it, in a frame set in from the edges */
 .band.umbrella { padding: 0 var(--edge) var(--s5); }
 .band.umbrella > h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* the large tile says it; still read aloud */
 .umbrella .projects { margin: 0; }
 .umbrella .shot { overflow: hidden; }
 .umbrella .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .over > .projects > .project { padding: var(--s4) 0 0; }
-.over > .projects > .project h3 { font-size: clamp(88px, 32px + 13vw, 240px); }
+.over > .projects > .project h3 { font-size: clamp(56px, 19vw, 170px); }   /* hikiteOS on one line: 3.9 em */
 .over > .projects > .project .line { max-width: 32em; font-size: var(--t-lead); }
 .over .shot { display: block; margin-top: var(--s4); aspect-ratio: 4 / 3; border: var(--row-rule) solid var(--ink); }
-.umbrella .over .shot img { object-position: 50% 79%; }   /* the grid with all six apps */
+.umbrella :is(#p-suite, .child) .shot img { object-position: 50% 79%; }   /* the grid with all six apps */
 .umbrella .group-text { padding: var(--s4) 0; }
+/* the suite, the first chapter of hikiteOS (row PF-34): its framed tile, and the text beside it from 1024 px */
+.umbrella .child .shot { margin-top: 0; aspect-ratio: 4 / 3; }
+@media (min-width: 768px) and (max-width: 899px) { .umbrella > .under > .project .kind { margin-top: calc(var(--s5) + var(--s4) + var(--s1)); } }   /* narrow tiles: the words under the second home */
+.project > a.live.home2 { white-space: nowrap; }
+.project > a.live + a.live.home2 { margin-top: calc(2 * var(--t-label)); }   /* under Live, both on the right */
 .umbrella > .under { border: var(--band-rule) solid var(--ink); }
 @media (max-width: 767px) {
   .group .over .project > a:not(.live) { grid-template-areas: "code kind" "name name" "line line" "fact fact" "shot shot"; }
@@ -374,6 +379,11 @@
   .over > .projects > .project .fact { align-self: end; }
   .over > .projects > .project > a:not(.live)::after { right: calc(50% + var(--s5) / 2); }
   .over > .projects > .project > a.live { right: calc(50% + var(--s5) / 2 + 56px); }
+  .over > .projects > .project h3 { font-size: clamp(100px, 10.6vw, 154px); }
+  .umbrella .first:not(.alone) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: var(--s5); padding: var(--s5) 0; }
+  .umbrella .first > .child { margin: 0; }
+  .umbrella .first:not(.alone) > .group-text { display: block; padding: 0; }
+  .umbrella .first:not(.alone) > .group-text > p + p { margin-top: var(--s4); }
 }
 
 /* what a project holds, inside its tile (row PF-WORK) */

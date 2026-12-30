@@ -105,6 +105,10 @@ class Script(unittest.TestCase):
         self.assertEqual(switchboard.uncommented(js), "const a = 'x'; // stays\nconst b = `\n// text\n`;\nconst c = 1 / 2;\n")
 
 
+    def test_a_look_keeps_each_drawing_that_names_a_part_or_a_tile_of_the_site(self):
+        css = "a{}/*part:*/b{}/*part:slider sheet*/c{}/*part:month*/d{}/*form*//*part:text-field form*/e{}/*part:form*/f{}"
+        self.assertEqual(switchboard.used(css, {"slider", "text-field"}), "a{}/*part:*/b{}/*part:slider sheet*/c{}/*part:month*/d{}/*form*//*part:text-field form*/e{}")
+
     def test_the_board_in_two_files_is_the_whole_board(self):
         kit = switchboard.kit()
         board = kit.read(switchboard.VENDOR, check=False)
@@ -215,6 +219,14 @@ class Pages(Site):
             make(tmp, library=["One text.", "And one more."])
             text = (pathlib.Path(tmp) / "systems" / "index.html").read_text(encoding="utf-8")
         self.assertIn('<h2>Library</h2><p>One text.</p><p>And one more.</p>', text)
+
+    def test_the_style_sheet_of_a_look_has_the_drawings_of_all_its_tiles(self):
+        tiles = {*self.board.bare, *self.board.form, *self.board.played}
+        with tempfile.TemporaryDirectory() as tmp:
+            switchboard.kit().write_files(self.board, pathlib.Path(tmp), {n: "" for n in self.looks})
+            for name in self.looks:
+                whole, here = (re.findall(r"/\*part:([\w -]+)\*/", (folder / name / "look.css").read_text(encoding="utf-8")) for folder in (pathlib.Path(tmp), self.top))
+                self.assertEqual([n for n in here if tiles & {*n.split()}], [n for n in whole if tiles & {*n.split()}], name)
 
     def test_the_first_view_is_in_the_budget(self):
         first = self.looks[0]
@@ -642,6 +654,37 @@ class Browser(Site):
             self.assertEqual([page.evaluate("made"), page.get_attribute(self.SOUND, "aria-pressed")], [1, "true"])
             self.assertEqual(self.errors, [])
 
+    def test_a_look_that_the_library_draws_has_the_signs_and_the_rows_of_its_instruments(self):
+        """Row AM-14: with armory 0.7.0 a queued switch had no switch, a search no lens, a fader no thumb and the rows of `facets` no drawing in esc, grv, portfolio and rcl (mended())."""
+        page = self.open(size=(1024, 900))
+
+        def cell(part, name):
+            found = page.locator(f'[data-cell="{part}"]').first
+            found.scroll_into_view_if_needed()
+            page.wait_for_function("([cell, name]) => cell.getRootNode().host.dataset.wears === name", arg=[found.element_handle(), name])
+            return found
+
+        for name in ("grv", "academy", "portfolio", "rcl", "esc"):   # academy is drawn by hand and has signs of its own: a sign is there one time, not two
+            self.look(page, name)
+            for part, count in {"fader": 1, "queued-switch": 4, "glossary": 1, "picture-dictionary": 1}.items():
+                with self.subTest(look=name, part=part):
+                    seen = "cell => [...cell.querySelectorAll('[data-lamp], [data-lens], [data-thumb]')].filter(sign => sign.getBoundingClientRect().width > 4).length"
+                    self.assertEqual(cell(part, name).evaluate(seen), count)
+            if name != "academy":
+                with self.subTest(look=name, part="facets"):   # a row there is drawn as a task card
+                    row = "cell => { const s = getComputedStyle(cell.querySelector('[data-card] > details')); return [s.backgroundColor, s.borderBottomWidth, s.borderBottomStyle, s.borderRadius] }"
+                    self.assertEqual(cell("facets", name).evaluate(row), cell("task-cards", name).evaluate(row))
+        self.assertEqual(self.errors, [])
+
+    def test_the_ornament_of_a_look_is_there_on_each_way_to_it(self):
+        """Row AM-14: the lines on the card of portfolio came with its address and not with its switch, for the library asks a grid one time (adorn() of templates/switchboard.js)."""
+        page = self.open("site/systems/?theme=academy", size=(1440, 900))
+        art = "() => document.getElementById('grid').shadowRoot.querySelector('[data-cell=\"card\"] [data-art]')?.getBoundingClientRect().width ?? 0"
+        for name, there in (("portfolio", True), ("academy", False), ("rcl", True)):
+            self.look(page, name)
+            page.wait_for_timeout(300)
+            self.assertEqual(page.evaluate(art) > 10, there, name)
+
     def test_a_finger_scrolls_the_page_beside_an_instrument_and_plays_on_it(self):
         page = self.open(has_touch=True, is_mobile=True)
         cdp = page.context.new_cdp_session(page)
@@ -712,9 +755,13 @@ class Browser(Site):
                     # a busy browser paints parts of a tile again: gradients 2 of 255 off, and about 150 dots on the edge of thin lines. A fade is over 1000 dots
                     dots = sum(ImageChops.difference(shots[-2], shots[-1]).convert("L").histogram()[4:])
                     self.assertLess(dots, 300, (scheme, size))
-                self.assertIsNone(page.get_attribute("#grid", "data-first"))   # and a panel that a person opens fades in as before
-                page.click('#grid [data-part="tabs"] [value="week"]')
-                self.assertGreater(page.evaluate("document.getElementById('grid').shadowRoot.getAnimations().length"), 0)
+                self.assertIsNone(page.get_attribute("#grid", "data-first"))   # and a panel that a person opens fades in as before: asked of the disclosure where motion is wanted, for since armory 0.7.0 the panel of the tabs comes at once, and with less motion nothing fades
+                page = self.open(size=size, color_scheme=scheme)
+                page.wait_for_function("() => !document.querySelector('[data-first]')")
+                faded = "document.getElementById('grid').shadowRoot.getAnimations().filter(a => a.transitionProperty === 'opacity').length"
+                self.assertEqual(page.evaluate(faded), 0)
+                page.click('#grid [data-cell="disclosure"] details:not([open]) summary')
+                self.assertGreater(page.evaluate(faded), 0)
 
     def test_with_no_script_the_grid_is_there_and_the_switches_are_links(self):
         page = self.open(ready=False, java_script_enabled=False)

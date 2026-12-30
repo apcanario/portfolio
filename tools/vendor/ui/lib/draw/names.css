@@ -48,6 +48,8 @@
   --a-sign-star: polygon(50% 2.5%, 63.89% 35.89%, 99.93% 38.78%, 72.47% 62.3%, 80.86% 97.47%, 50% 78.62%, 19.14% 97.47%, 27.53% 62.3%, 0.07% 38.78%, 36.11% 35.89%); --a-sign-star-none: polygon(evenodd, 50% 2.5%, 63.89% 35.89%, 99.93% 38.78%, 72.47% 62.3%, 80.86% 97.47%, 50% 78.62%, 19.14% 97.47%, 27.53% 62.3%, 0.07% 38.78%, 36.11% 35.89%, 50% 2.5%, 50% 17.2%, 60% 41.24%, 85.95% 43.32%, 66.18% 60.26%, 72.22% 85.58%, 50% 72.01%, 27.78% 85.58%, 33.82% 60.26%, 14.05% 43.32%, 40% 41.24%, 50% 17.2%);
   --a-sign-stars: path("M8 0.4L10.22 5.74L15.99 6.2L11.59 9.97L12.94 15.6L8 12.58L3.06 15.6L4.41 9.97L0.01 6.2L5.78 5.74zM28 0.4L30.22 5.74L35.99 6.2L31.59 9.97L32.94 15.6L28 12.58L23.06 15.6L24.41 9.97L20.01 6.2L25.78 5.74zM48 0.4L50.22 5.74L55.99 6.2L51.59 9.97L52.94 15.6L48 12.58L43.06 15.6L44.41 9.97L40.01 6.2L45.78 5.74zM68 0.4L70.22 5.74L75.99 6.2L71.59 9.97L72.94 15.6L68 12.58L63.06 15.6L64.41 9.97L60.01 6.2L65.78 5.74zM88 0.4L90.22 5.74L95.99 6.2L91.59 9.97L92.94 15.6L88 12.58L83.06 15.6L84.41 9.97L80.01 6.2L85.78 5.74z"); --a-sign-stars-none: path(evenodd, "M8 0.4L10.22 5.74L15.99 6.2L11.59 9.97L12.94 15.6L8 12.58L3.06 15.6L4.41 9.97L0.01 6.2L5.78 5.74zM8 2.75L9.6 6.6L13.75 6.93L10.59 9.64L11.55 13.69L8 11.52L4.45 13.69L5.41 9.64L2.25 6.93L6.4 6.6zM28 0.4L30.22 5.74L35.99 6.2L31.59 9.97L32.94 15.6L28 12.58L23.06 15.6L24.41 9.97L20.01 6.2L25.78 5.74zM28 2.75L29.6 6.6L33.75 6.93L30.59 9.64L31.55 13.69L28 11.52L24.45 13.69L25.41 9.64L22.25 6.93L26.4 6.6zM48 0.4L50.22 5.74L55.99 6.2L51.59 9.97L52.94 15.6L48 12.58L43.06 15.6L44.41 9.97L40.01 6.2L45.78 5.74zM48 2.75L49.6 6.6L53.75 6.93L50.59 9.64L51.55 13.69L48 11.52L44.45 13.69L45.41 9.64L42.25 6.93L46.4 6.6zM68 0.4L70.22 5.74L75.99 6.2L71.59 9.97L72.94 15.6L68 12.58L63.06 15.6L64.41 9.97L60.01 6.2L65.78 5.74zM68 2.75L69.6 6.6L73.75 6.93L70.59 9.64L71.55 13.69L68 11.52L64.45 13.69L65.41 9.64L62.25 6.93L66.4 6.6zM88 0.4L90.22 5.74L95.99 6.2L91.59 9.97L92.94 15.6L88 12.58L83.06 15.6L84.41 9.97L80.01 6.2L85.78 5.74zM88 2.75L89.6 6.6L93.75 6.93L90.59 9.64L91.55 13.69L88 11.52L84.45 13.69L85.41 9.64L82.25 6.93L86.4 6.6z");
 }
+/* AR-27, the room between two things to press, side by side or one under the other: in a bar, a menu, the rows and the pages of a table, the foot of a dialog. A theme may take more, and never less than 8px (4px dense) */
+:root { --a-press-gap: calc(8px - 4px * var(--a-dense)); }
 /* AR-21.5, tables: these names stand apart, for this row only */
 :root {
   /* signs of a head that sorts: both ways, and the way that it is sorted */
@@ -119,3 +121,84 @@
   --a-sun: none; --a-moon: block;
 }
 [data-mode="light"] { --a-sun: none; --a-moon: block; } [data-mode="dark"] { --a-sun: block; --a-moon: none; }
+/* AR-22.2, the components with ornaments: these names stand apart, for this row only */
+:root {
+  /* a row of tabs: its ground, the air in it and between two, the line under it, its relief; the one that is open, and the line under that one */
+  --a-tabs: transparent; --a-tabs-pad: 0px; --a-tabs-gap: 0px; --a-tabs-line: var(--a-hair); --a-tabs-shade: none; --a-corner-tabs: 0px; --a-corner-tab: 0px; --a-tab-on: transparent; --a-on-tab: var(--a-ink); --a-tab-mark: 3px; --a-size-panel: var(--a-size-head);
+  /* a sheet: how wide at the most, its corners, its name, the time and the curve it comes with, from where, and what of it moves (translate, or clip-path) */
+  --a-sheet-wide: 560px; --a-corner-sheet: min(var(--a-corner), 24px); --a-size-sheet: calc(30px - 8px * var(--a-dense)); --a-sheet: 300ms var(--a-slide-ease); --a-sheet-from: 0 104%; --a-sheet-what: translate;
+  /* the cells of a choice: the air between two, how far one lies over the next (then they share a line), and the line at the foot of the chosen one */
+  --a-choice-gap: calc((6 - 2 * var(--a-dense)) * var(--a-unit)); --a-choice-join: 0px; --a-corner-choice: var(--a-corner-group); --a-choice-mark: currentColor;
+  /* a switch: its way, its knob, and the knob off and on. A row of a list that is now, and its point */
+  --a-switch-way: calc(52px - 14px * var(--a-dense)); --a-switch-knob: calc(22px - 6px * var(--a-dense)); --a-switch-off: var(--a-over); --a-switch-on: var(--a-on-chosen); --a-now: transparent; --a-on-now: var(--a-ink); --a-mark-now: var(--a-mark); --a-corner-now: 50%; --a-size-list: var(--a-size-row);
+  /* an alert: its ground, the air between two, how large its sign is. A note that goes by itself: its corners, its time and its curve, from where it comes, and how much of it is seen then; the same of the words that open in a disclosure */
+  --a-alert: transparent; --a-alerts-gap: calc((8 - 2 * var(--a-dense)) * var(--a-unit)); --a-alert-sign: 1.25; --a-corner-note: var(--a-corner-box); --a-note: 240ms var(--a-ease); --a-note-from: 0 18px; --a-note-ink: 0; --a-fold-ink: 0;
+  /* tiles: the air between two, their edge, the ground of what opens under them, and what a name with no picture leaves free for the sign. The line under the small picture that is large now */
+  --a-tiles-gap: calc((8 - 2 * var(--a-dense)) * var(--a-unit)); --a-tile-edge: var(--a-line); --a-tile-panel: var(--a-soft); --a-tile-room: calc((30 - 5 * var(--a-dense)) * var(--a-unit)); --a-gallery-mark: var(--a-mark);
+  /* a button that works: how long its point goes one way, and how */
+  --a-busy: 2.4s ease;
+}
+/* AR-22.3, the instruments of a book, of tasks and of a hand: these names stand apart, for this row only */
+:root {
+  /* the colour of each of six groups, and the form of its mark. With no form of the theme each group has its own form (--sign of the component), so a theme with one ink tells them apart too */
+  --a-role-1: var(--a-ink); --a-role-2: var(--a-ink); --a-role-3: var(--a-ink); --a-role-4: var(--a-ink); --a-role-5: var(--a-ink); --a-role-6: var(--a-ink); --a-role-form: initial;
+  /* the name of a thing in a list: its face and how close it is. A mark of a scale, full or empty: how wide, how high, its corners; and the corners of a word on a ground, of a meter and of a way */
+  --a-size-thing: var(--a-size-lead); --a-font-lead: var(--a-font-head); --a-track-lead: normal; --a-pip-wide: 10px; --a-pip-high: 10px; --a-corner-pip: min(var(--a-corner), 5px); --a-corner-word: min(var(--a-corner), 5px);
+  /* the number of a source in a text; the line that was found and the bar at its side; the ground of a page beside a list; the head of an open card; the point in what one picked in a strip */
+  --a-cite: transparent; --a-on-cite: var(--a-ink); --a-found: var(--a-soft); --a-found-bar: var(--a-mark); --a-reader: var(--a-over); --a-card-top: transparent; --a-mark-picked: currentColor;
+  /* work that goes on: how its point moves, or none */
+  --a-work-run: a-work-run 1.3s ease-in-out infinite alternate;
+  /* a way in stages: how high a mark is, the corners of a stage, and where one is */
+  --a-rung-high: 10px; --a-corner-rung: min(var(--a-corner), 50%); --a-here: var(--a-accent); --a-on-here: var(--a-on-accent);
+  /* the line of the years, and a year on it */
+  --a-spine: 1px; --a-body: var(--a-ink); --a-body-shade: none;
+  /* a step of a grid: its edge, its corners, and one that is on */
+  --a-step-edge: var(--a-faint); --a-corner-step: min(var(--a-corner), 8px); --a-step-on: var(--a-picked); --a-on-step-on: var(--a-on-picked);
+  /* the letters of a dial, of a fader and of a number that one drags: the value over it, and the large digits. The name of one step row. The cross that goes back */
+  --a-size-dial: 23px; --a-weight-dial: var(--a-weight-head); --a-size-digits: 52px; --a-weight-digits: var(--a-weight-number); --a-size-step-name: var(--a-size-small); --a-size-cross: 24px; --a-size-asking: var(--a-size-thing);
+  /* the keys of a card that one picked: the letters and the height of what one does, and the room between them. With no room they are one frame, and the line between two is this one */
+  --a-size-act: var(--a-size-control); --a-weight-act: var(--a-weight-control); --a-case-act: var(--a-case-control); --a-act-high: var(--a-hit); --a-acts-gap: 6px; --a-acts-out: 0px; --a-acts-line: none;
+  /* the key on a picture that starts it, and its letters; the key that opens a filter; what is written on a picture, and what lies under that */
+  --a-play: var(--a-accent); --a-on-play: var(--a-on-accent); --a-size-play: var(--a-size-control); --a-filter: var(--a-accent); --a-on-filter: var(--a-on-accent); --a-filter-edge: var(--a-edge-main); --a-on-picture: #fff; --a-picture: #101014;
+  /* one picture that the marks of a dial and the way of a fader are cut from */
+  --a-cut: radial-gradient(closest-side, transparent 80%, #000 80.5%); --a-fader-form: none;
+  /* a switch that waits for the next bar: the ring where its knob will be, on a way that is off and on one that is on */
+  --a-wait: var(--a-ink); --a-wait-on: var(--a-on-chosen);
+  /* a dial: what lies under it, its ring as a mask, what is in the middle of that mask, the part that the value has passed, how much farther that goes, the rest, and the hand, which points up and turns */
+  --a-mark-loud: var(--a-accent); --a-dial-face: none; --a-dial-form: var(--a-cut); --a-dial-middle: none; --a-dial-full: var(--a-ink); --a-dial-more: 0deg; --a-dial-rest: var(--a-faint); --a-dial-hand: linear-gradient(var(--a-mark-loud) 0 0) 50% 0 / 6px 34% no-repeat;
+  /* a fader: how wide its way and its thumb are, their grounds and corners; the meter beside it; the box of a number that one drags */
+  --a-fader-wide: 28px; --a-fader: var(--a-over); --a-fader-full: var(--a-ink); --a-corner-fader: min(var(--a-corner), 14px); --a-fader-thumb: 44px; --a-thumb-face: var(--a-thumb); --a-corner-knob: min(var(--a-corner), 14px); --a-meter: var(--a-line); --a-meter-full: var(--a-ink);
+  --a-number: transparent; --a-on-number: var(--a-ink); --a-number-line: 1px; --a-number-side: 0px;
+}
+/* AR-31, coloured code: these names stand apart, for this row only. Its ground is opaque, for the numbers stay over the words. The words by kind are one loud colour (keyword, name), a tone of it (string, number) and a quiet ink (comment): each 4.5:1 or more on the ground */
+:root {
+  --a-font-source: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; --a-size-source: 14px;
+  --a-source-ground: color-mix(in srgb, var(--a-ink) 5%, var(--a-over)); --a-source-ink: var(--a-ink); --a-source-edge: var(--a-ink); --a-source-edge-line: 3px;
+  --a-source-comment: color-mix(in srgb, var(--a-source-ink) 72%, var(--a-source-ground)); --a-source-keyword: color-mix(in srgb, var(--a-accent) 60%, var(--a-source-ink)); --a-source-name: var(--a-source-keyword);
+  --a-source-string: color-mix(in srgb, var(--a-source-keyword) 45%, var(--a-source-ink)); --a-source-number: var(--a-source-string);
+}
+/* AR-30, what gives a look its voice: these names stand apart, for this row only. "initial": the value that stands beside the name in the drawing */
+:root {
+  /* the place for art: the parts that get one, as sheet, button[data-kind="main"]. The look fills [data-art] with CSS or with its draw.js */
+  --a-art: none;
+  /* two pictures that a look draws with, as a mask or a ground, and the room that its art takes in a component: the base gives none of the three a use of its own */
+  --a-art-1: none; --a-art-2: none; --a-art-room: 0px;
+  /* the main button: its width (100%: the whole line; in a row of tools it stays as wide as its words), its height, its shape, the air at its sides, its letters (initial: those of each button), and where its words stand (space-between: the words at one end and the sign at the other) */
+  --a-main-wide: initial; --a-main-high: initial; --a-corner-main: initial; --a-main-pad: initial; --a-font-main: initial; --a-size-main: initial; --a-weight-main: initial; --a-main-spread: center;
+  /* the sign in it: "" shows it. Its form, its size (a path is for 16px), and its place: 1 after the words, -1 before them */
+  --a-main-sign: none; --a-sign-main: var(--a-sign-next); --a-main-sign-size: 16px; --a-main-sign-at: 1;
+  /* titles that had no size of their own: of the head of a page, and of an error page. The others: --a-size-head, --a-size-title, --a-size-sheet, --a-size-panel */
+  --a-size-page: initial; --a-size-error: initial;
+  /* where the title and the keys stand to each other. In each the order that one hears is the order that one sees.
+     A sheet: --a-sheet-plan is one of three. line: the title, and its key at the end of the line. stack: the title over the full width, its key under it. side: title and key in a column of their own beside the rest, and on a phone as stack */
+  --a-plan-line: "title close" auto "body body" minmax(0, 1fr) "last last" auto / minmax(0, 1fr) auto;
+  --a-plan-stack: "title" auto "close" auto "body" minmax(0, 1fr) "last" auto / minmax(0, 1fr);
+  --a-plan-side: var(--a-plan-stack); --a-sheet-plan: var(--a-plan-line);
+  /* a dialog and a side panel: row, or column (the key under the title). How wide the words in the head of a page ask to be: 100%, and the buttons stand under them. The keys at the foot of a dialog, a panel, a question and a tour: 0 beside each other, 1 each over the full width */
+  --a-head-way: row; --a-page-words: 16em; --a-keys-full: 0;
+}
+/* AR-22.4, what draws on a canvas: who draws, the base ("plain") or the draw.js of the theme ("theme": instruments in it); and the loud ink on a canvas, which takes a colour and no picture, with the edge that a pale one needs, and a line of the ground there */
+:root { --a-ink-by: plain; --a-ink-loud: var(--a-mark); --a-ink-loud-edge: var(--a-ink-loud); --a-ink-line: var(--a-line);
+  /* the letters on a handpan: a share of the pan, and never smaller than this: a field, the one in the middle, the number of its octave */
+  --a-size-pan: 16px; --a-size-pan-centre: 24px; --a-size-pan-octave: 14px; }
+@media (min-width: 720px) { :root { --a-plan-side: "title body" auto "close body" minmax(0, 1fr) "last last" auto / minmax(0, 2fr) minmax(0, 3fr); } }

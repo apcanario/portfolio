@@ -13,6 +13,9 @@
     page.removeAttribute('data-wait');
     requestAnimationFrame(() => requestAnimationFrame(() => page.removeAttribute('data-placed')));
   };
+  // the ornament of a look (--a-art, as the lines on the card of portfolio): the library asks one time for a grid what the look wants, so it is asked again when a change of look is on the screen
+  let turned = 0;
+  const adorn = () => { cancelAnimationFrame(turned); turned = requestAnimationFrame(() => { turned = requestAnimationFrame(() => globalThis.switchboardKit.$core.sync(document.getElementById('grid').shadowRoot)); }); };
   // the names of the parts are buttons from the start. What they open is in played.js, with the parts that the board puts in (.played): it comes when a person does something. A press before it is there is not lost
   const caps = [...document.querySelectorAll('#grid > .cap, .played > .played-cap')], early = '.name, .sound';
   for (const cap of caps) {
@@ -50,6 +53,7 @@
       page.dataset.theme = mode;
       if (theme !== on) {
         on = theme;
+        adorn();
         // attributes alone: a new node here makes the browser work out the styles of the whole page again
         [...ways.children].forEach((item, i) => { const to = fronts[theme].ways[i]; item.hidden = !to; if (to) item.firstElementChild.href = to; });
         ways.ariaLabel = fronts[theme].app;

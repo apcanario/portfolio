@@ -58,6 +58,8 @@ function show(el, root) {
   // the table with its heads goes too: nobody goes through the names of 20 columns to hear that there is nothing in them
   hideIt(box, empty); hideIt(none, !empty); hideIt(again, is !== 'failed'); hideIt(whole, bare);
   if (whole) { give(whole, 'aria-pressed', false); put(el, 'data-whole', whole.getAttribute('aria-pressed') === 'true'); }
+  // with no button to show them whole, long words are never cut: nobody could read them. The huge table has rows of one height
+  else if (!el.closest('[data-part="huge-table"]') && el.querySelector('td[data-long]')) put(el, 'data-whole', true);
   if (wait) { give(wait, 'data-region', idOf(named(el, 'grid'), root)); if (is) set(wait, 'data-is', is); else wait.removeAttribute('data-is'); }
   const acts = rove(el), menu = menuOf(el), { stop } = worldOf(el);
   follow(el, acts, root);
@@ -89,9 +91,13 @@ function watch(el) {
     frame = requestAnimationFrame(() => { for (const one of waits) if (one?.isConnected) measure(one); waits.clear(); });
   });
   const heads = named(el, 'grid')?.tHead?.rows[0]?.cells ?? [];
-  for (const one of [named(el, 'table'), heads[0], heads[1], heads[2], heads[heads.length - 1]]) if (one && !seen.has(one)) { seen.add(one); sizes.observe(one); }
+  const box = named(el, 'table');
+  if (SAFARI && box && !places.has(box)) { const note = () => { places.set(box, box.scrollLeft); }; note(); box.addEventListener('scroll', note, { passive: true }); box.addEventListener('keydown', note, true); }
+  for (const one of [box, heads[0], heads[1], heads[2], heads[heads.length - 1]]) if (one && !seen.has(one)) { seen.add(one); sizes.observe(one); }
 }
 
+/** Safari alone scrolls to the side for what stays there. For it: how far a table is scrolled, as it was before something in it got the focus. A limit there: a place that an app sets in the same moment as the focus is taken for that scroll. */
+const SAFARI = globalThis.navigator?.vendor?.startsWith('Apple'), places = new WeakMap();
 define(PART, {
   // how much stays is measured with data-controlled too: that is no state
   strokes(el) { watch(el); },
@@ -103,7 +109,12 @@ define(PART, {
       if (!el) return;
       if (e.target.matches('thead :focus-visible')) holdTop(named(el, 'table'));
       // a browser leaves what is in view in part where it is, half under a column that stays. Only by key: under a mouse that presses nothing moves
-      if (e.target.closest('table') && e.target.matches(':focus-visible')) e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (e.target.closest('table') && e.target.matches(':focus-visible')) {
+        // a column that stays is in view, and Safari scrolls to the side for it all the same: before it says focusin, or in a moment, as it does for a head
+        const at = e.target, box = named(el, 'table'), { position, insetInlineStart, insetInlineEnd } = getComputedStyle(e.target.closest('th, td') ?? e.target), stays = SAFARI && position === 'sticky' && (insetInlineStart !== 'auto' || insetInlineEnd !== 'auto'), was = places.get(box) ?? box.scrollLeft;
+        e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (stays) { const back = () => { if (at.matches(':focus') && box.scrollLeft !== was) box.scrollLeft = was; }; back(); setTimeout(() => setTimeout(back)); requestAnimationFrame(() => setTimeout(back)); }
+      }
       // from the tick of a row Tab goes to the button of the same row
       const w = worldOf(el), next = act ?? e.target.closest('[data-tick]')?.parentElement.querySelector(ACT);
       if (next && !next.disabled && next !== w.stop && !isControlled(el)) { if (w.stop) set(w.stop, 'tabindex', -1); set(next, 'tabindex', 0); w.stop = next; w.at = actsOf(el).indexOf(next); }

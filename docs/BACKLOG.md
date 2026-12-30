@@ -246,11 +246,11 @@ Found by row AM-10. In dark the first example of `plan` (0.6.0, try/ of the docu
 
 ### 130-systems-shows-the-components-that-all-looks-but · /systems/ shows the components that all looks but rstr draw (M)
 
-Found by row AM-10. Since 0.6.0 14 themes draw 115 components with one markup, but lib/undrawn.json of the pin still names 90 in eleven looks and in starter, and rstr has none of them. So the rule of row AM-5 (only what every look draws) keeps /systems/ at 24 tiles. When `comments` comes there, held() of tools/switchboard.py stops the build: it reads the shadow root up to the first </template>, and this component has one of its own.
+Found by row AM-10. Since 0.6.0 14 themes draw 115 components with one markup, but lib/undrawn.json of the pin still names 90 in eleven looks and in starter, and rstr has none of them. So the rule of row AM-5 (only what every look draws) keeps /systems/ at 24 tiles. When `comments` comes there, held() of tools/switchboard.py stops the build: it reads the shadow root up to the first </template>, and this component has one of its own. With 0.7.0 it is the same: 24 tiles (row AM-14).
 
 ### 131-the-commit-of-a-release-of-armory-says-what-it-w · The commit of a release of armory says what it was built from (S)
 
-Found by row AM-10. The commit of ui-v0.6.0 does not have the line. It did no harm, because the release is from a merge commit; for another one built_from() of tools/fetch.py would refuse the pin.
+Found by row AM-10. The commit of ui-v0.6.0 does not have the line. It did no harm, because the release is from a merge commit; for another one built_from() of tools/fetch.py would refuse the pin. The commit of ui-v0.7.0 does not have it either (row AM-14): the pin was found by the bytes of the files.
 
 ### 132-the-files-of-armory-name-the-new-address-of-the · The files of armory name the new address of the site (S)
 
@@ -265,6 +265,10 @@ Found by row WP-2. The words are drawn on the picture, and a project's folder ca
 ### 134-the-case-of-hikiteos-comes-from-its-own-repo-whe · The case of hikiteOS comes from its own repo when that is public (S)
 
 Found by row PF-34. `content/hikite/` is a copy that is made by hand, and so are the commits in its `facts.json`, because the repo is private. Its `summary` differs there: it is not one of the 16 approved texts, so the site has the text of `line`. Its `notes.md` and `proposed/` were not copied.
+
+### 135-the-board-of-the-toolkit-keeps-the-signs-of-its · The board of the toolkit keeps the signs of its instruments (S)
+
+Found by row AM-14. In armory 0.7.0 the library is right and its board is not (the toolkit's own board has the same): in esc, grv, portfolio and rcl the first dress() of ui/gallery/board.js removes an <i> of the bare markup with no data-el (data-lamp, data-lens, data-cross, data-way, data-thumb), for cellsOf() takes it for a stamp of the look before; and played_by_base() of board_build.py gives facets no drawing for its rows, which are task cards. The hand of the dial (draw/dial.css, ::after) is a square that turns, and its corners take the finger beside the dial. asked() of lib/core.js reads --a-art one time for a root, so after a change of look the board has no ornament on the card of portfolio and rcl. This site repairs the first three in mended() of tools/switchboard.py and the last in adorn() of templates/switchboard.js. Also there: in rcl and portfolio at 390 px the pager says "2 of 5" in three lines, one word in each.
 
 ## Inbox
 

@@ -227,7 +227,39 @@ def places(kit_, board):
 # It is in grid.css and in the data of the board, which takes the linked sheet away at the first change of look
 STAYS = "[data-board-name]{position:sticky;z-index:8;top:calc(var(--names) - 32px)}[data-board-group]:first-child>[data-board-name]{top:var(--names)}"
 SHOWN = "addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => { for (const group of document.querySelectorAll('[data-first]')) { const tiles = group.shadowRoot.querySelectorAll('[data-item]'); for (const tile of tiles) tile.style.contentVisibility = 'visible'; group.getBoundingClientRect(); group.removeAttribute('data-first'); for (const tile of tiles) tile.style.contentVisibility = ''; } })), { once: true });\n"   # the browser leaves out what is in a tile far down: its styles are worked out one time before, or it would fade in when it comes near
+SIGN = re.compile(r"<i (?![^>]*\bdata-el=)")   # a sign in the markup of an instrument: the lamp of a switch, the lens of a search, the thumb of a fader
 SCROLLS = ("radar", "bloom")   # they only need a tap, and this page scrolls: a finger that moves on one scrolls it (data-swipe in their contracts; ui/docs/live.js does the same)
+
+
+def mended(played):
+    """What the board of armory 0.7.0 loses in a look that the library draws (esc, grv, portfolio, rcl), in the instruments of its look.json: dress() takes a sign that stands in the bare
+    markup for the drawing of the look before, and removes it; and `facets` comes without the drawing of its rows, which are task cards. So the signs are the page's (data-own, which the
+    kit leaves alone: SIGN), a look drawn by hand has signs of its own and hides them, and the rows get their drawing. The hand of the dial is a square that turns: its corners took the finger
+    beside the dial, and the page did not scroll there. The faults are the toolkit's: take this out with the pin that has the repair."""
+    for name, one in played.items():
+        if 'data-place="' not in one["html"]:
+            one["css"] += '\n[data-own="sign"]{display:none!important}'
+        elif name == "facets":
+            one["css"] += "\n" + played["task-cards"]["css"]
+        elif name == "dial":
+            one["css"] += '\n[data-part="dial"]>[data-el="surface"]::after{pointer-events:none}'
+
+
+def used(css, parts):
+    """The style sheet of a look without the drawings of parts that this site does not show: board_build.py marks each piece with the parts and the tiles that it is for."""
+    pieces = re.split(r"(?=/\*part:[\w -]*\*/)", css)
+    names = [re.match(r"/\*part:([\w -]+)\*/", p) for p in pieces]
+    return "".join(p for p, m in zip(pieces, names) if not m or "/*form*/" in p or parts & {*m[1].split()})
+
+
+def later(soon, late, css):
+    """(board.js, played.js) with the library's CSS of the instruments in played.js, which alone needs it, and not in the page: half of what the page weighed. The board's sheet for it is empty till then."""
+    says = "return { asked, needed,"
+    if soon.count(says) != 1:
+        raise RuntimeError("what board.js of the pin gives away has changed: look at later() of tools/switchboard.py")
+    fill = ("{ const css = %s, { PLAYED, pieces, piecedSheet } = $board; PLAYED.replaceSync(css); pieces.set(PLAYED, pieces.get(piecedSheet(css))); }\n" % json.dumps(css, ensure_ascii=False))
+    head, line, rest = late.partition("} = globalThis.switchboardKit;\n")
+    return soon.replace(says, "return { PLAYED, pieces, piecedSheet, asked, needed,"), head + line + fill + rest
 
 
 def held(text, path, sheets, scripts, inline=0):
@@ -278,6 +310,8 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         """The site's own look has no case: its app is the home of the site."""
         return ways(apps[name], up) if apps[name] else "" if looks[name].invented else f'<li class="live"><a href="{up}">Live</a></li>'
 
+    data = json.loads(kit_.data(board))
+    parts = {*re.findall(r'data-(?:part|cell|place)="([\w-]+)"', "".join([*data["played"]["bare"].values(), *(kit_.groups(board, k, "", "div", True) for k in looks.values())]))}
     # the files that every page shares, and those of one look
     found = {n: foundations(kit_, k) for n, k in looks.items()}
     under = lambda n, up, wait: app_band(apps[n], up, build, wait) + found[n][0]
@@ -286,13 +320,19 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
         with (top / n / "page.css").open("a", encoding="utf-8") as f:
             f.write(found[n][1])
         (top / n / "foundations.json").unlink()   # nothing here reads it
+        said = json.loads((top / n / "look.json").read_text(encoding="utf-8"))
+        mended(said["instruments"])
+        (top / n / "look.json").write_text(json.dumps(said, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        sheet = top / n / "look.css"
+        sheet.write_text(used(sheet.read_text(encoding="utf-8"), parts), encoding="utf-8")
     with (top / "grid.css").open("a", encoding="utf-8") as f:   # Chromium draws a corner of esc's text field again, 2 of 255 off, after the first frame: on a layer of its own it is still
         f.write('[data-el="input"][type="text"]{will-change:transform}\n')
         # a look fades a panel in when it comes (@starting-style), and the browser runs that at the first style of the page too: until the load nothing fades. templates/switchboard.js takes data-first away, and on the page of one look parts.js does (SHOWN)
         f.write('@media (scripting:enabled){:host([data-first]) *,:host([data-first]) ::before,:host([data-first]) ::after{transition:none!important}}\n')
         f.write(STAYS + '\n')
     ours = (root / "templates" / "switchboard.js").read_text(encoding="utf-8")
-    soon, late = halves(kit_, board)
+    soon, late = later(*halves(kit_, board), data["played"]["css"])
+    data["played"]["css"] = ""
     (top / "board.js").write_text(uncommented("".join(x.rstrip() + "\n" for x in ((top / "files.js").read_text(encoding="utf-8"), ours, soon))), encoding="utf-8")
     (top / "played.js").write_text(uncommented(late), encoding="utf-8")
     for path in (top / "parts.js", *top.glob("*/front.js"), *top.glob("*/instruments.js")):
@@ -338,10 +378,10 @@ def write(out, root, site, projects, entries, build, systems, vendor=VENDOR):
                 f'{"" if still else COMPARE(kit_.sound())}{told()}<div id="under">{under(k.name, up + "../", not still)}</div>')
 
     # /systems/
-    data = json.loads(kit_.data(board))
     data["frame"] += STAYS
     for n in looks:
         data["fronts"][n] |= {"ways": [next(iter(re.findall(rf'<a href="([^"]*)">{word}</a>', links(n, "../"))), "") for word in ("Live", "Case")], "app": build.name_of(apps[n]) if apps[n] else looks[n].word}
+    data["played"]["bare"] = {n: SIGN.sub('<i data-own="sign" ', html) for n, html in data["played"]["bare"].items()}   # mended()
     for n in SCROLLS:
         data["played"]["bare"][n] = data["played"]["bare"][n].replace("data-part=", 'data-swipe="page" data-part=', 1)
     index = top / "index.html"

@@ -1,8 +1,9 @@
 // Top bar: the head of an app, with its name, its pages, a search, some tools. What does not fit folds into its own button: the same element is a part of the row, or a box that its button opens, so each link stands in the page one time.
 // The library folds and unfolds, says at the button which page is the current one, and brings the focus to the content for the link that goes there. The box is of hang.js: its place, Escape, the focus back.
 // Read on 2026-12-27: https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/ (banner) and G1 of WCAG 2.2. The rule: parts/top-bar.json.
-import { all, define, give, isControlled, named, partOf, set } from './core.js';
+import { all, define, isControlled, named, partOf, set } from './core.js';
 import { hide, isOpen, listens } from './hang.js';
+import { skip } from './skip.js';
 
 const PART = 'top-bar', BAR = `[data-part="${PART}"]`, FOLD = `${BAR} [data-el="fold"]`, AWAY = 'data-away', CAN = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
 const widths = new WeakMap(), shared = listens(FOLD);
@@ -25,9 +26,12 @@ function isOver(el) {
     return a < left - .5 || b > right + .5;
   });
 }
+/** Does the menu of the app hold these places just now, over the page? Then they are not in the bar (side-nav, data-menu). */
+const inMenu = box => { const side = box.getRootNode().getElementById(box.dataset.menu)?.dataset.side; return !!side && !matchMedia(side).matches; };
 /** What is folded, the last one first. All of it in one go, before the browser draws: nobody sees a step of it. */
 function fit(el) {
   if (isControlled(el) || !el.getClientRects().length) return;
+  for (const box of all(el, FOLD)) put(box, inMenu(box));
   const list = pairs(el), wide = el.clientWidth;
   // with a box open and the same room nothing is asked: to ask is to close it. It is asked when the box is closed
   if (list.some(([box]) => box.hasAttribute('popover') && isOpen(box)) && widths.get(el) === wide) return;
@@ -35,7 +39,7 @@ function fit(el) {
   el.toggleAttribute('data-row', true); // from now on it is one row: with no script it is as many as it needs
   const at = el.getRootNode().activeElement, held = at && list.find(([box, button]) => box.contains(at) || button.contains(at));
   for (const [box, button] of list) fold(box, button, false);
-  for (const [box, button] of list.toReversed()) { if (!isOver(el)) break; fold(box, button, true); }
+  for (const [box, button] of list.toReversed()) { if (!isOver(el)) break; fold(box, button, !inMenu(box)); }
   // the focus stays with the pages, or with the search
   if (held) { const [box, button] = held, on = box.hasAttribute('popover'); if (on !== button.contains(at)) (on ? button : box.querySelector(NOW) ?? box.querySelector(CAN))?.focus({ preventScroll: true }); }
 }
@@ -47,16 +51,6 @@ function tell(el) {
     if (now) { const words = current?.textContent.trim().replace(/\s+/g, ' ') ?? ''; if (now.textContent !== words) now.textContent = words; }
   }
 }
-/** The focus to the content, and the page goes there: a link alone does neither in a shadow root, and moves no focus. */
-function skip(e) {
-  const link = partOf(e, PART) && e.target.closest('[data-el="skip"]'), id = link?.getAttribute('href')?.split('#')[1], goal = id && link.getRootNode().getElementById(decodeURIComponent(id));
-  if (!goal || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  give(goal, 'tabindex', -1);
-  goal.focus({ preventScroll: true });
-  goal.scrollIntoView({ block: 'start' });
-}
-
 const seen = new WeakSet(), waits = new Set();
 let sizes, marks, frame = 0;
 /** A new width of the bar, or of something in it: a face that comes in, the dense size. In the next frame, for a new size inside this answer would be a second one, and the browser says so as an error. */
@@ -66,19 +60,21 @@ function watch(el) {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => { for (const one of waits) if (one?.isConnected) fit(one); waits.clear(); });
   });
-  // an app that draws its pages itself says with aria-current alone that another one is the current one
-  marks ??= new MutationObserver(records => { for (const one of new Set(records.map(r => r.target.closest(BAR)))) if (one && !isControlled(one)) tell(one); });
-  if (!seen.has(el)) marks.observe(el, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+  // an app that draws its pages itself says with aria-current alone that another one is the current one, or with data-menu that the menu holds them
+  marks ??= new MutationObserver(records => { for (const one of new Set(records.map(r => r.target.closest(BAR)))) if (one && !isControlled(one)) draw(one); });
+  if (!seen.has(el)) marks.observe(el, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'data-menu'] });
   for (const one of [el, ...el.children]) if (!seen.has(one)) { seen.add(one); sizes.observe(one); }
 }
 
+const draw = el => { tell(el); fit(el); watch(el); };
+
 define(PART, {
-  sync(el) { tell(el); fit(el); watch(el); },
+  sync: draw,
   on: {
     ...shared,
     click(e, root) {
       shared.click(e, root);
-      skip(e);
+      skip(e, partOf(e, PART) && e.target.closest('[data-el="skip"]'));
       // a link goes to another place: the box is out of its way, also when the router of an app took the click
       const box = e.target.closest?.(`${FOLD}[popover]`);
       if (box && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.target.closest('a[href]')) hide(box);

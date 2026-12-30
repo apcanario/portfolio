@@ -2,7 +2,7 @@
 
 ## 2026-12-30 · Row PF-35: his photo on `/about/`, beside the bio (branch `run/PF-35`)
 
-- PF-35 · 2026-12-30 · 15:08 to @@ UTC · @@ min.
+- PF-35 · 2026-12-30 · 15:08 to 15:26 UTC · 18 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: Pedro, 30 December 2026: a photo of him on the site "to give it a bit of personal touch". The first was the black and white one of his old site; at 15:11 UTC he sent another ("Use this"), then "Use it in color". That one is on the page, and the first is in no commit.
 - Done: from 1024 px the photo has the empty left column of `/about/`, as high as the bio with its table and links, or as wide as the column when it is wide. On a phone it is as wide as the text, over the bio. It is never cut.
@@ -12,7 +12,7 @@
 - Tests: in `tests/test_pages.py` the names, sizes, weights and the missing camera data; in `tests/test_page_design.py` the place at five widths, with the photo of the day and with a wide one.
 - Limits: none changed.
 - The fresh reviewer found one error, one should-fix and two minor points, all repaired. The error, which the new test found too: from 1024 px the photo ended 16 px under the links, because the list has a margin at its foot. The tool now stops on a file of 16 bits, which it made white, and turns the colours of another profile into sRGB; no file with such a profile was at hand to try. The should-fix was the backlog row of the first photo, which is gone with it. The reviewer confirmed the repairs, before the photo changed.
-- Checked: the site before and after: only `/about/` and the rules of `.portrait` in `theme.css` differ. No layout shift that can be seen (0.00003 at most, the same without the photo) with the photo 0.7 s late, at 390, 820, 1024 and 1440 px, light and dark. @@TESTS
+- Checked: the site before and after: only `/about/` and the rules of `.portrait` in `theme.css` differ. No layout shift that can be seen (0.00003 at most, the same without the photo) with the photo 0.7 s late, at 390, 820, 1024 and 1440 px, light and dark. `tools/check.py`, the build, `check.py --site`, all 590 tests with the browser ones, the rule pack (104 passed).
 - Not checked: the live address (it comes with the merge), a real phone, Firefox, Safari.
 - The picture: `docs/plans/pf-35/look.jpg`.
 

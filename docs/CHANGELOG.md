@@ -18,11 +18,11 @@
 - Rejected: to take the toolkit's `main` of today, which has changes that are not in 0.7.0 and the same fault; to go online with the faults as they were; a higher limit for the first view.
 - `/stack/`: the basic parts are 294 kB compressed, not 275: 139 files, not 129. Only the number changed, and its line in the ledger.
 - Old addresses: no file and no anchor of the build before is gone; the 54 addresses of the live sitemap are all in the new build, and each of the 495 old pages of the documentation has its page in 0.7.0.
-- Tests: two new browser tests, the first red in all four looks without `mended()`, and two fast ones for `used()`: a first form of it took the drawing of the text fields away, and the pictures before and after showed it. One changed: that a panel fades in is asked on a page that wants motion, for with less motion 0.7.0 fades nothing; the still pictures of that test are as before.
+- Tests: two new browser tests, the first red in all four looks without `mended()`, and two fast ones for `used()`: a first form of it took the drawing of the text fields away, and the pictures before and after showed it. One changed: that a panel fades in is asked of the disclosure on a page that wants motion, for in 0.7.0 the panel of the tabs comes at once, and with less motion nothing fades; the still pictures of that test are as before.
 - Limits: none changed.
 - Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack; `/systems/` in 14 of the 15 looks (not `rstr`, which draws by chance) before and after, `esc`, `grv`, `portfolio` and `rcl` at 390, 1024 and 1440 px, light and dark, the other ten at 390 px dark, 1024 px light and 1440 px both: no page error, no page wider than the window, each page as high as before.
 - Found, for the backlog: in `rcl` and `portfolio` at 390 px the pager says "2 of 5" in three lines (the toolkit's, in item 135); `/systems/` stays at 24 tiles (item 130).
-REVIEW
+- The fresh reviewer found one error, no should-fix and two minor points, all repaired: the ornament on the card, the count of the files that differ, and the line of row AM-10 in `docs/NEXT.md`. Asked once more on the repairs, it found the fault of `used()` too, which was repaired by then, and one minor point in the words on the changed test, repaired.
 - Not checked: the live address (it comes with the merge), a real phone, Firefox, Safari.
 - The pictures: `docs/plans/am-14/`.
 

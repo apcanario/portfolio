@@ -755,7 +755,7 @@ class Browser(Site):
                     # a busy browser paints parts of a tile again: gradients 2 of 255 off, and about 150 dots on the edge of thin lines. A fade is over 1000 dots
                     dots = sum(ImageChops.difference(shots[-2], shots[-1]).convert("L").histogram()[4:])
                     self.assertLess(dots, 300, (scheme, size))
-                self.assertIsNone(page.get_attribute("#grid", "data-first"))   # and a panel that a person opens fades in as before: asked where motion is wanted, for since armory 0.7.0 no look fades it in with less motion
+                self.assertIsNone(page.get_attribute("#grid", "data-first"))   # and a panel that a person opens fades in as before: asked of the disclosure where motion is wanted, for since armory 0.7.0 the panel of the tabs comes at once, and with less motion nothing fades
                 page = self.open(size=size, color_scheme=scheme)
                 page.wait_for_function("() => !document.querySelector('[data-first]')")
                 faded = "document.getElementById('grid').shadowRoot.getAnimations().filter(a => a.transitionProperty === 'opacity').length"

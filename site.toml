@@ -1,5 +1,5 @@
 title = "Pedro Canário"
-url = "https://pedrocanario.info/"   # the domain of the site since 30 December 2026 (row DM-1), at its root; GitHub Pages sends the address of before to it: og:url and og:image are absolute from it
+url = "https://pedrocanario.info/"   # the domain of the site since 30 December 2026 (row DM-1), at its root; GitHub Pages sends the address of before here. og:url and og:image are absolute from this one
 thesis = "I build the tools I can't find."
 # The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
 stance = "Built for me. Shared with the world for free, except the one that holds my life."   # Pedro, 27 Nov 2026: "Built for me. Shared with the world for free." (true of all five then). 12 Dec 2026: brain is private, so the clause was added in the Personal Assistant chat on his word ("Just do it"); his to reword

@@ -1,9 +1,9 @@
 {
   "repo": "apcanario/wado-ryu",
   "ref": "main",
-  "head": "3134bf7593cf32f45ed446f718a4ecbec6016012",
-  "commits": 251,
+  "head": "a9e1c9f9f5b71c3d6eb37d4cadd5c147d416062e",
+  "commits": 253,
   "first_commit": "2026-05-22T00:56:22Z",
-  "last_commit": "2026-12-28T09:50:46Z",
+  "last_commit": "2026-12-30T14:11:00Z",
   "folder": true
 }

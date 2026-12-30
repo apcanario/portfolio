@@ -393,7 +393,8 @@ main { display: block; }
   color: var(--hi-fg); background: var(--hi-bg); padding: 0 2px; }
 .project h3 { margin: 0; font-size: clamp(44px, 16px + 5vw, 112px); line-height: .9; font-stretch: 72%; }
 .project .kind { display: block; margin-top: var(--s2); font-weight: 700; letter-spacing: .12em; }
-/* row R9: the line, reading text (at least 14 px), under the kind, held to the measure; on a phone it and the stat
+/* row R9: the line, reading text (at least 14 px), under the kind, held to the measure less 1 em, for at 600 px a line of the measure
+   holds 76 characters of a text of hikite, and 75 is the most (row PF-34; /work/ has a width of its own); on a phone it and the stat
    take the row's full width, the arrow sits beside the code and the name, which keep clear of it */
 .project .line { margin: var(--rh-gap) 0 0; max-width: calc(var(--measure) - 1em); font: 400 var(--t-small)/1.4 var(--sans);
   font-stretch: 100%; text-transform: none; letter-spacing: 0; }

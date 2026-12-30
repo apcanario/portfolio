@@ -332,7 +332,7 @@
 .umbrella .child .shot { margin-top: 0; aspect-ratio: 4 / 3; }
 @media (min-width: 768px) and (max-width: 899px) { .umbrella > .under > .project .kind { margin-top: calc(var(--s5) + var(--s4) + var(--s1)); } }   /* narrow tiles: the words under the second home */
 .project > a.live.home2 { white-space: nowrap; }
-.project > a.live + a.live.home2 { margin-top: calc(2 * var(--t-label)); }   /* under Live, both on the right */
+.project > a.live + a.live.home2 { margin-top: 24px; }   /* under Live, both on the right, as far apart as WCAG 2.2 asks for small targets */
 .umbrella > .under { border: var(--band-rule) solid var(--ink); }
 @media (max-width: 767px) {
   .group .over .project > a:not(.live) { grid-template-areas: "code kind" "name name" "line line" "fact fact" "shot shot"; }

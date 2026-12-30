@@ -1409,6 +1409,8 @@ def fold_caption(caption):
 
 def dl(pairs, cls=""):
     rows = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in pairs if v)
+    if not rows:
+        return ""
     return f'<dl class="{cls}">{rows}</dl>' if cls else f"<dl>{rows}</dl>"
 
 
@@ -1625,6 +1627,9 @@ def lead_figure(p):
     return lead if ok else ""
 
 
+OLD_CALLS = {"suite": ("d-the-rings-keep-their-toggle",)}   # the place of a call that a case no longer has: its address still opens the calls (row PF-34)
+
+
 def deep_body(p, prev, nxt, topo, viz, site):
     """The deep dive (row T2b, PLAN §7, docs/TONE.md): the head (kind, status, name, `why`,
     the four stats, the links), the contents, the terrain, then the five parts: What I got (What it is, the result,
@@ -1661,8 +1666,9 @@ def deep_body(p, prev, nxt, topo, viz, site):
     story.append(band("what-i-got", "What I got", lead + got + gallery))
 
     if has["calls"]:
+        old = "".join(f'<span class="old" id="{i}"></span>' for i in OLD_CALLS.get(p["id"], ()))
         story.append(band("calls", "The calls that shaped it", '<div class="decisions calls">' + "".join(
-            call_html(d, decision_id(decisions, n)) for n, d in calls(c)) + "</div>"))
+            call_html(d, decision_id(decisions, n)) for n, d in calls(c)) + "</div>" + old))
 
     role = c.get("role", {}) if isinstance(c.get("role"), dict) else {}
     # row T2e (P-deep-words): `[role].me` alone; the loop's names say who else did what, and `ai`, `stack` and `state`

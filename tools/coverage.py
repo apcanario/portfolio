@@ -633,10 +633,10 @@ def brief_reading(root=ROOT):
 
 # ---------------------------------------------------------------- the brief's words (row R7)
 
-SHEET_MAX_WORDS = 302       # docs/TONE.md, its length table: the words a brief's sheet reads from the folder; 200 until
+SHEET_MAX_WORDS = 300       # docs/TONE.md, its length table: the words a brief's sheet reads from the folder; 200 until
 #                             row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: the key calls show their texts,
-#                             the cap "about 300"; the pilot measures 296), 300 until
-#                             row PF-34: the approved texts of hikite measure 302, and an approved text is not cut
+#                             the cap "about 300"; the pilot measures 296)
+SHEET_APPROVED = {"hikite": 302}   # row PF-34: Pedro approved the texts of this case word for word, and they measure 302; none is cut
 SHEET_LEAD_WORDS = 130      # row P3: the allowance for a lead figure on a brief (its labels and caption)
 
 
@@ -644,7 +644,7 @@ def sheet_max_words(case):
     """The brief's word ceiling for a folder; a brief that shows its lead figure carries the drawing's labels and caption
     on top of its prose (row P3)."""
     lead = case.get("lead_figure")
-    return SHEET_MAX_WORDS + (SHEET_LEAD_WORDS if isinstance(lead, str) and lead != "loop" else 0)
+    return SHEET_APPROVED.get(case.get("id"), SHEET_MAX_WORDS) + (SHEET_LEAD_WORDS if isinstance(lead, str) and lead != "loop" else 0)
 
 
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")

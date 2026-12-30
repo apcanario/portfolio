@@ -2,17 +2,18 @@
 
 ## 2026-12-30 · Row PF-34: hikiteOS takes the first place, the suite is its first chapter (branch `run/PF-34`)
 
-- PF-34 · 2026-12-30 · 15:18 to @@ UTC · @@ min.
+- PF-34 · 2026-12-30 · 15:18 to 16:07 UTC · 49 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: Pedro, 30 December 2026: "The portfolio needs an update. The suite is hikiteOS now, the story became different. Do we tell it?"
-- Done: the case of hikiteOS is at `/work/hikite/`, with the 16 texts that Pedro approved that day (row PF-33), word for word. On the home its chapter has the place of the suite, with the case's own number ("14 tools for files, next to six creative apps") and line, so no new sentence was needed. On `/work/` it is the hero, the suite stands under it as its first chapter with its text, then the six apps.
-- `/work/suite/` stays and is shorter: one call, one change, the line under Next and a part of the story are cut. No text that stays is changed. Its link hikiteOS leads to the case. No page address is lost; one place on the deep page is gone with its call (`#d-the-rings-keep-their-toggle`), and that link opens the top of the page.
+- Done: the case of hikiteOS is at `/work/hikite/`, with the 16 texts that Pedro approved that day (row PF-33), word for word. On the home its chapter has the place of the suite, with the case's own number ("14 tools for files, next to six creative apps") and line, so no new sentence was needed. On `/work/` it is the hero, the suite stands under it as its first chapter with its text, then the six apps. The tile of the suite is smaller and has no Live link and no number any more: both are on its page.
+- `/work/suite/` stays and is shorter: one call, one change, the line under Next and a part of the story are cut. No text that stays is changed. Its link hikiteOS leads to the case. No address is lost: the place of the call that is cut opens the calls.
 - Each of the six apps names both homes, Live and hikiteOS: on its pages and on its tile. esc has its own page there (`escape/`), the other five lead to `create.html`. The addresses are in the new table `[inside]` of `site.toml`, for the daily fetch writes the folder of an app anew.
 - Link picture and tags as in row WP-2: `design/root/link-hikite.jpg`, the structured data, and a description of the deep page in `[head]`, which is text 2 of the 16.
 - Ruling: the draft in hikite had a `summary` that was not among the 16. `line` is used in its place. Not among the 16 and new on the site: the words of the drawing on the deep page (`diagrams/loop.json`) and the alternative texts of the six pictures. They are in the pull request for Pedro.
 - Rejected: a copy of `notes.md` and `proposed/` of hikite, whose repo is private: they hold words of Pedro that he did not release.
 - Tests: the test of the suite as hero is now the test of hikiteOS, the suite and the apps; new tests for the two homes, and for a folder that is left out. The rule that the live link stands on the arrow's line does not hold for the second link: that one has a rule of its own, close under the first. hikite has no `learned`, as rcl.
-- Limits: `SHEET_MAX_WORDS` 300 -> 302. The approved texts of the short page of hikite are 302 words, and an approved text is not cut.
+- Limits: the words of a short page, 300 -> 302 for hikite alone (`SHEET_APPROVED`). Its approved texts are 302 words, and an approved text is not cut.
+- The fresh reviewer found no error, two should-fix and five minor points. Repaired: the lost place on the deep page of the suite; the missing line above on the tile of the suite; the limit of words is wider for one case only; the reason of the narrower line stands in the CSS; the times of this entry; no empty list where a case has no `next`. Not changed: Live and hikiteOS on a tile are under 24 px high, but one stands 24 px under the other, which is the least that WCAG 2.2 asks for.
 - Not checked: the live address (it comes with the merge), a real phone, Firefox, Safari.
 - The pictures: `docs/plans/pf-34/`.
 

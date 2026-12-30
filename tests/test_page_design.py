@@ -105,7 +105,7 @@ PROBE = r"""() => {
   // the second home of an app (row PF-34) stands close under its live link, on the same right edge
   for (const a of document.querySelectorAll('.project > a.home2')) {
     const b = a.getBoundingClientRect(), up = a.previousElementSibling.getBoundingClientRect();
-    if (seen(a) && (b.top < up.bottom || b.top > up.bottom + 6 || Math.abs(b.right - up.right) > 1)) out.push(`the second home of "${a.parentElement.querySelector('h3').textContent}" stands ${(b.top - up.bottom).toFixed(1)} px under the live link`);
+    if (seen(a) && (b.top < up.bottom || b.top > up.bottom + 8 || Math.abs(b.right - up.right) > 1)) out.push(`the second home of "${a.parentElement.querySelector('h3').textContent}" stands ${(b.top - up.bottom).toFixed(1)} px under the live link`);
   }
   // and the plate of the live link stands clear of the name under it
   for (const a of document.querySelectorAll('.project > a.live')) for (const x of things) {

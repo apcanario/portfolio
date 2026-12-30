@@ -232,9 +232,9 @@ class PageDesign(unittest.TestCase):
         probe = """() => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n, seen = 0;
           while ((n = w.nextNode())) { const e = n.parentElement; if (e.closest('script, style, title, desc')) continue;
             for (const m of n.data.matchAll(/hikite\\s*OS/gi)) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); seen++;
-              const said = `${e.tagName} "${n.data.trim().slice(0, 40)}"`, box = r.getBoundingClientRect(), head = e.closest('h1, h3');
+              const said = `${e.tagName} "${n.data.trim().slice(0, 40)}"`, box = r.getBoundingClientRect(), head = e.closest('h1, h2, h3');
               if (m[0] !== 'hikiteOS' || (!e.closest('svg') && getComputedStyle(e).textTransform !== 'none')) out.push(`${said}: not as written`);
-              if (!e.closest('.band.umbrella > h2') && r.getClientRects().length > 1) out.push(`${said}: in two lines`);
+              if (r.getClientRects().length > 1) out.push(`${said}: in two lines`);
               if (head && (box.right > head.getBoundingClientRect().right + 1 || box.right > innerWidth)) out.push(`${said}: out of its box`); } }
           return [seen, out]; }"""
         read = [p for p in pages(self.site) if not p.startswith("systems/") and "hikiteOS" in (self.site / p).read_text(encoding="utf-8")]
@@ -250,7 +250,7 @@ class PageDesign(unittest.TestCase):
                     self.assertEqual(bad, [])
         self.open(page, "work/index.html")   # the proof that it can fail
         page.set_viewport_size({"width": 320, "height": 900})
-        page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .umbrella #p-hikite h3 { font-size: 120px !important; }")
+        page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .duo h2 > span { max-width: 60px; } .duo .as-is { overflow-wrap: anywhere; }")
         self.assertTrue({"not as written", "in two lines"} <= {x.rsplit(": ", 1)[1] for x in page.evaluate(probe)[1]})
 
     def test_the_shots_of_a_strip_have_one_height(self):
@@ -309,15 +309,82 @@ class PageDesign(unittest.TestCase):
                 self.assertLess(p["x"] + p["w"], text["x"])
                 self.assertAlmostEqual(p["x"], s["x"], delta=60)   # the head runs over the margin
 
-    def test_the_list_of_the_repos_has_no_numbers(self):
-        """Row PF-31: it had the numbers of the cases, with holes. A row is the link alone, on the margin of the list and no higher than it was."""
+    def test_the_menu_of_a_phone(self):
+        """Row PF-36: behind one button, as large as the screen; Escape, a link and a wider window close it; the focus stays in it and the page
+        behind stands still. On a page of the board too, which keeps its own switch of the mode, and on the page of a token file."""
+        for path in ("", "cv/", "systems/", "systems/groovebox/", "work/rlx/deep/"):
+            page = self.tab(390)
+            self.open(page, path)
+            button, menu, state = page.locator(".burger"), page.locator("#menu"), lambda: page.locator(".burger").get_attribute("aria-expanded")
+            with self.subTest(page=path):
+                self.assertEqual((button.get_attribute("aria-label"), state(), menu.is_visible()), ("Menu", "false", False))
+                page.evaluate("scrollTo(0, 60)")
+                at = page.evaluate("scrollY")
+                button.focus()
+                page.keyboard.press("Enter")
+                self.assertEqual((state(), menu.is_visible()), ("true", True))
+                box = menu.bounding_box()
+                self.assertEqual((box["x"], box["width"], round(box["y"] + box["height"])), (0, 390, 900))
+                self.assertEqual(menu.locator("a").all_inner_texts()[-2:], ["LinkedIn", "Email"])
+                small = page.locator(".bar :is(a, button)").evaluate_all("all => all.map(x => x.getBoundingClientRect()).filter(r => r.width && (r.height < 44 || r.width < 44)).length")
+                self.assertEqual(small, 0)
+                page.mouse.move(200, 500)
+                page.mouse.wheel(0, 400)
+                page.wait_for_timeout(100)
+                self.assertEqual(page.evaluate("scrollY"), at)
+                count = page.locator(".bar :is(a, button):visible").count()
+                for key in ("Tab", "Shift+Tab"):
+                    for _ in range(count + 1):
+                        page.keyboard.press(key)
+                        self.assertTrue(page.evaluate("!!document.activeElement.closest('.bar')"))
+                page.keyboard.press("Escape")
+                self.assertEqual((state(), menu.is_visible(), page.evaluate("document.activeElement.className")), ("false", False, "burger"))
+                self.assertFalse(page.evaluate("!!document.querySelector('[inert]')"))
+                button.click()
+                page.set_viewport_size({"width": 1024, "height": 900})
+                page.wait_for_function("document.querySelector('.burger').getAttribute('aria-expanded') === 'false'")
+                self.assertFalse(page.evaluate("!!document.querySelector('body > [inert]')"))
+                self.assertFalse(button.is_visible())
+                self.assertTrue(page.locator(".bar-nav a").first.is_visible())
+
+    def test_the_switch_and_the_links_of_the_menu(self):
         page = self.tab(390)
         self.open(page, "about/")
-        rows = page.locator(".repos li").evaluate_all("""all => all.map(li => { const a = li.querySelector('a'), s = getComputedStyle(li), room = ['paddingTop', 'paddingBottom', 'borderTopWidth'].reduce((n, k) => n + parseFloat(s[k]), 0);
-            return [li.textContent.trim() === a.textContent.trim(), Math.abs(li.getBoundingClientRect().left - a.getBoundingClientRect().left) < 1,
-                    li.getBoundingClientRect().height - room <= Math.ceil(parseFloat(getComputedStyle(a).lineHeight)) + 1]; })""")
-        self.assertTrue(rows)
-        self.assertEqual([r for r in rows if r != [True] * 3], [])
+        page.locator(".burger").click()
+        before = page.evaluate("getComputedStyle(document.body).backgroundColor")
+        page.locator(".theme-switch").click()
+        self.assertNotEqual(page.evaluate("getComputedStyle(document.body).backgroundColor"), before)
+        self.assertRegex(page.locator(".theme-switch").get_attribute("aria-label"), r"^Theme: dark\. Switch to light$")
+        page.locator(".bar-nav a", has_text="Work").click()
+        page.wait_for_url("**/work/")
+        self.assertFalse(page.locator("#menu").is_visible())
+
+    def test_without_script_the_links_are_there(self):
+        for width in (320, 390, 1024):
+            ctx = self.browser.new_context(viewport={"width": width, "height": 900}, java_script_enabled=False)
+            self.addCleanup(ctx.close)
+            page = ctx.new_page()
+            page.goto(self.url + "work/")
+            with self.subTest(width=width):
+                links = page.locator(".bar-nav a")
+                self.assertEqual(links.count(), 5)
+                for n in range(5):
+                    box = links.nth(n).bounding_box()
+                    self.assertTrue(links.nth(n).is_visible() and box["x"] + box["width"] <= width and box["height"] >= 44)
+                self.assertFalse(page.locator(".burger").is_visible())
+
+    def test_the_words_of_the_three_squares_are_eleven_px_or_more(self):
+        """Row PF-36: the squares have words now, and stand beside each other only where a third of the width has room for them."""
+        for width in (320, 375, 390, 767, 768, 1024, 1279, 1280, 1440):
+            page = self.tab(width)
+            for path in ("", "process/"):
+                self.open(page, path)
+                got = page.locator(".sign").evaluate_all("""all => all.map(s => { const k = s.getScreenCTM().a, w = document.documentElement.clientWidth;
+                    return [Math.min(...[...s.querySelectorAll('text')].map(t => k * parseFloat(getComputedStyle(t).fontSize))), Math.max(...[...s.querySelectorAll('text')].map(t => t.getBoundingClientRect().right)) <= w]; })""")
+                with self.subTest(width=width, page=path):
+                    self.assertEqual(len(got), 3)
+                    self.assertGreaterEqual(min(x for x, _ in got), 10.99)
+                    self.assertTrue(all(ok for _, ok in got))
 
     def test_the_name_of_the_second_group_is_clear_of_the_first_look(self):
         """Under systems/: "Playground systems" stands beside "minimal", and the plate of a look that is on covers no letter of it."""

@@ -21,6 +21,7 @@ import build  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import coverage  # noqa: E402
 from test_coverage import SHOT_CASES, STAT_CASES, build_pilot, pilot_root  # noqa: E402
+from test_theme import lead_home  # noqa: E402
 
 # the case of site.toml [method] has no brief and no deep page: its texts are /method/ (row 113, tests/test_pages.py)
 CASES = sorted(d.name for d in (ROOT / "content").iterdir()
@@ -285,16 +286,16 @@ class R3(unittest.TestCase):
     def test_home_peaks_previous_next_and_method_point_to_the_brief(self):
         briefs = {self.out / "work" / pid / "index.html" for pid in CASES}
         home = parse(self.out / "index.html")
-        board = parse(self.out / "work" / "index.html")   # row HOME-HUB: the list and the terrain are on /work/
+        board = parse(self.out / "work" / "index.html")   # row HOME-HUB: the list is on /work/
         for path, page in (("", home), ("work/", board)):
             to_work = [a["href"] for a in page.a if re.search(r"work/\w|^\.\./work/", a["href"])]
             self.assertTrue(to_work)
             for h in to_work:
                 target, frag = self.resolve(path, h)
                 self.assertIn(target, briefs | {self.out / "work" / "index.html"}, h)
-        svg = (self.out / "work" / "index.html").read_text(encoding="utf-8")
+        svg = lead_home()   # row PF-36: the terrain of all projects is on the home of layout "lead"
         for pid in CASES:     # the terrain's peaks (SVG links, not parsed as <a> above in every engine)
-            self.assertEqual(f'<a class="pk" href="../work/{pid}/"' in svg, pid != "rcl", pid)   # no commit count, no peak (row PF-WORK)
+            self.assertEqual(f'<a class="pk" href="work/{pid}/"' in svg, pid != "rcl", pid)   # no commit count, no peak (row PF-WORK)
         for pid in CASES:
             for deep, path in ((False, f"work/{pid}/"), (True, f"work/{pid}/deep/")):
                 pager = [a for a in self.page(pid, deep).a if a["class"] in ("prev", "next")]

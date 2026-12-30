@@ -220,16 +220,16 @@ class ContentIsData(TempDir):
         more = home.split('<ul class="projects follow">', 1)[1]   # row S4: the following projects' own list
         self.assertIn('id="p-rlx-copy"', more)
 
-    def test_home_follows_featured_order(self):
+    def test_home_and_work_follow_the_order_of_the_table(self):
         root = self.make_root()
         build.build(root=root, out=self.tmp / "s")
-        home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
         site = build.load_toml(root / "site.toml")
-        present = [p for p in site["featured"] if (root / "content" / p / "case.toml").exists()]
-        present = [p for p in present if f'<span class="old" id="p-{p}">' not in home]   # an old address is no place on the page
-        self.assertGreater(len(present), 1)
-        positions = [home.index(f'id="p-{p}"') for p in present]
-        self.assertEqual(positions, sorted(positions))
+        large = [x["id"] for x in site["work"]["large"]]
+        self.assertGreater(len(large), 1)
+        there = [i for i in large if (root / "content" / i / "case.toml").exists()]
+        for path in ("index.html", "work/index.html"):
+            page = (self.tmp / "s" / path).read_text(encoding="utf-8")
+            self.assertEqual(re.findall(r'<article id="p-([\w-]+)">', page)[:len(there)], there, path)
 
     def test_a_folder_without_case_toml_makes_no_page(self):
         root = self.make_root()
@@ -260,10 +260,12 @@ class ContentIsData(TempDir):
             home_terrain=lambda projects: "<svg id=home>" + ",".join(p["id"] for p in projects) + "</svg>",
             case_terrain=lambda pid: f"<svg id=case-{pid}></svg>")
         viz = types.SimpleNamespace(render=lambda name, data, mode="full": f"<svg id=viz-{name}>{data['kind']}</svg>")
-        build_process = build.hook("process")   # row HUB: the page links /process/, so it is drawn
-        with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz, "route": None, "ridge": None, "process": build_process}[name]):
+        build_process, pictures = build.hook("process"), build.hook("pictures")   # rows HUB and PF-36: /process/ and the pictures of the projects are drawn
+        with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz, "route": None, "ridge": None, "process": build_process, "pictures": pictures}[name]):
             build.build(root=ROOT, out=self.tmp / "s")
-        home = (self.tmp / "s" / "work" / "index.html").read_text(encoding="utf-8")   # row HOME-HUB: the terrain is on /work/
+            site = build.load_toml(ROOT / "site.toml")   # row PF-36: the terrain of all projects is on the home of layout "lead"
+            site["home"]["layout"] = "lead"
+            home = build.home(site, build.load_projects(ROOT / "content", site), topo)
         self.assertIn("<svg id=home>", home)
         self.assertIn("rlx", home.split("<svg id=home>")[1].split("</svg>")[0])
         case = (self.tmp / "s" / "work" / "rlx" / "deep" / "index.html").read_text(encoding="utf-8")
@@ -373,9 +375,9 @@ class C1Fixes(TempDir):
         featured = [x for x in site["featured"] if x in ids]
         self.assertEqual(ids[:len(featured)], featured)
         self.assertEqual([p["number"] for p in projects], list(range(1, len(projects) + 1)))
-        work = (self.tmp / "s" / "work" / "index.html").read_text(encoding="utf-8")   # row HOME-HUB: in groups, so not climbing
-        codes = [int(n) for n in re.findall(r'<(?:li class="project[^"]*"|div class="child") id="p-[^"]+">.*?<span class="code">(\d+)', work)]
-        self.assertEqual(sorted(codes), [p["number"] for p in projects])
+        site["home"]["layout"] = "lead"   # row PF-36: /work/ shows no number, the home of this layout has one for each project
+        codes = [int(n) for n in re.findall(r'<li class="project[^"]*" id="p-[^"]+">.*?<span class="code">(\d+)', build.home(site, projects, None))]
+        self.assertEqual(codes, [p["number"] for p in projects])
         p = {"number": 2, "total": 9}
         self.assertEqual([build.number(p), build.number({**p, "total": 0})], ["02 / 09", "02"])   # `counts` (row PF9)
         for p in projects:
@@ -414,16 +416,16 @@ class C1Fixes(TempDir):
         self.assertEqual(build.share_shot(p), "work/x/shots/m-first.jpg")
         self.assertEqual(build.share_shot({"id": "x", "md": ""}), "")
 
-    def test_initials_from_the_title(self):
-        self.assertEqual(build.initials("Pedro Canário"), "PC")
+    def test_the_name_in_the_menu_is_the_title_of_the_site(self):
         root = self.make_root()
         f = root / "site.toml"
         f.write_text(f.read_text(encoding="utf-8").replace('title = "Pedro Canário"', 'title = "Ana Maria Silva"', 1),
                      encoding="utf-8")
         build.build(root=root, out=self.tmp / "s")
-        home = (self.tmp / "s" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('<span class="initials">AMS</span><span class="bar-sub"> / Portfolio</span>', home)
-        self.assertNotIn(">PC<", home)
+        for path, up in (("index.html", "./"), ("about/index.html", "../")):
+            bar = re.search(r'<header class="bar">.*?</header>', (self.tmp / "s" / path).read_text(encoding="utf-8"), re.S).group(0)
+            self.assertIn(f'<a class="bar-home" href="{up}">Ana Maria Silva</a>', bar)
+            self.assertNotIn("Pedro", bar)
 
     def test_ui_comment_names_a_real_test(self):
         src = (ROOT / "tools" / "build.py").read_text(encoding="utf-8")

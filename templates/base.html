@@ -20,14 +20,18 @@
 </head>
 <body>
 <header class="bar">
-<a class="bar-home" href="{{root}}"><span class="initials">{{initials}}</span><span class="bar-sub"> / Portfolio</span></a>
+<a class="bar-home" href="{{root}}">{{name}}</a>
+<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden><i></i><i></i><i></i></button>
+<div class="menu" id="menu">
 <nav class="bar-nav" aria-label="Pages">{{nav}}</nav>
-<button class="theme-switch" type="button" hidden>Theme</button>
+<div class="menu-low">{{contact}}<button class="theme-switch" type="button" aria-label="Light or dark" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg></button></div>
+</div>
 </header>
+<script>/* menu */(function(){var r=document.documentElement,h=document.querySelector(".bar"),b=h.querySelector(".burger");function set(on){r.classList.toggle("menu-open",on);b.setAttribute("aria-expanded",on);[].forEach.call(document.body.children,function(c){if(c!==h&&c.tagName!=="SCRIPT")c.inert=on})}function open(){return r.classList.contains("menu-open")}r.classList.add("js");b.hidden=false;b.addEventListener("click",function(){set(!open())});h.addEventListener("click",function(e){if(open()&&e.target.closest("a"))set(false)});document.addEventListener("keydown",function(e){if(!open())return;if(e.key==="Escape"){set(false);b.focus({preventScroll:true})}if(e.key!=="Tab")return;var f=[].filter.call(h.querySelectorAll("a,button"),function(x){return x.getClientRects().length}),i=f.indexOf(document.activeElement),n=e.shiftKey?i-1:i+1;if(i<0||n<0||n===f.length){e.preventDefault();f[e.shiftKey?f.length-1:0].focus({preventScroll:true})}});if(window.matchMedia){var m=matchMedia("(min-width: 768px)"),wide=function(){if(m.matches&&open())set(false)};if(m.addEventListener)m.addEventListener("change",wide)}addEventListener("pagehide",function(){if(open())set(false)})})();</script>
 <main>
 {{body}}
 </main>
 {{foot}}
-<script>(function(){var b=document.querySelector(".theme-switch"),r=document.documentElement;if(!b||!window.matchMedia)return;var m=matchMedia("(prefers-color-scheme: dark)");function cur(){return r.getAttribute("data-theme")||(m.matches?"dark":"light")}function show(){var c=cur();b.textContent=c;b.setAttribute("aria-label","Theme: "+c+". Switch to "+(c==="dark"?"light":"dark"))}b.hidden=false;show();b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}show()});if(m.addEventListener)m.addEventListener("change",show)})();</script>
+<script>(function(){var b=document.querySelector(".theme-switch"),r=document.documentElement;if(!b||!window.matchMedia)return;var m=matchMedia("(prefers-color-scheme: dark)");function cur(){return r.getAttribute("data-theme")||(m.matches?"dark":"light")}function show(){var c=cur();b.setAttribute("aria-label","Theme: "+c+". Switch to "+(c==="dark"?"light":"dark"))}b.hidden=false;show();b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}show()});if(m.addEventListener)m.addEventListener("change",show)})();</script>
 </body>
 </html>

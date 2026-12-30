@@ -506,8 +506,8 @@ class Browser(Site):
                 page.evaluate("scrollTo(0, 0)")
                 page.click(f'#jumps a[href="#group-{g}"]')
                 page.wait_for_timeout(60)
-                at = page.evaluate("g => { const h = document.querySelector(`#group-${g} h2`), b = h.getBoundingClientRect(); return [document.elementFromPoint(b.x + 5, b.y + b.height / 2) === h, b.y] }", g)
-                self.assertTrue(at[0] and at[1] < 200, (size, name, at))
+                at = page.evaluate("g => { const h = document.querySelector(`#group-${g} h2`), b = h.getBoundingClientRect(); return [document.elementFromPoint(b.x + 5, b.y + b.height / 2) === h, b.y - document.querySelector('.bar').getBoundingClientRect().height] }", g)
+                self.assertTrue(at[0] and at[1] < 152, (size, name, at))
             self.assertEqual(self.errors, [])
             page = self.open(f"site/systems/{self.looks[1]}/", size=size, ready=False)   # and on the page of one look: the tiles alone
             tiles = {*self.board.bare, *self.board.form}

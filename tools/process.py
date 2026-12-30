@@ -1,26 +1,20 @@
 #!/usr/bin/env python3
-"""The hub of the process (row HUB, 24 Dec 2026): one way to Method, Stack and Systems. Standard library and topo.py.
+"""The process of the site: one way to Method, Stack and Systems (rows HUB and PF-36). Standard library only.
 
   switch(ways, here)      the words at the top of the pages of `ways`, the one the reader is on marked
-  rows(ways, words, counts, key, up, level)
-                          one line of stages, drawn once for each page, each row a way to its page: on /process/ with what
-                          the page says (key "says"), in the start page's band with a caption of the drawing ("caption"), and there each row has its page's id as its anchor (/#systems is an address of before)
+  rows(ways, up, level)   the three squares, on the home and on /process/: a name, a line and a drawing in one link each.
+                          On the home each has its page's id as its anchor (/#systems is an address of before)
 
-`ways` is [{"id", "name", "says", "caption"}] and `words` the names of the stages: site.toml [process] holds each text once.
-`counts` is the number of tools of each stage, from content/stack/page.toml: a layer for each. BUTTON is the ground and the
-sign of one button in three apps, colours of their own tokens (tests/test_process.py holds them to the pin). No word stands
-in a drawing, so a narrow phone makes no letter smaller. theme.css paints it (.trio, .hub, .sign)."""
+`ways` is [{"id", "name", "says", "labels"}]: site.toml [[process.way]] holds each word once, those in a drawing too
+(`labels`, one pair for each plate, from the foot to the top). The three drawings are one family: one view, one plate, one
+line, the words on the right and one orange part, and each is read from the foot to the top. They are computed, the same
+at each build. theme.css paints them (.three, .sign) and keeps their words at 11 px or more."""
 import functools
 import html
-import random
+import math
 
-import topo
-
-BUTTON = {"esc": ("#c6ffee", "#0b3558"), "wado": ("#c41230", "#f7f5f0"), "grv": ("#e67d45", "#2b2a27")}
 e = functools.partial(html.escape, quote=True)
-W, COL = 362, 362 / 6      # the drawing's width at 390 px, and one stage of it
-cx = lambda i: COL * (i + .5)
-n = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
+LABELS = {"method": 5, "stack": 5, "systems": 3}   # the plates that a drawing has words for
 
 
 def switch(ways, here):
@@ -28,84 +22,203 @@ def switch(ways, here):
         f'<a href="../{w["id"]}/"{" aria-current=" + chr(34) + "page" + chr(34) if w["id"] == here else ""}>{e(w["name"])}</a>' for w in ways) + "</nav>")
 
 
-def svg(h, inner, cls=""):
-    lines = "".join(f'<path class="col" d="M{n(COL * i)} 0V{h}"/>' for i in range(1, 6))
-    return f'<svg class="sign {cls}" viewBox="0 0 {W} {h}" aria-hidden="true">{lines}{inner}</svg>'
+W, H = 362, 200  # the drawing's width at 390 px, so its words are as large as they are written
+CX, HW, HH, T = 104, 96, 34, 8  # a plate: its middle, half its width and depth, how thick it is
+FOOT = H - 6 - HH - T  # the height of the plate on the ground
 
 
-def cross(x, y, r=3):
-    return f'<path class="ink" d="M{n(x - r)} {n(y - r)}l{2 * r} {2 * r}m0 {-2 * r}l{-2 * r} {2 * r}"/>'
+def xy(u, v, y):
+    """A place on a plate (u, v in 0..100) whose top is at height y, on the page."""
+    return CX + (u - v) * HW / 100, y + (u + v - 100) * HH / 100
 
 
-@functools.lru_cache(maxsize=None)
-def method_sign(h=92):
-    """Many ideas, most of them cut; the route of one, with agents on both sides of the build and a gate before the release; what
-    drifts goes back to the plan."""
-    rng = random.Random(7)
-    turn = lambda: rng.uniform(0, 6.283)
-    peaks = [(cx(4), 24, 1, 44, turn(), turn()), (cx(1), 86, .5, 40, turn(), turn()), (cx(2) + 10, 4, .4, 34, turn(), turn()), (4, 0, .4, 30, turn(), turn()),
-             (cx(5) + 26, 92, .5, 34, turn(), turn())]
-    _, _, land = topo._lines(peaks, W, h, rng, topo.STEP, .5, cores=[], floor=True)
-    y = lambda i: (46, 52, 54, 42, 24)[i]
-    way = f"M{n(cx(0))} {y(0)}C{n(cx(0) + 24)} 38 {n(cx(1) - 22)} 58 {n(cx(1))} {y(1)}S{n(cx(2) - 24)} 62 {n(cx(2))} {y(2)}S{n(cx(3) - 22)} 50 {n(cx(3))} {y(3)}S{n(cx(4) - 18)} 26 {n(cx(4))} {y(4)}"
-    ideas = ((12, 14, 40, 6, 66, 16), (46, 22, 66, 30, 84, 26), (10, 66, 24, 84, 50, 80), (44, 66, 60, 74, 74, 78))
-    cut = "".join(f'<path class="ink dash" d="M{a} {b}Q{c} {d} {p} {q}"/><circle class="dot" cx="{a}" cy="{b}" r="2.6"/>{cross(p, q)}' for a, b, c, d, p, q in ideas)
-    back = f"M{n(cx(4))} {y(4)}C{n(cx(5) - 10)} 14 {n(cx(5) + 22)} 30 {n(cx(5))} 58S{n(cx(3))} 86 {n(cx(2))} 82S{n(cx(1) + 14)} 78 {n(cx(1) + 5)} 60"
-    agents = "".join(f'<path class="track" d="M{n(cx(2))} {y(2)}C{n(cx(2) + 24)} {a} {n(cx(3) + 4)} {a} {n(cx(3) + 26)} 34"/><path class="bed" d="M{n(cx(2))} {y(2)}C{n(cx(2) + 24)} {a} {n(cx(3) + 4)} {a} {n(cx(3) + 26)} 34"/>'
-                     for a in (24, 74))
-    gx = COL * 4 + 8
-    return svg(h, f'<g class="land">{land}</g>{cut}<path class="halo" d="{back}"/><path class="ink dash" d="{back}"/>'
-               f'<path class="fill" d="M{n(cx(1) + 3)} 55l9 5l-8 5z"/>{agents}<path class="edge" d="{way}"/><path class="thread" d="{way}"/>'
-               f'<path class="post" d="M{n(gx)} 14v9M{n(gx)} 36v9"/><circle class="dot hot" cx="{n(cx(0))}" cy="{y(0)}" r="3.6"/>'
-               f'<path class="summit" d="M{n(cx(4) - 7)} {y(4)}h14M{n(cx(4))} {y(4) - 7}v14"/>', "s-method")
+def pt(p):
+    return f"{p[0]:.1f} {p[1]:.1f}"
 
 
-def slab(x, y, a=20, b=7, t=3):
-    return (f'<path class="slab" d="M{n(x - a)} {n(y)}L{n(x)} {n(y - b)}L{n(x + a)} {n(y)}V{n(y + t)}L{n(x)} {n(y + b + t)}L{n(x - a)} {n(y + t)}z"/>'
-            f'<path class="slab" d="M{n(x - a)} {n(y)}L{n(x)} {n(y + b)}L{n(x + a)} {n(y)}M{n(x)} {n(y + b)}v{t}"/>')
+def poly(q, y):
+    return 'M' + 'L'.join(pt(xy(u, v, y)) for u, v in q) + 'Z'
 
 
-def stack_sign(counts):
-    """A layer for each tool; the drawing is as tall as its highest pile."""
-    h = max(84, 9 * max(counts) + 15)
-    return svg(h, "".join(slab(cx(i), h - 14 - 9 * k) for i, c in enumerate(counts) for k in range(c)), "s-stack")
+def solid(q, y, t, c=''):
+    """a plate of any outline (u, v in 0..100), its top at height y, t thick"""
+    P = [xy(u, v, y) for u, v in q]
+    l = min(P)
+    r = max(P)
+    o = f'<path class="p{c}" d="{poly(q,y+t)}"/>'
+    o += f'<path class="w{c}" d="' + ''.join(f'M{pt(a)}L{pt(b)}l0 {t}L{a[0]:.1f} {a[1]+t:.1f}Z' for a, b in zip(P, P[1:] + P[:1])) + '"/>'
+    o += f'<path class="w{c}" d="' + ''.join(poly(q, y + k) for k in range(0, t, 3)) + '"/>'
+    return o + f'<path class="e" d="M{pt(l)}v{t}M{pt(r)}v{t}"/><path class="p{c}" d="{poly(q,y)}"/>'
 
 
-def button(i, x, y, looks, k=1.0):
-    """One button at stage i, its middle at x, y."""
-    w, h = 40 * k, 20 * k
-    box = lambda cls, r, dx=0, dy=0, s=1.0, more="": (f'<rect class="{cls}" x="{n(x + dx - w * s / 2)}" y="{n(y + dy - h * s / 2)}" width="{n(w * s)}" height="{n(h * s)}" rx="{n(r * k * s)}"{more}/>')
-    tri = lambda dx=0, dy=0, s=1.0, fill="": f'<path{fill} d="M{n(x + dx - 3 * k * s)} {n(y + dy - 4.5 * k * s)}l{n(8 * k * s)} {n(4.5 * k * s)}l{n(-8 * k * s)} {n(4.5 * k * s)}z"/>'
-    paint = lambda c: f' fill="{c}"'
-    ground, on = looks[0]
-    if i == 0:   # a scribble
-        return (f'<path class="ink rough" d="M{n(x - 19 * k)} {n(y - 6 * k)}C{n(x - 8 * k)} {n(y - 14 * k)} {n(x + 14 * k)} {n(y - 11 * k)} {n(x + 19 * k)} {n(y - 4 * k)}S{n(x + 8 * k)} {n(y + 12 * k)} {n(x - 6 * k)} {n(y + 10 * k)}S{n(x - 24 * k)} {n(y + 4 * k)} {n(x - 17 * k)} {n(y - 9 * k)}"/>'
-                f'<path class="ink rough" d="M{n(x - 4 * k)} {n(y - 5 * k)}l{n(9 * k)} {n(4 * k)}l{n(-8 * k)} {n(6 * k)}"/>')
-    if i == 1:   # its size, on paper
-        l, r, t, b = x - w / 2, x + w / 2, y - h / 2, y + h / 2
-        return (box("ink dash", 0) + f'<path class="ink" d="M{n(l)} {n(b + 6 * k)}H{n(r)}M{n(l)} {n(b + 3 * k)}v{n(6 * k)}M{n(r)} {n(b + 3 * k)}v{n(6 * k)}"/>' + tri(fill=' class="ink dash"'))
-    if i == 2:   # it has a look
-        return box("rim", 10, more=paint(ground)) + tri(fill=paint(on))
-    if i == 3:   # it answers a finger
-        return (box("ring", 13, s=1.3) + box("rim", 10, more=paint(ground)) + tri(fill=paint(on))
-                + f'<circle class="finger" cx="{n(x + 13 * k)}" cy="{n(y + 7 * k)}" r="{n(6.5 * k)}"/>')
-    if i == 4:   # it is in a phone
-        return (f'<rect class="ink phone" x="{n(x - 15 * k)}" y="{n(y - 26 * k)}" width="{n(30 * k)}" height="{n(52 * k)}" rx="{n(5 * k)}"/>'
-                f'<path class="ink" d="M{n(x - 4 * k)} {n(y - 22 * k)}h{n(8 * k)}"/>' + box("rim", 10, dy=8 * k, s=.56, more=paint(ground)) + tri(dy=8 * k, s=.56, fill=paint(on)))
-    out = ""     # the same button in the other apps
-    for j, ((bg, fg), r) in enumerate(zip(looks, (10, 5, 2.5))):
-        dy = (j - 1) * 20 * k
-        out += box("rim", r, dy=dy, s=.8, more=paint(bg)) + tri(dy=dy, s=.8, fill=paint(fg))
-    return out
+PLATE = [(0, 0), (100, 0), (100, 100), (0, 100)]
 
 
-def systems_sign(h=72):
-    looks = list(BUTTON.values())
-    return svg(h, "".join(button(i, cx(i), h / 2, looks) for i in range(6)), "s-systems")
+def plate(y, c=''):
+    x = CX
+    return solid(PLATE, y, T, c) + f'<path class="e" d="M{x} {y+HH}v{T}"/>'
 
 
-def rows(ways, words, counts, key, up, level):
-    sign = {"method": method_sign, "stack": lambda: stack_sign(counts), "systems": systems_sign}
-    six = f'<ol class="six" aria-hidden="true">{"".join(f"<li>{e(w)}</li>" for w in words)}</ol>'
+def flat(y, body):
+    return f'<g transform="matrix({HW/100} {HH/100} {-HW/100} {HH/100} {CX} {y-HH})">{body}</g>'
+
+
+def words(x, y, a, b):
+    """What a plate is and, under it, one line on it."""
+    return f'<text x="{x}" y="{y-1:.1f}" class="n">{e(a)}</text><text x="{x}" y="{y+11:.1f}" class="s">{e(b)}</text>'
+
+
+def label(y, a, b, x0=None):
+    x0 = CX + HW if x0 is None else x0
+    return f'<path class="lead" d="M{x0:.1f} {y:.1f}H{CX+HW+14}"/>' + words(CX + HW + 19, y, a, b)
+
+
+def wrap(o, top):
+    return f'<svg class="sign" viewBox="0 {top} {W} {H-top}" aria-hidden="true">{o}</svg>'
+
+
+def method_sign(L):
+    """A hill cut in thin plates, as an architect's model: a lot of ideas at the foot, one release at the top."""
+    st, N = 11, 8
+    y0 = FOOT
+    R = [47, 41.5, 36, 30.5, 25, 19.5, 14, 8.5]
+
+    def blob(n):
+        r = R[n]
+        cx, cy = 50 - 1.3 * n, 50 - 1.9 * n
+        k = 1 - n / 11
+        return [
+            (
+                min(98, max(2, cx + r * (1 + k * (0.11 * math.sin(3 * a + 0.5 + n * 0.12) + 0.07 * math.sin(5 * a + 2.1 - n * 0.2))) * math.cos(a))),
+                min(98, max(2, cy + r * (1 + k * (0.10 * math.sin(2 * a + 1.2 + n * 0.1) + 0.07 * math.sin(4 * a - n * 0.15))) * math.sin(a))),
+            )
+            for a in (2 * math.pi * j / 90 for j in range(90))
+        ]
+
+    B = [blob(n) for n in range(N)]
+    Y = [y0 - st * (n + 1) for n in range(N)]
+    o = plate(y0) + ''.join(solid(q, y, st) for q, y in zip(B, Y))
+    lab = label(y0 + T / 2, *L[0])
+    for k in range(1, 5):
+        q, y = B[2 * k - 1], Y[2 * k - 1]
+        far = max(xy(u, v, y) for u, v in q)
+        ly = y0 + T / 2 - 27 * k
+        x = CX + HW
+        lab += f'<path class="lead" d="M{far[0]:.1f} {far[1]+st/2:.1f}L{x-4} {ly:.1f}H{x+14}"/>' + words(x + 19, ly, *L[k])
+    at = lambda n, a: B[n][round(a / 4) % 90]
+    A = [86, 70, 54, 40, 30, 34, 46, 58]
+    way = [xy(9, 92, y0), xy(20, 94, y0)]  # the angle at which it climbs each plate; 45 is the front
+    for n in range(N):
+        p = at(n, A[n])
+        foot = xy(*p, Y[n] + st)
+        way += [foot, xy(*p, Y[n])]
+        if n < N - 1:
+            for f in (0.35, 0.7):
+                a = A[n] + (A[n + 1] - A[n]) * f
+                u = at(n, a)
+                w = at(n + 1, a)
+                way.append(xy(u[0] * (1 - f) + w[0] * f, u[1] * (1 - f) + w[1] * f, Y[n]))
+    s = xy(50 - 1.3 * 7, 50 - 1.9 * 7, Y[-1])
+    way.append(s)
+    d = 'M' + pt(way[0]) + ''.join('L' + pt(p) for p in way[1:])
+
+    def dead(a, b, y):
+        a, b = xy(*a, y), xy(*b, y)
+        return (
+            f'<path class="i dash" d="M{pt(a)}L{pt(b)}"/><circle class="dot" cx="{a[0]:.1f}" cy="{a[1]:.1f}" r="2.6"/><path class="i" d="M{b[0]-3:.1f} {b[1]-2.4:.1f}l6 4.8m0-4.8l-6 4.8"/>'
+        )
+
+    x = dead((60, 97), (82, 96), y0) + dead((97, 62), (97, 84), y0)
+    first = way[0]
+    lx = CX - HW + 5
+    back = (
+        f'<path class="i dash" d="M{s[0]-8:.1f} {s[1]:.1f}C{s[0]-58:.1f} {s[1]+2:.1f} {lx-3} {y0-52} {lx} {y0-9}"/><path class="fill" d="M-4-8L4-8L0 0Z" transform="translate({lx} {y0-4})"/>'
+    )
+    return wrap(
+        o
+        + x
+        + back
+        + f'<path class="way0" d="{d}"/><path class="way" d="{d}"/><circle class="dot hotd" cx="{first[0]:.1f}" cy="{first[1]:.1f}" r="3.6"/><path class="e" d="M{s[0]:.1f} {s[1]:.1f}v-24"/><path class="hotf" d="M{s[0]:.1f} {s[1]-24:.1f}l17 5.5l-17 5.5z"/>'
+        + lab,
+        34,
+    )
+
+
+def stack_sign(L):
+    """One app taken apart: five plates."""
+    o = ''
+    for n, (a, b) in enumerate(L):
+        y = FOOT - 27 * n
+        m = ''
+        o += plate(y, ' hot' if n == 2 else '')
+        if n == 4:
+            m = '<rect class="z" x="22" y="30" width="56" height="40" rx="7"/><rect class="z of" x="30" y="40" width="26" height="20" rx="4"/><path class="z" d="M64 40v20M71 40v20"/>'
+        if n == 3:
+            m = ''.join(f'<circle class="{"kf" if (x+q)%4 else "z"}" cx="{x}" cy="{q}" r="5"/>' for x, q in [(88, v) for v in (12, 30, 48, 66, 84)] + [(u, 88) for u in (70, 52, 34, 16)])
+        if n == 2:
+            m = ''.join(f'<rect class="ko" x="81" y="{q}" width="12" height="13" rx="{r}"/>' for q, r in ((8, 6), (26, 1), (44, 6), (62, 1), (80, 6))) + ''.join(
+                f'<rect class="ko" x="{x}" y="81" width="13" height="12" rx="{r}"/>' for x, r in ((62, 1), (44, 6), (26, 1), (8, 6))
+            )
+        if n == 1:
+            m = '<path class="z" d="M88 4l-5 7 10 7-10 7 10 7-10 7 10 7-10 7 10 7-10 7 10 7-5 5"/><path class="z" d="M4 88l7-5 7 10 7-10 7 10 7-10 7 10 7-10 7 10 7-10 5 5"/>'
+        if n == 0:
+            m = ''.join(f'<path class="z" d="M84 {q}l4 5 7-11"/>' for q in (14, 32, 50, 68)) + ''.join(f'<path class="z" d="M{x} 88l4 5 7-10"/>' for x in (64, 46, 28, 10))
+        o += flat(y, m) + label(y + T / 2, a, b)
+    return wrap(o, 4)
+
+
+def systems_sign(L):
+    """One component on its way: from the app that needed it, into armory, to the next apps."""
+    g = 54
+    yb, ym, yt = FOOT, FOOT - g, FOOT - 2 * g + 6
+    o = plate(yb) + flat(
+        yb,
+        '<path class="z" d="M12 14h40M12 24h26M88 14v34M78 14v22"/><circle class="z" cx="40" cy="48" r="13"/><rect class="z of" x="66" y="66" width="28" height="28" rx="4"/><path class="k2" d="M71 80h18"/><circle class="kf" cx="82" cy="80" r="4"/>',
+    )
+    f = xy(80, 80, yb)
+    t = ym + HH + T
+    o += f'<path class="way" d="M{CX} {f[1]-8:.1f}V{t+7}"/><path class="hotf" d="M-5 0L5 0L0-8Z" transform="translate({CX} {t+8})"/>'
+    ic = [
+        '<rect class="z" x="6" y="11" width="21" height="11" rx="5.5"/>',
+        '<circle class="z" cx="16.5" cy="16.5" r="8"/>',
+        '<path class="z" d="M8 10h17M8 17h17M8 24h10"/>',
+        '<path class="z" d="M8 17l6 7 11-14"/>',
+        '<rect class="z" x="8" y="8" width="17" height="17"/>',
+        '<path class="z" d="M9 25V15M16.5 25V8M24 25v-7"/>',
+        '<path class="z" d="M7 11h19M7 22h19"/>',
+        '<circle class="z" cx="16.5" cy="16.5" r="8"/><circle class="kf" cx="16.5" cy="16.5" r="3.5"/>',
+        '<rect class="of" width="33.3" height="33.3"/><path class="k2" d="M7 16.6h19"/><circle class="kf" cx="19" cy="16.6" r="4.4"/>',
+    ]
+    o += plate(ym) + flat(
+        ym,
+        ''.join(f'<g transform="translate({33.33*(i%3):.2f} {33.33*(i//3):.2f})">{p}</g>' for i, p in enumerate(ic)) + '<path class="z" d="M33.3 0v100M66.7 0v100M0 33.3h100M0 66.7h100"/>',
+    )
+    c = xy(83.3, 83.3, ym)
+    tops = [(-65, 'r'), (0, 's'), (65, 'd')]
+    s = 31
+    for dx, k in tops:
+        yy = yt + s * HH / 100 + T
+        o += f'<path class="way0" d="M{CX} {c[1]-4:.1f}C{CX} {ym-4} {CX+dx} {ym+4} {CX+dx} {yy+8}"/>'
+    for dx, k in tops:
+        yy = yt + s * HH / 100 + T
+        o += f'<path class="way" d="M{CX} {c[1]-4:.1f}C{CX} {ym-4} {CX+dx} {ym+4} {CX+dx} {yy+8}"/><path class="hotf" d="M-5 0L5 0L0-8Z" transform="translate({CX+dx} {yy+9:.1f})"/>'
+    for dx, k in tops:
+        d = dx / 2 / HW * 100
+        q = [(50 + d - s / 2, 50 - d - s / 2), (50 + d + s / 2, 50 - d - s / 2), (50 + d + s / 2, 50 - d + s / 2), (50 + d - s / 2, 50 - d + s / 2)]
+        o += solid(q, yt, T) + f'<path class="e" d="M{CX+dx} {yt+s*HH/100:.1f}v{T}"/>'
+        m = {
+            'r': '<rect class="z of" x="-10" y="-6" width="20" height="12" rx="6"/><circle class="kf" cx="4" cy="0" r="3.4"/>',
+            's': '<path class="z" d="M-11 0h22"/><rect class="z of" x="-2" y="-8" width="8" height="16"/>',
+            'd': '<path class="k3" d="M-11 0h22"/><rect class="z of" x="-1" y="-5" width="10" height="10" transform="rotate(45 4 0)"/>',
+        }[k]
+        o += flat(yt, f'<g transform="translate({50+d} {50-d})">{m}</g>')
+    lx = CX - HW + 4
+    o += f'<path class="i dash" d="M{CX-65-s*.96+2:.1f} {yt+5}C{lx-6} {yt+20} {lx-6} {ym-24} {lx} {ym-10}"/><path class="fill" d="M-4-8L4-8L0 0Z" transform="translate({lx+1} {ym-4})"/>'
+    return wrap(o + label(yb + T / 2, *L[0]) + label(ym + T / 2, *L[1]) + label(yt + T / 2, *L[2], CX + 65 + s * 0.96), 32)
+
+
+def rows(ways, up, level):
+    sign = {"method": method_sign, "stack": stack_sign, "systems": systems_sign}
     return '<ul class="three">' + "".join(
-        f'<li{"" if up else f" id={chr(34)}{w["id"]}{chr(34)}"}><a href="{up}{w["id"]}/"><h{level}>{e(w["name"])}</h{level}><p>{e(w[key])}</p>{six}{sign[w["id"]]()}</a></li>' for w in ways) + "</ul>"
+        f'<li{"" if up else f" id={chr(34)}{w["id"]}{chr(34)}"}><a href="{up}{w["id"]}/"><h{level}>{e(w["name"])}</h{level}><p>{e(w["says"])}</p>{sign[w["id"]](w["labels"])}</a></li>'
+        for w in ways) + "</ul>"

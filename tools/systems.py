@@ -106,13 +106,13 @@ def stylesheet(entries):
 
 
 def frame(page_html, path):
-    """The site's frame without its scripts and its theme button, plus systems.css."""
-    text = re.sub(r"<script\b.*?</script>\n?", "", page_html, flags=re.S)
-    text = re.sub(r'<button class="theme-switch"[^>]*>[^<]*</button>\n?', "", text)
+    """The site's frame with its menu (row PF-36), without the scripts and the button of the theme, plus systems.css."""
+    text = re.sub(r"<script\b(?!>/\* menu \*/).*?</script>\n?", "", page_html, flags=re.S)
+    text = re.sub(r'<button class="theme-switch".*?</button>', "", text)
     text = text.replace('href="../../theme.css">', 'href="../../theme.css">\n<link rel="stylesheet" href="../systems.css">', 1)
     links = re.findall(r'<link\b[^>]*rel="stylesheet"[^>]*href="([^"]*)"', text)
-    if links != ["../../theme.css", "../systems.css"] or re.search(r"<style\b|\sstyle=|<script\b", text, re.I):
-        raise ValueError(f"{path}: a system's page links theme.css and systems.css and carries no CSS or script")
+    if links != ["../../theme.css", "../systems.css"] or re.search(r"<style\b|\sstyle=|<script\b(?!>/\* menu \*/)", text, re.I):
+        raise ValueError(f"{path}: a system's page links theme.css and systems.css and carries no CSS and no script but the menu")
     return text
 
 

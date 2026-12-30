@@ -162,6 +162,17 @@ class Public(unittest.TestCase):
             self.assertTrue((page / "index.html" if address.endswith("/") or not address else page).is_file(), address)
         self.assertFalse([a for a in found if "/try/" in a or a in ("beliefs/", "work/pipeline/")])
 
+    def test_no_file_of_the_site_names_the_address_of_before(self):
+        """Row DM-1: the site stands at site.toml's `url`. The pages of the pin say the address that the toolkit knows, and write() puts ours in its place."""
+        before = "apcanario.github.io/portfolio"
+        self.assertNotIn(before, self.site["url"])
+        self.assertEqual([p.relative_to(self.out).as_posix() for p in sorted(self.out.rglob("*"))
+                          if p.suffix.lower() in library.TEXTS and before in p.read_text(encoding="utf-8")], [])
+        ours = f'Read {self.site["url"]}{library.FOLDER}/llms.txt and use armory'
+        for name in ("index.html", "build-with-ai.html"):
+            self.assertIn(ours, (self.folder / name).read_text(encoding="utf-8"), name)
+        self.assertTrue((self.folder / "llms.txt").is_file())
+
     def test_a_folder_of_the_other_kind_is_a_finding(self):
         self.assertIn("site.hidden", self.rules(public=False))
         self.assertIn("site.library", self.rules(public=False))   # not public, and the folder is there

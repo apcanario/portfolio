@@ -3,6 +3,7 @@ Where: phone (the look); C-cloud (the folders) | Model: Sonnet 5.5 main chat, on
 Paste:
   Read AGENTS.md. Run `python3 .agent/board.py next --agent` and work that row.
 Notes:
+- Row DM-1: the site stands at https://pedrocanario.info/, at the root, and `url` in `site.toml` says so, in the pull request of branch `run/DM-1`; its merge deploys. The old address leads there (301). Next: the conductor merges, then the live heads are read (the command is in the pull request). Item 132 is for the toolkit; Hikite and a site of its own for armory are other rows.
 - Row AM-10: the pin of armory is at 0.6.0 (27 new components in `/systems/library/`, the form fields, the link and the table of `esc`, `grv`, `portfolio` and `rcl` drawn anew on `/systems/`), in the pull request of branch `run/AM-10`; its merge deploys. Next: Pedro looks at the pictures there, the conductor merges, then the live address is tried.
 - Row AM-5: `/systems/` shows only the parts that every look draws (`drawn_by_all()` in `tools/switchboard.py`).
 - Row PV-8: `/privacy.html` has Pedro's promise on data and AI, his words of 27 December 2026; the foot of each page leads there and each page has the mark of TDMRep, in the pull request of branch `run/PV-8`; its merge deploys. Next: the merge, by the conductor or Pedro; no question waits for him.

@@ -24,8 +24,8 @@ App: Chrome, then the Claude app
 Button: open each link, then send what you want different to a new chat on apcanario/portfolio
 Paste:
 ```
-https://apcanario.github.io/portfolio/work/
-https://apcanario.github.io/portfolio/work/rcl/deep/
+https://pedrocanario.info/work/
+https://pedrocanario.info/work/rcl/deep/
 ```
 You see: the suite first, with its six apps inside it, and rcl in Second brain; then the case of rcl
 Minutes: 10

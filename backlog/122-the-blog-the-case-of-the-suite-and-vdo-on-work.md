@@ -26,8 +26,8 @@ App: Chrome, then the Claude app
 Button: open each link, then send what is not your voice to a new chat on apcanario/portfolio
 Paste:
 ```
-https://apcanario.github.io/portfolio/work/suite/deep/
-https://apcanario.github.io/portfolio/blog/three-days-in-december/
+https://pedrocanario.info/work/suite/deep/
+https://pedrocanario.info/blog/three-days-in-december/
 ```
 You see: the case study of the suite and the first post
 Minutes: 10

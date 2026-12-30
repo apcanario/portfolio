@@ -636,6 +636,7 @@ def brief_reading(root=ROOT):
 SHEET_MAX_WORDS = 300       # docs/TONE.md, its length table: the words a brief's sheet reads from the folder; 200 until
 #                             row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: the key calls show their texts,
 #                             the cap "about 300"; the pilot measures 296)
+SHEET_APPROVED = {"hikite": 302}   # row PF-34: Pedro approved the texts of this case word for word, and they measure 302; none is cut
 SHEET_LEAD_WORDS = 130      # row P3: the allowance for a lead figure on a brief (its labels and caption)
 
 
@@ -643,7 +644,7 @@ def sheet_max_words(case):
     """The brief's word ceiling for a folder; a brief that shows its lead figure carries the drawing's labels and caption
     on top of its prose (row P3)."""
     lead = case.get("lead_figure")
-    return SHEET_MAX_WORDS + (SHEET_LEAD_WORDS if isinstance(lead, str) and lead != "loop" else 0)
+    return SHEET_APPROVED.get(case.get("id"), SHEET_MAX_WORDS) + (SHEET_LEAD_WORDS if isinstance(lead, str) and lead != "loop" else 0)
 
 
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
@@ -755,6 +756,8 @@ SITE_NOT_SHOWN = {
     "site.toml work.group[].suite": "a switch: the group that takes its title and text from [suite] (row HOME-HUB)",
     "site.toml work.group[].child": "an input: which project stands inside the tile of another (row PF-WORK)",
     "site.toml work.group[].live[].shot": "an input: the picture of a live thing's tile (row PF-WORK)",
+    "site.toml inside.case": "an input: the case whose name each link into hikiteOS shows (row PF-34)",
+    "site.toml inside.chapters": "an input: the cases that lead to that case (row PF-34)",
     "site.toml home.pictures": "an input: which shot each large tile shows",
     "site.toml home.numbers[].count": "an input: what a number of the home counts, the case studies (row PF-WORK)",
     "site.toml home.numbers[].from": "an input: the case's number the home shows",
@@ -818,6 +821,12 @@ def site_rows(root=ROOT, site_dir=None):
             continue
         if chapters and re.match(r"home\.numbers\b", path) or not chapters and path.startswith("home.chapters"):
             rows.append(("site.toml", path, "not shown", "an input of another layout of the home (row HOME-HUB)"))
+            continue
+        if path.startswith("inside.homes."):   # row PF-34: beside the app's own address, on its tile
+            if not chapters:
+                rows.append(("site.toml", path, "not shown", "an input of another layout of the home (row HOME-HUB)"))
+                continue
+            add("site.toml", path, value in pages["work/"].hrefs, "work/ .home2 href")
             continue
         if path.startswith("library.") and field not in SITE_NOT_SHOWN:   # row PF-10
             if not build.hook("library").conf(site)["public"]:

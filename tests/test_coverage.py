@@ -210,7 +210,7 @@ class Coverage(unittest.TestCase):
         self.assertEqual(sorted({r[0] for r in self.rows}), self.ids)
         for pid in self.ids:
             fields = {r[1] for r in self.rows if r[0] == pid}
-            for must in ("role.me", "outcome.result", *(["outcome.learned"] if pid != "rcl" else []), "case.md (text)",
+            for must in ("role.me", "outcome.result", *(["outcome.learned"] if pid not in ("rcl", "hikite") else []), "case.md (text)",
                          *(("case.md (shots)",) if pid == "rcl" else ("facts.commits", "case.md (shots)") if pid in SHOT_CASES or pid == "good" else ("notes", "early.lead"))):
                 self.assertIn(must, fields, pid)
             self.assertTrue(any(f.startswith("diagrams/") for f in fields), pid)

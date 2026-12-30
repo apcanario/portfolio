@@ -3,8 +3,8 @@ url = "https://pedrocanario.info/"   # the domain of the site since 30 December 
 thesis = "I build the tools I can't find."
 # The orange word: mark one with stars, e.g. "I build the *tools* I can't find."; unmarked, it is the last word.
 stance = "Built for me. Shared with the world for free, except the one that holds my life."   # Pedro, 27 Nov 2026: "Built for me. Shared with the world for free." (true of all five then). 12 Dec 2026: brain is private, so the clause was added in the Personal Assistant chat on his word ("Just do it"); his to reword
-order = ["rcl", "groovebox", "academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
-featured = ["brain", "pipeline", "suite", "armory"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026); the suite in the place of groovebox is his too (25 Dec 2026: "I would remove Groove and eventually replace it with the Creative Suite"). The home's heroes are [home].chapters
+order = ["suite", "rcl", "groovebox", "academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
+featured = ["brain", "pipeline", "hikite", "armory"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026); the suite in the place of groovebox is his too (25 Dec 2026: "I would remove Groove and eventually replace it with the Creative Suite"). hikiteOS in the place of the suite since 30 Dec 2026 (row PF-34). The home's heroes are [home].chapters
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
 nav = ["process", "work", "blog", "about", "cv"]   # the bar's links, in order, of: work, process, method, systems, blog (content/blog/), about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
 hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
@@ -24,7 +24,7 @@ opening = "I've created strategies, launched products and managed teams. I don't
 chapters = [
   {value = "1", label = "second brain coordinates my memory, all my projects and their processes", to = "brain"},
   {value = "1", label = "process that all of those projects share", to = "process"},
-  {from = "suite / stats[0]", to = "suite"},
+  {from = "hikite / stats[1]", to = "hikite"},
   {from = "armory / stats[0]", to = "armory"},
   {from = "academy / stats[0]", to = "academy"},
   {count = "cases", label = "project case studies", to = "work"},   # the number is counted at the build: the projects with a case
@@ -35,7 +35,7 @@ numbers = [
   {value = "1", label = "process that all of those projects share"},
   {count = "cases", label = "project case studies"},
 ]
-pictures = {brain = "map.jpg", suite = "apps.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot. The suite's group on /work/ reads it too
+pictures = {brain = "map.jpg", hikite = "home.jpg", suite = "apps.jpg"}   # the picture of a large tile, a file of the case's shots/: {brain = "map.jpg"}; a case not named here shows its first shot. The suite's group on /work/ reads it too
 process = true     # true: the Process band, the way to Method, Stack and Systems (row HUB)
 systems = false    # true: the Systems band, the way to /systems/, where the Process band is off
 pace = false       # true: the Pace band
@@ -47,18 +47,21 @@ method = false     # true: the Method tiles
 [head]
 "/" = {title = "Pedro Canário, product strategist"}
 "/cv/" = {description = "I lead product management and experience design across a global supply chain portfolio: order, warehouse and transport management."}
+"/work/hikite/deep/" = {description = "You open a file, turn it into another one, or fill in a form and sign it. It all happens in your browser, and a tool you've used once works without a network."}   # its [outcome].result, approved that day too
 "/process/" = {description = "I have a lot of ideas, and not all of them are good. The more of them I test, the faster I get to the good ones."}
 "/work/groovebox/deep/" = {description = "A phone groovebox for deep house, techno, drum and bass and their neighbours, with every sound synthesized in the browser."}
 
 # /work/ (row HOME-HUB, 25 Dec 2026): the home of all projects, in groups. A project that no group names is in the last one.
-# The group with `suite = true` is the hero (row PF-WORK, 26 Dec 2026, on Pedro's word): it takes its title and its text from
-# [suite], shows its first project large and the others inside it, each with its picture. The other two titles are placeholders.
+# The group with `suite = true` is the hero (row PF-WORK, 26 Dec 2026, on Pedro's word): it shows its first project large, then the
+# suite as its first chapter with the text of [suite] (`child`, row PF-34, 30 Dec 2026), then the others in one frame, each with its
+# picture. The other two titles are placeholders.
 # `live` of a group: things that are live and have no case, each a tile that leads to its address, at the place where
 # `projects` has its name; `shot`, a picture of the case that shows it: "<id>/<file>".
 [[work.group]]
-title = "Suite"   # used only without the table [suite]
+title = "hikiteOS"   # read aloud only: the large tile shows the name
 suite = true
-projects = ["suite", "fnt", "rstr", "vdo", "rdr", "groovebox", "esc"]
+child = "suite"
+projects = ["hikite", "suite", "fnt", "rstr", "vdo", "rdr", "groovebox", "esc"]
 live = [
   {name = "fnt", kind = "Typeface", line = "A full Latin typeface, everything as sliders, no predefined choices.", live = "https://apcanario.github.io/fnt/", shot = "suite/font.jpg"},   # a draft: the line is a sentence of the first post
   {name = "vdo", kind = "Video", line = "Moving pictures made of flat shapes, light and ink, and they move to a beat.", live = "https://apcanario.github.io/vdo/", shot = "suite/film.jpg"},
@@ -72,6 +75,14 @@ child = "rcl"   # a project that stands inside the tile of the one before it (Pe
 [[work.group]]
 title = "More work"
 projects = ["academy", "wado-ryu", "ram", "rlx"]
+
+# hikiteOS and what is in it (row PF-34, 30 Dec 2026). `case`: its case, whose name is the word of each link. `chapters`: the cases that
+# lead to that case. `homes`: the address of each app in hikiteOS; its page and its tile on /work/ name it beside the app's own.
+# An app with no page of its own there yet has the address of create, the page there that leads to it.
+[inside]
+case = "hikite"
+chapters = ["suite"]
+homes = {esc = "https://hikite.org/escape/", fnt = "https://hikite.org/create.html", rstr = "https://hikite.org/create.html", vdo = "https://hikite.org/create.html", rdr = "https://hikite.org/create.html", groovebox = "https://hikite.org/create.html"}
 
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
@@ -297,7 +308,7 @@ site = "https://armory-kit.com/"   # the documentation, a site of its own since 
 repo = "https://github.com/apcanario/armory"
 releases = "https://github.com/apcanario/armory/releases"
 version = "0.6.0"
-apps = ["suite", "groovebox", "rstr", "rdr", "esc", "ram", "academy", "wado-ryu"]   # the cases whose project takes parts from armory (the lock file of the parts is in its repo): each says so, with a link
+apps = ["hikite", "suite", "groovebox", "rstr", "rdr", "esc", "ram", "academy", "wado-ryu"]   # the cases whose project takes parts from armory (the lock file of the parts is in its repo): each says so, with a link
 
 # The Suite text (row W1): on /work/ under its five apps (row HOME-HUB); in the other layouts of the home a band. Without the table the apps stand there with no text. Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word

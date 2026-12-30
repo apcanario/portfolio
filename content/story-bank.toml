@@ -54,7 +54,7 @@ decision = "I first decided on a shared kit of components, and dropped it becaus
 decision_from = "decisions[1].text"
 result = "My apps can take their components from one place, and each one still looks like itself. Anyone else can take the same parts and make their own kit."
 result_from = "outcome.result"
-ledger = ["24577cbbd89d18f5", "f73638a3c2b4d5bf", "f3b3fac885c9eefa", "3405bf562c02fc5a", "58ebf972d260c20f", "c4f551278e2f67eb"]
+ledger = ["24577cbbd89d18f5", "f73638a3c2b4d5bf", "042a4a7463be19e6", "3405bf562c02fc5a", "58ebf972d260c20f", "c4f551278e2f67eb"]
 
 [[unit]]
 project = "armory"
@@ -109,7 +109,7 @@ decision = "The first plan was a shared plugin that every project would load. My
 decision_from = "decisions[0].text"
 result = "All of my projects share one process. Every gap found in one of them gets fixed in the process itself, so none of the others should ever have to deal with that problem."
 result_from = "outcome.result"
-ledger = ["e9d9b95e6afbeed9", "60372050cfa56099", "32061146ac5cde49", "9db6da2015f28184", "d80c273131cd0c3d", "60b82e6e9519f366"]
+ledger = ["e9d9b95e6afbeed9", "61712ae87c72d587", "60372050cfa56099", "32061146ac5cde49", "9db6da2015f28184", "d80c273131cd0c3d"]
 
 [[unit]]
 project = "pipeline"
@@ -131,7 +131,7 @@ decision = "I plan the scope of the work and a team of agents sets out to build 
 decision_from = "decisions[2].text"
 result = "All of my projects share one process. Every gap found in one of them gets fixed in the process itself, so none of the others should ever have to deal with that problem."
 result_from = "outcome.result"
-ledger = ["bdc2b18c26f7b7aa", "03a17f7f0b2b1558", "c4f3a6858aea8a0d", "31e027bf9024bc7f", "a7343752c4b0d9c9", "db233e41c8d42a09"]
+ledger = ["bdc2b18c26f7b7aa", "61712ae87c72d587", "03a17f7f0b2b1558", "c4f3a6858aea8a0d", "a7343752c4b0d9c9", "31e027bf9024bc7f"]
 
 [[unit]]
 project = "ram"

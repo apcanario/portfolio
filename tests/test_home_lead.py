@@ -293,23 +293,60 @@ class Chapters(unittest.TestCase):
             self.assertIn(build.inline(t), page)
         self.assertNotRegex(page, r'href="(?:work|method)/')
 
-    def test_the_suite_is_first_and_holds_its_six_apps(self):
-        """Row PF-WORK, Pedro, 26 Dec 2026: the apps of the suite fall under it and its text, and they are the heroes of /work/."""
+    def test_hikite_is_first_then_the_suite_then_the_six_apps(self):
+        """Row PF-34, 30 Dec 2026: hikiteOS is the hero of /work/, the suite its first chapter with its own text, and the apps fall under both."""
         page = self.work()
         bands = re.findall(r'<section class="band group[^"]*" id="([\w-]+)">(.*?)</section>', page, re.S)
-        self.assertEqual([b for b, _ in bands], ["suite", "system", "more-work"])
-        tiles = {b: re.findall(r'<li class="project[^"]*" id="(?:p|live)-([\w-]+)">', html) for b, html in bands}
-        self.assertEqual(tiles, {"suite": ["suite", "fnt", "rstr", "vdo", "rdr", "groovebox", "esc"],
-                                 "system": ["brain", "pipeline", "armory"], "more-work": ["academy", "wado-ryu", "ram", "rlx"]})
-        suite = dict(bands)["suite"]
-        places = [suite.index(s) for s in ('id="p-suite"', build.inline(self.site["suite"]["text"][0]), 'class="projects small under"', 'id="live-fnt"')]
-        self.assertEqual(places, sorted(places), "the suite, its text, then its apps")
-        for li in re.findall(r"<li .*?</li>", suite, re.S):
-            shot = re.search(r'<img src="\.\./work/([\w-]+)/(shots/[^"]+)"', li)
-            self.assertTrue(shot and (ROOT / "content" / shot[1] / shot[2]).is_file(), li[:80])
+        self.assertEqual([b for b, _ in bands], ["hikiteos", "system", "more-work"])
+        tiles = {b: re.findall(r'<(?:li class="project[^"]*"|div class="child") id="(?:p|live)-([\w-]+)">', html) for b, html in bands}
+        self.assertEqual(tiles, {"hikiteos": ["hikite", "suite", "fnt", "rstr", "vdo", "rdr", "groovebox", "esc"],
+                                 "system": ["brain", "rcl", "pipeline", "armory"], "more-work": ["academy", "wado-ryu", "ram", "rlx"]})
+        hero = dict(bands)["hikiteos"]
+        places = [hero.index(s) for s in ('id="p-hikite"', 'id="suite"', 'id="p-suite"', build.inline(self.site["suite"]["text"][0]), 'class="projects small under"', 'id="live-fnt"')]
+        self.assertEqual(places, sorted(places), "hikiteOS, the suite, its text, then the apps")
+        for part in [*re.findall(r"<li .*?</li>", hero, re.S), re.search(r'<div class="child".*?</div>', hero, re.S).group(0)]:
+            shot = re.search(r'<img src="\.\./work/([\w-]+)/(shots/[^"]+)"', part)
+            self.assertTrue(shot and (ROOT / "content" / shot[1] / shot[2]).is_file(), part[:80])
         names = re.match(r"(.+?) are one creative suite\.", self.site["suite"]["text"][0])[1]
-        shown = [x.lower() for x in re.findall(r"<h3>([^<]+)</h3>", suite)[1:]]
+        shown = [x.lower() for x in re.findall(r"<h3>([^<]+)</h3>", hero) if x != "hikiteOS"]   # its own name stands in a span (build.as_written)
         self.assertEqual(re.split(r", | and ", names), shown)
+
+    def test_one_of_hikite_and_the_suite_is_left_out(self):
+        """tools/gate.py can leave a folder out: the other then has the first place, and the text of [suite] and its address stay."""
+        everyone = self.projects
+        for gone, left in (("hikite", "suite"), ("suite", "hikite")):
+            self.projects = [p for p in everyone if p["id"] != gone]
+            page = self.work()
+            hero = page[:page.index('id="system"')]
+            self.assertNotIn(f'id="p-{gone}"', page)
+            self.assertRegex(hero, rf'<li class="project[^"]*" id="p-{left}">')
+            self.assertNotIn('class="child"', hero)
+            self.assertIn('id="suite"', hero)
+            self.assertIn(build.inline(self.site["suite"]["text"][0]), hero)
+        self.projects = everyone
+
+    def test_each_app_names_both_homes(self):
+        """Row PF-34: the app's own address and its address in hikiteOS, on its tile and on both pages of its case; the suite leads to the case."""
+        conf, by_id = self.site["inside"], {p["id"]: p for p in self.projects}
+        name = build.name_of(by_id[conf["case"]])
+        own = {x["name"]: x["live"] for g in self.site["work"]["group"] for x in g.get("live", [])}
+        self.assertEqual(sorted(conf["homes"]), sorted(self.site["work"]["group"][0]["projects"][2:]))
+        with mock.patch.object(build, "INSIDE", build.inside_of(self.site, self.projects)):
+            page = self.work()
+            for pid, second in conf["homes"].items():
+                first = own.get(pid) or by_id[pid]["case"]["links"]["live"]
+                tile = re.search(rf'<li class="[^"]*" id="(?:p|live)-{pid}">.*?</li>', page, re.S).group(0)
+                self.assertEqual(re.findall(r'<a class="live[^"]*" href="([^"]+)">([^<]+)</a>', tile.replace('<span class="as-is">hikiteOS</span>', "hikiteOS")), [(first, "Live"), (second, name)], pid)
+                if pid in by_id:
+                    self.assertTrue(build.case_links(by_id[pid], "../../").startswith(f'<li class="live"><a href="{first}">Live</a></li><li><a href="{second}">{name}</a></li>'), pid)
+            for root in ("../../", "../../../"):
+                self.assertIn(f'<li><a href="{root}work/{conf["case"]}/">{name}</a></li>', build.case_links(by_id["suite"], root))
+            self.assertNotIn(name, build.case_links(by_id["ram"], "../../"))
+        gone = [p for p in self.projects if p["id"] != conf["case"]]
+        self.assertIsNone(build.inside_of(self.site, gone))   # its folder is left out: no page leads to it
+        for bad in ({"case": "hikite", "apps": []}, {"case": "hikite", "homes": {"esc": "http://x"}}, {"homes": {}}):
+            with self.assertRaises(SystemExit):
+                build.inside_of({"inside": bad}, self.projects)
 
     def test_rcl_is_inside_the_second_brain(self):
         """Pedro, 26 Dec 2026: "It's the second brain's child". Its picture, its name and one link, to its case; private, so no Live."""
@@ -319,7 +356,7 @@ class Chapters(unittest.TestCase):
         self.assertEqual(re.findall(r'href="([^"]+)"', tile), ["../work/brain/", "../work/rcl/"])
         self.assertIn('src="../work/rcl/shots/', child)
         self.assertNotIn(">Live<", tile)
-        self.assertEqual(page.count('class="child"'), 1)
+        self.assertEqual(page[page.index('id="system"'):].count('class="child"'), 1)   # the suite is the child of hikiteOS, above (row PF-34)
         everyone = self.projects
         for gone, left in (("brain", "rcl"), ("rcl", "brain")):   # a folder is left out: the other has a plain tile
             self.projects = [p for p in everyone if p["id"] != gone]

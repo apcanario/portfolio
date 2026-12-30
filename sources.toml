@@ -65,6 +65,11 @@ ref = "main"
 path = "portfolio"              # not there: content/armory/ is edited here and its facts are read from git each day
 
 [[source]]
+id = "hikite"
+local = true                    # row PF-34, 30 Dec 2026: hikiteOS. Its repo is private, so nothing is fetched; content/hikite/ is a copy of its
+                                # portfolio/, kept here by hand
+
+[[source]]
 id = "brain"
 local = true                    # row P1, 12 Dec 2026, on Pedro's word: its two repos are private (the second brain and
                                 # its data), so nothing is fetched; content/brain/ and its facts.json are kept here

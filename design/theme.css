@@ -159,6 +159,7 @@ pre { padding: var(--s3); border: var(--row-rule) solid var(--ink); overflow-x: 
 /* a headline breaks between words, never inside one (tools/verify.py, rule words): break-word only as a last resort
    for a word wider than the screen, and it leaves a word's width as the least a box can shrink to */
 h1, h2, h3, h4 { margin: 0; line-height: 1; overflow-wrap: break-word; }
+.as-is { text-transform: none; white-space: nowrap; }   /* a name with letters of its own, hikiteOS (AS_WRITTEN in tools/build.py) */
 h1, .display { font-weight: 900; font-stretch: 68%; text-transform: uppercase; letter-spacing: -.02em;
   font-size: clamp(64px, 22vw, max(168px, 11vw)); line-height: .84; margin: 0 0 var(--s4); }
 h3 { font-weight: 900; font-stretch: 75%; text-transform: uppercase; font-size: var(--t-h3); line-height: 1;
@@ -393,9 +394,10 @@ main { display: block; }
   color: var(--hi-fg); background: var(--hi-bg); padding: 0 2px; }
 .project h3 { margin: 0; font-size: clamp(44px, 16px + 5vw, 112px); line-height: .9; font-stretch: 72%; }
 .project .kind { display: block; margin-top: var(--s2); font-weight: 700; letter-spacing: .12em; }
-/* row R9: the line, reading text (at least 14 px), under the kind, held to the measure; on a phone it and the stat
+/* row R9: the line, reading text (at least 14 px), under the kind, held to the measure less 1 em, for at 600 px a line of the measure
+   holds 76 characters of a text of hikite, and 75 is the most (row PF-34; /work/ has a width of its own); on a phone it and the stat
    take the row's full width, the arrow sits beside the code and the name, which keep clear of it */
-.project .line { margin: var(--rh-gap) 0 0; max-width: var(--measure); font: 400 var(--t-small)/1.4 var(--sans);
+.project .line { margin: var(--rh-gap) 0 0; max-width: calc(var(--measure) - 1em); font: 400 var(--t-small)/1.4 var(--sans);
   font-stretch: 100%; text-transform: none; letter-spacing: 0; }
 .project .fact { margin: var(--s1) 0 0; font: 400 var(--t-label)/1.4 var(--mono); }
 .project .line + .fact { margin-top: var(--rh-gap); }

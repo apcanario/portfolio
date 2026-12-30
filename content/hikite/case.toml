@@ -1,0 +1,90 @@
+# hikiteOS (30 Dec 2026, row PF-34). A copy of portfolio/ of apcanario/hikite, which is private: nothing is fetched, a change is made by hand
+# (docs/CONTRACT.md, "A private project"). Pedro approved the 16 texts of the case word for word on 30 December 2026, 15:16 UTC.
+# Not among the 16: the words of diagrams/loop.json. The proof of each number is in that repo, portfolio/proposed/proof.md.
+# `summary` is the text of `line`, for its own summary there was not among the 16 either. There is no `use`: that line is his own.
+id = "hikite"
+name = "hikiteOS"
+kind = "Tools"
+accent = "coral"
+line = "One free place in the browser to convert a file, fill it in and sign it, and make something new."
+why = "Sometimes I just need to zip something, sign a PDF or turn a picture into a JPEG, and the tools for that are usually gatekept by a paywall or an account. I wanted one place for all of them that's free and doesn't take your files. I decided what it should be, and AI built it."
+summary = "One free place in the browser to convert a file, fill it in and sign it, and make something new."
+status = "live"
+private = true              # its repo is private; the tools are public (docs/CONTRACT.md, row P1)
+started = 2026-12-28
+updated = 2026-12-30
+reviewed = 2026-12-30
+
+[links]
+live = "https://hikite.org/"
+
+[role]
+me = "I decided what it's for, what stays out, how it looks and how it moves, and I sent back what didn't work. Agents did the research, drew it and wrote the code, and other agents reviewed what they'd built."
+
+[outcome]
+result = "You open a file, turn it into another one, or fill in a form and sign it. It all happens in your browser, and a tool you've used once works without a network."
+next = "EPS files in the converter."
+
+[[stats]]
+value = "32 h 38 min"
+label = "from the first words to a first tool online"
+source = "portfolio/notes.md, 28 Dec 2026, 13:52 UTC; the first deploy to Pages, commit c733417, ended 29 Dec 2026, 22:30:05 UTC"
+
+[[stats]]
+value = "14"
+label = "tools for files, next to six creative apps"
+source = "https://hikite.org/tools.json, 30 Dec 2026: converter 13, editor 1, create 6"
+
+[[stats]]
+value = "3"
+label = "tools one picture goes through, with nothing saved in between"
+source = "https://hikite.org/, 30 Dec 2026: HEIC to JPEG, JPEG to PDF, the PDF open in the form tool"
+
+[[stats]]
+value = "0"
+label = "files sent away, and no account to make"
+source = "https://hikite.org/, 30 Dec 2026: each of the 14 tools did its work with a sample; no request carried data and none went to another host"
+
+[[decisions]]
+title = "A form you can sign."
+key = false
+text = "The first plan left a PDF editor for later. I just wanted people to be able to get a form, write on it and sign it. So that one job went into the first version, and it's the first tool of the editor."
+
+[[decisions]]
+title = "They connect when it makes sense."
+key = true
+text = "An agent had made it a rule that every tool connects. I wanted them to work alone, and together when it's possible and relevant. So each tool says which files it takes, and yours goes along with a tap: a HEIC picture becomes a JPEG, then a PDF, and opens in the form tool."
+
+[[decisions]]
+title = "One app, two looks."
+key = true
+text = "esc keeps its own address and its own look. In hikiteOS it's called escape, and it's the same app with another theme over it, because I wanted to update it once for both. hikiteOS and all six creative apps take parts from armory, my design system."
+
+[[decisions]]
+title = "Your files stay with you."
+key = true
+text = "On the first evening I promised to never ask people for money or for their files. So there's no account, and the work is done on your device. Each tool tells you what gets lost, leaves your original as it was, and checks the new file before it says it's done."
+
+[[changes]]
+title = "Ten sets of icons."
+text = "Ten agents drew ten sets of icons, and I refused all of them. What helped was having the agent ask me questions with multiple choice answers, and looking at each icon inside a real screen. Within the hour I had the ones that are there now, with one colour for each part."
+
+[[changes]]
+title = "What it can convert comes first."
+text = "The converter was going to start with a place to drop any file. But people need to know what they can or can't convert before they get an error, so now the converter opens on the formats, each with what it can become, and then you pick the file."
+
+[[changes]]
+title = "The door pull got smaller."
+text = "Each door had a tall rectangle to pull it by, like a real sliding door. I'd said yes to it, and a day later it wasn't working for me in the whole app. Now it's a small square with a chevron that points the way the door goes."
+
+[method]
+started_as = "An idea for a small operating system in the browser, dictated"
+first_working = "A converter for pictures"
+biggest_cut = "Tools for companies"
+memory = "Notes, a changelog, a backlog and decisions in the repo"
+review = "A fresh agent that did not build the tool"
+judge = "A check that opens each page in a browser, also with no network"
+my_test = "Opening it on my phone"
+
+[cleared]
+people = []

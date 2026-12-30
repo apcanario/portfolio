@@ -109,7 +109,8 @@ class Live(unittest.TestCase):
     ROW = {"name": "vdo", "kind": "Video", "line": "A line.", "live": "https://example.org/"}
 
     def test_the_whole_tile_leads_to_the_address(self):
-        html = build.live_row(self.ROW, "t1", "x")
+        with mock.patch.object(build, "INSIDE", None):   # with no second home: that one is in test_home_lead.py (row PF-34)
+            html = build.live_row(self.ROW, "t1", "x")
         self.assertEqual(re.findall(r'href="([^"]+)"', html), ["https://example.org/"])
         self.assertIn('id="live-vdo"', html)
 

@@ -21,7 +21,6 @@ me = "I asked for proposals, kept the strip at the bottom and the focus on the m
 [outcome]
 result = "You make a font, and one touch puts it on a poster. Another touch turns the poster into a film that moves with the beat of one of the sound apps."
 learned = "The [design system](https://pedrocanario.info/work/armory/) is plug and play at this point, so the theme could come later. I wanted to figure out how the UX of it works before putting pen to paper on how it looks."
-next = "An Android app of the suite."
 
 [[stats]]
 value = "1"
@@ -58,18 +57,9 @@ title = "Think flat dark mode Braun."
 key = true
 text = "I first said brutalist Swiss design, with no rounded corners, and then to keep it mostly as is and just make it rectangular. The strip has big simple white numbers, with a little coloured pinpoint above the selected one."
 
-[[decisions]]
-title = "The rings keep their toggle."
-key = false
-text = "I love how consistent everything got, but some things should remain the same. One of the proposals mixed the pad of rdr with its rings, and I didn't like that, so rings, pad and bloom are still separate views."
-
 [[changes]]
 title = "The strip stopped being a slider."
 text = "In one version the strip opened up dialogues with more sliders in them, which was kind of boring. That took away what was making it fun to use. So the swipe came back for the simple mode, and the panels went to the advanced one."
-
-[[changes]]
-title = "The colours didn't pop on red."
-text = "I loved the strip, but it had a red background, and the coloured items on top of it got lost. Now it's dark grey with slight white accents and small touches of colour, there's a light mode too, and the rest of the colour is kept for the main screen."
 
 [[changes]]
 title = "The app switch was in the wrong place."

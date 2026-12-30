@@ -458,7 +458,7 @@ def label_box(p, k=1.0):
     count plate below; k: the scale theme.css sets the label group to (LABEL_K, its largest step for the drawing)."""
     commits = p.get("commits")
     txt = str(commits) if isinstance(commits, int) and not isinstance(commits, bool) else NO_COUNT
-    code = str(p.get("code") or p["id"]).upper()
+    code = str(p.get("code") or p["id"].upper())
     right = LABEL_X + max(_text_w(code, TRACK) + KNOCK, _text_w(txt, 0) + PLATE_PAD)
     return (-6 * k, (CODE_BASE - CAP - KNOCK) * k, right * k, (PLATE_TOP + PLATE_HT) * k)
 
@@ -605,7 +605,7 @@ def _home_one(projects, w, h, base, cls, seed, label, frames, floor=False):
                        for i in range(len(projects)) for j in range(i + 1, len(projects))))
     marks = []
     for p, (x, y, *_ ) in zip(projects, peaks):
-        code = str(p.get("code") or p["id"]).upper()
+        code = str(p.get("code") or p["id"].upper())
         href = f'{base}work/{p["id"]}/'
         commits = p.get("commits")
         tx, ty = x + LABEL_X, y + CODE_BASE

@@ -479,8 +479,18 @@ def display_order(projects, site):
 
 
 def short(p):
-    """The project's short code. The contract has no field for one, so it is the id upper-cased."""
-    return p["id"].upper()
+    """The project's short code. The contract has no field for one, so it is the id upper-cased; a name of AS_WRITTEN is its own code."""
+    return name_of(p) if name_of(p) in AS_WRITTEN else p["id"].upper()
+
+
+AS_WRITTEN = ("hikiteOS",)   # names that no page sets in capitals or breaks (Pedro, 30 Dec 2026: "exactly as is, lowercase is mandatory")
+AS_WRITTEN_AT = re.compile(rf'(?<=>)(\s*)({"|".join(map(re.escape, AS_WRITTEN))})(?=\s*</(?!title|desc|text|option))')
+
+
+def as_written(body):
+    """Each such name that stands alone in an element, in a span that keeps it as it is on one line (design/theme.css .as-is). In a
+    sentence nothing changes it."""
+    return AS_WRITTEN_AT.sub(r'\1<span class="as-is">\2</span>', body)
 
 
 def name_of(p):
@@ -574,6 +584,43 @@ def library_link(site, root):
     return f'<a href="{root}work/{esc(name)}/">{esc(name)}</a>' if HAS_LIBRARY else ""
 
 
+INSIDE = None   # set by build(): site.toml [inside], while its case has a page
+
+
+def inside_of(site, projects):
+    """site.toml [inside] (row PF-34): hikiteOS and what is in it. {"name", "case", "chapters", "homes"}; None without the table, or while
+    its case is not on the site: then no page names it."""
+    c = site.get("inside")
+    if c is None:
+        return None
+    homes, chapters = c.get("homes", {}), c.get("chapters", [])
+    if set(c) - {"case", "chapters", "homes"} or not isinstance(c.get("case"), str) or not isinstance(chapters, list) or not isinstance(homes, dict):
+        raise SystemExit("site.toml [inside]: case, an id; chapters, a list of ids; homes, {<id> = <address>}")
+    for pid, url in homes.items():
+        if not isinstance(url, str) or not url.startswith("https://"):
+            raise SystemExit(f"site.toml [inside].homes.{pid}: {url!r} is not https")
+    p = next((p for p in projects if p["id"] == c["case"] and p["page"]), None)
+    return {"case": p["id"], "name": name_of(p), "chapters": chapters, "homes": homes} if p else None
+
+
+def inside_link(pid, root, cls=""):
+    """The second home of an app, its address in hikiteOS, or the way from a chapter of hikiteOS to the case; "" for any other project."""
+    if not INSIDE:
+        return ""
+    url = f'{root}work/{INSIDE["case"]}/' if pid in INSIDE["chapters"] else INSIDE["homes"].get(pid, "")
+    mark = f' class="{cls}"' if cls else ""
+    return f'<a{mark} href="{esc(url)}">{esc(INSIDE["name"])}</a>' if url else ""
+
+
+def case_links(p, root):
+    """The links of a case, on both its pages: those of its [links], with its place in hikiteOS after the live one."""
+    links = p["case"].get("links", {})
+    own, more = links_html({k: u for k, u in links.items() if k == "live"}), inside_link(p["id"], root)
+    if not more:
+        return links_html(links)
+    return own + f"<li>{more}</li>" + links_html({k: u for k, u in links.items() if k != "live"})
+
+
 def nav_of(site, has_systems):
     """[(address, word)] of the bar, from site.toml `nav`: a page the site does not have is left out. A page left out
     of the list stays built."""
@@ -641,7 +688,7 @@ def page(site, title, description, root, body, path="", share=None, kind="websit
         if data:
             tags += f'\n<script type="application/ld+json">{json.dumps(data, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>'
     return fill(template("base.html"), {
-        "title": esc(title), "description": esc(plain(description)), "root": root, "body": body,
+        "title": esc(title), "description": esc(plain(description)), "root": root, "body": as_written(body),
         "share": tags, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path),
         "foot": foot_html(root)})
 
@@ -702,7 +749,7 @@ def project_row(p, site, short_row=False, follow=False, shot="", extra="", root=
                 if isinstance(url, str) and url.startswith("https://") else "")
         return (f'<li class="{cls}" id="p-{pid}"><a href="{root}{esc(p["href"])}">'
                 f'<span class="code">{number(p)}</span><span class="kind">{esc(c.get("kind", ""))}</span>'
-                f'<h3>{esc(name_of(p))}</h3>{line}{fact}{shot}</a>{live}</li>')
+                f'<h3>{esc(name_of(p))}</h3>{line}{fact}{shot}</a>{live}{inside_link(p["id"], root, "live home2") if one else ""}</li>')
     # facts.json only: code, id, commit count, the fixed note, and the public repo when site.toml links repos
     n = commits_of(p)
     fact = (f'<p class="fact"><span class="value">{n}</span> <span class="stat-label">commits</span></p>'
@@ -1107,8 +1154,11 @@ def live_row(x, cls, where, shot=""):
         raise SystemExit(f"{where}: each entry of `live` has name, kind, line and live")
     if not x["live"].startswith("https://"):
         raise SystemExit(f"{where}: {x['live']!r} is not https")
+    other = inside_link(x["name"], "../", "live home2")
+    if other:   # two homes, both named (row PF-34)
+        other = f'<a class="live" href="{esc(x["live"])}">Live</a>{other}'
     return (f'<li class="project follow {cls}" id="live-{esc(slug(x["name"]))}"><a href="{esc(x["live"])}"><span class="kind">{esc(x["kind"])}</span>'
-            f'<h3>{esc(x["name"])}</h3><p class="line">{inline(x["line"])}</p>{shot}</a></li>')
+            f'<h3>{esc(x["name"])}</h3><p class="line">{inline(x["line"])}</p>{shot}</a>{other}</li>')
 
 
 def live_shot(x, by_id, root):
@@ -1137,9 +1187,10 @@ def work_page(site, projects, topo):
     """/work/ (row HOME-HUB): every project, in the groups of site.toml [work], then the thesis over the terrain. A group
     has a `title` and `projects`; the one with `suite = true` takes its title and its text from [suite]. A project
     that no group names is in the last one, so a new project is never lost. `live`: things with no case, where `projects` names
-    them, else after the projects. The group of the suite is the hero (row PF-WORK): its first project large beside the text,
-    and the others in one frame under them, each with its picture. `child`: a project of the group that stands
-    inside the tile of the one before it, which then has a row of its own."""
+    them, else after the projects. The group of the suite is the hero (row PF-WORK): its first project large, and the others in one
+    frame under it, each with its picture. `child`: the second project of the group. In the hero it is the first chapter of the first
+    one: a framed tile beside the text of [suite] (row PF-34). In another group it stands inside the tile of the one before it, which
+    then has a row of its own. When one of the two is not on the site, the other has the place and the text alone."""
     conf, by_id = site["work"], {p["id"]: p for p in projects}
     groups = conf.get("group", [])
     if not groups or set(conf) - {"group"} or any(set(g) - {"title", "projects", "suite", "live", "child"} for g in groups):
@@ -1153,7 +1204,7 @@ def work_page(site, projects, topo):
         if n == len(groups) - 1:
             own += [p for p in projects if p["id"] not in named]
         suite = site.get("suite", {}) if g.get("suite") else {}
-        title = suite.get("title") or g.get("title")
+        title, child = g.get("title") or suite.get("title"), g.get("child")
         if not title:
             raise SystemExit(f"site.toml [[work.group]] {n + 1}: no title")
         if not own:
@@ -1162,6 +1213,9 @@ def work_page(site, projects, topo):
         items = sorted([*((p["id"], p) for p in own), *((x.get("name"), x) for x in g.get("live", []))],
                        key=lambda i: place.get(i[0], len(place)))
         where = f"site.toml [[work.group]] {n + 1}"
+        if child is not None and child not in g.get("projects", [])[1:2]:
+            raise SystemExit(f"{where}: `child` is the second project of its group")
+        both = child is not None and [i for i, _ in items[:2]] == g["projects"][:2] and all(x.get("page") for _, x in items[:2])
 
         def tiles(items, shots, limit=9):
             return "".join(
@@ -1170,17 +1224,16 @@ def work_page(site, projects, topo):
                 for (_, x), cls in zip(items, tile_classes(len(items), limit)))
         text = "".join(f"<p>{inline(t)}</p>" for t in suite.get("text", []))
         if suite:
-            out += (f'<section class="band group umbrella" id="suite"><h2>{esc(title)}</h2><div class="over">'
-                    f'<ul class="projects">{tiles(items[:1], True)}</ul><div class="group-text">{text}</div></div>'
-                    + (f'<ul class="projects small under">{tiles(items[1:], True, 3)}</ul>' if items[1:] else "") + "</section>\n")
+            first, rest = tiles(items[:1], True), items[2:] if both else items[1:]
+            chapter = child_tile(items[1][1], site, "../") if both else ""
+            out += (f'<section class="band group umbrella" id="{slug(title)}"><h2>{esc(title)}</h2><div class="over"><ul class="projects">{first}</ul>'
+                    f'<div class="chapter-one{"" if both else " alone"}" id="suite">{chapter}<div class="group-text">{text}</div></div></div>'
+                    + (f'<ul class="projects small under">{tiles(rest, True, 3)}</ul>' if rest else "") + "</section>\n")
             continue
-        rows, child = tiles(items, False), g.get("child")
-        if child is not None:
-            if child not in g.get("projects", [])[1:2]:
-                raise SystemExit(f"{where}: `child` is the second project of its group")
-            if [i for i, _ in items[:2]] == g["projects"][:2] and all(x.get("page") for _, x in items[:2]):   # one of the two left out: plain tiles
-                rows = project_row(items[0][1], site, follow=True, extra=f"{tile_classes(1)[0]} has-child", root="../", one=True)
-                rows = rows.removesuffix("</li>") + child_tile(items[1][1], site, "../") + "</li>" + tiles(items[2:], False)
+        rows = tiles(items, False)
+        if both:   # one of the two left out: plain tiles
+            rows = project_row(items[0][1], site, follow=True, extra=f"{tile_classes(1)[0]} has-child", root="../", one=True)
+            rows = rows.removesuffix("</li>") + child_tile(items[1][1], site, "../") + "</li>" + tiles(items[2:], False)
         out += (f'<section class="band group" id="{slug(title)}"><h2>{esc(title)}</h2><ul class="projects small">{rows}</ul></section>\n')
     # the home's own call, so that one search and one cached drawing serve every layout; its links go up one level
     terrain = topo.home_terrain(terrain_input(projects)).replace('href="', 'href="../') if topo else ""
@@ -1366,6 +1419,8 @@ def fold_caption(caption):
 
 def dl(pairs, cls=""):
     rows = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in pairs if v)
+    if not rows:
+        return ""
     return f'<dl class="{cls}">{rows}</dl>' if cls else f"<dl>{rows}</dl>"
 
 
@@ -1582,6 +1637,9 @@ def lead_figure(p):
     return lead if ok else ""
 
 
+OLD_CALLS = {"suite": ("d-the-rings-keep-their-toggle",)}   # the place of a call that a case no longer has: its address still opens the calls (row PF-34)
+
+
 def deep_body(p, prev, nxt, topo, viz, site):
     """The deep dive (row T2b, PLAN §7, docs/TONE.md): the head (kind, status, name, `why`,
     the four stats, the links), the contents, the terrain, then the five parts: What I got (What it is, the result,
@@ -1618,8 +1676,9 @@ def deep_body(p, prev, nxt, topo, viz, site):
     story.append(band("what-i-got", "What I got", lead + got + gallery))
 
     if has["calls"]:
+        old = "".join(f'<span class="old" id="{i}"></span>' for i in OLD_CALLS.get(p["id"], ()))
         story.append(band("calls", "The calls that shaped it", '<div class="decisions calls">' + "".join(
-            call_html(d, decision_id(decisions, n)) for n, d in calls(c)) + "</div>"))
+            call_html(d, decision_id(decisions, n)) for n, d in calls(c)) + "</div>" + old))
 
     role = c.get("role", {}) if isinstance(c.get("role"), dict) else {}
     # row T2e (P-deep-words): `[role].me` alone; the loop's names say who else did what, and `ai`, `stack` and `state`
@@ -1667,7 +1726,7 @@ def deep_body(p, prev, nxt, topo, viz, site):
 
     prev_a, next_a = pager(prev, nxt, "../../")
     plist = deep_parts(p)
-    links = links_html(c.get("links", {}))
+    links = case_links(p, "../../../")
     return fill(template("deep.html"), {
         **case_common(p, site),
         "tabs": case_tabs(p, "deep", "../"),
@@ -1737,7 +1796,7 @@ def brief_body(p, prev, nxt, site, deep_words, viz=None):
                  f'<span class="go">Deep dive</span>'
                  f'<span class="code"><span class="n">{len(plist):02d}</span> parts · '
                  f'<span class="n">{thousands(deep_words)}</span> words</span></a></nav>')
-    links = links_html(c.get("links", {}))
+    links = case_links(p, "../../")
     prev_a, next_a = pager(prev, nxt, "../")
     result = f'<p class="result">{inline(out["result"])}</p>' if out.get("result") else ""
     # row P3: a case with `lead_figure` shows that diagram on the brief too, in its own cell after the shots; its
@@ -2389,7 +2448,7 @@ def build(root=ROOT, out=None):
     """Write the site to `out` (default root/site). Returns the list of page paths written."""
     root = pathlib.Path(root)
     out = pathlib.Path(out) if out else root / "site"
-    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, HAS_BLOG, HAS_LIBRARY, HAS_PRIVACY, PROCESS
+    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, HAS_BLOG, HAS_LIBRARY, HAS_PRIVACY, INSIDE, PROCESS
     saved, ROOT = ROOT, root
     try:
         site = load_toml(root / "site.toml")
@@ -2405,6 +2464,7 @@ def build(root=ROOT, out=None):
         HAS_BLOG = bool(blog)
         lib = library_of(site)
         HAS_LIBRARY = lib["public"] and any(p["id"] == lib["name"] and p["page"] for p in projects)
+        INSIDE = inside_of(site, projects)
         NAV = nav_of(site, HAS_SYSTEMS)
         stack = stack_record(root / "content")
         HAS_STACK = bool(stack)

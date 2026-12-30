@@ -133,7 +133,7 @@ class Peaks(unittest.TestCase):
                 self.assertIsInstance(facts.get("commits"), int, f"{d.name}: no commit count in facts.json")
                 m = re.search(rf'<a class="pk" href="\.\./work/{re.escape(d.name)}/" aria-label="[^"]+">(.*?)</a>', svg)
                 self.assertIsNotNone(m, d.name)
-                self.assertIn(f">{d.name.upper()}</text>", m.group(1))
+                self.assertIn(f">{'hikiteOS' if d.name == 'hikite' else d.name.upper()}</text>", m.group(1))
                 self.assertRegex(m.group(1), rf'<text class="v"[^>]*>{facts["commits"]}</text>')
                 self.assertNotIn(">\u2013</text>", m.group(1))
             self.assertEqual(svg.count('<a class="pk"'), len(projects))

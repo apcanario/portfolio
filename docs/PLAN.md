@@ -143,7 +143,7 @@ The signature. Drawn at build time by `tools/topo.py` as SVG paths, animated by 
 - `/about/`: headline, bio, contact, and the references from people he worked for, each in full with name, role and link, from `site.toml`. References are a band of this page, not a page of their own: three texts do not carry one. One reference is also quoted on the home in the layouts "today" and "lead"; the home as chapters has none.
 - `/cv/`: the CV as its own page, from `cv.toml`: summary, roles newest first, education, certificates, skills, languages, the referees by name with a link to `/about/`. It is the one page with a print stylesheet, so it saves as a clean one-page PDF from the browser. The bar links to it (Process, Work, About, CV since row HOME-HUB). A CV names employers, so `cv.toml` is exempt from the employer entries of `denylist.txt`; the case studies are not. Nor is `/about/`: `name_employer = true` in `site.toml` while `denylist.txt` holds an employer entry fails `check.py --site` as `site.employer`, which names the conflict, and stops every deploy until one of the two changes.
 - `/privacy.html` (row PV-8, 27 Dec 2026; Pedro: "add the privacy promise to the sites too"): his promise on data and AI, the host, changes and copyright, set as a post is. The foot of each page is one word, Privacy, that leads there. Each page has the mark `<meta name="tdm-reservation" content="1">` in its head (TDMRep: a signal for machines that the rights to mine it are reserved).
-- Real pages with real addresses, each with a title, a description, a canonical address and a share image (the project's first shot); the brief and the deep dive each have their own. A sticky bar links the projects. Left and right swipe at the screen edge is the browser's own back and forward.
+- Real pages with real addresses, each with a title, a description, a canonical address and a link picture (`design/root/link-<id>.jpg`; without the file, the project's first shot); the brief and the deep dive each have their own. A sticky bar links the projects. Left and right swipe at the screen edge is the browser's own back and forward.
 
 The totals on the home are computed from the projects' data. No page of the site holds a project fact of its own.
 
@@ -167,6 +167,8 @@ The totals on the home are computed from the projects' data. No page of the site
     tools/vendor/armory/    the list of those pages and the files, closed
     content/story-bank.toml the stories the ledgers can carry; on no page (tools/story_bank.py)
     design/fonts/           Archivo (variable), Space Mono
+    design/root/            the files of the site's root, copied as they are: the icons, the manifest, robots.txt and the link pictures (row WP-2)
+    templates/*.ld.json     the structured data of the home and of /about/; that of a case and a post is made from its page
     templates/              home, case, process, method, about (plain HTML with slots)
     tools/build.py          content + templates + theme -> site/
     tools/fetch.py          sources -> content/

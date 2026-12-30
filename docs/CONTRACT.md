@@ -205,6 +205,8 @@ Every diagram has `kind`, `caption` and `source` (what it was read from, and whe
 
 PNG or JPG, at most 1440 px wide and 300 KB. Phone screens at 720 px wide. A mockup is named `m-*` and captioned as a mockup. A screen of a version no longer live is named with it (`v1-*`). The shots of one strip may differ in shape: the page scales them to one height and crops none on the deep page and on a phone (row PF-31). On a phone a landscape one stands under the others.
 
+**The link picture** (row WP-2) is no shot and is not in the project's folder: `design/root/link-<id>.jpg` in this repo, 1200 x 630, with the name, the `summary` and the first shot. Both pages of the case and its structured data name it. Without the file they name the first shot. A post has `link-<its id>.jpg`.
+
 ## notes.md
 
 Dated lines a build chat adds when a session produced a decision worth telling. Not published. The design chat turns them into `case.md`, the calls and the changes of course.

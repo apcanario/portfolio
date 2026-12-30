@@ -827,6 +827,15 @@ def site_rows(root=ROOT, site_dir=None):
             else:
                 add("site.toml", path, text_on("systems/", value), "systems/ #library")
             continue
+        if path.startswith("head."):   # row WP-2: in the head of its page, and not in what the page shows
+            at, key = path.removeprefix("head./").rsplit(".", 1)
+            f = site_dir / at / "index.html" if not at or at.endswith("/") else site_dir / at
+            if f.is_file():
+                tag = f"<title>{build.esc(value)}</title>" if key == "title" else f'<meta name="description" content="{build.esc(value)}">'
+                add("site.toml", path, tag in f.read_text(encoding="utf-8").split("</head>")[0], f"{at or 'home'} head")
+            else:
+                rows.append(("site.toml", path, "not shown", "the site has no such page"))
+            continue
         if path.startswith("systems."):   # row G3: names of colours, read by tools/systems.py for /systems/<id>/
             rows.append(("site.toml", path, "not shown", "an input: which colour paints that system's page"))
             continue

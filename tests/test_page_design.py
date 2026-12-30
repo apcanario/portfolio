@@ -256,6 +256,32 @@ class PageDesign(unittest.TestCase):
                 page.wait_for_url(src, timeout=5000)
                 self.assertGreater(page.locator("img").bounding_box()["width"], .85 * 390)
 
+    def test_the_photo_stands_whole_beside_the_bio(self):
+        """Row PF-35: /about/, today's photo and a wide one in its place. Never cut; from 1024 px in the left column, its top
+        with the text, as high as the bio with its table and links or as wide as the column; on a phone over the bio, as wide."""
+        from PIL import Image
+        wide = io.BytesIO()
+        Image.new("L", (1280, 800)).save(wide, "JPEG")
+        for width, other in ((w, o) for w in (320, 390, 820, 1024, 1440) for o in (False, True)):
+            page = self.tab(width)
+            if other:
+                page.route("**/about/pedro*.jpg", lambda route: route.fulfill(body=wide.getvalue(), content_type="image/jpeg"))
+            self.open(page, "about/")
+            p, s, text, last, ratio = page.evaluate("""() => { const at = q => { const b = document.querySelector(q).getBoundingClientRect(); return {x: b.left, y: b.top, w: b.width, h: b.height, end: b.bottom}; },
+                i = document.querySelector('.portrait img'); return [at('.portrait img'), at('#bio > h2'), at('#bio > .bio-text'), at('#bio > .links'), i.naturalWidth / i.naturalHeight]; }""")
+            with self.subTest(width=width, wide=other):
+                self.assertEqual(ratio > 1, other)
+                if width < 1024:
+                    self.assertAlmostEqual(p["w"] / p["h"], ratio, delta=.01)
+                    self.assertAlmostEqual(p["w"], text["w"] * (1 if width < 600 else .5), delta=1)
+                    self.assertLess(p["end"], text["y"])
+                    continue
+                self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.portrait img')).objectFit"), "contain")
+                self.assertAlmostEqual(p["y"], text["y"], delta=1)
+                self.assertAlmostEqual(p["end"], last["end"], delta=1)
+                self.assertLess(p["x"] + p["w"], text["x"])
+                self.assertAlmostEqual(p["x"], s["x"], delta=60)   # the head runs over the margin
+
     def test_the_list_of_the_repos_has_no_numbers(self):
         """Row PF-31: it had the numbers of the cases, with holes. A row is the link alone, on the margin of the list and no higher than it was."""
         page = self.tab(390)

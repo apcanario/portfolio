@@ -2313,6 +2313,17 @@ def employer(cv):
     return r.get("company", "") if r else ""
 
 
+def photo_html(site):
+    """/about/, beside the bio (row PF-35): design/about/pedro.jpg, and up to 1023 px the lighter pedro-phone.jpg, both
+    written by tools/photo.py. Each with its size, so nothing jumps while it loads. No file, no photo."""
+    size = {name: image_size(ROOT / "design" / "about" / name) for name in ("pedro.jpg", "pedro-phone.jpg")}
+    if not size["pedro.jpg"]:
+        return ""
+    to = lambda name: 'width="{}" height="{}"'.format(*size[name])
+    phone = f'<source media="(max-width: 1023px)" srcset="pedro-phone.jpg" {to("pedro-phone.jpg")}>' if size["pedro-phone.jpg"] else ""
+    return f'<picture class="portrait">{phone}<img src="pedro.jpg" alt="{esc(site.get("title", ""))}" {to("pedro.jpg")}></picture>'
+
+
 def about_page(site, projects, cv, has_systems=False):
     root = "../"
     a = site.get("about", {})
@@ -2352,7 +2363,7 @@ def about_page(site, projects, cv, has_systems=False):
         band = f'<section class="band" id="references"><h2>References <span class="r">{len(refs):02d}</span></h2>{arts}</section>'
     body = fill(template("about.html"), {
         "name": thesis_html(site.get("title", "")), "terrain": page_terrain("about"),
-        "headline": keep_short(inline(a.get("headline", ""))), "bio": bio_html(a, "bio"),
+        "headline": keep_short(inline(a.get("headline", ""))), "bio": bio_html(a, "bio"), "photo": photo_html(site),
         "facts": dl(facts), "links": links, "repos": repos, "references": band, "outside": outside})
     title = " · ".join(x for x in ("About", site.get("title", "")) if x)
     return page(site, title, a.get("headline", "") or site.get("thesis", ""), root, body, path="about/",
@@ -2488,6 +2499,8 @@ def build(root=ROOT, out=None):
             (out / slug_).mkdir()
             (out / slug_ / "index.html").write_text(html_, encoding="utf-8")
             written.append(out / slug_ / "index.html")
+        for photo in sorted((root / "design" / "about").glob("*.jpg")):   # row PF-35: photo_html()
+            shutil.copyfile(photo, out / "about" / photo.name)
         if privacy:
             (out / "privacy.html").write_text(privacy_page(site, projects, privacy), encoding="utf-8")
             written.append(out / "privacy.html")

@@ -1,6 +1,7 @@
 # Notes for the case study
 
 One dated line per thing worth telling, with a pointer to a commit or a file.
+- 2026-12-30: the left half of `/about/` was empty beside the bio; now a photo of Pedro stands there, as high as the text and never cut (`docs/CHANGELOG.md`, row PF-35).
 - 2026-12-30: a shared link had shown a tall phone screen, cut in the middle, and the browser tab had no icon. Now each case has a picture made for a link, and the words for a search engine are apart from the words of the page, so one changes without the other (`docs/CHANGELOG.md`, row WP-2).
 - 2026-12-30: the site moved to a domain of its own, https://pedrocanario.info/. One line of `site.toml` moved the head of every page, but 316 pages and texts of the component library said the old address in the sentence that a person gives to an AI. They come from a pinned copy, so the build puts the right address in, and the copy stays as it is (`docs/CHANGELOG.md`, row DM-1).
 - 2026-12-25: a page of the site was gone for part of a day because another repo had put three colours in the wrong drawer. Its own check passed, the site's check only warned, and the deploy went on. Now the last good file stays until the new one is right (`docs/plans/site-repair/README.md`).

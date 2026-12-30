@@ -3,7 +3,7 @@
 What the reading of the whole site found by eye and a browser can see again: two rules with nothing between them, a rule in
 two halves that do not meet, a text on a rule, words and pictures outside the page's margins, a rule of two weights in one
 grid, the words of three drawings on three heights, a word under the plate of its neighbour. No figure here moves with the content.
-The library's own documentation (systems/library/) is the toolkit's and is left out, as in verify.spec.ts.
+The old addresses of armory's documentation (systems/library/) lead away and are left out, as in verify.spec.ts.
 
 DESIGN_SITE=<folder> measures a site that is already built.
 python3 -m unittest discover -s tests   (BROWSER_TESTS=1)

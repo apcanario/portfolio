@@ -551,11 +551,12 @@ def library_of(site):
 
 
 def no_hidden_links(site, projects):
-    """While the documentation of the library is not public its folder is not there, so no case links it (row PF-ARMORY)."""
+    """While the documentation of the library is not public, no case links it (row PF-ARMORY)."""
     if library_of(site)["public"]:
         return
-    import library
-    at = f'{site.get("url", "").rstrip("/")}/{library.FOLDER}/'
+    at = site.get("library", {}).get("site")
+    if not at:
+        return
     for p in projects:
         if isinstance(p["case"].get("links"), dict):
             p["case"]["links"] = {k: url for k, url in p["case"]["links"].items() if not str(url).startswith(at)}
@@ -1856,15 +1857,26 @@ def moved_page(site, path):
     root = "../" * path.count("/")
     base = site.get("url", "").strip()
     base = base if base.endswith("/") or not base else base + "/"
-    head = (f'<meta http-equiv="refresh" content="0; url={root}method/">\n<meta name="robots" content="noindex">'
-            + (f'\n<link rel="canonical" href="{esc(base)}method/">' if base else ""))
-    body = (f'<section class="band hero page-head moved"><h1 class="display"><a href="{root}method/">Method</a></h1>'
+    return leading_page(site, path, "Method", f"{root}method/", f'<meta http-equiv="refresh" content="0; url={root}method/">\n<meta name="robots" content="noindex">'
+                        + (f'\n<link rel="canonical" href="{esc(base)}method/">' if base else ""))
+
+
+def leading_page(site, path, word, to, head, foot=None, about=""):
+    """A page that leads to `to` and has nothing but the link, with `word`. `head`: what sends the browser on. `foot`: whether the site has
+    /privacy.html, for a page made after build() (tools/library.py). `about`: the description, else the site's."""
+    global HAS_PRIVACY
+    root, keep = "../" * path.count("/"), HAS_PRIVACY
+    HAS_PRIVACY = keep if foot is None else foot
+    body = (f'<section class="band hero page-head moved"><h1 class="display"><a href="{esc(to)}">{esc(word)}</a></h1>'
             '</section>')
-    title = " · ".join(x for x in ("Method", site.get("title", "")) if x)
-    return fill(template("base.html"), {
-        "title": esc(title), "description": esc(plain(site.get("thesis", ""))), "root": root, "body": body,
-        "share": head, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path),
-        "foot": foot_html(root)})
+    title = " · ".join(x for x in (word, site.get("title", "")) if x)
+    try:
+        return fill(template("base.html"), {
+            "title": esc(title), "description": esc(plain(about or site.get("thesis", ""))), "root": root, "body": body,
+            "share": head, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path),
+            "foot": foot_html(root)})
+    finally:
+        HAS_PRIVACY = keep
 
 
 def field(case, path):
@@ -2308,7 +2320,7 @@ STYLE_LINK = re.compile(r'<link\b[^>]*rel="stylesheet"[^>]*>', re.I)
 def only_stylesheet(path):
     """Hard rule 3: a page links theme.css and nothing else, and carries no CSS of its own. Two named exceptions: the route
     /systems/ (tools/systems.py frame() and tools/switchboard.py held() hold those pages), and the folder of
-    tools/library.py, which the pin's own check holds."""
+    tools/library.py, whose pages are of this kind and whose old files are not of this site."""
     text = path.read_text(encoding="utf-8")
     links = STYLE_LINK.findall(text)
     bad = [l for l in links if not re.search(r'href="(?:\./|(?:\.\./)*)theme\.css"', l)]
@@ -2404,16 +2416,15 @@ def build(root=ROOT, out=None):
         ROOT, HAS_PRIVACY = saved, False   # a page that is made without the rest of the site has no /privacy.html to lead to
 
 
-def sitemap(out, base, leave=()):
-    """site/sitemap.xml (row PF-10): each page of the built site at its address, but an address that moved, a page that says noindex and what is in the
-    folders `leave`. Returns its place; None without the address of the site."""
+def sitemap(out, base):
+    """site/sitemap.xml (row PF-10): each page of the built site at its address, but an address that moved and a page that says noindex. Returns its place; None without the address of the site."""
     out, base = pathlib.Path(out), base.strip().rstrip("/")
     if not base:
         return None
     at = []
     for p in sorted(out.rglob("*.html")):
         rel = p.relative_to(out).as_posix()
-        if not rel.startswith(tuple(f"{d}/" for d in leave)) and not re.search(r'http-equiv="refresh"|name="robots" content="noindex', p.read_text(encoding="utf-8")):
+        if not re.search(r'http-equiv="refresh"|name="robots" content="noindex', p.read_text(encoding="utf-8")):
             at.append(re.sub(r"(^|/)index\.html$", r"\1", rel))
     path = out / "sitemap.xml"
     path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -2426,9 +2437,9 @@ def main():
     import library   # build() put tools/ on the path
     import switchboard
     site = load_toml(ROOT / "site.toml")
-    if library.conf(site)["public"]:   # row DOCS-HOST: the library's own site
-        written.append(library.write(ROOT / "site"))
-    written += filter(None, [sitemap(ROOT / "site", site.get("url", ""), leave=(f"{library.FOLDER}/try",))])   # an example is a part of a page
+    if library.conf(site)["public"]:   # row AM-12: the addresses that the library's documentation had here
+        written.append(library.write(ROOT / "site", sys.modules[__name__]))
+    written += filter(None, [sitemap(ROOT / "site", site.get("url", ""))])
     for w in written:
         print("built", w.relative_to(ROOT))
 

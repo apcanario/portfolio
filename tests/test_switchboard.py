@@ -199,7 +199,7 @@ class Pages(Site):
         for path in self.pages:
             text = path.read_text(encoding="utf-8")
             for ref in re.findall(r'(?:src|href)="([^"#?:]+)"', text):
-                if re.search(r"\.\w+$", ref) and "systems/library/" not in ref:   # the documentation is written after the site (tests/test_library.py)
+                if re.search(r"\.\w+$", ref):
                     self.assertTrue((path.parent / ref).resolve().is_file(), f"{path}: {ref}")
         for css in self.top.glob("*/page.css"):
             for ref in re.findall(r"url\(([^)]+)\)", css.read_text(encoding="utf-8")):

@@ -541,7 +541,7 @@ main { display: block; }
   #about > h2, #bio > h2 { grid-column: 1 / -1; }
   #about > .headline { grid-column: 1; grid-row: 2 / span 4; max-width: 16em; }
   #bio > .bio { grid-column: 1; grid-row: 2 / span 3; }
-  #about > :not(h2):not(.headline), #bio > :not(h2):not(.bio) { grid-column: 2; }
+  #about > :not(h2):not(.headline), #bio > :not(h2):not(.bio):not(.portrait) { grid-column: 2; }
   #about > p:not(.headline) { margin-top: 0; }
 }
 
@@ -1170,6 +1170,16 @@ svg.viz-w { display: none; }
 .page-head .headline, .cv-head .headline { font-weight: 900; font-stretch: 75%; text-transform: uppercase;
   font-size: clamp(24px, 18px + 1vw, 40px); line-height: 1; letter-spacing: -.01em; max-width: 22em; }
 .bio { font-size: var(--t-lead); line-height: 1.45; max-width: var(--measure); }
+/* /about/, the photo (row PF-35), never cut: on a phone as wide as the text and over it, on a tablet half as wide. From
+   1024 px it has the empty column beside the bio, as high as the bio with its table and links, or as wide as the column
+   when the photo is wide: out of the flow, so that the text alone makes the height */
+.portrait { display: block; margin-bottom: var(--s5); }
+.portrait img { width: 100%; height: auto; }
+@media (min-width: 600px) { .portrait { width: 50%; } }
+@media (min-width: 1024px) {
+  #bio > .portrait { position: relative; grid-column: 1; grid-row: 2 / -1; width: auto; margin: 0 0 var(--s4); }   /* the foot of .links */
+  #bio > .portrait img { position: absolute; inset: 0; height: 100%; object-fit: contain; object-position: left top; }
+}
 
 .band > .habits { list-style: none; padding: 0; margin: calc(var(--s5) * -1) calc(var(--edge) * -1) calc(var(--s5) * -1);
   display: grid; grid-template-columns: 1fr; gap: var(--row-rule); background: var(--ink); max-width: none;

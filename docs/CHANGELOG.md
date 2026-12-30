@@ -2,16 +2,20 @@
 
 ## 2026-12-30 · Row AM-12: the old place of armory leads to https://armory-kit.com/ (branch `run/AM-12`)
 
-- AM-12 · 2026-12-30 · 13:21 to 13:38 UTC · 17 min.
+- AM-12 · 2026-12-30 · 13:21 to 13:42 UTC · 21 min.
 - Models: one Claude worker of the pipeline, unattended; one fresh reviewer.
 - Order: armory has a site of its own since 30 December 2026; the old addresses here lead there.
 - Done: each of the 495 pages under `/systems/library/` is a short page that leads to the same page of armory-kit.com, with the state after `?` and the part after `#`. With no script the browser goes to the page, without its place. The 4165 other files stay. JSON, CSS, scripts, fonts and markup to copy are the same byte for byte; `llms.txt` and the 169 `.md` files say their new address under their title, for a text cannot lead on.
 - The list of the old addresses against armory-kit.com, before the change: all 4660 are there, so no old page leads to a 404. Three places did not exist there, because this site had added them itself: `#examples`, `#take-it` and `#native-progress`. They lead to `#the-part`, `#install` and `#progress`. Of the 269 places in the toolkit's `addresses.json` six days of the changelog were gone before this row; they lead to the top of that page.
 - Every link goes to the new site: the band of `/systems/` and of its 15 looks, `/work/` and the two pages of the case. `site.toml` `[library].site` has the address. The links to the case and to the code on GitHub stay.
 - The pin has only what `/systems/` draws: 161 files are gone from `tools/vendor/ui/`, and no commit or byte of the others changed. The old files are in `tools/vendor/armory/`, a closed archive of 3.1 MB. Rejected: to make them from the pin at each build (a new pin would change them), and to commit them one by one (47 MB, 4165 files).
-- The size of the built site: 71.9 MB before, 63.5 MB after. The number of files is the same, 4939. `sitemap.xml` has no old address any more.
-- Tests: those of the documentation's own pages went with the pages (the guide of each part, comments in scripts, the example that keeps a theme, the anchors of before): the toolkit makes and checks these. In their place: each old address is there, leads to its page or gives its bytes, and in a browser the part after `#` goes along. Three checks are stricter: an old address in any file of the site is a fault also while the documentation is public, and two exceptions for the folder are gone.
+- The size of the built site: 71.9 MB before, 63.6 MB after. The number of files is the same, 4939. `sitemap.xml` has no old address any more.
+- Tests: those of the documentation's own pages went with the pages (the guide of each part, comments in scripts, the example that keeps a theme, the anchors of before): the toolkit makes and checks these. In their place: each old address is there, leads to its page or gives its bytes, and in a browser the part after `#` goes along. Stricter: no file of the site may name an old address (a test; `check.py --site` warns, so that a project's text cannot stop the daily deploy), and two exceptions for the folder are gone.
 - Limits: none changed.
+- Checked: `tools/check.py`, the build, `check.py --site`, all tests with the browser ones, the rule pack (104 of 104). Outside the folder 19 pages and `sitemap.xml` differ, and in the pages only the targets of links; nine pages at 390 and 1440 px, light and dark, are the same picture, but for two spots of `/systems/` that also differ between two loads of the old site.
+- The fresh reviewer found no error, one should-fix and three minor points. Repaired: a broken sentence in `docs/PLAN.md`; an old address in a project's text is a warning and does not stop the daily deploy; the description of the short pages is the line about armory. The third minor point is the six days above: nothing to repair.
+- Not checked: the live addresses (they come with the merge), `tools/fetch.py --ui` with the shorter list of the pin (the files that stay have the sums of before), a real phone, Firefox, Safari.
+- The pictures: `docs/plans/am-12/`.
 
 ## 2026-12-30 · Row DM-1: the site at https://pedrocanario.info/ (branch `run/DM-1`)
 

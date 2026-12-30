@@ -1773,7 +1773,7 @@ def check_site(site, rep=None, denylist=None, root=ROOT, site_toml=None):
 
 def check_library(site, rep, public=None):
     """site.library and site.hidden: the documentation of armory and the addresses that it had here (row AM-12; tools/library.py). `public`:
-    site.toml [library] (row PF-10). Public, a page must lead to its site and each old address must be there; nothing ever names an old one."""
+    site.toml [library] (row PF-10). Public, a page must lead to its site and each old address must be there; a file that names an old one is a warning, and an error when it is not public."""
     if str(TOOLS) not in sys.path:
         sys.path.insert(0, str(TOOLS))
     import library
@@ -1789,7 +1789,8 @@ def check_library(site, rep, public=None):
         if not library.leads(site, new):
             rep.error(site / library.FOLDER, 1, "site.library", f"no page leads to {new}", site)
     for f, line in library.named(site):
-        rep.error(f, line, "site.hidden", f"names {library.FOLDER}/, an old address: a link goes to site.toml [library].site", site)
+        # public, the old address still leads on, so a project's text that names it must not stop the daily deploy; tests/test_library.py holds that none does
+        (rep.warn if public else rep.error)(f, line, "site.hidden", f"names {library.FOLDER}/, an old address: a link goes to site.toml [library].site", site)
 
 
 # ---------------------------------------------------------------- the built pages' folds (row R8)

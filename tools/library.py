@@ -106,7 +106,7 @@ def write(out, build):
     for name in old_pages():
         path = folder / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(build.leading_page(site, f"{FOLDER}/{name}", c["name"], target(name, c["site"]), leads_on(name, c["site"]), foot=foot), encoding="utf-8")
+        path.write_text(build.leading_page(site, f"{FOLDER}/{name}", c["name"], target(name, c["site"]), leads_on(name, c["site"]), foot=foot, about=c["line"]), encoding="utf-8")
     return folder
 
 

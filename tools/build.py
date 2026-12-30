@@ -1861,9 +1861,9 @@ def moved_page(site, path):
                         + (f'\n<link rel="canonical" href="{esc(base)}method/">' if base else ""))
 
 
-def leading_page(site, path, word, to, head, foot=None):
+def leading_page(site, path, word, to, head, foot=None, about=""):
     """A page that leads to `to` and has nothing but the link, with `word`. `head`: what sends the browser on. `foot`: whether the site has
-    /privacy.html, for a page made after build() (tools/library.py)."""
+    /privacy.html, for a page made after build() (tools/library.py). `about`: the description, else the site's."""
     global HAS_PRIVACY
     root, keep = "../" * path.count("/"), HAS_PRIVACY
     HAS_PRIVACY = keep if foot is None else foot
@@ -1872,7 +1872,7 @@ def leading_page(site, path, word, to, head, foot=None):
     title = " · ".join(x for x in (word, site.get("title", "")) if x)
     try:
         return fill(template("base.html"), {
-            "title": esc(title), "description": esc(plain(site.get("thesis", ""))), "root": root, "body": body,
+            "title": esc(title), "description": esc(plain(about or site.get("thesis", ""))), "root": root, "body": body,
             "share": head, "initials": esc(initials(site.get("title", ""))), "nav": nav_html(root, path),
             "foot": foot_html(root)})
     finally:

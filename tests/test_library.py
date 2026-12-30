@@ -77,7 +77,7 @@ class Hidden(unittest.TestCase):
         rep = check.Report()
         with self.put("systems/index.html", '<a href="library/">x</a>'):
             check.check_library(self.out, rep, public=True)   # the address of before, on a site that is public
-        self.assertEqual([i["rule"] for i in rep.errors()], ["site.hidden"])
+        self.assertEqual([(i["level"], i["rule"]) for i in rep.items], [("warning", "site.hidden")])
         rep = check.Report()
         with self.put("systems/index.html", f'<a href="{SITE["library"]["site"]}">x</a>'):
             check.check_library(self.out, rep, public=True)   # a page leads to the new site, and the addresses of before are not there
@@ -171,6 +171,7 @@ class Public(unittest.TestCase):
                 self.assertIn(f'<h1 class="display"><a href="{to}">armory</a></h1>', text)
                 self.assertLess(text.index(f'location.replace("{to}"+'), text.index('rel="stylesheet"'), "it leads on before anything is loaded")
                 self.assertNotIn("noindex", text)
+                self.assertIn(f'<meta name="description" content="{build.esc(self.site["library"]["line"])}">', text)
 
     def test_an_old_file_is_as_it_was_and_a_text_names_the_new_address(self):
         new, said = self.site["library"]["site"], 0

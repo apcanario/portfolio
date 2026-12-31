@@ -104,7 +104,7 @@ shape (SHAPE, faults()), and the build stops on the same faults.
   project.shots               a file of shots/ that no page shows, that is no JPG, over 300 KB, or not as wide as its folder says (640 px at the
                               most, and 360 in small/, in the same shape)
   project.contrast            the text on the ground of a page (the captions of the screens and the last word) has less than 4.5:1 with each colour of that
-                              ground. A page of PROJECT_CONTRAST is a warning down to the number there: it was so when the rule came
+                              ground
   project.source              sources.toml has a source `pages`, so a fetch would write over the pages
   (toml.parse, link.https, tone.words, encoding and denylist as for a case)
 
@@ -1644,9 +1644,7 @@ def check_blog(folder, rep):
     return rep
 
 
-PROJECT_TEXT = 4.5   # to one: the captions of the screens and the last word on their ground. The last word is large, so 3 is the least it may ever have
-PROJECT_CONTRAST = {"esc": 2.6, "wado-ryu": 4.0}   # white on the lightest colour of a gradient: 2.67 and 4.03 on 31 December 2026, in the drawing that
-#                                                    Pedro said yes to. It is a warning at each run; no other page and no lower number gets in
+PROJECT_TEXT = 4.5   # to one: the captions of the screens and the last word on their ground
 
 
 def check_pages(folder, rep, sources):
@@ -1684,9 +1682,7 @@ def check_pages(folder, rep, sources):
         ink = {"dark": "#161614", "light": "#ffffff"}[page["ink"]]
         least, colour = min((contrast.ratio(ink, c), c) for c in project.grounds({**page, "id": f.stem}))
         if least < PROJECT_TEXT:
-            known = PROJECT_CONTRAST.get(f.stem)
-            (rep.warn if known and least >= known else rep.error)(f, line_of(lines, "ink"), "project.contrast",
-                                                                  f"{page['ink']} letters on {colour} have {least:.2f} to 1; at least {PROJECT_TEXT}", folder)
+            rep.error(f, line_of(lines, "ink"), "project.contrast", f"{page['ink']} letters on {colour} have {least:.2f} to 1; at least {PROJECT_TEXT}", folder)
     for p in sorted((folder / "shots").rglob("*")) if (folder / "shots").is_dir() else []:
         if not p.is_file():
             continue

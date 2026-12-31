@@ -1,6 +1,6 @@
 name = "armory"
 line = "My design system, a free resource that shares how a button works and leaves the look to the app."
-colours = ["#8f7fd8", "#47a88d", "#5b82dd", "#ec7f9d"]
+colours = ["#8f7fd8", "#44a086", "#5b82dd", "#ec7f9d"]
 ink = "dark"
 go = "Open armory"
 big = "The UX is always the same, the UI adapts."
@@ -53,24 +53,9 @@ says = "Each part has a page, and it's live."
 
 [works]
 text = "One app needs a component. It goes into armory, and the next apps have it, each in its own look."
-hot = 1
-plates = [
-  ["One app", "needs a component"],
-  ["armory", "learns it and keeps it"],
-  ["Look", "colours, corners, depth"],
-  ["The next apps", "each in its own look"],
-]
 
 [built]
 text = "From the values of a theme to a page that uses it. A component never knows which theme it wears."
-hot = 1
-plates = [
-  ["Tokens", "the values of a theme"],
-  ["Behaviour", "plain JavaScript, no look"],
-  ["Contract", "what a theme must answer"],
-  ["Themes", "15, in light and dark"],
-  ["Your page", "a copy, with a lock"],
-]
 
 [[built.detail]]
 name = "Code"

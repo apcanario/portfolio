@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import coverage  # noqa: E402
+import drawings  # noqa: E402
 import pictures  # noqa: E402
 import project  # noqa: E402
 import viz  # noqa: E402
@@ -94,7 +95,7 @@ class Coverage(unittest.TestCase):
 
     def test_every_field_of_every_file_is_read(self):
         for pid, p in self.pages.items():
-            read = {re.sub(r"(\.plates|\.text)\[\d+\]$", r"\1", r[1]) for r in self.rows if r[0] == pid}
+            read = {re.sub(r"\.text\[\d+\]$", ".text", r[1]) for r in self.rows if r[0] == pid}
             self.assertEqual({path for path, _ in coverage.walk({k: v for k, v in p.items() if k != "id"}, "")} - read, set(), pid)
         self.assertLessEqual({d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists()}, {r[0] for r in self.rows})
 
@@ -278,11 +279,12 @@ class Provenance(unittest.TestCase):
 
     def test_the_page_of_a_project(self):
         """Its texts are Coverage's; here the rest of it: the bar, the foot, and the words of the pictures, which are the project's name, its own
-        logo, or the word of a step."""
+        logo, or the word of a step, and those of its drawing (tools/drawings.py)."""
         logos = {"grv", "handbook"}   # what a logo says that no name does: groovebox signs with three letters, the reference is a handbook
-        for pid in project.load(ROOT / "content"):
+        for pid, p in project.load(ROOT / "content").items():
             page = self.out / "work" / pid / "index.html"
-            self.assertEqual([n for n in self.unexplained(page, {"pages", pid}) if coverage.norm(n) not in logos], [], pid)
+            drawn = {coverage.norm(t) for t in re.findall(r">([^<]+)<", drawings.draw(pid, p["name"]))}
+            self.assertEqual([n for n in self.unexplained(page, {"pages", pid}) if coverage.norm(n) not in logos | drawn], [], pid)
         self.assertLessEqual(logos, {coverage.norm(w) for pid in ("groovebox", "wado-ryu") for w in re.findall(r"<text[^>]*>([^<]+)<", pictures.brand(pid, ""))})
 
     def test_an_invented_word_is_caught(self):

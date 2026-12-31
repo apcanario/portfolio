@@ -1,6 +1,6 @@
 name = "converter"
 line = "A file format converter that's free, simple and local."
-colours = ["#f0776d", "#4db4d6", "#eeae4c"]
+colours = ["#ee655a", "#2d9cc1", "#eeae4c"]
 ink = "dark"
 go = "Open the converter"
 big = "Free, simple and local. That's the whole idea."
@@ -57,26 +57,9 @@ says = "Save it, or go on."
 
 [works]
 text = "Your file stays where it is, and the converter comes to it. The page downloads the tool, the tool does the work on your device, and you save the new file."
-hot = 2
-plates = [
-  ["Your file", "stays on your device"],
-  ["Format", "what it can become"],
-  ["Convert", "in your browser"],
-  ["Check", "opens the new file again"],
-  ["Save", "or go on with it"],
-]
 
 [built]
 text = "Every format has an engine that knows it well. The page brings the right one and stays out of the way."
-hot = 1
-plates = [
-  ["GitHub Pages", "static files, no server"],
-  ["Engines", "one for each format"],
-  ["Web Worker", "works in the background"],
-  ["Check", "opens the result again"],
-  ["armory", "the controls"],
-  ["UI kit", "the hikite theme"],
-]
 
 [[built.detail]]
 name = "Formats"

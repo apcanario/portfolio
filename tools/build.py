@@ -980,13 +980,15 @@ def old_anchors(ids):
     return "".join(f'<span class="old" id="{esc(i)}"></span>' for i in ids)
 
 
-def large_projects(site, pages, root, level):
+def large_projects(site, pages, root, level, without=()):
     """The large projects (site.toml [[work.large]]: `id` and `line`), on the home and on /work/: a picture, the name and the line."""
     out = ""
     for n, x in enumerate(site["work"].get("large", [])):
         where = f"site.toml [[work.large]] {n + 1}"
         if set(x) != {"id", "line"}:
             raise SystemExit(f"{where}: its keys are id and line")
+        if x["id"] in without:
+            continue
         p = pages.get(x["id"])
         if not p:   # tools/gate.py left it out: the others still publish
             warn(f"{where}: {x['id']} has no page in content/pages/; left out")
@@ -1017,12 +1019,54 @@ def story_home(site, projects, conf, pages):
             f'<a class="onto" href="work/"><span>{inline(conf["all_text"])}</span>{ARROW}</a></section>')
 
 
+def family(site, pages):
+    """The banner of a system of projects on /work/ (site.toml [work.family], row PF-38): its sign, its name and `line`, and nothing else on its
+    colours. Under it, on the ground of the page, each of its `parts`: its name, its picture and its line; the last part has no picture, for it
+    holds the `apps`, each with its name in the system. The lines are those of [[work.tile]]. Gives the banner and the ids that stand in it: a
+    page that tools/gate.py left out is not there, and the apps of a last part that is not there are squares again."""
+    conf, pictures = site["work"].get("family"), hook("pictures")
+    if not conf:
+        return "", ()
+    if set(conf) != {"id", "line", "parts", "apps"} or not all(conf.values()):
+        raise SystemExit("site.toml [work.family]: id, line, parts and apps")
+    if conf["id"] not in pages:
+        return "", ()
+    for i in (*conf["parts"], *conf["apps"]):
+        if i not in pages:
+            warn(f"site.toml [work.family]: {i} has no page in content/pages/; left out")
+    lines = {x.get("id"): x.get("line") for x in site["work"]["tile"]}
+    own, holder = pages[conf["id"]], conf["parts"][-1]
+    parts, apps = [i for i in conf["parts"] if i in pages], [i for i in conf["apps"] if i in pages and holder in pages]
+
+    def line_of(i):
+        return inline(lines.get(i) or pages[i]["line"])
+
+    def picture(i):
+        return pictures.brand(i, pages[i]["name"], pages[i]["colours"][0], "f")
+
+    def app(i):
+        p = pages[i]
+        return (f'<li id="p-{esc(i)}"><a href="{esc(i)}/">{picture(i)}<span class="sr">{esc(p["name"])}</span>'
+                f'<b> {esc(p.get("two", {}).get("name") or p["name"])}</b><span class="says"> {line_of(i)}</span></a></li>')
+    out = ""
+    for i in parts:
+        cls, inner = "", f'<div class="one"><a href="{esc(i)}/" tabindex="-1" aria-hidden="true">{picture(i)}</a><p>{line_of(i)}</p></div>'
+        if i == holder and apps:
+            cls, inner = ' class="holds"', f'<p>{line_of(i)}</p><ul class="apps">{"".join(map(app, apps))}</ul>'
+        out += f'<article id="p-{esc(i)}"{cls}><h3><a href="{esc(i)}/"><span>{esc(pages[i]["name"])}</span> {ARROW}</a></h3>{inner}</article>'
+    members = f'<section class="band sec members">{out}</section>\n' if out else ""
+    return (f'<section class="band family ground dark" id="p-{esc(own["id"])}">{pictures.ground("", own["id"], "fam")}'
+            f'<a href="{esc(own["id"])}/">{pictures.sign_of()}<h2><span class="as-is">{esc(own["name"])}</span></h2><p>{inline(conf["line"])}</p>{ARROW}</a></section>\n'
+            f'{members}'), (own["id"], *parts, *apps)
+
+
 def work_page(site, projects, pages):
-    """/work/ (rows PF-36 and PF-37): the large projects, then the picture of each other one, in the order of site.toml [[work.tile]]: `id` and
-    `line`. A page that no table names comes last, with its own line, so a new one is never lost."""
+    """/work/ (rows PF-36 to PF-38): the banner of hikiteOS with what is in it, then the large projects, then the picture of each other one, in the
+    order of site.toml [[work.tile]]: `id` and `line`. A page that no table names comes last, with its own line, so a new one is never lost."""
     conf, pictures = site["work"], hook("pictures")
-    if set(conf) - {"lede", "large", "tile", "moved", "code"} or not conf.get("lede") or not conf.get("tile"):
-        raise SystemExit("site.toml [work]: lede, code, [[work.large]], [[work.tile]] and [work.moved]")
+    if set(conf) - {"lede", "large", "tile", "moved", "code", "family"} or not conf.get("lede") or not conf.get("tile"):
+        raise SystemExit("site.toml [work]: lede, code, [[work.large]], [[work.tile]], [work.family] and [work.moved]")
+    banner, inside = family(site, pages)
     tiles, named = [], {x.get("id") for x in conf.get("large", [])}
     for n, x in enumerate(conf["tile"]):
         where = f"site.toml [[work.tile]] {n + 1}"
@@ -1031,6 +1075,8 @@ def work_page(site, projects, pages):
         if x["id"] in named:
             raise SystemExit(f"{where}: {x['id']} stands there twice")
         named.add(x["id"])
+        if x["id"] in inside:   # family() has its line
+            continue
         if x["id"] not in pages:
             warn(f"{where}: {x['id']} has no page in content/pages/; left out")
             continue
@@ -1040,7 +1086,7 @@ def work_page(site, projects, pages):
                   f'<span class="ln"><span>{inline(line)}</span>{ARROW}</span></a></article>' for p, line in tiles)
     gone = [f"p-{i}" for i in moved_projects(site)] + [f"live-{i}" for i in ("vdo", "fnt")]   # the anchors of tiles until row PF-37
     body = (f'<section class="band sec work-head">{old_anchors([*WORK_BEFORE, *gone])}<h1 class="hd">Work</h1><p class="lede">{inline(conf["lede"])}</p></section>\n'
-            f'<section class="band sec">{large_projects(site, pages, "../", 2)}<div class="squares">{out}</div></section>')
+            f'{banner}<section class="band sec{" rest" if banner else ""}">{large_projects(site, pages, "../", 2, inside)}<div class="squares">{out}</div></section>')
     return page(site, f'Work · {site.get("title", "")}', conf["lede"], "../", pictures.shared(body), path="work/", share=site_share(site, projects))
 
 

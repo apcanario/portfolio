@@ -368,6 +368,10 @@ Found by row PF-11, 27 December 2026. Repaired in the toolkit, not here: the but
 
 ## Done
 
+### 138-pf-38-one-drawing-for-each-project-words-that-ca · PF-38: one drawing for each project, words that can be read, a new work page (M · closed 2026-12-31)
+
+
+
 ### 137-pf-37-one-page-for-each-project-in-the-form-of-t · PF-37: one page for each project, in the form of the drawing (M · closed 2026-12-31)
 
 

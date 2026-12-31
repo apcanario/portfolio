@@ -53,25 +53,9 @@ says = "Every effect is one slider."
 
 [works]
 text = "A chord only changes which notes a ring may play. Rings, dots, spread and drift stay mine to move."
-hot = 2
-plates = [
-  ["Time", "the only clock"],
-  ["Harmony", "which notes may play"],
-  ["Rings", "dots that hit the line"],
-  ["Effects", "from off to full"],
-  ["Pad", "I play it like a theremin"],
-]
 
 [built]
 text = "Four small engines answer one question each, and one page plays what they say."
-hot = 1
-plates = [
-  ["Clock", "where are we now"],
-  ["Melody", "which rings fire"],
-  ["Harmony", "which chord it is"],
-  ["Sound", "voices and effects"],
-  ["Screen", "rings, pad, chords"],
-]
 
 [[built.detail]]
 name = "Language"

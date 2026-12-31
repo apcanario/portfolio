@@ -86,10 +86,11 @@ PROBE = r"""() => {
     if (parseFloat(getComputedStyle(t).borderTopWidth) && Math.abs(a.top - b.top) > .5) out.push(`the rule over "${t.textContent}" is in two halves, ${Math.abs(a.top - b.top).toFixed(1)} px apart`);
   }
 
-  // the margins of the page. The plate of a figure's number and of the terrain hangs out of them by design
+  // the margins of the page. The plate of a figure's number and of the terrain hangs out of them by design, and so does the stem of the
+  // large name of the banner of /work/, by 3.5 px at the most: the room that the letter has on its side is outside, so its edge is on the line
   for (const x of things) {
     if (x.e.closest('.fig-n, .fig, svg, .looks, nav.trio, .bar') || scrolls(x.e) || x.e.matches('svg')) continue;
-    if (x.l < edge - 1.5 || x.r > W - edge + 1.5) out.push(`"${x.said}" leaves the margin of ${edge} px: ${x.l.toFixed(1)} to ${(W - x.r).toFixed(1)}`);
+    if (x.l < edge - (x.e.closest('.family h2') ? 3.5 : 1.5) || x.r > W - edge + 1.5) out.push(`"${x.said}" leaves the margin of ${edge} px: ${x.l.toFixed(1)} to ${(W - x.r).toFixed(1)}`);
   }
   // the box that an arrow (::after) is placed in
   const frame = a => (getComputedStyle(a).position === 'static' ? a.offsetParent : a).getBoundingClientRect();
@@ -102,7 +103,7 @@ PROBE = r"""() => {
     const at = [...ul.querySelectorAll(what)].filter(seen).map(o => o.getBoundingClientRect());
     at.forEach((b, n) => { const up = at[n - 1];
       if (n && b.left > up.right && Math.abs(b[side] - up[side]) > 1) out.push(`the pictures of ${list} are not level: ${up[side].toFixed(1)} and ${b[side].toFixed(1)}`);
-      if (n && list !== '.three' && Math.abs(b.width - up.width) > 1) out.push(`the pictures of ${list} have two widths: ${up.width.toFixed(1)} and ${b.width.toFixed(1)}`); });
+      if (n && list !== '.three' && b.left > up.right && Math.abs(b.width - up.width) > 1) out.push(`the pictures of ${list} have two widths: ${up.width.toFixed(1)} and ${b.width.toFixed(1)}`); });
   }
   for (const a of document.querySelectorAll('.three a')) for (const x of things) {   // and the arrow of a square is clear of its words
     const s = getComputedStyle(a, '::after'), f = a.getBoundingClientRect(), l = f.right - parseFloat(s.right) - parseFloat(s.width), t = f.top + parseFloat(s.top);
@@ -184,7 +185,7 @@ class PageDesign(unittest.TestCase):
                     self.assertEqual(bad, [])
         self.open(page, "work/index.html")   # the proof that it can fail
         page.set_viewport_size({"width": 320, "height": 900})
-        page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .duo h2 > span { max-width: 60px; } .duo .as-is { overflow-wrap: anywhere; }")
+        page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .family h2 { max-width: 60px; } .family .as-is { overflow-wrap: anywhere; }")
         self.assertTrue({"not as written", "in two lines"} <= {x.rsplit(": ", 1)[1] for x in page.evaluate(probe)[1]})
 
     def test_the_photo_stands_whole_beside_the_bio(self):

@@ -1,6 +1,6 @@
 name = "create"
 line = "Six creative apps that became the third layer of hikiteOS."
-colours = ["#eeae4c", "#f0776d", "#4db4d6"]
+colours = ["#eeae4c", "#ee655a", "#2d9cc1"]
 ink = "dark"
 go = "Open create"
 big = "Standalone apps, and a part of hikite too."
@@ -61,25 +61,9 @@ says = "video, from vdo."
 
 [works]
 text = "Each app says in one file what a theme can change. On its own it wears its own look. For hikite it's built again from the same code, with the theme of hikite over it."
-hot = 0
-plates = [
-  ["The app", "in its own repo"],
-  ["Its own look", "when it stands alone"],
-  ["The hikite look", "when it is inside"],
-  ["create", "six apps, one place"],
-]
 
 [built]
 text = "Six repos, one theme and one build that puts them together."
-hot = 3
-plates = [
-  ["Six repos", "the standalone apps"],
-  ["Pinned", "each to a version"],
-  ["Look file", "what a theme can say"],
-  ["hikite theme", "one for all six"],
-  ["Build", "the same app, dressed"],
-  ["create", "one address for each"],
-]
 
 [[built.detail]]
 name = "Repos"

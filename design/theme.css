@@ -1022,13 +1022,74 @@ p + .among { margin-top: var(--s2); }
 }
 @media (min-width: 1100px) { .squares { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px 28px; } }
 
+/* ---------------------------------------------------------------- the banner of a system on /work/ (site.toml [work.family])
+   .family               its sign, its name and one sentence on its own ground, from edge to edge; no other project stands on it
+   .members > article    a part of it on the ground of the page: its name, then .one, its picture beside its line, or .apps, what it holds
+   .rest                 the other projects: the large one beside its text, then a row of three and a row of four
+   Colour stands in the pictures alone, and no two of them touch: a part is read by its name, by room and by a line */
+.band.family { padding: 0; border-bottom: 0; }
+.family > .back .lines { stroke-width: 1.3; }
+.family > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 20px; align-items: end; padding: 32px var(--edge) 28px; color: inherit; text-decoration: none; }
+.mark { display: block; width: 96px; height: 96px; margin-bottom: 26px; }
+.family h2 { grid-column: 1 / -1; display: block; margin: 0; padding: 0; border: 0; font: 900 clamp(72px, 22vw, 116px)/.8 var(--sans); font-stretch: 72%; letter-spacing: -.02em; text-transform: none; }
+.family h2 .as-is { display: block; margin-left: -.018em; white-space: nowrap; }
+.family p { grid-column: 1; max-width: 26em; margin: 22px 0 0; font: 600 clamp(20px, 16px + .8vw, 28px)/1.3 var(--sans); text-wrap: pretty; }
+.family .ar { grid-column: 2; background: var(--on-orange); color: var(--orange); font-size: 30px; }
+.family > a:hover p { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.family > a:focus-visible { outline: 3px solid var(--on-orange); outline-offset: -6px; }
+.members { display: grid; gap: 40px; }
+.members > article + article { padding-top: 40px; border-top: var(--row-rule) solid var(--ink); }
+.members h3 { margin: 0; font: 900 clamp(40px, 28px + 2vw, 64px)/.95 var(--sans); font-stretch: 72%; text-transform: uppercase; }
+.members h3 > a { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: inherit; text-decoration: none; }
+.members h3 .ar { font-size: 30px; }
+.members h3 > a:hover > :first-child, .apps a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.members p { max-width: 24em; margin: 0; font-size: clamp(18px, 16px + .35vw, 22px); line-height: 1.42; }
+.members h3 + p { margin-top: 12px; }
+.one > p { margin-top: -.3em; text-wrap: balance; }
+.members .pic { display: block; }
+.one { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; margin-top: 18px; }
+.apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; max-width: none; margin: 24px 0 0; padding: 0; list-style: none; }
+.apps > li { max-width: none; margin: 0; padding: 0; }
+.apps a { display: block; color: var(--ink); text-decoration: none; }
+.apps b { display: block; margin-top: 10px; font: 800 19px/1.25 var(--sans); }
+.apps .says { display: none; margin-top: 4px; font-size: 17px; line-height: 1.42; }
+.rest > .squares > :first-child { grid-column: 1 / -1; }
+@media (max-width: 767px) { .rest > .squares > :first-child .pic { aspect-ratio: 5 / 3; } }
+@media (min-width: 768px) {
+  .family > a { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 32px; padding: 44px var(--edge); }
+  .mark { grid-area: 1 / 1 / 3 / 2; align-self: stretch; width: auto; height: clamp(170px, 14.5vw, 214px); margin: 0; }
+  .family h2 { grid-area: 1 / 2 / 2 / 4; align-self: start; font-size: clamp(120px, 11.5vw, 170px); }
+  .family p { grid-area: 2 / 2; margin: 0; line-height: 1.2; }
+  .family .ar { grid-area: 2 / 3; font-size: 34px; }
+  .members { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px; }
+  .members > article + article { padding-top: 0; border-top: 0; }
+  .members > .holds { grid-column: 1 / -1; }
+  .members > article.holds { padding-top: 56px; border-top: var(--row-rule) solid var(--ink); }
+  .one { gap: 24px; margin-top: 24px; }
+  .apps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; margin-top: 32px; }
+  .apps .says { display: block; }
+  .rest > .duo { display: block; }
+  .rest > .duo > article { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; align-content: end; }
+  .rest > .duo > article > a { grid-area: 1 / 1 / 3 / 3; display: grid; grid-template: subgrid / subgrid; }   /* a box of its own: with display: contents no key reaches it */
+  .rest > .duo .pic { grid-area: 1 / 1 / 3 / 2; }
+  .rest > .duo h2 { grid-area: 1 / 2; align-self: end; }
+  .rest > .duo p { grid-area: 2 / 2; }
+  .rest > .squares { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .rest > .squares > article { grid-column: span 6; }
+  .rest > .squares > :nth-child(-n+3) { grid-column: span 4; }
+}
+@media (min-width: 1100px) {
+  .apps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .rest > .squares > article { grid-column: span 3; }
+}
+
 /* ---------------------------------------------------------------- the page of a project, /work/<id>/ (row PF-37, tools/project.py)
    .p-hero > .pic .p-say    the picture and, beside it from 768 px, the name, .line and .go, the button to the app
    .steps > li              one step of the strategy: its .pic, h3 and p
    .ground                  what stands on the colours of the project (.back, drawn under it): .flow the screens, .pair the two looks of an app,
                             .pledge the last word, the picture of a .calls > article; .dark or .light is the ink on it
    .screen                  a screen: always whole in .flow and .pair, cut at the foot in .calls (.wide a landscape one, .lone when it stands alone)
-   .split.level             a text beside its drawing (.sign.works); .tech the technical details, closed on a phone
+   .split.level             a text beside its pair of screens; .tech the technical details, closed on a phone
    .calls                   what shaped it (.four in two rows, .plain without pictures)
    .ends .nextp             the links, and the next project with the way to all of them
    .shared                  the maps that the pictures of a page draw from (tools/pictures.py) */
@@ -1069,10 +1130,6 @@ p + .among { margin-top: var(--s2); }
 .flow p { margin: 14px 0 0; font: 700 19px/1.25 var(--sans); }
 .flow .drawn { flex-basis: min(84vw, 400px); }
 .card { padding: 26px 14px 18px; background: var(--ground); color: var(--ink); }
-.sign.works { margin-top: 28px; }
-.sign .way.dark, .sign .z.dark { stroke: var(--on-orange); }
-.sign .hotf.dark { fill: var(--on-orange); }
-.sign .hot2 { fill: none; stroke: var(--orange); stroke-width: 3; }
 .sign.inv :is(.p, .w) { fill: #3c9f85; }
 .sign.inv :is(.p, .e, .i, .dot) { stroke: #fff; }
 .sign.inv .fill { fill: #fff; }
@@ -1080,7 +1137,8 @@ p + .among { margin-top: var(--s2); }
 .sign.inv :is(.way, .hotd) { stroke: #ffd36b; }
 .sign.inv .hotf { fill: #ffd36b; }
 .sign.inv .dot { fill: #3c9f85; }
-.split > div > .lede { max-width: 34em; margin: 20px 0 0; font-size: clamp(19px, 16.6px + .6vw, 26px); line-height: 1.42; }
+.split > div > .lede, .sec > .split > .lede { max-width: 34em; font-size: clamp(19px, 16.6px + .6vw, 26px); line-height: 1.42; }
+.split > div > .lede { margin: 20px 0 0; }
 .two .lede + .lede { margin-top: 16px; }
 .pair { display: flex; align-items: flex-start; gap: 6%; margin-top: 28px; padding: 8%; }
 .pair > .screen { width: 47%; }
@@ -1120,7 +1178,7 @@ p + .among { margin-top: var(--s2); }
 .nextp h2 .ar { font-size: 30px; }
 .nextp .onto { margin-top: 32px; }
 :is(.go, .ends > a, .nextp h2 > a):hover > :first-child { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
-@media (max-width: 767px) { main:has(> .p-hero) > .sec { padding-top: 48px; padding-bottom: 48px; } main:has(> .p-hero) > .p-flow { padding-bottom: 0; } }
+@media (max-width: 767px) { .sec > .split > .lede { margin: 20px 0 0; } main:has(> .p-hero) > .sec { padding-top: 48px; padding-bottom: 48px; } main:has(> .p-hero) > .p-flow { padding-bottom: 0; } }
 @media (min-width: 768px) {
   .p-hero { grid-template-columns: 1fr 1fr; }
   .p-hero > .pic { order: 2; height: 100%; aspect-ratio: auto; }
@@ -1130,14 +1188,13 @@ p + .among { margin-top: var(--s2); }
   .steps > li { display: block; padding: 0; border: 0; }
   .steps .pic { aspect-ratio: 5 / 4; }
   .steps h3 { margin-top: 20px; }
-  .split > div > .lede:first-child { margin-top: 0; }
+  .split > div > .lede:first-child, .sec > .split > .lede { margin-top: 0; }
   .split.level { align-items: center; }
   .flow { margin-top: 56px; }
   .flow > ol { justify-content: safe center; gap: clamp(20px, 3vw, 56px); padding-top: 56px; padding-bottom: 40px; }
   .flow li { flex: 0 1 270px; min-width: 180px; }
   .flow .drawn { flex-basis: 420px; min-width: 380px; }   /* its smallest words are 11 px then; the row scrolls where three do not fit */
-  .sign.works { margin: 0; }
-  .built > .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 48px; }
+  .sec > .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 48px; align-items: start; }
   .pair { margin: 0; padding: 7% 12%; }
   .tech { margin-top: 48px; }
   .tech > dl { grid-template-columns: 1fr 1fr; column-gap: 48px; }
@@ -1231,6 +1288,67 @@ cite + .role { display: block; }
 .cv-col li { padding: var(--s1) 0; border-top: var(--row-rule) solid var(--ink); font-size: var(--t-small); line-height: 1.35; }
 @media (min-width: 768px) { .cv-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .referees { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+
+/* ---------------------------------------------------------------- the drawing of a project, on its page (row PF-38, tools/drawings.py)
+   .drawing > .dr        both sizes of it: .dn up to 1023 px, .dw from 1024 px
+   .l .b .bb .dash .q1   lines: 1.5, 3, 3 around a thing, broken, faint; .ol .ob the same in orange, .k1 on orange
+   .g .gb .gf .f .h .q   fills: the ground with a line of 1.5, of 3 and with none, then ink, less ink, a trace; .d an empty place
+   .o .k .w              the one accent, what stands on it, the cloth of a belt
+   .n .t                 a name and what stands beside it (.hot the one it is about, .inv on ink, .onk on orange); .pn .pm the words of a
+                         poster, .mid .end where a word starts
+   .turn .play .breath .frame    what moves, in four drawings: rings, the line of a sequencer, a breath, frames on a beat */
+.drawing { margin-top: 32px; }
+.dr { display: block; width: 100%; height: auto; overflow: visible; }
+.dr.dn { max-width: 560px; }
+.dr.dw { display: none; }
+.dr :is(path, rect, circle, ellipse) { stroke-linejoin: round; }
+.dr :is(.l, .q1, .dash, .ol, .ob, .b, .bb, .k1) { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.dr :is(.b, .bb, .gb) { stroke-width: 3; }
+.dr .ob { stroke-width: 3; }
+.dr :is(.ol, .ob) { stroke: var(--orange); stroke-linecap: round; }
+.dr .q1 { stroke-opacity: .28; stroke-width: 1.2; }
+.dr .dash { stroke-dasharray: 5 5; }
+.dr :is(.g, .gb) { fill: var(--ground); stroke: var(--ink); }
+.dr .g { stroke-width: 1.5; }
+.dr .gf { fill: var(--ground); }
+.dr .f { fill: var(--ink); }
+.dr .h { fill: var(--ink); fill-opacity: .4; }
+.dr .q { fill: var(--ink); fill-opacity: .13; }
+.dr .d { fill: none; stroke: var(--ink); stroke-opacity: .2; }
+.dr .o { fill: var(--orange); }
+.dr .k { fill: var(--on-orange); }
+.dr .w { fill: #ece8de; stroke: var(--on-orange); stroke-width: 1.5; }
+.dr .k1 { stroke: var(--on-orange); }
+.dr text { font-family: var(--sans); fill: var(--ink); font-variant-ligatures: none; }
+.dr .n { font-size: 14.5px; font-weight: 800; }
+.dr .t { font-size: 12.5px; fill: var(--quiet); }
+.dr .t.hot { fill: var(--ink); font-weight: 800; }
+.dr.dw .n { font-size: 20px; }
+.dr.dw .t { font-size: 17px; }
+.dr .t.inv { fill: var(--ground); }
+.dr :is(.t, .pn, .pm).onk { fill: var(--on-orange); }
+.dr .pn { font-weight: 900; font-stretch: 72%; }
+.dr .pm { font-family: var(--mono); font-weight: 700; letter-spacing: -.04em; }
+.dr .mid { text-anchor: middle; }
+.dr .end { text-anchor: end; }
+@media (max-width: 374px) { .dr.dn .n { font-size: 15px; } .dr.dn .t { font-size: 15px; font-stretch: 74%; } }
+@media (min-width: 1024px) { .dr.dn { display: none; } .dr.dw { display: block; } .drawing { margin-top: 56px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .dr .turn { animation: dr-turn 16s linear infinite; }
+  .dr .play { animation: dr-play 4s steps(16) infinite; }
+  .dr.dw .play { animation: dr-play-w 16s steps(16) infinite; }
+  .dr .breath { animation: dr-breath 10s linear infinite; }
+  .dr.dw .breath { animation-name: dr-breath-w; }
+  .dr .frame { animation: dr-frame 8s steps(1) infinite; }
+  .dr .f1 { animation-delay: 1s; } .dr .f2 { animation-delay: 2s; } .dr .f3 { animation-delay: 3s; } .dr .f4 { animation-delay: 4s; }
+  .dr .f5 { animation-delay: 5s; } .dr .f6 { animation-delay: 6s; } .dr .f7 { animation-delay: 7s; }
+}
+@keyframes dr-turn { to { transform: rotate(360deg); } }
+@keyframes dr-play { from { transform: translateX(-136px); } to { transform: translateX(136px); } }
+@keyframes dr-play-w { 0% { transform: translateX(-376px); } 24.99% { transform: translateX(-97.6px); } 25% { transform: translateX(-69.6px); } 49.99% { transform: translateX(208.8px); } 50% { transform: translateX(236.8px); } 74.99% { transform: translateX(515.2px); } 75% { transform: translateX(543.2px); } 99.99% { transform: translateX(821.6px); } }
+@keyframes dr-breath { 40% { transform: translate(144.8px, -168px); } 100% { transform: translate(362px, 0); } }
+@keyframes dr-breath-w { 40% { transform: translate(531.2px, -270px); } 100% { transform: translate(1328px, 0); } }
+@keyframes dr-frame { 0% { opacity: 1; } 12.5%, 100% { opacity: .55; } }
 
 /* ---------------------------------------------------------------- X28: orange stays the accent in light
 

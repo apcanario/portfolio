@@ -137,8 +137,10 @@ def shared(body):
             + f"{sky}</defs></svg>\n{body}")
 
 
-def text(s, x, y, size, family=SANS, weight=700, fill="#fff", more=""):
-    return f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="middle"{more}>{html.escape(s)}</text>'
+def text(s, x, y, size, family=SANS, weight=700, fill="#fff", more="", off=""):
+    """`off`: the colour of the ground. The map lines stop before the word, as they do at a name on a map."""
+    keep = f' stroke="{off}" stroke-width="26" stroke-linejoin="round" paint-order="stroke"' if off else ""
+    return f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="middle"{keep}{more}>{html.escape(s)}</text>'
 
 
 def box(x, y, w, h, fill, more=""):
@@ -157,8 +159,8 @@ def fade(c):
 # Each gives (ground, what stands on it, the opacity of its map; 0: no map, the place of its map). `ns` keeps an id of two pictures of a page apart.
 def esc(ns):
     pan = "".join(f'<circle cx="{400+205*math.cos(a):.0f}" cy="{320+205*math.sin(a):.0f}" r="52"/>' for a in (math.pi / 8 + k * math.pi / 4 for k in range(8)))
-    return (glow(ns, ((0.85, 0, 0.9, fade("#2468b4")), (0.75, 1, 0.85, fade("#36b286")))) + box(0, 0, 800, 640, "#157f8c") + box(0, 0, 800, 640, f"url(#{ns}-a)") + box(0, 0, 800, 640, f"url(#{ns}-b)"),
-            f'<g fill="none" stroke="#fff" stroke-width="2.5" opacity=".34"><circle cx="400" cy="320" r="292"/>{pan}</g>' + text("esc", 400, 400, 270, "'Instrument Serif',serif", 400, more=' font-style="italic"'), 0.18, 1)
+    return (glow(ns, ((0.85, 0, 0.9, fade("#2468b4")), (0.75, 1, 0.85, fade("#188262")))) + box(0, 0, 800, 640, "#147783") + box(0, 0, 800, 640, f"url(#{ns}-a)") + box(0, 0, 800, 640, f"url(#{ns}-b)"),
+            f'<g fill="none" stroke="#fff" stroke-width="2.5" opacity=".3"><circle cx="400" cy="320" r="292"/>{pan}</g>' + text("esc", 400, 400, 270, "'Instrument Serif',serif", 400, more=' font-style="italic"'), 0.18, 1)
 
 
 def groovebox(ns):
@@ -167,7 +169,7 @@ def groovebox(ns):
         for x in range(16):
             on = rnd.random() < often
             o += box(28 + x * 47, y, 38, 106, colours[r] if on else "#c9632d", f' rx="5" opacity="{.95 if on else .5}"')
-    return box(0, 0, 800, 640, "#e07c43"), o + box(150, 190, 500, 260, "#3a3a37", ' rx="22"') + text("grv", 400, 372, 210), 0, 2
+    return box(0, 0, 800, 640, "#de7438"), o + box(150, 190, 500, 260, "#3a3a37", ' rx="22"') + text("grv", 400, 372, 210), 0, 2
 
 
 def rstr(ns):
@@ -191,18 +193,18 @@ def fnt(ns):
 
 
 def vdo(ns):
-    return (box(0, 0, 800, 640, "#5097dc"), '<path d="M400 60a165 165 0 0 0 0 330zM400 250a165 165 0 0 1 0 330z" fill="#fff" transform="rotate(14 400 320) translate(-190 0)"/><circle cx="322" cy="112" r="40" fill="#f0503c"/>'
-            + text("vdo", 560, 380, 190, "Inter,system-ui,sans-serif", 500), 0.3, 6)
+    return (box(0, 0, 800, 640, "#4d95db"), '<path d="M400 60a165 165 0 0 0 0 330zM400 250a165 165 0 0 1 0 330z" fill="#fff" transform="rotate(14 400 320) translate(-190 0)"/><circle cx="322" cy="112" r="40" fill="#f0503c"/>'
+            + text("vdo", 560, 380, 190, "Inter,system-ui,sans-serif", 500, off="#4d95db"), 0.3, 6)
 
 
 def academy(ns):
-    return box(0, 0, 800, 640, "#147d68"), text("Academy", 400, 362, 138), 0.42, 7
+    return box(0, 0, 800, 640, "#147d68"), text("Academy", 400, 362, 138, off="#147d68"), 0.42, 7
 
 
 def wado(ns):
     crane = "".join(f'<path fill-rule="evenodd" d="{d}"/>' for d in data()["crane"])
-    return (glow(ns, ((0.5, 0.4, 0.75, '<stop offset="0" stop-color="#e2445c"/><stop offset="1" stop-color="#a51f3d"/>'),)) + box(0, 0, 800, 640, f"url(#{ns}-a)"),
-            f'<g fill="#fff" transform="translate(215 34) scale(.46)">{crane}</g>' + text("WADO-RYŪ", 400, 512, 88, weight=800, more=' letter-spacing="7"') + text("HANDBOOK", 400, 582, 50, weight=800, more=' letter-spacing="9"'), 0.18, 8)
+    return (glow(ns, ((0.5, 0.4, 0.75, '<stop offset="0" stop-color="#d2324c"/><stop offset="1" stop-color="#a51f3d"/>'),)) + box(0, 0, 800, 640, f"url(#{ns}-a)"),
+            f'<g fill="#fff" transform="translate(215 34) scale(.46)">{crane}</g>' + text("WADO-RYŪ", 400, 512, 88, weight=800, more=' letter-spacing="7"') + text("HANDBOOK", 400, 586, 57, weight=800, more=' letter-spacing="9"'), 0.18, 8)
 
 
 def ram(ns):
@@ -220,7 +222,7 @@ def rlx(ns):
         at += [(172 + (x + i) * s, 196 + j * s) for j, row in enumerate(letter) for i, c in enumerate(row) if c == "X"]
         x += len(letter[0]) + 1
     word = lambda fill, by: "".join(box(x + by, y + by, s + 0.5, s + 0.5, fill) for x, y in at)
-    return "".join(box(0, k * 72, 800, 73, c) for k, c in enumerate(bands[::-1])) + sea + sun, word("#c4496a", 9) + word("#fff", 0), 0, 10
+    return "".join(box(0, k * 72, 800, 73, c) for k, c in enumerate(bands[::-1])) + sea + sun, word("#fff", 9) + word("#8a2347", 0), 0, 10
 
 
 def globe(seed, n, links=False, colours=("#fff",)):
@@ -250,17 +252,24 @@ def pipeline(ns):
     from process import method_sign
     hill = re.search(r"<svg[^>]*>(.*)</svg>", method_sign([("", "")] * 5), re.S).group(1)
     hill = re.sub(r'<text.*?</text>|<path class="lead".*?/>', "", hill)
-    return box(0, 0, 800, 640, "#3c9f85"), f'<svg class="sign inv" x="120" y="20" width="560" height="450" viewBox="0 40 208 160">{hill}</svg>' + text("product pipeline", 400, 562, 76, LOGO, 500), 0.3, 13
+    return box(0, 0, 800, 640, "#3c9f85"), f'<svg class="sign inv" x="120" y="20" width="560" height="450" viewBox="0 40 208 160">{hill}</svg>' + text("product pipeline", 400, 562, 76, LOGO, 500, off="#3c9f85"), 0.3, 13
+
+
+def luminance(c):
+    v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
 
 
 def part(name, colour):
     """A part of hikiteOS: its icon over its name."""
-    return lambda ns: (box(0, 0, 800, 640, colour), f'<svg x="270" y="110" width="260" height="260" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" color="#fff">{data()["icons"][name]}</svg>'
-                       + text(name, 400, 500, 96, weight=400), 0.34, 14)
+    ink = "#fff" if 1.05 / (luminance(colour) + 0.05) > 3 else DARK
+    return lambda ns: (box(0, 0, 800, 640, colour), f'<svg x="270" y="110" width="260" height="260" viewBox="0 0 24 24" fill="none" stroke="{ink}" stroke-width="2" color="{ink}">{data()["icons"][name]}</svg>'
+                       + text(name, 400, 500, 96, weight=400, fill=ink, off=colour), 0.34, 14)
 
 
 BRANDS = {"esc": esc, "groovebox": groovebox, "rstr": rstr, "rdr": rdr, "fnt": fnt, "vdo": vdo, "academy": academy, "wado-ryu": wado, "ram": ram, "rlx": rlx,
-          "rcl": rcl, "brain": brain, "pipeline": pipeline, "converter": part("converter", "#f0776d"), "editor": part("editor", "#4db4d6"), "create": part("create", "#eeae4c")}
+          "rcl": rcl, "brain": brain, "pipeline": pipeline, "converter": part("converter", "#ee655a"), "editor": part("editor", "#2d9cc1"), "create": part("create", "#eeae4c")}
 
 
 def brand(pid, name, colour=B, ns="b"):
@@ -312,17 +321,11 @@ GLYPHS = {   # in a box of 24
 }
 
 
-def luminance(c):
-    v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
-    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
-
-
 def sign(glyph, word, colour, n):
-    """White on the colour, or dark where white has less than 2.05 to one: the title beside the sign says the same in ink."""
-    ink = "#fff" if 1.05 / (luminance(colour) + 0.05) > 2.05 else DARK
+    """White on the colour, or dark where white has less than 3 to one."""
+    ink = "#fff" if 1.05 / (luminance(colour) + 0.05) > 3 else DARK
     return frame("t", 0, box(0, 0, 800, 640, colour) + field(n + 3, 0.34)
-                 + f'<svg x="270" y="110" width="260" height="260" viewBox="0 0 24 24" fill="none" stroke="{ink}" color="{ink}" stroke-width="2">{GLYPHS[glyph]}</svg>' + text(word, 400, 500, 96, weight=400, fill=ink))
+                 + f'<svg x="270" y="110" width="260" height="260" viewBox="0 0 24 24" fill="none" stroke="{ink}" color="{ink}" stroke-width="2">{GLYPHS[glyph]}</svg>' + text(word, 400, 500, 96, weight=400, fill=ink, off=colour))
 
 
 def back(pid, ns="g"):
@@ -330,14 +333,19 @@ def back(pid, ns="g"):
     return f"<defs>{stops()}</defs>" if pid == "hikite" else BRANDS[pid](ns)[0]
 
 
-def ground(colour="", pid="", ns="g"):
+def sign_of():
+    """The sign of hikiteOS alone, for the banner of /work/."""
+    return f'<svg class="mark" viewBox="2 2 12 12" fill="#fff" aria-hidden="true">{HALF}</svg>'
+
+
+def ground(colour="", pid="", ns="g", lines=0.34):
     if colour:
         behind = f'<rect width="100%" height="100%" fill="{html.escape(colour, quote=True)}"/>'
     elif pid == "hikite":
         behind = '<rect width="100%" height="100%" fill="url(#sky-wide)"/>'
     else:
         behind = f'<svg viewBox="0 0 800 640" preserveAspectRatio="none">{back(pid, ns)}</svg>'
-    return f'<svg class="back" aria-hidden="true">{behind}<svg viewBox="0 0 1640 640" preserveAspectRatio="xMidYMid slice">{field(0, 0.34)}</svg></svg>'
+    return f'<svg class="back" aria-hidden="true">{behind}<svg viewBox="0 0 1640 640" preserveAspectRatio="xMidYMid slice">{field(0, lines)}</svg></svg>'
 
 
 def square(pid, name, colour):

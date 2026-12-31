@@ -139,6 +139,11 @@ USES = [
     ("the button to the app (.go, row PF-37)", (".go", "color"), [(".go", "background")], 4.5),
     ("its arrow (.go .ar)", (".go .ar", "color"), [(".go .ar", "background")], 4.5),
     ("the words of a drawing among the screens (.card)", (".card", "color"), [(".card", "background")], 4.5),
+    # the drawing of a project (row PF-38, tools/drawings.py)
+    ("a name in the drawing of a project (.dr text)", (".dr text", "fill"), [GROUND], 4.5),
+    ("what stands beside it (.dr .t)", (".dr .t", "fill"), [GROUND], 4.5),
+    ("a word on ink in it (.dr .t.inv on .dr .f)", (".dr .t.inv", "fill"), [(".dr .f", "fill")], 4.5),
+    ("a word on orange in it (.onk on .dr .o)", (".dr :is(.t, .pn, .pm).onk", "fill"), [(".dr .o", "fill")], 4.5),
     # diagrams (row C2, tools/viz.py): every text role on the box or plate it sits in
     ("diagram label in a box (.viz text on .viz .node)", (".viz text", "fill"), [(".viz .node", "fill"), GROUND], 4.5),
     ("diagram label on a connector plate (.viz .plate)", (".viz text", "fill"), [(".viz .plate", "fill")], 4.5),

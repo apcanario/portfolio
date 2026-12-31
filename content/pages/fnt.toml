@@ -53,24 +53,9 @@ says = "With serifs."
 
 [works]
 text = "The font stays on your device, and a link holds all of the slider values."
-hot = 0
-plates = [
-  ["Sliders", "weight, width, contrast"],
-  ["Letters", "the whole Latin set"],
-  ["Spacing", "calculated for balance"],
-  ["Font file", "for a computer, or for rstr"],
-]
 
 [built]
 text = "The letters are drawn by rules. No outline comes from another font."
-hot = 0
-plates = [
-  ["Rules", "how each letter is drawn"],
-  ["Shapes", "joined with paper.js"],
-  ["Spacing", "calculated for balance"],
-  ["Font file", "a TTF, made on the device"],
-  ["Page", "TypeScript, armory"],
-]
 
 [[built.detail]]
 name = "Language"

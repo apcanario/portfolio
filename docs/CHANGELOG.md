@@ -1,5 +1,25 @@
 # Portfolio: changelog
 
+## 2026-12-31 · Row PF-38: one drawing for each project, and words that can be read (branch `run/PF-38`)
+
+- PF-38 · 2026-12-31.
+- Models: one Claude worker, unattended; one fresh reviewer.
+- Order: Pedro approved the drawings, the colours and the new `/work/` on 31 December 2026. They are built as approved, each label word for word.
+- **One drawing for each project,** `tools/drawings.py`, in the place of 35 drawings, 34 of them stacks of plates. It stands in How it works (`pipeline`: in How it's built), as wide as the page from 1024 px, with a layout of its own for a phone. How it's built is its sentence and the technical details. Four drawings move (`groovebox`, `rdr`, `esc`, `vdo`); with reduced motion they stand still.
+- Out: `plates()`, `local()` and their marks in `tools/process.py`, their styles, and the keys `plates`, `hot`, `drawing` and `said` of `content/pages/`. A page with no drawing yet is whole without one, so a new project still asks for no code.
+- **Contrast:** deeper colours in nine files of `content/pages/` and in the pictures of `esc`, `groovebox`, `vdo`, `wado-ryu`, `rlx` and the three parts of hikiteOS. The map lines stop before a word of a picture and are fainter under white captions. A sign is dark where white has less than 3 to 1. `esc` and `wado-ryu` are no exceptions of `project.contrast` any more, and the list of exceptions is gone.
+- **`/work/`:** hikiteOS opens it in a banner of its own (`[work.family]` in `site.toml`, `family()` in `tools/build.py`): its sign, its name and one sentence. Under it, on the ground of the page, converter, editor and create, and under create its six apps with their names in hikiteOS. Then armory, a row of three and a row of four. No two coloured things touch. When `tools/gate.py` leaves out create, its apps are squares again, so no project is lost.
+- Two texts, as approved: the line of the editor on `/work/`, and one sentence of hikiteOS on the home, "Tools that are accessible, local and free, from the mundane to the creative."
+- New test, `tests/test_contrast.py`: Chromium draws `/work/` and the 18 pages with their words and without them, and each letter is measured against what is behind it. 3 to 1 for a word of a picture and for large text, 4.5 for any other; the weakest 2 % of a word, its soft edges, are left out. The lowest is 3.07, `rdr` on its violet. A second test shows that it can fail.
+- The link pictures (`design/root/link-*.jpg`) are not changed: they show the name in light on the dark ground and a screen of the app, and none of the colours that changed.
+- Facts of the drawings, read at their sources on 31 December 2026: the 76 pairs of the converter are those of its tools and of hikite.org. The belt follows `kata.json` of the handbook; `exams.json` asks for some kata again at a later grade and writes Pinan Yodan for Pinan Yondan. The shelf has the courses and the planned ones of the catalog. Four that the approved drawing had as "Can be read" have a syllabus and no unit yet, so they are dashed: Planning, AI, Automation and Career.
+- Compared with the approved mock by picture: the 18 pages and `/work/` at 390, 768 and 1440 px are the same to the pixel, but for the two texts, the four books, and an orange hairline round the last frame of `vdo`: its two full frames are a plain ground now, for a shape larger than its frame is wider than the screen to the rule pack.
+- Tests: those of the plates went with them; none is switched off. The probe of `tests/test_drawings.py` reads a word that stands up, such as the back of a book, by its width.
+- The fresh reviewer found one error, one red test and three points to repair, all repaired: from 768 px no key reached the link of armory on `/work/`, as in the mock (a test holds it now); a proof in `tests/test_page_design.py` looked at the old place of hikiteOS; the tests asked each new project for a drawing; the margin check skipped the large name; the 2 % of the contrast test were not written down. A wrong id in `[work.family]` is a warning now.
+- Not changed: a screen reader hears one sentence for each drawing, not its single words, as in the approved form.
+- Pictures: `docs/plans/pf-38/`.
+- Not checked: a real phone, Safari, Firefox, a screen reader.
+
 ## 2026-12-31 · Row PF-37: one page for each project, in the form of the drawing (branch `run/PF-37`)
 
 - PF-37 · 2026-12-31.

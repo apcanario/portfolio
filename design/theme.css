@@ -1519,7 +1519,7 @@ p + .among { margin-top: var(--s2); }
 .dark { color: var(--on-orange); }
 .light { color: #fff; }
 .screen { display: block; width: 100%; height: auto; }
-.steps { display: grid; max-width: none; margin: 32px 0 0; padding: 0; list-style: none; }
+.sec > .steps { display: grid; max-width: none; margin: 32px 0 0; padding: 0; list-style: none; }
 .steps > li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 18px; align-items: start; max-width: none; margin: 0; padding: 16px 0; border-top: var(--row-rule) solid var(--ink); }
 .steps .pic { aspect-ratio: 1; }
 .steps h3 { margin: 0; font: 900 clamp(28px, 22px + 1.1vw, 40px)/.98 var(--sans); font-stretch: 72%; text-transform: uppercase; text-wrap: balance; }
@@ -1534,7 +1534,7 @@ p + .among { margin-top: var(--s2); }
 .flow p { margin: 14px 0 0; font: 700 19px/1.25 var(--sans); }
 .flow .drawn { flex-basis: min(84vw, 400px); }
 .card { padding: 26px 14px 18px; background: var(--ground); color: var(--ink); }
-.sign.works { max-width: none; margin-top: 28px; padding: 0; }
+.sign.works { margin-top: 28px; }
 .sign .way.dark, .sign .z.dark { stroke: var(--on-orange); }
 .sign .hotf.dark { fill: var(--on-orange); }
 .sign .hot2 { fill: none; stroke: var(--orange); stroke-width: 3; }
@@ -1591,7 +1591,7 @@ p + .among { margin-top: var(--s2); }
   .p-hero > .pic { order: 2; height: 100%; min-height: min(620px, calc(100vh - 75px)); aspect-ratio: auto; }
   .p-say { display: flex; flex-direction: column; justify-content: flex-end; padding: 48px var(--edge); }
   .go { align-self: stretch; max-width: 460px; }
-  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 48px; }
+  .sec > .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 48px; }
   .steps > li { display: block; padding: 0; border: 0; }
   .steps .pic { aspect-ratio: 5 / 4; }
   .steps h3 { margin-top: 20px; }

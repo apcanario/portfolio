@@ -92,7 +92,8 @@ def mosaic():
 
 
 def frame(cls, x, inner):
-    return f'<svg class="pic {cls}" viewBox="{x} 0 800 640" aria-hidden="true">{inner}</svg>'
+    # cut, not shrunk: on a page its frame is as high as the text beside it, in a list a square
+    return f'<svg class="pic {cls}" viewBox="{x} 0 800 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{inner}</svg>'
 
 
 def large(pid, name):

@@ -1,0 +1,141 @@
+name = "grv"
+line = "A phone groovebox for deep house, techno, drum and bass and their neighbours."
+colours = ["#e07c43", "#5fae94", "#a48fd6"]
+ink = "dark"
+go = "Open grv"
+big = "This is the tool I wish I had during all those years when I was writing and producing music."
+next = "rstr"
+
+[why]
+title = "Why"
+text = "There's no good way to jam on an Android phone, and I was tired of scrolling, so I asked for the tool I wish I had during all those years when I was writing and producing music."
+
+[strategy]
+text = "Music apps ask you to know music first. I turned it around: it sounds good from the first tap, and you go as deep as you like."
+
+[[strategy.part]]
+glyph = "play"
+word = "start"
+title = "Start with a groove."
+text = "The app opens with a vibe already loaded. You press play before you decide anything."
+
+[[strategy.part]]
+glyph = "hand"
+word = "steer"
+title = "Steer, don't play."
+text = "Touch on a phone is always a bit late, so the sequencer plays every note. Your hands shape what it plays."
+
+[[strategy.part]]
+glyph = "knob"
+word = "depth"
+title = "Hide the depth."
+text = "Simple and Advanced are the same music with more or less in sight. Nobody has to start with every knob."
+
+[screens]
+title = "One tap starts a groove."
+text = "A groovebox in my pocket. One tap starts a full groove. 25 vibes, a Drop, six punch effects, record to MP3, and a proper desk when it's on the tablet."
+
+[[screens.item]]
+shot = "groovebox-play"
+says = "Each instrument shows its bar."
+
+[[screens.item]]
+shot = "groovebox-picker"
+says = "25 vibes."
+
+[[screens.item]]
+shot = "groovebox-layer"
+says = "Simple."
+
+[[screens.item]]
+shot = "groovebox-layer-advanced"
+says = "Advanced."
+
+[works]
+text = "The sequencer plays every note, and my hands shape what it plays. Every sound is made in the app."
+hot = 1
+plates = [
+  ["Vibe", "the genre and its rules"],
+  ["Sequencer", "plays every note"],
+  ["Layers", "drums, bass, synth, two more"],
+  ["My hands", "knobs, sections, the drop"],
+]
+
+[built]
+text = "There are no samples in it. Every sound is made on the phone, from maths."
+hot = 3
+plates = [
+  ["Web Audio", "Tone.js, on the phone"],
+  ["Sound", "every voice synthesized"],
+  ["Music", "25 vibes, 172 progressions"],
+  ["Sequencer", "lands on the next bar"],
+  ["Screens", "TypeScript and Preact"],
+]
+
+[[built.detail]]
+name = "Language"
+text = "TypeScript with Vite, and Preact for the screens."
+
+[[built.detail]]
+name = "Sound"
+text = "Tone.js over Web Audio. Drums, bass, synth and effects are all synthesized, so there is nothing to license and nothing to load."
+
+[[built.detail]]
+name = "Music"
+text = "Each vibe is one data file: its beat, rhythms, sounds and mix. A seed draws a new take of it each time."
+
+[[built.detail]]
+name = "Recording"
+text = "It encodes MP3 live while you play, so a long take needs no more memory than a short one."
+
+[[built.detail]]
+name = "Android"
+text = "Capacitor puts the same files into an Android app."
+
+[[built.detail]]
+name = "Checks"
+text = "A browser plays the app and listens that every layer makes sound."
+
+[two]
+name = "groove"
+shots = ["groovebox-play", "hkd-grvL"]
+text = [
+  "I built grv as a standalone app. As I was creating the idea for hikite, it made sense for it to become part of the third layer, [create](../create/). I did not want to give up on it being an app of its own, so it has two UIs.",
+  "On its own it looks like a piece of hardware. Inside hikite it takes the look of hikite, and it's called groove. It's the same app underneath, and I update it once.",
+]
+
+[[shaped]]
+title = "I steer, it plays."
+text = "I didn't fight touch latency. I took it out of the problem: the sequencer plays every note and my hands shape what it plays. Finger drumming was out of the plan from the first night."
+shots = ["groovebox-desk"]
+
+[[shaped]]
+title = "Changes land on the bar."
+text = "Queue three changes and they arrive together, in time. The rule went into the plan the first night, right after I heard the first sound. Knobs are the exception: they act at once."
+shots = ["groovebox-drop"]
+
+[[shaped]]
+title = "One switch between Simple and Advanced."
+text = "It changes what you see, never what you hear. The first minute stays easy and the depth is a tap away."
+shots = ["groovebox-layer", "groovebox-layer-advanced"]
+
+[here]
+text = [
+  "I played the first rough build and wrote down what annoyed me, and that list replaced the roadmap. Chords that assumed music theory became chords by feel.",
+  "I spent years writing and producing music, so I know what I want to hear. I decide what comes first and AI builds it, but a new melody only goes in when I've listened to it and picked it.",
+]
+
+[ethos]
+text = "What we're working towards is a groovebox that anyone can pick up. It's free, it fits in a pocket, and it gives you something to make instead of something to scroll."
+
+[[link]]
+text = "Open grv"
+to = "https://apcanario.github.io/groovebox/"
+
+[[link]]
+text = "groove, in hikiteOS"
+to = "https://hikite.org/groove/"
+
+[[link]]
+text = "The code"
+code = "groovebox"

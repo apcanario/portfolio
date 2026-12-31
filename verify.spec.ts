@@ -7,9 +7,9 @@ import { RULE_NAMES, verifySite } from 'toolkit/verify';
 
 const base = process.env.VERIFY_SITE ?? 'site';   // another built folder: VERIFY_SITE=<folder> npm run verify
 
-// Every page, as the pack lists them, but an address that moved (row 113: /work/pipeline/, its deep page, /beliefs/):
-// such a page sends the browser to /method/ at once, so there is nothing on it to measure. tests/test_pages.py holds
-// that each one leads to /method/.
+// Every page, as the pack lists them, but an address that moved (rows 113 and PF-37: /beliefs/, /work/suite/,
+// each /work/<id>/deep/): such a page sends the browser on at once, so there is nothing on it to measure. tests/test_project.py
+// holds that each one leads to its page.
 // Nor are the old addresses of armory's documentation (tools/library.py, FOLDER): its pages lead to https://armory-kit.com/ in the same way, and
 // tests/test_library.py holds that.
 const NOT_OURS = 'systems/library';
@@ -24,14 +24,7 @@ function pages(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-// Row PF-13: on a phone the three shots of a brief stand side by side, whole, and a tap opens each as wide as the screen.
-// Row PF-31: and the shots of a strip have one height, each whole. So by its shape a brief's portrait shot may be 60 px wide
-// (rstr, 320 px), not the pack's 200, and a deep page's 170 (rstr, 320 px; at 390 px the test below holds the 200). A landscape
-// one beside portraits of --shot may be 860 px wide, not 960. Every other page keeps the pack's 200 and 960. These three numbers
-// come from the shots of today and may move with them. tests/test_page_design.py holds on each strip that it is as large as it
-// may be, and that a tap opens the smallest shot as wide as the screen.
-// tests/test_brief.py holds the other half on each brief: from 560 px a shot has its 200 px, and each one opens its file.
-const all = pages(base), brief = (p: string) => /^\/work\/[^/]+\/$/.test(p), deep = (p: string) => /^\/work\/[^/]+\/deep\/$/.test(p);
+const all = pages(base), project = (p: string) => /^\/work\/[^/]+\/$/.test(p);
 const check = (name: string, pages: string[], thresholds = {}) => test.describe(name, () => verifySite({   // a scope each: the pack sets its mode one time in a scope
   base,
   pages,
@@ -43,6 +36,11 @@ const check = (name: string, pages: string[], thresholds = {}) => test.describe(
   rules: RULE_NAMES.filter((r) => r !== 'targets'),
 }));
 
-check('pages', all.filter((p) => !brief(p) && !deep(p)));
-check('deep', all.filter(deep), { shotPortrait: 170, shotLandscape: 860 });
-check('briefs', all.filter(brief), { shotPortrait: 60 });
+check('pages', all.filter((p) => !project(p)));
+// Row PF-37: the page of a project, one form for all, approved as drawn. Its own thresholds, each the least or the most of that drawing:
+// rhythm 8: a head and its text are one thing (10 px), and so are the name of a technical detail and its words on a phone (8.7).
+//   The boxes are design/theme.css's (@rhythm): every part under the first screen.
+// shots 90 and 200: two screens share the picture of a call, on a tablet a third of the page wide; they show a look, not a text to read.
+//   tests/test_project.py holds the screens that are to be read, those of the row: whole, and 180 px wide or more.
+// measure 86: the texts of this page and of /work/ are 34 em wide; six lines of them have 82 to 84 letters.
+check('projects', all.filter(project), { rhythm: 8, shotPortrait: 90, shotLandscape: 200, measure: 86 });

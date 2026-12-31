@@ -1,0 +1,112 @@
+name = "product pipeline"
+line = "One process manages all of my projects, from idea to release."
+colours = ["#3c9f85", "#4569c6", "#e07c43"]
+ink = "dark"
+big = "I plan the scope of the work, and until I give the green light, it doesn't get deployed."
+next = "rcl"
+
+[why]
+title = "Why"
+text = "I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system."
+
+[strategy]
+text = "I can't look after this many projects one by one. So I look after the process, and the process looks after them."
+
+[[strategy.part]]
+glyph = "one"
+word = "standard"
+title = "One standard."
+text = "Every project gets the same rules, the same checks and the same way to hand work over. A new one is complete from its first commit."
+
+[[strategy.part]]
+glyph = "loop"
+word = "repair"
+title = "Fix the process."
+text = "When a project drifts, the pipeline gets reviewed first. A problem that's solved there doesn't come back in the next project."
+
+[[strategy.part]]
+glyph = "coin"
+word = "budget"
+title = "Managing AI is managing a budget."
+text = "The best model plans, a cheaper one runs the work, and a fresh one reviews it."
+
+[screens]
+title = "Three parts of one process."
+text = "All of my projects share one process. Every gap found in one of them gets fixed in the process itself, so none of the others should ever have to deal with that problem. I plan in bursts, on my laptop or on my phone, and then I run the sessions wherever I am, because the system is built so that it can run everywhere."
+
+[[screens.item]]
+drawing = "method"
+says = "Method: from idea to release."
+
+[[screens.item]]
+drawing = "stack"
+says = "Stack: how everything is built."
+
+[[screens.item]]
+drawing = "systems"
+says = "Systems: how the experience is made."
+
+[built]
+text = "All of it lives in one public repo, the toolkit. Each project takes its own copy, locked to a version."
+hot = 5
+plates = [
+  ["GitHub Actions", "the checks of each change"],
+  ["Guard", "agents can't edit it"],
+  ["Gate", "only the tests that matter"],
+  ["Template", "a new project, complete"],
+  ["Agents", "plan, build, review"],
+  ["My yes", "before it goes live"],
+]
+
+[[built.detail]]
+name = "Repo"
+text = "One toolkit in Python and Node. Each project pins it to a commit, so an update never comes as a surprise."
+
+[[built.detail]]
+name = "Gate"
+text = "It reads which files changed and runs the tests that they can break. The full run is at night."
+
+[[built.detail]]
+name = "Guard"
+text = "The rules and the checks sit behind a lock. An agent that wants to pass a test can't change the test."
+
+[[built.detail]]
+name = "Look"
+text = "Playwright opens each page in a real browser, with axe for accessibility, and compares pictures from before and after."
+
+[[built.detail]]
+name = "Drift"
+text = "One script shows how far each project is from the standard."
+
+[[built.detail]]
+name = "Tasks"
+text = "One small file for each task, beside the code, so two agents can work at the same time."
+
+[[shaped]]
+title = "Each project gets its own copy."
+text = "The first plan was a shared plugin that every project would load. My long builds run in the cloud, though, where that plugin doesn't load, so now a tool copies the rules into each project and a script points out any copy that's different."
+
+[[shaped]]
+title = "Every app is independent, and they all share one system."
+text = "I decided on a shared kit of buttons and other parts, and ended up dropping it, because each app has its own look. The new library shares how a button works and leaves the rest to the app. Every app stays independent, and one place can sustain all of them."
+
+[[shaped]]
+title = "I plan the work, and agents build it."
+text = "I plan the scope of the work and a team of agents sets out to build it. It only gets deployed when it looks and feels how it was planned and I've given the green light. If something raises a flag, other agents come in with a fresh perspective, so a hallucination has a much harder time getting through."
+
+[[shaped]]
+title = "A script has the facts."
+text = "Everything that finds its way onto a page has to come from my own directions or notes, and a script checks that it does. If a review finds something I never defined, it doesn't go online until that's fixed."
+
+[here]
+text = [
+  "The agents that kept track of everyone else were using almost a third of my tokens. The system was managing itself, so we cut the chain down. Now a script does the merges, and I get called when there's something to settle or to look at.",
+  "I designed the system, planned how it would be built and set about building it with AI. I used all of the research and the reviews to cut what didn't fit, so that the finished result was as lean as possible.",
+]
+
+[ethos]
+text = "What we're working towards is one process that can carry any idea to a release. I spend my time on what to build and why, and the system takes care of the rest."
+
+[[link]]
+text = "The toolkit"
+code = "toolkit"

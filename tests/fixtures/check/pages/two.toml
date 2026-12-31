@@ -1,0 +1,50 @@
+name = "Two"
+line = "It turns one thing into another."
+colours = ["#f0776d", "#4db4d6", "#eeae4c"]
+ink = "dark"
+big = "It stays free."
+next = "one"
+
+[why]
+title = "There was none."
+text = "I needed one for myself."
+
+[strategy]
+text = "One job, done well."
+
+[[strategy.part]]
+glyph = "ask"
+word = "ask"
+title = "Ask first."
+text = "It asks for one thing."
+
+[screens]
+title = "One screen."
+text = "This is all of it."
+
+[[screens.item]]
+shot = "one-home"
+says = "It starts here."
+
+[built]
+text = "Three layers."
+hot = 1
+plates = [["Pages", "static files"], ["Engine", "JavaScript"]]
+
+[[built.detail]]
+name = "Hosting"
+text = "Static files."
+
+[[shaped]]
+title = "One thing at a time."
+text = "I took out the rest."
+
+[here]
+text = ["I drew it, and agents wrote the code."]
+
+[ethos]
+text = "A small tool is enough."
+
+[[link]]
+text = "Open it"
+to = "https://example.org/"

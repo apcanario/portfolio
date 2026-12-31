@@ -1,26 +1,20 @@
 #!/usr/bin/env python3
-"""Which field of each content folder reaches one of its two built case pages (rows C1 and R3).
+"""Which text reaches which page, and whether a page says anything that no text of ours says (rows C1 and PF-37).
 
-A case is two pages (row R3): the brief, site/work/<id>/index.html, and the deep dive, site/work/<id>/deep/index.html.
-For every content/<id>/ with a case.toml it lists each field: every key of case.toml (arrays item by item), each
-`## ` section of case.md (its heading and every piece of its text), each diagram (its figure, caption and source),
-each file of shots/, each key of facts.json, and notes.md. Each is `shown` (found on the page and in the place the
-contract puts it; the note says which page: brief or deep), `not shown` (listed in NOT_SHOWN with the reason), or
-`MISSING`. Row R8: every field is on the deep page, which stands without the brief; the brief's own fields are on
-the brief too. Row T2b: the deep page is five parts (#what-i-got, #calls, #how-it-was-built, #what-changed,
-#what-i-took) and what left them (verdicts, evidence,
-trade-offs, insights, not_measured, the timeline, the evidence trail, [shows], the decisions past the four calls, the
-summary, the orchestration table) is `not shown` with its reason (NOT_SHOWN, call_reason). Text counts only
-where a reader can reach it (Page): inside a closed <details> with its own summary it does; under `hidden`, or in a
-<details> without a summary, it does not. A field the folder files
-in the wrong place (DEFECTS: the build reads it through a fallback) is also listed as a `data defect`, for the folder to
-fix. Prints the table, then the defects; exits 1 on any MISSING. tests/test_coverage.py runs it on a fresh build.
+The page of a project, site/work/<id>/index.html, is held to its file, content/pages/<id>.toml, both ways. expected() says, from the file
+alone, what each part of the page says and in which order; said() reads the built page. A text field is `shown` when it stands in its part, once and
+letter for letter; `MISSING` when it does not. A field that is no text (a colour, a glyph, the name of a screen) is `not shown`, with the reason
+(NOT_TEXT). What the page says and no field, no word of project.UI and no line of site.toml has is `NO FIELD`.
+
+A project's folder, content/<id>/, gives its page the kind and the summary of the head, and no text of the page itself; the rest of it is `not
+shown` (KEPT). One folder is the text of /method/ (row 113): what an entry of site.toml [method] names is on that page, or MISSING.
+Each field of site.toml and cv.toml is held to its page too (site_rows). A field that a folder files in the wrong place (DEFECTS: the build reads it
+through a fallback) is listed as a `data defect`.
 
     python3 tools/coverage.py [site-dir]        (default: site/, built by tools/build.py)
 
-A text field is found when its words, with Markdown marks removed, are in the text of the page (or of the element
-the contract names: the brief, a section, the held or needs-work list), case and spacing ignored. A link is found by
-its href. Standard library only.
+Prints the table, then the defects, what may not read alone on a page, and the words of each page; exits 1 on a MISSING, a NO FIELD or a page
+over its words (PAGE_WORDS). tests/test_coverage.py runs it on a fresh build. Standard library only.
 """
 import html
 import json
@@ -35,50 +29,31 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 import build  # noqa: E402
+import check  # noqa: E402
+import project  # noqa: E402
 
-ROLE_KEPT = ("row T2e (P-deep-words): a page shows [role].me; the loop's names say who else did what, and ai, stack and "
-             "state stay in the folder")
-# Fields kept off the case page on purpose: pattern (a field path, [] for any index, * for any key) -> reason.
+# A field of content/pages/<id>.toml that is no text: pattern ([] for any index) -> what it is.
+NOT_TEXT = {
+    "colours": "an input: the colours of the grounds and of the steps",
+    "ground": "an input: the last word and the screens stand on the ground of the picture",
+    "ink": "an input: dark or light letters on that ground",
+    "next": "an input: the next page, whose name is shown",
+    "strategy.part[].glyph": "an input: the sign of a step (tools/pictures.py)",
+    "strategy.part[].page": "an input: the page that a step leads to, with its picture",
+    "screens.item[].shot": "a screen; tests/test_project.py holds that it is there",
+    "screens.item[].drawing": "an input: the drawing of Method, Stack or Systems, with the words of site.toml [[process.way]]",
+    "works.drawing": "an input: which drawing", "works.hot": "an input: the orange plate", "built.hot": "an input: the orange plate",
+    "two.shots": "screens; tests/test_project.py holds that they are there", "shaped[].shots": "screens; tests/test_project.py holds that they are there",
+    "shaped[].colour": "an input: the ground of the picture", "link[].to": "an address; every link of a page is followed by tests/test_project.py",
+    "link[].code": "an address, the name of a public repo", "two.name": "read aloud with the second screen, not drawn",
+    "works.said": "read aloud in the place of the drawing",
+}
+KEPT = "row PF-37: the texts of a page are content/pages/<id>.toml's; the folder is the project's own record"
+NO_PAGE = "the project has no page of its own"
 NOT_SHOWN = {
-    "accent": "PLAN §6: projects are told apart by code and number, not by a colour of their own",
-    "stats[].source": "CONTRACT: required for the record, not shown",
-    "method.*": "row 113: the table of the projects side by side is gone; a folder may keep [method], shown on no page",
-    "cleared.people": "an input of the publishing check (PLAN §4), not content",
-    "private": "row P1: an input of the publishing check: the repos are private, so no live link is asked for",
-    "show_started": "row PF9: a switch: whether the deep page says when the case started",
-    "started (switched off)": "row PF9: show_started = false: the deep page does not say when the case started",
-    "lead_figure": "row P2: an input: the diagram that shows open in How it was built, and on the brief",
-    "last_read": "step E4: the commit up to which the record was read; an input of the next read, not content",
-    "facts.ref": "fetch input: the branch that was read",
-    "facts.folder": "fetch flag: whether the repo has a portfolio/ folder",
-    "facts.colours_from": "fetch flag: the commit of an older token file that stays; the link of /systems/<id>/ goes to it",
-    "notes.md": "CONTRACT: dated notes for the design chat, not published",
-    # row T2b (docs/TONE.md): what leaves the case pages stays in the project's repo; the page does not link it
-    "evidence[].*": "row T2b: no evidence trail on the page; it stays in the project's repo",
-    "outcome.evidence": "row T2b: the outcome shows result, use, learned and next; how it is known stays in the repo",
-    "outcome.not_measured": "row T2a: read, shown on no page (docs/TONE.md: a plan goes under next)",
-    "decisions[].verdict": "row T2a: no verdict on a page (docs/TONE.md)",
-    "decisions[].evidence": "row T2a: a call is a title and one text; its evidence stays in the repo",
-    "decisions[].tradeoff": "row T2a: a call is a title and one text",
-    "decisions[].insight": "row T2a: a call is a title and one text",
-    "decisions[].what": "row T2a: a call is a title and one text",
-    "decisions[].section": "row T2a: no page uses it",
-    "timeline[].*": "row T2b: the deep page is five parts, with no timeline",
-    "shows.*": "row T2b: shown on the home's method tiles, not on the case pages",
-    "summary": "row T2b: the pages open on the result (What I got); summary is the description tag",
-    "method.summary": "the summary, misplaced (DEFECTS): the description tag",
-    "orchestration[].*": "row T2b: How it was built is [role], the loop and the case.md text",
-    "checks[].*": "row T2b: How it was built is [role], the loop and the case.md text",
-    "facts.head": "row T2b review: no commit hash on a page (docs/TONE.md rule 7)",
-    "role.ai": ROLE_KEPT, "role.stack": ROLE_KEPT, "role.state": ROLE_KEPT,
-    # row PF9
-    "early.results[].open": "a switch: whether the result is open when the page opens",
-    # rows_for uses these itself (they match no field path)
-    "decisions (not a call)": "row T2a: a case shows at most four calls, the three key ones and the first other one",
     "loop jobs": "row T2e (P-deep-words): the loop on a page draws the roles' names only; each job stays in "
                  "diagrams/loop.json",
-    # row A5: not a path pattern (it matches no field); rows_for uses it for a `why` that is still the placeholder
-    "why (pending)": "a new folder's placeholder: the passage is not written yet (row A5)",
+    "notes.md": "CONTRACT: dated notes for the design chat, not published",
 }
 
 
@@ -226,13 +201,6 @@ def plain(s):
     return norm(s)
 
 
-def texts_of(fragment):
-    """The text nodes of an HTML fragment, each normalised."""
-    p = Page()
-    p.feed(fragment)
-    return [norm(t) for t in p.text if norm(t)]
-
-
 # ---------------------------------------------------------------- the fields
 
 def walk(value, path):
@@ -251,160 +219,144 @@ def pattern(path):
     return re.sub(r"\[\d+\]", "[]", path)
 
 
-def reason(path):
-    p = pattern(path)
-    for pat, why in NOT_SHOWN.items():
-        if p == pat or (pat.endswith(".*") and p.startswith(pat[:-1])):
-            return why
-    return None
+# ---------------------------------------------------------------- the page of a project (row PF-37)
+
+def is_code(p, n):
+    """True for a link of a page that leads to a repo and is off (site.toml [work] code = false)."""
+    return "code" in p["link"][n]
 
 
-def call_reason(path, case):
-    """The reason a field of a decision past the four calls is shown on no page (row T2a), else None."""
-    m = re.fullmatch(r"decisions\[(\d+)\]\.(\w+)", path)
-    if m and int(m.group(1)) not in {n for n, _ in build.calls(case)}:
-        return NOT_SHOWN["decisions (not a call)"]
-    return None
+def expected(p, pages, site):
+    """[(part, [(field, text)])]: what the page of `p` says, in the order of the drawing, from its file, project.UI and site.toml alone."""
+    ui, code = project.UI, site.get("work", {}).get("code", True)
+    labels = {w["id"]: w["labels"] for w in site.get("process", {}).get("way", [])}
+    at = lambda *paths: [(path, build.field(p, path)) for path in paths]
+    each = lambda path, items, *keys: [(f"{path}[{n}].{k}", x[k]) for n, x in enumerate(items) for k in keys if k in x]
+
+    def plates(path):   # tools/process.py draws them from the foot to the top, "local" from the top to the foot
+        x = [(f"{path}.plates[{n}]", pair) for n, pair in enumerate(build.field(p, path)["plates"])]
+        return [(at, w) for at, pair in (x[::-1] if "drawing" in build.field(p, path) else x) for w in pair]
+    listed = lambda path: [(f"{path}[{n}]", t) for n, t in enumerate(build.field(p, path))]
+    out = [("p-hero", at("name", "line") + (at("go") if "go" in p else [])), ("why", at("why.title", "why.text")),
+           ("strategy", [("UI", ui[0]), *at("strategy.text"), *each("strategy.part", p["strategy"]["part"], "word", "title", "text")])]
+    screens = at("screens.title", "screens.text")
+    for n, x in enumerate(p["screens"]["item"]):
+        screens += [("site.toml process.way", w) for pair in labels.get(x.get("drawing"), []) for w in pair] + [(f"screens.item[{n}].says", x["says"])]
+    out.append(("screens", screens))
+    if "works" in p:
+        out.append(("works", [("works.title", p["works"]["title"]) if "title" in p["works"] else ("UI", ui[1]), *at("works.text"), *plates("works")]))
+    out.append(("built", [("UI", ui[2]), *at("built.text"), *plates("built"), ("UI", ui[3]), *each("built.detail", p["built"]["detail"], "name", "text")]))
+    if "two" in p:
+        out.append(("two", [("UI", ui[4]), *listed("two.text")]))
+    out += [("shaped", [("UI", ui[5]), *each("shaped", p["shaped"], "title", "text")]), ("here", [("UI", ui[6]), *listed("here.text")]),
+            ("ethos", [("UI", ui[7]), *at("ethos.text")]), ("pledge", at("big")),
+            ("ends", [(f"link[{n}].text", x["text"]) for n, x in enumerate(p.get("link", [])) if code or "to" in x] + [("UI", ui[10])]),
+            ("next", [("UI", ui[8]), ("next", pages[p["next"]]["name"]), ("UI", ui[9])])]
+    return [(part, [(path, shown_as(t)) for path, t in items]) for part, items in out]
 
 
-def check_field(path, value, case, pg, brief=None):
-    """(found, where) for one case.toml leaf. `pg` is the deep page, `brief` the brief (row R3). Row R8: every field
-    is on the deep page (the brief's own fields on both), its text reachable (Page: a closed <details> counts). Row
-    T2b: the five parts, What I got (#what-i-got), The calls that shaped it (#calls), How it was built
-    (#how-it-was-built), What changed along the way (#what-changed), What I took from it (#what-i-took)."""
-    brief = brief or pg
-    m = re.fullmatch(r"decisions\[(\d+)\]\.(\w+)", path)
-    if m:   # a call (call_reason has left out the decisions that are not, NOT_SHOWN the fields no call shows)
-        n = int(m.group(1))
-        d = case["decisions"][n]
-        did = build.decision_id(case["decisions"], n)
-        title = plain(d.get("title", ""))
-        if m.group(2) == "key":   # the brief's three
-            return (title in brief.of("key-decisions")) == bool(value), \
-                "brief key-decisions" if value else "not in brief key-decisions"
-        # the brief shows a key call's title and its text (row T2e)
-        in_brief = (plain(str(value)) in brief.of("key-decisions")
-                    if d.get("key") and (m.group(2) == "title" or not case.get("notes")) else True)   # row PF9: titles alone
-        return plain(str(value)) in pg.of(did) and did in pg.ids and in_brief, \
-            f"deep {did}" + (", brief key-decisions" if d.get("key") else "")
-    if path == "notes":   # row PF9: the four texts are read once, on the brief
-        return all(plain(str(v)) in brief.of("notes") for v in value), "brief notes"
-    if path.startswith("early."):
-        n = re.match(r"early\.results\[(\d+)\]\.(title|number)$", path)   # on the brief too: a result with a number
-        titled = (plain(str(value)) in brief.of("early")
-                  if n and case["early"]["results"][int(n.group(1))].get("number") else True)
-        if path.endswith(".figure"):
-            return f"fig-{value}" in pg.ids, "deep early"
-        if isinstance(value, list):
-            return all(plain(str(v)) in pg.of("early") for v in value), "deep early"
-        return plain(str(value)) in pg.of("early") and titled, "deep early"
-    m = re.fullmatch(r"changes\[(\d+)\]\.(\w+)", path)
-    if m:
-        return plain(str(value)) in pg.of("what-changed"), "deep what-changed"
-    if re.fullmatch(r"links\.\w+", path):
-        return value in brief.hrefs and value in pg.hrefs, "brief and deep href"
-    if isinstance(value, bool):
-        return False, ""
-    if hasattr(value, "isoformat"):
-        return value.isoformat()[:10] in pg.all(), "deep"
-    if isinstance(value, list):
-        return all(plain(str(v)) in pg.all() for v in value) and bool(value), "deep"
-    if path == "why" or re.fullmatch(r"stats\[\d+\]\.\w+", path):
-        return plain(str(value)) in brief.of("brief") and plain(str(value)) in pg.of("top"), "brief and deep head"
-    if re.fullmatch(r"role\.\w+", path):
-        return plain(str(value)) in pg.of("how-it-was-built"), "deep how-it-was-built"
-    if path == "outcome.result":   # the brief's opening; the deep page's What I got
-        return plain(str(value)) in brief.of("brief") and plain(str(value)) in pg.of("what-i-got"), \
-            "brief and deep what-i-got"
-    if path == "outcome.use":
-        return plain(str(value)) in pg.of("what-i-got"), "deep what-i-got"
-    if path == "outcome.learned":
-        return plain(str(value)) in brief.of("learned") and plain(str(value)) in pg.of("what-i-took"), \
-            "brief learned and deep what-i-took"
-    if path == "outcome.next":
-        part = "what-i-took" if case.get("outcome", {}).get("learned") else "next"   # row PF-WORK: a case with no `learned`
-        return plain(str(value)) in pg.of(part), f"deep {part}"
-    if path == "line":
-        return plain(str(value)) in pg.of("what-i-got"), "deep what-i-got (What it is)"
-    if plain(str(value)) in pg.all():
-        return True, "deep"
-    drawn = compact(plain(str(value)))   # a field drawn only in a figure
-    return bool(drawn) and drawn in pg.drawn(), "deep drawing"
+def shown_as(text):
+    """A text of ours as a reader sees it: its Markdown marks off, its letters as they are."""
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", build.inline(text))).split())
 
+
+BLOCKS = {"h1", "h2", "h3", "p", "dt", "dd", "summary", "a", "text"}   # `a`: one that stands alone; `text`: a word of a drawing
+
+
+def said(page_html):
+    """[(part, [text])]: what a built page says, part by part. The arrow of a link and the words of a project's own picture, its logo, are left out: a
+    reader hears neither. The word of a step's sign is there."""
+    tree = check.Tree()
+    tree.feed(page_html)
+    main = next(n for n in tree.root.walk() if n.tag == "main")
+    out = []
+    for part in (n for n in main.kids if isinstance(n, check.Node) and n.tag != "svg"):
+        texts = []
+
+        def read(n):
+            if n.tag in ("script", "style", "title", "desc") or {"ar", "back", "shared"} & set(n.classes()) or n.tag == "a" and "aria-hidden" in n.attrs:
+                return
+            if "pic" in n.classes():
+                word = [t for t in n.walk() if t.tag == "text"][-1:] if any("steps" in a.classes() for a in n.ancestors()) and not brand_of(n) else []
+                texts.extend(" ".join("".join(t.texts()).split()) for t in word)
+                return
+            if n.tag in BLOCKS:
+                texts.append(" ".join("".join(words_of(n)).split()))
+                return
+            for k in n.kids:
+                if isinstance(k, check.Node):
+                    read(k)
+                elif k.strip():
+                    texts.append(" ".join(k.split()))   # a text in no block: no field has it
+        read(part)
+        name = part.attrs.get("id") or next((c for c in part.classes() if c in ("p-hero", "pledge", "ends")), part.tag)
+        out.append((name, texts))
+    return out
+
+
+def brand_of(pic):
+    """A step that leads to another page has that page's picture, not a sign: its title is a link."""
+    li = next(a for a in pic.ancestors() if a.tag == "li")
+    return any(n.tag == "a" for h in li.walk() if h.tag == "h3" for n in h.walk())
+
+
+def words_of(n):
+    return [w for k in n.kids for w in ([k] if isinstance(k, str) else [] if "ar" in k.classes() else words_of(k))]
+
+
+def page_rows(p, pages, site, site_dir):
+    """The rows of one page: each field of its file, then each text of the page that no field has."""
+    f = pathlib.Path(site_dir) / "work" / p["id"] / "index.html"
+    want, got = expected(p, pages, site), said(f.read_text(encoding="utf-8")) if f.is_file() else []
+    rows, found = [], {part: list(texts) for part, texts in got}
+    for part, items in want:
+        left = found.get(part, [])
+        moved = sorted(left) == sorted(t for _, t in items) and left != [t for _, t in items]
+        for path, t in items:
+            there = t in left
+            if there:
+                left.remove(t)
+            if path not in ("UI", "site.toml process.way") or not there:
+                rows.append((p["id"], path, "shown" if there else "MISSING", f"#{part}"))
+        if moved:
+            rows.append((p["id"], f"the order of #{part}", "MISSING", "its texts stand in another order than in the file"))
+    if [part for part, _ in got] != [part for part, _ in want]:
+        rows.append((p["id"], "the order of the parts", "MISSING", f"{[x for x, _ in got]}, not {[x for x, _ in want]}"))
+    rows += [(p["id"], f"{t[:60]!r}", "NO FIELD", f"#{part}") for part, texts in found.items() for t in texts]
+    texts = {re.sub(r"(\.plates|\.text)\[\d+\]$", r"\1", path) for _, items in want for path, _ in items}
+    for path, _ in walk({k: v for k, v in p.items() if k != "id"}, ""):
+        if path in texts and path != "next":
+            continue
+        if re.fullmatch(r"link\[\d+\]\.text", path):   # the only text that a switch takes away
+            rows.append((p["id"], path, "not shown", "site.toml [work].code is false: no link leads to a repo"))
+        else:
+            rows.append((p["id"], path, "not shown", NOT_TEXT[pattern(path)]) if pattern(path) in NOT_TEXT else (p["id"], path, "MISSING", "no part says it"))
+    return rows
+
+
+def folder_rows(folder, pages, moved, site_dir):
+    """The rows of a project's own folder: the kind and the summary are in the head of its page, the rest is on no page of a project."""
+    pid, rows = folder.name, []
+    f = pathlib.Path(site_dir) / "work" / pid / "index.html"
+    head = f.read_text(encoding="utf-8").split("</head>")[0] if pid in pages and f.is_file() else ""
+    case = tomllib.loads((folder / "case.toml").read_text(encoding="utf-8"))
+    for path, value in walk(case, ""):
+        if path in ("kind", "summary") and pid in pages:
+            tag = (f' · {build.esc(value)} · ' in re.search(r"<title>(.*?)</title>", head).group(1) if path == "kind" else
+                   f'<meta name="description" content="{build.esc(build.plain(value))}">' in head) if head else False
+            rows.append((pid, path, "shown" if tag else "MISSING", "the head of its page"))
+        else:
+            rows.append((pid, path, "not shown", KEPT if pid in pages else f"[work.moved]: {moved[pid]} took it in" if pid in moved else NO_PAGE))
+    return rows
+
+
+# ---------------------------------------------------------------- /method/ (row 113)
 
 def page_of(f):
     pg = Page()
     if f.exists():
         pg.feed(f.read_text(encoding="utf-8"))
     return pg
-
-
-def rows_for(folder, site_dir):
-    pid = folder.name
-    brief = page_of(site_dir / "work" / pid / "index.html")
-    pg = page_of(site_dir / "work" / pid / "deep" / "index.html")
-    case = tomllib.loads((folder / "case.toml").read_text(encoding="utf-8"))
-    rows = []
-
-    def add(field, found, where, value=None):
-        why = reason(field) if not found else None
-        rows.append((pid, field, "shown" if found else ("not shown" if why else "MISSING"), why or where))
-
-    for path, value in walk(case, ""):
-        if reason(path) or call_reason(path, case):
-            rows.append((pid, path, "not shown", call_reason(path, case) or reason(path)))
-            continue
-        if path == "started" and case.get("show_started") is False:
-            rows.append((pid, path, "not shown", NOT_SHOWN["started (switched off)"]))
-            continue
-        if path == "why" and build.why_pending(value):   # row A5: the placeholder is not published
-            rows.append((pid, path, "not shown", NOT_SHOWN["why (pending)"]))
-            continue
-        found, where = check_field(path, value, case, pg, brief)
-        add(path, found, where)
-
-    md_file = folder / "case.md"
-    md = build.clean(md_file.read_text(encoding="utf-8")) if md_file.exists() else ""
-    # row T2b: its text is How it was built's, its shots What I got's
-    shot_md, text_md = build.split_shots(md)
-    lost = [t for t in texts_of(build.render(text_md, diagram=lambda name: "")) if t not in pg.of("how-it-was-built")]
-    add("case.md (text)", not lost, "how-it-was-built" + (f" (lost: {lost[0][:40]!r})" if lost else ""))
-    if shot_md:
-        lost = [t for t in texts_of(build.render(shot_md)) if t not in pg.of("what-i-got")]
-        add("case.md (shots)", not lost, "what-i-got" + (f" (lost: {lost[0][:40]!r})" if lost else ""))
-
-    for f in sorted((folder / "diagrams").glob("*.json")) if (folder / "diagrams").is_dir() else []:
-        data = json.loads(f.read_text(encoding="utf-8"))
-        fid = f"fig-{f.stem}"
-        # row R8: a folded figure's summary holds its caption's first sentence, its figcaption the rest
-        caption = build.sentences(data.get("caption", "")) or [data.get("caption", "")]
-        ok = fid in pg.ids and all(norm(c) in pg.of(fid) for c in caption)
-        where = fid
-        if case.get("lead_figure") == f.stem and f.stem != "loop":   # row P3: drawn on the brief too, with its caption
-            ok = ok and all(norm(c) in brief.of("lead") for c in caption)
-            where = f"{fid}, and on the brief"
-        add(f"diagrams/{f.name}", ok, where)
-        if data.get("kind") == "loop":   # row T2e: names drawn, jobs in the file
-            rows.append((pid, f"diagrams/{f.name} roles[].job", "not shown", NOT_SHOWN["loop jobs"]))
-
-    for f in sorted((folder / "shots").iterdir()) if (folder / "shots").is_dir() else []:
-        add(f"shots/{f.name}", f"../shots/{f.name}" in pg.srcs, "deep img")
-
-    facts_file = folder / "facts.json"
-    if facts_file.exists():
-        facts = json.loads(facts_file.read_text(encoding="utf-8"))
-        record = pg.of("how-it-was-built")   # row T2b: the repo's record closes How it was built
-        for k, v in facts.items():
-            field = f"facts.{k}"
-            if reason(field):
-                rows.append((pid, field, "not shown", reason(field)))
-                continue
-            shown = {"first_commit": str(v)[:10], "last_commit": str(v)[:10]}.get(k, str(v))
-            add(field, norm(shown) in record, "deep how-it-was-built")
-
-    if (folder / "notes.md").exists():
-        rows.append((pid, "notes.md", "not shown", NOT_SHOWN["notes.md"]))
-    return rows
 
 
 METHOD_OUT = "row 113: no entry of site.toml [method] names it, so it is on no page (the story says it once)"
@@ -427,7 +379,7 @@ def method_named(site):
 
 def method_rows(folder, site_dir, site):
     """The fields of the case whose texts are /method/ (row 113): what an entry of site.toml [method] names is on
-    /method/, word for word, or MISSING; what no entry names is `not shown`. The case has no page of its own."""
+    /method/, word for word, or MISSING; what no entry names is `not shown`."""
     pid = folder.name
     pg = page_of(site_dir / "method" / "index.html")
     opens = site.get("process", {}).get("opening")   # row HUB: the entry that opens /process/
@@ -446,7 +398,8 @@ def method_rows(folder, site_dir, site):
     for path, value in walk(case, ""):
         entry = said(path)
         if re.fullmatch(r"links\.\w+", path):
-            rows.append((pid, path, "shown" if value in pg.hrefs else "MISSING", "method/ href"))
+            off = value.startswith("https://github.com/") and not site.get("work", {}).get("code", True)   # row PF-37
+            rows.append((pid, path, "shown" if value in pg.hrefs else "not shown" if off else "MISSING", "site.toml [work].code is off" if off else "method/ href"))
         elif entry and isinstance(value, bool):
             rows.append((pid, path, "not shown", "a switch, not content"))
         elif entry:
@@ -457,9 +410,8 @@ def method_rows(folder, site_dir, site):
             found = f"fig-{value}" in pg.ids if path.endswith(".figure") else all(plain(str(v)) in pg.all() for v in texts)
             rows.append((pid, path, "shown" if found else "MISSING", f"method/ ({entry})"))
         else:
-            why = reason(path) if reason(path) and pattern(path) not in ("summary",) else None
-            rows.append((pid, path, "not shown", why or (METHOD_INPUT if isinstance(value, bool) or hasattr(value, "isoformat")
-                                                         or path in ("id", "kind", "status") else METHOD_OUT)))
+            rows.append((pid, path, "not shown", METHOD_INPUT if isinstance(value, bool) or hasattr(value, "isoformat")
+                         or path in ("id", "kind", "status") else METHOD_OUT))
     proj = {"id": pid, "dir": folder, "case": case, "md": build.clean((folder / "case.md").read_text(encoding="utf-8"))
             if (folder / "case.md").exists() else ""}
     for n, text in enumerate(build.md_paragraphs(proj), 1):
@@ -481,7 +433,7 @@ def method_rows(folder, site_dir, site):
             rows.append((pid, f"diagrams/{f.name} roles[].job", "not shown", NOT_SHOWN["loop jobs"]))
     if (folder / "facts.json").exists():
         for k in json.loads((folder / "facts.json").read_text(encoding="utf-8")):
-            rows.append((pid, f"facts.{k}", "not shown", reason(f"facts.{k}") or METHOD_INPUT))
+            rows.append((pid, f"facts.{k}", "not shown", METHOD_INPUT))
     if (folder / "notes.md").exists():
         rows.append((pid, "notes.md", "not shown", NOT_SHOWN["notes.md"]))
     return rows
@@ -491,13 +443,17 @@ def coverage(root=ROOT, site_dir=None):
     root = pathlib.Path(root)
     site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
     site = tomllib.loads((root / "site.toml").read_text(encoding="utf-8"))
-    rows = []
+    pages, rows = project.load(root / "content"), []
+    for p in pages.values():
+        rows += page_rows(p, pages, site, site_dir)
     for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
-        rows += method_rows(folder, site_dir, site) if folder.name == build.method_id(site) else rows_for(folder, site_dir)
+        rows += folder_rows(folder, pages, build.moved_projects(site), site_dir)
+        if folder.name == build.method_id(site):
+            rows += method_rows(folder, site_dir, site)
     return rows
 
 
-# ---------------------------------------------------------------- the brief reads alone (row R3)
+# ---------------------------------------------------------------- a page reads alone (rows R3 and PF-37)
 
 # Words that send the reader elsewhere on a page ("see below"), and codes a stranger cannot read: a backlog row (R3,
 # G0, PF1), a section sign. Common terms that look like codes are allowed (A3 paper, MP3). Every pattern ignores case,
@@ -505,7 +461,7 @@ def coverage(root=ROOT, site_dir=None):
 POINTERS = re.compile(r"\b(?:see (?:below|above)|below|above|as (?:noted|shown) (?:earlier|later))\b|§", re.I)
 CODES = re.compile(r"\b(?:(?-i:(?!v\d))[A-Z]{1,2}\d{1,2}|session \d+)\b", re.I)   # a version (v2, v73) reads
 PLAIN_TERMS = {"A3", "A4", "A5", "MP3", "MP4", "H264"}
-# House words: true in the data, but a reader meets them without the deep page's account of the method: the
+# House words: true in the data, but a reader meets them without an account of the method: the
 # backlog's rows and bundles, its Done-when lines and phases, a session's number, the design model's name, a smoke test.
 # Row R4 fix (the fresh review's list): a backlog, the packets a run chat stages, the vault, a branch and a pull
 # request, a Notes line and a should-fix grade.
@@ -522,19 +478,6 @@ KINDS = (("pointer", POINTERS), ("code", CODES), ("file name", FILES), ("backlog
 
 def plain_term(word):
     return word.upper() in PLAIN_TERMS
-
-
-def brief_fields(case):
-    """(field, text) for every data field the brief shows (CONTRACT, The pages it makes: the brief): kind, `why`, the
-    stats, the three key calls (title and text), the result and `learned`."""
-    why = "" if build.why_pending(case.get("why")) else case.get("why", "")   # row A5
-    out = [("kind", case.get("kind", "")), ("why", why)]
-    out += [(f"stats[{i}].{k}", s.get(k, "")) for i, s in enumerate(case.get("stats", [])) for k in ("value", "label")]
-    out += [(f"notes[{i}]", t) for i, t in enumerate(case.get("notes", []))]
-    for i, d in build.calls(case):
-        if d.get("key"):
-            out += [(f"decisions[{i}].title", d.get("title", "")), (f"decisions[{i}].text", d.get("text", ""))]
-    return out + [(f"outcome.{k}", case.get("outcome", {}).get(k, "")) for k in ("result", "learned")]
 
 
 def hits(text):
@@ -564,172 +507,33 @@ def line_of(raw, value, words, start):
     return raw.count("\n", 0, m.start()) + 1 if m else 0
 
 
-def brief_report(root=ROOT, site_dir=None):
-    """Every place the brief's data may not read alone: a pointer elsewhere, a code, a backlog word, a file name, a
-    hash. Each a dict: id, file, line, field, kind, words, and on_brief (whether the built brief at site_dir shows
-    those words; None when there is no built brief). The words are the folder's; this lists them for the folder to
-    fix, it changes nothing and fails nothing. The fields are the brief's data fields (brief_fields), the labels of
-    the shots the brief shows (the first three image lines of case.md) and its lead figure, when it names one (row P3: its caption
-    and every label of its data)."""
-    root = pathlib.Path(root)
+def page_report(root=ROOT):
+    """Every place where a text of a page may not read alone: a pointer elsewhere, a code, a backlog word, a file name, a hash. Each a dict: id,
+    file, line, field, kind, words. The words are Pedro's or approved by him; this lists them, it changes nothing and fails nothing."""
     out = []
-    for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
-        raw = (folder / "case.toml").read_text(encoding="utf-8")
-        case = tomllib.loads(raw)
-        brief_text = None
-        if site_dir is not None and (pathlib.Path(site_dir) / "work" / folder.name / "index.html").exists():
-            brief_text = page_of(pathlib.Path(site_dir) / "work" / folder.name / "index.html").of("brief")
-        found = []
-        for field, text in brief_fields(case):
-            for kind, words, start in hits(str(text)):
-                found.append((f"content/{folder.name}/case.toml", line_of(raw, text, words, start), field, kind, words))
-        md_file = folder / "case.md"
-        if md_file.exists():
-            n_shot = 0
-            for n, line in enumerate(md_file.read_text(encoding="utf-8").split("\n"), 1):
-                m = build.IMAGE.match(line.strip())
-                if not (m and m.group(2).startswith("shots/")):
-                    continue
-                n_shot += 1
-                label = (m.group(3) or "").partition("|")[0] if "|" in (m.group(3) or "") else ""
-                for kind, words, _ in hits(label):
-                    found.append((f"content/{folder.name}/case.md", n, f"shot {n_shot} label", kind, words))
-                if n_shot == build.BRIEF_SHOTS:
-                    break
-        # the lead figure (row P3): its caption and every label of its data
-        name = build.lead_figure({"case": case, "dir": folder})
-        if name:
-            dfile = folder / "diagrams" / f"{name}.json"
-            draw = dfile.read_text(encoding="utf-8")
-            data = json.loads(draw)
-            texts = [("caption", data.get("caption", ""))]
-
-            def leaves(v, path):
-                if isinstance(v, dict):
-                    for k, x in v.items():
-                        if k not in ("kind", "caption", "source", "id"):
-                            yield from leaves(x, f"{path}.{k}" if path else k)
-                elif isinstance(v, list):
-                    for i, x in enumerate(v):
-                        yield from leaves(x, f"{path}[{i}]")
-                elif isinstance(v, str):
-                    yield path, v
-            texts += list(leaves(data, ""))
-            for field, text in texts:
-                for kind, words, start in hits(text):
-                    found.append((f"content/{folder.name}/diagrams/{name}.json", line_of(draw, text, words, start),
-                                  f"diagram {name}: {field}", kind, words))
-        for file, line, field, kind, words in sorted(found, key=lambda h: (h[0], h[1])):
-            out.append({"id": folder.name, "file": file, "line": line, "field": field, "kind": kind, "words": words,
-                        "on_brief": None if brief_text is None else
-                        bool(re.search(r"(?<!\w)" + re.escape(norm(words)) + r"(?!\w)", brief_text))})
+    for f in sorted((pathlib.Path(root) / "content" / project.FOLDER).glob("*.toml")):
+        raw = f.read_text(encoding="utf-8")
+        for field, text in check.all_strings(tomllib.loads(raw)):
+            if pattern(field.replace("].", "]\0")).split("\0")[0] in ("colours[]",) or pattern(field) in NOT_TEXT or pattern(field).removesuffix("[]") in NOT_TEXT:
+                continue
+            out += [{"id": f.stem, "file": f"content/{project.FOLDER}/{f.name}", "line": line_of(raw, text, words, start), "field": field, "kind": kind,
+                     "words": words} for kind, words, start in hits(text)]
     return out
 
 
-def brief_reading(root=ROOT):
-    """(id, field, what, the words) for every entry of brief_report."""
-    return [(r["id"], r["field"], r["kind"], r["words"]) for r in brief_report(root)]
+# ---------------------------------------------------------------- the words of a page (rows R7 and PF-37)
 
-
-# ---------------------------------------------------------------- the brief's words (row R7)
-
-SHEET_MAX_WORDS = 300       # docs/TONE.md, its length table: the words a brief's sheet reads from the folder; 200 until
-#                             row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: the key calls show their texts,
-#                             the cap "about 300"; the pilot measures 296)
-SHEET_APPROVED = {"hikite": 302}   # row PF-34: Pedro approved the texts of this case word for word, and they measure 302; none is cut
-SHEET_LEAD_WORDS = 130      # row P3: the allowance for a lead figure on a brief (its labels and caption)
-
-
-def sheet_max_words(case):
-    """The brief's word ceiling for a folder; a brief that shows its lead figure carries the drawing's labels and caption
-    on top of its prose (row P3)."""
-    lead = case.get("lead_figure")
-    return SHEET_APPROVED.get(case.get("id"), SHEET_MAX_WORDS) + (SHEET_LEAD_WORDS if isinstance(lead, str) and lead != "loop" else 0)
-
-
+PAGE_WORDS = 900   # the longest page, pipeline, says 884 words with those of its drawings (31 December 2026), and Pedro said yes to each of them. A page
+#                    that is longer than the longest he said yes to is a decision, made here
 WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
-COMPUTED_TEXT = re.compile(r"^[\d\W_]+$")   # counts, code numbers and the punctuation between them
 
 
-class Sheet(HTMLParser):
-    """The text nodes a reader sees inside the brief's sheet (the element with id="brief"): <script>, <style> and an
-    SVG's <title> and <desc> (what a screen reader is told of a drawing, not drawn) left out."""
-    HIDDEN = {"script", "style", "title", "desc"}
-
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        # nodes: (text, drawn in an svg, a number the page computes: set in a span.n, as the shots' and parts' counts)
-        self.depth, self.hidden, self.svg, self.nodes, self.computed = 0, 0, 0, [], []
-
-    def handle_starttag(self, tag, attrs):
-        if tag in Page.VOID:
-            return
-        if self.depth or dict(attrs).get("id") == "brief":
-            self.depth += 1
-            self.hidden += tag in self.HIDDEN
-            self.svg += tag == "svg"
-            self.computed.append("n" in (dict(attrs).get("class") or "").split())
-
-    def handle_endtag(self, tag):
-        if self.depth and tag not in Page.VOID:
-            self.hidden -= tag in self.HIDDEN
-            self.svg -= tag == "svg"
-            self.depth -= 1
-            if self.computed:
-                self.computed.pop()
-
-    def handle_data(self, data):
-        if self.depth and not self.hidden and data.strip():
-            self.nodes.append((data, bool(self.svg), any(self.computed)))
-
-
-def ui_words():
-    """The words a page shows that are not read from a folder: build.UI and viz.UI_WORDS, case ignored."""
-    viz = build.hook("viz")
-    return {norm(w) for w in build.UI} | {norm(w) for w in getattr(viz, "UI_WORDS", ())}
-
-
-def sheet_words(page_html, ui=None):
-    """(count, words) of the words read from the folder on a brief: every word of each text node of its sheet, but a
-    node that is only fixed words of the page (ui_words) with numbers and separators round them ("Shots", "6 held",
-    "09 parts · 6,256 words") counts nothing. A drawn label counts (the chain's names, its "Me" too: in a drawing only
-    viz.UI_WORDS and the numbers are fixed); a drawing's title and desc do not. A number alone counts, as a stat's
-    value (R7 fix: it is read from the folder), unless the page computes it (in a span.n: the shots' count, the deep
-    dive's parts and words)."""
-    ui = ui_words() if ui is None else ui
-    drawn_ui = {norm(w) for w in getattr(build.hook("viz"), "UI_WORDS", ())}
-    p = Sheet()
-    p.feed(page_html)
-    words = []
-    for node, in_svg, computed in p.nodes:
-        t = norm(node)
-        if in_svg:
-            if not (COMPUTED_TEXT.match(t) or t in drawn_ui):
-                words += WORD.findall(html.unescape(node))
-            continue
-        rest = " ".join(re.sub(r"[\d\W_]+", " ", t).split())
-        if not rest:
-            if not computed:
-                words += WORD.findall(html.unescape(node))
-            continue
-        if rest in ui or all(norm(part) in ui for part in re.split(r"\s*[·:]\s*|\s+(?=\d)", t)
-                                         if re.sub(r"[\d\W_]+", "", part)):
-            continue
-        words += WORD.findall(html.unescape(node))
-    return len(words), words
-
-
-def brief_words(root=ROOT, site_dir=None):
-    """{id: words read from the folder on its built brief} for every folder with a case.toml and a built brief."""
+def page_words(root=ROOT, site_dir=None):
+    """{id: how many words its page says}, the words of the drawings and of the closed details too."""
     root = pathlib.Path(root)
     site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
-    ui = ui_words()
-    out = {}
-    for folder in sorted(d for d in (root / "content").iterdir() if (d / "case.toml").exists()):
-        f = site_dir / "work" / folder.name / "index.html"
-        if f.exists() and 'http-equiv="refresh"' not in f.read_text(encoding="utf-8"):   # row 113: a moved address is no brief
-            out[folder.name] = sheet_words(f.read_text(encoding="utf-8"), ui)[0]
-    return out
+    return {i: sum(len(WORD.findall(t)) for _, texts in said((site_dir / "work" / i / "index.html").read_text(encoding="utf-8")) for t in texts)
+            for i in project.load(root / "content")}
 
 
 # ---------------------------------------------------------------- site.toml and cv.toml (row M1)
@@ -751,16 +555,13 @@ SITE_NOT_SHOWN = {
     "site.toml home.method": "a switch: whether the home has the Method tiles",
     "site.toml work.large[].id": "an input: a large project of the home and of /work/ (row PF-36)",
     "site.toml work.tile[].id": "an input: the project that a square of /work/ leads to (row PF-36)",
-    "site.toml work.tile[].colour": "an input: the ground of a square of /work/ (row PF-36)",
+    "site.toml work.code": "a switch: whether the pages of the projects lead to the repos (row PF-37)",
     "site.toml references[].place": "an input: the place of a reference on /about/ (row PF-36)",
-    "site.toml inside.case": "an input: the case whose name each link into hikiteOS shows (row PF-34)",
-    "site.toml inside.chapters": "an input: the cases that lead to that case (row PF-34)",
     "site.toml home.pictures": "an input: which shot each large tile shows",
     "site.toml home.numbers[].count": "an input: what a number of the home counts, the case studies (row PF-WORK)",
     "site.toml home.numbers[].from": "an input: the case's number the home shows",
     "site.toml switchboard.on": "a switch: /systems/ is the switchboard (row PF5)",
     "site.toml switchboard.library": "how the library is managed, on /systems/ when the switchboard is on (row PF5)",
-    "site.toml library.apps": "an input: the cases that say Built with armory on their deep page (row PF-ARMORY)",
     "site.toml library.public": "a switch: whether the site leads to the documentation of the library (row PF-10)",
     "site.toml method.case": "an input: the case whose texts are /method/ (row 113)",
     "site.toml method.moved": "an input: the addresses of before that lead to /method/",
@@ -819,10 +620,9 @@ def site_rows(root=ROOT, site_dir=None):
         if (story and re.match(r"home\.numbers\b|suite\.", path)) or not story and path.removeprefix("home.") in build.STORY:
             rows.append(("site.toml", path, "not shown", other))
             continue
-        if path.startswith("inside.homes."):   # row PF-34: beside the app's own address, on its page
-            f, pg = site_dir / "work" / path.removeprefix("inside.homes.") / "index.html", Page()
-            pg.feed(f.read_text(encoding="utf-8") if f.is_file() else "")
-            add("site.toml", path, value in pg.hrefs, "work/<id>/ href")
+        if path.startswith("work.moved."):   # row PF-37: an address of before
+            f = site_dir / "work" / path.removeprefix("work.moved.") / "index.html"
+            add("site.toml", path, f.is_file() and f'url=../../work/{value}/"' in f.read_text(encoding="utf-8"), "leads to its page")
             continue
         if path.startswith("library.") and field not in SITE_NOT_SHOWN:   # row PF-10
             if not build.hook("library").conf(site)["public"]:
@@ -840,6 +640,9 @@ def site_rows(root=ROOT, site_dir=None):
                 add("site.toml", path, tag in f.read_text(encoding="utf-8").split("</head>")[0], f"{at or 'home'} head")
             else:
                 rows.append(("site.toml", path, "not shown", "the site has no such page"))
+            continue
+        if path.startswith("process.") and not (site_dir / "process").is_dir():
+            rows.append(("site.toml", path, "not shown", "the site has no /process/, whose opening is a text of [method] (row HUB)"))
             continue
         if path.startswith("systems."):   # row G3: names of colours, read by tools/systems.py for /systems/<id>/
             rows.append(("site.toml", path, "not shown", "an input: which colour paints that system's page"))
@@ -874,7 +677,7 @@ def site_rows(root=ROOT, site_dir=None):
             add("site.toml", path, text_on("", value), "home")
         elif path.startswith("work."):   # row PF-36: a large project stands on the home too
             on = ("", "work/") if story and path.startswith("work.large") else ("work/",)
-            add("site.toml", path, value in pages["work/"].hrefs if path.endswith(".live") else all(text_on(q, value) for q in on), " and ".join(q or "home" for q in on))
+            add("site.toml", path, all(text_on(q, value) for q in on), " and ".join(q or "home" for q in on))
         elif path == "about.contact":
             if not str(value).strip():
                 rows.append(("site.toml", path, "not shown", "empty: no address to publish (H3)"))
@@ -929,33 +732,26 @@ def main(argv):
     w = max(len(r[1]) for r in rows)
     for pid, field, status, note in rows:
         print(f"{pid:10} {field:{w}}  {status:9}  {note}")
-    missing = [r for r in rows if r[2] == "MISSING"]
+    wrong = [r for r in rows if r[2] in ("MISSING", "NO FIELD")]
     shown = sum(r[2] == "shown" for r in rows)
     bad = defects(ROOT)
     if bad:
         print("\ndata defects (the folder's to fix):")
         for pid, f, field, what in bad:
             print(f"{pid:10} {f} {field}: {what}")
-    reading = brief_report(ROOT, site_dir)
+    reading = page_report(ROOT)
     if reading:
-        print("\nbrief text that may not read alone (the folder's to fix; the brief shows the data as written; "
-              "reported, never a failure):")
+        print("\ntext that may not read alone (reported, never a failure):")
         for r in reading:
-            where = {True: "on the brief", False: "not on the brief", None: "no built brief"}[r["on_brief"]]
-            print(f"{r['file']}:{r['line']}  {r['field']}: {r['kind']} {r['words']!r} ({where})")
-        print(f"{len(reading)} place{'' if len(reading) == 1 else 's'}, "
-              f"{sum(r['on_brief'] is True for r in reading)} on the brief")
-    counts = brief_words(ROOT, site_dir)
-    most = {pid: sheet_max_words(tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")))
-            for pid in counts}
-    over = {pid: n for pid, n in counts.items() if n > most[pid]}
-    print("\nwords read from the folder on each brief (at most %d, %d more with a lead figure): %s" % (
-        SHEET_MAX_WORDS, SHEET_LEAD_WORDS, ", ".join(f"{pid} {n}" for pid, n in counts.items())))
+            print(f"{r['file']}:{r['line']}  {r['field']}: {r['kind']} {r['words']!r}")
+    counts = page_words(ROOT, site_dir)
+    over = {pid: n for pid, n in counts.items() if n > PAGE_WORDS}
+    print(f"\nwords of each page (at most {PAGE_WORDS}): " + ", ".join(f"{pid} {n}" for pid, n in counts.items()))
     for pid, n in over.items():
-        print(f"OVER: {pid}'s brief holds {n} words read from its folder, over {most[pid]}")
-    print(f"\n{len(rows)} fields: {shown} shown, {len(rows) - shown - len(missing)} not shown with a reason, "
-          f"{len(missing)} missing; {len(bad)} data defect{'' if len(bad) == 1 else 's'}")
-    return 1 if missing or over else 0
+        print(f"OVER: the page of {pid} has {n} words, over {PAGE_WORDS}")
+    print(f"\n{len(rows)} fields: {shown} shown, {len(rows) - shown - len(wrong)} not shown with a reason, "
+          f"{len(wrong)} missing or without a field; {len(bad)} data defect{'' if len(bad) == 1 else 's'}")
+    return 1 if wrong or over else 0
 
 
 if __name__ == "__main__":

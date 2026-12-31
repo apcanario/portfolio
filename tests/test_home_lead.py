@@ -24,6 +24,7 @@ import build  # noqa: E402
 import check  # noqa: E402
 import contrast  # noqa: E402
 import coverage  # noqa: E402
+import project  # noqa: E402
 import story_bank  # noqa: E402
 import viz  # noqa: E402
 from _browser import CHROME  # noqa: E402
@@ -224,7 +225,7 @@ class Story(unittest.TestCase):
 
     def setUp(self):
         self.site = build.load_toml(ROOT / "site.toml")
-        self.projects = build.load_projects(ROOT / "content", self.site)
+        self.projects, self.pages = build.load_projects(ROOT / "content", self.site), project.load(ROOT / "content")
         patch = mock.patch.object(build, "PROCESS", build.process_of(self.site, True, build.stack_record(ROOT / "content")))
         patch.start()
         self.addCleanup(patch.stop)
@@ -233,7 +234,7 @@ class Story(unittest.TestCase):
         return build.home({**self.site, "home": {**self.site["home"], **keys}}, self.projects, None)
 
     def work(self, **conf):
-        return build.work_page({**self.site, "work": {**self.site["work"], **conf}}, self.projects)
+        return build.work_page({**self.site, "work": {**self.site["work"], **conf}}, self.projects, self.pages)
 
     def test_the_home_of_the_repo(self):
         page, h = self.home(), self.site["home"]
@@ -271,66 +272,62 @@ class Story(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, key):
                 self.home(**{key: ""})
 
-    def test_a_project_that_is_left_out_does_not_stop_the_site(self):
-        """tools/gate.py takes a folder that fails its check out of the site; the others still publish."""
-        everyone = self.projects
+    def test_a_folder_that_is_left_out_takes_no_page_away(self):
+        """tools/gate.py takes a folder that fails its check out of the site. The page of the project stands without it (row PF-37): the
+        home and /work/ are as they were, and its head says its line."""
+        bare = lambda page: re.sub(r'<span class="old" id="[^"]*"></span>', "", page)   # the address of a tile of before
+        home, work = bare(self.home()), self.work()
         for gone in ("armory", "academy", "brain"):
-            self.projects = [p for p in everyone if p["id"] != gone]
-            with contextlib.redirect_stderr(io.StringIO()) as said:
-                pages = self.home(), self.work()
-            self.assertIn(f"{gone} is not on the site", said.getvalue())
-            for page in pages:
-                self.assertNotIn(f'work/{gone}/', page)
-                self.assertIn("work/hikite/", page)
+            self.projects = [p for p in build.load_projects(ROOT / "content", self.site) if p["id"] != gone]
+            self.assertEqual((bare(self.home()), self.work()), (home, work), gone)
+            page = build.project_page(self.site, self.pages[gone], self.pages, None)
+            self.assertIn(f'<meta name="description" content="{build.esc(self.pages[gone]["line"])}">', page)
 
     def test_work_has_every_project_once_in_the_order_of_the_table(self):
         page, conf = self.work(), self.site["work"]
-        want = [*(f'p-{x["id"]}' for x in conf["large"]), *(f'p-{x["id"]}' if "id" in x else f'live-{x["name"]}' for x in conf["tile"])]
-        self.assertEqual(re.findall(r'<article id="([\w-]+)">', page), want)
-        self.assertEqual({p["id"] for p in self.projects} - {i.removeprefix("p-") for i in want}, set())
+        want = [x["id"] for x in (*conf["large"], *conf["tile"])]
+        self.assertEqual(re.findall(r'<article id="p-([\w-]+)">', page), want)
+        self.assertEqual(set(want), set(self.pages))
         for x in (*conf["large"], *conf["tile"]):
             self.assertIn(build.inline(x["line"]), page)
         self.assertNotRegex(page, r'href="(?:work|method)/')
 
-    def test_a_square_leads_to_the_case_or_to_the_live_app(self):
-        """An app with no case leads to the app itself. A case that has a live app links it on its own page."""
-        page, by_id = self.work(), {p["id"]: p for p in self.projects}
+    def test_a_square_leads_to_its_page(self):
+        page = self.work()
         for x in self.site["work"]["tile"]:
-            tile = re.search(rf'<article id="{"p" if "id" in x else "live"}-{x.get("id") or x["name"]}">.*?</article>', page, re.S).group(0)
-            self.assertEqual(re.findall(r'href="([^"]+)"', tile), [f'../{by_id[x["id"]]["href"]}' if "id" in x else x["live"]])
-        for p in self.projects:
-            live = p["case"].get("links", {}).get("live")
-            if live:
-                self.assertIn(f'<li class="live"><a href="{live}">', build.case_links(p, "../../"), p["id"])
+            tile = re.search(rf'<article id="p-{x["id"]}">.*?</article>', page, re.S).group(0)
+            self.assertEqual(re.findall(r'<a[^>]* href="([^"]+)"', tile), [f'{x["id"]}/'])
+            self.assertIn(f'<h2 class="sr">{build.esc(self.pages[x["id"]]["name"])}</h2>', tile)
 
     def test_each_app_names_both_homes(self):
-        """Row PF-34: the app's own address and its address in hikiteOS, on both pages of its case; the suite leads to the case."""
-        conf, by_id = self.site["inside"], {p["id"]: p for p in self.projects}
-        name = build.name_of(by_id[conf["case"]])
-        with mock.patch.object(build, "INSIDE", build.inside_of(self.site, self.projects)):
-            for pid, second in conf["homes"].items():
-                first = by_id[pid]["case"]["links"]["live"]
-                self.assertTrue(build.case_links(by_id[pid], "../../").startswith(f'<li class="live"><a href="{first}">Live</a></li><li><a href="{second}">{name}</a></li>'), pid)
-            for root in ("../../", "../../../"):
-                self.assertIn(f'<li><a href="{root}work/{conf["case"]}/">{name}</a></li>', build.case_links(by_id["suite"], root))
-            self.assertNotIn(name, build.case_links(by_id["ram"], "../../"))
-        gone = [p for p in self.projects if p["id"] != conf["case"]]
-        self.assertIsNone(build.inside_of(self.site, gone))   # its folder is left out: no page leads to it
-        for bad in ({"case": "hikite", "apps": []}, {"case": "hikite", "homes": {"esc": "http://x"}}, {"homes": {}}):
-            with self.assertRaises(SystemExit):
-                build.inside_of({"inside": bad}, self.projects)
+        """Rows PF-34 and PF-37: an app with two looks has two addresses, its own first and then the one in hikiteOS; and the page that says which
+        apps are in hikiteOS leads to it."""
+        two = [p for p in self.pages.values() if "two" in p]
+        self.assertTrue(two)
+        for p in two:
+            to = [url for _, url in project.links_of(p, False)]
+            self.assertEqual([url.startswith("https://hikite.org/") for url in to], [False, True], p["id"])
+        for x in self.pages["hikite"]["strategy"]["part"]:
+            self.assertIn("../hikite/", [url for _, url in project.links_of(self.pages[x["page"]], False)])
 
-    def test_a_project_no_table_names_comes_last(self):
-        tiles = [x for x in self.site["work"]["tile"] if x.get("id") != "rlx"]
+    def test_a_page_no_table_names_comes_last(self):
+        tiles = [x for x in self.site["work"]["tile"] if x["id"] != "rlx"]
         page = self.work(tile=tiles)
         self.assertEqual(re.findall(r'<article id="([\w-]+)">', page)[-1], "p-rlx")
-        p = next(p for p in self.projects if p["id"] == "rlx")
-        self.assertIn(build.inline(build.sentences(p["case"]["line"])[0]), page)
+        self.assertIn(build.inline(self.pages["rlx"]["line"]), page)
+
+    def test_a_page_that_is_left_out_leaves_its_tile_out(self):
+        """tools/gate.py may take one page away; test_project.py holds that the table of today names no other."""
+        a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            page = self.work(tile=[a, {**a, "id": "nope"}], large=[b, {**b, "id": "gone"}])
+        self.assertEqual([page.count("nope") + page.count("gone"), said.getvalue().count("has no page")], [0, 2])
 
     def test_a_wrong_table_stops_the_build(self):
         a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]
-        for bad in ({"tile": []}, {"lede": ""}, {"group": []}, {"tile": [a, a]}, {"tile": [{**a, "colour": "red"}]}, {"tile": [{**a, "note": "x"}]},
-                    {"tile": [{**a, "id": b["id"]}]}, {"large": [{"id": b["id"]}]}, {"large": [{**b, "id": "rlx"}]}):
+        for bad in ({"tile": []}, {"lede": ""}, {"group": []}, {"tile": [a, a]}, {"tile": [{**a, "colour": "#ffffff"}]}, {"tile": [{**a, "line": " "}]},
+                    {"tile": [{**a, "id": b["id"]}]}, {"large": [{"id": b["id"]}]}, {"large": [{**b, "id": "rlx"}]}, {"moved": ["suite"]}):
             with self.assertRaises(SystemExit):
                 self.work(**bad)
 

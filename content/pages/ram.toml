@@ -1,0 +1,130 @@
+name = "ram"
+line = "A day planner for what I say yes to and what I say no to. The no's are captured for the days when they become a yes."
+colours = ["#b5d63d", "#ff8f82", "#62acee"]
+ink = "dark"
+go = "Open ram"
+big = "Every day you choose how you fill them, but they run out."
+next = "rlx"
+
+[why]
+title = "Why"
+text = "My system of managing my days was failing, and I was trying to tackle everything at once. Then I saw a video of somebody looking at life like the RAM slots in a computer, and every day you choose how you fill them, but they run out. For me right now, I think 4 is the number I'm working with."
+
+[strategy]
+text = "Planners help you fit more in. My problem was the opposite, so this one is built to help me say no."
+
+[[strategy.part]]
+glyph = "four"
+word = "slots"
+title = "Make the limit the product."
+text = "Four slots a day, three items each. When they're full, they're full."
+
+[[strategy.part]]
+glyph = "mic"
+word = "park"
+title = "Give a no somewhere to go."
+text = "I say it into the mic and it's parked out of sight. Saying no is easier when it's recorded."
+
+[[strategy.part]]
+glyph = "today"
+word = "today"
+title = "Show one day."
+text = "There's no week and no count of what's waiting. I focus on today, and I plan in the evening."
+
+[screens]
+title = "Up to four slots a day."
+text = "It made me more intentional about how I plan my days, and more focused on what I chose for each one. It's easier to say no: if something isn't set for today it goes to the backlog, and at night I move it to the day I pick. Prioritizing got a lot more guilt-free. I'll get to it when I can, and when I do, it has my undivided attention."
+
+[[screens.item]]
+shot = "ram-today-case"
+says = "Today."
+
+[[screens.item]]
+shot = "ram-capture-case"
+says = "Say it, for later."
+
+[[screens.item]]
+shot = "ram-parked-case"
+says = "Parked, out of sight."
+
+[[screens.item]]
+shot = "ram-plan-case"
+says = "Plan tomorrow."
+
+[works]
+text = "You focus on today. You dictate something for later. When you're planning, then you go looking for it."
+hot = 3
+plates = [
+  ["Voice", "say it, or type it"],
+  ["Parked", "out of sight"],
+  ["Plan", "the evening before"],
+  ["Today", "up to four slots"],
+]
+
+[built]
+text = "Everything I plan stays on the phone. Only a voice note goes out, to be turned into a task."
+hot = 5
+plates = [
+  ["Phone", "the data lives here"],
+  ["IndexedDB", "days, tasks, categories"],
+  ["Voice", "Android's own speech"],
+  ["Claude Haiku", "files a voice note"],
+  ["armory", "the controls"],
+  ["Screens", "Today, Plan, Parked"],
+]
+
+[[built.detail]]
+name = "Language"
+text = "Plain HTML, CSS and JavaScript modules. There is no framework."
+
+[[built.detail]]
+name = "Data"
+text = "IndexedDB on the phone, with an export when I want a copy."
+
+[[built.detail]]
+name = "Voice"
+text = "Android's speech service writes down what I say. Claude Haiku turns the text into a task and says why when it can't."
+
+[[built.detail]]
+name = "Limits"
+text = "The AI only files notes. It never plans my day and never talks back."
+
+[[built.detail]]
+name = "Android"
+text = "Capacitor puts the same files into an Android app."
+
+[[built.detail]]
+name = "Preview"
+text = "The same files are a preview on the web."
+
+[[shaped]]
+title = "A no gets somewhere to go."
+text = "Anything outside today's slots is said into the mic and parked under its slot. Saying no is easier when the no is recorded. The real feature is where the declined thing goes."
+shots = ["ram-parked-case"]
+
+[[shaped]]
+title = "Only one day on screen."
+text = "Plan opens on tomorrow and steps forward one day at a time. History steps back the same way. There's no week, no calendar and no count of days planned ahead."
+shots = ["ram-plan-case"]
+
+[[shaped]]
+title = "Outside Claude, on purpose."
+text = "Capture is not a chat with Claude, because Claude pulls me into building things, and not everything needs to be AI. The dictation uses a very cheap AI model, but another person could just write the item. Ideally it works offline and is free."
+shots = ["ram-capture-case"]
+
+[here]
+text = [
+  "AI proposed a week strip and a count of parked tasks. I removed both, because they reminded me of everything else I still had to do. What stayed is the part that lets me put things down.",
+  "I took an idea from a video, and with AI I built the app that I needed, not the apps that were available to me.",
+]
+
+[ethos]
+text = "What we're working towards is a day that I choose and not a list that chooses me. I'll get to the rest when I can, and when I do, it has my undivided attention."
+
+[[link]]
+text = "Open ram"
+to = "https://apcanario.github.io/ram/"
+
+[[link]]
+text = "The code"
+code = "ram"

@@ -1,0 +1,6 @@
+base = "pages"
+rule = "project.shape"
+file = "one.toml"
+line = 1
+level = "error"
+delete = ["shots/small/one-home.jpg"]

@@ -42,15 +42,15 @@ method = false     # true: the Method tiles
 [head]
 "/" = {title = "Pedro Canário, product strategist"}
 "/cv/" = {description = "I lead product management and experience design across a global supply chain portfolio: order, warehouse and transport management."}
-"/work/hikite/deep/" = {description = "You open a file, turn it into another one, or fill in a form and sign it. It all happens in your browser, and a tool you've used once works without a network."}   # its [outcome].result, approved that day too
 "/process/" = {description = "I have a lot of ideas, and not all of them are good. The more of them I test, the faster I get to the good ones."}
-"/work/groovebox/deep/" = {description = "A phone groovebox for deep house, techno, drum and bass and their neighbours, with every sound synthesized in the browser."}
 
 # /work/ (row PF-36, 30 Dec 2026): `lede` under its name, then the large projects, which the home shows too, then a square for each other
-# one, in this order. The words and the colours are Pedro's yes to the drawing of that day. A project that stands in no table comes last, with
-# the first sentence of its case. A tile with a `name` and an address `live` is a thing that has no case: it leads to the app itself.
-# The pictures are drawn by tools/pictures.py.
+# one, in this order. The words are Pedro's yes to the drawing of that day.
+# Row PF-37, 31 Dec 2026: each project is a page, content/pages/<id>.toml (docs/CONTRACT.md, "The page of a project"), so every tile has an `id`.
+# The pictures are drawn by tools/pictures.py. A page that stands in no table comes last, with its own line.
+# `code`: whether the pages of the projects and /method/ lead to the repos ("The code", "The toolkit"). false when a repo becomes private: every such link is gone at once.
 [work]
+code = true
 lede = "All of my projects are in this page. They're things that make sense for me, and all of them are solving problems, even if it's very small and personal problems."
 
 [[work.large]]
@@ -62,84 +62,72 @@ id = "hikite"
 line = "An always evolving system of interconnected tools. You can come for the easy converter, stay because you can edit right away, and create right there without having to know design or video or music. You open the website and it does it all locally, without ever going into the cloud, and you don't even open an account."
 
 [[work.tile]]
+id = "converter"
+line = "Any file into another one."
+
+[[work.tile]]
+id = "editor"
+line = "Fill in a form and sign it."
+
+[[work.tile]]
+id = "create"
+line = "Music, posters, fonts and video."
+
+[[work.tile]]
 id = "brain"
-colour = "#4f74d2"
 line = "Coordinates my memory and all of my projects and processes."
 
 [[work.tile]]
 id = "pipeline"
-colour = "#3c9f85"
 line = "One process manages all of my projects, from idea to release."
 
 [[work.tile]]
 id = "rcl"
-colour = "#8472cf"
 line = "The visible side of my second brain: a globe of everything I've filed, that I can search and ask questions."
 
 [[work.tile]]
 id = "groovebox"
-colour = "#e08142"
 line = "A phone groovebox for deep house, techno, drum and bass and their neighbours."
 
 [[work.tile]]
 id = "rstr"
-colour = "#f9613a"
 line = "Posters inside design rules: pick a mood or a style, shuffle, type, export."
 
 [[work.tile]]
 id = "esc"
-colour = "#3fa9a5"
 line = "A handpan that plays itself over rain, birds and waves, with a pad to play and guided breathing."
 
 [[work.tile]]
-name = "vdo"
-live = "https://apcanario.github.io/vdo/"
-colour = "#4d9ad6"
+id = "vdo"
 line = "Moving pictures made of flat shapes, light and ink, and they move to a beat."
 
 [[work.tile]]
 id = "rdr"
-colour = "#f5787a"
 line = "Rings that play themselves: slow, blooming melodies over chords that glide into each other."
 
 [[work.tile]]
-name = "fnt"
-live = "https://apcanario.github.io/fnt/"
-colour = "#e0aa3e"
+id = "fnt"
 line = "A full Latin typeface, everything as sliders, no predefined choices."
 
 [[work.tile]]
 id = "academy"
-colour = "#d9727f"
 line = "A school with one student, built around what I want to know and what I am missing."
 
 [[work.tile]]
 id = "wado-ryu"
-colour = "#d14a62"
 line = "A bilingual training reference for the students and instructors of the Portuguese Wado-Ryū association."
 
 [[work.tile]]
 id = "ram"
-colour = "#8fab42"
 line = "A day planner for what I say yes to and what I say no to."
 
 [[work.tile]]
 id = "rlx"
-colour = "#ec84a0"
 line = "Small endless games for one thumb, in a summer-sunset pixel look."
 
-[[work.tile]]
-id = "suite"
-colour = "#b060a2"
-line = "My apps for fonts, posters, video and music inside one wrapper."
-
-# hikiteOS and what is in it (row PF-34, 30 Dec 2026). `case`: its case, whose name is the word of each link. `chapters`: the cases that
-# lead to that case. `homes`: the address of each app in hikiteOS; its page names it beside the app's own.
-# An app with no page of its own there yet has the address of create, the page there that leads to it.
-[inside]
-case = "hikite"
-chapters = ["suite"]
-homes = {esc = "https://hikite.org/escape/", rstr = "https://hikite.org/create.html", rdr = "https://hikite.org/create.html", groovebox = "https://hikite.org/create.html"}
+# A project whose page went into another: its two addresses lead there. The suite into hikiteOS, a proposal of the drawing that Pedro said yes to
+[work.moved]
+suite = "hikite"
 
 [about]
 # Draft from docs/reference/profile.md (LinkedIn, 27 Nov 2026). Pedro's to edit (H3).
@@ -269,7 +257,7 @@ labels = [["One app", "needs a component"], ["armory", "learns it and keeps it"]
 # a field, "<field> sentence N", "case.md N" (a paragraph), a call or a change (with "fold": closed until a tap),
 # "early.results[N]", "figure <name>" and "drawing <name>" (the diagram without its caption). A part's head is `title`,
 # a field of the case, or `label`, one of the build's fixed words. What no entry names is on no page.
-# The case has no page of its own: /work/<case>/ and its deep page lead to /method/, and so does each address of `moved`.
+# The project has a page of its own too, content/pages/<case>.toml (row PF-37). Each address of `moved` leads to /method/.
 # Delete the table and the site has no /method/.
 [method]
 case = "pipeline"
@@ -341,7 +329,6 @@ site = "https://armory-kit.com/"   # the documentation, a site of its own since 
 repo = "https://github.com/apcanario/armory"
 releases = "https://github.com/apcanario/armory/releases"
 version = "0.7.0"
-apps = ["hikite", "suite", "groovebox", "rstr", "rdr", "esc", "ram", "academy", "wado-ryu"]   # the cases whose project takes parts from armory (the lock file of the parts is in its repo): each says so, with a link
 
 # The Suite text (row W1): a band of the home in its layouts "lead" and "today"; on no page since row PF-36 (the suite has its case). Pedro's words of 20 Dec 2026 (21:48 and 21:52, dictated;
 # docs/reference/2026-12-20-pedro-on-the-suite.md), cut and joined by the text pipeline and agreed by him word for word

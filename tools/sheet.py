@@ -1,34 +1,25 @@
 #!/usr/bin/env python3
-"""Measure the brief's sheet in headless Chromium (row R7, PLAN §7): the order of its cells, the first screen, the
-height of each cell, the blank areas a grid leaves in its cells, and the size of its reading text.
+"""Measure the page of a project in headless Chromium (rows R7 and PF-37): the order of its parts, the first screen, how high one thing of it
+is, the blank areas, the size of its reading text, and whether anything makes the page scroll sideways.
 
     python3 tools/sheet.py [site/] [--widths 412,1024,1280] [--blank-widths 1280] [--json]
 
-For each brief (site/work/<id>/index.html), in the page's own web fonts, light scheme (a scheme changes no metric),
-at each width (a screen 915 px tall at 412 and under 600 px, 800 px from 600), it prints the page's height and each
-cell's top, height and blank area (and where it is: the cell or a column), then every finding of the rules below.
-Exit 1 on any finding; 2 when Playwright or its Chromium is not installed. The same rules run in tests/test_sheet.py, on fixtures and on the built site.
+For each page (site/work/<id>/index.html, but an address that only leads on), in its own web fonts, light scheme (a scheme changes no metric), at each
+width (a screen 915 px tall under 600 px, 800 px from 600), it prints the height of the page and of each part, then every finding of the rules below.
+Exit 1 on any finding; 2 when Playwright or its Chromium is not installed. The same rules run in tests/test_sheet.py, on fixtures and on the
+built site.
 
-  order   the cells (.sheet > .cell) are those of ORDER, each once, every one of NEEDED among them (a lead figure
-          and What I took from it are there when the case has them), in ORDER's order in the page and on the screen:
-          each starts below the one before it, or on the same line and to its right
-  fold    at 412 x 915 the four stats end above the fold and the shots begin above it: the bottom of .c-stats and
-          the top of the strip's first image are at most FOLD (915) px from the top of the page
-  tall    at 412 no cell is taller than CELL_MAX (640) px; the lead figure's (.c-lead) at most LEAD_MAX
-  blank   at the widths of BLANK_WIDTHS (1280) no cell, and no call of the key calls' row, holds a blank
-          area taller than BLANK_MAX (160) px: the tallest stretch of its content box (its padding left out) that no
-          line of text, image or drawing covers, at its top, between two of them or under the last (an empty box is
-          all blank); and inside it, each column: a block set beside a sibling block (a grid's or a flex row's items,
-          a block beside a float) holds the room of the row they share, from the top of the highest to the foot of
-          the lowest (its own padding left out), and the tallest stretch of that row its own content leaves uncovered
-          is blank too, so a short column beside a tall one fails though the cell's lowest line is at its foot.
-          Measured on the y axis (a blank to the side of a block is not); `--blank-widths` reports it at other widths
-  beside  at the widths of BLANK_WIDTHS (1280) no cell leaves a blank wider than BESIDE_MAX (160) px beside its
-          images and drawings: from the right edge of the rightmost of them (or of a line of text level with them,
-          if it runs further) to the right of the cell's content box (row T2b: the three shots left the
-          right third of their row empty at 1280, which blank, measured on the y axis only, did not see)
-  small   no reading text of the sheet is under READ_MIN (14) px: a text set in the proportional face and not in
-          capitals (the labels, the tags and the drawings' labels are Space Mono or capitals, and keep their 11 px)
+  order     the parts of the page (the sections and the nav in main) are those of ORDER, each once, every one of NEEDED among them, and each
+            starts where the one before it ends or below
+  fold      at 412 x 915 the name and the line of the project end above the fold, and so does the button to the app
+  tall      at 412 no one thing (a step, a screen with its words, a call, a technical detail) is taller than ITEM_MAX: it is seen whole, on
+            one screen under the bar
+  blank     at the widths of BLANK_WIDTHS no part holds a blank area taller than BLANK_MAX: the tallest stretch of its content box (its
+            padding left out) that no line of text, image or drawing covers, at its top, between two of them or under the last
+  beside    there, a row of steps or of calls leaves no more than BESIDE_MAX to the right of its last picture or text
+  cut       no word of the picture beside the name, the project's logo, leaves the picture
+  small     no reading text is under READ_MIN px: a text that is not in capitals. The words of a drawing are the rule pack's (rule small)
+  sideways  the page is as wide as the screen, and the row of the screens (.flow > ol) alone scrolls
 
 Standard library plus Playwright.
 """
@@ -41,27 +32,22 @@ import sys
 import threading
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# the brief's cells in order; c-lead only in a case with `lead_figure` (row P3)
-ORDER = ("c-head", "c-summary", "c-stats", "c-shots", "c-lead", "c-key", "c-learned", "deep-link")
-NOTES_ORDER = ("c-head", "c-summary", "c-lead", "c-stats", "c-key", "c-learned", "c-early", "deep-link")   # row PF9: a case
-#              with four texts in place of the stats and no shots: the lead figure stands between the opening and the texts
-NEEDED = ("c-head", "c-summary", "c-stats", "c-shots", "c-key", "deep-link")   # the cells every brief has
+ORDER = ("p-hero", "why", "strategy", "screens", "works", "built", "two", "shaped", "here", "ethos", "pledge", "ends", "next")   # the drawing's
+NEEDED = tuple(p for p in ORDER if p not in ("works", "two"))   # docs/CONTRACT.md: a page may have no key for these two
 FOLD = 915          # px: the phone's screen at 412 px wide
 PHONE = 412
-CELL_MAX = 640      # px: no cell of the brief taller at 412
-LEAD_MAX = 900      # px: the lead figure cell at 412 (row P3: one drawing and its caption)
-BLANK_MAX = 160     # px: the tallest blank area a cell may hold
+ITEM_MAX = 855      # px: the phone's screen less the bar (60 px)
+BLANK_MAX = 160     # px: the tallest blank area a part may hold
 BLANK_WIDTHS = (1280,)
-BESIDE_MAX = 160    # px: row T2b, the widest blank a cell may leave beside its images and drawings (at BLANK_WIDTHS)
-READ_MIN = 14       # px: the least size of the brief's reading text
+BESIDE_MAX = 160    # px: the widest blank beside a row of steps or calls (at BLANK_WIDTHS)
+READ_MIN = 14       # px: the least size of the reading text
 WIDTHS = (412, 1024, 1280)
 
 MEASURE = r"""() => {
-  const R = e => e.getBoundingClientRect(), Y = scrollY;
-  const sheet = document.querySelector('.sheet');
-  if (!sheet) return null;
+  const R = e => e.getBoundingClientRect(), Y = scrollY, main = document.querySelector('main');
+  if (!main || !main.querySelector('.p-hero')) return null;
   // the content of an element: each drawn line of its text, each image and each drawing (an svg's own box, not its
-  // insides), as [top, bottom] on the page's y axis
+  // insides), as [top, bottom] on the page's y axis. The ground behind a part (.back) is no content
   const shown = e => { const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none'; };
   const content = el => {
     const out = [];
@@ -73,7 +59,7 @@ MEASURE = r"""() => {
       const rg = document.createRange(); rg.selectNodeContents(n);
       for (const r of rg.getClientRects()) if (r.height > 0 && r.width > 0) out.push([r.top, r.bottom]);
     }
-    for (const m of [el, ...el.querySelectorAll('img, svg')]) {
+    for (const m of [el, ...el.querySelectorAll('img, svg:not(.back)')]) {
       if (!['img', 'svg'].includes(m.tagName.toLowerCase())) continue;
       if (m.tagName.toLowerCase() === 'svg' && m.parentElement.closest('svg')) continue;
       const r = R(m); if (r.height > 0 && r.width > 0) out.push([r.top, r.bottom]);
@@ -94,126 +80,56 @@ MEASURE = r"""() => {
     return [r.top + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth),
             r.bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth)];
   };
-  const block = e => !getComputedStyle(e).display.startsWith('inline') && shown(e) && R(e).width > 0;
-  // the blank of an element: the tallest stretch of its content box that no line, image or drawing covers (an empty
-  // box is all blank); then, inside it, every column: a block whose sibling block sits beside it (a grid's or a flex
-  // row's items, a float beside a block) holds the room of the row they share, from the top of the highest to the
-  // foot of the lowest, and its blank is the tallest stretch of that row its own content leaves uncovered. The most
-  // of all of these, and where it is.
-  const blank = el => {
-    const [t, b] = inner(el);
-    let most = gap(content(el), t, b), where = 'the cell';
-    for (const d of [el, ...el.querySelectorAll('*')]) {
-      if (d.closest('svg') || !block(d)) continue;
-      const kids = [...d.children].filter(block);
-      for (const c of kids) {
-        const rc = R(c);
-        const beside = kids.filter(o => o !== c && (R(o).left >= rc.right - 1 || R(o).right <= rc.left + 1) &&
-                                        Math.min(R(o).bottom, rc.bottom) - Math.max(R(o).top, rc.top) > 1);
-        if (!beside.length) continue;
-        const [ct, cb] = inner(c);
-        let top = Math.min(rc.top, ...beside.map(o => R(o).top)), bot = Math.max(rc.bottom, ...beside.map(o => R(o).bottom));
-        // its own padding is not blank: the row is cut to its content box where the box reaches the row's edge
-        if (rc.top <= top + 0.5) top = ct;
-        if (rc.bottom >= bot - 0.5) bot = cb;
-        top = Math.max(top, t); bot = Math.min(bot, b);
-        const g = gap(content(c), top, bot);
-        if (g > most) { most = g; where = `the column ${c.tagName.toLowerCase()}${c.className && typeof c.className === 'string' ? '.' + c.className.trim().split(/\s+/).join('.') : ''}`; }
-      }
-    }
-    return {blank: Math.max(0, most), where};
-  };
-  // row T2b: the blank beside a cell's images and drawings: from the right edge of the rightmost of them (or of a
-  // line of text level with them, further right) to the right of the cell's content box, over the rows they span
-  const beside = el => {
-    const r = R(el), cs = getComputedStyle(el);
-    const right = r.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
-    const media = [...el.querySelectorAll('img, svg')].filter(m => !m.parentElement.closest('svg') && shown(m))
-      .map(R).filter(q => q.width > 0 && q.height > 0);
-    if (!media.length) return 0;
-    const top = Math.min(...media.map(q => q.top)), bot = Math.max(...media.map(q => q.bottom));
-    let edge = Math.max(...media.map(q => q.right));
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    for (let n = w.nextNode(); n; n = w.nextNode()) {
-      if (!n.data.trim() || n.parentElement.closest('svg') || !shown(n.parentElement)) continue;
-      const rg = document.createRange(); rg.selectNodeContents(n);
-      for (const q of rg.getClientRects()) if (q.width > 0 && Math.min(q.bottom, bot) - Math.max(q.top, top) > 1) edge = Math.max(edge, q.right);
-    }
-    return Math.max(0, right - edge);
-  };
-  const cells = [...sheet.children].filter(c => c.classList.contains('cell')).map(c => {
-    const r = R(c);
-    return {cls: [...c.classList].filter(k => k !== 'cell' && k !== 'block').join(' '), top: r.top + Y, left: r.left,
-            bottom: r.bottom + Y, height: r.height, beside: beside(c), ...blank(c)};
+  const name = e => e.id || ['p-hero', 'pledge', 'ends'].find(c => e.classList.contains(c)) || e.tagName.toLowerCase();
+  const parts = [...main.children].filter(e => ['SECTION', 'NAV'].includes(e.tagName)).map(e => {
+    const r = R(e), [t, b] = inner(e);
+    return {name: name(e), top: r.top + Y, bottom: r.bottom + Y, height: r.height, blank: Math.max(0, gap(content(e), t, b))};
   });
-  const decisions = [...sheet.querySelectorAll('.c-key .decision')].map((d, i) => ({n: i + 1, ...blank(d), height: R(d).height}));
-  const first = sheet.querySelector('.c-shots .strip img');
-  const small = [];
-  const w = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
+  const items = [...main.querySelectorAll('.steps > li, .flow li, .calls > article, .tech > dl > div')].map(e => ({what: name(e.closest('section')) + ' "' +
+    (e.querySelector('h3, p, dt') || e).textContent.trim().slice(0, 24) + '"', height: e.checkVisibility({contentVisibilityAuto: true}) ? R(e).height : 0}));   // in a closed details: nothing to see
+  const beside = [...main.querySelectorAll('.steps, .calls')].map(e => {   // the row is as wide as its last thing reaches
+    const cs = getComputedStyle(e), kids = [...e.children].map(R), rows = [...new Set(kids.map(k => Math.round(k.top)))];
+    return {what: name(e.closest('section')), room: Math.max(...rows.map(t => R(e).right - parseFloat(cs.paddingRight) - Math.max(...kids.filter(k => Math.round(k.top) === t).map(k => k.right))))};
+  });
+  const first = Object.fromEntries(['h1', '.line', '.go'].map(q => [q, main.querySelector('.p-hero ' + q)]).filter(([, e]) => e).map(([q, e]) => [q, R(e).bottom + Y]));
+  const pic = main.querySelector('.p-hero > .pic'), box = pic && R(pic);
+  const cut = [...(pic ? pic.querySelectorAll('text') : [])].map(t => [t.textContent, R(t)]).map(([word, b]) => ({word, by: Math.max(box.left - b.left, b.right - box.right, box.top - b.top, b.bottom - box.bottom)}));
+  const small = [], w = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) {
-    if (!n.data.trim()) continue;
-    const p = n.parentElement;
-    if (p.closest('svg')) continue;
-    const cs = getComputedStyle(p);
-    const mono = /mono/i.test(cs.fontFamily.split(',')[0]);
-    if (mono || cs.textTransform === 'uppercase') continue;
-    const fs = parseFloat(cs.fontSize);
+    const p = n.parentElement, cs = getComputedStyle(p), fs = parseFloat(cs.fontSize);
+    if (!n.data.trim() || p.closest('svg, script') || cs.textTransform === 'uppercase' || !shown(p)) continue;
     if (fs < %READ_MIN% - 0.01) small.push({text: n.data.trim().slice(0, 40), fs, where: p.tagName.toLowerCase() + '.' + p.className});
   }
-  return {height: document.documentElement.scrollHeight, cells, decisions,
-          firstShot: first ? R(first).top + Y : null, small};
+  const doc = document.documentElement;
+  const sideways = [...document.querySelectorAll('main *')].filter(e => /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && !e.matches('.flow > ol'))
+    .map(e => e.tagName.toLowerCase() + '.' + e.className);
+  return {height: doc.scrollHeight, over: doc.scrollWidth - innerWidth, sideways, parts, items, beside, first, cut, small};
 }""".replace("%READ_MIN%", str(READ_MIN))
 
 
 def findings(m, width, viewport_h, blank_widths=BLANK_WIDTHS):
-    """Each rule's findings for one measured brief at one width: [(rule, detail)]."""
-    out = []
+    """Each rule's findings for one measured page at one width: [(rule, detail)]."""
     if m is None:
-        return [("order", "no .sheet on the page")]
-    cells = m["cells"]
-    names = [c["cls"].split()[0] if c["cls"] else "" for c in cells]
-    notes = "c-early" in names or ("c-shots" not in names and names.index("c-lead") < names.index("c-stats")
-                                   if {"c-lead", "c-stats"} <= set(names) else False)
-    order, needed = (NOTES_ORDER, tuple(n for n in NEEDED if n != "c-shots")) if notes else (ORDER, NEEDED)
-    if (names != sorted(names, key=lambda n: order.index(n) if n in order else -1) or len(set(names)) != len(names)
-            or not set(needed) <= set(names) <= set(order)):
-        out.append(("order", f"cells {names}, not in the order of {list(order)} with each of {list(needed)}"))
-    for a, b in zip(cells, cells[1:]):
-        if not (b["top"] > a["top"] + 0.5 or (abs(b["top"] - a["top"]) <= 0.5 and b["left"] > a["left"] + 0.5)):
-            out.append(("order", f"{b['cls']} (top {b['top']:.0f}, left {b['left']:.0f}) is not below or right of "
-                                 f"{a['cls']} (top {a['top']:.0f}, left {a['left']:.0f})"))
-    by = {c["cls"].split()[0]: c for c in cells if c["cls"]}
-    if width == PHONE and viewport_h == FOLD and not notes:
-        stats = by.get("c-stats")
-        if not stats or stats["bottom"] > FOLD + 0.5:
-            out.append(("fold", f"the stats end at {stats['bottom']:.0f} px, under the fold at {FOLD}" if stats
-                        else "no stats"))
-        if m["firstShot"] is None or m["firstShot"] >= FOLD:
-            out.append(("fold", f"the first shot begins at {m['firstShot']} px, not above the fold at {FOLD}"))
+        return [("order", "no page of a project")]
+    out, parts = [], m["parts"]
+    names = [p["name"] for p in parts]
+    if names != [n for n in ORDER if n in names] or not set(NEEDED) <= set(names):
+        out.append(("order", f"the parts are {names}, not in the order of {list(ORDER)} with each of {list(NEEDED)}"))
+    for a, b in zip(parts, parts[1:]):
+        if b["top"] < a["bottom"] - 0.5:
+            out.append(("order", f"{b['name']} starts at {b['top']:.0f}, over the end of {a['name']} at {a['bottom']:.0f}"))
+    if width == PHONE and viewport_h == FOLD:
+        out += [("fold", f"{q} ends at {y:.0f} px, under the fold at {FOLD}") for q, y in m["first"].items() if y > FOLD + 0.5]
     if width == PHONE:
-        for c in cells:
-            if c["cls"].split()[:1] == ["c-lead"]:   # row P3: the lead figure's cell holds one drawing
-                if c["height"] > LEAD_MAX + 0.5:
-                    out.append(("tall", f"c-lead is {c['height']:.0f} px tall, over {LEAD_MAX}"))
-                continue
-            if c["height"] > CELL_MAX + 0.5:
-                out.append(("tall", f"{c['cls']} is {c['height']:.0f} px tall, over {CELL_MAX}"))
+        out += [("tall", f"{x['what']} is {x['height']:.0f} px tall, over {ITEM_MAX}") for x in m["items"] if x["height"] > ITEM_MAX + 0.5]
     if width in blank_widths:
-        for c in cells:
-            if c["blank"] > BLANK_MAX + 0.5:
-                out.append(("blank", f"{c['cls']} holds a blank area {c['blank']:.0f} px tall in {c['where']}, over "
-                                     f"{BLANK_MAX}"))
-        for c in cells:
-            if c.get("beside", 0) > BESIDE_MAX + 0.5:
-                out.append(("beside", f"{c['cls']} leaves a blank {c['beside']:.0f} px wide beside its images and "
-                                      f"drawings, over {BESIDE_MAX}"))
-        for d in m["decisions"]:
-            if d["blank"] > BLANK_MAX + 0.5:
-                out.append(("blank", f"key decision {d['n']} holds a blank area {d['blank']:.0f} px tall, over "
-                                     f"{BLANK_MAX}"))
-    for s in m["small"]:
-        out.append(("small", f"{s['where']} {s['text']!r} is {s['fs']} px, under {READ_MIN}"))
-    return out
+        out += [("blank", f"{p['name']} holds a blank area {p['blank']:.0f} px tall, over {BLANK_MAX}") for p in parts if p["blank"] > BLANK_MAX + 0.5]
+        out += [("beside", f"{x['what']} leaves a blank {x['room']:.0f} px wide beside a row, over {BESIDE_MAX}") for x in m["beside"] if x["room"] > BESIDE_MAX + 0.5]
+    out += [("cut", f"{x['word']!r} leaves its picture by {x['by']:.0f} px") for x in m["cut"] if x["by"] > 0.5]
+    out += [("small", f"{x['where']} {x['text']!r} is {x['fs']} px, under {READ_MIN}") for x in m["small"]]
+    if m["over"] > 0:
+        out.append(("sideways", f"the page is {m['over']} px wider than the screen"))
+    return out + [("sideways", f"{e} scrolls") for e in m["sideways"]]
 
 
 def viewport(width):
@@ -272,9 +188,10 @@ class _Nothing:
         return False
 
 
-def briefs(site):
+def pages(site):
+    """The pages of the projects; an address that only leads on is none."""
     return [f"work/{d.name}/" for d in sorted((pathlib.Path(site) / "work").iterdir())
-            if (d / "index.html").exists()]
+            if (d / "index.html").exists() and 'http-equiv="refresh"' not in (d / "index.html").read_text(encoding="utf-8")]
 
 
 def main(argv=None):
@@ -292,26 +209,24 @@ def main(argv=None):
         return 2
     widths = [int(w) for w in a.widths.split(",")]
     blank_widths = tuple(int(w) for w in a.blank_widths.split(",") if w)
-    got = measure(pathlib.Path(a.site), briefs(a.site), widths)
+    got = measure(pathlib.Path(a.site), pages(a.site), widths)
     bad = []
     rows = []
     for (path, width), m in sorted(got.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         f = findings(m, width, viewport(width), blank_widths)
         bad += [(path, width, r, d) for r, d in f]
         rows.append({"page": path, "width": width, "height": m and m["height"],
-                     "cells": m and [{k: round(c[k]) if isinstance(c[k], float) else c[k]
-                                      for k in ("cls", "top", "height", "blank", "where")} for c in m["cells"]]})
+                     "parts": m and [{"name": x["name"], "height": round(x["height"]), "blank": round(x["blank"])} for x in m["parts"]]})
     if a.json:
-        print(json.dumps({"briefs": rows, "findings": [dict(zip(("page", "width", "rule", "detail"), x)) for x in bad]},
+        print(json.dumps({"pages": rows, "findings": [dict(zip(("page", "width", "rule", "detail"), x)) for x in bad]},
                          indent=1))
     else:
         for r in rows:
             print(f"{r['width']:5} {r['page']:22} {r['height']:5} px  " +
-                  "  ".join(f"{c['cls']} {c['height']}" + (f" (blank {c['blank']})" if c['blank'] > 0 else "")
-                            for c in r["cells"] or []))
+                  "  ".join(f"{x['name']} {x['height']}" + (f" (blank {x['blank']})" if x["blank"] > 0 else "") for x in r["parts"] or []))
         for path, width, rule, detail in bad:
-            print(f"FAIL {rule:6} {path} {width} px: {detail}")
-        print(f"{len(rows)} briefs measured, {len(bad)} finding{'' if len(bad) == 1 else 's'}")
+            print(f"FAIL {rule:8} {path} {width} px: {detail}")
+        print(f"{len(rows)} pages measured, {len(bad)} finding{'' if len(bad) == 1 else 's'}")
     return 1 if bad else 0
 
 

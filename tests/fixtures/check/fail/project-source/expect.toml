@@ -1,0 +1,6 @@
+base = "pages"
+rule = "project.source"
+file = "one.toml"
+line = 1
+level = "error"
+sources = "sources-pages.toml"

@@ -119,7 +119,7 @@ class Peaks(unittest.TestCase):
     def test_built_home_has_a_peak_per_project(self):
         """Every built project has its peak with its code and its commit count (never a dash: a case with no count has no peak,
         row PF9)."""
-        home = lead_home()
+        home = lead_home()   # a project of [work.moved] keeps its address, which leads on (tests/test_project.py)
         cases = [d for d in sorted((ROOT / "content").iterdir()) if (d / "case.toml").exists()]
         projects = [d for d in cases if "commits" in json.loads((d / "facts.json").read_text(encoding="utf-8"))]
         self.assertTrue(projects)
@@ -206,16 +206,13 @@ def lead_home():
 
 
 def terrain_pages(pages):
-    """The pages that carry a terrain: each case's deep page (PLAN §6; row R3 keeps the brief to its length
-    limits, so its terrain is the deep page's). Row S4 (13 Dec 2026): /about/ and /cv/ carry their own
-    (build.page_terrain), /stack/ the map of its stages (row STACK, tools/ridge.py). The briefs have none; the map of
-    /method/ has its own tests (tests/test_route.py)."""
-    return {k: v for k, v in pages.items() if ((k.startswith("work/") and "/deep/" in k)
-            or k in ("about/index.html", "cv/index.html", "stack/index.html")) and 'http-equiv="refresh"' not in v}   # row 113: not an address that moved
+    """The pages that carry a terrain: /about/ and /cv/ their own (build.page_terrain, row S4, 13 Dec 2026), /stack/ the map of its stages
+    (row STACK, tools/ridge.py). The page of a project has the maps of its pictures and no terrain (row PF-37); the map of /method/ has its own
+    tests (tests/test_route.py)."""
+    return {k: v for k, v in pages.items() if k in ("about/index.html", "cv/index.html", "stack/index.html")}
 
 
-def built_ids():
-    return [d.name for d in sorted((ROOT / "content").iterdir()) if (d / "case.toml").exists()]
+CASES = ("page:about", "page:cv")   # what topo.case_terrain() is drawn for (build.page_terrain)
 
 
 # ---------------------------------------------------------------- the swell: geometry of the lines
@@ -329,13 +326,10 @@ class Swell(unittest.TestCase):
 
     def test_no_two_lines_cross_at_full_swell(self):
         """The home exactly as build.py draws it (every project it loads, those with only facts.json included) and
-        every built project's case terrain, both drawings each: no crossing at rest, half way or at full swell, each
+        the terrain of /about/ and of /cv/, both drawings each: no crossing at rest, half way or at full swell, each
         core group at its own grow."""
-        ids = built_ids()
-        self.assertEqual(len(ids), len([d for d in (ROOT / "content").iterdir() if (d / "case.toml").exists()]))
-        self.assertGreaterEqual(len(ids), 4)
         drawings = {}
-        for pid in ids:
+        for pid in CASES:
             drawings[f"case-{pid}-n"], drawings[f"case-{pid}-w"] = drawings_of(topo.case_terrain(pid))
         site = build.load_toml(ROOT / "site.toml")
         drawn = build.terrain_input(build.load_projects(ROOT / "content", site))
@@ -368,7 +362,7 @@ class Swell(unittest.TestCase):
     def test_the_swell_stays_visible(self):
         """Every core group of the drawn home and the case terrains swells by at least .03 and at most the ceiling
         (theme.css :root --topo-grow); the step classes are all defined in theme.css."""
-        svgs = drawings_of(drawn_home()) + [d for pid in built_ids() for d in drawings_of(topo.case_terrain(pid))]
+        svgs = drawings_of(drawn_home()) + [d for pid in CASES for d in drawings_of(topo.case_terrain(pid))]
         for svg in svgs:
             gs = [g for g, _, _ in groups(svg)]
             self.assertTrue(gs)

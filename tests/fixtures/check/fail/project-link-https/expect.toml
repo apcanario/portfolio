@@ -1,0 +1,5 @@
+base = "pages"
+rule = "link.https"
+file = "one.toml"
+line = 50
+level = "error"

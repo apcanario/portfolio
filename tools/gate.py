@@ -6,6 +6,7 @@ folder that fails never lands: the old snapshot stays. What that cannot catch is
 fails, for instance one committed before a rule existed, or pushed by hand. This script runs after the snapshots
 are committed and before the build: each failing folder is moved out of content/ (to --to, default a new temporary
 directory), so the build never sees it, and the run says which folder and which rule. The others are built.
+content/pages/ has the page of every project, so there a failing file goes alone, not the folder.
 Nothing is committed after this step, so the move never reaches main.
 
     python3 tools/gate.py [--content content/] [--to DIR] [--json]
@@ -29,6 +30,7 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import check  # noqa: E402
+import project  # noqa: E402
 
 
 def gate(content, to=None, denylist=None, sources=None):
@@ -45,6 +47,13 @@ def gate(content, to=None, denylist=None, sources=None):
         if not errs:
             continue
         to = pathlib.Path(to or tempfile.mkdtemp(prefix="gate-"))
+        if folder.name == project.FOLDER and (bad := pages_of(folder, errs)):
+            for f in bad:
+                (to / folder.name / f.relative_to(folder)).parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(f), to / folder.name / f.relative_to(folder))
+            said = [f for f in bad if f.suffix == ".toml"] or bad   # the pages; their screens go with them
+            out.append((", ".join(f"{folder.name}/{f.relative_to(folder)}" for f in said), errs, to / folder.name))
+            continue
         to.mkdir(parents=True, exist_ok=True)
         dest = to / folder.name
         if dest.exists():
@@ -52,6 +61,18 @@ def gate(content, to=None, denylist=None, sources=None):
         shutil.move(str(folder), dest)
         out.append((folder.name, errs, dest))
     return out
+
+
+def pages_of(folder, errs):
+    """content/pages/ holds the page of every project (row PF-37): the files to leave out, so one bad page takes no other with it. A page goes
+    with a screen of its own that fails. [] when a finding is of the folder itself: then all of it goes."""
+    files = {str(p): p for p in folder.rglob("*") if p.is_file()}
+    if not all(e["file"] in files for e in errs):
+        return []
+    bad = {files[e["file"]] for e in errs}
+    for shot in [p for p in bad if p.suffix != ".toml"]:
+        bad |= {f for f in folder.glob("*.toml") if f'"{shot.stem}"' in f.read_text(encoding="utf-8", errors="replace")}
+    return sorted(bad)
 
 
 def main(argv=None):

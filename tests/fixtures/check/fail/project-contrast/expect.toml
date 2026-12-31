@@ -1,0 +1,5 @@
+base = "pages"
+rule = "project.contrast"
+file = "one.toml"
+line = 4
+level = "error"

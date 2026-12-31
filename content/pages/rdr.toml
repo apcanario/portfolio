@@ -1,0 +1,142 @@
+name = "rdr"
+line = "Rings that play themselves: slow, blooming melodies over chords that glide into each other."
+colours = ["#ec6a69", "#e0a53a", "#2f9c86"]
+ink = "dark"
+go = "Open rdr"
+big = "Sound for the sake of sound."
+next = "fnt"
+
+[why]
+title = "Why"
+text = "After making grv I found it a bit too tied to genre. I wanted something more experimental: pure sound waves, blooming chords and sound driven by maths, with no genre and no song structure to fit into. Sound for the sake of sound."
+
+[strategy]
+text = "grv became too big, so I gave this one a rule before I gave it features: it has to stay small."
+
+[[strategy.part]]
+glyph = "ring"
+word = "idea"
+title = "Take one good idea."
+text = "I liked how other apps show notes as blips on a radar. I took that reference and made it my own."
+
+[[strategy.part]]
+glyph = "cut"
+word = "lean"
+title = "Say no by rule."
+text = "A new number in a formula goes in. A new formula has to earn its own place, or it waits."
+
+[[strategy.part]]
+glyph = "wave"
+word = "play"
+title = "Listen, or play."
+text = "It plays by itself, and the pad lets you play over it like a theremin. You can't hit a wrong note."
+
+[screens]
+title = "Hit play and listen."
+text = "Sometimes I just hit play and fiddle with a few settings. I've done 30 to 40 minute car trips where I set it and just listen. It's very relaxing, a smooth sequence of chord progressions that are non-linear."
+
+[[screens.item]]
+shot = "rdr-melody"
+says = "Dots on turning rings."
+
+[[screens.item]]
+shot = "rdr-bloom"
+says = "Chords I write."
+
+[[screens.item]]
+shot = "rdr-harmony"
+says = "Change the scale, and it glides."
+
+[[screens.item]]
+shot = "rdr-fx"
+says = "Every effect is one slider."
+
+[works]
+text = "A chord only changes which notes a ring may play. Rings, dots, spread and drift stay mine to move."
+hot = 2
+plates = [
+  ["Time", "the only clock"],
+  ["Harmony", "which notes may play"],
+  ["Rings", "dots that hit the line"],
+  ["Effects", "from off to full"],
+  ["Pad", "I play it like a theremin"],
+]
+
+[built]
+text = "Four small engines answer one question each, and one page plays what they say."
+hot = 1
+plates = [
+  ["Clock", "where are we now"],
+  ["Melody", "which rings fire"],
+  ["Harmony", "which chord it is"],
+  ["Sound", "voices and effects"],
+  ["Screen", "rings, pad, chords"],
+]
+
+[[built.detail]]
+name = "Language"
+text = "Plain JavaScript modules. There is no framework, no package and no build step."
+
+[[built.detail]]
+name = "Engines"
+text = "Pure maths, from 40 to 119 lines each. They hold no state and don't know each other."
+
+[[built.detail]]
+name = "Time"
+text = "It is measured in turns of the ring, so one tempo control stretches everything together."
+
+[[built.detail]]
+name = "Sound"
+text = "Web Audio, with every effect on one slider."
+
+[[built.detail]]
+name = "Themes"
+text = "hikiteOS builds the same app with another theme over it, as chords."
+
+[[built.detail]]
+name = "Android"
+text = "Capacitor puts the same files into an Android app."
+
+[two]
+name = "chords"
+shots = ["rdr-melody", "hkd-rdrL"]
+text = [
+  "I built rdr as a standalone app. As I was creating the idea for hikite, it made sense for it to become part of the third layer, [create](../create/). I did not want to give up on it being an app of its own, so it has two UIs.",
+  "On its own it's a radar in the dark. Inside hikite it takes the look of hikite, and it's called chords. It's the same app underneath, and I update it once.",
+]
+
+[[shaped]]
+title = "Understand it, don't copy it."
+text = "I asked how a plugin I liked makes its melodies and chords. Research first, then the maths as formulas and rules, before the engine was written. rdr shares no code, name, look or presets with it."
+shots = ["rdr-melody"]
+
+[[shaped]]
+title = "Lean, as a rule."
+text = "grv had grown too big. So before anything is added here: a new number in an existing formula goes in. A new formula becomes a new module, or it waits."
+shots = ["rdr-fx"]
+
+[[shaped]]
+title = "Chords drive, the melody stays free."
+text = "A chord only changes which notes a ring may play. Rings, dots, spread and drift stay mine to move."
+shots = ["rdr-bloom"]
+
+[here]
+text = [
+  "The first engine had one dot on each ring. I asked for shapes, which were better to look at and more chaotic to hear, so we cut four controls down to one. The chords came later, as a second side.",
+  "The idea came from similar apps that show the notes as blips on a radar. I liked that look and wanted to make it my own. The first versions sounded a bit like a theremin to me, so I thought of a trackpad that lets me play it like one. AI wrote the formulas, and I judged every sound by ear, on my phone.",
+]
+
+[ethos]
+text = "What we're working towards is sound with nothing to fit into: no genre, no song structure and nothing to learn first. You press play and it keeps you company."
+
+[[link]]
+text = "Open rdr"
+to = "https://apcanario.github.io/rdr/"
+
+[[link]]
+text = "chords, in hikiteOS"
+to = "https://hikite.org/chords/"
+
+[[link]]
+text = "The code"
+code = "rdr"

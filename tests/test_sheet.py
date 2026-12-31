@@ -1,32 +1,25 @@
-"""Row R7: the brief's sheet, measured in Chromium by tools/sheet.py. Each rule fails on a fixture that breaks it
-(tests/fixtures/sheet/fail-<rule>/) and passes on one that keeps it (pass/); on the built site, every brief keeps
-every rule at the five widths (tests/_browser.py, WIDTHS): the cells in their order, the stats and the first shot above the
-fold at 412 x 915, no cell over 640 px at 412 and a lead figure's at most 900, no blank area over 160 px at 1280 (the
-tallest uncovered stretch of a cell's content box, at its top, in its middle or at its foot, and of each column set
-beside another), no reading text under 14 px. The words read from the folder (at most 300) are counted
-by tools/coverage.py.
+"""Rows R7 and PF-37: the page of a project, measured in Chromium by tools/sheet.py. Each rule fails on a fixture that breaks it
+(tests/fixtures/sheet/fail-<rule>/) and passes on one that keeps it (pass/); on the built site every page keeps every rule at each width: its
+parts in the order of the drawing, the name, the line and the button above the fold at 412 x 915, no one thing taller than a phone's screen, no blank
+area over 160 px at 1280, no reading text under 14 px, nothing that scrolls sideways but the row of the screens. The words of a page are
+counted by tools/coverage.py.
 
 Skips, saying why, when Playwright or its Chromium is not installed.
 """
-import pathlib
 import os
+import pathlib
 import sys
 import tempfile
-import tomllib
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures" / "sheet"
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
-import coverage  # noqa: E402
+import project  # noqa: E402
 import sheet  # noqa: E402
 sys.path.insert(0, str(ROOT / "tests"))
-from _browser import WIDTHS  # noqa: E402
-SITE = tomllib.loads((ROOT / "site.toml").read_text(encoding="utf-8"))
 
-# the case of site.toml [method] has no brief: its texts are /method/ (row 113)
-CASES = sorted(d.name for d in (ROOT / "content").iterdir() if (d / "case.toml").exists() and d.name != build.method_id(SITE))
 try:
     from playwright.sync_api import sync_playwright
     WHY = None
@@ -34,62 +27,7 @@ except ImportError:
     sync_playwright, WHY = None, "Playwright is not installed"
 if not WHY and os.environ.get("BROWSER_TESTS") != "1":   # lean: browser tests on request only (tests/_browser.py)
     WHY = "browser tests run with BROWSER_TESTS=1"
-
-
-def rules(measured, width):
-    return {r for r, _ in sheet.findings(measured, width, sheet.viewport(width))}
-
-
-class Words(unittest.TestCase):
-    """At most 300 words (130 more with a lead figure) read from the folder on each brief (PLAN §7), counted by coverage.sheet_words: every word of
-    the sheet but the fixed ones of the page (build.UI, viz.UI_WORDS) and the numbers round them, and a drawing's
-    title and desc (not drawn)."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.out = pathlib.Path(cls.tmp.name) / "site"
-        build.build(root=ROOT, out=cls.out)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.tmp.cleanup()
-
-    def test_each_brief_within_its_words(self):
-        counts = coverage.brief_words(ROOT, self.out)
-        self.assertEqual(set(counts), set(CASES))
-        for pid, n in counts.items():
-            most = coverage.sheet_max_words(tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8")))
-            self.assertLessEqual(n, most, f"{pid}: {n} words read from the folder")
-            self.assertGreater(n, 150, pid)   # the count reads the folder's words, not nothing
-
-    def test_the_count_on_fixtures(self):
-        page = ('<div class="sheet" id="brief"><h2 class="sub">The calls that shaped it</h2><p>Four words of data.</p>'
-                '<span class="value">6</span> <span class="word">parts</span><svg class="viz"><title>Title words '
-                'hidden</title><desc>A long desc</desc><text>Me</text><text>Builder</text></svg>'
-                '<span class="code"><span class="n">09</span> parts · <span class="n">6,256</span> words</span>'
-                '<p>14 min</p></div><p>Outside the sheet entirely</p>')
-        n, words = coverage.sheet_words(page)
-        # a stat's value alone ("6") is read from the folder and counts (R7 fix); a number the page computes, in a
-        # span.n ("09", "6,256"), does not
-        self.assertEqual(words, ["Four", "words", "of", "data", "6", "Me", "Builder", "14", "min"])
-        self.assertEqual(n, 9)
-        over = '<div id="brief"><p>' + "word " * (coverage.SHEET_MAX_WORDS + 1) + "</p></div>"
-        self.assertEqual(coverage.sheet_words(over)[0], coverage.SHEET_MAX_WORDS + 1)
-
-    def test_coverage_fails_a_brief_over_its_words(self):
-        import contextlib
-        import io
-        import shutil
-        site = pathlib.Path(self.tmp.name) / "wordy"
-        shutil.copytree(self.out, site)
-        f = site / "work" / CASES[0] / "index.html"
-        f.write_text(f.read_text(encoding="utf-8").replace('<div class="sheet" id="brief">', '<div class="sheet" id="brief"><p>'
-                     + "padding " * 400 + "</p>", 1), encoding="utf-8")
-        with contextlib.redirect_stdout(io.StringIO()) as out:
-            code = coverage.main(["coverage.py", str(site)])
-        self.assertEqual(code, 1)
-        self.assertIn(f"OVER: {CASES[0]}'s brief", out.getvalue())
+WIDTHS = (320, 360, 390, 412, 768, 820, 1023, 1024, 1190, 1280, 1319, 1320, 1440)   # the phones, both ends of each layout, and the fold's and the blank areas' own
 
 
 @unittest.skipIf(WHY, WHY or "")
@@ -99,16 +37,9 @@ class Fixtures(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pw = sync_playwright().start()
-        try:
-            cls.browser = cls.pw.chromium.launch()
-        except Exception as e:
-            cls.pw.stop()
-            raise unittest.SkipTest(f"Chromium for Playwright is not installed ({str(e).splitlines()[0]})")
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.pw.stop()
+        cls.addClassCleanup(cls.pw.stop)
+        cls.browser = cls.pw.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
 
     def found(self, case, widths=(412, 1280)):
         got = sheet.measure(FIX, [f"{case}/"], widths, browser=self.browser)
@@ -119,107 +50,46 @@ class Fixtures(unittest.TestCase):
             self.assertEqual(f, [], w)
 
     def test_each_failing_fixture_breaks_its_rule(self):
-        want = {"fail-blank": {1280: {"blank"}}, "fail-blank-mid": {1280: {"blank"}},
-                "fail-blank-column": {1280: {"blank"}}, "fail-beside": {1280: {"beside"}},
-                "fail-fold": {412: {"fold"}}, "fail-order": {412: {"order"},
-                1280: {"order"}}, "fail-small": {412: {"small"}, 1280: {"small"}}, "fail-tall": {412: {"tall"}}}
+        both = lambda rule: {412: {rule}, 1280: {rule}}
+        want = {"fail-order": both("order"), "fail-order-missing": both("order"), "fail-fold": {412: {"fold"}}, "fail-tall": {412: {"tall"}},
+                "fail-blank": {1280: {"blank"}}, "fail-blank-foot": {1280: {"blank"}}, "fail-beside": {1280: {"beside"}},
+                "fail-small": both("small"), "fail-cut": both("cut"), "fail-sideways": both("sideways"), "fail-sideways-box": both("sideways")}
+        self.assertEqual({*want, "pass"}, {d.name for d in FIX.iterdir()})
         for case, by_width in want.items():
             with self.subTest(case=case):
                 got = self.found(case)
                 for w in (412, 1280):
                     self.assertEqual({r for r, _ in got[w]}, by_width.get(w, set()), f"{case} at {w}: {got[w]}")
 
-    def test_each_tall_cell_is_named(self):
-        """At 412 a lead figure's cell over LEAD_MAX and any other over CELL_MAX, each by its name."""
-        said = [text.split()[0] for _, text in self.found("fail-tall", (412,))[412]]
-        self.assertEqual(said, ["c-lead", "c-key"])
-
-    def test_the_blank_is_the_room_under_the_last_line(self):
-        """The room under the lowest text, image or drawing of a cell, to its padding, is blank: the shots' cell of
-        fail-blank, beside a lead figure 400 px tall, holds about 400 - 150 (its image) - the heading; the lead
-        figure's, full to its foot, holds only the gap under its heading (its 16 px margin and the line's half-leading)."""
-        got = sheet.measure(FIX, ["fail-blank/"], (1280,), browser=self.browser)[("fail-blank/", 1280)]
-        shots = next(c for c in got["cells"] if c["cls"] == "c-shots")
-        lead = next(c for c in got["cells"] if c["cls"] == "c-lead")
-        self.assertAlmostEqual(shots["height"], lead["height"], delta=1)
-        self.assertGreater(shots["blank"], sheet.BLANK_MAX)
-        self.assertLess(lead["blank"], 30)
-
-    def test_a_gap_in_the_middle_of_a_cell_is_blank(self):
-        """R7 fix: the blank is the tallest stretch of the content box that nothing covers, not only the room under the
-        last line: fail-blank-mid's lead figure ends with its drawing, 200 px under its line."""
-        got = sheet.measure(FIX, ["fail-blank-mid/"], (1280,), browser=self.browser)[("fail-blank-mid/", 1280)]
-        lead = next(c for c in got["cells"] if c["cls"] == "c-lead")
-        self.assertGreater(lead["blank"], sheet.BLANK_MAX)
-        self.assertAlmostEqual(lead["blank"], 200, delta=8)
-        self.assertEqual(lead["where"], "the cell")
-        shots = next(c for c in got["cells"] if c["cls"] == "c-shots")
-        self.assertLess(shots["blank"], sheet.BLANK_MAX)
-
-    def test_a_shorter_column_beside_a_taller_one_is_blank(self):
-        """R7 fix: a block beside another (a flex row, a grid's items) holds the room of the row they share: in
-        fail-blank-column the line of What I took from it beside a drawing 250 px tall leaves its column blank under it, though the
-        cell's lowest content is at its foot."""
-        got = sheet.measure(FIX, ["fail-blank-column/"], (1280,), browser=self.browser)[("fail-blank-column/", 1280)]
-        out = next(c for c in got["cells"] if c["cls"] == "c-learned")
-        self.assertGreater(out["blank"], sheet.BLANK_MAX)
-        self.assertEqual(out["where"], "the column p")
-
 
 @unittest.skipIf(WHY, WHY or "")
 class Site(unittest.TestCase):
-    """The built briefs keep every rule at the five widths (tests/_browser.py, WIDTHS)."""
+    """The built pages keep every rule at every width."""
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
-        cls.out = pathlib.Path(cls.tmp.name) / "site"
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.out = pathlib.Path(tmp.name) / "site"
         build.build(root=ROOT, out=cls.out)
-        cls.got = sheet.measure(cls.out, [f"work/{pid}/" for pid in CASES], WIDTHS)
+        cls.pages = project.load(ROOT / "content")
+        cls.got = sheet.measure(cls.out, [f"work/{i}/" for i in cls.pages], WIDTHS)
 
-    @classmethod
-    def tearDownClass(cls):
-        cls.tmp.cleanup()
-
-    def test_every_brief_keeps_every_rule(self):
+    def test_every_page_keeps_every_rule(self):
         bad = [(path, w, f) for (path, w), m in self.got.items() for f in sheet.findings(m, w, sheet.viewport(w))]
         self.assertEqual(bad, [])
 
     def test_every_rule_measured_something(self):
-        """No rule passes on nothing: every brief has its cells, a first shot, three key decisions."""
+        """No rule passes on nothing: the measure read each page there is, its steps, its screens, its calls and its details."""
+        self.assertEqual(sheet.pages(self.out), sorted(f"work/{i}/" for i in self.pages))
         for (path, w), m in self.got.items():
-            names = {c["cls"].split()[0] for c in m["cells"]}
-            texts = False   # row PF9: a case of four texts and no shots has a cell c-early; none has a brief since row 113
-            self.assertTrue(set(sheet.NEEDED) - ({"c-shots"} if texts else set()) <= names, f"{path} {w}")
-            self.assertEqual(texts, "c-early" in names, f"{path} {w}")
-            pid = path.split("/")[1]
-            learned = "learned" in tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))["outcome"]
-            self.assertEqual("c-learned" in names, learned, f"{path} {w}")
-            self.assertEqual(m["firstShot"] is None, texts, f"{path} {w}")
-            self.assertEqual(len(m["decisions"]), 3, f"{path} {w}")
-        self.assertIn(412, {w for _, w in self.got})
-        self.assertIn(1440, {w for _, w in self.got})   # lean: WIDTHS ends at 1440
-
-    def test_the_cells_link_their_parts_of_the_deep_page(self):
-        """Each key call its entry, the shots' count What I got, What I took from it its part, a lead figure its figure
-        and How it was built: every href of the brief into deep/ lands on an id of the deep page."""
-        import re
-        for pid in CASES:
-            brief = (self.out / "work" / pid / "index.html").read_text(encoding="utf-8")
-            deep = (self.out / "work" / pid / "deep" / "index.html").read_text(encoding="utf-8")
-            ids = set(re.findall(r'\bid="([^"]+)"', deep))
-            hrefs = re.findall(r'href="deep/#([^"]+)"', brief)
-            case = tomllib.loads((ROOT / "content" / pid / "case.toml").read_text(encoding="utf-8"))
-            keys = [build.decision_id(case["decisions"], n) for n, d in enumerate(case["decisions"]) if d.get("key")]
-            want = set(keys) | {"calls"} | ({"what-i-took"} if "learned" in case["outcome"] else set()) | ({"early"} if case.get("early") else set())
-            if (ROOT / "content" / pid / "shots").is_dir():
-                want.add("what-i-got")
-            lead = case.get("lead_figure")   # row P3: the lead figure's cell links its figure and its part
-            if isinstance(lead, str) and lead != "loop":
-                want |= {f"fig-{lead}", "how-it-was-built"}
-            self.assertEqual(set(hrefs), want, pid)
-            for h in hrefs:
-                self.assertIn(h, ids, f"{pid}: deep/#{h} is dead")
+            p = self.pages[path.split("/")[1]]
+            details = len(p["built"]["detail"])   # closed on a phone, they have no height
+            self.assertEqual(len(m["items"]), len(p["strategy"]["part"]) + len(p["screens"]["item"]) + len(p["shaped"]) + details, path)
+            self.assertEqual(sum(x["height"] > 0 for x in m["items"]), len(m["items"]) - (details if w < 768 else 0), f"{path} {w}")
+            self.assertEqual(set(m["first"]), {"h1", ".line"} | ({".go"} if "go" in p else set()), path)
+            self.assertEqual(len(m["beside"]), 2, path)
+        self.assertGreater(sum(len(m["cut"]) for m in self.got.values()), len(self.got) / 2)   # most pictures have a name in letters
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
 tests/fixtures/check/good/ is a folder that meets every rule. Each fixture under fail/<case>/ and pass/<case>/ is an
 overlay: its files replace or add to a copy of good/ (expect.toml is not copied; its `delete` list removes files).
+`base = "pages"` in expect.toml takes pages/ in the place of good/: two pages of projects (content/pages/, row PF-37).
 A fail fixture's expect.toml names the rule, the file and the line the finding must carry.
 fixtures/check/site/ holds small built sites for `check.py --site`.
 """
@@ -19,13 +20,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures" / "check"
 sys.path.insert(0, str(ROOT / "tools"))
 import check  # noqa: E402
-import build as builder  # noqa: E402
 
 
 def build(overlay, tmp, name="good"):
-    dst = pathlib.Path(tmp) / name
-    shutil.copytree(FIX / "good", dst)
     expect = tomllib.loads((overlay / "expect.toml").read_text(encoding="utf-8"))
+    base = expect.get("base", "good")
+    dst = pathlib.Path(tmp) / (base if name == "good" else name)
+    shutil.copytree(FIX / base, dst)
     for p in sorted(overlay.rglob("*")):
         if p.is_file() and p.name != "expect.toml":
             t = dst / p.relative_to(overlay)
@@ -76,7 +77,7 @@ class Passes(unittest.TestCase):
                 rep = run(folder, expect)
                 self.assertEqual([check.fmt(i) for i in rep.errors()], [], case.name)
                 warned = sorted({i["rule"] for i in rep.items if i["level"] == "warning"})
-                unrecorded = [] if (folder / "ledger.jsonl").exists() else ["ledger.missing"]   # step E4
+                unrecorded = [] if (folder / "ledger.jsonl").exists() or not (folder / "case.toml").exists() else ["ledger.missing"]   # step E4
                 self.assertEqual(warned, sorted(expect.get("warn", []) + unrecorded), case.name)
 
     def test_the_cli_exit_codes_and_json(self):
@@ -522,7 +523,6 @@ class Content(unittest.TestCase):
                 (d / "case.toml").write_text('why = "Not written yet: Pedro writes this passage."\n', encoding="utf-8")
                 folders.append(d)
             self.assertEqual([i["rule"] for i in check.check_openings(folders, check.Report()).items], [])
-        self.assertEqual(check.WHY_PENDING, builder.WHY_PENDING)   # the builder hides what the check names
         self.assertTrue(check.why_pending("  Not written yet."))
         self.assertFalse(check.why_pending("I wanted a planner. Not written yet."))
         self.assertFalse(check.why_pending(None))
@@ -573,6 +573,33 @@ class Content(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
         src = (ROOT / "tools" / "viz.py").read_text(encoding="utf-8")
         self.assertNotRegex(src, r"(?m)^\s*(import|from)\s+(check|build|coverage|verify|gate|fetch)\b")
+
+
+class ProjectPages(unittest.TestCase):
+    """content/pages/ (row PF-37), the real one. Each rule fails on its fixture (fail/project-*), in Fails."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = ROOT / "content" / "pages"
+        cls.sources = check.source_ids(ROOT / "sources.toml")
+        cls.rep = check.check_folder(cls.folder, sources=cls.sources)
+
+    def test_every_page_passes(self):
+        self.assertEqual([check.fmt(i) for i in self.rep.errors()], [])
+        self.assertNotIn("pages", self.sources)
+
+    def test_the_letters_that_may_have_less_are_no_more_than_they_were(self):
+        """PROJECT_CONTRAST lists what Pedro was told. A page that has its 4.5 to 1 leaves the list, and one that gets worse fails."""
+        weak = {pathlib.Path(i["file"]).stem for i in self.rep.items if i["rule"] == "project.contrast"}
+        self.assertEqual(weak, set(check.PROJECT_CONTRAST))
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp) / "pages"
+            shutil.copytree(self.folder, folder)
+            f = folder / "esc.toml"
+            text = re.sub(r'(?m)^ground = .*\n', "", f.read_text(encoding="utf-8"))
+            f.write_text(re.sub(r'(?m)^colours = \["#[0-9a-f]{6}"', 'colours = ["#7fd0b0"', text), encoding="utf-8")
+            errors = [(pathlib.Path(i["file"]).name, i["rule"]) for i in check.check_folder(folder, sources=self.sources).errors()]
+            self.assertEqual(errors, [("esc.toml", "project.contrast")])
 
 
 class PrivateProject(unittest.TestCase):

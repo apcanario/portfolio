@@ -1,0 +1,5 @@
+base = "pages"
+rule = "project.shape"
+file = "one.toml"
+line = 8
+level = "error"

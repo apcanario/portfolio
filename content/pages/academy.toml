@@ -1,0 +1,130 @@
+name = "Academy"
+line = "A school with one student, built around what I want to know and what I am missing."
+colours = ["#147d68", "#b03a4a", "#8a5bb5"]
+ink = "light"
+go = "Open Academy"
+big = "Sometimes there isn't a course for that."
+next = "wado-ryu"
+
+[why]
+title = "Why"
+text = "Most of what I want to learn isn't sold as a course in the shape I need. I don't know these subjects yet, which is the point, so I set the questions and the sourcing rules, and AI drafts and checks each unit."
+
+[strategy]
+text = "I'm the only student, so the school can be built around what I'm missing and not around what sells."
+
+[[strategy.part]]
+glyph = "ask"
+word = "question"
+title = "Start from my question."
+text = "I choose the topic, and the syllabus is designed for it. Sometimes there isn't a course for that."
+
+[[strategy.part]]
+glyph = "check"
+word = "sources"
+title = "Trust nothing unchecked."
+text = "A fresh agent that never saw the unit being written checks every claim against its source."
+
+[[strategy.part]]
+glyph = "folder"
+word = "course"
+title = "Make the next one cheap."
+text = "A course is a folder. Adding one changes no code, so the effort goes into the content."
+
+[screens]
+title = "My courses, on my phone."
+text = "I make courses for the things I want to learn, with the emphasis on the topics I care about, because sometimes there isn't a course for that. It follows my interests and the way I learn, and it lets me track what I'm learning, how and why."
+
+[[screens.item]]
+shot = "academy-home"
+says = "Where I left off."
+
+[[screens.item]]
+shot = "academy-history"
+says = "An area."
+
+[[screens.item]]
+shot = "academy-course"
+says = "A course."
+
+[[screens.item]]
+shot = "academy-unit"
+says = "A unit, with its sources."
+
+[works]
+text = "I choose what I want to learn and set the rules. A fresh agent checks every claim before a unit is filed."
+hot = 3
+plates = [
+  ["My question", "what I want to know"],
+  ["Syllabus", "the plan of a course"],
+  ["Writer", "one unit at a time"],
+  ["Fresh checker", "every claim, at its source"],
+  ["Unit", "something I can use"],
+]
+
+[built]
+text = "The courses are plain text, and one program turns them into the site."
+hot = 1
+plates = [
+  ["Courses", "Markdown, a folder each"],
+  ["Method", "rules for every unit"],
+  ["Builder", "one Python program"],
+  ["Checks", "sources, pages, links"],
+  ["Site", "plain HTML and one theme"],
+]
+
+[[built.detail]]
+name = "Content"
+text = "Markdown files with their data beside them. Every unit names its sources."
+
+[[built.detail]]
+name = "Builder"
+text = "Python, with one outside package to read the Markdown."
+
+[[built.detail]]
+name = "Site"
+text = "Plain HTML and CSS from one theme file. The figures are drawn from data."
+
+[[built.detail]]
+name = "Models"
+text = "The most capable model designs a course, a cheaper one runs each session, and fresh agents write and check."
+
+[[built.detail]]
+name = "Reuse"
+text = "The builder knows no course and no brand by name, so another school can be made from data files alone."
+
+[[built.detail]]
+name = "Checks"
+text = "A browser opens the built pages before they go live."
+
+[[shaped]]
+title = "One site, one method, one standard."
+text = "By late October I had two course projects with different rules, and they had started to contradict each other. I merged them into one written method and one site in a day. Every course since is a folder under the same rules."
+shots = ["academy-supply-chain"]
+
+[[shaped]]
+title = "A checker that never saw it written."
+text = "No unit is filed until a fresh agent has checked every cited claim against its source. The rule came out of the first audit of one course, and I extended the check to every new unit that day."
+shots = ["academy-unit"]
+
+[[shaped]]
+title = "Veto, not approve."
+text = "Proposals are listed and worked in the next session unless I remove them. My approval was the bottleneck. A veto keeps the control and removes the wait. Since 22 December each change also needs my yes before it goes live."
+shots = ["academy-course"]
+
+[here]
+text = [
+  "I had two course projects with different rules, and they had started to contradict each other. We merged them into one written method and one site, and stopped all writing until adding a course needed no code.",
+  "I choose what I want to learn and set the rules that AI has to follow when it writes. I have the last word on every course, and then I'm the student who sits down and reads it.",
+]
+
+[ethos]
+text = "What we're working towards is a way to learn anything I care about, at the depth I want, with sources I can check. I set the questions, and I'm the student who sits down and reads it."
+
+[[link]]
+text = "Open Academy"
+to = "https://apcanario.github.io/academy/"
+
+[[link]]
+text = "The code"
+code = "learning"

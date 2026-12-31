@@ -9,7 +9,6 @@ import io
 import json
 import os
 import pathlib
-import re
 import shutil
 import sys
 import tempfile
@@ -214,19 +213,15 @@ class Built(unittest.TestCase):
         self.assertEqual(sorted(with_it), sorted(plain))
         self.assertEqual([n for n in plain if plain[n] != with_it[n]], [])
 
-    def test_a_reviewed_date_is_shown_and_its_absence_changes_nothing(self):
+    def test_a_reviewed_date_moves_no_page(self):
+        """It is the folder's own date (step E4). The deep page said it until row PF-37; no page does now."""
         def change(folder):
             p = folder / "case.toml"
             text = p.read_text(encoding="utf-8")
             p.write_text("reviewed = 2031-01-03\n" + text, encoding="utf-8")
         self.assertNotIn("reviewed", tomllib.loads((ROOT / "content/groovebox/case.toml").read_text("utf-8")))
         plain, with_it = self.build(), self.build(change)
-        deep = "work/groovebox/deep/index.html"
-        # the brief prints the deep page's word count, which the new row raises; nothing else of any page moves
-        count = lambda b: re.sub(rb'<span class="n">[\d,]+</span> words', b"N words", b)
-        self.assertEqual([n for n in plain if count(plain[n]) != count(with_it[n])], [deep])
-        self.assertNotIn(b"<dt>Reviewed</dt>", plain[deep])
-        self.assertIn(b"<dt>Reviewed</dt><dd>2031-01-03</dd>", with_it[deep])
+        self.assertEqual(plain, with_it)
 
 
 if __name__ == "__main__":

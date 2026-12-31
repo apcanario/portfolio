@@ -1,0 +1,138 @@
+name = "editor"
+line = "The place to work on your documents, between the converter and create."
+colours = ["#4db4d6", "#5b82dd", "#eeae4c"]
+ink = "dark"
+go = "Open the editor"
+big = "Convert it, change it, make something new."
+next = "create"
+
+[why]
+title = "None of them exist together."
+text = "Strong document editors exist, strong PDF editors exist, strong spreadsheet editors exist, but none of them exist together. I want people to open a document, change it and go on with it, with no account and without sending it anywhere."
+
+[strategy]
+text = "It's the reason to stay. A file that you converted is already open, so changing it is one tap away."
+
+[[strategy.part]]
+glyph = "check"
+word = "now"
+title = "PDF first."
+text = "It's the one that people receive and have to send back, so it's useful from the first day."
+
+[[strategy.part]]
+glyph = "layers"
+word = "next"
+title = "Then text, sheets and slides."
+text = "One at a time. A new editor goes in when the one before it is good enough to be used."
+
+[[strategy.part]]
+glyph = "shapes"
+word = "create"
+title = "Then on to create."
+text = "Where I want to take it: a document that can use a font, a poster or a picture that you made next door."
+
+[screens]
+title = "What we have now."
+text = "The PDF editor is live. You write on the page, tick, date and sign, and you save a new file. Text, sheets and slides are designed and have their place, and they come in one at a time."
+
+[[screens.item]]
+shot = "hkd-pdf"
+says = "PDF, live today."
+
+[[screens.item]]
+shot = "hkd-s4"
+says = "Work on the page."
+
+[[screens.item]]
+shot = "hkd-text"
+says = "Text, coming."
+
+[[screens.item]]
+shot = "hkd-sheets"
+says = "Sheets, coming."
+
+[[screens.item]]
+shot = "hkd-slides"
+says = "Slides, coming."
+
+[works]
+text = "It's the middle layer. A file comes in from the converter or from your device, and you change it. Create is one step up."
+hot = 2
+plates = [
+  ["Your device", "your file never leaves it"],
+  ["Converter", "brings the file in"],
+  ["Editor", "PDF now, more coming"],
+  ["Create", "makes something new"],
+]
+
+[built]
+text = "One engine reads the PDF and another one writes it, so the new file is checked by code that didn't make it."
+hot = 4
+plates = [
+  ["pdf.js", "reads and draws the page"],
+  ["pdf-lib", "writes the new file"],
+  ["Web Worker", "works in the background"],
+  ["Check", "the reader opens the result"],
+  ["armory", "page, handles, undo"],
+  ["UI kit", "the hikite theme"],
+]
+
+[[built.detail]]
+name = "Reading"
+text = "pdf.js, in its own worker. It finds the fields and draws each page."
+
+[[built.detail]]
+name = "Writing"
+text = "pdf-lib puts the text, the ticks and the signature into a new file. The original is not changed."
+
+[[built.detail]]
+name = "Letters"
+text = "The font goes into the file with only the letters that you used, in Latin, Greek and Cyrillic."
+
+[[built.detail]]
+name = "Check"
+text = "The new file is opened again: pages, fields, words and signature have to be there, or it is not saved."
+
+[[built.detail]]
+name = "Limits"
+text = "A signature is a picture of your name and not a certified one, and the page says so."
+
+[[built.detail]]
+name = "Privacy"
+text = "The document and the signature stay on your device."
+
+[[shaped]]
+title = "It doesn't need to be complex."
+text = "The first plan had no PDF editor, because strong ones exist. What I wanted was something simple: people receive a form, write on it and send it back. That one went into the first version."
+shots = ["hkd-s4"]
+
+[[shaped]]
+title = "One job for each editor."
+text = "An editor does one job for one person, and it's possible to say it in one sentence. That's how they stay simple while the list grows."
+shots = ["hkd-text"]
+
+[[shaped]]
+title = "It all leads to create."
+text = "The converter gives you a file that's already open, the editor lets you change it, and create is where you make something new. They're three layers of the same system."
+shots = ["hkd-create"]
+
+[here]
+text = [
+  "The first plan left editors for later. I asked why we couldn't have a PDF editor, because it doesn't need to be anything complex. We cut it down to one job, and that set the size for all the ones that follow.",
+  "I decided which editor comes first and how small it has to be, and I drew the line at one job for each. Agents built it, and other agents reviewed it.",
+]
+
+[ethos]
+text = "What we're working towards is one place for the documents of a normal week: PDF, text, sheets and slides. They open on your device, and they lead to create when you want to make something of your own."
+
+[[link]]
+text = "Open the editor"
+to = "https://hikite.org/editor.html"
+
+[[link]]
+text = "It is part of hikiteOS"
+to = "../hikite/"
+
+[[link]]
+text = "The code"
+code = "hikite"

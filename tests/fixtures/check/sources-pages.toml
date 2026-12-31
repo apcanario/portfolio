@@ -1,0 +1,4 @@
+# a source that would write over content/pages/
+[[source]]
+id = "pages"
+repo = "example/pages"

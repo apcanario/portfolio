@@ -1,0 +1,5 @@
+base = "pages"
+rule = "project.shots"
+file = "shots/small/one-home.jpg"
+line = 1
+level = "error"

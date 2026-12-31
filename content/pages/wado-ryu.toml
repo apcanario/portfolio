@@ -1,0 +1,132 @@
+name = "Wado-Ryū Handbook"
+line = "A bilingual training reference for the students and instructors of AWIKP, the Portuguese Wado-Ryū association."
+colours = ["#b8304a", "#8f3550", "#c9553f"]
+ground = "picture"
+ink = "light"
+go = "Open the handbook"
+big = "This is a labour of love, for the art of Wado-Ryū and for the people who helped nurture that love."
+next = "ram"
+
+[why]
+title = "Why"
+text = "I needed one place for my karate style's syllabus, because there wasn't a single source of truth about many things. I've been practising for almost 30 years, so I gathered the documents and asked the masters around me if what I had was correct. With AI, I built the site from that."
+
+[strategy]
+text = "The knowledge was scattered across PDFs, DVDs, dojo notes and people's memory. Putting it in one place was the whole product."
+
+[[strategy.part]]
+glyph = "book"
+word = "library"
+title = "The library before the features."
+text = "I set out to build a session generator. It's only as good as its library, so the library became the product."
+
+[[strategy.part]]
+glyph = "check"
+word = "masters"
+title = "Get it right with the masters."
+text = "Where I wasn't sure, I asked the people who teach it. That's what makes it a source of truth."
+
+[[strategy.part]]
+glyph = "phone"
+word = "dojo"
+title = "Made for the dojo."
+text = "It opens on any phone with nothing to install, in English and in Portuguese."
+
+[screens]
+title = "The whole syllabus, in one place."
+text = "The whole Suzuki-lineage syllabus, a sport kumite drill library, conditioning and a glossary in one place, in English and Portuguese, on a phone."
+
+[[screens.item]]
+shot = "wado-ryu-home"
+says = "The syllabus comes first."
+
+[[screens.item]]
+shot = "wado-ryu-exams"
+says = "Every grade."
+
+[[screens.item]]
+shot = "wado-ryu-kata"
+says = "Every kata."
+
+[[screens.item]]
+shot = "wado-ryu-sport-kumite"
+says = "Drills for sport kumite."
+
+[works]
+text = "I gathered the documents and built one source, and asked the masters around me if it was correct."
+hot = 1
+plates = [
+  ["Documents", "one source"],
+  ["Masters", "confirm the content"],
+  ["Syllabus", "kata, kumite, weapons"],
+  ["Drills", "from multiple coaches"],
+  ["One page", "English and Portuguese"],
+]
+
+[built]
+text = "A karate association won't maintain a server, so there isn't one."
+hot = 1
+plates = [
+  ["Sources", "documents, photos, masters"],
+  ["Content", "one file for each part"],
+  ["Page", "React, built with Vite"],
+  ["Service worker", "opens with no network"],
+  ["GitHub Pages", "no server to look after"],
+]
+
+[[built.detail]]
+name = "Page"
+text = "React in one page, built with Vite. Nothing runs on a server."
+
+[[built.detail]]
+name = "Content"
+text = "One file for each part of the syllabus, in both languages."
+
+[[built.detail]]
+name = "Offline"
+text = "After the first visit it opens with no network. Only the films need one."
+
+[[built.detail]]
+name = "Design"
+text = "The values live in one token file, and the build fails when a page drifts from it."
+
+[[built.detail]]
+name = "Pictures"
+text = "Photo sequences for the kata and the kumite forms, beside the text."
+
+[[built.detail]]
+name = "Privacy"
+text = "No account and no tracking. The films are frames of YouTube."
+
+[[shaped]]
+title = "Ship the library, not the generator."
+text = "I set out to build a session generator for kumite coaches. The generator isn't built: it's only as good as its tagged library, so I designed the library first, then shipped it as the product."
+shots = ["wado-ryu-sport-kumite"]
+colour = "#8f3550"
+
+[[shaped]]
+title = "One source, checked with the people who teach it."
+text = "I gathered the documents and built one source. Where I wasn't sure, I asked the masters around me, and they confirmed the content was correct."
+shots = ["wado-ryu-kata"]
+
+[[shaped]]
+title = "One page, and nothing to run."
+text = "A karate association won't maintain a server. So the handbook is one page, with its pictures beside it, and nothing else goes online. It grew from 257 KB to 11 MB and outgrew the model's context. I'd choose it again."
+shots = ["wado-ryu-home"]
+
+[here]
+text = [
+  "The first prototype led with the exercises, because that was the data I had. For a karateka it was the wrong way round, so we put the syllabus first. Then I stopped adding features and rebuilt the design.",
+  "I planned it and chose what goes in it and how it looks, with drills that I gathered from multiple coaches, myself included. AI built it from there, and I tested it on my phone.",
+]
+
+[ethos]
+text = "What we're working towards is one place that any student or instructor can trust and carry to the dojo. It respects the people who taught it, and it's free for the ones who come next."
+
+[[link]]
+text = "Open the handbook"
+to = "https://apcanario.github.io/wado-ryu/"
+
+[[link]]
+text = "The code"
+code = "wado-ryu"

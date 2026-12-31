@@ -21,7 +21,7 @@ import switchboard
 FOLDER = "systems/library"   # verify.spec.ts has it too, and a test holds the two equal
 OLD = pathlib.Path(__file__).resolve().parent / "vendor" / "armory"
 TEXTS = {".html", ".css", ".js", ".json", ".txt", ".xml", ".md", ".svg", ".webmanifest", ".rss", ".atom"}
-KEYS = {"public": False, "name": "", "line": "", "site": "", "repo": "", "releases": "", "version": "", "apps": []}   # site.toml [library]
+KEYS = {"public": False, "name": "", "line": "", "site": "", "repo": "", "releases": "", "version": ""}   # site.toml [library]
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site.toml"
 # {pages: {a place of before: the place there that has its text}}: this site gave these names to a visitor, and the new one does not know them (row AM-5)
 MOVED = {"parts/": {"#examples": "#the-part", "#take-it": "#install"}, "which.html": {"#native-progress": "#progress"}}
@@ -38,10 +38,8 @@ def conf(site):
     if type(c["public"]) is not bool:
         raise SystemExit("site.toml [library].public: true or false")
     c["public"] = c["public"] and switchboard.conf(site)["on"]
-    if not isinstance(c["apps"], list) or not all(isinstance(a, str) for a in c["apps"]):
-        raise SystemExit("site.toml [library].apps: a list of project ids")
     for key in KEYS:
-        if c["public"] and key not in ("public", "apps") and not (isinstance(c[key], str) and c[key].strip()):
+        if c["public"] and key != "public" and not (isinstance(c[key], str) and c[key].strip()):
             raise SystemExit(f"site.toml [library]: public = true, and no {key}")
     for key in ("site", "repo", "releases"):
         if c["public"] and not c[key].startswith("https://"):

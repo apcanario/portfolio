@@ -136,6 +136,9 @@ USES = [
     ("the arrow of a way on (.ar, row PF-36)", (".ar", "color"), [(".ar", "background")], 4.5),
     ("the way to all projects (.onto, row PF-36)", (".onto", "color"), [(".onto", "background")], 4.5),
     ("its arrow (.onto .ar)", (".onto .ar", "color"), [(".onto .ar", "background")], 4.5),
+    ("the button to the app (.go, row PF-37)", (".go", "color"), [(".go", "background")], 4.5),
+    ("its arrow (.go .ar)", (".go .ar", "color"), [(".go .ar", "background")], 4.5),
+    ("the words of a drawing among the screens (.card)", (".card", "color"), [(".card", "background")], 4.5),
     # diagrams (row C2, tools/viz.py): every text role on the box or plate it sits in
     ("diagram label in a box (.viz text on .viz .node)", (".viz text", "fill"), [(".viz .node", "fill"), GROUND], 4.5),
     ("diagram label on a connector plate (.viz .plate)", (".viz text", "fill"), [(".viz .plate", "fill")], 4.5),

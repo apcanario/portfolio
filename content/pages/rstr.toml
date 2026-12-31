@@ -1,0 +1,141 @@
+name = "rstr"
+line = "A phone app that makes posters inside design rules: pick a mood or a style, shuffle, type, export."
+colours = ["#5b49b8", "#e65a4c", "#e0a53a"]
+ink = "light"
+go = "Open rstr"
+big = "I used AI to build the tool, not the result."
+next = "esc"
+
+[why]
+title = "Why"
+text = "I wanted to create a tool to generate posters easily without looking like AI slop, so I leaned on my experience as a graphic and type designer to specify the requirements of the tool I needed, and used AI to build the tool, not the result."
+
+[strategy]
+text = "I wanted posters that don't look like AI slop. So the taste goes into the rules, and the tool follows them."
+
+[[strategy.part]]
+glyph = "grid"
+word = "rules"
+title = "Put the taste in the rules."
+text = "Each style comes from a design movement, with its own grids, colours and type. What comes out has a point of view."
+
+[[strategy.part]]
+glyph = "dice"
+word = "shuffle"
+title = "Make trying free."
+text = "One button gives another poster. You lock what you like and shuffle the rest."
+
+[[strategy.part]]
+glyph = "out"
+word = "export"
+title = "End with a real file."
+text = "A story, a post or an A3 print. It's a tool that people can use for work, not a demo."
+
+[screens]
+title = "Shuffle, and keep what you like."
+text = "Rstr is a great visual jamming tool. Sometimes I take a photo and start messing around with it. Other times I'm vibing with colors and text. Mostly it's a way to create things fast, to get into a headspace of creativity."
+
+[[screens.item]]
+shot = "rstr-swiss"
+says = "Pick a style and shuffle."
+
+[[screens.item]]
+shot = "rstr-look"
+says = "Change the finish."
+
+[[screens.item]]
+shot = "rstr-photo"
+says = "Add a photo."
+
+[[screens.item]]
+shot = "rstr-export"
+says = "Up to an A3 print."
+
+[works]
+text = "The image is never stored. It is redrawn from a style, a format and four seeds."
+hot = 2
+plates = [
+  ["Rules", "from design movements"],
+  ["Style", "Swiss, Brutalist and more"],
+  ["Four seeds", "layout, colour, graphic, type"],
+  ["Poster", "your words and photos"],
+]
+
+[built]
+text = "A poster is never stored as a picture. It's four numbers and a set of rules, drawn again each time."
+hot = 1
+plates = [
+  ["Fonts", "free ones, or your own"],
+  ["Styles", "ten, each a set of rules"],
+  ["Seeds", "layout, colour, graphic"],
+  ["Canvas", "draws the poster"],
+  ["Screens", "TypeScript and Preact"],
+]
+
+[[built.detail]]
+name = "Language"
+text = "TypeScript with Vite, and Preact for the screens."
+
+[[built.detail]]
+name = "Drawing"
+text = "Canvas 2D. The same seeds always draw the same poster, at any size."
+
+[[built.detail]]
+name = "Type"
+text = "Free Google Fonts in pairs that fit each style, and the fonts that you add, which stay on the device."
+
+[[built.detail]]
+name = "Colour"
+text = "Palettes for light and dark, with the contrast checked and repaired."
+
+[[built.detail]]
+name = "Android"
+text = "Capacitor puts the same files into an Android app."
+
+[[built.detail]]
+name = "Checks"
+text = "Many random posters are drawn and checked: words inside the page, contrast, no overlap."
+
+[two]
+name = "poster"
+shots = ["rstr-swiss", "hkd-rstrL"]
+text = [
+  "I built rstr as a standalone app. As I was creating the idea for hikite, it made sense for it to become part of the third layer, [create](../create/). I did not want to give up on it being an app of its own, so it has two UIs.",
+  "On its own it stays dark, so the poster has all the colour. Inside hikite it takes the look of hikite, and it's called poster. It's the same app underneath, and I update it once.",
+]
+
+[[shaped]]
+title = "Rules, not an image model."
+text = "Every poster is composed from type, colour and geometry, inside rules taken from design movements. There's no image model in it. What comes out carries a point of view, and the same seeds draw the same poster."
+shots = ["rstr-poster-brutalist-neo"]
+
+[[shaped]]
+title = "Plug and play."
+text = "I cut saved palettes from the plan. I bring the words, photos and a logo. The font pairings and every palette, in light and dark, are built in."
+shots = ["rstr-poster-photocopy"]
+
+[[shaped]]
+title = "A design is four seeds."
+text = "The image is never stored. It is redrawn from a style, a format and four seeds: layout, colour, graphic and type. I lock the colour and reroll the layout, or keep it all and change the format."
+shots = ["rstr-look"]
+
+[here]
+text = [
+  "I asked for mock-ups and reacted to something I could look at. Then I asked for more variety in every style, at every level, and Swiss and Brutalist became the prime styles.",
+  "I leaned on my experience as a graphic and type designer to set the requirements and choose the styles. AI wrote the spec and the code from there, and I'm still the one who judges the posters by eye.",
+]
+
+[ethos]
+text = "What we're working towards is a way to create things fast that still look designed. AI built the tool. The result comes from rules that a designer chose."
+
+[[link]]
+text = "Open rstr"
+to = "https://apcanario.github.io/rstr/"
+
+[[link]]
+text = "poster, in hikiteOS"
+to = "https://hikite.org/poster/"
+
+[[link]]
+text = "The code"
+code = "rstr"

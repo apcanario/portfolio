@@ -1,0 +1,5 @@
+base = "pages"
+rule = "toml.parse"
+file = "one.toml"
+line = 2
+level = "error"

@@ -27,6 +27,7 @@ import _home  # noqa: E402
 import build  # noqa: E402
 import contrast  # noqa: E402
 import coverage  # noqa: E402
+import project  # noqa: E402
 import viz  # noqa: E402
 from test_coverage import Texts, allowed, corpus_strings  # noqa: E402
 
@@ -89,28 +90,6 @@ def unconfirm_all(text):
 
 def confirm_fixture(text):
     return unconfirm_all(text) + FIXTURE_REF
-
-
-class LeadFigure(unittest.TestCase):
-    """Row P2: a case with `lead_figure` shows that diagram open in How it was built and folds the loop under it."""
-
-    def test_the_lead_figure_is_open_and_the_loop_folds(self):
-        leads = {}
-        for d in (ROOT / "content").iterdir():
-            f = d / "case.toml"
-            if f.exists():
-                lead = tomllib.loads(f.read_text(encoding="utf-8")).get("lead_figure")
-                if lead and lead != "loop" and d.name != build.method_id(SITE):   # row 113: that case has no deep page
-                    leads[d.name] = lead
-        if not leads:
-            self.skipTest("no case names a lead figure")
-        with tempfile.TemporaryDirectory() as tmp:
-            _, out = build_in(tmp)
-            for pid, lead in leads.items():
-                page = read(out, f"work/{pid}/deep/")
-                self.assertIn(f'<figure class="diagram" id="fig-{lead}"', page, pid)
-                self.assertIn('<details class="fold" id="fig-loop"', page, pid)
-                self.assertLess(page.index(f'id="fig-{lead}"'), page.index('id="fig-loop"'), pid)
 
 
 class Unconfirmed(unittest.TestCase):
@@ -311,8 +290,8 @@ PF9B = ROOT / "docs" / "plans" / "pf9b"
 
 class Method(unittest.TestCase):
     """Row 113: /method/ is one story, the texts of the case that site.toml [method] names, word for word and in that
-    table's order, with at most five notes beside it. The case has no page of its own: its two addresses and each
-    address of `moved` lead to /method/. No list of lessons, habits or beliefs, and no link from a sentence of a
+    table's order, with at most five notes beside it. Each address of `moved` leads there. The project has its own page too
+    (row PF-37), and /method/ stays. No list of lessons, habits or beliefs, and no link from a sentence of a
     project's folder to the build."""
 
     @classmethod
@@ -408,8 +387,9 @@ class Method(unittest.TestCase):
         self.assertNotIn("beliefs/", "".join(read(self.out, p) for p in ("", "about/", "cv/", "method/")))
 
     def test_the_addresses_of_before_lead_to_method(self):
-        moved = build.moved_addresses(SITE, self.projects)
-        self.assertEqual(moved, [f"work/{self.pid}/", f"work/{self.pid}/deep/", *self.conf["moved"]])
+        """The other addresses of before: tests/test_project.py."""
+        moved = [path for path, _, to in build.moved_addresses(SITE, self.projects, project.load(ROOT / "content")) if to == "method/"]
+        self.assertEqual(moved, self.conf["moved"])
         self.assertIn("beliefs/", moved)
         for path in moved:
             page = read(self.out, path)
@@ -420,18 +400,10 @@ class Method(unittest.TestCase):
             self.assertTrue((self.out / path / up / "method" / "index.html").resolve().is_file(), path)
             self.assertEqual((self.out / path / up).resolve(), self.out.resolve(), path)
 
-    def test_the_case_is_reached_from_the_home_and_from_the_list_of_work(self):
-        work = read(self.out, "work/")   # row HOME-HUB: the list of all projects
-        self.assertRegex(work, rf'<article id="p-{self.pid}"><a href="\.\./method/">')
+    def test_the_project_and_its_method_are_two_pages(self):
+        self.assertIn(f'<article id="p-{self.pid}"><a href="{self.pid}/">', read(self.out, "work/"))   # row HOME-HUB: the list of all projects
         self.assertIn('href="method/"', read(self.out))
-        for page in (work, read(self.out)):
-            self.assertNotIn(f'work/{self.pid}/"', page)
-        pages = [p for p in self.projects if p["page"]]
-        n = pages.index(self.p)
-        for q, rel in ((pages[n - 1], "next"), (pages[n + 1], "prev")):
-            for deep, up in (("", "../../"), ("deep/", "../../../")):
-                page = read(self.out, f"work/{q['id']}/{deep}")
-                self.assertIn(f'<a class="{rel}" rel="{rel}" href="{up}method/">', page, (q["id"], deep))
+        self.assertNotIn('http-equiv="refresh"', read(self.out, f"work/{self.pid}/"))
         self.assertIn('<a href="../systems/">Design systems</a>', self.html)
 
     def test_no_link_of_any_page_is_dead(self):
@@ -461,9 +433,9 @@ class Method(unittest.TestCase):
             _, out = build_in(tmp, content_edit=put)
             self.assertEqual(read(out, "method/"), self.html)
             for pid in ids:
-                self.assertTrue((out / "work" / pid / "deep" / "index.html").is_file())
+                self.assertEqual(read(out, f"work/{pid}/"), read(self.out, f"work/{pid}/"))   # nor does the page of a project move (row PF-37)
 
-    def test_without_the_table_no_method_page_and_the_case_has_its_pages(self):
+    def test_without_the_table_no_method_page_and_no_link_to_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             _, out = build_in(tmp, site_edit=_home.no_method)
             self.assertFalse((out / "method").exists())
@@ -471,8 +443,8 @@ class Method(unittest.TestCase):
             self.assertFalse((out / "process").exists())   # row HUB: its opening is a text of that case
             for gone in ("method/", "process/"):
                 self.assertNotIn(gone, re.search(r'<nav class="bar-nav".*?</nav>', read(out)).group(0))
-            self.assertIn('<nav class="band tabs"', read(out, f"work/{self.pid}/"))
-            self.assertIn('id="early"', read(out, f"work/{self.pid}/deep/"))
+            for i in project.load(ROOT / "content"):
+                self.assertNotIn("process/", read(out, f"work/{i}/"))
         with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, "no project with a case.toml"):
             build_in(tmp, site_edit=lambda t: t.replace('case = "pipeline"', 'case = "nope"'))
 

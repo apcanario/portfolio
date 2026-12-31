@@ -256,15 +256,12 @@
 /* the posts of /blog/: a group of small tiles, the way /work/ had them until row PF-36 */
 .group { padding: 0; }
 .band.group > h2 { margin: 0; }
-.group .code { display: none; }                          /* a post has no number */
 .group .project .line { display: block; max-width: 34em; }
 .group .project .kind { padding-top: 6px; }
 @media (max-width: 767px) { .group .project > a:not(.live) { column-gap: 0; grid-template-areas: "code kind" "name name" "line line" "fact fact"; } }
-@media (max-width: 767px) { .group .project .kind { padding-bottom: var(--s1); } .group .project > a.live { margin-top: 0; } }   /* row PF-11: on the line of the arrow beside it */
+@media (max-width: 767px) { .group .project .kind { padding-bottom: var(--s1); } }
 @media (min-width: 768px) {
   .group { padding: 0 var(--gut); }
   .band.group > h2 { margin-inline: calc(var(--gut) * -1); }
-  .group .code { display: block; visibility: hidden; }   /* its line stays, so no name runs into the arrow */
   .group .small > .project .line { margin-top: var(--s3); font-size: var(--t-small); line-height: 1.4; }
-  .group .small > .project .fact { margin-top: auto; padding-top: var(--s4); }
 }

@@ -1,0 +1,5 @@
+base = "pages"
+rule = "tone.words"
+file = "one.toml"
+line = 40
+level = "warning"

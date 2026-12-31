@@ -1,0 +1,145 @@
+name = "hikiteOS"
+line = "An always evolving system of interconnected tools."
+colours = ["#f0776d", "#4db4d6", "#eeae4c"]
+ground = "picture"
+ink = "dark"
+go = "Open hikiteOS"
+big = "This project will remain free and local, and keep combating products that take usefulness to harvest personal data."
+next = "armory"
+
+[why]
+title = "None of them exist together."
+text = "Strong document editors exist, strong PDF editors exist, file converters exist, font editors exist, video editors exist, but none of them exist together. The simple ones are usually behind a paywall or an account. I wanted a one-stop shop for the tools that people use daily."
+
+[strategy]
+text = "I chose people over companies. Each part of the system has a job. Every tool that I build also feeds armory, and armory feeds the next one."
+
+[[strategy.part]]
+page = "converter"
+title = "Come for the converter."
+text = "Simple file converters are hidden behind paywalls, so that's where it starts. People search for HEIC to JPG and not for a suite, so each pair of formats has its own page."
+
+[[strategy.part]]
+page = "editor"
+title = "Stay for the editor."
+text = "The file is already open, so people can edit it right away."
+
+[[strategy.part]]
+page = "create"
+title = "Come back to create."
+text = "They can create right there, without having to know design or video or music."
+
+[screens]
+title = "A one-stop shop."
+text = "You finally have a place to edit your documents and create new things in the same place. It takes pictures, PDF, Word, PowerPoint, Excel, e-books and more."
+
+[[screens.item]]
+shot = "hkd-home"
+says = "It all starts here."
+
+[[screens.item]]
+shot = "hkd-conv"
+says = "Convert."
+
+[[screens.item]]
+shot = "hkd-s4"
+says = "Edit."
+
+[[screens.item]]
+shot = "hkd-create"
+says = "Create."
+
+[[screens.item]]
+shot = "hkd-poster"
+says = "A poster."
+
+[[screens.item]]
+shot = "hkd-groove"
+says = "A beat."
+
+[works]
+title = "Your files stay with you."
+text = "When you open the website, it downloads the app into your browser. Everything is processed on your own computer, and no file is sent back into the internet. A tool you've used once works without a network."
+drawing = "local"
+said = "hikite.org sends the app to your computer, the work is done there, and no file goes back"
+plates = [
+  ["Your computer", "opens and saves the file"],
+  ["No file goes up", "nothing is sent back"],
+  ["hikite.org", "sends the app to you"],
+]
+
+[built]
+text = "From the files on the host to the UI kit in front of it. The engines and the tools don't know what they look like, so I can change the look without touching how they work."
+hot = 4
+plates = [
+  ["GitHub Pages", "static files, no server of mine"],
+  ["Service worker", "keeps the app for offline"],
+  ["Engines", "WebAssembly, JavaScript"],
+  ["Tools", "TypeScript, in Web Workers"],
+  ["armory", "96 components"],
+  ["UI kit", "the hikite theme"],
+]
+
+[[built.detail]]
+name = "Hosting"
+text = "Static files on GitHub Pages. There is no server of mine, no database and no account."
+
+[[built.detail]]
+name = "Engines"
+text = "pdf.js, pdf-lib and pdfmake for PDF, mammoth for Word, libheif and libwebp for pictures, and LZMA in Rust for archives. Each one loads the first time you need it."
+
+[[built.detail]]
+name = "Work"
+text = "It runs in Web Workers, in the background of the page. A file goes from one tool to the next through the private storage of the browser."
+
+[[built.detail]]
+name = "Offline"
+text = "A service worker keeps each tool that you used, so it opens with no network."
+
+[[built.detail]]
+name = "Repo"
+text = "One repo, in TypeScript with Vite and no framework. Each tool is a folder that is built by itself, so one tool never changes another. The six creative apps stay in their own repos, each pinned to a version."
+
+[[built.detail]]
+name = "Front end"
+text = "96 components from armory, locked to one version, with the theme of hikite on top: colours, letters, movement."
+
+[[built.detail]]
+name = "Checks"
+text = "Each change is opened in a real browser, on a phone and a desk, in light and dark, before it goes live."
+
+[[shaped]]
+title = "One product at a time."
+text = "The idea is not to build everything at once. Images, documents and PDFs are the main starters. If we can get those done, and then build the editors for them, it gives us a good head start. Sound and video come after that."
+shots = ["hk-home"]
+
+[[shaped]]
+title = "What it can convert comes first."
+text = "The converter was going to start with a place to drop any file. People need to know what they can or can't convert before they get an error, so now it opens on the formats, each with what it can become, and then you pick the file."
+shots = ["hk-formats"]
+
+[[shaped]]
+title = "Why the apps have two UIs."
+text = "escape already existed as esc, a standalone app. I wanted it to stay standalone, but also be a part of hikite without it being a completely different app. So it takes the look of hikite when you use it there, and keeps its own everywhere else. It's the same for all six creative apps, and I update each one once."
+shots = ["hk-esc", "hk-escape"]
+
+[here]
+text = [
+  "I worked with AI to create a suite of products that was creative enough and comprehensive enough. Then we started cutting everything that wasn't necessary.",
+  "I decided what it's for, what stays out, how it looks and how it moves. Agents did the research, drew it and wrote the code, and other agents reviewed what they'd built.",
+]
+
+[ethos]
+text = "What we're building now, and working towards, is a suite of free products and tools that lets people work locally on many types of files. They can get creative tasks and routine tasks done without paying for subscriptions or sending their data to unwanted places."
+
+[[link]]
+text = "Open hikiteOS"
+to = "https://hikite.org/"
+
+[[link]]
+text = "The six creative apps"
+to = "https://hikite.org/create.html"
+
+[[link]]
+text = "The code"
+code = "hikite"

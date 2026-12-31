@@ -4,6 +4,7 @@
   switch(ways, here)      the words at the top of the pages of `ways`, the one the reader is on marked
   rows(ways, up, level)   the three squares, on the home and on /process/: a name, a line and a drawing in one link each.
                           On the home each has its page's id as its anchor (/#systems is an address of before)
+  plates(pairs, hot)      how a project works or what it is built on, on its page (row PF-37); local(), why no file leaves
 
 `ways` is [{"id", "name", "says", "labels"}]: site.toml [[process.way]] holds each word once, those in a drawing too
 (`labels`, one pair for each plate, from the foot to the top). The three drawings are one family: one view, one plate, one
@@ -217,8 +218,52 @@ def systems_sign(L):
     return wrap(o + label(yb + T / 2, *L[0]) + label(ym + T / 2, *L[1]) + label(yt + T / 2, *L[2], CX + 65 + s * 0.96), 32)
 
 
+MARKS = (   # what lies on a plate of a page of a project, one after the other from the foot
+    '<rect class="z" x="70" y="24" width="24" height="30" rx="2"/><path class="z" d="M76 32h12M76 39h12M76 46h7"/>',
+    '<rect class="z" x="72" y="34" width="18" height="18"/><circle class="kf" cx="88" cy="30" r="9"/>',
+    '<path class="z" d="M94 22v40"/><path class="z" d="M86 24c-12 4-12 8-3 10s6 7-2 9-3 6 4 8"/>',
+    "".join(f'<rect class="z" x="{x}" y="{y}" width="11" height="11"/>' for x in (68, 83) for y in (20, 35, 50)),
+    '<circle class="z" cx="82" cy="40" r="13"/><circle class="kf" cx="82" cy="40" r="5"/>',
+)
+
+
+def said(o, top, text):
+    """A drawing of a page of a project: read aloud, unlike the three of the process, whose words stand beside them too."""
+    return f'<svg class="sign works" viewBox="0 {top} {W} {H-top}" role="img" aria-label="{e(text)}">{o}</svg>'
+
+
+def plates(L, hot):
+    """How a project works, or what it is built on (row PF-37): one plate for each pair of L, from the foot to the top, the one at `hot` in orange."""
+    gap, o = 29 if len(L) > 4 else 36, ""
+    for k, (a, b) in enumerate(L):
+        y, on, up, mark = FOOT - gap * k, k == hot, "", MARKS[k % len(MARKS)]
+        dark = " dark" if on else ""
+        if k < len(L) - 1:
+            up = f'<path class="way{dark}" d="M{CX} {y+HH-5}V{y-gap+HH+T+6}"/><path class="hotf{dark}" d="M-5 0L5 0L0-7Z" transform="translate({CX} {y-gap+HH+T+7})"/>'
+        if on:
+            mark = mark.replace('class="z"', 'class="z dark"').replace('class="kf"', 'class="ko"')
+        o += plate(y, " hot" if on else "") + flat(y, mark) + up + label(y + T / 2, a, b)
+    return said(o, FOOT - gap * (len(L) - 1) - HH - 4, ", then ".join(a for a, _ in L))
+
+
+def local(L, text):
+    """Why no file leaves (hikiteOS): the app comes down, the work is done on the computer, nothing goes up. L: the computer, the cross, the site."""
+    y, yt, s = FOOT, FOOT - 92, 44
+    q = [(50 - s / 2, 50 - s / 2), (50 + s / 2, 50 - s / 2), (50 + s / 2, 50 + s / 2), (50 - s / 2, 50 + s / 2)]
+    edge, foot, ux = xy(50 + s / 2, 50 - s / 2, yt), yt + s * HH / 100 + T, CX + 52
+    doc = lambda u, v: f'<rect class="z" x="{u-10}" y="{v-12}" width="20" height="24" rx="2"/><path class="z" d="M{u-5} {v-5}h10M{u-5} {v+1}h10M{u-5} {v+7}h6"/>'
+    o = plate(y) + flat(y, doc(20, 80) + '<rect class="of" x="37" y="37" width="26" height="26" rx="3"/><path class="k2" d="M43 45h14M43 52h9"/>' + doc(80, 20) + '<path class="z" d="M31 69l5-5M64 36l5-5M36 70v-6h-6M69 37v-6h-6"/>')
+    o += f'<path class="way" d="M{CX} {foot-6}V{y-20}"/><path class="hotf" d="M-6 0L6 0L0 9Z" transform="translate({CX} {y-21})"/>'
+    o += f'<path class="i dash" d="M{ux} {y-24}V{y-46}"/><path class="hot2" d="M{ux-6} {y-61}l12 12m0-12l-12 12"/>'
+    o += solid(q, yt, T) + f'<path class="e" d="M{CX} {yt+s*HH/100:.1f}v{T}"/>' + flat(yt, '<circle class="z" cx="50" cy="50" r="13"/><path class="z" d="M37 50h26M50 37c-9 8-9 18 0 26M50 37c9 8 9 18 0 26"/>')
+    o += label(yt + T / 2, *L[2], edge[0]) + f'<path class="lead" d="M{ux+10} {y-55}H{CX+HW+14}"/>' + words(CX + HW + 19, y - 55, *L[1]) + label(y + T / 2, *L[0])
+    return said(o, yt - 24, text)
+
+
+SIGNS = {"method": method_sign, "stack": stack_sign, "systems": systems_sign}
+
+
 def rows(ways, up, level):
-    sign = {"method": method_sign, "stack": stack_sign, "systems": systems_sign}
     return '<ul class="three">' + "".join(
-        f'<li{"" if up else f" id={chr(34)}{w["id"]}{chr(34)}"}><a href="{up}{w["id"]}/"><h{level}>{e(w["name"])}</h{level}><p>{e(w["says"])}</p>{sign[w["id"]](w["labels"])}</a></li>'
+        f'<li{"" if up else f" id={chr(34)}{w["id"]}{chr(34)}"}><a href="{up}{w["id"]}/"><h{level}>{e(w["name"])}</h{level}><p>{e(w["says"])}</p>{SIGNS[w["id"]](w["labels"])}</a></li>'
         for w in ways) + "</ul>"

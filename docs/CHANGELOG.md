@@ -14,6 +14,7 @@
 - Not as drawn, each with its reason: between 768 and 1319 px the picture beside the name is as high as the text, for the drawing's height cut the letters of seven pictures there; the drawings of `pipeline` keep their size on a tablet, for their words were 6.6 px; the drawing of Method has the 10 units more at its head that PF-36 gave it; the row of screens shows the focus of the keyboard; the arrow of the next project is 3 to 10 px higher; the logos of the five projects with no link picture yet are not in a shared link: it shows their first screen.
 - Compared with the drawing by measure, 18 pages at 390 and 1440 px, light and dark: each text letter for letter, and each text and picture within 2 px, but for the points above.
 - For Pedro, as drawn: the white captions of `esc` have a contrast of 2.8 to 3.7, and its last word 3.2. On a phone the words in the drawings of `pipeline` are 9 to 10 px.
+- The fresh reviewer found one error and five smaller points, all repaired: one bad page of `content/pages/` took all of them out and stopped the deploy (`tools/gate.py` leaves out that page alone now, and a test holds it); the switch of the repos did not reach `/method/`; no check read the words on the steps' pictures; two wrong lines in the docs.
 - Not checked: a real phone, Safari, Firefox, a screen reader.
 
 ## 2026-12-30 · Row PF-36: a home that tells one story, a grid of work, a larger menu (branch `run/PF-36`)

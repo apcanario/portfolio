@@ -398,7 +398,8 @@ def method_rows(folder, site_dir, site):
     for path, value in walk(case, ""):
         entry = said(path)
         if re.fullmatch(r"links\.\w+", path):
-            rows.append((pid, path, "shown" if value in pg.hrefs else "MISSING", "method/ href"))
+            off = value.startswith("https://github.com/") and not site.get("work", {}).get("code", True)   # row PF-37
+            rows.append((pid, path, "shown" if value in pg.hrefs else "not shown" if off else "MISSING", "site.toml [work].code is off" if off else "method/ href"))
         elif entry and isinstance(value, bool):
             rows.append((pid, path, "not shown", "a switch, not content"))
         elif entry:

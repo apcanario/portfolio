@@ -48,7 +48,7 @@ method = false     # true: the Method tiles
 # one, in this order. The words are Pedro's yes to the drawing of that day.
 # Row PF-37, 31 Dec 2026: each project is a page, content/pages/<id>.toml (docs/CONTRACT.md, "The page of a project"), so every tile has an `id`.
 # The pictures are drawn by tools/pictures.py. A page that stands in no table comes last, with its own line.
-# `code`: whether the pages lead to the repos ("The code", "The toolkit"). false when a repo becomes private: every such link is gone at once.
+# `code`: whether the pages of the projects and /method/ lead to the repos ("The code", "The toolkit"). false when a repo becomes private: every such link is gone at once.
 [work]
 code = true
 lede = "All of my projects are in this page. They're things that make sense for me, and all of them are solving problems, even if it's very small and personal problems."

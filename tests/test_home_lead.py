@@ -316,10 +316,18 @@ class Story(unittest.TestCase):
         self.assertEqual(re.findall(r'<article id="([\w-]+)">', page)[-1], "p-rlx")
         self.assertIn(build.inline(self.pages["rlx"]["line"]), page)
 
+    def test_a_page_that_is_left_out_leaves_its_tile_out(self):
+        """tools/gate.py may take one page away; test_project.py holds that the table of today names no other."""
+        a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            page = self.work(tile=[a, {**a, "id": "nope"}], large=[b, {**b, "id": "nope"}])
+        self.assertEqual((page.count("nope"), said.getvalue().count("nope has no page")), (0, 2))
+
     def test_a_wrong_table_stops_the_build(self):
         a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]
-        for bad in ({"tile": []}, {"lede": ""}, {"group": []}, {"tile": [a, a]}, {"tile": [{**a, "colour": "#ffffff"}]}, {"tile": [{**a, "line": " "}]}, {"tile": [{**a, "id": "nope"}]},
-                    {"tile": [{**a, "id": b["id"]}]}, {"large": [{"id": b["id"]}]}, {"large": [{**b, "id": "nope"}]}, {"large": [{**b, "id": "rlx"}]}, {"moved": ["suite"]}):
+        for bad in ({"tile": []}, {"lede": ""}, {"group": []}, {"tile": [a, a]}, {"tile": [{**a, "colour": "#ffffff"}]}, {"tile": [{**a, "line": " "}]},
+                    {"tile": [{**a, "id": b["id"]}]}, {"large": [{"id": b["id"]}]}, {"large": [{**b, "id": "rlx"}]}, {"moved": ["suite"]}):
             with self.assertRaises(SystemExit):
                 self.work(**bad)
 

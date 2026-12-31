@@ -21,11 +21,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
 import check  # noqa: E402
+import contrast  # noqa: E402
 import coverage  # noqa: E402
+import gate  # noqa: E402
+import pictures  # noqa: E402
 import project  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _browser import CHROME, WIDTHS  # noqa: E402
-from test_pages import build_in, read  # noqa: E402
+from test_pages import build_in, make_root, read  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -165,10 +168,36 @@ class Built(unittest.TestCase):
                 target, _ = self.lands(path, up + to)
                 self.assertNotIn('http-equiv="refresh"', target.read_text(encoding="utf-8"))
 
-    def test_a_wrong_address_of_before_stops_the_build(self):
-        for wrong in ('suite = "nowhere"', 'rlx = "hikite"'):
-            with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, r"\[work.moved\]"):
-                build_in(tmp, site_edit=lambda t, w=wrong: t.replace('suite = "hikite"', w, 1))
+    def test_the_addresses_of_before_name_pages_that_are_there(self):
+        self.assertLessEqual(set(build.moved_projects(SITE).values()), set(PAGES))
+        self.assertLessEqual({x["id"] for x in [*SITE["work"]["large"], *SITE["work"]["tile"]]}, set(PAGES))
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(SystemExit, r"\[work.moved\]"):
+            build_in(tmp, site_edit=lambda t: t.replace('suite = "hikite"', 'rlx = "hikite"', 1))
+
+    def test_a_page_that_fails_its_check_takes_no_other_with_it(self):
+        """tools/gate.py leaves it out before a deploy (README, hard rule 5). create is a step, a link and a next page of others; hikite is
+        large on the home, a step's link and the place of an address of before."""
+        with tempfile.TemporaryDirectory() as tmp:
+            left = {}
+
+            def spoil(content):
+                for i in ("create", "hikite"):
+                    f = content / "pages" / f"{i}.toml"
+                    f.write_text("strange = 1\n" + f.read_text(encoding="utf-8"), encoding="utf-8")
+                left["ids"] = [i for i, _, _ in gate.gate(content, pathlib.Path(tmp) / "left")]
+            root = make_root(tmp)
+            spoil(root / "content")
+            out = root / "site"
+            build.build(root=root, out=out)
+            self.assertEqual(left["ids"], ["pages/create.toml, pages/hikite.toml"])
+            there = {p.parent.name for p in (out / "work").glob("*/index.html")}
+            self.assertEqual(there, set(PAGES) - {"create", "hikite"})
+            for i in there:
+                for a in tags(main_of(read(out, f"work/{i}")), "a"):
+                    if not a["href"].startswith(("https://", "mailto:")):
+                        self.assertTrue((out / "work" / i / a["href"] / "index.html").is_file(), f'{i}: {a["href"]}')
+            for page in ("work", "."):
+                self.assertNotRegex(main_of(read(out, page)), r'href="[^"]*(create|hikite)/"')
 
     def test_one_switch_takes_every_link_to_a_repo_away(self):
         code = "https://github.com/"
@@ -212,6 +241,17 @@ class Built(unittest.TestCase):
         said = [w for i in PAGES for _, texts in coverage.said(self.html[i]) for t in texts for w in re.findall(r"(?i)hikite\s*os", t)]
         self.assertEqual(set(said), {"hikiteOS"})
         self.assertEqual(PAGES["hikite"]["name"], "hikiteOS")
+
+
+class Signs(unittest.TestCase):
+    def test_the_word_of_a_step_is_read_on_its_colour(self):
+        """It is a picture, and the title beside it is in ink; so 2.05 to one, the least that the drawing has, on every colour of every page."""
+        for i, p in PAGES.items():
+            for k, x in enumerate(p["strategy"]["part"]):
+                if "glyph" in x:
+                    colour = p["colours"][k % len(p["colours"])]
+                    ink = re.search(r'fill="([^"]+)" text-anchor', pictures.sign(x["glyph"], x["word"], colour, k))[1]
+                    self.assertGreaterEqual(contrast.ratio(ink.replace("#fff", "#ffffff"), colour), 2.05, f"{i}: {x['word']}")
 
 
 class Shape(unittest.TestCase):

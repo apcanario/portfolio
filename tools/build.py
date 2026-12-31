@@ -988,8 +988,9 @@ def large_projects(site, pages, root, level):
         if set(x) != {"id", "line"}:
             raise SystemExit(f"{where}: its keys are id and line")
         p = pages.get(x["id"])
-        if not p:
-            raise SystemExit(f"{where}: {x['id']} has no page in content/pages/")
+        if not p:   # tools/gate.py left it out: the others still publish
+            warn(f"{where}: {x['id']} has no page in content/pages/; left out")
+            continue
         out += (f'<article id="p-{esc(p["id"])}"><a href="{root}work/{esc(p["id"])}/">{hook("pictures").large(p["id"], p["name"])}'
                 f'<h{level}><span>{esc(p["name"])}</span> {ARROW}</h{level}></a><p>{inline(x["line"])}</p></article>')
     return f'<div class="duo">{out}</div>' if out else ""
@@ -1029,9 +1030,10 @@ def work_page(site, projects, pages):
             raise SystemExit(f"{where}: id and line")
         if x["id"] in named:
             raise SystemExit(f"{where}: {x['id']} stands there twice")
-        if x["id"] not in pages:
-            raise SystemExit(f"{where}: {x['id']} has no page in content/pages/")
         named.add(x["id"])
+        if x["id"] not in pages:
+            warn(f"{where}: {x['id']} has no page in content/pages/; left out")
+            continue
         tiles.append((pages[x["id"]], x["line"]))
     tiles += [(p, p["line"]) for i, p in pages.items() if i not in named]
     out = "".join(f'<article id="p-{esc(p["id"])}"><a href="{esc(p["id"])}/">{pictures.brand(p["id"], p["name"], p["colours"][0], "w")}<h2 class="sr">{esc(p["name"])}</h2>'
@@ -1374,8 +1376,11 @@ def moved_addresses(site, projects, pages):
     out = [(x, "Method", "method/") for x in more]
     out += [(f"work/{i}/deep/", p["name"], f"work/{i}/") for i, p in pages.items()]
     for old, new in moved_projects(site).items():
-        if old in pages or new not in pages:
-            raise SystemExit(f"site.toml [work.moved]: {old} has no page in content/pages/ and {new} has one")
+        if old in pages:
+            raise SystemExit(f"site.toml [work.moved]: {old} has a page of its own in content/pages/")
+        if new not in pages:
+            warn(f"site.toml [work.moved]: {new} has no page in content/pages/; the addresses of {old} are left out")
+            continue
         out += [(f"work/{old}/{x}", pages[new]["name"], f"work/{new}/") for x in ("", "deep/")]
     return out
 
@@ -1544,7 +1549,8 @@ def method_page(site, projects, viz):
         bands = [sheets[0], *(x for pair in zip(bands, sheets[1:]) for x in pair)]
 
     opening = method_item(p, conf["opening"], draw, "site.toml: method.opening") if conf.get("opening") else ""
-    links = (links_html(c.get("links", {})) + (f'<li><a href="{root}stack/">Stack</a></li>' if HAS_STACK else "")
+    keep = c.get("links", {}) if site.get("work", {}).get("code", True) else {k: u for k, u in c.get("links", {}).items() if not u.startswith("https://github.com/")}   # row PF-37: one switch
+    links = (links_html(keep) + (f'<li><a href="{root}stack/">Stack</a></li>' if HAS_STACK else "")
              + (f"<li>{library_link(site, root)}</li>" if HAS_LIBRARY else "")
              + (f'<li><a href="{root}systems/">Design systems</a></li>' if HAS_SYSTEMS else ""))
     body = fill(template("method.html"), {

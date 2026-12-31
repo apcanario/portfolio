@@ -58,7 +58,7 @@ BRIEF_W = 288     # the width check.py measures the loop's chain at (diagram.cha
 TIMELINE_N = 288  # the timeline's phone drawing: whole in the frame from 320 px; theme.css scales it up to its frame
                   # at 1024, so 1 unit is at least 1 px wherever it shows (theme.css: from 1024 px, scaled to its band)
 MODES = ("full", "names")
-# Row T2e (Pedro's pick of 10 Dec 2026, P-deep-words: "Trim the figure and role"): mode "names" draws the
+# Row T2e (Pedro's pick of 10 Dec 2026, P-deep-words: "Trim the figure and role"): mode "names" draws
 # the loop of a page with the roles' names only, no job: the chain of row R6 at the phone width and at the wide width
 # (svg.viz-names). A kind with no names drawing (all but the loop) draws as in mode "full".
 MONO = 0.62       # Space Mono advance in em (0.612), rounded up so a fallback mono face still fits

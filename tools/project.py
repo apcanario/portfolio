@@ -138,7 +138,7 @@ def load(content):
     for f in sorted(folder.glob("*.toml")) if folder.is_dir() else []:
         pages[f.stem] = tomllib.loads(f.read_text(encoding="utf-8")) | {"id": f.stem}
     for i, p in pages.items():
-        bad = faults({k: v for k, v in p.items() if k != "id"}, folder, pages)
+        bad = faults({k: v for k, v in p.items() if k != "id"}, folder)   # that each page it names is there: tools/check.py; here one may be left out (tools/gate.py)
         if bad:
             raise SystemExit(f"content/{FOLDER}/{i}.toml: " + "; ".join(bad))
     return pages
@@ -156,6 +156,12 @@ def size(path):
     raise SystemExit(f"{path}: no JPEG")
 
 
+def follower(p, pages):
+    """The next project where tools/gate.py left out the one that `next` names: a page that no other leads to, else any other."""
+    named = {x["next"] for x in pages.values()}
+    return next((q for i, q in pages.items() if i not in named and q is not p), None) or next((q for q in pages.values() if q is not p), p)
+
+
 def links_of(p, code):
     """The links of a page: [(words, address)]. `code` False (site.toml [work]): the ones to a repo are left out."""
     return [(x["text"], x.get("to") or GITHUB + x["code"]) for x in p.get("link", []) if code or "to" in x]
@@ -164,7 +170,10 @@ def links_of(p, code):
 def body(p, pages, shots, inline, code=True, signs=None, process_page=True):
     """`shots`: the folder of the screens on the disk. `inline`: build.inline. `signs`: {id: labels} of site.toml [[process.way]].
     `process_page`: whether the site has /process/, where the last link goes."""
-    n, colours = 0, p["colours"]
+    n, colours, words = 0, p["colours"], inline
+
+    def inline(t):   # a page that tools/gate.py left out: its name stays, with no link
+        return words(re.sub(r"\[([^\]]+)\]\(\.\./([\w-]+)/\)", lambda m: m[0] if m[2] in pages else m[1], t))
 
     def name(x):
         return f'<span class="as-is">{e(x["name"])}</span>'
@@ -190,7 +199,7 @@ def body(p, pages, shots, inline, code=True, signs=None, process_page=True):
 
     def lede(t):
         return f'<p class="lede">{inline(t)}</p>'
-    links = links_of(p, code)
+    links = [x for x in links_of(p, code) if not x[1].startswith("../") or x[1][3:-1] in pages]
     go = out(p["go"], p["link"][0]["to"], ' class="go"') if "go" in p else ""
     o = (f'<section class="band p-hero">{pictures.brand(p["id"], p["name"], colours[0], "p")}<div class="p-say"><h1{" class=" + chr(34) + "long" + chr(34) if len(p["name"]) > 9 else ""}>{name(p)}</h1>'
          f'<p class="line">{inline(p["line"])}</p>{go}</div></section>\n')
@@ -198,7 +207,7 @@ def body(p, pages, shots, inline, code=True, signs=None, process_page=True):
     steps = ""
     for k, x in enumerate(p["strategy"]["part"]):
         q = pages.get(x.get("page"))
-        picture = pictures.brand(q["id"], q["name"], q["colours"][0], "s") if q else pictures.sign(x["glyph"], x["word"], colours[k % len(colours)], k)
+        picture = pictures.brand(x["page"], x["page"], colours[0], "s") if "page" in x else pictures.sign(x["glyph"], x["word"], colours[k % len(colours)], k)
         title = f'<a href="../{e(q["id"])}/">{inline(x["title"])}</a>' if q else inline(x["title"])
         steps += f'<li>{picture}<div><h3>{title}</h3><p>{inline(x["text"])}</p></div></li>'
     o += sec("strategy", UI[0], "@" + lede(p["strategy"]["text"]) + f'<ol class="steps">{steps}</ol>')
@@ -234,7 +243,7 @@ def body(p, pages, shots, inline, code=True, signs=None, process_page=True):
     o += sec("ethos", UI[7], f'@<div>{lede(p["ethos"]["text"])}</div>', " split")
     o += f'<section class="band pledge ground {p["ink"]}">{own()}<p>{inline(p["big"])}</p></section>\n'
     o += '<nav class="band ends" aria-label="Links">' + "".join(out(*x) for x in links) + (out(UI[10], "../../process/") if process_page else "") + "</nav>\n"
-    q = pages[p["next"]]
+    q = pages.get(p["next"]) or follower(p, pages)
     o += (f'<section class="band sec" id="next"><div class="nextp"><a href="../{e(q["id"])}/" tabindex="-1" aria-hidden="true">{pictures.brand(q["id"], q["name"], q["colours"][0], "n")}</a>'
           f'<div><p class="small">{UI[8]}</p><h2><a href="../{e(q["id"])}/">{name(q)}{AR}</a></h2>{out(UI[9], "../", " class=" + chr(34) + "onto" + chr(34))}</div></div></section>')
     return pictures.shared(o)

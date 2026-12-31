@@ -233,9 +233,11 @@ class ContentIsData(TempDir):
         large = [x["id"] for x in site["work"]["large"]]
         self.assertGreater(len(large), 1)
         there = [i for i in large if (root / "content" / i / "case.toml").exists()]
-        for path in ("index.html", "work/index.html"):
+        banner = site["work"]["family"]["id"]   # /work/ has it first, in a section of its own (row PF-38)
+        for path, want in (("index.html", there), ("work/index.html", [i for i in there if i != banner])):
             page = (self.tmp / "s" / path).read_text(encoding="utf-8")
-            self.assertEqual(re.findall(r'<article id="p-([\w-]+)">', page)[:len(there)], there, path)
+            rest = page[page.index('<div class="duo">'):]
+            self.assertEqual(re.findall(r'<article id="p-([\w-]+)">', rest)[:len(want)], want, path)
 
     def test_a_folder_without_case_toml_makes_no_page(self):
         root = self.make_root()

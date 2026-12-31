@@ -53,13 +53,20 @@ method = false     # true: the Method tiles
 code = true
 lede = "All of my projects are in this page. They're things that make sense for me, and all of them are solving problems, even if it's very small and personal problems."
 
+# The banner over the whole width of /work/: one system, and under it, on the ground of the page, its parts and the apps that the last part holds. What stands here is in no other group of the page; its lines are those of [[work.tile]].
+[work.family]
+id = "hikite"
+line = "Tools that are accessible, local and free, from the mundane to the creative."
+parts = ["converter", "editor", "create"]
+apps = ["groovebox", "rdr", "esc", "rstr", "fnt", "vdo"]
+
 [[work.large]]
 id = "armory"
 line = "My design system, a free resource that shares how a button works and leaves the look to the app. I can give the same app to different people and they can create their themes and off they go, with their apps all working in the same way and the front end looking completely different."
 
 [[work.large]]
 id = "hikite"
-line = "An always evolving system of interconnected tools. You can come for the easy converter, stay because you can edit right away, and create right there without having to know design or video or music. You open the website and it does it all locally, without ever going into the cloud, and you don't even open an account."
+line = "An always evolving system of interconnected tools. Tools that are accessible, local and free, from the mundane to the creative. You open the website and it does it all locally, without ever going into the cloud, and you don't even open an account."
 
 [[work.tile]]
 id = "converter"
@@ -67,7 +74,7 @@ line = "Any file into another one."
 
 [[work.tile]]
 id = "editor"
-line = "Fill in a form and sign it."
+line = "Edit any file, from signing a form to editing a spreadsheet. Forms work today. Documents, sheets and slides are next."
 
 [[work.tile]]
 id = "create"

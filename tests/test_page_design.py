@@ -86,9 +86,10 @@ PROBE = r"""() => {
     if (parseFloat(getComputedStyle(t).borderTopWidth) && Math.abs(a.top - b.top) > .5) out.push(`the rule over "${t.textContent}" is in two halves, ${Math.abs(a.top - b.top).toFixed(1)} px apart`);
   }
 
-  // the margins of the page. The plate of a figure's number and of the terrain hangs out of them by design
+  // the margins of the page. The plate of a figure's number and of the terrain hangs out of them by design, and so does the stem of the
+  // large name of the banner of /work/, by 3 px at the most: the room that the letter has on its side is outside, so its edge is on the line
   for (const x of things) {
-    if (x.e.closest('.fig-n, .fig, svg, .looks, nav.trio, .bar') || scrolls(x.e) || x.e.matches('svg')) continue;
+    if (x.e.closest('.fig-n, .fig, svg, .looks, nav.trio, .bar, .family h2') || scrolls(x.e) || x.e.matches('svg')) continue;
     if (x.l < edge - 1.5 || x.r > W - edge + 1.5) out.push(`"${x.said}" leaves the margin of ${edge} px: ${x.l.toFixed(1)} to ${(W - x.r).toFixed(1)}`);
   }
   // the box that an arrow (::after) is placed in
@@ -102,7 +103,7 @@ PROBE = r"""() => {
     const at = [...ul.querySelectorAll(what)].filter(seen).map(o => o.getBoundingClientRect());
     at.forEach((b, n) => { const up = at[n - 1];
       if (n && b.left > up.right && Math.abs(b[side] - up[side]) > 1) out.push(`the pictures of ${list} are not level: ${up[side].toFixed(1)} and ${b[side].toFixed(1)}`);
-      if (n && list !== '.three' && Math.abs(b.width - up.width) > 1) out.push(`the pictures of ${list} have two widths: ${up.width.toFixed(1)} and ${b.width.toFixed(1)}`); });
+      if (n && list !== '.three' && b.left > up.right && Math.abs(b.width - up.width) > 1) out.push(`the pictures of ${list} have two widths: ${up.width.toFixed(1)} and ${b.width.toFixed(1)}`); });
   }
   for (const a of document.querySelectorAll('.three a')) for (const x of things) {   // and the arrow of a square is clear of its words
     const s = getComputedStyle(a, '::after'), f = a.getBoundingClientRect(), l = f.right - parseFloat(s.right) - parseFloat(s.width), t = f.top + parseFloat(s.top);

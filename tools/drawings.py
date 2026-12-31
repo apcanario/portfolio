@@ -504,10 +504,11 @@ def rlx(N):
     return s.t(0, 424, "The thumb").t(0, 448, "moves 28 percent", "t").t(0, 470, "of the screen", "t")
 
 
-# Each area of Academy with its courses and the planned ones: catalog.toml of its repo, read on 31 December 2026
+# Each area of Academy: the courses that have a unit to read, then those with none yet and the planned ones. catalog.toml of its repo and the count of
+# units on the site, read on 31 December 2026
 SHELVES = [("History", ["Greece", "Rome", "Egypt", "Persia", "Norse", "Celts"], ["England", "Scotland", "China", "Japan"]), ("Marketing", ["Brand + AI", "Personal brand"], []),
-           ("Technology", ["Building with AI"], []), ("User Experience", ["UX"], []), ("Sports", ["Psychology", "Career"], ["Squad"]),
-           ("Supply Chain", ["Execution", "Planning", "AI", "Automation"], ["Last mile"])]
+           ("Technology", ["Building with AI"], []), ("User Experience", ["UX"], []), ("Sports", ["Psychology"], ["Career", "Squad"]),
+           ("Supply Chain", ["Execution"], ["Planning", "AI", "Automation", "Last mile"])]
 
 
 def academy(N):
@@ -694,7 +695,7 @@ DRAWINGS = {   # the project: its drawing, and what that shows, for a reader who
     "wado-ryu": (wado, "The syllabus is a way from white to black belt, and each grade says which kata it adds."),
     "brain": (brain, "Any AI starts at one page and is sent to the one file that it needs."),
     "rcl": (rcl, "All that is filed is a globe on the phone, and an answer leads back to the lines that it came from."),
-    "pipeline": (pipeline, "Every project goes through the same gates, and nothing goes live before his yes."),
+    "pipeline": (pipeline, "Every project goes through the same gates, and nothing goes live before my yes."),
 }
 
 

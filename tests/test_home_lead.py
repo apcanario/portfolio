@@ -284,20 +284,50 @@ class Story(unittest.TestCase):
             self.assertIn(f'<meta name="description" content="{build.esc(self.pages[gone]["line"])}">', page)
 
     def test_work_has_every_project_once_in_the_order_of_the_table(self):
+        """Row PF-38: the banner, its parts and the apps of the last one first, then the large project and the squares, each project once."""
         page, conf = self.work(), self.site["work"]
-        want = [x["id"] for x in (*conf["large"], *conf["tile"])]
-        self.assertEqual(re.findall(r'<article id="p-([\w-]+)">', page), want)
-        self.assertEqual(set(want), set(self.pages))
-        for x in (*conf["large"], *conf["tile"]):
-            self.assertIn(build.inline(x["line"]), page)
+        inside = [conf["family"]["id"], *conf["family"]["parts"], *conf["family"]["apps"]]
+        want = [*inside, *(x["id"] for x in (*conf["large"], *conf["tile"]) if x["id"] not in inside)]
+        self.assertEqual(re.findall(r'<(?:section|article|li)[^>]* id="p-([\w-]+)"', page), want)
+        self.assertEqual(sorted(want), sorted(self.pages))
+        for line in (conf["family"]["line"], *(x["line"] for x in (*conf["large"], *conf["tile"]) if x["id"] != inside[0])):
+            self.assertEqual(page[page.index("<main>"):].count(build.inline(line)), 1, line)
         self.assertNotRegex(page, r'href="(?:work|method)/')
 
     def test_a_square_leads_to_its_page(self):
         page = self.work()
+        family = self.site["work"]["family"]
         for x in self.site["work"]["tile"]:
+            if x["id"] in (*family["parts"], *family["apps"]):
+                continue
             tile = re.search(rf'<article id="p-{x["id"]}">.*?</article>', page, re.S).group(0)
             self.assertEqual(re.findall(r'<a[^>]* href="([^"]+)"', tile), [f'{x["id"]}/'])
             self.assertIn(f'<h2 class="sr">{build.esc(self.pages[x["id"]]["name"])}</h2>', tile)
+
+    def test_the_banner_and_what_is_in_it_lead_to_their_pages(self):
+        """Row PF-38: hikiteOS alone on its colours, then each part on the ground of the page. Each has one link that is read, and an app its name in hikiteOS."""
+        page, family = self.work(), self.site["work"]["family"]
+        banner = re.search(r'<section class="band family[^"]*" id="p-hikite">.*?</section>', page, re.S).group(0)
+        self.assertEqual(re.findall(r'<a[^>]* href="([^"]+)"', banner), ["hikite/"])
+        for i in family["parts"]:
+            self.assertIn(f'<h3><a href="{i}/"><span>{self.pages[i]["name"]}</span> ', page)
+        for i in family["apps"]:
+            app = re.search(rf'<li id="p-{i}">.*?</li>', page, re.S).group(0)
+            self.assertEqual(re.findall(r'<a[^>]* href="([^"]+)"', app), [f"{i}/"])
+            self.assertIn(f'<b> {self.pages[i]["two"]["name"]}</b>', app)
+        self.assertEqual({i for i, p in self.pages.items() if "two" in p}, set(family["apps"]))
+
+    def test_no_project_is_lost_with_a_page_of_the_banner(self):
+        """tools/gate.py may take one page out: a part or an app goes alone; without create its apps are squares, and without hikiteOS all of them are."""
+        family, all_ = self.site["work"]["family"], dict(self.pages)
+        for gone in (family["id"], *family["parts"], family["apps"][0]):
+            self.pages = {i: p for i, p in all_.items() if i != gone}
+            with contextlib.redirect_stderr(io.StringIO()):
+                page = self.work()
+            with self.subTest(gone):
+                self.assertEqual(sorted(re.findall(r' id="p-([\w-]+)"', re.sub(r'<span class="old"[^>]*>', "", page))), sorted(self.pages))
+                self.assertEqual('class="band family' in page, gone != family["id"])
+                self.assertEqual('class="apps"' in page, gone not in (family["id"], family["parts"][-1]))
 
     def test_each_app_names_both_homes(self):
         """Rows PF-34 and PF-37: an app with two looks has two addresses, its own first and then the one in hikiteOS; and the page that says which
@@ -318,7 +348,7 @@ class Story(unittest.TestCase):
 
     def test_a_page_that_is_left_out_leaves_its_tile_out(self):
         """tools/gate.py may take one page away; test_project.py holds that the table of today names no other."""
-        a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]
+        a, b = self.site["work"]["tile"][-1], self.site["work"]["large"][0]
         said = io.StringIO()
         with contextlib.redirect_stderr(said):
             page = self.work(tile=[a, {**a, "id": "nope"}], large=[b, {**b, "id": "gone"}])
@@ -327,7 +357,8 @@ class Story(unittest.TestCase):
     def test_a_wrong_table_stops_the_build(self):
         a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]
         for bad in ({"tile": []}, {"lede": ""}, {"group": []}, {"tile": [a, a]}, {"tile": [{**a, "colour": "#ffffff"}]}, {"tile": [{**a, "line": " "}]},
-                    {"tile": [{**a, "id": b["id"]}]}, {"large": [{"id": b["id"]}]}, {"large": [{**b, "id": "rlx"}]}, {"moved": ["suite"]}):
+                    {"tile": [{**a, "id": b["id"]}]}, {"large": [{"id": b["id"]}]}, {"large": [{**b, "id": "rlx"}]}, {"moved": ["suite"]},
+                    {"family": {"id": "hikite"}}, {"family": {**self.site["work"]["family"], "apps": []}}):
             with self.assertRaises(SystemExit):
                 self.work(**bad)
 

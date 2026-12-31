@@ -551,6 +551,9 @@ SITE_NOT_SHOWN = {
     "site.toml home.method": "a switch: whether the home has the Method tiles",
     "site.toml work.large[].id": "an input: a large project of the home and of /work/ (row PF-36)",
     "site.toml work.tile[].id": "an input: the project that a square of /work/ leads to (row PF-36)",
+    "site.toml work.family.id": "an input: the project of the banner of /work/ (row PF-38)",
+    "site.toml work.family.parts": "an input: the parts of that project, under the banner",
+    "site.toml work.family.apps": "an input: the apps that the last part holds",
     "site.toml work.code": "a switch: whether the pages of the projects lead to the repos (row PF-37)",
     "site.toml references[].place": "an input: the place of a reference on /about/ (row PF-36)",
     "site.toml home.pictures": "an input: which shot each large tile shows",
@@ -671,8 +674,13 @@ def site_rows(root=ROOT, site_dir=None):
             add("site.toml", path, text_on("", value), "home")
         elif path in ("title", "stance"):
             add("site.toml", path, text_on("", value), "home")
-        elif path.startswith("work."):   # row PF-36: a large project stands on the home too
-            on = ("", "work/") if story and path.startswith("work.large") else ("work/",)
+        elif path.startswith("work."):   # row PF-36: a large project stands on the home too; that of the banner has a line of its own on /work/ (row PF-38)
+            large = re.match(r"work\.large\[(\d+)\]", path)
+            banner = large and site["work"]["large"][int(large[1])]["id"] == site["work"].get("family", {}).get("id")
+            if banner and not story:
+                rows.append(("site.toml", path, "not shown", "its line is the home's, and only the layout \"story\" shows it; /work/ has the line of [work.family]"))
+                continue
+            on = ("",) if banner else ("", "work/") if story and large else ("work/",)
             add("site.toml", path, all(text_on(q, value) for q in on), " and ".join(q or "home" for q in on))
         elif path == "about.contact":
             if not str(value).strip():

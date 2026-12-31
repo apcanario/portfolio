@@ -17,46 +17,42 @@
    @pairs --ink/--ground --quiet/--ground --ground/--ink --on-orange/--orange --hi-fg/--hi-bg
 
    Sizes (row R2). No text on screen is under 11 px at any width from 320 to 2560 px (tools/verify.py, rule small).
-   A selector allowed a smaller size would be named here on a line of its own as `@min 9px <selector>`; none is.
+   A selector allowed a smaller size is named here on a line of its own. Both are drawings that nobody has to read (row PF-37): the logo of a
+   project in its square of /work/, whose name is in the page beside it, and the drawings of Method, Stack and Systems in the row of
+   screens on a phone, which /process/ shows large:
+   @min 8px .squares .pic text
+   @min 9px .flow .sign text
    Nothing scrolls sideways inside a page but a declared scroll frame (verify.py, rule overflow): a diagram's frame,
    and the boxes named here, each on a line of its own:
    @scroll .gallery
-   @scroll .strip
+   @scroll .flow > ol
    @scroll pre
    A line clamp cuts its text by design only on the elements named here (verify.py, rule clipped; row R10: the line
    in a home square, whose whole text is in the page; the first stat's label in a home square, cut at three lines so
-   a long label never pushes the kind and the name out of the square; its whole text is on the brief):
+   a long label never pushes the kind and the name out of the square):
    @clamp .project .line
    @clamp .project .stat-label
    Inside the boxes named here no two text blocks touch: at least --rh-gap (16 px) between them, or on either side
    of a rule between them (verify.py, rule rhythm):
-   @rhythm .sheet
-   @rhythm main:has(> .tabs) > .band:not(.tabs):not(.pager)
+   @rhythm main:has(> .p-hero) > :is(.sec, .pledge, .ends)
    Reading text keeps a line of at most about 75 characters (--measure; verify.py fails one over 80, rule measure).
 
    Class hooks (for C1 and the templates):
      layout      .bar .bar-home .burger .menu (.bar-nav .menu-low .theme-switch)  main  .band (edge to edge, 3 px rule under it)  .band > h2 (the band's
-                 head bar)  .block (orange band)  .hero  .terrain-band (.case-terrain on a case page)  .fig .fig-n
+                 head bar)  .block (orange band)  .hero  .terrain-band (.case-terrain on /about/ and /cv/)  .fig .fig-n
                  .first (the home's hero and terrain band: the first screen from 1024 px, row R10)  .stance-sq (.in-terrain
                  .in-grid: the count and the stance as an orange square, row R10)  #pace: .pace-lead ol.pace .pace-cap (row S1)
                  No text sits on a terrain: the hero is a band of its own; the .fig caption is a solid plate.
      type        .display (condensed black uppercase headline)  .hi (one orange word or number)  .big (block numeral)
                  .code .kind .label .at .source .count .unit (mono labels)  .line .stance
-     lists       .projects > .project (row: a > .code .kind h3 p.line p.fact; a square from 768 px, row R10; .pending: div.row, no link, a.repo)  .more >
-                 .project-short  .stats (ruled cells: .value .stat-label; 2 across on a phone, 4 from 768 px)  .totals
-                 .tiles (the method: li > .label p .code)  .links  .pager (.prev .next)
-     case        nav.tabs (p.case-code, a.tab: BRIEF and DEEP DIVE, the current one aria-current)  .sheet > .cell (the
-                 brief: .c-head .c-summary .c-stats .c-shots .c-lead .c-key .c-learned, nav.deep-link; a.to:
-                 a link into the deep page; see "brief and deep dive" below)  .deep-head  nav.contents > ol.parts  dl.lead (what it
-                 is: top of What I got)  dl.meta (the repo's record) dl.next  p.why (row N2: the opening passage, the
-                 first text under the name on both case pages)  p.result p.use p.learned (row T2b)
+     lists       .projects > .project (row: a > .code .kind h3 p.line p.fact; a square from 768 px, row R10; .pending: div.row, no link, a.repo)  .totals
+                 .tiles (the method: li > .label p .code)  .links
+     a project   its page has its own section below (row PF-37)
      about       #about .headline
-     decisions   row T2b: .decisions.calls > article.decision.call and .decisions.changes > article.decision.change
-                 (h3 title, p text; on the brief .decisions.key, the title a link); details.fold > summary (.fig-n
-                 .cap) + figure.diagram: a folded figure (row R8). No verdict, ledger or insight on a page
+     a call      article.decision.call (h3 title, p text) of /method/; details.early the same, closed until a tap
      figures     .gallery (one sideways scroll-snap strip) > figure (.landscape: a shot wider than tall, drawn across the
                  column; img, figcaption .label .caption)  figure.diagram > .frame (scrolls) > svg.viz
-                 (.viz-n phone and a brief's lead column from 1180 px, .viz-w wide) + figcaption (.fig-n "FIG. 01", the caption, .source)
+                 (.viz-n phone, .viz-w wide) + figcaption (.fig-n "FIG. 01", the caption, .source)
      diagram     tools/viz.py inside svg.viz: g.box > rect (.node .dash .cut .solid .plate .num-bg) + text (.t-label
                  .t-body .t-note .t-link .t-tag .t-num .t-on .t-onnote .t-ontag); path.wire .rule, path.head (orange
                  arrowhead on its --x-edge), rect.lane .tick .track .bar .bar.peak; row R6: the loop's chain
@@ -115,16 +111,11 @@
 /* the sticky bar's height (its 3 px rule inside it), the same token on the bar and on the page's scroll padding,
    so a link to #anything lands with its target --s4 under the bar's rule at every width (R8 review:
    tests/test_pages.Landing measures it at 320 to 2560 px): 60 px on a phone, 72 px from 768 px (row PF-36) */
-/* the case pages' vertical rhythm (row R4, Pedro, 28 Nov 2026: "it needs a little bit more vertical room to
-   breathe"), steps of the scale above and nothing else, the same on the brief and the deep page at every width:
+/* the vertical rhythm of a text (row R4, Pedro, 28 Nov 2026: "it needs a little bit more vertical room to
+   breathe"), steps of the scale above and nothing else, the same at every width:
    --rh-gap   the least room between two text blocks, and on either side of a rule between them (16 px; verify.py,
               rule rhythm, measures it at every width)
-   --rh-row   the room above and below the rule between two rows of a list (role, key decisions, verdicts,
-              outcome, what this shows, links)
-   --rh-head  under a section's heading
-   --rh-cell  a cell's padding above and below its contents
-   --lh-label the line height of the small mono labels (the stat labels, the role's ME/AI/STACK/STATE, the
-              run-in labels) */
+   --rh-row   the room above and below the rule between two rows of a list */
 /* reading line: at most about 75 characters of Archivo at any size (about .4 em a character: real lines of
    narrow letters reach 74 at 30em, 79 at 32em; a fallback face such as FreeSans 76 at 30em); an em, so each
    element measures in its own size */
@@ -144,13 +135,6 @@ body { margin: 0; background: var(--ground); color: var(--ink);
   font: 400 var(--t-body)/1.5 var(--sans); font-stretch: 100%; overflow-wrap: break-word; }
 a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-/* the case pages' keyboard focus: the element turns orange, edged in off-black (--on-orange, the same in both
-   themes), so it stands out by at least 3:1 from whatever is next to it: the orange from the ground (5.8:1 on dark),
-   the off-black edge from the light ground, the ink rules and the current tab, the edge from the orange block. Its
-   mono labels take the element's colour, the off-black on orange (5.8:1) */
-:is(.tabs, .sheet, .pager) :is(a, [tabindex]):focus-visible { outline: 3px solid var(--on-orange); outline-offset: 0;
-  background: var(--orange); color: var(--on-orange); }
-:is(.tabs, .sheet, .pager) :is(a, [tabindex]):focus-visible :is(.code, .kind, .stat-label, .n) { color: inherit; }
 img, svg { display: block; max-width: 100%; }
 p, ul, ol, dl, figure, blockquote, table { margin: 0 0 var(--s4); }
 ul, ol { padding-left: 1.2em; }
@@ -183,7 +167,6 @@ h1 em, .display em { display: inline-block; max-width: 100%; line-height: .84; p
   font-family: var(--mono); font-size: var(--t-label); line-height: 1.4; letter-spacing: .08em; text-transform: uppercase;
   font-variant-ligatures: none; }
 .kind, .source, .stat-label { color: var(--quiet); }
-main:has(> .tabs) :is(.code, .kind, .label, .at, .source, .unit, .stat-label) { line-height: var(--lh-label); }
 .label { font-weight: 700; }
 
 /* ---------------------------------------------------------------- bar */
@@ -235,7 +218,7 @@ main:has(> .tabs) :is(.code, .kind, .label, .at, .source, .unit, .stat-label) { 
 
 main { display: block; }
 .band { position: relative; padding: 0 var(--edge) var(--s5); border-bottom: var(--band-rule) solid var(--ink); }
-.band > p, .band > ul:not(.projects):not(.stats):not(.totals):not(.tiles, .weights), .band > ol, .band > dl, .band > blockquote,
+.band > p, .band > ul:not(.projects):not(.totals):not(.tiles, .weights), .band > ol, .band > dl, .band > blockquote,
 .band > aside, .band > h3, .band > h4, dd, figcaption, .band > ul:not([class]) > li, .band > ol:not([class]) > li { max-width: var(--measure); }
 .band > h3 { max-width: 24em; }
 /* the band's head: a mono bar ruled edge to edge */
@@ -243,7 +226,6 @@ main { display: block; }
   border-bottom: var(--band-rule) solid var(--ink); max-width: none;
   font: 700 var(--t-label)/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .band > h2 .r { float: right; }
-.band > h2 .n, .band > h2 .sc { margin-left: .4em; }
 .band + .band { margin-top: 0; }
 
 .hero { padding-top: var(--s5); }
@@ -259,7 +241,7 @@ main { display: block; }
 /* row S2 (13 Dec 2026). .hero > .who: the name and the headline over the home's thesis, in the label face.
    .project > a.live: a row's second link, to the app itself; in the flow under the row on a phone, in the square's
    bottom right corner from 768 px. .project.follow: a row after the leading ones; on a phone its line is left out.
-   .links li.live: the live link of a case page as an orange block. footer .full: a reference's link to its whole. */
+   .links li.live: the live link of a look on /systems/ as an orange block. footer .full: a reference's link to its whole. */
 .hero > .who { margin: 0 0 var(--s3); font: 700 var(--t-label)/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .hero > .who .name::after { content: " /"; }
 .project > a.live { display: inline-block; width: auto; height: auto; padding: 0 var(--s1);
@@ -417,8 +399,8 @@ main { display: block; }
 
 /* ---------------------------------------------------------------- project rows */
 
-.projects, .more { list-style: none; padding: 0; margin: calc(var(--s5) * -1) calc(var(--edge) * -1) 0; }
-.project, .project-short { position: relative; padding: var(--s3) var(--edge); border-bottom: var(--row-rule) solid var(--ink); }
+.projects { list-style: none; padding: 0; margin: calc(var(--s5) * -1) calc(var(--edge) * -1) 0; }
+.project { position: relative; padding: var(--s3) var(--edge); border-bottom: var(--row-rule) solid var(--ink); }
 .project:last-child { border-bottom: 0; }
 .project > a, .project > .row { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; padding-right: 44px; }
 .project > a::after { content: "\2197"; position: absolute; right: var(--edge); top: 50%; transform: translateY(-50%);
@@ -460,12 +442,7 @@ main { display: block; }
   .project > a > .fact { grid-area: fact; }
   .project > a::after { top: var(--s3); transform: none; }
 }
-.project-short { padding-left: var(--edge); font-size: var(--t-small); }
-.project-short > a, .project-short > .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2);
-  text-decoration: none; }
-.project-short h3 { margin: 0; font-size: 22px; font-stretch: 75%; }
-.project-short .line { flex-basis: 100%; margin: 0; max-width: var(--measure); }
-/* row R10: from 768 px the projects are squares, one link each to the brief: three across to 1023 px with the stance
+/* row R10: from 768 px the projects are squares, one link each to its page: three across to 1023 px with the stance
    square as the sixth (.stance-sq.in-grid), five across from 1024 px, the grid inside the page's gutter (--gut), no
    Work heading. In a square, top to bottom: the code and the arrow, the first stat's value over its label, the line
    cut to two lines with an ellipsis (its whole text is in the page, read by a screen reader and on the phone's list;
@@ -475,7 +452,6 @@ main { display: block; }
   #work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 var(--gut); }
   #work > h2 { display: none; }
   #work > .projects { display: contents; }
-  #work > .more { grid-column: 1 / -1; margin: 0; }
   .project { aspect-ratio: 1; min-width: 0; padding: 0; container-type: inline-size; border-bottom: 0;
     border-right: var(--row-rule) solid var(--ink); }
   .project:nth-child(3n) { border-right-color: transparent; }   /* kept, unseen: every square the same inner width */
@@ -511,7 +487,6 @@ main { display: block; }
      other two 16; from 276 px all three are 16 */
   .project .repo { grid-column: 1 / -1; justify-self: start; }
   .project.pending > .row { display: flex; flex-direction: column; padding: max(var(--s3), 6cqi); }
-  .project-short { padding-top: var(--s4); padding-bottom: var(--s4); }
 }
 @media (min-width: 1024px) {
   #work { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -539,17 +514,10 @@ main { display: block; }
   #work:not(.leads) .project h3 { font-size: 10cqi; }   /* every project a square with its line (no leading ones): the narrowest square, 205 px, holds a three-line stat label */
 }
 
-/* ---------------------------------------------------------------- stats and totals */
+/* ---------------------------------------------------------------- numbers and totals */
 
-.stats { list-style: none; padding: 0 var(--gut); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0 calc(var(--edge) * -1) var(--s5); border-top: var(--band-rule) solid var(--ink);
-  border-bottom: var(--band-rule) solid var(--ink); }
-.stats li { padding: var(--s3) 10px; border-right: var(--row-rule) solid var(--ink); min-width: 0; }
-.stats li:nth-child(2n) { border-right: 0; }
-.stats li:nth-child(n+3) { border-top: var(--row-rule) solid var(--ink); }
 .value { display: inline-block; font-family: var(--sans); font-weight: 900; font-stretch: 70%; font-size: clamp(30px, 22px + 1.5vw, 56px); line-height: 1;
   text-transform: uppercase; color: var(--hi-fg); background: var(--hi-bg); padding: 0 2px; }
-.stats .stat-label { display: block; margin-top: 6px; letter-spacing: .04em; color: var(--ink); }
 .totals { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s4) var(--s6); }
 .totals li { font: 700 var(--t-label)/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
 .totals .value { display: table; font-size: clamp(56px, 30px + 4vw, 128px); margin-bottom: var(--s1); }
@@ -580,22 +548,8 @@ main { display: block; }
   #about > p:not(.headline) { margin-top: 0; }
 }
 
-/* ---------------------------------------------------------------- brief, role, lists */
+/* ---------------------------------------------------------------- lists */
 
-.decisions.key .decision { padding-top: var(--s2); padding-bottom: var(--s2); }
-.decisions.key h3, .decisions.key h4 { font-size: var(--t-small); margin-bottom: var(--s1); }
-.decisions.key p { font-size: var(--t-small); line-height: 1.38; margin-bottom: var(--s1); }
-dl.lead dd { font-size: var(--t-lead); line-height: 1.35; max-width: var(--measure); }
-dl.meta { margin-top: var(--s4); }
-/* row T2b: the repo's record at the end of How it was built, and Next under What I took from it: each term beside its
-   value at every width, short lines, so eight facts take eight lines on a phone, not sixteen */
-.story > dl.meta, .story > dl.next { grid-template-columns: 9rem minmax(0, 1fr); }
-.story > dl.meta > dd, .story > dl.next > dd { margin: 0; padding: var(--s3) 0 0; border-top: var(--row-rule) solid var(--ink); }
-.story > dl.meta > dt, .story > dl.next > dt { padding-top: var(--s3); }
-.story > dl.meta > :is(dt, dd) { padding-bottom: var(--s2); }
-/* row PF-11: the two halves of a rule meet, so the cells are as high as their row; a strut of the value's line keeps the term on its baseline */
-.story > :is(dl.meta, dl.next) > dt::before { content: "\200b"; font: 400 var(--t-body)/1.5 var(--sans); letter-spacing: 0; }
-@media (min-width: 1024px) { .story > dl.meta, .story > dl.next { grid-template-columns: var(--rail) minmax(0, 1fr); } }
 dl { display: grid; grid-template-columns: 1fr; gap: 0; }
 dt { font: 700 var(--t-label)/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding-top: var(--s3);
   border-top: var(--row-rule) solid var(--ink); }
@@ -618,401 +572,28 @@ blockquote { margin-left: 0; padding-left: var(--s4); border-left: var(--band-ru
 .band > blockquote { max-width: var(--measure); }
 blockquote footer { font: 400 var(--t-label)/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--quiet); }
 
-/* ---------------------------------------------------------------- brief and deep dive (row R3)
+/* ---------------------------------------------------------------- a call and the story
 
-   A case is two pages. /work/<id>/ is the brief, readable alone in a minute; /work/<id>/deep/ the deep dive, the full
-   case in its ten parts. Both open with nav.tabs: the case code, then two tabs (a.tab, real links); the page the
-   reader is on carries aria-current and is set in ink.
+   article.decision: a call of /method/, its title (h3) over its one text. No verdict tag, no ledger, no insight on a page (docs/TONE.md) */
 
-   The brief (rows R7, T2b) is one .sheet of cells (section.cell, each headed by an h2.sub), in this order at every
-   width: .c-head (kind, status, the live link, the name), .c-summary (p.why: the opening passage, row N2; then
-   p.result), .c-stats, .c-shots (.strip: the first three shots, the product's before the mockups (figure.mock, a
-   dashed frame and .mock-tag), each labelled and a link to its file: whole and side by side on a phone, cut from its
-   top from 560 px (3:4); its caption is on the deep page; the heading counts them, the count links where the deep page
-   shows them, and where the strip is wider than the screen it cues the scroll), .c-lead (row P3: the diagram a
-   case names as its lead_figure), .c-key (The calls that shaped it: the three key calls, each h3 > a.to > .title, a
-   link to it on the deep page, over its text), .c-learned (What I took from it),
-   nav.deep-link (the orange way in: .go, and .code: how many parts and words). No verdict, no bar, no cost (row
-   T2b). Every a.to carries an arrow. Below 768 px the cells stack, ruled edge to edge; from 768 px two columns, from
-   1024 px three, the cells placed so that each starts below or to the right of the one before it and no cell or
-   column is left with a tall blank, under its last line or in its middle (tools/sheet.py, rule blank):
-
-     768 to 1023               from 1024                 from 1024, with a lead figure (the area `who`)
-     head    head              head    summary summary   head    summary summary
-     summary summary           stats   stats   stats     stats   stats   stats
-     stats   stats             shots   shots   shots     shots   shots   who
-     shots   shots             key     key     key       key     key     key
-     who     who               end     end     deep      end     end     deep
-     key     key
-     end     deep              (end: .c-learned)
-
-   Every gap is a step of the rhythm (--rh-*, tokens): rows of a list with a rule between them (the key decisions,
-   the stats) keep --rh-row on either side of it; the one-line lists (the outcome, the links) are spaced by --rh-gap,
-   without rules. No reading text of the brief is under 14 px. The brief's height is held by tests/test_coverage.py
-   (BUDGETS at 412, 1024 and 1280 px, per face, under CEILINGS), in fallback faces too.
-   The deep page (row T2b): .deep-head, nav.contents (ol.parts, the anchors of its five parts), the terrain, then
-   the five parts, each a .band.story: #what-i-got, #calls, #how-it-was-built, #what-changed, #what-i-took. */
-
-.band.tabs { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: flex-end; padding: 0 var(--edge);
-  border-bottom: var(--band-rule) solid var(--ink); }
-.band > p.case-code { margin: 0 auto 0 0; padding: var(--s3) var(--s3) var(--s3) 0; max-width: none; align-self: center;
-  font: 700 var(--t-label)/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-.case-code .n, .case-code .sc { margin-left: .4em; }
-.tab { display: flex; align-items: center; padding: var(--s3) var(--s4); border-left: var(--row-rule) solid var(--ink);
-  font: 700 var(--t-label)/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
-  white-space: nowrap; }
-.tab:last-child { margin-right: calc(var(--edge) * -1); padding-right: var(--edge); }
-.tab:not([aria-current])::after { content: "\2192"; margin-left: .5em; }
-.tab:not([aria-current]):hover { text-decoration: underline; }
-.tab[aria-current="page"] { background: var(--ink); color: var(--ground); }
-@media (max-width: 419px) { .tab { padding: var(--s3); } .case-code > span:first-child { display: none; }
-  .case-code .n { margin-left: 0; } }
-/* the tab bar keeps one line down to 320 px (the longest code, 02 / 05 GROOVEBOX, beside both tabs): below 360 px its
-   labels step down to 11 px with less tracking and the tabs' padding to 8 px */
-.band.tabs { flex-wrap: nowrap; }
-.band > p.case-code { min-width: 0; white-space: nowrap; }
-@media (max-width: 359px) { .tab, .band > p.case-code { font-size: 11px; letter-spacing: .04em; }
-  .tab { padding: var(--s3) var(--s2); } .tab:not([aria-current])::after { margin-left: .3em; }
-  .band > p.case-code { padding-right: var(--s2); } }
-
-/* the cells: stacked, each ruled off edge to edge */
-.sheet { border-bottom: var(--band-rule) solid var(--ink); }
-.cell { padding: var(--rh-cell) var(--edge); border-top: var(--band-rule) solid var(--ink); min-width: 0; }
-.cell:first-child, .c-summary { border-top: 0; }
-.c-summary { padding-top: 0; display: flow-root; }
-.cell > p, .cell > ul, .cell > dl { margin-bottom: 0; }
-.cell h2.sub { margin: 0 0 var(--rh-head); font: 900 clamp(20px, 17px + .5vw, 28px)/.95 var(--sans); font-stretch: 75%;
-  letter-spacing: -.01em; text-transform: uppercase; }
-.cell h2.sub .r { float: right; font: 700 var(--t-label)/2 var(--mono); letter-spacing: .08em; }
-/* a link into the deep page (row R7: every cell links its part there): the words and an arrow, underlined on hover */
-.sheet a.to { text-decoration: none; }
-.sheet a.to:hover, .sheet a.to:hover .title { text-decoration: underline; }
-/* the arrow is joined to the last word by a no-break space, so a title that wraps never leaves it alone on a line
-   (Bundle 3 end pass: academy's key decision at 1280) */
-.sheet h2.sub a.to::after, .c-shots h2.sub .r a.to::after, .sheet .fig-n.to::after,
-.decisions.key h3 a.to::after { content: "\00a0\2192"; font-family: var(--mono); }
-.c-head { padding-top: var(--rh-cell); padding-bottom: var(--rh-cell); }
-.c-head .kind { margin: 0 0 var(--s1); font-weight: 700; }
-.c-head .status, .deep-head .status { margin-left: var(--s1); padding-left: var(--s2); border-left: var(--row-rule) solid currentColor; }
-/* the display face's box runs about .1 em past its .84 line above and below: that much more room, so the name keeps the
-   rhythm's gap from the kind over it and the passage under it */
-.c-head .display { font-size: clamp(44px, 13vw, max(112px, 7.5vw)); margin: 0 0 calc(var(--s2) + .1em); padding-top: .1em; }
-/* row N2: the opening passage leads the cell, set as the result under it, one step of the rhythm between them */
-.c-summary .why { font-size: 17px; line-height: 1.42; margin: 0 0 var(--rh-gap); max-width: var(--measure); }
-.c-stats { padding: 0 var(--gut); }
-.c-stats .stats { margin: 0; border: 0; }
-.c-stats .stats li { padding: var(--rh-row) var(--s3); }
-.c-stats .value { font-size: clamp(26px, 20px + 1.2vw, 44px); }
-.c-stats .stat-label { margin-top: var(--s2); line-height: var(--lh-label); }
-.head-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s4);
-  margin-bottom: var(--rh-head); }
-.head-line .kind { margin: 0; }
-.c-head .links { margin: 0; }
-.c-head .links li { border-top: 0; padding: 0; }
-.c-head .links:has(> li + li) { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3) var(--s4); max-width: none; }   /* more ways than one (armory): in a line, apart */
-.head-line:has(> .links > li + li) { row-gap: var(--s4); }
-
-/* the reading text of the brief: 14 px at the least, at every width (row R7 undoes X18's 13.5) */
-.decisions.key p { font-size: 15px; line-height: 1.38; max-width: var(--measure); margin: 0; }
-
-/* row P3: the lead figure's cell on a brief (a case with `lead_figure`): one drawing, its caption under it */
-.c-lead figure.diagram { margin: 0; }
-.c-lead figure.diagram figcaption { margin: var(--rh-gap) 0 0; font-size: 14px; line-height: 1.35; max-width: var(--measure); }
-.c-lead figure.diagram .frame { border: 0; padding: 0; }
-
-/* the key decisions: a ledger, each its tag and title (a link to its entry), Call and Cost */
-.c-key .decisions.key { margin: 0 calc(var(--edge) * -1); border-top: 0; }
-.c-key .decisions.key .decision { padding: var(--rh-row) var(--edge); }
-.c-key .decisions.key .decision:first-child { padding-top: 0; }
-.c-key .decisions.key .decision:last-child { border-bottom: 0; padding-bottom: 0; }
-.decisions.key .decision h3 { margin-bottom: var(--rh-gap); font-size: 16px; line-height: 1.3; }
-.decisions.key .decision h3 a { color: inherit; }
-.decisions.key .decision p { margin-bottom: var(--rh-gap); }
-.decisions.key .decision p:last-child { margin-bottom: 0; }
-.decisions.key .decision h3:last-child { margin-bottom: 0; }   /* row T2b: a new brief's call is its title alone */
-
-.strip { display: flex; gap: var(--s3); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
-  scroll-padding: 0 var(--edge); overscroll-behavior-x: contain; margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge) var(--s1); }
-.strip:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
-.strip figure { margin: 0; flex: 0 0 auto; width: 200px; scroll-snap-align: start; }
-.strip figure.landscape { width: min(100%, 960px); }
-.strip img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: top;
-  border: var(--row-rule) solid var(--ink); }
-.strip figure.landscape img { aspect-ratio: auto; }
-/* a shot is a link to its file (row PF-13). Its focus is two rings inside the picture, the orange and in it the off-black: a
-   picture may have any colour, it hides the ground of the link, and the strip cuts what is outside it */
-.strip figure a { display: block; }
-.sheet .strip figure a:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
-.sheet .strip figure a:focus-visible img { outline: 3px solid var(--on-orange); outline-offset: -6px; }
-.strip figcaption { margin-top: var(--s2); font-size: 13px; line-height: 1.3; }
-.strip figcaption .label { margin-bottom: 0; }
-/* a mockup (build.py: shots/m-*), set after the product's shots: a dashed frame and the word MOCKUP, ink on the
-   ground in a box */
-.strip figure.mock img { border-style: dashed; }
-/* X29: the tag sits in the caption, on the label's line, before it, and never on the shot: set on the shot's top left
-   corner it covered rlx's own BRICKS title, and no corner is safe on every shot (tools/verify.py, rule cover: no
-   .mock-tag box meets an image box). An inline box: its border and padding add nothing to the line's height, so the
-   caption keeps its one line (MOCKUP FIRST SCREEN is about 170 px in the 200 px figure) */
-.mock-tag { padding: 0 var(--s1); background: var(--ground); color: var(--ink); border: var(--row-rule) solid var(--ink);
-  font-family: var(--mono); font-size: var(--t-label); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.strip figcaption .mock-tag { margin-right: var(--s1); }
-.strip figcaption .mock-tag + .label { display: inline; }
-/* end X29 */
-/* the count and the cue on the heading's line. The cue, and a hard rule at the screen's edge, as over a gallery,
-   show only where the strip is wider than the screen: three 200 px shots and two 12 px gaps (624 px) and both edges
-   fit from 672 px; a landscape shot is drawn across the column, so it never fits beside another. Under 560 px there is
-   no strip (below) */
-.c-shots h2.sub .cue { display: none; margin-left: var(--s3); }
-.c-shots h2.sub .cue::after { content: " \2192"; }
-@media (min-width: 560px) and (max-width: 671px) {
-  .c-shots:has(.strip > figure:nth-child(3)) .cue { display: inline; }
-  .c-shots:has(.strip > figure:nth-child(3)) .strip { border-right: var(--band-rule) solid var(--ink); } }
-@media (min-width: 560px) {
-  .c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .cue { display: inline; }
-  .c-shots:has(.strip > figure.landscape):has(.strip > figure:nth-child(2)) .strip { border-right: var(--band-rule) solid var(--ink); } }
-
-/* row T2b: the result in the opening cell, and What I took from it (`learned`), set as the brief's reading text */
-.c-summary .result { font-size: 17px; line-height: 1.42; margin: 0; max-width: var(--measure); }
-.c-summary .why + .result { margin-top: 0; }
-.c-learned p { font-size: 15px; line-height: 1.38; max-width: var(--measure); margin: 0; }
-
-.deep-link { border-top-color: var(--ink); }
-.deep-link a { display: flex; flex-direction: column; gap: var(--s5); text-decoration: none; }
-.deep-link .go { font: 900 clamp(40px, 11vw, 64px)/.84 var(--sans); font-stretch: 68%; letter-spacing: -.02em;
-  word-spacing: .14em; text-transform: uppercase; }
-.deep-link .go::after { content: "\2192"; margin-left: .15em; }
-.deep-link a:hover .go { text-decoration: underline; text-decoration-thickness: 4px; }
-.deep-link .code { font-weight: 700; }
-
-/* the brief on a phone and a small tablet: the cells stacked, 14 px reading text (no reading text of the brief is
-   under 14 px: row R7), the room between rows and blocks the rhythm's (--rh-*, row R4) */
-@media (max-width: 767px) {
-  .sheet + .pager a, .sheet + .pager a.next { padding-top: var(--s2); padding-bottom: var(--s2); }
-  .cell h2.sub { font-size: 20px; }
-  .c-stats .stats li { padding: var(--rh-row) var(--s2); }
-  .c-stats .value { font-size: 24px; }
-  .c-stats .stats .stat-label { font-size: 11px; letter-spacing: .02em; }
-  .decisions.key p, .c-learned p { font-size: 14px; line-height: 1.36; }
-  .decisions.key h3 { font-size: 15px; }
-  .deep-link .go { font-size: 40px; }
-}
-/* no last line of one word under the name: `pretty` where the browser has it; elsewhere the plain wrap (no script) */
-.c-summary :is(.why, .result), .deep-head .why { text-wrap: pretty; }
-@media (min-width: 560px) { .c-summary :is(.why, .result) { font-size: var(--t-body); } }
-/* a phone (row PF-13): no strip. The shots stand side by side in equal columns (three of different shapes share the row by
-   shape, so that they have one height: build.py, strip_css) from margin to margin, each one whole: about 115 px wide at
-   390, and a tap opens the file as wide as the screen. A landscape shot takes
-   the whole row; two shots, or a landscape one and its two others, make two columns */
-@media (max-width: 559px) {
-  .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: var(--rh-gap) var(--s2);
-    overflow: visible; margin: 0; padding: 0; }
-  .strip:has(> .landscape), .strip:not(:has(> figure:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .strip figure, .strip figure.landscape { width: auto; }
-  .strip figure.landscape { grid-column: 1 / -1; }
-  .strip img { aspect-ratio: auto; } }
-
-/* a tablet (768 to 1023 px): two columns. The shots across both, and a lead figure under them; each key
-   call a row, its title beside its text; What I took from it beside the way in */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 0;
-    grid-template-areas: "head head" "summary summary" "stats stats" "shots shots" "who who" "key key" "end deep";
-    grid-template-rows: auto auto auto auto auto auto 1fr; }
-  .c-head { grid-area: head; } .c-summary { grid-area: summary; } .c-stats { grid-area: stats; }
-  .c-shots { grid-area: shots; } .c-lead { grid-area: who; } .c-key { grid-area: key; }
-  .c-learned { grid-area: end; } .deep-link { grid-area: deep; }
-  .c-learned { padding-right: var(--s5); }
-  .deep-link { padding-left: var(--s5); border-left: var(--row-rule) solid var(--ink); }
-  .c-key .decisions.key .decision { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: var(--s6); }
-  .c-key .decisions.key .decision h3 { grid-row: 1 / span 2; margin-bottom: 0; }
-}
-
-/* row PF-WORK: a case with no `learned`: the way in takes the whole row */
-@media (min-width: 768px) {
-  .sheet:not(:has(> :is(.c-learned, .c-early))) > .deep-link { grid-column: 1 / -1; border-left: 0; padding-left: var(--pad); }
-}
-
-/* the grid from 1024 px: three columns. The shots across all three, or, from 1180 px, across two with a lead figure in the third; the
-   three key calls side by side, a column each; What I took from it across two, the way in in the third */
-@media (min-width: 1024px) {
-  /* three equal columns; a lead figure stands in the third only from 1180 px (row PF-14, below) */
-  .sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(320px, 1fr); padding: 0 var(--gut);
-    grid-template-areas: "head summary summary" "stats stats stats" "shots shots who" "key key key"
-                         "end end deep";
-    grid-template-rows: auto auto auto auto 1fr; }
-  .sheet:not(:has(> .c-lead)) { grid-template-areas: "head summary summary" "stats stats stats" "shots shots shots"
-                         "key key key" "end end deep"; }
-  .cell { padding: 10px var(--s5) var(--s4); border-top: var(--band-rule) solid var(--ink); }
-  .c-head { grid-area: head; padding-left: var(--pad); border-top: 0; padding-top: var(--s3); }
-  .c-summary { grid-area: summary; border-top: 0; padding-top: var(--s3); padding-right: var(--pad); }
-  .c-stats { grid-area: stats; padding: 0; }
-  .c-shots { grid-area: shots; padding-left: var(--pad); }
-  .c-lead { grid-area: who; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }   /* row P3: a lead figure takes the third column */
-  .c-key { grid-area: key; padding-left: var(--pad); padding-right: var(--pad); }
-  .c-learned { grid-area: end; padding-left: var(--pad); }
-  .deep-link { grid-area: deep; border-left: var(--row-rule) solid var(--ink); padding-left: var(--s4); padding-right: var(--pad); }
-  .c-summary :is(.why, .result) { font-size: clamp(19px, 14px + .5vw, 24px); line-height: 1.32; }
-  /* the name fits its cell: nine condensed capitals are about 5.5 em */
-  .c-head { container-type: inline-size; }
-  .c-head .display { font-size: min(112px, 18cqi); }
-  .c-summary + .c-stats .stats li { padding-top: var(--s2); padding-bottom: var(--s2); }
-  .c-head, .c-summary { padding-bottom: var(--s3); }
-  .deep-link .go { font-size: 42px; }
-  .c-stats .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 0; padding: 0; }
-  .c-stats .stats li, .c-stats .stats li:first-child { padding: var(--s2) var(--s5) var(--s3); border-top: 0; }
-  .c-stats .stats li:first-child { padding-left: var(--pad); }
-  /* the shots taller here (3:4), the three side by side */
-  .strip { margin: 0; padding: 0 0 var(--s1); scroll-padding: 0; }
-  .c-shots .strip { gap: var(--s3); }
-  .strip img { aspect-ratio: 3 / 4; }
-  /* the ledger in three columns, a rule between them */
-  .c-key .decisions.key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
-  .c-key .decisions.key .decision, .c-key .decisions.key .decision:first-child, .c-key .decisions.key .decision:last-child {
-    padding: 0 var(--s5); border: 0; }
-  .c-key .decisions.key .decision + .decision { border-left: var(--row-rule) solid var(--ink); }
-  .c-key .decisions.key .decision:first-child { padding-left: 0; }
-  .c-key .decisions.key .decision:last-child { padding-right: 0; }
-  /* the reading text grows with the screen, 15 px at 1024 to 18 at 2560 */
-  .decisions.key p, .c-learned p { font-size: clamp(15px, 13px + .2vw, 18px); }
-}
-/* row PF-14: the third column never holds the wide drawing (700 units). From 1180 px it holds the phone one (328) whole, so
-   it shows that; under it, not even that, so the figure keeps its place of the tablet, under the shots */
-@media (min-width: 1180px) {
-  .sheet:not(.no-shots) > .c-lead svg.viz-w { display: none; }
-  .sheet:not(.no-shots) > .c-lead svg.viz-n { display: block; }
-}
-@media (min-width: 1024px) and (max-width: 1179px) {
-  .sheet:not(.no-shots):has(> .c-lead) { grid-template-areas: "head summary summary" "stats stats stats" "shots shots shots" "who who who"
-                         "key key key" "end end deep"; grid-template-rows: auto auto auto auto auto 1fr; }
-  .sheet:not(.no-shots) > .c-lead { border-left: 0; padding-left: var(--pad); }
-}
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .deep-link { padding-right: var(--s5); }
-  .c-shots .strip { gap: var(--s2); }
-}
-/* row T2b: the three shots share their row
-   (at 240 px each they left the right third blank at 1280, about 470 px: tools/sheet.py, rule beside) */
-@media (min-width: 1024px) {
-  .sheet .c-shots .strip figure:not(.landscape) { width: calc((100% - 2 * var(--s3)) / 3); } }
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .sheet .c-shots .strip figure:not(.landscape) { width: calc((100% - 2 * var(--s2)) / 3); } }
-/* a wide screen: the shots cut 4:5 */
-@media (min-width: 1440px) {
-  .strip figure:not(.landscape) img { aspect-ratio: 4 / 5; } }
-
-.deep-head { padding-top: var(--rh-cell); }
-.deep-head .kind { margin: 0 0 var(--rh-head); font-weight: 700; }
-/* as the brief's name: the display face's box runs about .2 em past its .84 line at this size */
-.deep-head .display { font-size: clamp(44px, 13vw, max(128px, 9vw)); padding-top: .2em; margin-bottom: calc(var(--rh-gap) + .2em); }
-/* row N2: the opening passage under the name */
-.deep-head .why { font-size: var(--t-body); line-height: 1.4; margin: 0 0 var(--rh-gap); max-width: var(--measure); }
-
-/* the deep page's rhythm (row R4): the same steps as the brief's, so no two blocks of its text touch either */
-main:has(> .tabs) .band > h3 { margin-bottom: var(--rh-gap); }
-main:has(> .tabs) .decision :is(h3, h4) { margin-bottom: var(--rh-gap); }
-main:has(> .tabs) .decision p { margin-bottom: var(--rh-gap); }
-main:has(> .tabs) .story :is(ul, ol) > li + li { margin-top: var(--rh-gap); }
-@media (max-width: 599px) { main:has(> .tabs) dd { margin-top: var(--rh-gap); } }
-main:has(> .tabs) .band > h3 + p.gallery-cue { margin-top: var(--rh-head); }
-/* [role] opening How it was built (dl.role, Me): at every width each term beside its words, one row
-   each, --rh-row above and below the rule between two rows; a rule under the last and --rh-row under it, so the
-   part's text does not run on from it (R7 fix) */
-.story > dl.role { grid-template-columns: 4rem minmax(0, 1fr); margin: 0 0 var(--rh-row); }
-.story > dl.role > :is(dt, dd) { margin: 0; padding: var(--rh-row) 0; border-top: var(--row-rule) solid var(--ink); }
-.story > dl.role > :is(dt:nth-last-child(2), dd:last-child) { border-bottom: var(--row-rule) solid var(--ink); }
-.story > dl.role:has(+ figure.diagram) > :is(dt, dd) { border-bottom: 0; }   /* row PF-11: the drawing's own rule parts them, one and not two */
-.story > dl.role > dd { padding-left: var(--s3); }
-.band.story > h2 + dl.role > :is(dt:first-child, dd:nth-child(2)) { border-top: 0; padding-top: 0; }
-@media (min-width: 600px) { .story > dl.role { grid-template-columns: 9rem minmax(0, 1fr); } .story > dl.role > dd { padding-left: 0; } }
-@media (min-width: 1024px) { .story > dl.role { grid-template-columns: var(--rail) minmax(0, 1fr); } }
-/* the contents grid (X26, Bundle 3 end pass): each part draws its own rules into the grid's gap, a border of --row-rule
-   to its right (::after) and one below it (::before, past the corner); no ink ground behind the grid, so the cells a
-   short last row leaves empty are the ground, closed by the rule above them and the last part's rule beside them
-   (tests/test_brief.ContentsGrid). The grid clips what passes its content box: the outer parts' rules at the screen's
-   edge (past --wrap, in the gutter) and under the last row, where the band's own rule is.
-   Row PF-11: a border and not a box of 1.5 px, which was 1 or 2 px thick by where it fell */
-.band > ol.parts { list-style: none; padding: 0; margin: calc(var(--s5) * -1) calc(var(--edge) * -1) calc(var(--s5) * -1);
-  max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--row-rule);
-  border-inline: var(--gut) solid var(--ground); overflow: clip; }
-.parts li { position: relative; background: var(--ground); max-width: none; }
-.parts li::after, .parts li::before { content: ""; position: absolute; }
-.parts li::after { left: 100%; top: 0; bottom: calc(var(--row-rule) * -1); border-left: var(--row-rule) solid var(--ink); }
-.parts li::before { left: 0; top: 100%; right: calc(var(--row-rule) * -1); border-top: var(--row-rule) solid var(--ink); }
-.parts a:focus-visible { outline-offset: -3px; }
-.parts a { display: flex; gap: var(--s2); align-items: baseline; padding: var(--s2) var(--pad); text-decoration: none;
-  font-weight: 800; font-size: var(--t-small); line-height: 1.3; }
-.parts a:hover { text-decoration: underline; }
-.parts .n { font: 700 var(--t-label)/1.3 var(--mono); letter-spacing: .08em; color: var(--quiet); }
-@media (max-width: 559px) { .band > ol.parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* row T2b: five parts on two columns left a sixth, empty cell: an odd last part takes the whole row */
-  .parts li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-
-/* ---------------------------------------------------------------- calls and changes of course (row T2b) */
-
-.decisions { margin: 0 calc(var(--edge) * -1) var(--s4); border-top: var(--row-rule) solid var(--ink); }
 .decision { padding: var(--s3) var(--edge); border-bottom: var(--row-rule) solid var(--ink); }
 .decision p { margin: 0 0 var(--s2); max-width: var(--measure); font-size: var(--t-small); line-height: 1.4; }
-.decision .label { margin-right: var(--s1); }
-/* row T2b: no verdict tag, no ledger, no insight on a page (docs/TONE.md); a call and a change of course are an
-   article.decision: its title (h3) over its one text */
-.decisions.calls, .decisions.changes { margin-bottom: 0; }
-.band.story > h2 + .decisions { border-top: 0; }   /* row PF-11: the first row stands under the rule of the part's head, as the first of a list does */
-.band.story > h2 + .decisions > .decision:first-child { padding-top: 0; }
-.story > .decisions > .decision:last-child { border-bottom: 0; padding-bottom: 0; }
 .story .decision h3 { margin: 0 0 var(--rh-gap); font-size: clamp(17px, 15px + .3vw, 22px); line-height: 1.25; }
 .story .decision p { font-size: var(--t-body); line-height: 1.45; margin: 0; }
-details.fold > summary::before { content: "+"; float: right; margin-left: var(--s3); font: 700 18px/1.1 var(--mono); }
-details.fold[open] > summary::before { content: "\2013"; }
 summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-details.fold > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* a section's other figures (row R8): each folded under the open one, a native <details> whose summary is its
-   figure number and its caption's first sentence; opening it shows the drawing, the rest of the caption */
-details.fold { margin: 0 0 var(--rh-gap); border-top: var(--row-rule) solid var(--ink); border-bottom: var(--row-rule) solid var(--ink); }
-details.fold + details.fold { margin-top: calc(var(--rh-gap) * -1); border-top: 0; }
-details.fold > summary { display: flex; align-items: baseline; cursor: pointer; list-style: none; padding: var(--rh-row) 0;
-  font-size: clamp(14px, 13px + .2vw, 17px); line-height: 1.35; }
-details.fold > summary .fig-n { flex: 0 0 auto; }
-details.fold > summary .cap { max-width: var(--measure); }
-details.fold > summary::before { order: 3; float: none; margin-left: auto; padding-left: var(--s3); }
-details.fold > summary::-webkit-details-marker { display: none; }
-details.fold > summary .fig-n { font: 700 var(--t-label)/1.4 var(--mono); letter-spacing: .08em; margin-right: var(--s1); }
-details.fold > figure.diagram { margin-bottom: var(--rh-row); }
-details.fold > figure.diagram .frame { border-top: 0; padding-top: 0; }
-/* the deep page's head (row R8): the four stats, then the links. Two by two below 768 px, in one row from 768
-   (Bundle 3 end pass, a call for Pedro: in one row from 400 px a label wrapped to 6 to 9 lines at 412; measured on
-   the five, one row keeps every label to 3 lines from 768 px, two by two to 3 lines at 412 and 4 to 5 at 320) */
-.deep-head .stats { margin-bottom: var(--rh-gap); }
-.deep-head .stats .value { font-size: clamp(20px, 13px + 2vw, 56px); }
-@media (min-width: 768px) {
-  .deep-head .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .deep-head .stats li { padding: var(--rh-row) var(--s2); border-right: var(--row-rule) solid var(--ink); border-top: 0; }
-  .deep-head .stats li:first-child { padding-left: var(--pad); }
-  .deep-head .stats li:last-child { border-right: 0; }
-}
-.deep-head:has(> .stats:last-child) { padding-bottom: 0; }   /* row PF-11: a case with no link of its own has no empty strip for it */
-.deep-head > .stats:last-child { margin-bottom: 0; border-bottom: 0; }
-.deep-head .links { margin: 0; }
-.deep-head .links li:first-child { border-top: 0; }
-/* The story from 1024 px (the five parts, row T2b): a Swiss grid of two columns, a label rail
-   (--rail, a quarter of the content) and the reading column. Sub-heads hang in the rail beside the text they head,
-   a list's terms (dt) sit in it, and the text, diagrams, tables and the calls start at the
-   column; only the screen strip runs from the edge. */
+/* the parts of /method/, /stack/ and a post from 1024 px: a Swiss grid of two columns, a label rail (--rail, a quarter of the content) and
+   the reading column. Sub-heads hang in the rail beside the text they head, a list's terms (dt) sit in it, and the text, diagrams and
+   tables start at the column; only the strip of pictures runs from the edge. */
 @media (min-width: 1024px) {
-  .story:not(.cell) > :is(p:not(.gallery-cue), ul, ol, blockquote, h4, figure.diagram, details.fold, .table) {
-    margin-left: var(--rail); }
-  /* row T2b: the calls and the changes of course in the reading column, each title over its text */
-  .story > .decisions { margin: 0 0 0 var(--rail); }
-  .story > .decisions > .decision { padding-left: 0; padding-right: 0; }
-  .story:not(.cell) > :is(figure.diagram, details.fold, .table) { max-width: calc(100% - var(--rail)); }
-  .story:not(.cell) > h3 { float: left; clear: left; width: calc(var(--rail) - var(--s6));
+  .band.story > :is(p:not(.gallery-cue), ul, ol, blockquote, h4, figure.diagram, .table) { margin-left: var(--rail); }
+  .band.story > :is(figure.diagram, .table) { max-width: calc(100% - var(--rail)); }
+  .band.story > h3 { float: left; clear: left; width: calc(var(--rail) - var(--s6));
     margin: .15em 0 var(--s4); font-size: clamp(24px, 14px + 1.2vw, 40px); }
-  .story:not(.cell) > :is(figure.diagram, details.fold, .gallery, p.gallery-cue, .table, dl) {
-    clear: both; }
-  .story:not(.cell) > dl { grid-template-columns: var(--rail) minmax(0, 1fr); max-width: none; }
-  .story:not(.cell) > dl > dd { max-width: var(--measure); }
-  .story:not(.cell) > dl.lead > dd { max-width: var(--measure); }
+  .band.story > :is(figure.diagram, .gallery, p.gallery-cue, .table, dl) { clear: both; }
+  .band.story > dl { grid-template-columns: var(--rail) minmax(0, 1fr); max-width: none; }
+  .band.story > dl > dd { max-width: var(--measure); }
 }
+
 /* ---------------------------------------------------------------- figures, tables */
 
 /* consecutive image lines: one sideways strip, edge to edge, that snaps figure by figure */
@@ -1047,26 +628,9 @@ details.fold > figure.diagram .frame { border-top: 0; padding-top: 0; }
    beside another, so that strip keeps its edge rule at every width, and the shot takes the rule's width back: 100% of
    a ruled strip is the column less the rule (tools/verify.py, rule shots: 3 px short at every width on the pilot) */
 .gallery:has(> figure.landscape):has(> figure:nth-child(2)) { border-right: var(--band-rule) solid var(--ink); }
-.gallery:not(.even):has(> figure.landscape):has(> figure:nth-child(2)) > figure.landscape {
+.gallery:has(> figure.landscape):has(> figure:nth-child(2)) > figure.landscape {
   width: min(calc(100% + var(--band-rule)), 1200px); }
 .gallery img { width: 100%; height: auto; border: var(--row-rule) solid var(--ink); }
-/* row PF-31: a strip of shots of more than one shape (.even, build.py) has one height: each shot whole and in its shape, its
-   figure as wide as it. The height is in the strip's own rule, at the end of site/theme.css, and is measured on the column */
-.gallery { container-type: inline-size; }
-.gallery.even > figure, .gallery.even > figure.landscape { width: min-content; }
-.gallery.even img { width: auto; max-width: none; }
-/* on a phone a landscape shot stands under the portrait ones, as wide as the column, as in a brief: beside it they would be too
-   small to read. It stays in place (sticky) while they scroll. The order in the page, so for a screen reader, is case.md's */
-@media (max-width: 559px) {
-  .gallery.even:has(> :not(.landscape)) > :not(.landscape) { grid-row: 1; }
-  .gallery.even:has(> :not(.landscape)) > .landscape { grid-column: 1 / -1; position: sticky; left: 0;
-    width: calc(100cqw + var(--band-rule)); margin: var(--s3) calc(-1 * var(--band-rule)) 0 0; scroll-snap-align: none; }
-  .gallery.even:has(> :not(.landscape)) > .landscape img { width: 100%; height: auto; }
-}
-/* a shot is a link to its file, as in a brief (row PF-13), with the same focus */
-.gallery figure a { display: block; }
-.gallery figure a:focus-visible { outline: 3px solid var(--orange); outline-offset: -3px; }
-.gallery figure a:focus-visible img { outline: 3px solid var(--on-orange); outline-offset: -6px; }
 figcaption { margin-top: var(--s2); font-size: clamp(14px, 13px + .2vw, 17px); line-height: 1.35; }
 figcaption .label { display: block; margin-bottom: 2px; }
 .table { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 0 var(--s5); }
@@ -1149,40 +713,9 @@ svg.viz-w { display: none; }
 .viz .lead { fill: var(--orange); stroke: var(--x-edge); stroke-width: 1.5; }
 .viz .t-lead { font-size: 12px; font-weight: 700; fill: var(--on-orange); }
 
-/* ---------------------------------------------------------------- pager */
-
-.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; }
-.pager a { display: block; padding: var(--s4) var(--s4) var(--s4) var(--edge); text-decoration: none; font-weight: 900; font-stretch: 75%;
-  text-transform: uppercase; font-size: clamp(22px, 14px + 1.6vw, 56px); line-height: 1; }
-.pager a.next { padding: var(--s4) var(--edge) var(--s4) var(--s4); }
-@media (min-width: 1024px) { .pager a, .pager a.next { padding-top: var(--s6); padding-bottom: var(--s6); }
-  .sheet + .pager a, .sheet + .pager a.next { padding-top: var(--s3); padding-bottom: var(--s3); font-size: clamp(22px, 10px + 1.2vw, 36px); }
-  .sheet + .pager .code { display: inline; margin: 0 var(--s3) 0 0; vertical-align: .3em; } }
-/* the rule between the halves is the grid's own (a pseudo-element in the second column), so the first project's
-   empty Previous and the last one's empty Next are drawn alike: an empty half beside the rule (Bundle 3 end pass) */
-.pager .prev { grid-column: 1; grid-row: 1; }
-.pager .next { text-align: right; grid-column: 2; grid-row: 1; }
-.pager::before { content: ""; grid-column: 2; grid-row: 1; border-left: var(--row-rule) solid var(--ink); }
-.pager .code { display: block; margin-bottom: var(--s1); font-weight: 700; }
-/* its number keeps one line (at 320 px "Previous · 01 / 05" breaks after the dot, never inside the number) */
-.pager .code .n { white-space: nowrap; }
-
-/* ---------------------------------------------------------------- wider screens */
-
-@media (min-width: 768px) {
-  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .stats li:nth-child(2n) { border-right: var(--row-rule) solid var(--ink); }
-  .stats li:nth-child(4n) { border-right: 0; }
-  .stats li:nth-child(n+3) { border-top: 0; }
-  .stats li:nth-child(n+5) { border-top: var(--row-rule) solid var(--ink); }
-  .stats li { padding: var(--s4); }
-  .stats li:first-child { padding-left: var(--pad); }
-}
-
 /* ---------------------------------------------------------------- joins */
 
 .band > p:empty { display: none; }
-.band > h2 + .stats, .band > h2 + p:empty + .stats { margin-top: calc(var(--s5) * -1); border-top: 0; }
 .band > h2 + dl > dt:first-child, .band > h2 + dl > dd:nth-child(2) { border-top: 0; }
 
 /* ---------------------------------------------------------------- method, about, CV (row M1)
@@ -1237,7 +770,7 @@ svg.viz-w { display: none; }
 /* ---------------------------------------------------------------- /method/ (row 113): one story
 
    .method-head: the name and p.argument, the opening. Each part is a .band.story.part: h2.say, its head, a sentence
-   in the display face (in the rail from 1024 px, as a deep page's sub-heads are); its texts, drawings and folds in the
+   in the display face (in the rail from 1024 px, as the sub-heads of a text are); its texts, drawings and folds in the
    reading column. .beside: an entry with its note. aside.note (p, p.from): a remark in the margin, under its entry on
    a phone, beside it from 1280 px when the entry is a text. details.early.call: a call or a change, closed until a
    tap. nav.ways: the links the page ends on. The wires of a part's drawings run toward their arrowheads
@@ -1515,6 +1048,7 @@ p + .among { margin-top: var(--s2); }
   text-decoration: none; font: 900 clamp(28px, 22px + 1vw, 40px)/1 var(--sans); font-stretch: 72%; }
 .go .ar { background: var(--on-orange); color: var(--orange); font-size: 28px; }
 .ground { position: relative; overflow: hidden; isolation: isolate; }
+.flow.ground { overflow: visible; }   /* its row cuts what is beside the screen */
 .back { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .dark { color: var(--on-orange); }
 .light { color: #fff; }
@@ -1530,6 +1064,7 @@ p + .among { margin-top: var(--s2); }
 .flow > ol { display: flex; gap: 20px; max-width: none; margin: 0; padding: 32px var(--edge) 28px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory;
   scroll-padding: 0 var(--edge); scrollbar-width: none; }
 .flow > ol::-webkit-scrollbar { display: none; }
+.flow > ol:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }   /* inside: the ground cuts what is outside it */
 .flow li { flex: 0 0 min(64vw, 290px); max-width: none; margin: 0; padding: 0; scroll-snap-align: start; }
 .flow p { margin: 14px 0 0; font: 700 19px/1.25 var(--sans); }
 .flow .drawn { flex-basis: min(84vw, 400px); }
@@ -1588,7 +1123,7 @@ p + .among { margin-top: var(--s2); }
 @media (max-width: 767px) { main:has(> .p-hero) > .sec { padding-top: 48px; padding-bottom: 48px; } main:has(> .p-hero) > .p-flow { padding-bottom: 0; } }
 @media (min-width: 768px) {
   .p-hero { grid-template-columns: 1fr 1fr; }
-  .p-hero > .pic { order: 2; height: 100%; min-height: min(620px, calc(100vh - 75px)); aspect-ratio: auto; }
+  .p-hero > .pic { order: 2; height: 100%; aspect-ratio: auto; }
   .p-say { display: flex; flex-direction: column; justify-content: flex-end; padding: 48px var(--edge); }
   .go { align-self: stretch; max-width: 460px; }
   .sec > .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 48px; }
@@ -1600,7 +1135,7 @@ p + .among { margin-top: var(--s2); }
   .flow { margin-top: 56px; }
   .flow > ol { justify-content: safe center; gap: clamp(20px, 3vw, 56px); padding-top: 56px; padding-bottom: 40px; }
   .flow li { flex: 0 1 270px; min-width: 180px; }
-  .flow .drawn { flex-basis: 420px; }
+  .flow .drawn { flex-basis: 420px; min-width: 380px; }   /* its smallest words are 11 px then; the row scrolls where three do not fit */
   .sign.works { margin: 0; }
   .built > .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 48px; }
   .pair { margin: 0; padding: 7% 12%; }
@@ -1613,7 +1148,7 @@ p + .among { margin-top: var(--s2); }
   .calls:is(.four, .plain) { grid-template-columns: 1fr 1fr; }
   .calls.plain { gap: 0 48px; }
   .band.pledge { padding: 104px var(--edge); }
-  .band.ends { grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .band.ends { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }   /* four links in 768 px: a column is no wider than its share */
   .ends > a + a { border-top: 0; border-left: var(--row-rule) solid var(--ink); }
   .nextp { grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; }
 }
@@ -1700,9 +1235,9 @@ cite + .role { display: block; }
 /* ---------------------------------------------------------------- X28: orange stays the accent in light
 
    Row X28 (with X5). A look call for Pedro: delete this block to go back to the orange blocks.
-   In light, --hi-fg is ink and --hi-bg orange, so every stat number and every timeline time was an orange block, and
-   on the deep page's head and Outcome orange was the dominant colour, not the accent. With this block, in light:
-   - a number (.value: the stats of the brief and the deep page, the home's totals, the verdict tallies) is ink on the
+   In light, --hi-fg is ink and --hi-bg orange, so every number and every timeline time was an orange block, and
+   orange was the dominant colour, not the accent. With this block, in light:
+   - a number (.value: the home's totals, the weights of /stack/) is ink on the
      ground with an orange bar under it, the underline in --hi-bg;
    - a timeline time (svg.viz-timeline) is ink on the ground with an orange bar under it: its --hi-bg plate is drawn
      as its own bottom 15 % (CSS transform only; the SVG is unchanged, and getBBox, which the box checks read, too);
@@ -1716,7 +1251,7 @@ cite + .role { display: block; }
 .block .value { text-decoration: none; }   /* row R10: a home row's number takes the bar too (it was mono text before) */
 .viz-timeline .num-bg { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.15); }
 .project .code, .fig-n { padding: 0 var(--s1); margin-left: -2px; margin-right: -2px; }
-figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--s1) - 2px); }
+figure.diagram .fig-n { margin-right: calc(var(--s1) - 2px); }
 .project > a::after { padding: 0 var(--s1); margin-right: -1px; }
 /* review fix (X28): a diagram's order number (rect.num-bg + text.t-num, viz.num: 3 units round its figures) is a small
    orange block too; a 2-unit stroke in --hi-bg grows the plate by 1 unit on each side (4 px at 1 unit to 1 px) without
@@ -1760,61 +1295,10 @@ figure.diagram .fig-n, details.fold > summary .fig-n { margin-right: calc(var(--
   .cv a { text-decoration: none; }
 }
 
-/* ---------------------------------------------------------------- a case with four texts, and Early results (row PF9)
+/* ---------------------------------------------------------------- what is closed until a tap on /method/ and /stack/ (row PF9)
 
-   .notes          ul in .c-stats, in the place of .stats: four short texts, set as reading text
-   .sheet.no-shots a brief with no shots: its lead figure runs across the sheet, the caption beside it from 1024 px
-   .c-early        the brief's way to the early results, with each number they have
-   details.early   one early result: summary (h3.cap, .number), then figure.diagram, p, dl.steps or ul */
+   details.early   summary (h3.cap, .number), then figure.diagram, p, dl.steps or ul */
 
-.notes { list-style: none; margin: 0; padding: 0; }
-.notes li { padding: var(--s4) var(--edge); max-width: none; }
-.notes li + li { border-top: var(--row-rule) solid var(--ink); }
-.notes p { margin: 0; font-size: 16px; line-height: 1.45; max-width: var(--measure); text-wrap: pretty; }
-.c-stats:has(> .notes) { padding: 0; }
-.c-early p { margin: 0; font-size: 15px; line-height: 1.38; }
-.c-early .value { display: block; width: fit-content; margin-bottom: var(--s2); font-size: 28px; line-height: 1.1; }
-.no-shots .c-key .decisions.key .decision { padding-top: var(--s3); padding-bottom: var(--s3); }
-.no-shots .c-key .decisions.key .decision:first-child { padding-top: 0; }
-.no-shots .c-key .decisions.key .decision:last-child { padding-bottom: 0; }
-.no-shots > .cell:not(.c-head, .c-summary, .c-stats) { padding-top: var(--s4); padding-bottom: var(--s5); }
-.no-shots > .c-summary { padding-bottom: var(--s5); }
-.no-shots .c-summary .why { margin-bottom: var(--s4); }
-@media (min-width: 768px) {
-  .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .notes li:nth-child(2) { border-top: 0; }
-  .notes li:nth-child(2n) { border-left: var(--row-rule) solid var(--ink); }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  .sheet.no-shots { grid-template-areas: "head head" "summary summary" "who who" "stats stats" "key key" "end early" "deep deep";
-    grid-template-rows: none; }
-  .no-shots .c-early { grid-area: early; border-left: var(--row-rule) solid var(--ink); }
-  .no-shots .deep-link { border-left: 0; padding-left: var(--edge); }
-}
-@media (min-width: 1024px) {
-  .sheet.no-shots { grid-template-areas: "head summary summary" "who who who" "stats stats stats" "key key key" "end early deep";
-    grid-template-rows: none; }
-  .no-shots .c-early { grid-area: early; border-left: var(--row-rule) solid var(--ink); }
-  .no-shots .c-head, .no-shots .c-summary { padding-top: var(--s5); padding-bottom: var(--s6); }
-  .no-shots > .cell:not(.c-head, .c-summary, .c-stats) { padding-top: var(--s5); padding-bottom: var(--s6); }
-  .no-shots .c-lead { border-left: 0; padding-left: var(--pad); }
-  .no-shots .c-lead figure.diagram { display: grid; grid-template-columns: minmax(700px, 2fr) minmax(0, 1fr); column-gap: var(--s6); align-items: center; }
-  .no-shots .c-lead figure.diagram figcaption { margin: 0; font-size: var(--t-body); line-height: 1.45; }
-  .no-shots .c-key .decisions.key .decision:nth-child(n) { padding-top: 0; padding-bottom: 0; }
-  .notes li, .notes li:nth-child(odd) { padding: var(--s5); }
-  .notes li:nth-child(odd) { padding-left: var(--pad); }
-  .notes p { font-size: var(--t-body); }
-}
-@media (min-width: 1440px) {
-  .notes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .notes li { border-top: 0; }
-  .notes li + li { border-top: 0; border-left: var(--row-rule) solid var(--ink); }
-  .notes li:nth-child(3) { padding-left: var(--s5); }
-  .notes li:last-child { padding-right: var(--pad); }
-}
-
-/* on this page a figure's number stands clear */
-main:has(> #early) details.fold > summary .fig-n { margin-right: var(--s2); }
 details.early { border-top: var(--row-rule) solid var(--ink); }
 details.early:last-of-type { border-bottom: var(--row-rule) solid var(--ink); margin-bottom: var(--s4); }
 details.early > summary { display: flex; align-items: baseline; gap: var(--s3); cursor: pointer; list-style: none; padding: var(--s4) 0; }
@@ -1824,7 +1308,7 @@ details.early[open] > summary::before { content: "\2013"; }
 details.early > summary:hover .cap { text-decoration: underline; text-underline-offset: 3px; }
 details.early > figure.diagram { margin-bottom: var(--rh-row); }
 details.early > figure.diagram .frame { border-top: 0; padding-top: 0; }
-@media (min-width: 1024px) { .story:not(.cell) > details.early { margin-left: var(--rail); } }
+@media (min-width: 1024px) { .band.story > details.early { margin-left: var(--rail); } }
 details.early > summary .cap { margin: 0; font-family: inherit; font-weight: 800; font-stretch: normal; letter-spacing: normal; text-transform: none; font-size: clamp(17px, 15px + .3vw, 22px); line-height: 1.25; }
 details.early > summary .number { margin-left: auto; font: 700 var(--t-label)/1.4 var(--mono); }
 details.early > summary:has(.number)::before { margin-left: 0; }
@@ -1839,18 +1323,7 @@ details.early > dl.steps > dd:last-child { margin-bottom: 0; }
 }
 .bio-text > p { max-width: var(--measure); }
 @media (min-width: 1024px) { .bio-text > p:last-child { margin-bottom: 0; } .bio-text + dl { margin-top: var(--s4); } }
-/* six parts: three to a line, or all six, never five and one */
-@media (min-width: 560px) { .band > ol.parts:has(> li:nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-
-/* row PF-11: the page's margins. The first and the last cell of a row of numbers, and the shots of a brief where no figure
-   stands beside them, end where the text over them does */
-@media (max-width: 767px) {
-  .stats > li:nth-child(odd) { padding-left: var(--pad); }
-  .stats > li:nth-child(even) { padding-right: var(--pad); }
-}
-@media (min-width: 768px) {
-  .stats > li:nth-child(4n + 1) { padding-left: var(--pad); }
-  .stats > li:nth-child(4n) { padding-right: var(--pad); }
-}
-@media (min-width: 1024px) { .sheet:not(:has(> .c-lead)) > .c-shots { padding-right: var(--pad); } }
-@media (min-width: 1024px) and (max-width: 1179px) { .sheet > .c-shots { padding-right: var(--pad); } }
+/* the picture beside the name is as high as the text, and never so high that it cuts a letter of a logo at its sides: it takes the height
+   of the screen only where its column is wide enough for that */
+@media (min-width: 768px) and (max-width: 1023px) { .p-say { padding-top: 32px; padding-bottom: 32px; } }
+@media (min-width: 1320px) { .p-hero > .pic { min-height: min(620px, calc(100vh - 75px)); } }

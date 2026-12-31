@@ -144,12 +144,8 @@ class Markdown(unittest.TestCase):
         self.assertIn("It said &quot;whispering&quot;.", first)
         self.assertIn('<img src="shots/a.png" alt="Alone" loading="lazy"></figure>', html)
 
-    def test_diagram_block_calls_back_with_the_name(self):
-        seen = []
-        html = build.render("Before.\n\n```diagram\nia\n```\n\nAfter.",
-                            diagram=lambda name: seen.append(name) or f"<figure>{name}</figure>")
-        self.assertEqual(seen, ["ia"])
-        self.assertEqual(html, "<p>Before.</p>\n<figure>ia</figure>\n<p>After.</p>")
+    def test_a_fence_is_code_and_never_read(self):
+        self.assertEqual(build.render("Before.\n\n```\n**a** <b>\n```\n\nAfter."), "<p>Before.</p>\n<pre><code>**a** &lt;b&gt;</code></pre>\n<p>After.</p>")
 
     # review findings, F1
 
@@ -201,16 +197,17 @@ class Markdown(unittest.TestCase):
 # ---------------------------------------------------------------- content is data
 
 class ContentIsData(TempDir):
-    def test_copying_a_folder_adds_a_page_and_a_home_row(self):
+    def test_copying_a_folder_and_a_page_adds_a_page_and_a_home_row(self):
         root = self.make_root(old=True)
         with without_home_terrain():
             before = build.build(root=root, out=self.tmp / "a")
         shutil.copytree(root / "content" / "rlx", root / "content" / "rlx-copy")
+        shutil.copyfile(root / "content" / "pages" / "rlx.toml", root / "content" / "pages" / "rlx-copy.toml")
         facts = root / "content" / "rlx-copy" / "facts.json"   # begun before the home's Pace window, whose count is Pedro's text
         facts.write_text(re.sub(r'("first_commit": ")\d{4}', r"\g<1>2020", facts.read_text(encoding="utf-8")), encoding="utf-8")
         with without_home_terrain():
             after = build.build(root=root, out=self.tmp / "b")
-        self.assertEqual(len(after), len(before) + 2)   # its brief and its deep page (row R3)
+        self.assertEqual(len(after), len(before) + 2)   # its page, and the address that leads to it (row PF-37)
         self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "index.html").exists())
         self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "deep" / "index.html").exists())
         self.assertTrue((self.tmp / "b" / "work" / "rlx-copy" / "shots" / "hub.png").exists())
@@ -219,6 +216,15 @@ class ContentIsData(TempDir):
         # not in site.toml's featured: it sits in the shorter list below
         more = home.split('<ul class="projects follow">', 1)[1]   # row S4: the following projects' own list
         self.assertIn('id="p-rlx-copy"', more)
+
+    def test_a_project_without_a_page_stands_on_the_older_homes_with_no_link(self):
+        root = self.make_root(old=True)
+        shutil.copytree(root / "content" / "rlx", root / "content" / "rlx-copy")
+        with without_home_terrain(), mock.patch.object(build, "pace_band", lambda *a: ""):
+            build.build(root=root, out=self.tmp / "s")
+        row = re.search(r'<li class="[^"]*pending" id="p-rlx-copy">.*?</li>', (self.tmp / "s" / "index.html").read_text(encoding="utf-8"), re.S).group(0)
+        self.assertNotIn("work/", row)
+        self.assertFalse((self.tmp / "s" / "work" / "rlx-copy" / "index.html").exists())
 
     def test_home_and_work_follow_the_order_of_the_table(self):
         root = self.make_root()
@@ -239,40 +245,32 @@ class ContentIsData(TempDir):
             build.build(root=root, out=self.tmp / "s")
         self.assertFalse((self.tmp / "s" / "work" / "facts-only").exists())
 
-    def test_a_missing_diagram_stops_the_build(self):
-        root = self.make_root()
-        (root / "content" / "rlx" / "case.md").write_text("```diagram\nnowhere\n```\n", encoding="utf-8")
-        with self.assertRaises(FileNotFoundError):
-            build.build(root=root, out=self.tmp / "s")
-
-    def test_an_unclosed_fence_in_a_case_stops_the_build(self):
-        root = self.make_root()
-        case = root / "content" / "rlx" / "case.md"
-        text = case.read_text(encoding="utf-8")
-        n = text.count("\n") + 2
-        case.write_text(text + "\n```\nnever closed\n", encoding="utf-8")
-        with self.assertRaises(ValueError) as e:
-            build.build(root=root, out=self.tmp / "s")
-        self.assertIn(f"rlx{'/'}case.md:{n}", str(e.exception).replace("\\", "/"))
+    def test_an_unclosed_fence_stops_the_build(self):
+        """In the texts that a page is made of: the case of /method/ and a post. Another folder is tools/check.py's to hold (md.*)."""
+        for rel in ("pipeline/case.md", "blog/three-days-in-december.md"):
+            f = (self.tmp / "repo" if (self.tmp / "repo").exists() else self.make_root()) / "content" / rel
+            text = f.read_text(encoding="utf-8")
+            f.write_text(text + "\n```\nnever closed\n", encoding="utf-8")
+            with self.subTest(rel), self.assertRaises(ValueError) as e:
+                build.build(root=self.tmp / "repo", out=self.tmp / "s")
+            self.assertIn(f"{rel}:{text.count(chr(10)) + 2}", str(e.exception).replace("\\", "/"))
+            f.write_text(text, encoding="utf-8")
 
     def test_hooks_are_used_when_present(self):
         topo = types.SimpleNamespace(
             home_terrain=lambda projects: "<svg id=home>" + ",".join(p["id"] for p in projects) + "</svg>",
             case_terrain=lambda pid: f"<svg id=case-{pid}></svg>")
         viz = types.SimpleNamespace(render=lambda name, data, mode="full": f"<svg id=viz-{name}>{data['kind']}</svg>")
-        build_process, pictures = build.hook("process"), build.hook("pictures")   # rows HUB and PF-36: /process/ and the pictures of the projects are drawn
-        with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz, "route": None, "ridge": None, "process": build_process, "pictures": pictures}[name]):
+        real = {name: build.hook(name) for name in ("process", "pictures", "project")}   # rows HUB, PF-36 and PF-37: drawn as they are
+        with mock.patch.object(build, "hook", lambda name: {"topo": topo, "viz": viz, "route": None, "ridge": None, **real}[name]):
             build.build(root=ROOT, out=self.tmp / "s")
             site = build.load_toml(ROOT / "site.toml")   # row PF-36: the terrain of all projects is on the home of layout "lead"
             site["home"]["layout"] = "lead"
             home = build.home(site, build.load_projects(ROOT / "content", site), topo)
         self.assertIn("<svg id=home>", home)
         self.assertIn("rlx", home.split("<svg id=home>")[1].split("</svg>")[0])
-        case = (self.tmp / "s" / "work" / "rlx" / "deep" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("<svg id=case-rlx></svg>", case)     # the terrain and the diagrams are the deep page's (row R3)
-        self.assertIn("<svg id=viz-loop>loop</svg>", case)
-        brief = (self.tmp / "s" / "work" / "rlx" / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn("<svg id=case-rlx>", brief)
+        self.assertIn("<svg id=viz-loop>loop</svg>", (self.tmp / "s" / "method" / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("<svg id=case-page:about></svg>", (self.tmp / "s" / "about" / "index.html").read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------- share tags
@@ -283,8 +281,7 @@ class ShareTags(TempDir):
         base = build.load_toml(root / "site.toml")["url"]
         self.assertTrue(base.startswith("https://"))
         build.build(root=root, out=self.tmp / "s")
-        for rel, path in (("index.html", ""), ("work/rlx/index.html", "work/rlx/"),
-                          ("work/rlx/deep/index.html", "work/rlx/deep/")):
+        for rel, path in (("index.html", ""), ("work/rlx/index.html", "work/rlx/"), ("work/vdo/index.html", "work/vdo/")):   # vdo has no link picture: its first screen
             page = (self.tmp / "s" / rel).read_text(encoding="utf-8")
             images = re.findall(r'<meta property="og:image" content="([^"]+)"', page)
             self.assertEqual(len(images), 1, rel)
@@ -296,7 +293,7 @@ class ShareTags(TempDir):
     def test_no_url_means_no_og_image(self):
         root = self.make_root(url=False)
         build.build(root=root, out=self.tmp / "s")
-        for rel in ("index.html", "work/rlx/index.html", "work/rlx/deep/index.html"):
+        for rel in ("index.html", "work/rlx/index.html", "work/vdo/index.html"):
             page = (self.tmp / "s" / rel).read_text(encoding="utf-8")
             self.assertNotIn("og:image", page)
             self.assertNotIn("og:url", page)
@@ -329,19 +326,18 @@ def headings(page):
 
 class C1Fixes(TempDir):
     def test_http_link_or_evidence_stops_the_build(self):
+        """In the case of /method/. A page of a project: tests/test_project.py, Shape; any other folder: tools/check.py, link.https."""
         root = self.make_root()
-        f = root / "content" / "rlx" / "case.toml"
+        f = root / "content" / "pipeline" / "case.toml"
         text = f.read_text(encoding="utf-8")
-        for old, new, key in (('live = "https://', 'live = "http://', "links.live"),
-                              ("[method]\n", '[[evidence]]\nlabel = "Plan"\nurl = "http://example.org"\n\n[method]\n',
-                               "evidence[0].url")):
+        for old, new, key in (('toolkit = "https://', 'toolkit = "http://', "links.toolkit"),
+                              ("[links]\n", '[[evidence]]\nlabel = "Plan"\nurl = "http://example.org"\n\n[links]\n', "evidence[0].url")):
             self.assertIn(old, text)
             f.write_text(text.replace(old, new, 1), encoding="utf-8")
             with self.assertRaises(ValueError) as e:
                 build.build(root=root, out=self.tmp / "s")
             self.assertIn(key, str(e.exception))
             self.assertIn("case.toml", str(e.exception))
-        f.write_text(text, encoding="utf-8")
 
     def test_one_h1_then_h2s_on_every_page(self):
         build.build(root=ROOT, out=self.tmp / "s")
@@ -368,7 +364,6 @@ class C1Fixes(TempDir):
         self.assertIn("`summary` is under [method]", text)
 
     def test_codes_follow_the_display_order(self):
-        build.build(root=ROOT, out=self.tmp / "s")
         site = build.load_toml(ROOT / "site.toml")
         projects = build.load_projects(ROOT / "content", site)
         ids = [p["id"] for p in projects]
@@ -380,11 +375,6 @@ class C1Fixes(TempDir):
         self.assertEqual(codes, [p["number"] for p in projects])
         p = {"number": 2, "total": 9}
         self.assertEqual([build.number(p), build.number({**p, "total": 0})], ["02 / 09", "02"])   # `counts` (row PF9)
-        for p in projects:
-            if p["page"] and p["href"].startswith("work/"):   # row 113: the method case has no page of its own
-                for rel in ("index.html", "deep/index.html"):
-                    page = (self.tmp / "s" / "work" / p["id"] / rel).read_text(encoding="utf-8")
-                    self.assertIn(f'<span class="n">{build.number(p)}</span>', page)
 
     def test_thesis_marked_with_stars(self):
         # a one-letter word is held to the next by a no-break space (row R2: no line ends on "I")

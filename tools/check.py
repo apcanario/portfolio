@@ -30,10 +30,10 @@ longer read (row LR1): a folder still in it fails on one finding, shape.old. The
   why.pending                 `why` is a new folder's placeholder (starts "Not written yet"): no page shows it
                               until the passage is written (warning; row A5)
   role.words decisions.words outcome.words
-                              the other fields the brief shows within their limits in words (docs/CONTRACT.md, row
+                              the other fields of a folder within their limits in words (docs/CONTRACT.md, row
                               R5), counted as summary.words counts: [role].me 25; a call's `text` 45; [outcome].result
-                              35 and learned 50 (warning: a fetched folder over a limit still publishes; the brief's
-                              height budget is what stops a page). A word is a run
+                              35 and learned 50 (warning: a fetched folder over a limit still publishes; row
+                              PF-37: no page shows them now). A word is a run
                               of letters, digits, apostrophes and hyphens (`words()`), so "1,500" and "3.5" are two
   stats.count stats.source    exactly four stats, each with a source
   notes.count early.shape     the four texts in place of the stats, and the optional [early] (row PF9)
@@ -96,6 +96,17 @@ The record of a page (row STACK): a folder with page.toml and no case.toml holds
   page.shape page.project     the texts, facts, folds and numbers it needs, each but the opening and a lead with its
                               source; a project it names is an id of sources.toml, or "site"
   (diagram.*, link.https, tone.words and ledger.* as for a case; no loop is asked for, and a missing ledger is an error)
+
+The pages of the projects (row PF-37): content/pages/, a <id>.toml for each page and shots/ with their screens. tools/project.py has the
+shape (SHAPE, faults()), and the build stops on the same faults.
+  project.shape               a key that is missing, unknown, empty or of the wrong type; a colour, a glyph, a drawing, a link or a next page that
+                              is not there; a screen without its file or its small one
+  project.shots               a file of shots/ that no page shows, that is no JPG, over 300 KB, or not as wide as its folder says (640 px at the
+                              most, and 360 in small/, in the same shape)
+  project.contrast            the text on the ground of a page (the captions of the screens and the last word) has less than 4.5:1 with each colour of that
+                              ground. A page of PROJECT_CONTRAST is a warning down to the number there: it was so when the rule came
+  project.source              sources.toml has a source `pages`, so a fetch would write over the pages
+  (toml.parse, link.https, tone.words, encoding and denylist as for a case)
 
 Across the folders checked (two or more; the default run checks every folder of content/):
   why.opening                 no two projects' `why` begin with the same two words, case and the apostrophe's form
@@ -165,7 +176,7 @@ WHY_PENDING = "Not written yet"   # row A5: a `why` that starts so is a placehol
 def why_pending(why):
     """Row A5: True when `why` is the placeholder a new folder carries until Pedro's passage is in NARRATIVE.md."""
     return isinstance(why, str) and why.strip().startswith(WHY_PENDING)
-# docs/CONTRACT.md: the limit in words of each other field the brief shows (row R5); above one is a warning.
+# docs/CONTRACT.md: the limit in words of each other field (row R5); above one is a warning.
 FIELD_WORDS = {"role.me": 45, "outcome.result": 35, "outcome.learned": 50}
 CALL_WORDS = 60      # row T2a: a call's `text`
 CHANGE_WORDS = 65    # row T2a: a change of course's `text`
@@ -217,7 +228,7 @@ RULES = ("shape.old", "toml.parse", "toml.required", "toml.type", "toml.unknown"
          "diagram.parse", "diagram.kind", "diagram.caption", "diagram.source", "diagram.shape", "diagram.draw",
          "diagram.ia", "diagram.loop", "diagram.place", "diagram.chain", "link.https", "encoding",
          "denylist", "changes.count", "changes.words", "md.shots", "tone.words", "ledger.missing", "ledger.fact",
-         "ledger.gate")
+         "ledger.gate", "project.shape", "project.shots", "project.contrast", "project.source")
 
 S, B, L, D = str, bool, list, dict
 DATE = "date"
@@ -944,7 +955,7 @@ def check_toml(folder, case, lines, rep, sources, accent_names, fid):
 
 
 def check_early(folder, case, E):
-    """Row PF9: [early], the optional last part of the deep page: `lead`, `close` and `results`, each result a title and
+    """Row PF9: [early], the first results, a part of /method/: `lead`, `close` and `results`, each result a title and
     at least one of its figure (a file of diagrams/), text, steps ({label, text}) and points (texts)."""
     e = case.get("early")
     if not isinstance(e, dict):
@@ -1633,6 +1644,67 @@ def check_blog(folder, rep):
     return rep
 
 
+PROJECT_TEXT = 4.5   # to one: the captions of the screens and the last word on their ground. The last word is large, so 3 is the least it may ever have
+PROJECT_CONTRAST = {"esc": 2.6, "wado-ryu": 4.0}   # white on the lightest colour of a gradient: 2.67 and 4.03 on 31 December 2026, in the drawing that
+#                                                    Pedro said yes to. It is a warning at each run; no other page and no lower number gets in
+
+
+def check_pages(folder, rep, sources):
+    """content/pages/ (row PF-37): each page has its shape, each screen its page, and what stands on a colour can be read."""
+    if str(TOOLS) not in sys.path:
+        sys.path.insert(0, str(TOOLS))
+    import contrast
+    import project
+    files, shown_ = sorted(folder.glob("*.toml")), set()
+    if project.FOLDER in (sources or ()):
+        rep.error(files[0] if files else folder, 1, "project.source", f"sources.toml has a source {project.FOLDER!r}: a fetch would write over the pages of the projects", folder)
+    if not files:
+        rep.error(folder, 1, "project.shape", "no page: at least one <id>.toml", folder)
+    for f in files:
+        text = read_text(f)
+        lines = toml_lines(text)
+        try:
+            page = tomllib.loads(text)
+        except tomllib.TOMLDecodeError as e:
+            m = re.search(r"line (\d+)", str(e))
+            rep.error(f, int(m.group(1)) if m else 1, "toml.parse", f"{f.name} does not parse: {e}", folder)
+            continue
+        for path, s in all_strings(page):
+            if words_ := [m.group(0) for m in TONE.finditer(s)]:
+                rep.warn(f, line_of(lines, path), "tone.words", f"`{path}` says {', '.join(words_)} (docs/TONE.md)", folder)
+            for m in URL.finditer(s):
+                if m.group(1).lower() != "https":
+                    rep.error(f, line_of(lines, path), "link.https", f"`{path}` links {m.group(0)!r}; every link is https", folder)
+        bad = project.faults(page, folder, {x.stem for x in files})
+        for fault in bad:
+            rep.error(f, line_of(lines, re.match(r"[\w.\[\]]*", fault).group(0)), "project.shape", fault, folder)
+        if bad and not any("does not exist" in x or x.startswith("no page") for x in bad):
+            continue   # its shape is wrong: what follows cannot be read
+        shown_ |= set(project.shots_of(page))
+        ink = {"dark": "#161614", "light": "#ffffff"}[page["ink"]]
+        least, colour = min((contrast.ratio(ink, c), c) for c in project.grounds({**page, "id": f.stem}))
+        if least < PROJECT_TEXT:
+            known = PROJECT_CONTRAST.get(f.stem)
+            (rep.warn if known and least >= known else rep.error)(f, line_of(lines, "ink"), "project.contrast",
+                                                                  f"{page['ink']} letters on {colour} have {least:.2f} to 1; at least {PROJECT_TEXT}", folder)
+    for p in sorted((folder / "shots").rglob("*")) if (folder / "shots").is_dir() else []:
+        if not p.is_file():
+            continue
+        small, (kind, width) = p.parent.name == "small", image_info(p)
+        if p.stem not in shown_:
+            rep.error(p, 1, "project.shots", f"no page shows {p.name}", folder)
+        elif kind != "jpg" or p.suffix != ".jpg" or not width or p.stat().st_size > MAX_BYTES:
+            rep.error(p, 1, "project.shots", f"{p.name} is not a .jpg of at most {MAX_BYTES // 1024} KB", folder)
+        elif width != project.SMALL if small else width > PROJECT_WIDTH:
+            rep.error(p, 1, "project.shots", f"{p.name} is {width} px wide, not {project.SMALL if small else PROJECT_WIDTH}", folder)
+        elif small and (big := p.parent.parent / p.name).is_file() and abs(image_height(p) - image_height(big) * width / image_info(big)[1]) > 1:
+            rep.error(p, 1, "project.shots", f"{p.name} has another shape than its large one: python3 tools/project.py --shots", folder)
+    return rep
+
+
+PROJECT_WIDTH = 640   # px: the most that a screen of a page is wide
+
+
 def check_folder(folder, rep=None, denylist=None, sources=None, root=ROOT, viz=True, fid=None):
     """Check one folder. Returns the report. sources: a set of ids, or None to skip the id.source rule.
     fid: the project id, when the folder's name is not it (default folder_id(folder))."""
@@ -1662,6 +1734,8 @@ def _check_folder(folder, rep, terms, sources, root, viz, fid):
         return check_page(folder, rep, sources, viz)
     if (folder / BLOG_FILE).is_file() and not toml_f.exists():
         return check_blog(folder, rep)
+    if fid == "pages" and not toml_f.exists():   # project.FOLDER
+        return check_pages(folder, rep, sources)
     if not toml_f.exists():
         if md_f.exists() or (folder / "diagrams").exists() or (folder / "shots").exists():
             rep.error(toml_f, 1, "toml.required", "the folder has a case study but no case.toml", folder)

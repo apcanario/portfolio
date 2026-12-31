@@ -1,6 +1,6 @@
 # The `portfolio/` folder
 
-What a project repo provides. `tools/check.py` enforces it. The tone and the length it serves are `docs/TONE.md` (10 Dec 2026); the opening passage is `docs/NARRATIVE.md`. The worked example is `docs/archive/2026-12-10-groovebox-pilot.md`, put into a folder as `tests/fixtures/pilot/content/groovebox/`. `docs/CASE-PROMPT.md` is the one prompt that creates or refreshes a folder.
+What a project repo provides, and the page that the site makes of a project ("The page of a project"). `tools/check.py` enforces both. The tone and the length it serves are `docs/TONE.md` (10 Dec 2026); the opening passage is `docs/NARRATIVE.md`. The worked example is `docs/archive/2026-12-10-groovebox-pilot.md`, put into a folder as `tests/fixtures/pilot/content/groovebox/`. `docs/CASE-PROMPT.md` is the one prompt that creates or refreshes a folder.
 
     portfolio/
       case.toml         facts, calls, changes of course, outcome
@@ -31,21 +31,24 @@ A project maintains its story from a record: every number, date, name and quote 
 
 A folder has the shape below and no other. A `case.toml` with neither `[[changes]]` nor `[outcome].learned` is in the shape that stood before 10 Dec 2026: `tools/check.py` fails it on one line (`shape.old`) that says what to write, and a fetched folder keeps its last snapshot.
 
-## The pages it makes
+## The page of a project (row PF-37, 31 Dec 2026)
 
-Two pages per project (row R3): the brief at `/work/<id>/`, the deep dive at `/work/<id>/deep/`, joined by a tab bar. Row T2b. No page shows a verdict, a verdict bar, a ledger of held and needs-work decisions, "Not measured", a "Where it went wrong" heading, an evidence trail or a timeline.
+One page for each project, `/work/<id>/`, and its texts stand in this repo alone: `content/pages/<id>.toml`. A project's own folder, below, makes no page any more, so no fetch writes a text of a page. `tools/project.py` draws the page and `tools/check.py` holds the file to its shape (`SHAPE` there names each key).
 
-**The brief** (readable alone in a minute; at most about 300 words read from the folder (`tools/coverage.py`, `SHEET_MAX_WORDS`, 300; 302 for hikite); height within the budgets of `tests/test_coverage.py`, never past 2600 px at 412, 1900 at 1024, 1600 at 1280), its cells in this order: kind, `status`, the live link and the name; `why`, the opening passage, then `[outcome].result`; the four `[[stats]]`; the first three shots of `case.md`; The calls that shaped it, the three calls with `key = true`, each its title, a link to it on the deep page, and its `text`; What I took from it, `[outcome].learned`; the way into the deep dive. Row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: titles plus short text): the pilot's brief is 296 words. At every field's limit a brief would come to about 320, so the key calls' texts are kept short (`docs/CASE-PROMPT.md`). Every field it shows must read without the deep page: no "see below", no backlog codes or house words a stranger cannot place; `tools/coverage.py` lists any it finds.
+- **Its parts, in this order:** the picture with the name, `line` and `go`, the button to the app; `[why]`; `[strategy]`, a text and its steps; `[screens]`, on the ground of the project; `[works]`; `[built]`, with a `[[built.detail]]` for each technical detail (closed on a phone, open on a computer); `[two]`, one app with two UIs, for an app that is in hikiteOS too; `[[shaped]]`, what shaped it; `[here]`, how we got here; `[ethos]`; `big`, the last word; `[[link]]`; `next`, the id of the next project. A part that a page has no key for is not there: only `go`, `[works]`, `[two]` and `[[link]]` may be left out.
+- **Colours:** `colours`, the first one the ground of the screens and of the last word; `ground = "picture"` takes the ground of its picture in its place. `ink` is `dark` or `light`, the letters on that ground.
+- **Drawings:** `plates`, a name and a line for each plate from the foot to the top, and `hot`, the orange one, from 0. A step has a `glyph` of `tools/pictures.py` and its `word`, or the `page` whose picture it shows.
+- **Screens:** `content/pages/shots/<name>.jpg`, 640 px wide, and a small size of each, which `python3 tools/project.py --shots` writes.
+- **Links:** `to`, an https address or a page beside this one (`../create/`); or `code`, the name of a public repo. `[work].code = false` in `site.toml` takes every link to a repo off the pages at once, for the day when one becomes private.
+- **Its picture** is in `BRANDS` of `tools/pictures.py`; without one it is the name on the first colour.
+- **A new project:** its file, its screens, a `[[work.tile]]` with `id` and `line` in `site.toml`, and its place in the round of `next`. No code changes.
+- **Addresses of before:** `/work/<id>/deep/` leads to the one page. A project whose page went into another stands in `[work.moved]`: the suite leads to hikiteOS. The pages of before are on the branch `keep/project-pages-before`.
+- **Its checks** (`tools/check.py`): `project.shape`, the keys; `project.shots`, each screen in its two sizes, and no other; `project.contrast`, the letters on a ground, 4.5 or more, and 3 for the last word (`esc` and `wado-ryu` have white on a gradient as drawn, a warning with a floor); `project.source`, no source writes there. A page has at most 900 words. `tests/test_project.py` holds the built page: each text once and in its place, the parts in order, the links, the round of `next`, and the addresses of before.
+- The words are Pedro's or approved by him: an agent changes none of them. `docs/TONE.md` binds them.
 
-**The deep dive**, at most nine phone screens at 412 px (`tests/test_coverage.py`, `DEEP_SCREENS`): the head (kind, status, name, `why`, the four stats, the links), the contents, the project's terrain, then five parts:
+## What a project's folder still gives
 
-1. **What I got**: What it is (`line`), `[outcome].result`, `[outcome].use` (Pedro's own line on use; absent, nothing is shown), and every shot of `case.md`, as one strip.
-2. **The calls that shaped it**: at most four `[[decisions]]`, the three key ones and the first other one, in the folder's order, each its title and its `text`.
-3. **How it was built**: `[role].me` (row T2e: the one field of `[role]` a page shows), the `loop` from `diagrams/loop.json` drawn with its roles' names only (row T2e: each `job` stays in the file), the text of `case.md` (any other diagram it names folds under the loop), then the dates and the repo's record (status, started, updated, reviewed when there is one, repository, commits, first and last commit). No diagram's `source` line and no commit hash on a page (`docs/TONE.md` rule 7); they stay in the folder.
-4. **What changed along the way**: the two or three `[[changes]]`, each its title and its `text`.
-5. **What I took from it**: `[outcome].learned`, then `[outcome].next` under its own label, Next. A case may have no `learned` (Pedro, 26 Dec 2026: "Not everything needs a learning, sometimes it's just to be used"). Then no page has this heading, and the fifth part is **Next**, `[outcome].next` alone; without that too, there is no fifth part.
-
-A part the case has nothing for is left off the page and its contents. The tab bar is repeated at the foot, above the pager. Build-process lessons (a loosened test, a late merge, a branch rule) are not on a case page, and since row 113 (24 Dec 2026) on no page: the list What the process learned of `/method/` is gone.
+The folder keeps its shape, and each fetch checks it. The site takes from it: `kind` and `summary` for the head of the page (a page with no folder says its `line`), the project lists of `/stack/`, the notes of `/method/`, the look of `/systems/`, the shots of the board there, `facts.json`, and the ledger. Where a rule below says "brief" or "deep page", it tells what the field was written for; no such page is there since row PF-37.
 
 Fields above a limit make `tools/check.py` warn and never fail: a fetched folder over a limit still publishes. The limits were raised once, on 23 Dec 2026 (row PF9): the shorter ones cut Pedro's sentences until they sounded like a machine. A word is counted as `tools/check.py` counts it (a run of letters, digits, apostrophes and hyphens, so "1,500" and "3.5" are two).
 
@@ -71,7 +74,7 @@ A project whose repos are private cannot be fetched (the workflow has no token).
 
 ## The case of `/method/` (row 113, 24 Dec 2026)
 
-`[method] case = "<id>"` in `site.toml` names one case whose texts are the page `/method/`. That case has no brief and no deep page: `/work/<id>/` and `/work/<id>/deep/` send the browser to `/method/`, and so does each address of `moved`. The table gives the order and holds no text: `opening` (none since row HUB: the paragraph opens `/process/`, named by `[process] opening` in the same way) and each entry of a part's `body` name a field of the folder, a sentence of a field, a paragraph of `case.md`, a call or a change (with `fold`: closed until a tap), an early result or a diagram (`tools/build.py`, `method_item`). What no entry names is on no page; `tools/coverage.py` lists it. `[[method.note]]`: at most five notes, each a `text`, the project it is `from` and the entry it stands `beside`. A project's folder is not quoted on `/method/` under a check: a sentence that changes in a folder stops no build. Without the table the site has no `/method/` and no `/process/`.
+`[method] case = "<id>"` in `site.toml` names one case whose texts are the page `/method/`. Since row PF-37 the project has its own page at `/work/<id>/` too. Each address of `moved` sends the browser to `/method/`. The table gives the order and holds no text: `opening` (none since row HUB: the paragraph opens `/process/`, named by `[process] opening` in the same way) and each entry of a part's `body` name a field of the folder, a sentence of a field, a paragraph of `case.md`, a call or a change (with `fold`: closed until a tap), an early result or a diagram (`tools/build.py`, `method_item`). What no entry names is on no page; `tools/coverage.py` lists it. `[[method.note]]`: at most five notes, each a `text`, the project it is `from` and the entry it stands `beside`. A project's folder is not quoted on `/method/` under a check: a sentence that changes in a folder stops no build. Without the table the site has no `/method/` and no `/process/`.
 
 ## The record of a page (row STACK, 24 Dec 2026)
 
@@ -93,8 +96,6 @@ A page that is no project keeps its texts in a folder of `content/` with `page.t
 - `ledger.jsonl` is required: the fact gate reads `blog.toml` and each text against it. `docs/plans/pf-blog/ledger.py` writes it: a new post adds its rows there.
 - A post is Pedro's voice: `docs/TONE.md` binds it, 700 to 1,000 words, and he reads it. There is no feed: the site has no pattern for one.
 - A new post: the `[[post]]`, the text, its rows of the ledger, then `python3 tools/check.py content/blog`. No code changes.
-
-**A thing that is live and has no case** stands on `/work/` as a `[[work.tile]]` of `site.toml` with `name`, `colour`, `line` and `live`, its address, where the whole square leads. It has no page. When it gets a case, its `name` and `live` become an `id` (row PF-36).
 
 ## The four texts, and Early results (row PF9, 23 Dec 2026)
 
@@ -207,7 +208,7 @@ Every diagram has `kind`, `caption` and `source` (what it was read from, and whe
 
 PNG or JPG, at most 1440 px wide and 300 KB. Phone screens at 720 px wide. A mockup is named `m-*` and captioned as a mockup. A screen of a version no longer live is named with it (`v1-*`). The shots of one strip may differ in shape: the page scales them to one height and crops none on the deep page and on a phone (row PF-31). On a phone a landscape one stands under the others.
 
-**The link picture** (row WP-2) is no shot and is not in the project's folder: `design/root/link-<id>.jpg` in this repo, 1200 x 630, with the name, the `summary` and the first shot. Both pages of the case and its structured data name it. Without the file they name the first shot. A post has `link-<its id>.jpg`.
+**The link picture** (row WP-2) is no shot and is not in the project's folder: `design/root/link-<id>.jpg` in this repo, 1200 x 630, with the name, the `summary` and the first shot. The page of the project and its structured data name it. Without the file they name its first screen. A post has `link-<its id>.jpg`.
 
 ## notes.md
 

@@ -325,14 +325,19 @@ def sign(glyph, word, colour, n):
                  + f'<svg x="270" y="110" width="260" height="260" viewBox="0 0 24 24" fill="none" stroke="{ink}" color="{ink}" stroke-width="2">{GLYPHS[glyph]}</svg>' + text(word, 400, 500, 96, weight=400, fill=ink))
 
 
+def back(pid, ns="g"):
+    """The ground of the picture of a project: its colour or its gradient, without what stands on it."""
+    return f"<defs>{stops()}</defs>" if pid == "hikite" else BRANDS[pid](ns)[0]
+
+
 def ground(colour="", pid="", ns="g"):
     if colour:
-        back = f'<rect width="100%" height="100%" fill="{html.escape(colour, quote=True)}"/>'
+        behind = f'<rect width="100%" height="100%" fill="{html.escape(colour, quote=True)}"/>'
     elif pid == "hikite":
-        back = '<rect width="100%" height="100%" fill="url(#sky-wide)"/>'
+        behind = '<rect width="100%" height="100%" fill="url(#sky-wide)"/>'
     else:
-        back = f'<svg viewBox="0 0 800 640" preserveAspectRatio="none">{BRANDS[pid](ns)[0]}</svg>'
-    return f'<svg class="back" aria-hidden="true">{back}<svg viewBox="0 0 1640 640" preserveAspectRatio="xMidYMid slice">{field(0, 0.34)}</svg></svg>'
+        behind = f'<svg viewBox="0 0 800 640" preserveAspectRatio="none">{back(pid, ns)}</svg>'
+    return f'<svg class="back" aria-hidden="true">{behind}<svg viewBox="0 0 1640 640" preserveAspectRatio="xMidYMid slice">{field(0, 0.34)}</svg></svg>'
 
 
 def square(pid, name, colour):

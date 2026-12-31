@@ -1,38 +1,31 @@
 #!/usr/bin/env python3
 """Build the site: content/ + templates/ + site.toml + design/tokens.css + design/theme.css -> site/.
 
-Pages: /, /work/<id>/ (the brief), /work/<id>/deep/ (the deep dive), /method/, /about/ and /cv/ (index.html in each
-folder; the last three are row M1's, /method/ as it is now row 113's, the two case pages row R3's), and /systems/ with /systems/<id>/ (row G3,
-tools/systems.py, from each source's token file). Shots are copied next to the brief (the deep page
-reads them from ../shots/); design/fonts/ is copied to site/fonts/. Links are relative, so
-the site works under any base path (the domain serves it at the root; /portfolio/ until row DM-1).
+Pages: /, /work/, /work/<id>/ for each project, /process/, /method/, /stack/, /blog/, /about/, /cv/ and /privacy.html (index.html in each
+folder but the last), and /systems/ with /systems/<id>/ (row G3, tools/systems.py, from each source's token file). The screens of the
+projects are copied to site/work/shots/, the shots of each folder to site/work/<id>/shots/, design/fonts/ to site/fonts/. Links are
+relative, so the site works under any base path (the domain serves it at the root; /portfolio/ until row DM-1).
 
-A project is any folder of content/ with a case.toml or a facts.json; its id is the folder name. One with a
-case.toml gets a page; one with only facts.json (no case study yet) is a home row and a terrain peak with no link.
-Adding, removing or reordering one edits no code. The display order is site.toml's `featured`, then the rest in
-`order`, then by id; a project's code (01 / 05) is its place in that order, so the codes run 01, 02, 03 down the home,
-across the terrain peaks, on each case page and in previous and next (see display_order).
+The page of a project is content/pages/<id>.toml (row PF-37, tools/project.py): one page, and nothing on it is read from content/<id>/. The
+project's own folder gives the kind and the summary in the head, the lists of /stack/, the notes of /method/ and the board of /systems/.
+Adding, removing or reordering a project edits no code. The display order is site.toml's `featured`, then the rest in `order`, then by
+id; a project's code (01 / 05) is its place in that order, on the two older homes (see display_order).
 
 Home (PLAN §7, row PF-36): story_home(), one story from site.toml [home], [process] and [[work.large]]; /work/ is work_page(), the
 large projects and a square for each other one. Two older layouts of the home stay behind a key ("lead", "today"; the thesis's one
-orange word is the one it marks with *...*, else its last). Case (docs/CONTRACT.md, rows R3 and T2b): two pages, each with a tab bar (Brief | Deep
-dive). The folder has one shape (row LR1; tools/check.py fails a folder still in the older one, shape.old).
-The brief, readable alone in a minute: kind, name, why, the result, the four stats, the first three shots, the three
-key calls (title and text), What I took from it, the way into the deep dive. The deep dive: the head and its contents,
-the terrain, then five parts, What I got, The calls that shaped it, How it was built, What changed along the way, What I
-took from it. No verdict, bar, ledger, "Not measured", evidence trail or timeline on any page. Previous and next on both link the neighbours' briefs. Method (row 113): one story, the texts of the case that site.toml [method] names, in the order that table gives, with at most
-five notes beside it; that case has no page of its own, and its two addresses lead to /method/. About: site.toml [about], [outside], the references. CV: cv.toml. A reference
-([[references]]) reaches a page only with confirmed = true (H4). Fixed words are build.UI; what each folder's fields
-become is tools/coverage.py.
+orange word is the one it marks with *...*, else its last). Method (row 113): one story, the texts of the case that site.toml [method] names,
+in the order that table gives, with at most five notes beside it. An address of before leads to the page that took its place
+(moved_addresses). About: site.toml [about], [outside], the references. CV: cv.toml. A reference ([[references]]) reaches a page only
+with confirmed = true (H4). Fixed words are build.UI and project.UI; what each text becomes is tools/coverage.py.
 
 Optional hooks, used when the file exists in tools/ and skipped when it does not:
   topo.home_terrain(projects, base='') -> svg string   projects: list of dicts (see terrain_input);
                                               peaks link to base + 'work/<id>/'
-  topo.case_terrain(id)       -> svg string
+  topo.case_terrain(name)     -> svg string   the terrain of a page (page_terrain)
   viz.render(name, data)      -> svg string   data: the parsed diagrams/<name>.json
 
 Standard library only. No network request. The builder invents nothing: every
-project fact on a page comes from that project's folder, every site fact from site.toml.
+project fact on a page comes from its file in content/pages/ or from the project's folder, every site fact from site.toml.
 """
 import html
 import importlib
@@ -51,10 +44,9 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 
 
 # ---------------------------------------------------------------- markdown subset
-# docs/CONTRACT.md, case.md: `## ` and `### ` headings, paragraphs, `-`/`*` and `1.` lists,
+# The text of a post (docs/CONTRACT.md, "The blog"): `## ` and `### ` headings, paragraphs, `-`/`*` and `1.` lists,
 # pipe tables, `> ` quotes (a last line `-- who, when` becomes the attribution), image lines
-# (consecutive ones become one gallery; the title is `label | caption`), and ```diagram
-# fenced blocks naming a file in diagrams/. Inline: **bold**, *italic*, `code`, [text](url).
+# (consecutive ones become one gallery; the title is `label | caption`) and fenced code. Inline: **bold**, *italic*, `code`, [text](url).
 # Everything else is escaped: no HTML passes.
 
 IMAGE = re.compile(r'^!\[([^\]]*)\]\(\s*([^\s)"]+)(?:\s+"((?:[^"\\]|\\.)*)")?\s*\)\s*$')
@@ -170,41 +162,6 @@ def mark_landscape(html_text, base):
     return FIGURE_IMG.sub(one, html_text)
 
 
-def one_height(strip):
-    """Row PF-31: a strip (.gallery, .strip) whose shots differ in shape gets the class `even` and one that says the
-    shapes in 1/10000 (width over height), each one in its order. strip_css() gives that class its rule. Shots of one
-    shape have one height already: nothing changes."""
-    of = [round(int(w) / int(h) * 10000) for w, h in re.findall(r'<img src="[^"]+" width="(\d+)" height="(\d+)"', strip)]
-    if len(of) != strip.count("<figure") or max(of, default=0) - min(of, default=0) < 20:   # under a pixel or two of height
-        return strip
-    kind = "gallery" if 'class="gallery"' in strip else "strip"
-    return strip.replace(f'class="{kind}"', f'class="{kind} even r-' + "-".join(map(str, of)) + '"', 1)
-
-
-def strip_css(pages):
-    """The rules of the strips in `pages` (HTML) that one_height() marked. A page has no CSS of its own (hard rule 3), so they end
-    site/theme.css. A shot's frame (--row-rule) is no part of its shape: it comes off the width and is added to the height.
-
-    A gallery is as high as its narrowest shot was at --shot wide, but never so high that its widest passes the column. On a
-    phone that is so of its portrait shots alone: a landscape one has a row of its own under them (theme.css). The
-    three of a brief on a phone share the row by their shapes; a landscape one has a row of its own there (theme.css)."""
-    rule, frame = [], "2 * var(--row-rule)"
-    tall = lambda wide, of: f"calc(({wide} - {frame}) / {of / 10000} + {frame})"
-    for kind, name in sorted(set(re.findall(r'class="(gallery|strip) even (r-[\d-]+)"', "".join(pages)))):
-        of = [int(n) for n in name[2:].split("-")]
-        if kind == "gallery":
-            tallest, up = tall("var(--shot)", min(of)), [x for x in of if x <= 10000]
-            column = "100cqw + var(--band-rule)" if max(of) > 10000 else "100cqw"   # a landscape shot takes the width of the edge rule back
-            rule.append(f".gallery.{name} img {{ height: min({tallest}, {tall(column, max(of))}); }}")
-            if up and len(up) < len(of):
-                rule.append(f"@media (max-width: 559px) {{ .gallery.{name} {{ display: grid; grid-template-columns: repeat({len(up)}, max-content); }} "
-                            f".gallery.{name} > :not(.landscape) img {{ height: min({tallest}, {tall('100cqw', max(up))}); }} }}")
-        elif max(of) <= 10000:
-            rule.append("@media (max-width: 559px) { .strip.%s { display: flex; } %s }" % (name, " ".join(
-                f".strip.{name} > :nth-child({n}) {{ flex: {x / 10000} 1 calc({frame}); }}" for n, x in enumerate(of, 1))))
-    return "".join("\n" + x for x in rule) + "\n" if rule else ""
-
-
 def cells(line):
     line = line.strip()
     if line.startswith("|"):
@@ -223,11 +180,8 @@ def unclosed(source, n):
     return ValueError(f"{source}:{n}: code fence opened here is never closed")
 
 
-def render(md, diagram=None, source="<markdown>"):
-    """Markdown text -> HTML. `diagram(name)` returns the HTML of a ```diagram block.
-
-    An unclosed fence stops the build. A heading starts at the first column.
-    """
+def render(md, source="<markdown>"):
+    """Markdown text -> HTML. An unclosed fence stops the build. A heading starts at the first column."""
     lines = clean(md).split("\n")
     out, para, i = [], [], 0
 
@@ -254,12 +208,7 @@ def render(md, diagram=None, source="<markdown>"):
             if i >= len(lines):
                 raise unclosed(source, opened)
             i += 1  # the closing fence
-            if fence.group(1) == "diagram":
-                for name in (b.strip() for b in body):
-                    if name:
-                        out.append(diagram(name) if diagram else "")
-            else:
-                out.append("<pre><code>" + esc("\n".join(body)) + "</code></pre>")
+            out.append("<pre><code>" + esc("\n".join(body)) + "</code></pre>")
             continue
         if line.startswith("### "):
             flush()
@@ -335,32 +284,13 @@ def render(md, diagram=None, source="<markdown>"):
 
 
 def check_fences(md, source="<markdown>"):
-    """An unclosed fence stops the build, naming its own line of case.md: split_shots moves the lines render() counts."""
+    """An unclosed fence stops the build, naming its own line of the file: md_paragraphs() and post_page() move the lines that render() counts."""
     opened = 0
     for n, line in enumerate(clean(md).split("\n"), 1):
         if FENCE.match(line.strip()):
             opened = 0 if opened else n
     if opened:
         raise unclosed(source, opened)
-
-
-WHY_PENDING = "Not written yet"   # the same words as check.WHY_PENDING; tests/test_check.py holds them equal
-
-
-def why_pending(why):
-    """Row A5: True when `why` is a new folder's placeholder, which no page shows."""
-    return isinstance(why, str) and why.strip().startswith(WHY_PENDING)
-
-
-MAX_CALLS = 4   # row T2a: a case shows at most four calls: the three key ones and the first other one
-
-
-def calls(case):
-    """[(n, decision)] of the calls a case shows (row T2a), in the folder's order: the key ones, then the first
-    others until there are MAX_CALLS."""
-    ds = [(n, d) for n, d in enumerate(case.get("decisions", [])) if isinstance(d, dict)]
-    chosen = {n for n, _ in ([x for x in ds if x[1].get("key")] + [x for x in ds if not x[1].get("key")])[:MAX_CALLS]}
-    return [x for x in ds if x[0] in chosen]
 
 
 # ---------------------------------------------------------------- hooks
@@ -376,9 +306,9 @@ def hook(name):
 
 # ---------------------------------------------------------------- fixed UI strings
 
-# Every word a page shows that is not read from a project's folder, site.toml or computed (a count, a date, a
-# code number) is one of these. tests/test_coverage.py (class Provenance) fails on any text node of a built page that is
-# none of the three, and on any literal in templates/ that is missing here. Case does not matter: theme.css sets most of them
+# Every word a page shows that is not read from content/, site.toml or computed (a count, a date, a code number) is one of
+# these, or one of project.UI, the words of the page of a project. tests/test_coverage.py (class Provenance) fails on any text node of a
+# built page that is none of them, and on any literal in templates/ that is missing here. Case does not matter: theme.css sets most of them
 # in capitals.
 UI = (
     # bar (templates/base.html)
@@ -388,27 +318,18 @@ UI = (
     "Height: idea 0, release 100.",   # row METHOD-2: the plate of the map of /method/ (tools/route.py)
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "Method", "About", "Location",
     "Education", "Pace", "days.", "Site",   # row S1: the Pace band
-    "Outside work",   # row S3: a band of /about/
     "More work",   # row S4: the head of the home's following projects
     "Read the full reference",   # row PF-36: what opens the whole text of a reference on /about/
     "In full", "Live",   # row S2: a reference's link to its whole, a live app
-    # case: brief (rows R3, R7) and the tab bar
-    "Case", "Case (end)", "Brief", "Me",
-    "Deep dive", "Shots", "of", "shots", "Mockup", "parts", "words", "Contents",
-    # case: the five parts of the deep page (row T2b, docs/TONE.md) and their labels
-    "What I got", "The calls that shaped it", "How it was built", "What changed along the way",
-    "What I took from it", "What it is", "Next",
-    "Early results", "The code",   # row PF9: the optional sixth part, and the link of a case to its code
-    "Status", "Started", "Updated", "Repository", "Commits", "First commit",
-    "Last commit", "Previous",
+    "Early results", "The code",   # row PF9: a part of /method/, and the link of its case to the code
     # aria-labels (not text nodes, kept here so every fixed word is in one list)
     "Gallery", "no commit count",
-    # the cue over a sideways strip (case pages, theme.css .gallery-cue)
+    # the cue over a sideways strip (the pictures of a post, theme.css .gallery-cue)
     "Scroll",
     # bar links (templates/base.html, nav_html), the method, about and CV pages (row M1)
-    "CV", "Pages", "From", "Contact", "Employer",
+    "CV", "Pages", "From", "Employer",
     "Hands over", "Does", "Where", "Why", "Not chosen", "Before", "To maintain",   # row STACK: a stage and its tools on /stack/
-    "Make your kit", "Documentation", "GitHub", "The board", "Built with",   # rows PF-10 and PF-ARMORY: the ways to armory, and the line of a case that takes its parts
+    "Make your kit", "Documentation", "GitHub", "The board",   # rows PF-10 and PF-ARMORY: the ways to armory on /systems/ (tools/switchboard.py)
     "Stack", "Together", "Apart", "this site",   # row STACK: /stack/, the ends of its slider, and the site among the projects
     "Blog", "Posts",   # row PF-BLOG: /blog/, and the head of its list
     "Privacy",   # row PV-8: the one word of the foot (foot_html)
@@ -418,7 +339,7 @@ UI = (
 SHOWS_ORDER = ("strategy", "product", "design", "ai", "planning", "delivery")   # contract order of [shows]
 
 
-LINK_WORDS = {"toolkit": "The code", "kit": "Make your kit", "board": "The board", "github": "GitHub"}   # rows PF9 and PF-ARMORY; any other key is its own word
+LINK_WORDS = {"toolkit": "The code"}   # row PF9; any other key is its own word
 
 
 def label_of(key):
@@ -453,7 +374,7 @@ def load_projects(content, site):
                   "case summary until the folder moves it above [method]", file=sys.stderr)
         facts = json.loads(facts_file.read_text(encoding="utf-8")) if facts_file.exists() else {}
         md_file = d / "case.md"
-        projects.append({"id": d.name, "dir": d, "case": case, "facts": facts, "page": has_case,
+        projects.append({"id": d.name, "dir": d, "case": case, "facts": facts,
                          "md": clean(md_file.read_text(encoding="utf-8")) if md_file.exists() else ""})
     projects = display_order(projects, site)
     pages, moved = hook("project").load(content), moved_projects(site)
@@ -556,64 +477,26 @@ def library_of(site):
     return library.conf(site)
 
 
-def no_hidden_links(site, projects):
-    """While the documentation of the library is not public, no case links it (row PF-ARMORY)."""
-    if library_of(site)["public"]:
-        return
+def no_hidden_links(site, projects, pages):
+    """While the documentation of the library is not public, no case and no page of a project links it (rows PF-ARMORY and PF-37). A page
+    whose button leads there has no button then."""
     at = site.get("library", {}).get("site")
-    if not at:
+    if library_of(site)["public"] or not at:
         return
     for p in projects:
         if isinstance(p["case"].get("links"), dict):
             p["case"]["links"] = {k: url for k, url in p["case"]["links"].items() if not str(url).startswith(at)}
-
-
-def library_apps(site):
-    """The ids of the cases that take parts from the library, while the site leads to it."""
-    c = library_of(site)
-    return c["apps"] if c["public"] else []
+    for p in pages.values():
+        links = p.get("link", [])
+        if links and links[0].get("to", "").startswith(at):
+            p.pop("go", None)
+        p["link"] = [x for x in links if not x.get("to", "").startswith(at)]
 
 
 def library_link(site, root):
     """armory with the way to its own page; "" while the site does not have it (row PF-ARMORY)."""
     name = library_of(site)["name"]
     return f'<a href="{root}work/{esc(name)}/">{esc(name)}</a>' if HAS_LIBRARY else ""
-
-
-INSIDE = None   # set by build(): site.toml [inside], while its case has a page
-
-
-def inside_of(site, projects):
-    """site.toml [inside] (row PF-34): hikiteOS and what is in it. {"name", "case", "chapters", "homes"}; None without the table, or while
-    its case is not on the site: then no page names it."""
-    c = site.get("inside")
-    if c is None:
-        return None
-    homes, chapters = c.get("homes", {}), c.get("chapters", [])
-    if set(c) - {"case", "chapters", "homes"} or not isinstance(c.get("case"), str) or not isinstance(chapters, list) or not isinstance(homes, dict):
-        raise SystemExit("site.toml [inside]: case, an id; chapters, a list of ids; homes, {<id> = <address>}")
-    for pid, url in homes.items():
-        if not isinstance(url, str) or not url.startswith("https://"):
-            raise SystemExit(f"site.toml [inside].homes.{pid}: {url!r} is not https")
-    p = next((p for p in projects if p["id"] == c["case"] and p["page"]), None)
-    return {"case": p["id"], "name": name_of(p), "chapters": chapters, "homes": homes} if p else None
-
-
-def inside_link(pid, root):
-    """The second home of an app, its address in hikiteOS, or the way from a chapter of hikiteOS to the case; "" for any other project."""
-    if not INSIDE:
-        return ""
-    url = f'{root}work/{INSIDE["case"]}/' if pid in INSIDE["chapters"] else INSIDE["homes"].get(pid, "")
-    return f'<a href="{esc(url)}">{esc(INSIDE["name"])}</a>' if url else ""
-
-
-def case_links(p, root):
-    """The links of a case, on both its pages: those of its [links], with its place in hikiteOS after the live one."""
-    links = p["case"].get("links", {})
-    own, more = links_html({k: u for k, u in links.items() if k == "live"}), inside_link(p["id"], root)
-    if not more:
-        return links_html(links)
-    return own + f"<li>{more}</li>" + links_html({k: u for k, u in links.items() if k != "live"})
 
 
 def nav_of(site, has_systems):
@@ -701,10 +584,6 @@ def number(p):
     return f"{p['number']:02d}" + (f" / {p['total']:02d}" if p["total"] else "")
 
 
-def code(p):
-    return f'<span class="n">{number(p)}</span> <span class="sc">{esc(short(p))}</span>'
-
-
 # ---------------------------------------------------------------- home
 
 THESIS_MARK = re.compile(r"(?<![*\w])\*(?=\S)([^*]+?)(?<=\S)\*(?![*\w])")
@@ -729,13 +608,13 @@ def thesis_html(text):
     return keep_short((esc(head) + " " if head else "") + f"<em>{esc(last)}</em>")
 
 
-def project_row(p, site, short_row=False, follow=False, shot="", extra=""):
+def project_row(p, site, follow=False, shot="", extra=""):
     """A project's row on the home (row R9): code, name, kind, its `line` and its first stat, nothing else from the
-    folder, in one link, to the brief; no second link (never to the deep page). Source order is code, kind, name,
-    line, stat: the order a phone shows them (the kind on the code's line), so the order read is the order seen. A short row (a project left out of
-    `featured`) shows the same five, smaller. `shot`: a lead tile's picture, after them.  A project with no case study: code, name, its commits."""
+    folder, in one link, to its page. Source order is code, kind, name,
+    line, stat: the order a phone shows them (the kind on the code's line), so the order read is the order seen. `follow`: a project
+    left out of `featured`. `shot`: a lead tile's picture, after them.  A project with no case study: code, name, its commits."""
     c, pid = p["case"], esc(p["id"])
-    cls = ("project-short" if short_row else ("project follow" if follow else "project")) + (f" {extra}" if extra else "")
+    cls = ("project follow" if follow else "project") + (f" {extra}" if extra else "")
     if p["page"]:
         first = (c.get("stats") or [{}])[0]
         fact = (f'<p class="fact"><span class="value">{inline(first.get("value", ""))}</span> '
@@ -1123,9 +1002,8 @@ def story_home(site, projects, conf, pages):
     if missing or not site.get("work"):
         raise SystemExit(f"site.toml [home]: layout \"story\" needs {', '.join(missing) or '[work]'}")
     by_id = {p["id"]: p for p in projects}
-    brain = by_id.get("brain")
-    strip = (f'<span class="old" id="p-brain"></span><a class="onward" href="{esc(brain["href"])}"><b>{inline(conf["brain_link"])}</b>{ARROW}</a>'
-             if brain and brain["page"] else "")
+    strip = (f'<span class="old" id="p-brain"></span><a class="onward" href="work/brain/"><b>{inline(conf["brain_link"])}</b>{ARROW}</a>'
+             if "brain" in pages else "")
     process = (f'<section class="band sec" id="process"><h2 class="hd">Process</h2><p class="lede">{inline(conf["process_text"])}</p>'
                f'<div class="hub">{hook("process").rows(PROCESS["ways"], "", 3)}</div>{strip}</section>\n') if PROCESS else ""   # a site without [process]: no part
     large = [x["id"] for x in site["work"].get("large", [])]
@@ -1183,7 +1061,9 @@ def project_page(site, p, pages, project):
     if not data["genre"]:
         del data["genre"]
     signs = {w["id"]: w["labels"] for w in site.get("process", {}).get("way", [])}
-    body = hook("project").body(p, pages, ROOT / "content" / "pages" / "shots", inline, site["work"].get("code", True), signs)
+    if not {x["drawing"] for x in p["screens"]["item"] if "drawing" in x} <= set(signs):
+        raise SystemExit(f"content/pages/{p['id']}.toml draws a page of site.toml [[process.way]] that is not there")
+    body = hook("project").body(p, pages, ROOT / "content" / "pages" / "shots", inline, site.get("work", {}).get("code", True), signs, bool(PROCESS))
     title = " · ".join(x for x in (p["name"], c.get("kind", ""), site.get("title", "")) if x)
     return page(site, title, says, "../../", body, path=f"work/{p['id']}/", share=picture, data=data)
 
@@ -1256,12 +1136,6 @@ def site_share(site, projects):
             or (next((s for s in map(share_shot, featured + projects) if s), ""), ""))
 
 
-def case_share(p):
-    """The link picture of a case, on both its pages, and its words: the name and the summary. A case with no picture yet keeps its shot."""
-    c = p["case"]
-    return link_picture(f"link-{p['id']}.jpg", f'{name_of(p)}: {plain(c.get("summary") or c.get("line", ""))}') or (share_shot(p), "")
-
-
 def person(site):
     """Pedro as the maker in the structured data of a case or a post; templates/home.ld.json says the rest about him under the same @id."""
     return {"@type": "Person", "@id": base_of(site) + "#pedro", "name": site.get("title", "")}
@@ -1319,12 +1193,9 @@ def scrolls(svg, viz):
 
 
 def diagram_html(p, viz):
-    """The ```diagram blocks of one case page, numbered FIG. 01, 02 ... in the order the page shows them. Every file
+    """The drawings of /method/ and /stack/, numbered FIG. 01, 02 ... in the order the page shows them. Every file
     of diagrams/ was checked and drawn by check_diagrams before this (CONTRACT.md: every diagram has a caption and a
     source). The frame is a labelled group; it takes the keyboard only when its drawing is wider than it.
-    `render_one(name, folded=False, bare=False)`: a folded figure (row R8) is a native <details class="fold"> whose summary is
-    its figure number and its caption's first sentence; opening it shows the drawing and the rest of the caption. Its
-    id (fig-<name>) is on the <details>, so nothing inside a closed one is an anchor.
     Row T2e: a loop is drawn with its roles' names only (viz mode "names"), no job. No page prints a diagram's source
     (file names and commits, docs/TONE.md rule 7)."""
     count = [0]
@@ -1332,10 +1203,10 @@ def diagram_html(p, viz):
     if viz:
         drawn = {k: (d, viz.render(k, d, "names") if d.get("kind") == "loop" else svg) for k, (d, svg) in drawn.items()}
 
-    def render_one(name, folded=False, bare=False):
+    def render_one(name, bare=False):
         f = p["dir"] / "diagrams" / f"{name}.json"
         if name not in drawn:
-            raise FileNotFoundError(f"{p['id']}: case.md names diagram {name!r}, {f} does not exist")
+            raise FileNotFoundError(f"{p['id']}: no diagram {name!r}, {f} does not exist")
         data, svg = drawn[name]
         tab = ' tabindex="0"' if scrolls(svg, viz) else ""
         kind = esc(data.get("kind", ""))
@@ -1345,23 +1216,10 @@ def diagram_html(p, viz):
         count[0] += 1
         fig = f"FIG. {count[0]:02d}"
         frame = f'<div class="frame" role="group"{tab} aria-label="{fig}">{svg}</div>'
-        if folded:
-            first, rest = fold_caption(data["caption"])
-            return (f'<details class="fold" id="fig-{esc(name)}" data-kind="{kind}">'
-                    f'<summary><span class="fig-n">{fig}</span> <span class="cap">{esc(first)}</span></summary>'
-                    f'<figure class="diagram" data-kind="{kind}">{frame}'
-                    f'<figcaption>{esc(rest)}</figcaption></figure></details>')
         return (f'<figure class="diagram" id="fig-{esc(name)}" data-kind="{kind}">{frame}'
                 f'<figcaption><span class="fig-n">{fig}</span> {esc(data["caption"])}'
                 f'</figcaption></figure>')
     return render_one
-
-
-def fold_caption(caption):
-    """(first sentence, the rest) of a caption: the summary of a folded figure is the first, its figcaption the rest,
-    so no sentence of the caption is shown twice."""
-    parts = sentences(caption) or [caption.strip()]
-    return parts[0], " ".join(parts[1:])
 
 
 def dl(pairs, cls=""):
@@ -1383,23 +1241,8 @@ def check_https(p):
 
 
 def links_html(links):
-    same = next((k for k, url in links.items() if k != "live" and url == links.get("live")), None)   # row PF-ARMORY: the live address under a word that says what it is
-    if same:
-        links = {k: url for k, url in links.items() if k != same}
-    return "".join(f'<li{" class=\"live\"" if k == "live" else ""}><a href="{esc(url)}">{esc(label_of(same if same and k == "live" else k))}</a></li>' for k, url in links.items()
+    return "".join(f'<li><a href="{esc(url)}">{esc(label_of(k))}</a></li>' for k, url in links.items()
                    if isinstance(url, str) and url.startswith("https://"))
-
-
-def call_html(d, did, level=3, link="", text=True):
-    """A call (row T2a): its title and its one text, no verdict, no trade-off. `did` is its anchor on the deep page;
-    on the brief, `link` is the way there (deep/#<did>) and the title is that link. `text` False: the title alone
-    (no page asks for it since row T2e: both briefs show each key call's text)."""
-    title = f'<span class="title">{inline(d.get("title", ""))}</span>'
-    if link:
-        title = f'<a class="to" href="{esc(link)}">{title}</a>'
-    anchor = f' id="{esc(did)}"' if did and not link else ""
-    body = f'<p>{inline(d.get("text", ""))}</p>' if text else ""
-    return f'<article class="decision call"{anchor}><h{level}>{title}</h{level}>{body}</article>'
 
 
 def day(v):
@@ -1407,141 +1250,15 @@ def day(v):
     return str(v)[:10] if v else ""
 
 
-def decision_id(decisions, n):
-    """The anchor of decisions[n] on the deep page: `d-` and its title's slug, numbered when two titles share one."""
-    base = "d-" + slug(plain(decisions[n].get("title", "")) or str(n))
-    same = [k for k in range(n) if "d-" + slug(plain(decisions[k].get("title", "")) or str(k)) == base]
-    return base if not same else f"{base}-{len(same) + 1}"
-
-
-BRIEF_SHOTS = 3   # the brief's strip: the first three shots of case.md (CONTRACT, The pages it makes)
-
-
 def is_mockup(src):
     """A mockup, by its file name (CONTRACT: shots/m-*): a design before the build, not the product."""
     return pathlib.PurePosixPath(src).name.startswith("m-")
 
 
-def brief_shots(p):
-    """The first BRIEF_SHOTS image lines of case.md, each labelled by the part of its title before `|` (the caption is
-    under the whole shot on the deep page), the story's numbering ("3. ") off. Ordered product first: the shots that
-    are not mockups, then the mockups (each in case.md's order), so the first screen of the strip is the real product.
-    A mockup's figure is figure.mock and its caption opens with the word Mockup (theme.css marks it)."""
-    found = []
-    for line in p["md"].split("\n"):
-        m = IMAGE.match(line.strip())
-        if m and m.group(2).startswith("shots/"):
-            found.append(m)
-        if len(found) == BRIEF_SHOTS:
-            break
-    figs = []
-    for m in sorted(found, key=lambda m: is_mockup(m.group(2))):   # stable: case.md's order within each kind
-        fig = image(m)
-        if '<span class="label">' in fig:
-            fig = re.sub(r' <span class="caption">.*?</span></figcaption>', "</figcaption>", fig)
-            fig = re.sub(r'<span class="label">\d+\.\s+', '<span class="label">', fig)
-        if is_mockup(m.group(2)):
-            tag = '<span class="mock-tag">Mockup</span>'
-            fig = (fig.replace("<figcaption>", f"<figcaption>{tag} ", 1) if "<figcaption>" in fig
-                   else fig.replace("</figure>", f"<figcaption>{tag}</figcaption></figure>"))
-        figs.append((fig, is_mockup(m.group(2))))
-    return figs
-
-
-def words_in(fragment):
-    """How many words a reader meets in an HTML fragment (its text nodes; tags and scripts left out)."""
-    text = re.sub(r"<(script|style)\b.*?</\1>", " ", fragment, flags=re.S)
-    text = html.unescape(re.sub(r"<[^>]+>", " ", text))
-    return len(re.findall(r"[^\W_]+(?:['’.-][^\W_]+)*", text))
-
-
-WIDE_DRAWING = re.compile(r'<svg class="[^"]*\b(?:viz-w|topo-w)\b[^"]*".*?</svg>', re.S)
 SVG_SAID = re.compile(r"<(title|desc)>.*?</\1>", re.S)   # what a screen reader is told of a drawing, not drawn
-TAB_BAR = re.compile(r'<nav class="band tabs".*?</nav>', re.S)
-
-
-def reader_words(page_html):
-    """The words of a deep page as the brief's Deep dive cell counts them (row R8): every figure once. Each drawing
-    is drawn twice, for a phone (viz-n, topo-n) and for a wide screen (viz-w, topo-w), with the same labels: the wide
-    one is left out, and so are a drawing's title and desc (said to a screen reader, not drawn) and the tab bars."""
-    return words_in(SVG_SAID.sub(" ", WIDE_DRAWING.sub(" ", TAB_BAR.sub(" ", page_html))))
-
-
-def thousands(n):
-    return f"{n:,}"
-
-
-def case_tabs(p, current, root_brief, label="Case"):
-    """The tab bar on both pages of a case (row R3): the case code on the left, BRIEF and DEEP DIVE on the right, two
-    real links; the page the reader is on is marked aria-current. `root_brief` is the brief's address from this page.
-    `label` names the landmark: the deep page repeats the bar at its foot as "Case (end)", so no two landmarks of a
-    page share a name."""
-    cur = ' aria-current="page"'
-    deep = root_brief + "deep/"
-    return (f'<nav class="band tabs" aria-label="{esc(label)}">'
-            f'<p class="case-code"><span>Case</span> {code(p)}</p>'
-            f'<a class="tab" href="{root_brief or "./"}"{cur if current == "brief" else ""}>Brief</a>'
-            f'<a class="tab" href="{deep if current == "brief" else "./"}"{cur if current == "deep" else ""}>Deep dive</a>'
-            '</nav>')
-
-
-def pager(prev, nxt, up):
-    """Previous and next: each links the other project's brief. `up` is the way from this page to work/."""
-    def one(q, rel, word):
-        if not q:
-            return ""
-        href = f"{up}../{q['href']}" if q["href"] != f"work/{q['id']}/" else f"{up}{q['id']}/"   # row 113: the method case
-        return (f'<a class="{rel}" rel="{rel}" href="{esc(href)}">'
-                f'<span class="code">{word} · <span class="n">{number(q)}</span></span> {esc(name_of(q))}</a>')
-    return one(prev, "prev", "Previous"), one(nxt, "next", "Next")
-
-
-def case_common(p, site):
-    """What both pages of a case read from its folder. Row T2b: the pages open on the result (What I got), so they show
-    no `summary`; it is the brief's description tag."""
-    c = p["case"]
-    return {
-        "kind": esc(c.get("kind", "")), "status": esc(c.get("status", "")), "name": esc(name_of(p)),
-        # row N2: `why`, the opening passage (docs/NARRATIVE.md), the first text under the name on both pages
-        # row A5: a new folder's placeholder `why` (check.WHY_PENDING) is not a passage, and no page shows it
-        "why": f'<p class="why">{inline(c["why"])}</p>'
-               if str(c.get("why", "")).strip() and not why_pending(c.get("why")) else "",
-    }
-
-
-# The five parts of the deep page (row T2b, docs/TONE.md): (anchor, title), in order.
-PARTS = (("what-i-got", "What I got"), ("calls", "The calls that shaped it"), ("how-it-was-built", "How it was built"),
-         ("what-changed", "What changed along the way"), ("what-i-took", "What I took from it"),
-         ("next", "Next"),   # row PF-WORK: only for a case with no `learned`, which has Next under What I took from it
-         ("early", "Early results"))   # row PF9: only for a case with [early]
-
-
-def part_has(p):
-    """{part anchor: whether the case has anything for it}: a part with nothing is left off the page and its contents."""
-    c = p["case"]
-    out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
-    return {"what-i-got": True, "calls": bool(calls(c)), "how-it-was-built": True,
-            "what-changed": bool(c.get("changes")), "what-i-took": bool(out.get("learned")), "next": bool(out.get("next") and not out.get("learned")),
-            "early": bool(early_results(c))}
-
-
-def early_results(c):
-    """[(anchor, result)] of [early].results (row PF9): a case's first results, each a title and what stands under it."""
-    e = c.get("early", {}) if isinstance(c.get("early"), dict) else {}
-    return [("early-" + slug(plain(r.get("title", ""))), r) for r in e.get("results", []) if isinstance(r, dict)]
-
-
-def early_html(c, draw):
-    """The last part of the deep page, Early results (row PF9): `lead`, then each result as a native <details>, its
-    title and its `number` in sight, and in it its `figure`, `text`, `steps` (a label beside a text) and `points`; then
-    `close`. A result with open = true is open when the page opens."""
-    e = c["early"]
-    return (f'<p>{inline(e["lead"])}</p>' + "".join(early_one(a, r, draw) for a, r in early_results(c))
-            + f'<p>{inline(e["close"])}</p>')
-
-
 def early_one(anchor, r, draw):
-    """One early result (row PF9), on the deep page and on /method/."""
+    """One early result (row PF9) of /method/: a native <details>, its title and its `number` in sight, and in it its `figure`, `text`,
+    `steps` (a label beside a text) and `points`. A result with open = true is open when the page opens."""
     number = f' <span class="number">{esc(r["number"])}</span>' if r.get("number") else ""
     inner = (draw(r["figure"]) if r.get("figure") else "") + (f'<p>{inline(r["text"])}</p>' if r.get("text") else "")
     inner += dl([(esc(s["label"]), inline(s["text"])) for s in r.get("steps", [])], "steps") if r.get("steps") else ""
@@ -1551,32 +1268,6 @@ def early_one(anchor, r, draw):
             f'<summary><h3 class="cap">{inline(r["title"])}</h3>{number}</summary>{inner}</details>')
 
 
-def deep_parts(p):
-    """The parts of the deep page in order, as (anchor, title): the five of row T2b that the case has, and Early
-    results."""
-    has = part_has(p)
-    return [(a, t) for a, t in PARTS if has[a]]
-
-
-def split_shots(md):
-    """(the image lines of case.md, in order, as one block; the rest of its text). Row T2b: its shots are
-    What I got's, its text How it was built's. A `## ` heading of the text is set as a `### ` (a part has the h2)."""
-    shots, rest, fenced = [], [], False
-    for line in clean(md).split("\n"):
-        if FENCE.match(line.strip()):
-            fenced = not fenced
-        if not fenced and IMAGE.match(line.strip()):
-            shots.append(line.strip())
-            continue
-        rest.append("#" + line if not fenced and line.startswith("## ") else line)
-    return "\n".join(shots), "\n".join(rest)
-
-
-def shot_lines(p):
-    """The image lines of case.md, in order, read as the pages read them."""
-    return [m for m in (IMAGE.match(line.strip()) for line in p["md"].split("\n")) if m]
-
-
 def lead_figure(p):
     """Rows P2, P3: the diagram `lead_figure` of case.toml names, when it has a file and is not the loop; else ""."""
     lead = p["case"].get("lead_figure")
@@ -1584,227 +1275,10 @@ def lead_figure(p):
     return lead if ok else ""
 
 
-OLD_CALLS = {"suite": ("d-the-rings-keep-their-toggle",)}   # the place of a call that a case no longer has: its address still opens the calls (row PF-34)
-
-
-def deep_body(p, prev, nxt, topo, viz, site):
-    """The deep dive (row T2b, PLAN §7, docs/TONE.md): the head (kind, status, name, `why`,
-    the four stats, the links), the contents, the terrain, then the five parts: What I got (What it is, the result,
-    Pedro's line on use when there is one, the shots), The calls that shaped it (at most four, each title and text),
-    How it was built (`[role]`, the loop, the case.md text, the dates and the repo's record), What changed along the
-    way (the [[changes]]), What I took from it (learned, next); then the tab bar again and the pager.
-    No verdict, no ledger, no "Not measured", no evidence trail, no timeline."""
-    c = p["case"]
-    out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
-    decisions = c.get("decisions", [])
-    draw = diagram_html(p, viz)
-    source = f"content/{p['id']}/case.md"
-    check_https(p)
-    check_fences(p["md"], source=source)
-    has = part_has(p)
-
-    def shots_from(fragment):
-        html_ = mark_landscape(fragment, p["dir"])
-        return html_.replace('<img src="shots/', '<img src="../shots/')   # the shots sit beside the brief
-
-    def opens(strip):   # row PF-31: as on the brief (row PF-13), each shot is the way to its own file
-        return re.sub(r'<img src="([^"]+)"[^>]*>', r'<a href="\1">\g<0></a>', strip)
-
-    def band(anchor, title, inner):
-        return f'<section class="band story" id="{anchor}"><h2>{inline(title)}</h2>{inner}</section>'
-
-    story = []
-    lead = dl([("What it is", inline(c.get("line", "")))], "lead")
-    got = f'<p class="result">{inline(out.get("result", ""))}</p>' if out.get("result") else ""
-    if out.get("use"):   # Pedro's own line on use; absent, nothing is shown (row T2a)
-        got += f'<p class="use">{inline(out["use"])}</p>'
-    shot_md, text_md = split_shots(p["md"])
-    gallery = opens(one_height(shots_from(render(shot_md, source=source)))) if shot_md else ""
-    story.append(band("what-i-got", "What I got", lead + got + gallery))
-
-    if has["calls"]:
-        old = "".join(f'<span class="old" id="{i}"></span>' for i in OLD_CALLS.get(p["id"], ()))
-        story.append(band("calls", "The calls that shaped it", '<div class="decisions calls">' + "".join(
-            call_html(d, decision_id(decisions, n)) for n, d in calls(c)) + "</div>" + old))
-
-    role = c.get("role", {}) if isinstance(c.get("role"), dict) else {}
-    # row T2e (P-deep-words): `[role].me` alone; the loop's names say who else did what, and `ai`, `stack` and `state`
-    # stay in the folder
-    role_dl = dl([("Me", inline(role.get("me", "")))], "role")
-    f = p["facts"]
-    repo = f.get("repo", "")
-    repo_link = (f'<a href="https://github.com/{esc(repo)}">{esc(repo)}</a>'
-                 if site.get("about", {}).get("link_repos") and re.fullmatch(r"[\w.-]+/[\w.-]+", repo or "")
-                 else esc(repo))
-    record = dl([("Status", esc(c.get("status", ""))), ("Started", day(c.get("started")) if c.get("show_started", True) else ""),
-                 ("Updated", day(c.get("updated"))), ("Reviewed", day(c.get("reviewed"))), ("Repository", repo_link),
-                 ("Built with", library_link(site, "../../../") if p["id"] in library_apps(site) else ""),
-                 ("Commits", esc(str(commits_of(p) or ""))), ("First commit", day(f.get("first_commit"))),
-                 # no commit hash on a page (docs/TONE.md rule 7)
-                 ("Last commit", day(f.get("last_commit")))], "meta")
-    # the loop open after [role]; any other figure case.md names folds under it (one open figure a part)
-    # row P2: `lead_figure` in case.toml names the diagram that shows open in place of the loop (a system's
-    # architecture, say); the loop then folds under it. Without the key, or when its file is missing, the loop leads.
-    lead = lead_figure(p) or "loop"
-    has_loop = (p["dir"] / "diagrams" / "loop.json").exists()
-    if lead == "loop":
-        loop = draw("loop") if has_loop else ""
-    else:
-        loop = draw(lead) + (draw("loop", folded=True) if has_loop else "")
-    text = shots_from(render(text_md, diagram=lambda n: "" if n in ("loop", lead) else draw(n, folded=True),
-                             source=source))
-    story.append(band("how-it-was-built", "How it was built", role_dl + loop + text + record))
-
-    if has["what-changed"]:
-        inner = '<div class="decisions changes">' + "".join(
-            f'<article class="decision change"><h3>{inline(x.get("title", ""))}</h3><p>{inline(x.get("text", ""))}</p>'
-            '</article>' for x in c.get("changes", []) if isinstance(x, dict)) + "</div>"
-        story.append(band("what-changed", "What changed along the way", inner))
-
-    if has["what-i-took"]:
-        took = f'<p class="learned">{inline(out["learned"])}</p>'
-        took += dl([("Next", inline(out.get("next", "")))], "next")
-        story.append(band("what-i-took", "What I took from it", took))
-    if has["next"]:
-        story.append(band("next", "Next", f'<p>{inline(out["next"])}</p>'))
-
-    if has["early"]:
-        story.append(band("early", "Early results", early_html(c, draw)))
-
-    prev_a, next_a = pager(prev, nxt, "../../")
-    plist = deep_parts(p)
-    links = case_links(p, "../../../")
-    return fill(template("deep.html"), {
-        **case_common(p, site),
-        "tabs": case_tabs(p, "deep", "../"),
-        "tabs_foot": case_tabs(p, "deep", "../", "Case (end)"),
-        # row PF9: the four texts are read once, on the brief
-        "stats": "" if c.get("notes") else f'<ul class="stats">{stats_html(c)}</ul>',
-        "links": f'<ul class="links">{links}</ul>' if links else "",
-        "part_count": f"{len(plist):02d}",
-        "parts": "".join(f'<li><a href="#{a}"><span class="n">{n:02d}</span> {esc(t)}</a></li>'
-                         for n, (a, t) in enumerate(plist, 1)),
-        "terrain": topo.case_terrain(p["id"]) if topo else "",
-        "story": "".join(story),
-        "prev": prev_a,
-        "next": next_a,
-    })
-
-
-def stats_html(c):
-    """The four [[stats]], value and label, as both pages show them; the four texts of a case with `notes` (row PF9)."""
-    if c.get("notes"):
-        return "".join(f"<li><p>{inline(t)}</p></li>" for t in c["notes"])
-    return "".join(f'<li><span class="value">{inline(s.get("value", ""))}</span> '
-                   f'<span class="stat-label">{inline(s.get("label", ""))}</span></li>' for s in c.get("stats", []))
-
-
 def sentences(text):
     """The sentences of a caption, in order, each ending in its . ! or ? (the last may have none)."""
     return [m.group(0).strip() for m in re.finditer(r"\S.*?(?:[.!?](?=\s|$)|$)", text.strip(), re.S) if m.group(0).strip()]
 
-
-def brief_body(p, prev, nxt, site, deep_words, viz=None):
-    """The brief (rows R7, T2b; PLAN §7), its cells in this order: the head (kind, status, live link, name); the
-    opening (`why`, then the result); the four stats; the first three shots; the lead figure of a case that names one;
-    The calls that shaped it (the three key calls, each its title, a link to it on the deep page, and its text); What I
-    took from it (`learned`); the way into the deep dive; then the pager. Every cell links its part of the deep page."""
-    c = p["case"]
-    decisions = c.get("decisions", [])
-    out = c.get("outcome", {}) if isinstance(c.get("outcome"), dict) else {}
-    stats = stats_html(c)
-    # row T2e (Pedro's pick of 10 Dec 2026, P-brief-calls: "Titles plus short text"): each key call's title, a link to
-    # it on the deep page, and its text; the brief's ceiling is about 300 words (coverage.SHEET_MAX_WORDS)
-    # row PF9: a case with `notes` has its words there, so its key calls are their titles alone, each the way to its text
-    notes = bool(c.get("notes"))
-    keys = "".join(call_html(d, did, link=f"deep/#{did}", text=not notes) for n, d in calls(c) if d.get("key")
-                   for did in (decision_id(decisions, n),))
-    figs = brief_shots(p)
-    shots = ""
-    if figs:
-        total = len({m.group(2) for m in shot_lines(p) if m.group(2).startswith("shots/")})
-        strip = "".join(mark_landscape(f, p["dir"]).replace("<figure", '<figure data-mock', 1) if mock
-                        else mark_landscape(f, p["dir"]) for f, mock in figs)
-        strip = re.sub(r'<figure data-mock(?: class="([^"]*)")?>',
-                       lambda m: f'<figure class="{(m.group(1) + " ") if m.group(1) else ""}mock">', strip)
-        # row PF-13: each picture is the way to its own file: small on a phone, it opens as wide as the screen
-        strip = one_height(f'<div class="strip" role="group" aria-label="Shots">{strip}</div>')
-        strip = re.sub(r'<img src="([^"]+)"[^>]*>', r'<a href="\1">\g<0></a>', strip)
-        # the count links where the deep page shows the shots: What I got
-        count = (f'<a class="to" href="deep/#what-i-got"><span class="n">{len(figs)}</span> of '
-                 f'<span class="n">{total}</span> shots</a>')
-        # the count, then the cue that the strip scrolls (theme.css shows it only where the strip is wider than the
-        # screen, as over the deep page's galleries)
-        shots = (f'<section class="cell c-shots" id="shots"><h2 class="sub">Shots <span class="r">{count}'
-                 f'<span class="cue" aria-hidden="true">Scroll</span></span></h2>'
-                 f'{strip}</section>')
-    plist = deep_parts(p)
-    deep_link = ('<nav class="cell block deep-link" aria-label="Deep dive"><a href="deep/">'
-                 f'<span class="go">Deep dive</span>'
-                 f'<span class="code"><span class="n">{len(plist):02d}</span> parts · '
-                 f'<span class="n">{thousands(deep_words)}</span> words</span></a></nav>')
-    links = case_links(p, "../../")
-    prev_a, next_a = pager(prev, nxt, "../")
-    result = f'<p class="result">{inline(out["result"])}</p>' if out.get("result") else ""
-    # row P3: a case with `lead_figure` shows that diagram on the brief too, in its own cell after the shots; its
-    # figure number links the same figure on the deep page (open there, so the link lands on a figure a reader sees)
-    lead_cell = ""
-    lead = lead_figure(p) if viz else ""
-    if lead:
-        fig = diagram_html(p, viz)(lead)
-        fig = fig.replace(f' id="fig-{esc(lead)}"', "", 1).replace(
-            '<span class="fig-n">FIG. 01</span>', f'<a class="fig-n to" href="deep/#fig-{esc(lead)}">FIG. 01</a>', 1)
-        lead_cell = (f'<section class="cell c-lead" id="lead"><h2 class="sub">'
-                     f'<a class="to" href="deep/#how-it-was-built">How it was built</a></h2>{fig}</section>')
-    ending = ""
-    if out.get("learned"):
-        ending = ('<section class="cell c-learned" id="learned"><h2 class="sub">'
-                  '<a class="to" href="deep/#what-i-took">What I took from it</a></h2>'
-                  f'<p class="learned">{inline(out["learned"])}</p></section>')
-    early = early_results(c)
-    if early:   # row PF9: the way to the early results, and those with a number in sight
-        ending += ('<section class="cell c-early" id="early"><h2 class="sub">'
-                   '<a class="to" href="deep/#early">Early results</a></h2>'
-                   + "".join(f'<p><span class="value">{esc(r["number"])}</span> {inline(r["title"])}</p>'
-                             for _, r in early if r.get("number")) + "</section>")
-    facts = f'<section class="cell c-stats">\n    <ul class="stats">{stats}</ul>\n  </section>\n  {shots}\n  \n  {lead_cell}'
-    if notes:   # row PF9: the drawing first, so that the four texts do not run on from the opening
-        facts = f'{shots}{lead_cell}<section class="cell c-stats" id="notes"><ul class="notes">{stats}</ul></section>'
-    return fill(template("case.html"), {
-        **case_common(p, site),
-        "tabs": case_tabs(p, "brief", ""),
-        "result": result,
-        "sheet": "sheet" + ("" if figs else " no-shots"),
-        "facts": facts,
-        "key_decisions": keys,
-        "links": f'<ul class="links">{links}</ul>' if links else "",
-        "ending": ending,
-        "deep_link": deep_link,
-        "prev": prev_a,
-        "next": next_a,
-    })
-
-
-def case_pages(p, prev, nxt, topo, viz, site=None):
-    """The two pages of a case (row R3): (brief html, deep html). /work/<id>/ is the brief, readable alone in a
-    minute; /work/<id>/deep/ is the full case in its ten parts. Each has its own title, description and canonical."""
-    site = site or {}
-    c = p["case"]
-    deep = deep_body(p, prev, nxt, topo, viz, site)
-    words = reader_words(deep)
-    brief = brief_body(p, prev, nxt, site, words, viz)
-    share, base = case_share(p), base_of(site)
-    data = {"@context": "https://schema.org", "@type": "CreativeWork", "url": f"{base}work/{p['id']}/", "name": name_of(p), "genre": c.get("kind", ""),
-            "description": plain(c.get("summary") or c.get("line", "")), "image": base + share[0], "creator": person(site)}
-    if not share[0]:
-        del data["image"]
-    name_kind = [x for x in (name_of(p), c.get("kind", "")) if x]
-    title = " · ".join(name_kind + [x for x in (site.get("title", ""),) if x])
-    deep_title = " · ".join(name_kind[:1] + ["Deep dive"] + name_kind[1:] + [x for x in (site.get("title", ""),) if x])
-    return (page(site, title, c.get("summary") or c.get("line", ""), "../../", brief, path=f"work/{p['id']}/",
-                 share=share, data=data),
-            page(site, deep_title, c.get("line") or c.get("summary", ""), "../../../", deep,
-                 path=f"work/{p['id']}/deep/", share=share))
 
 # ---------------------------------------------------------------- references (site.toml [[references]], row M1)
 
@@ -1861,7 +1335,7 @@ def home_quote(site):
 
 def page_terrain(name):
     """Row S4 (13 Dec 2026, Pedro: the about and CV pages "look like afterthoughts. No illustrations or
-    animations, no color highlights"): a page's own terrain band, the drawing a deep page has, seeded by the page's
+    animations, no color highlights"): a page's own terrain band, seeded by the page's
     name. Not printed (theme.css)."""
     topo = hook("topo")
     return (f'<section class="band terrain-band case-terrain page-terrain"><div class="terrain">'
@@ -1884,7 +1358,7 @@ def method_case(site, projects):
     project with a case.toml stops the build."""
     if "method" not in site:
         return None
-    p = next((p for p in projects if p["page"] and p["id"] == method_id(site)), None)
+    p = next((p for p in projects if p["case"] and p["id"] == method_id(site)), None)
     if not p:
         raise SystemExit("site.toml [method]: `case` names the project whose texts are /method/; "
                          f"{site['method'].get('case') if isinstance(site['method'], dict) else site['method']!r} is no project with a case.toml")
@@ -1951,7 +1425,8 @@ def field(case, path):
 
 def md_paragraphs(p):
     """The paragraphs of case.md's text, in order (its shots and its diagram blocks are not text)."""
-    text = re.sub(r"(?ms)^```.*?^```\s*$", "", split_shots(p["md"])[1])
+    text = re.sub(r"(?ms)^```.*?^```\s*$", "", clean(p["md"]))
+    text = "\n".join(line for line in text.split("\n") if not IMAGE.match(line.strip()))
     return [" ".join(b.split()) for b in re.split(r"\n\s*\n", text) if b.strip() and not b.lstrip().startswith("#")]
 
 
@@ -1963,7 +1438,7 @@ def method_item(p, said, draw, where):
       "case.md N"             the Nth paragraph of case.md
       "<table>"               a call or a change ("decisions[0]", "changes[1]"): its title over its text
       "fold <table>"          the same, closed until a tap, its title in sight
-      "early.results[N]"      an early result, as on a deep page: closed unless it has open = true
+      "early.results[N]"      an early result: closed unless it has open = true
       "figure <name>"         a diagram of diagrams/, with its caption
       "drawing <name>"        the diagram alone: the text beside it says what its caption says
     An entry that names nothing stops the build."""
@@ -2388,12 +1863,13 @@ def build(root=ROOT, out=None):
     """Write the site to `out` (default root/site). Returns the list of page paths written."""
     root = pathlib.Path(root)
     out = pathlib.Path(out) if out else root / "site"
-    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, HAS_BLOG, HAS_LIBRARY, HAS_PRIVACY, INSIDE, PROCESS
+    global ROOT, NAV, HAS_SYSTEMS, HAS_STACK, HAS_BLOG, HAS_LIBRARY, HAS_PRIVACY, PROCESS
     saved, ROOT = ROOT, root
     try:
         site = load_toml(root / "site.toml")
         projects = load_projects(root / "content", site)
-        no_hidden_links(site, projects)
+        pages = hook("project").load(root / "content")
+        no_hidden_links(site, projects, pages)
         topo, viz = hook("topo"), hook("viz")
         if str(TOOLS) not in sys.path:
             sys.path.insert(0, str(TOOLS))
@@ -2404,7 +1880,6 @@ def build(root=ROOT, out=None):
         HAS_BLOG = bool(blog)
         lib = library_of(site)
         HAS_LIBRARY = lib["public"] and any(p["id"] == lib["name"] and p["page"] for p in projects)
-        INSIDE = inside_of(site, projects)
         NAV = nav_of(site, HAS_SYSTEMS)
         stack = stack_record(root / "content")
         HAS_STACK = bool(stack)
@@ -2427,7 +1902,7 @@ def build(root=ROOT, out=None):
 
         written = [out / "index.html"]
         (out / "index.html").write_text(home(site, projects, topo, entries), encoding="utf-8")
-        pages, method = hook("project").load(root / "content"), method_case(site, projects)
+        method = method_case(site, projects)
         for p in projects:   # the pictures of each folder: the board of /systems/ and the other homes show them, and a link to one of before still gives it
             if (p["dir"] / "shots").is_dir():
                 shutil.copytree(p["dir"] / "shots", out / "work" / p["id"] / "shots")
@@ -2463,8 +1938,6 @@ def build(root=ROOT, out=None):
             (out / path).mkdir(parents=True, exist_ok=True)
             (out / path / "index.html").write_text(moved_page(site, path, word, to), encoding="utf-8")
             written.append(out / path / "index.html")
-        with (out / "theme.css").open("a", encoding="utf-8", newline="") as css:
-            css.write(strip_css(w.read_text(encoding="utf-8") for w in written))
         for w in written:
             only_stylesheet(w)
         if entries or HAS_SYSTEMS:   # their own check: systems.py holds the pages' two stylesheets, switchboard.py its pages'

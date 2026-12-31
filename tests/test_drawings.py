@@ -21,7 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
-from _browser import CHROME  # noqa: E402
+from _browser import CHROME, smaller  # noqa: E402
 
 try:
     from playwright.sync_api import sync_playwright
@@ -29,24 +29,26 @@ except ImportError:  # pragma: no cover
     sync_playwright = None
 
 WIDTHS = (360, 390, 1024, 1180, 1280, 1440, 1920)   # the row's three, the narrowest desktop, the narrowest lead column, and the two that draw larger
-FLOOR = 11
 NOT_OURS = "systems/library/"
 
 # Each shown drawing with text: its smallest text on the screen, and what is wrong with it.
 # A text's size on the screen is its font size times what its box grew by from the drawing's units (getBBox) to the
 # screen (getBoundingClientRect), which counts viewBox, zoom and transforms alike. Its ink box is the line box less the
 # room a line has over and under the letters.
-PROBE = r"""() => {
+PROBE = r"""named => {
   const out = [], W = document.documentElement.clientWidth;
   for (const s of document.querySelectorAll('svg')) {
     if (s.ownerSVGElement) continue;
     const R = s.getBoundingClientRect(), wrong = [], ink = [];
-    let least = Infinity, said = '';
+    let least = Infinity, said = '', floor = 11;
     if (!R.width) continue;
     // what a label may not leave: the drawing, the screen, and each box round it that cuts or scrolls (what is to be
     // scrolled to is not seen, and nothing says that there is more)
-    let L = Math.max(R.left, 0), r = Math.min(R.right, W), T = R.top, B = R.bottom;
-    for (let e = s.parentElement; e; e = e.parentElement) {
+    // A drawing of tools/process.py cuts nothing: a long word may stand in the margin beside it, by 8 px at the most. The
+    // row of the screens of a project is made to scroll, and its cards are seen to go on (row PF-37)
+    const hang = getComputedStyle(s).overflow === 'visible' ? 8 : 0, row = s.closest('.flow > ol');
+    let L = Math.max(R.left - hang, row ? -1e6 : 0), r = Math.min(R.right + hang, row ? 1e6 : W), T = R.top, B = R.bottom;
+    for (let e = s.parentElement; e && e !== row; e = e.parentElement) {
       const cs = getComputedStyle(e), b = e.getBoundingClientRect();
       if (cs.overflowX !== 'visible') { L = Math.max(L, b.left); r = Math.min(r, b.right); }
       if (cs.overflowY !== 'visible') { T = Math.max(T, b.top); B = Math.min(B, b.bottom); }
@@ -55,13 +57,14 @@ PROBE = r"""() => {
       const b = t.getBoundingClientRect(), u = t.getBBox(), cs = getComputedStyle(t), said_ = t.textContent.trim();
       if (!said_ || !b.width || cs.visibility === 'hidden') continue;
       const px = parseFloat(cs.fontSize) * b.height / u.height;
-      if (px < least) { least = px; said = said_; }
+      const may = Math.min(11, ...(named || []).filter(([, q]) => t.matches(q)).map(([n]) => n));   // theme.css, @min
+      if (px - may < least - floor) { least = px; said = said_; floor = may; }
       const mid = (b.top + b.bottom) / 2, i = {said: said_, l: b.left, r: b.right, t: mid - px * .36, b: mid + px * .36};
       if (i.l < L - .5 || i.r > r + .5 || i.t < T - .5 || i.b > B + .5) wrong.push(`"${said_}" is cut or leaves the drawing`);
       for (const o of ink) if (i.l < o.r - .5 && o.l < i.r - .5 && i.t < o.b - .5 && o.t < i.b - .5) wrong.push(`"${said_}" lies on "${o.said}"`);
       ink.push(i);
     }
-    if (ink.length) out.push({drawing: s.getAttribute('class') || '', least, said, n: ink.length, wrong});
+    if (ink.length) out.push({drawing: s.getAttribute('class') || '', least, said, floor, n: ink.length, wrong});
   }
   return {out, sideways: document.documentElement.scrollWidth - W};
 }"""
@@ -110,7 +113,7 @@ class Drawings(unittest.TestCase):
                 page.goto(self.url + path)
                 page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
                 page.evaluate("document.fonts.ready.then(() => true)")
-                got = page.evaluate(PROBE)
+                got = page.evaluate(PROBE, smaller(self.site))
                 with self.subTest(page=path, width=width):
                     self.assertLessEqual(got["sideways"], 0, "the page scrolls sideways")
                 for d in got["out"]:
@@ -118,7 +121,7 @@ class Drawings(unittest.TestCase):
                     if os.environ.get("DRAWINGS_LIST"):
                         print(f"{path}\t{d['drawing']}\t{width}\t{d['least']:.2f}\t{d['n']}")
                     with self.subTest(page=path, width=width, drawing=d["drawing"]):
-                        self.assertGreaterEqual(d["least"], FLOOR - .01, d["said"])
+                        self.assertGreaterEqual(d["least"], d["floor"] - .01, d["said"])
                         self.assertEqual(d["wrong"], [])
         self.assertGreater(min(drawn.values()), 0, drawn)
         self.assertEqual(len(set(drawn.values())), 1, f"each width shows the same drawings: {drawn}")

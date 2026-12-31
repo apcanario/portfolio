@@ -1,5 +1,21 @@
 # Portfolio: changelog
 
+## 2026-12-31 · Row PF-37: one page for each project, in the form of the drawing (branch `run/PF-37`)
+
+- PF-37 · 2026-12-31.
+- Models: one Claude worker, unattended; one builder agent for the checks; one fresh reviewer.
+- Order: Pedro said "Go" to the drawing of 18 pages on 31 December 2026, 00:10 UTC. It is built as drawn, and the texts are the final ones, word for word.
+- **One page, `/work/<id>/`,** in the place of the brief and the deep dive: hikite, converter, editor, create, armory, brain, pipeline, rcl, groovebox, rstr, esc, vdo, rdr, fnt, academy, wado-ryu, ram and rlx. Five of them had no case, and pipeline had no page of its own.
+- **The texts stand here alone,** in `content/pages/`. A project's folder is still fetched and checked, and no fetch writes a text of a page. The other way, new fields in the contract of each project's repo, is a change in ten repos and lets an old folder write the old form back.
+- `tools/project.py` draws the page, `tools/pictures.py` the picture of each project in its own logo, letters and colours, `tools/process.py` the plates. The screens have two sizes and load late.
+- **Old addresses:** each `/work/<id>/deep/` leads to its one page, and `/work/suite/` to `/work/hikite/` (`[work.moved]`). The pages of before are on the branch `keep/project-pages-before`, at 9ab9f15: the tag was refused by GitHub.
+- `[work].code` in `site.toml` is the one switch for the links to the repos.
+- The checks went with the form: `tests/test_brief.py` is `tests/test_project.py`; `tools/coverage.py` and `tools/sheet.py` measure the new page (each text once and in its place, at most 900 words, the order of the parts, no cut letter, no blank, nothing wider than the screen); `tools/check.py` has four rules for `content/pages/`. The limits on the height of a brief and on nine screens of a deep page are out with those pages.
+- Not as drawn, each with its reason: between 768 and 1319 px the picture beside the name is as high as the text, for the drawing's height cut the letters of seven pictures there; the drawings of `pipeline` keep their size on a tablet, for their words were 6.6 px; the drawing of Method has the 10 units more at its head that PF-36 gave it; the row of screens shows the focus of the keyboard; the arrow of the next project is 3 to 10 px higher; the logos of the five projects with no link picture yet are not in a shared link: it shows their first screen.
+- Compared with the drawing by measure, 18 pages at 390 and 1440 px, light and dark: each text letter for letter, and each text and picture within 2 px, but for the points above.
+- For Pedro, as drawn: the white captions of `esc` have a contrast of 2.8 to 3.7, and its last word 3.2. On a phone the words in the drawings of `pipeline` are 9 to 10 px.
+- Not checked: a real phone, Safari, Firefox, a screen reader.
+
 ## 2026-12-30 · Row PF-36: a home that tells one story, a grid of work, a larger menu (branch `run/PF-36`)
 
 - PF-36 · 2026-12-30.

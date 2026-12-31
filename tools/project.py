@@ -47,6 +47,11 @@ def shots_of(p):
     return [x["shot"] for x in p["screens"]["item"] if "shot" in x] + (p["two"]["shots"] if "two" in p else []) + [s for x in p["shaped"] for s in x.get("shots", [])]
 
 
+def texts(x):
+    """Every text of a page, or of a table of it, in the order of the file."""
+    return [x] if isinstance(x, str) else [t for v in (x.values() if isinstance(x, dict) else x if isinstance(x, list) else ()) for t in texts(v)]
+
+
 def faults(p, folder=None, ids=None):
     """What is wrong with a page. `folder`: where its shots/ is; `ids`: the pages there are. [] when nothing is."""
     out = []
@@ -111,13 +116,21 @@ def faults(p, folder=None, ids=None):
             out.append(f"link {x['text']!r}: {x['to']!r} is not https and no page beside this one")
         elif "code" in x and not re.fullmatch(r"[\w.-]+", x["code"]):
             out.append(f"link {x['text']!r}: {x['code']!r} is no name of a repo")
+    for text, to in re.findall(r"\[([^\]]+)\]\(([^)\s]*)\)", "\n".join(texts(p))):
+        if not re.match(r"https://|\.\./[\w-]+/$", to):
+            out.append(f"the link of {text!r}: {to!r} is not https and no page beside this one")
     if ids is not None:
         near = [x["page"] for x in p["strategy"]["part"] if "page" in x] + [x["to"][3:-1] for x in p.get("link", []) if x.get("to", "").startswith("../")]
-        near += re.findall(r"\]\(\.\./([\w-]+)/\)", str(p))
+        near += re.findall(r"\]\(\.\./([\w-]+)/\)", "\n".join(texts(p)))
         out += [f"no page {i!r}" for i in dict.fromkeys([p["next"], *near]) if i not in ids]
     if folder is not None:
         out += [f"shots/{at}{s}.jpg does not exist" for s in dict.fromkeys(shots_of(p)) for at in ("", "small/") if not (folder / "shots" / f"{at}{s}.jpg").is_file()]
     return out
+
+
+def grounds(p):
+    """Every colour that the captions of the screens and the last word of a page stand on."""
+    return [p["colours"][0]] if not p.get("ground") else re.findall(r'(?:fill|stop-color)="(#[0-9a-f]{6})"', pictures.back(p["id"]))
 
 
 def load(content):
@@ -148,8 +161,9 @@ def links_of(p, code):
     return [(x["text"], x.get("to") or GITHUB + x["code"]) for x in p.get("link", []) if code or "to" in x]
 
 
-def body(p, pages, shots, inline, code=True, signs=None):
-    """`shots`: the folder of the screens on the disk. `inline`: build.inline. `signs`: {id: labels} of site.toml [[process.way]]."""
+def body(p, pages, shots, inline, code=True, signs=None, process_page=True):
+    """`shots`: the folder of the screens on the disk. `inline`: build.inline. `signs`: {id: labels} of site.toml [[process.way]].
+    `process_page`: whether the site has /process/, where the last link goes."""
     n, colours = 0, p["colours"]
 
     def name(x):
@@ -219,7 +233,7 @@ def body(p, pages, shots, inline, code=True, signs=None):
     o += sec("here", UI[6], f'@<div>{"".join(map(lede, p["here"]["text"]))}</div>', " split")
     o += sec("ethos", UI[7], f'@<div>{lede(p["ethos"]["text"])}</div>', " split")
     o += f'<section class="band pledge ground {p["ink"]}">{own()}<p>{inline(p["big"])}</p></section>\n'
-    o += '<nav class="band ends" aria-label="Links">' + "".join(out(*x) for x in links) + out(UI[10], "../../process/") + "</nav>\n"
+    o += '<nav class="band ends" aria-label="Links">' + "".join(out(*x) for x in links) + (out(UI[10], "../../process/") if process_page else "") + "</nav>\n"
     q = pages[p["next"]]
     o += (f'<section class="band sec" id="next"><div class="nextp"><a href="../{e(q["id"])}/" tabindex="-1" aria-hidden="true">{pictures.brand(q["id"], q["name"], q["colours"][0], "n")}</a>'
           f'<div><p class="small">{UI[8]}</p><h2><a href="../{e(q["id"])}/">{name(q)}{AR}</a></h2>{out(UI[9], "../", " class=" + chr(34) + "onto" + chr(34))}</div></div></section>')

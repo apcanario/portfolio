@@ -38,6 +38,16 @@ WIDTHS = (320, 412, 820, 1024, 1440)
 NAMED_CLAMP = re.compile(r"@clamp\s+([^*\n]+?)\s*(?:\*/|$)", re.M)
 
 
+NAMED_MIN = re.compile(r"@min\s+([\d.]+)px\s+([^*\n]+?)\s*(?:\*/|$)", re.M)
+
+
+def smaller(site):
+    """[[px, selector]]: the texts that may be under 11 px, named in the built theme.css in comment lines `@min <px>px <selector>` (the
+    rule pack reads the same lines)."""
+    css = pathlib.Path(site) / "theme.css"
+    return [[float(px), s.strip()] for px, s in NAMED_MIN.findall(css.read_text(encoding="utf-8"))] if css.exists() else []
+
+
 def clamp_boxes(site):
     """[selector]: the elements whose line clamp cuts their text by design (row R10), named in the built theme.css in
     comment lines `@clamp <selector>` (the rule pack reads the same lines)."""

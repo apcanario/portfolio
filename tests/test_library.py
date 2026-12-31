@@ -190,13 +190,10 @@ class Public(unittest.TestCase):
             json.loads((self.folder / name).read_text(encoding="utf-8"))
 
     def test_the_pages_that_lead_to_the_case_of_armory(self):
-        """Row PF-ARMORY: the home, /work/, /stack/, /method/, the suite, the post and each case of [library].apps; no app that takes no part of it."""
+        """Row PF-ARMORY: the home, /work/, /stack/, /method/, /systems/, the post, and the page of hikiteOS, which it feeds."""
         leads = {p.relative_to(self.out).parent.as_posix() for p in self.out.rglob("index.html") if "work/armory/" in p.read_text(encoding="utf-8")}
-        self.assertLessEqual({".", "work", "stack", "method", "systems", "work/suite", "blog/three-days-in-december"}, leads)
-        for p in build.load_projects(self.root / "content", self.site):
-            page = self.out / "work" / p["id"] / "deep" / "index.html"
-            if page.is_file():
-                self.assertEqual("<dt>Built with</dt>" in page.read_text(encoding="utf-8"), p["id"] in self.site["library"]["apps"], p["id"])
+        self.assertLessEqual({".", "work", "stack", "method", "systems", "blog/three-days-in-december"}, leads)
+        self.assertIn('href="../armory/"', (self.out / "work" / "hikite" / "index.html").read_text(encoding="utf-8"))
         with mock.patch.object(build, "HAS_LIBRARY", False):
             self.assertEqual(build.library_link(self.site, ""), "")
 
@@ -207,7 +204,8 @@ class Public(unittest.TestCase):
         for address in found:
             page = self.out / address
             self.assertTrue((page / "index.html" if address.endswith("/") or not address else page).is_file(), address)
-        self.assertFalse([a for a in found if a.startswith(library.FOLDER) or a in ("beliefs/", "work/pipeline/")])
+        self.assertFalse([a for a in found if a.startswith(library.FOLDER) or a == "beliefs/" or a.endswith("/deep/") or a == "work/suite/"])
+        self.assertLessEqual({f"work/{f.stem}/" for f in (ROOT / "content" / "pages").glob("*.toml")}, set(found))
 
     def test_no_file_of_the_site_names_the_address_of_before(self):
         """Row DM-1: the site stands at site.toml's `url`."""

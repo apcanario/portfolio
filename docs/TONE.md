@@ -29,6 +29,8 @@ held, verdict, verified, unverified, not verified, not measured, needs work, the
 
 ## Length
 
+**Row PF-37 (31 Dec 2026):** a project has one page, `docs/CONTRACT.md`, "The page of a project", and the brief and the deep dive are gone. The table stays for the folders. Its other rules bind the new texts too: value first, no verdict, the reader is not in the repo.
+
 Measured on 10 Dec 2026: deep pages of 21 to 27 phone screens, 850 to 1,330 words of story plus 9 to 12 decisions of four paragraphs, up to 18 shots.
 
 | | Now | Target |

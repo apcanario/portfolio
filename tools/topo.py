@@ -11,7 +11,7 @@ API (the build.py hooks):
       from the commit count on a log scale (log c / log c_max). Every fourth contour is heavier.
       Each peak links to base + "work/<id>/", except a project whose `page` is False (no case study yet).
   case_terrain(id) -> svg string: the project's own peak, centred, seeded by its id: two drawings (topo-n,
-      topo-w) for the band under the brief, each in a frame of its own proportion, so none is cropped. No text on it.
+      topo-w) for the band of a page (/about/, /cv/), each in a frame of its own proportion, so none is cropped. No text on it.
 
 The home returns two drawings, `topo-n` (narrow, phones) and `topo-w` (wide); theme.css shows one. Its labels
 are drawing units, so one drawing cropped to both frames would set them at two sizes and cut peaks off the phone.
@@ -684,7 +684,7 @@ def _case_one(pid, w, h, cls):
 
 
 def case_terrain(pid):
-    """The project's own peak, centred and seeded by its id, in its own band under the brief (never under text).
+    """The project's own peak, centred and seeded by its id, in its own band (never under text).
     Two drawings, `topo-n` (phones) and `topo-w` (from 768 px); theme.css gives the band each one's proportion, so
     the whole terrain shows edge to edge, uncropped. One core: the peak."""
     return _case_one(pid, *CASE_N, "topo-n") + _case_one(pid, *CASE_W, "topo-w")

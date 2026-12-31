@@ -73,7 +73,7 @@ PROBE = r"""() => {
   const meet = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l);
   for (let i = 0; i < rules.length; i++) for (let j = i + 1; j < rules.length && rules[j].y - rules[i].y < 60; j++) {
     const a = rules[i], b = rules[j];
-    if (b.y - a.y < 4 || meet(a, b) < 100 || a.e.matches('details')) continue;   // the last rule of a list of folds closes it
+    if (b.y - a.y < 4 || meet(a, b) < 100 || a.e.matches('details, summary')) continue;   // the last rule of a list of folds closes it, and that of a closed one its head
     if (!things.some(x => x.b > a.y - 1 && x.t < b.y + 1)) out.push(`two rules with nothing between them: ${name(a.e)} "${a.e.textContent.trim().slice(0, 20)}" and ${name(b.e)}, ${Math.round(b.y - a.y)} px`);
   }
   for (const x of things) if (x.text && !x.e.closest('a, summary, button')) for (const a of rules)
@@ -118,54 +118,6 @@ NAMES = r"""() => {
   const words = [...range.getClientRects()].filter(b => b.width), n = next.getBoundingClientRect();
   return {beside: words.some(b => b.top < n.bottom && b.bottom > n.top), room: n.left - Math.max(...words.map(b => b.right))};
 }"""
-
-# Row PF-31: the strips of a case (.gallery on the deep page, .strip on the brief). In a row of a strip all shots have one height;
-# on the deep page and on a phone each is whole: in the shape of its file and not wider than the column, and the strip is as
-# large as it may be (its narrowest shot has --shot, or its widest the column). At 390 px no portrait one is under 200 px, so that
-# it can be read, and on a phone a landscape one has a row of its own. No figure is wider than its shot. Each shot opens its file.
-STRIPS = r"""async () => {
-  await document.fonts.ready;
-  for (const i of document.images) i.loading = 'eager';
-  await Promise.all([...document.images].map(i => i.decode()));
-  const out = [];
-  for (const strip of document.querySelectorAll('.gallery, .strip')) {
-    const deep = strip.matches('.gallery'), s = getComputedStyle(strip), shots = [...strip.querySelectorAll('img')], box = shots.map(i => i.getBoundingClientRect());
-    const column = strip.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + parseFloat(s.borderRightWidth);
-    const ruler = document.createElement('div');
-    ruler.style.cssText = 'position: absolute; visibility: hidden; width: var(--shot)';
-    document.body.append(ruler);
-    const least = ruler.getBoundingClientRect().width;
-    ruler.remove();
-    box.forEach((b, n) => {
-      const i = shots[n], t = getComputedStyle(i), name = i.getAttribute('src'), w = b.width - 2 * parseFloat(t.borderLeftWidth), h = b.height - 2 * parseFloat(t.borderTopWidth);
-      if (n && Math.abs(b.top - box[n - 1].top) < 1 && Math.abs(b.height - box[n - 1].height) > 1.5) out.push(`two heights in one strip: ${name} ${b.height.toFixed(1)}, the one before it ${box[n - 1].height.toFixed(1)}`);
-      if ((deep || innerWidth < 560) && Math.abs(w - h * i.naturalWidth / i.naturalHeight) > 1.5) out.push(`${name} is cut or out of shape: ${w} x ${h}`);
-      if (b.width > column + 1.5) out.push(`${name} is wider than the column: ${b.width.toFixed(1)} in ${column}`);
-      const f = i.closest('.gallery > *'), cap = f?.querySelector('figcaption'), was = f?.getBoundingClientRect().width;
-      if (cap) cap.style.width = 'min-content';   // a long word may be wider than a small shot
-      const word = cap ? cap.getBoundingClientRect().width : 0;
-      if (cap) cap.style.width = '';
-      if (was > Math.max(b.width, word) + 1.5) out.push(`a hole beside ${name}: ${b.width.toFixed(1)} in ${was.toFixed(1)}`);
-      if (i.closest('a')?.href !== i.src) out.push(`${name} does not open its file`);
-    });
-    // on a phone a landscape shot stands apart from the portrait ones, under them and as wide as the column
-    const lies = shots.map(i => i.naturalWidth > i.naturalHeight), foot = Math.max(...box.filter((b, n) => !lies[n]).map(b => b.bottom));
-    if (deep && innerWidth < 560) box.forEach((b, n) => {
-      if (lies[n] && (b.top < foot || b.width < column - 1.5)) out.push(`the landscape ${shots[n].getAttribute('src')} has no row of its own: ${b.width.toFixed(1)} in ${column}`);
-    });
-    if (deep && innerWidth < 560) for (const at of [0, 1e6]) {   // and stays on the margin, whole, when the others scroll
-      const margin = strip.getBoundingClientRect().left + parseFloat(s.paddingLeft);
-      strip.scrollTo({left: at, behavior: 'instant'});
-      shots.forEach((i, n) => { const b = i.getBoundingClientRect(); if (lies[n] && shots.some((x, m) => !lies[m]) && Math.abs(b.left - margin) > 1) out.push(`the landscape ${i.getAttribute('src')} leaves the margin: ${b.left.toFixed(1)}, not ${margin}`); });
-      strip.scrollTo({left: 0, behavior: 'instant'});
-    }
-    const wide = box.filter((b, n) => innerWidth >= 560 || !lies[n]).map(b => b.width);
-    if (deep && innerWidth === 390 && Math.min(...wide) < 200) out.push(`too small to read on a phone: ${wide.map(Math.round)}`);
-    if (deep && Math.min(...wide) < least - 2 && Math.max(...wide) < column - 4) out.push(`the strip is smaller than it may be: ${wide.map(Math.round)} in ${column}`);
-  }
-  return out;
-}"""
-
 
 @unittest.skipIf(sync_playwright is None or not CHROME, "needs Playwright and Chrome")
 class PageDesign(unittest.TestCase):
@@ -220,7 +172,7 @@ class PageDesign(unittest.TestCase):
               if (head && (box.right > head.getBoundingClientRect().right + 1 || box.right > innerWidth)) out.push(`${said}: out of its box`); } }
           return [seen, out]; }"""
         read = [p for p in pages(self.site) if not p.startswith("systems/") and "hikiteOS" in (self.site / p).read_text(encoding="utf-8")]
-        self.assertLessEqual({"index.html", "work/index.html", "work/hikite/index.html", "work/hikite/deep/index.html", "work/esc/index.html"}, set(read))
+        self.assertLessEqual({"index.html", "work/index.html", "work/hikite/index.html", "work/esc/index.html"}, set(read))
         page = self.tab(280)
         for path in read:
             self.open(page, path)
@@ -234,36 +186,6 @@ class PageDesign(unittest.TestCase):
         page.set_viewport_size({"width": 320, "height": 900})
         page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .duo h2 > span { max-width: 60px; } .duo .as-is { overflow-wrap: anywhere; }")
         self.assertTrue({"not as written", "in two lines"} <= {x.rsplit(": ", 1)[1] for x in page.evaluate(probe)[1]})
-
-    def test_the_shots_of_a_strip_have_one_height(self):
-        cases = [p for p in pages(self.site) if p.startswith("work/") and p != "work/index.html"]
-        self.assertTrue(cases)
-        for width in (320, *WIDTHS):
-            page = self.tab(width)
-            for path in cases:
-                self.open(page, path)
-                with self.subTest(page=path, width=width):
-                    self.assertEqual(page.evaluate(STRIPS), [])
-
-    def test_a_tap_opens_the_smallest_shot_large(self):
-        """On a phone: of all strips the smallest shot, tapped for real, one on a brief and one on a deep page."""
-        ctx = self.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
-        self.addCleanup(ctx.close)
-        page = ctx.new_page()
-        for kind, end in ((".strip", ""), (".gallery", "deep/")):
-            small = []
-            for path in (p for p in pages(self.site) if p.startswith("work/") and p.endswith("/deep/index.html")):
-                path = path.removesuffix("deep/index.html") + end
-                self.open(page, path)
-                small += [(w, path, n) for n, w in enumerate(page.locator(f"{kind} img").evaluate_all("all => all.map(i => i.getBoundingClientRect().width)"))]
-            _, path, n = min(small)
-            self.open(page, path)
-            shot = page.locator(f"{kind} img").nth(n)
-            src = shot.evaluate("i => i.src")
-            with self.subTest(page=path, shot=src):
-                shot.tap()
-                page.wait_for_url(src, timeout=5000)
-                self.assertGreater(page.locator("img").bounding_box()["width"], .85 * 390)
 
     def test_the_photo_stands_whole_beside_the_bio(self):
         """Row PF-35: /about/, today's photo and a wide one in its place. Never cut; from 1024 px in the left column, its top
@@ -294,7 +216,7 @@ class PageDesign(unittest.TestCase):
     def test_the_menu_of_a_phone(self):
         """Row PF-36: behind one button, as large as the screen; Escape, a link and a wider window close it; the focus stays in it and the page
         behind stands still. On a page of the board too, which keeps its own switch of the mode, and on the page of a token file."""
-        for path in ("", "cv/", "systems/", "systems/groovebox/", "work/rlx/deep/"):
+        for path in ("", "cv/", "systems/", "systems/groovebox/", "work/rlx/"):
             page = self.tab(390)
             self.open(page, path)
             button, menu, state = page.locator(".burger"), page.locator("#menu"), lambda: page.locator(".burger").get_attribute("aria-expanded")
@@ -378,20 +300,22 @@ class PageDesign(unittest.TestCase):
             with self.subTest(width=width):
                 self.assertTrue(not got["beside"] or got["room"] >= 4, got)
 
-    def test_the_rules_between_the_parts_have_one_weight(self):
-        """The contents of a deep page: a rule of 1.5 px drawn as a box is 1 or 2 px by where it falls, as a border it has one weight."""
+    def test_the_rules_between_the_links_have_one_weight(self):
+        """The links at the end of the page of a project, side by side or in rows: a rule of 1.5 px drawn as a box is 1 or 2 px by where it falls, as a
+        border it has one weight."""
         from PIL import Image
-        path = next(p for p in pages(self.site) if p.endswith("/deep/index.html"))
         for width, scale in ((390, 1), (390, 2), (768, 1), (1280, 1), (1280, 2), (1440, 1)):
             page = self.tab(width, scale)
-            self.open(page, path)
-            shot = Image.open(io.BytesIO(page.locator(".parts").screenshot())).convert("L")
-            y, ink = 5 * scale, []   # over the words
-            for x in range(1, shot.width):
-                if shot.getpixel((x, y)) < 128:
-                    ink[-1:] = [ink[-1] + 1] if shot.getpixel((x - 1, y)) < 128 and ink else ink[-1:] + [1]
+            self.open(page, "work/converter/")
+            count = page.locator(".ends > a").count()
+            shot = Image.open(io.BytesIO(page.locator(".ends").screenshot())).convert("L")
+            rows, ink = width < 768, []
+            at = (lambda k: shot.getpixel((5 * scale, k))) if rows else (lambda k: shot.getpixel((k, 5 * scale)))   # clear of the words
+            for k in range(4 * scale, (shot.height - 4 * scale) if rows else shot.width):   # the band's own rule and that of the band before are others
+                if at(k) < 128:
+                    ink[-1:] = [ink[-1] + 1] if at(k - 1) < 128 and ink else ink[-1:] + [1]
             with self.subTest(width=width, scale=scale):
-                self.assertTrue(ink)
+                self.assertEqual(len(ink), count - 1)
                 self.assertEqual(len(set(ink)), 1, ink)
 
     def test_the_probe_sees_each_fault(self):
@@ -420,30 +344,6 @@ class PageDesign(unittest.TestCase):
                             (duo.format("width: 90px"), "have two widths")):
             page.set_content(head + html)
             got = page.evaluate(PROBE)
-            with self.subTest(fault=fault):
-                self.assertEqual(got, []) if fault is None else self.assertIn(fault, " ".join(got))
-        svg = "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22{}%22%20height=%22200%22/%3E"
-
-        def strip(*shots, to=""):   # (the width of the file, 200 high; width and height on the page)
-            return "<div class='gallery'>" + "".join(f'<a href="{to or svg.format(of)}"><img src="{svg.format(of)}" style="width:{w}px;height:{h}px"></a>' for of, w, h in shots) + "</div>"
-        for html, fault in ((strip((100, 100, 200), (300, 300, 200)), None),
-                            (strip((100, 100, 200), (300, 150, 100)), "two heights"),
-                            (strip((100, 100, 200), (300, 200, 200)), "out of shape"),
-                            (strip((100, 200, 400), (300, 600, 400)), "wider than the column"),
-                            (strip((100, 50, 100), (300, 150, 100)), "smaller than it may be"),
-                            (strip((100, 100, 200)).replace('<a ', '<a style="width:150px" '), "a hole beside"),
-                            (strip((100, 100, 200), to="#"), "does not open")):
-            page.set_content("<style>:root { --shot: 100px; } .gallery { display: flex; width: 500px; } a { flex: none; } img { display: block; }</style>" + html)
-            got = page.evaluate(STRIPS)
-            with self.subTest(fault=fault):
-                self.assertEqual(got, []) if fault is None else self.assertIn(fault, " ".join(got))
-        page.set_viewport_size({"width": 390, "height": 900})
-        for html, fault in ((strip((100, 200, 400), (300, 360, 240)), None),
-                            (strip((100, 200, 400), (300, 150, 100)), "no row of its own"),
-                            (strip((100, 200, 400), (300, 360, 240)).replace("width:360px", "margin-left:20px;width:360px"), "leaves the margin"),
-                            (strip((100, 100, 200), (300, 360, 240)), "too small to read")):
-            page.set_content("<style>:root { --shot: 100px; } body { margin: 0; } .gallery { display: flex; flex-wrap: wrap; width: 360px; } a { flex: none; } img { display: block; }</style>" + html)
-            got = page.evaluate(STRIPS)
             with self.subTest(fault=fault):
                 self.assertEqual(got, []) if fault is None else self.assertIn(fault, " ".join(got))
 

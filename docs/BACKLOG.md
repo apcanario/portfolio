@@ -368,6 +368,10 @@ Found by row PF-11, 27 December 2026. Repaired in the toolkit, not here: the but
 
 ## Done
 
+### 137-pf-37-one-page-for-each-project-in-the-form-of-t · PF-37: one page for each project, in the form of the drawing (M · closed 2026-12-31)
+
+
+
 ### 136-pf-36-a-home-that-tells-one-story-a-grid-of-work · PF-36: a home that tells one story, a grid of work, a larger menu (M · closed 2026-12-30)
 
 

@@ -1,0 +1,5 @@
+base = "pages"
+rule = "denylist"
+file = "one.toml"
+line = 36
+level = "error"

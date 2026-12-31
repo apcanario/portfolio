@@ -11,6 +11,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
+import project  # noqa: E402
 
 SITE = build.load_toml(ROOT / "site.toml")
 CV = build.load_toml(ROOT / "cv.toml")
@@ -44,6 +45,7 @@ class Built(unittest.TestCase):
             (cls.moved if 'http-equiv="refresh"' in text else cls.all)[path] = Head(path, text)
         cls.posts = {f'blog/{x["id"]}/': x for x in build.blog_of(ROOT / "content")["posts"]}
         cls.projects = {p["id"]: p for p in build.load_projects(ROOT / "content", SITE)}
+        cls.pages = project.load(ROOT / "content")
         cls.looks = [p for p in cls.all if re.fullmatch(r"systems/[^/]+/", p) and "Design systems" in cls.all[p].title]
 
     @classmethod
@@ -51,13 +53,9 @@ class Built(unittest.TestCase):
         cls.tmp.cleanup()
 
     def case(self, path):
-        m = re.fullmatch(r"work/([^/]+)/(?:deep/)?", path)
-        return self.projects[m[1]] if m else None
-
-    def gone(self, path):
-        """A page of a case whose folder the build left out (tools/gate.py)."""
-        m = re.match(r"/work/([^/]+)/", path)
-        return bool(m) and m[1] not in self.projects
+        """(the page of a project, the case of its folder; {} without one, or while tools/gate.py leaves it out)."""
+        m = re.fullmatch(r"work/([^/]+)/", path)
+        return (self.pages[m[1]], self.projects.get(m[1], {}).get("case", {})) if m else None
 
     def test_every_kind_of_page_is_read(self):
         for path in ("", "about/", "cv/", "process/", "method/", "stack/", "work/", "blog/", "systems/", "privacy.html"):
@@ -66,9 +64,9 @@ class Built(unittest.TestCase):
         self.assertTrue(set(self.posts) <= set(self.all))
 
     def picture(self, path):
-        """The link picture of a page. A new case or post may have none yet: it then has the tags of a shot, or of the site."""
+        """The link picture of a page. A new project or post may have none yet: it then has the tags of a screen, or of the site."""
         p, post = self.case(path), self.posts.get(path)
-        name = f'link-{p["id"] if p else post["id"]}.jpg' if p or post else "link.png"
+        name = f'link-{p[0]["id"] if p else post["id"]}.jpg' if p or post else "link.png"
         return name if (FILES / name).is_file() else None
 
     def test_the_tags_of_every_page(self):
@@ -96,7 +94,7 @@ class Built(unittest.TestCase):
                 p, post = self.case(path), self.posts.get(path)
                 alt = SITE["home"]["main"].replace("*", "")
                 if p:
-                    alt = f'{build.name_of(p)}: {build.plain(p["case"].get("summary") or p["case"]["line"])}'
+                    alt = f'{p[0]["name"]}: {build.plain(p[1].get("summary") or p[0]["line"])}'
                 elif post:
                     alt = f'{post["title"]}: {post["summary"]}'
                 self.assertEqual(h.meta["og:image"], BASE + name)
@@ -132,8 +130,6 @@ class Built(unittest.TestCase):
     def test_a_text_of_the_head_alone(self):
         """site.toml [head]: the page itself does not show it as a whole, and its own words stay."""
         for path, own in SITE["head"].items():
-            if self.gone(path):
-                continue
             h = self.all[path.lstrip("/")]
             for key, text in own.items():
                 self.assertEqual(h.title if key == "title" else h.meta[key], text, path)
@@ -160,13 +156,13 @@ class Built(unittest.TestCase):
         self.assertEqual(who["sameAs"], [SITE["about"]["linkedin"]])
         self.assertIn(who["alumniOf"]["name"], SITE["about"]["education"])
 
-    def test_the_data_of_a_case_and_of_a_post(self):
+    def test_the_data_of_a_project_and_of_a_post(self):
         seen = {"", "about/"}
         for path, h in self.all.items():
             p, post = self.case(path), self.posts.get(path)
             me = {"@type": "Person", "@id": BASE + "#pedro", "name": SITE["title"]}
-            if p and not path.endswith("deep/"):
-                want = {"@context": "https://schema.org", "@type": "CreativeWork", "url": BASE + path, "name": build.name_of(p), "genre": p["case"]["kind"],
+            if p:
+                want = {"@context": "https://schema.org", "@type": "CreativeWork", "url": BASE + path, "name": p[0]["name"], **({"genre": p[1]["kind"]} if p[1] else {}),
                         "description": h.meta["description"], "image": h.meta["og:image"], "creator": me}
             elif post:
                 want = {"@context": "https://schema.org", "@type": "BlogPosting", "url": BASE + path, "headline": post["title"],
@@ -181,11 +177,14 @@ class Built(unittest.TestCase):
 class Without(unittest.TestCase):
     """page() alone, with other data than that of the site."""
 
-    def test_a_case_without_a_picture_keeps_its_shot(self):
-        p = {"id": "new", "md": "![a](shots/one.jpg)", "case": {"name": "New", "summary": "What it is."}}
-        self.assertEqual(build.case_share(p), ("work/new/shots/one.jpg", ""))
-        text = build.page(SITE, "New", "What it is.", "../../", "", path="work/new/", share=build.case_share(p))
-        self.assertIn(f'<meta property="og:image" content="{BASE}work/new/shots/one.jpg">', text)
+    def test_a_page_without_a_picture_of_its_own_names_its_first_screen(self):
+        pages = project.load(ROOT / "content")
+        p = {**pages["rlx"], "id": "new", "name": "New"}
+        text = build.project_page(SITE, p, {**pages, "new": p}, None)   # and with no folder: no kind, and its line
+        self.assertIn(f'<meta property="og:image" content="{BASE}work/shots/{project.shots_of(p)[0]}.jpg">', text)
+        self.assertIn(f"<title>New · {SITE['title']}</title>", text)
+        self.assertIn(f'<meta name="description" content="{build.esc(p["line"])}">', text)
+        self.assertNotIn("genre", json.loads(LD.search(text).group(1)))
         for tag in ("og:image:width", "og:image:height", "og:image:alt", "twitter:card"):
             self.assertNotIn(tag, text)
 

@@ -1,0 +1,116 @@
+name = "rcl"
+line = "The visible side of my second brain: a globe of everything I've filed, on my phone, that I can search and ask questions."
+colours = ["#7a66c9", "#4569c6", "#c9607f"]
+ink = "light"
+big = "It holds on to all of it, so I can let go for a bit."
+next = "groovebox"
+
+[why]
+title = "Why"
+text = "rcl is my second brain's child, and its visible side. I had a page with a globe of everything I've filed, and I wanted that look and feel on my phone, only deeper. I wanted to ask it things too, and go back and forth, like a chatbot that searches all of it."
+
+[strategy]
+text = "A second brain is only useful if I can get to it. rcl is the way in that's always in my pocket."
+
+[[strategy.part]]
+glyph = "globe"
+word = "see"
+title = "Start from what I see."
+text = "The app opens on the globe, because a search box only helps when I already know what I'm looking for."
+
+[[strategy.part]]
+glyph = "search"
+word = "search"
+title = "Search with no network."
+text = "The whole index is on the phone, so finding a line never depends on a server."
+
+[[strategy.part]]
+glyph = "chat"
+word = "ask"
+title = "Ask only when it helps."
+text = "The AI is one tap away, and each answer links to the lines it came from, so I can check it."
+
+[screens]
+title = "Everything, on my phone."
+text = "I can search every note and every chat on my phone with no network. Or I ask a question, and the answer links to the lines it came from."
+
+[[screens.item]]
+shot = "rcl-map"
+says = "The globe is the app."
+
+[[screens.item]]
+shot = "rcl-ask"
+says = "I ask, it answers."
+
+[[screens.item]]
+shot = "rcl-hit"
+says = "The line, with the chat around it."
+
+[works]
+text = "The index is inside the app, so searching needs no network. Only Ask goes online."
+hot = 1
+plates = [
+  ["My second brain", "notes, chats, days"],
+  ["Index", "inside the app"],
+  ["Search", "with no network"],
+  ["Ask", "an answer with its sources"],
+]
+
+[built]
+text = "The index travels inside the app. That's the reason why searching works anywhere."
+hot = 2
+plates = [
+  ["Second brain", "notes, days, chats"],
+  ["SQLite", "a full-text index"],
+  ["WebAssembly", "runs it on the phone"],
+  ["The globe", "drawn on a canvas"],
+  ["Ask", "Claude, with four tools"],
+]
+
+[[built.detail]]
+name = "App"
+text = "A web app inside Capacitor, for Android."
+
+[[built.detail]]
+name = "Search"
+text = "SQLite with full-text search, compiled to WebAssembly. It reads questions and dates too."
+
+[[built.detail]]
+name = "Ask"
+text = "Claude calls four tools that run on the phone: search, read, day and person. It works in up to 8 steps."
+
+[[built.detail]]
+name = "Data"
+text = "The notes and the index stay on the phone. Ask sends my question and what the AI reads to answer it, and nothing else goes out."
+
+[[built.detail]]
+name = "Build"
+text = "A new index gives a new app, built by GitHub Actions in a private repo."
+
+[[built.detail]]
+name = "Pictures"
+text = "The screens on this page show invented people and chats."
+
+[[shaped]]
+title = "The globe is the app."
+text = "The first version was a search page, and it was just a search engine. I asked where the globe was, and to make that deeper for the app. So the app opens on the globe, and the search is inside it."
+shots = ["rcl-map"]
+
+[[shaped]]
+title = "Ask is a real AI."
+text = "I wanted a chatbot that searches everything as a real AI. It can search, read a note, open a day or look up a person, and it does that on the phone, in up to 8 steps. Each source opens the note or the chat line."
+shots = ["rcl-ask"]
+
+[[shaped]]
+title = "The archive is on the phone."
+text = "The index is inside the app, so searching needs no network. Only Ask goes online, to the AI, with my question and what it reads to answer it."
+shots = ["rcl-planet"]
+
+[here]
+text = [
+  "The first version was a search page, and it was just a search engine. I asked where the globe was, and to make that deeper for the app. Then one answer became a conversation, because I wanted to go back and forth.",
+  "I said what the app had to be, picked the globe, and tried it on my phone and said what was wrong with it. Claude wrote the code.",
+]
+
+[ethos]
+text = "What we're working towards is a memory that I can hold in my hand. I look around it, I search it or I ask it, and it always shows me where the answer came from."

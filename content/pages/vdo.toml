@@ -1,0 +1,142 @@
+name = "vdo"
+line = "Moving pictures made of flat shapes, light and ink, and they move to a beat."
+colours = ["#5097dc", "#f0705c", "#e9b646"]
+ink = "dark"
+go = "Open vdo"
+big = "You don't have to know about video to be able to vibe with video."
+next = "rdr"
+
+[why]
+title = "Why"
+text = "It's what I was trying to do with grv, for video. You don't have to know about music or video to be able to vibe with music or video. It's generative, so you open the page, play with the settings and vibe with it."
+
+[strategy]
+text = "My other apps make sound, letters and posters. vdo is where they meet, because a film can take all three."
+
+[[strategy.part]]
+glyph = "shapes"
+word = "alone"
+title = "It works on its own."
+text = "It has its own themes and scenes, so anyone can open it and have something moving."
+
+[[strategy.part]]
+glyph = "link"
+word = "together"
+title = "It connects the others."
+text = "A font goes into a poster, the poster becomes a film, and one of the sound apps drives it."
+
+[[strategy.part]]
+glyph = "stage"
+word = "live"
+title = "It goes on a stage."
+text = "Artists want it as live video for their performances. Play puts the scenes under your fingers and the picture on a second screen."
+
+[screens]
+title = "Flat shapes that mimic 3D."
+text = "We started with a minimalist theme, the Swiss style of polka dots and gradients. If it's a bunch of circles that are enlarging and they cover the screen in one color, they should then be able to become triangles that move or rotate, and then become other things."
+
+[[screens.item]]
+shot = "vdo-0"
+says = "Half circles."
+
+[[screens.item]]
+shot = "vdo-2"
+says = "A corridor."
+
+[[screens.item]]
+shot = "vdo-5"
+says = "Rings."
+
+[[screens.item]]
+shot = "vdo-p"
+says = "Play, with a scene on each key."
+
+[works]
+text = "A beat, a sound file or the microphone moves the picture, and it goes out as a video."
+hot = 2
+plates = [
+  ["Sound", "a beat, a file, the mic"],
+  ["Theme", "Swiss, Brutalist and more"],
+  ["Scene", "evolves into the next"],
+  ["Video", "an MP4, or full screen"],
+]
+
+[built]
+text = "Every frame is worked out from the time and the sound, so a film can be played live or exported."
+hot = 2
+plates = [
+  ["Sound", "a beat, a file, the mic"],
+  ["Engine", "a frame for each moment"],
+  ["Scenes", "59, in five themes"],
+  ["Effects", "while you hold them"],
+  ["Strip", "one slider for everything"],
+  ["Export", "an MP4 with its sound"],
+]
+
+[[built.detail]]
+name = "Language"
+text = "TypeScript with Vite and no framework."
+
+[[built.detail]]
+name = "Pictures"
+text = "Flat shapes, light and ink, all generated. There is no stock footage and no image model."
+
+[[built.detail]]
+name = "Sound"
+text = "The microphone and your files are read on the device. Nothing of it is sent."
+
+[[built.detail]]
+name = "Safety"
+text = "No large area flashes more than two times a second."
+
+[[built.detail]]
+name = "Export"
+text = "The film is encoded in the browser, as a loop that closes or as a longer film."
+
+[[built.detail]]
+name = "Android"
+text = "Capacitor puts the same files into an Android app."
+
+[two]
+name = "video"
+shots = ["vdo-0", "hkd-vdoL"]
+text = [
+  "I built vdo as a standalone app. As I was creating the idea for hikite, it made sense for it to become part of the third layer, [create](../create/). I did not want to give up on it being an app of its own, so it has two UIs.",
+  "On its own it has the strip, one huge slider under the thumb. Inside hikite it takes the look of hikite, and it's called video. It's the same app underneath, and I update it once.",
+]
+
+[[shaped]]
+title = "It never ends the same."
+text = "There are loops, but they should never be never ending. They evolve into other things within the theme, in other colors or not, and the user is able to control that."
+shots = ["vdo-3"]
+
+[[shaped]]
+title = "It plays with my other apps."
+text = "It has the option to animate the rstr output or use its own. A font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time."
+shots = ["vdo-2"]
+
+[[shaped]]
+title = "Artists asked for it on stage."
+text = "I have had requests from artists to use it on stage, as their live generative video output for performances. So the picture goes full screen or to a second display, and the pads and effects stay on the phone."
+shots = ["vdo-p"]
+
+[here]
+text = [
+  "I asked for a minimalist Swiss theme first, and then for effects like the old Windows Media Player. The flat scenes that mimic 3D were the ones that made me say keep going, so that's where it went.",
+  "I said what it should look like and how it should evolve, and looked at every scene. Agents drew the scenes and wrote the code.",
+]
+
+[ethos]
+text = "What we're working towards is video that anyone can play like an instrument. At home you vibe with it, on stage it follows the music, and it's free and runs on your own device."
+
+[[link]]
+text = "Open vdo"
+to = "https://apcanario.github.io/vdo/"
+
+[[link]]
+text = "video, in hikiteOS"
+to = "https://hikite.org/video/"
+
+[[link]]
+text = "The code"
+code = "vdo"

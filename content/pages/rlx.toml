@@ -1,0 +1,125 @@
+name = "rlx"
+line = "Small endless games for one thumb, in a summer-sunset pixel look. No scores, no settings, no sound, no way to lose."
+colours = ["#f39aa5", "#6cb4d6", "#f0b36f"]
+ink = "dark"
+go = "Open rlx"
+big = "There are no points and no lives, so there's no pressure."
+next = "hikite"
+
+[why]
+title = "Why"
+text = "My phone had nothing on it that wasn't a feed. Over 15 years of designing interfaces gave me a place to start, and the research on what helps a busy head wind down shaped the rest. Out went scores, saves and anything to chase."
+
+[strategy]
+text = "Apps are designed to keep you there. I wanted the opposite, so everything that makes people stay came out."
+
+[[strategy.part]]
+glyph = "cut"
+word = "remove"
+title = "Take out the hooks."
+text = "No scores, no saves, no levels and nothing to chase. There's no reason to stay longer than you want."
+
+[[strategy.part]]
+glyph = "thumb"
+word = "thumb"
+title = "One thumb, no words."
+text = "There's no text and no button on the screen. You already know what to do."
+
+[[strategy.part]]
+glyph = "two"
+word = "two"
+title = "Two games, not five."
+text = "Five were built. The two that stayed are the ones that I pick up."
+
+[screens]
+title = "Two minutes, drop it, move on."
+text = "I pick it up when I'm feeling overwhelmed and just want to fidget for a bit and get away from the real world. If something comes up and I lift my finger, the game pauses and I can go back to it. There are no points and no lives, so there's no pressure. Two minutes, drop it, and move on to something else."
+
+[[screens.item]]
+shot = "rlxd-1"
+says = "Pick one."
+
+[[screens.item]]
+shot = "rlxd-2"
+says = "Bricks."
+
+[[screens.item]]
+shot = "rlxd-3"
+says = "Pool."
+
+[works]
+text = "One thumb, and the game follows it. If you lift your finger, the game pauses."
+hot = 0
+plates = [
+  ["One thumb", "at the bottom of the screen"],
+  ["Hidden pace", "follows your play"],
+  ["Game", "Bricks or Pool"],
+  ["Nothing saved", "no score, no sound"],
+]
+
+[built]
+text = "It's one of the smallest things I've made. The whole arcade weighs less than a single photo."
+hot = 2
+plates = [
+  ["Canvas", "pixels, drawn live"],
+  ["Physics", "a ball, a table"],
+  ["Hidden pace", "follows your play"],
+  ["Haptics", "in place of sound"],
+  ["Service worker", "plays with no network"],
+]
+
+[[built.detail]]
+name = "Language"
+text = "Plain JavaScript modules. There is no framework, no package and no build step."
+
+[[built.detail]]
+name = "Size"
+text = "145 kB for both games, their home and everything they need offline."
+
+[[built.detail]]
+name = "Games"
+text = "The physics has no screen in it, so it is tested by itself."
+
+[[built.detail]]
+name = "Light and dark"
+text = "The sunset becomes a night with a moon when the phone does."
+
+[[built.detail]]
+name = "Privacy"
+text = "Nothing is stored and nothing is sent."
+
+[[built.detail]]
+name = "Android"
+text = "Capacitor puts the same files into an Android app."
+
+[[shaped]]
+title = "Nothing on screen but the game."
+text = "My phone had nothing on it that wasn't a feed, and I didn't want to build one more thing to chase. So there are no points, no buttons and no settings, and to go home I just use Android's back gesture."
+shots = ["rlx-bricks"]
+
+[[shaped]]
+title = "I asked what the research says."
+text = "I wanted more than a game that felt calming, so I had the rules checked against the research on winding down. A fixed ball speed went within the hour, for a hidden pace that follows my play. Studies didn't test this, so I claim nothing."
+shots = ["rlx-pool"]
+
+[[shaped]]
+title = "One value for thumb travel."
+text = "Every drag game took its sensitivity from one shared fraction of the screen width. My feel reports moved it from 50 percent to 28, one sentence and one number at a time."
+shots = ["rlx-hub"]
+
+[here]
+text = [
+  "The first build had a score, saved games and a settings switch, and all of them came out the same night. Later I said I was overthinking it, and five games became two.",
+  "I picked the look, played each version and told AI how it felt in my hand. I was also the one cutting, because most of the games it built didn't need to be there.",
+]
+
+[ethos]
+text = "What we're working towards is two minutes of quiet on a phone that's full of feeds. You pick it up, you drop it, and you move on to something else."
+
+[[link]]
+text = "Open rlx"
+to = "https://apcanario.github.io/4rk4d3/"
+
+[[link]]
+text = "The code"
+code = "4rk4d3"

@@ -1,0 +1,142 @@
+name = "create"
+line = "Six creative apps that became the third layer of hikiteOS."
+colours = ["#eeae4c", "#f0776d", "#4db4d6"]
+ink = "dark"
+go = "Open create"
+big = "Standalone apps, and a part of hikite too."
+next = "groovebox"
+
+[why]
+title = "They were here first."
+text = "I built them as standalone apps: a groovebox, a handpan, rings that play themselves, posters, fonts and video. As I was creating the idea for hikite, it made sense for them to become the third layer of it. I did not want to give up on the fact that they were standalone apps, so they are both."
+
+[strategy]
+text = "It's the reason to come back. Converters and editors exist elsewhere, but not next to a groovebox, a poster maker and a font maker."
+
+[[strategy.part]]
+glyph = "one"
+word = "apps"
+title = "Keep what works."
+text = "Six apps were already live and used. Joining them was better than building them again."
+
+[[strategy.part]]
+glyph = "swap"
+word = "two UIs"
+title = "Give them two UIs."
+text = "Alone, each one has its own character. Inside hikite, they all work and look like one system."
+
+[[strategy.part]]
+glyph = "link"
+word = "together"
+title = "Let them meet."
+text = "The idea is that a font goes into an image, the image becomes an animation, and one of the sound apps drives it."
+
+[screens]
+title = "Make something new."
+text = "People can create right there, without having to know design or video or music. Every app opens with something already on the screen, and you take it from there."
+
+[[screens.item]]
+shot = "hkd-groove"
+says = "groove, from grv."
+
+[[screens.item]]
+shot = "hkd-chords"
+says = "chords, from rdr."
+
+[[screens.item]]
+shot = "hkd-escape"
+says = "escape, from esc."
+
+[[screens.item]]
+shot = "hkd-poster"
+says = "poster, from rstr."
+
+[[screens.item]]
+shot = "hkd-fonts"
+says = "fonts, from fnt."
+
+[[screens.item]]
+shot = "hkd-video"
+says = "video, from vdo."
+
+[works]
+text = "Each app says in one file what a theme can change. On its own it wears its own look. For hikite it's built again from the same code, with the theme of hikite over it."
+hot = 0
+plates = [
+  ["The app", "in its own repo"],
+  ["Its own look", "when it stands alone"],
+  ["The hikite look", "when it is inside"],
+  ["create", "six apps, one place"],
+]
+
+[built]
+text = "Six repos, one theme and one build that puts them together."
+hot = 3
+plates = [
+  ["Six repos", "the standalone apps"],
+  ["Pinned", "each to a version"],
+  ["Look file", "what a theme can say"],
+  ["hikite theme", "one for all six"],
+  ["Build", "the same app, dressed"],
+  ["create", "one address for each"],
+]
+
+[[built.detail]]
+name = "Repos"
+text = "grv, rdr, esc, rstr, fnt and vdo stay in their own repos. hikite holds no code of them, only a theme for each."
+
+[[built.detail]]
+name = "Versions"
+text = "hikite pins each app to a commit, so an update goes in when it has been looked at."
+
+[[built.detail]]
+name = "Look file"
+text = "Every app has one file with all that a theme can say: colours, letters, places and words. Its own theme is empty."
+
+[[built.detail]]
+name = "Engines"
+text = "Shared modules for the clock, the canvas, vibration and the sound start come from the toolkit."
+
+[[built.detail]]
+name = "Controls"
+text = "They come from armory, so a slider works the same in all six."
+
+[[built.detail]]
+name = "Saved work"
+text = "The names of the stores never change, so nobody loses what they made."
+
+[[shaped]]
+title = "One app, two UIs."
+text = "esc already existed. I wanted it to stay standalone and also be a part of hikite, without it being a completely different app. So it takes the look of hikite when you use it there, and keeps its own everywhere else."
+shots = ["hk-esc", "hk-escape"]
+
+[[shaped]]
+title = "Nobody loses their work."
+text = "The standalone apps keep their names, their addresses and everything that people have saved in them."
+shots = ["rstr-swiss", "hkd-rstrL"]
+
+[[shaped]]
+title = "I update it once."
+text = "There's one app underneath. When I improve grv, groove gets it too."
+shots = ["groovebox-play", "hkd-grvL"]
+
+[here]
+text = [
+  "First the six apps were put together in one wrapper, with a mirror of each. When the idea of hikite came, that wrapper wasn't necessary anymore, so we cut it, and the apps went in as the third layer.",
+  "I designed the way that one app can live in two places, and I looked at each one in both looks. Agents did the work on the six repos.",
+]
+
+[ethos]
+text = "What we're working towards is a creative suite that anyone can use for free, without having to know design or video or music, made of apps that are still good on their own."
+
+[[link]]
+text = "Open create"
+to = "https://hikite.org/create.html"
+
+[[link]]
+text = "It is part of hikiteOS"
+to = "../hikite/"
+
+[[link]]
+text = "The code"
+code = "hikite"

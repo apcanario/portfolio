@@ -1,0 +1,137 @@
+name = "armory"
+line = "My design system, a free resource that shares how a button works and leaves the look to the app."
+colours = ["#8f7fd8", "#47a88d", "#5b82dd", "#ec7f9d"]
+ink = "dark"
+go = "Open armory"
+big = "The UX is always the same, the UI adapts."
+next = "brain"
+
+[why]
+title = "Why build my own"
+text = "I know that Carbon and Material exist. But I'm building apps with a lot of components that are non-standard, because of the challenges that I set for myself, like creating instruments. The best way to keep a sustainable development environment was to build my own system. It gives me the right infrastructure, and a lean way of building components across all of my projects."
+
+[strategy]
+text = "The more apps I build, the more it pays off. A component is made once, and every app after that starts with it already there."
+
+[[strategy.part]]
+glyph = "layers"
+word = "behaviour"
+title = "Behaviour first."
+text = "How a button works is the same everywhere: a finger, the keys, a screen reader. That part is hard to get right, so it's only done once."
+
+[[strategy.part]]
+glyph = "drop"
+word = "look"
+title = "The look stays free."
+text = "There are 15 themes, and you can make your own. I can hand the same app to different people, and each one gives it another front end."
+
+[[strategy.part]]
+glyph = "open"
+word = "public"
+title = "Public from the start."
+text = "It's free to take, so other people's creativity is welcome in it. If somebody else needs a handpan in their app, it's there."
+
+[screens]
+title = "One set of parts, lots of looks."
+text = "I can give the same app to different people and they can create their themes and off they go, with their apps all working in the same way and the front end looking completely different."
+
+[[screens.item]]
+shot = "armory-board"
+says = "The parts in the look of rstr."
+
+[[screens.item]]
+shot = "armory-tube"
+says = "The same parts, another look."
+
+[[screens.item]]
+shot = "armory-kit"
+says = "Start from a look and make it yours."
+
+[[screens.item]]
+shot = "armory-documentation"
+says = "Each part has a page, and it's live."
+
+[works]
+text = "One app needs a component. It goes into armory, and the next apps have it, each in its own look."
+hot = 1
+plates = [
+  ["One app", "needs a component"],
+  ["armory", "learns it and keeps it"],
+  ["Look", "colours, corners, depth"],
+  ["The next apps", "each in its own look"],
+]
+
+[built]
+text = "From the values of a theme to a page that uses it. A component never knows which theme it wears."
+hot = 1
+plates = [
+  ["Tokens", "the values of a theme"],
+  ["Behaviour", "plain JavaScript, no look"],
+  ["Contract", "what a theme must answer"],
+  ["Themes", "15, in light and dark"],
+  ["Your page", "a copy, with a lock"],
+]
+
+[[built.detail]]
+name = "Code"
+text = "Plain JavaScript and CSS. There is no package to install, no build step and no request to a server."
+
+[[built.detail]]
+name = "Taking it"
+text = "A small Python script copies the components and a theme into your project, with a lock file that knows the version of each file."
+
+[[built.detail]]
+name = "Uncommon parts"
+text = "30 components that few kits have, like a handpan, a step grid and a sphere of linked things."
+
+[[built.detail]]
+name = "Contract"
+text = "Each component says in one file what it does, what a theme has to answer and when to use something else."
+
+[[built.detail]]
+name = "Repos"
+text = "It is made in the toolkit, the shared repo of all of my projects, and released into a repo of its own."
+
+[[built.detail]]
+name = "For AI"
+text = "The documentation has a version in plain text, so an AI can read it and build with it."
+
+[[built.detail]]
+name = "Licence"
+text = "MIT."
+
+[[shaped]]
+title = "The UX is always the same, the UI adapts."
+text = "The first handpans had a different layout in each look. I played four of them and decided that the UX has to be the same always, while the UI adapts. So now there's one layout, and each look decides the material, the light and how a hit shows."
+shots = ["armory-handpan"]
+
+[[shaped]]
+title = "Every app themes it."
+text = "I first decided on a shared kit of components, and dropped it because each app has its own look. armory shares how a button works and leaves the look to the app. It's one visual system, with every app theming it."
+shots = ["armory-slider"]
+
+[[shaped]]
+title = "Public and free."
+text = "For a moment it was going to be just a showcase, with open source access coming soon. Then I said to make it public, accessible and free, and to start offering it. It's versioned, and the changelog and the backlog are public."
+shots = ["armory-kit"]
+
+[here]
+text = [
+  "I first decided on a shared kit of components, and dropped it because each app has its own look. Then I split the two: what a component does is shared, and how it looks belongs to the app.",
+  "I decided how it should work, with the same behaviour everywhere and a look for each app. I played the first handpans, picked between directions for the looks and said when they were too wild. Agents built the parts and drew the looks.",
+]
+
+[ethos]
+text = "What we're working towards is a design system that's at least on par with the standards of the market, and free. Anyone can take the building blocks and make something that looks like their own."
+
+[[link]]
+text = "Open armory"
+to = "https://armory-kit.com/"
+
+[[link]]
+text = "Make your kit"
+to = "https://armory-kit.com/make-your-kit.html"
+
+[[link]]
+text = "The code"
+code = "armory"

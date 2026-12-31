@@ -1,0 +1,145 @@
+name = "esc"
+line = "A handpan that plays itself over rain, birds and waves, with a pad to play, guided breathing and scenes to watch."
+colours = ["#157f8c", "#2f86b8", "#2f9c86"]
+ground = "picture"
+ink = "light"
+go = "Open esc"
+big = "Apps like these are usually expensive, and they shouldn't be."
+next = "vdo"
+
+[why]
+title = "Why"
+text = "I listen to a lot of handpan music when I'm having anxiety or panic attacks. I wanted something free and always available that I could use for those moments. Apps like these are usually expensive, and they shouldn't be."
+
+[strategy]
+text = "In a panic nobody reads instructions. So every choice in it had to pass one question: does this help in that moment?"
+
+[[strategy.part]]
+glyph = "check"
+word = "proof"
+title = "Research first."
+text = "I only wanted what's proven. Slow breathing went in, and the frequency claims stayed out."
+
+[[strategy.part]]
+glyph = "one"
+word = "one tap"
+title = "One question, one tap."
+text = "Breathe asks what you need and shows four cards. A simple fix, not a circuit board."
+
+[[strategy.part]]
+glyph = "eye"
+word = "senses"
+title = "Meet people where they are."
+text = "Some people listen, some fidget, some breathe and some watch. It's the same app for all of them."
+
+[screens]
+title = "For the ears, the hands and the eyes."
+text = "I do a lot of breath work, and I also try to use visualization techniques. If I have a screen on me, I look at abstract moving pictures so that I can refocus myself, or if I have something in my hands that I can fidget with, I use that."
+
+[[screens.item]]
+shot = "esc-listen"
+says = "Listen."
+
+[[screens.item]]
+shot = "esc-play"
+says = "Play."
+
+[[screens.item]]
+shot = "esc-breathe"
+says = "Breathe."
+
+[[screens.item]]
+shot = "esc-see"
+says = "See."
+
+[works]
+text = "One clock drives the melody, the scenes and the breathing guide."
+hot = 0
+plates = [
+  ["One breath clock", "drives everything"],
+  ["Handpan", "plays itself, or you play"],
+  ["Nature", "rain, birds, river, waves"],
+  ["Breathe", "four guided cards"],
+  ["See", "six scenes"],
+]
+
+[built]
+text = "One clock drives the sound, the breathing and the pictures, so everything moves together."
+hot = 1
+plates = [
+  ["Web Audio", "plays on the phone"],
+  ["Breath clock", "six breaths a minute"],
+  ["Handpan", "modelled on a real note"],
+  ["Scenes", "drawn on a canvas"],
+  ["armory", "the controls"],
+  ["Theme", "lagoon glass, or hikite"],
+]
+
+[[built.detail]]
+name = "Language"
+text = "Plain JavaScript modules. There is no framework, no package and no build step."
+
+[[built.detail]]
+name = "Sound"
+text = "The handpan is synthesized and tuned to a measured real note. Rain, birds and river are public domain recordings."
+
+[[built.detail]]
+name = "Melody"
+text = "Each mood has its own scale and formula, and it is written as you listen."
+
+[[built.detail]]
+name = "Privacy"
+text = "No account, no ads and no request to anyone. Settings stay on the device."
+
+[[built.detail]]
+name = "Themes"
+text = "hikiteOS builds the same app with another theme over it."
+
+[[built.detail]]
+name = "Android"
+text = "Capacitor puts the same files into an Android app."
+
+[two]
+name = "escape"
+shots = ["hk-esc", "hk-escape"]
+text = [
+  "I built esc as a standalone app. As I was creating the idea for hikite, it made sense for it to become part of the third layer, [create](../create/). I did not want to give up on it being an app of its own, so it has two UIs.",
+  "On its own it's glass and water. Inside hikite it takes the look of hikite, and it's called escape. It's the same app underneath, and I update it once.",
+]
+
+[[shaped]]
+title = "Research first, and it cut features."
+text = "I asked for frequency therapy if it was proven. The research found mixed studies for binaural beats, small pilot trials for 432 Hz and no trial for 1111 Hz. Only slow-breath pacing went in."
+shots = ["esc-settings"]
+colour = "#2f86b8"
+
+[[shaped]]
+title = "One breath clock."
+text = "One clock drives the melody, the scenes and the breathing guide. The nature recordings don't follow it. Only the synthesised waves do. So breath work is the same engine with the guide on, not a second app inside the app."
+shots = ["esc-see"]
+
+[[shaped]]
+title = "No deep breath for panic."
+text = "The usual advice is a deep breath. The research said that can make panic worse. So the Panic card is small, slow breaths through the nose, with no holds."
+shots = ["esc-unwind"]
+
+[here]
+text = [
+  "It started as a handpan that plays itself. Then I asked for breathing exercises and a view where the controls disappear, and we cut the patterns, the lengths and the switches until one tap was enough.",
+  "I decided what it's for and what to leave out of it, and AI wrote the code. AI can't hear, though, so testing the sound was always going to be up to me and my phone.",
+]
+
+[ethos]
+text = "What we're working towards is something free and always available for the moments when you need it. Help with anxiety should be there for everyone, with no price, no ads and nothing leaving the phone."
+
+[[link]]
+text = "Open esc"
+to = "https://apcanario.github.io/esc/"
+
+[[link]]
+text = "escape, in hikiteOS"
+to = "https://hikite.org/escape/"
+
+[[link]]
+text = "The code"
+code = "esc"

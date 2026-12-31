@@ -1,0 +1,121 @@
+name = "second brain"
+line = "One second brain that coordinates my memory and all of my projects and processes. It's all plain text, so I can plug any AI into it."
+colours = ["#4569c6", "#7a66c9", "#3c9f85"]
+ink = "light"
+big = "I could hand the remembering to it, so my head is free for what I really want."
+next = "pipeline"
+
+[why]
+title = "Why"
+text = "For a while now I've been gathering this database of myself, on purpose: a second brain I could hand the remembering to, so my head is free for what I really want. Plug it into any AI and it knows me exactly as I am. AI built it and I fed it the answers."
+
+[strategy]
+text = "AI tools change every few months, and my memory shouldn't depend on one of them. So I designed the system around the text, and the AI is the part that can be swapped."
+
+[[strategy.part]]
+glyph = "page"
+word = "text"
+title = "Own the memory."
+text = "Everything is plain text in one place that's mine. No product holds it, and no product can take it away."
+
+[[strategy.part]]
+glyph = "swap"
+word = "any AI"
+title = "Rent the brain."
+text = "Any AI of any maker reads the start page and gets to work. When a better one comes along, I change it and lose nothing."
+
+[[strategy.part]]
+glyph = "link"
+word = "router"
+title = "Let it lead the work."
+text = "Every project follows the same rules and leaves its notes here. That's how one person can run all of them."
+
+[screens]
+title = "I say what I need."
+text = "Mostly from my phone. I say what I need, a journal entry, an update to one of the apps, a post for my brand, and it knows which repo to open and where I left off. When someone asks where I was, or what I know about a project, and I don't remember, I ask it."
+
+[[screens.item]]
+shot = "brain-map"
+says = "Everything I've filed."
+
+[[screens.item]]
+shot = "brain-ask"
+says = "I ask, and it finds the lines."
+
+[[screens.item]]
+shot = "brain-start"
+says = "What any AI reads first."
+
+[[screens.item]]
+shot = "brain-router"
+says = "I say the task, it finds the place."
+
+[works]
+text = "An AI of any maker starts at one page and goes on only where an index or the router sends it."
+hot = 4
+plates = [
+  ["Projects", "each in its own repo"],
+  ["Archive", "every chat, when needed"],
+  ["Notes, log", "what happened, by day"],
+  ["Router", "I say the task"],
+  ["Start page", "any AI, any model"],
+]
+
+[built]
+text = "It's a repo and not an app. What makes it work is the order in which things are read."
+hot = 3
+plates = [
+  ["Git", "every change has a date"],
+  ["Markdown and CSV", "plain text, no database"],
+  ["Indexes", "made by Python scripts"],
+  ["Router", "where each task goes"],
+  ["Any AI", "reads the start page"],
+]
+
+[[built.detail]]
+name = "Storage"
+text = "A private Git repo of Markdown and CSV files."
+
+[[built.detail]]
+name = "Indexes"
+text = "Python scripts, with its standard library alone, write the indexes and a page for each day."
+
+[[built.detail]]
+name = "Search"
+text = "SQLite full-text search over the notes and the chats, in a second repo that is only opened when it is needed."
+
+[[built.detail]]
+name = "Rules"
+text = "One start page, one router and one file of rules. They are written for any agent, not for one product."
+
+[[built.detail]]
+name = "Upkeep"
+text = "A weekly task pulls in the new week. The agent that makes a change also updates every file that names it."
+
+[[built.detail]]
+name = "Checks"
+text = "15 questions about my own life, with known answers, test it after each step."
+
+[[shaped]]
+title = "A hub that's cheap to read."
+text = "An agent reads one start page, then an index, then one file. The 622,535 chat messages sit in a second repo, cloned only when a question needs them."
+shots = ["brain-start"]
+
+[[shaped]]
+title = "Every project in its own repo, under the same rules."
+text = "Code stays in its repo; the hub holds notes, state and decisions. Each repo keeps a changelog and a backlog, so an agent picks a project up from its last entry. A router sends it there."
+shots = ["brain-planet"]
+
+[[shaped]]
+title = "Any AI, any model."
+text = "The rules live in the repo, and an assistant's own memory is only a copy. One line starts a new agent: read the start page and obey it. I can change tools without losing the thread."
+shots = ["brain-router"]
+
+[here]
+text = [
+  "My first try was an API on a home server with a chat bot in front of it. I discontinued it. What replaced it is a folder of text that an agent reads from a single start page.",
+  "I designed how it all fits together, so that any AI knows where things live and what to read first, and every project follows the same rules.",
+]
+
+[ethos]
+text = "What we're working towards is a memory that I own and that any AI can use. I say what I need, and it knows where things are and where I left off."

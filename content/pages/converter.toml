@@ -1,0 +1,139 @@
+name = "converter"
+line = "A file format converter that's free, simple and local."
+colours = ["#f0776d", "#4db4d6", "#eeae4c"]
+ink = "dark"
+go = "Open the converter"
+big = "Free, simple and local. That's the whole idea."
+next = "editor"
+
+[why]
+title = "No paywall."
+text = "There are lots of file converters out there, but the simple ones are usually behind a paywall or an account. This one is free. You open the page, convert your file and save it, and the file never leaves your device."
+
+[strategy]
+text = "It's the door to hikiteOS. People come with one quick job, so it has to be done in a few taps and ask for nothing back."
+
+[[strategy.part]]
+glyph = "open"
+word = "free"
+title = "Free, for real."
+text = "There's no paywall, no account and no limit that makes you pay on the third file."
+
+[[strategy.part]]
+glyph = "one"
+word = "simple"
+title = "Simple."
+text = "One screen says what goes in and what can come out. One button does the work."
+
+[[strategy.part]]
+glyph = "phone"
+word = "local"
+title = "Local."
+text = "The work is done on your device, so your file is never on somebody else's server."
+
+[screens]
+title = "Pick, convert, save."
+text = "You pick the format that you have, and it shows what it can become. It takes pictures, documents, e-books, tables and archives."
+
+[[screens.item]]
+shot = "hkd-conv"
+says = "Pick what you have."
+
+[[screens.item]]
+shot = "hkd-docs"
+says = "Documents too."
+
+[[screens.item]]
+shot = "hkd-pick"
+says = "See what it becomes."
+
+[[screens.item]]
+shot = "hkd-result"
+says = "Slide to compare it."
+
+[[screens.item]]
+shot = "hkd-next"
+says = "Save it, or go on."
+
+[works]
+text = "Your file stays where it is, and the converter comes to it. The page downloads the tool, the tool does the work on your device, and you save the new file."
+hot = 2
+plates = [
+  ["Your file", "stays on your device"],
+  ["Format", "what it can become"],
+  ["Convert", "in your browser"],
+  ["Check", "opens the new file again"],
+  ["Save", "or go on with it"],
+]
+
+[built]
+text = "Every format has an engine that knows it well. The page brings the right one and stays out of the way."
+hot = 1
+plates = [
+  ["GitHub Pages", "static files, no server"],
+  ["Engines", "one for each format"],
+  ["Web Worker", "works in the background"],
+  ["Check", "opens the result again"],
+  ["armory", "the controls"],
+  ["UI kit", "the hikite theme"],
+]
+
+[[built.detail]]
+name = "Formats"
+text = "HEIC, JPEG, PNG, WebP, TIFF, BMP, PSD, SVG, PDF, Word, PowerPoint, EPUB, MOBI, HTML, Markdown, Excel, CSV, ZIP and 7Z. EPS, Illustrator and RAR come later."
+
+[[built.detail]]
+name = "Engines"
+text = "libheif and libwebp for pictures, pdf.js and pdf-lib for PDF, mammoth and pdfmake for Word, and LZMA in Rust for 7Z."
+
+[[built.detail]]
+name = "Tools"
+text = "13 tools, each in its own folder and built by itself. An engine loads the first time you need it."
+
+[[built.detail]]
+name = "Search"
+text = "Each pair of formats has a page of its own, because people search for HEIC to JPG."
+
+[[built.detail]]
+name = "Offline"
+text = "A service worker keeps each tool that you used."
+
+[[built.detail]]
+name = "Checks"
+text = "Each pair is tested with sample files, in a real browser."
+
+[[shaped]]
+title = "What it can convert comes first."
+text = "It was going to start with a place to drop any file. People need to know what they can or can't convert before they get an error, so now it opens on the formats, and then you pick the file."
+shots = ["hk-formats"]
+
+[[shaped]]
+title = "It says what gets lost."
+text = "Every format keeps some things and drops others. Each tool says so before the work starts, leaves your original as it was, and opens the new file again to check it before it says it's done."
+shots = ["hkd-pick"]
+
+[[shaped]]
+title = "No server, so no paywall."
+text = "There's no server doing the work, so there's nothing to charge for. The converter runs in your browser, and once you've used it, it works without a network."
+shots = ["hkd-result"]
+
+[here]
+text = [
+  "I started from the list of what people convert the most, and cut what could only be done badly. PDF to Excel stayed out, because the result was poor.",
+  "I said what it should convert, what comes first and what it has to tell people. Agents wrote the tools and tested them with real files.",
+]
+
+[ethos]
+text = "What we're working towards is a converter that does a simple thing well and asks for nothing back: no paywall, no account and no upload."
+
+[[link]]
+text = "Open the converter"
+to = "https://hikite.org/converter.html"
+
+[[link]]
+text = "It is part of hikiteOS"
+to = "../hikite/"
+
+[[link]]
+text = "The code"
+code = "hikite"

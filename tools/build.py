@@ -436,8 +436,8 @@ def load_toml(path):
 def load_projects(content, site):
     """Every content/<id>/ with a case.toml or a facts.json, in site order: `order` first, then the rest by id.
 
-    A project with a case.toml has a page (`page` True). One with only facts.json (fetched from git, no case study
-    yet) has no page: the home lists it from facts.json and site.toml only, and its peak links nowhere."""
+    A project has a page (`page` True) when content/pages/ has its file (tools/project.py), whatever its own folder holds. One without
+    has none: the home lists it from facts.json and site.toml only, and its peak links nowhere."""
     projects = []
     for d in sorted(p for p in content.iterdir() if p.is_dir()):
         has_case = (d / "case.toml").exists()
@@ -456,10 +456,12 @@ def load_projects(content, site):
         projects.append({"id": d.name, "dir": d, "case": case, "facts": facts, "page": has_case,
                          "md": clean(md_file.read_text(encoding="utf-8")) if md_file.exists() else ""})
     projects = display_order(projects, site)
+    pages, moved = hook("project").load(content), moved_projects(site)
     for n, p in enumerate(projects, 1):
         p["number"] = n
-        # row 113: the case of site.toml [method] has no page of its own; every way to it leads to /method/
-        p["href"] = "method/" if p["page"] and p["id"] == method_id(site) else f"work/{p['id']}/"
+        # row PF-37: the page is content/pages/<id>.toml's; a project whose page went into another leads there
+        p["page"] = p["id"] in pages or moved.get(p["id"]) in pages
+        p["href"] = f"work/{moved.get(p['id'], p['id'])}/"
         p["total"] = len(projects) if site.get("counts", True) else 0
     return projects
 
@@ -1099,23 +1101,22 @@ def old_anchors(ids):
     return "".join(f'<span class="old" id="{esc(i)}"></span>' for i in ids)
 
 
-def large_projects(site, projects, root, level):
+def large_projects(site, pages, root, level):
     """The large projects (site.toml [[work.large]]: `id` and `line`), on the home and on /work/: a picture, the name and the line."""
-    by_id, out = {p["id"]: p for p in projects}, ""
+    out = ""
     for n, x in enumerate(site["work"].get("large", [])):
         where = f"site.toml [[work.large]] {n + 1}"
         if set(x) != {"id", "line"}:
             raise SystemExit(f"{where}: its keys are id and line")
-        p = by_id.get(x["id"])
-        if not p or not p["page"]:   # tools/gate.py left its folder out: the others still publish
-            warn(f"{where}: {x['id']} is not on the site; left out")
-            continue
-        out += (f'<article id="p-{esc(p["id"])}"><a href="{root}{esc(p["href"])}">{hook("pictures").large(p["id"], name_of(p))}'
-                f'<h{level}><span>{esc(name_of(p))}</span> {ARROW}</h{level}></a><p>{inline(x["line"])}</p></article>')
+        p = pages.get(x["id"])
+        if not p:
+            raise SystemExit(f"{where}: {x['id']} has no page in content/pages/")
+        out += (f'<article id="p-{esc(p["id"])}"><a href="{root}work/{esc(p["id"])}/">{hook("pictures").large(p["id"], p["name"])}'
+                f'<h{level}><span>{esc(p["name"])}</span> {ARROW}</h{level}></a><p>{inline(x["line"])}</p></article>')
     return f'<div class="duo">{out}</div>' if out else ""
 
 
-def story_home(site, projects, conf):
+def story_home(site, projects, conf, pages):
     """The home that tells one story (row PF-36): his title over the main line, the opening, how he works (the three squares and
     the way to the second brain), why he builds, the large projects and the way to all of them. Each text is site.toml's."""
     missing = [k for k in ("small", "main", "opening", *STORY) if not conf[k].strip()]
@@ -1133,48 +1134,58 @@ def story_home(site, projects, conf):
             f'<h1 class="display {fit_class(conf["main"])}">{thesis_html(conf["main"])}</h1>\n</section>\n'
             f'<section class="band opening" id="opening"><p class="opening-text">{inline(conf["opening"].strip())}</p></section>\n'
             f'{process}<section class="band sec split join" id="why"><h2 class="hd">{esc(site["thesis"])}</h2><p class="lede">{inline(conf["why_text"])}</p></section>\n'
-            f'<section class="band sec" id="projects">{old_anchors(before)}{large_projects(site, projects, "", 3)}'
+            f'<section class="band sec" id="projects">{old_anchors(before)}{large_projects(site, pages, "", 3)}'
             f'<a class="onto" href="work/"><span>{inline(conf["all_text"])}</span>{ARROW}</a></section>')
 
 
-def work_page(site, projects):
-    """/work/ (row PF-36): the large projects, then a square for each other one, in the order of site.toml [[work.tile]]. A tile is a
-    project, with its `id`, or a thing that is live and has no case, with its `name` and its address `live`; each has a `colour` and
-    a `line`. A project that no table names comes last, with the first sentence of its case, so a new one is never lost."""
-    conf, by_id = site["work"], {p["id"]: p for p in projects}
-    if set(conf) - {"lede", "large", "tile"} or not conf.get("lede") or not conf.get("tile"):
-        raise SystemExit("site.toml [work]: lede, [[work.large]] and [[work.tile]]")
-    out, named = "", {x.get("id") for x in conf.get("large", [])}
-
-    def tile(anchor, pid, name, colour, line, href):
-        return (f'<article id="{esc(anchor)}"><a href="{esc(href)}">{hook("pictures").square(pid, name, colour)}<h2 class="sr">{esc(name)}</h2>'
-                f'<span class="ln"><span>{inline(line)}</span>{ARROW}</span></a></article>')
+def work_page(site, projects, pages):
+    """/work/ (rows PF-36 and PF-37): the large projects, then the picture of each other one, in the order of site.toml [[work.tile]]: `id` and
+    `line`. A page that no table names comes last, with its own line, so a new one is never lost."""
+    conf, pictures = site["work"], hook("pictures")
+    if set(conf) - {"lede", "large", "tile", "moved", "code"} or not conf.get("lede") or not conf.get("tile"):
+        raise SystemExit("site.toml [work]: lede, code, [[work.large]], [[work.tile]] and [work.moved]")
+    tiles, named = [], {x.get("id") for x in conf.get("large", [])}
     for n, x in enumerate(conf["tile"]):
-        where, own = f"site.toml [[work.tile]] {n + 1}", "id" in x
-        if set(x) != ({"id", "colour", "line"} if own else {"name", "colour", "line", "live"}) or not all(isinstance(v, str) and v.strip() for v in x.values()):
-            raise SystemExit(f"{where}: id, colour and line; without a case: name, colour, line and live")
-        if not re.fullmatch(r"#[0-9a-f]{6}", x["colour"]):
-            raise SystemExit(f"{where}: {x['colour']!r} is no colour (#rrggbb)")
-        if not own:
-            if not x["live"].startswith("https://"):
-                raise SystemExit(f"{where}: {x['live']!r} is not https")
-            out += tile(f'live-{slug(x["name"])}', slug(x["name"]), x["name"], x["colour"], x["line"], x["live"])
-            continue
+        where = f"site.toml [[work.tile]] {n + 1}"
+        if set(x) != {"id", "line"} or not all(isinstance(v, str) and v.strip() for v in x.values()):
+            raise SystemExit(f"{where}: id and line")
         if x["id"] in named:
             raise SystemExit(f"{where}: {x['id']} stands there twice")
+        if x["id"] not in pages:
+            raise SystemExit(f"{where}: {x['id']} has no page in content/pages/")
         named.add(x["id"])
-        p = by_id.get(x["id"])
-        if not p or not p["page"]:
-            warn(f"{where}: {x['id']} is not on the site; left out")
-            continue
-        out += tile(f'p-{x["id"]}', x["id"], name_of(p), x["colour"], x["line"], f'../{p["href"]}')
-    new = [p for p in projects if p["id"] not in named and p["page"]]
-    for n, p in enumerate(new):
-        line = p["case"].get("line", "")
-        out += tile(f'p-{p["id"]}', p["id"], name_of(p), conf["tile"][n % len(conf["tile"])]["colour"], (sentences(line) or [line])[0], f'../{p["href"]}')
-    body = (f'<section class="band sec work-head">{old_anchors(WORK_BEFORE)}<h1 class="hd">Work</h1><p class="lede">{inline(conf["lede"])}</p></section>\n'
-            f'<section class="band sec">{large_projects(site, projects, "../", 2)}<div class="squares">{out}</div></section>')
-    return page(site, f'Work · {site.get("title", "")}', conf["lede"], "../", body, path="work/", share=site_share(site, projects))
+        tiles.append((pages[x["id"]], x["line"]))
+    tiles += [(p, p["line"]) for i, p in pages.items() if i not in named]
+    out = "".join(f'<article id="p-{esc(p["id"])}"><a href="{esc(p["id"])}/">{pictures.brand(p["id"], p["name"], p["colours"][0], "w")}<h2 class="sr">{esc(p["name"])}</h2>'
+                  f'<span class="ln"><span>{inline(line)}</span>{ARROW}</span></a></article>' for p, line in tiles)
+    gone = [f"p-{i}" for i in moved_projects(site)] + [f"live-{i}" for i in ("vdo", "fnt")]   # the anchors of tiles until row PF-37
+    body = (f'<section class="band sec work-head">{old_anchors([*WORK_BEFORE, *gone])}<h1 class="hd">Work</h1><p class="lede">{inline(conf["lede"])}</p></section>\n'
+            f'<section class="band sec">{large_projects(site, pages, "../", 2)}<div class="squares">{out}</div></section>')
+    return page(site, f'Work · {site.get("title", "")}', conf["lede"], "../", pictures.shared(body), path="work/", share=site_share(site, projects))
+
+
+def moved_projects(site):
+    """site.toml [work.moved]: {a project that has no page of its own any more: the one whose page took it in} (row PF-37)."""
+    moved = site.get("work", {}).get("moved", {})
+    if not isinstance(moved, dict) or not all(isinstance(v, str) for v in moved.values()):
+        raise SystemExit('site.toml [work.moved]: <id> = "<id>"')
+    return moved
+
+
+def project_page(site, p, pages, project):
+    """/work/<id>/ (row PF-37): tools/project.py makes its body. The head keeps the kind and the summary of the project's case, which Pedro
+    approved for it (row WP-2); a page with no case says its line."""
+    c, base = project["case"] if project else {}, base_of(site)
+    says = plain(c.get("summary") or p["line"])
+    picture = link_picture(f"link-{p['id']}.jpg", f"{p['name']}: {says}") or (f"work/shots/{(hook('project').shots_of(p) or [''])[0]}.jpg", "")
+    data = {"@context": "https://schema.org", "@type": "CreativeWork", "url": f"{base}work/{p['id']}/", "name": p["name"], "genre": c.get("kind", ""),
+            "description": says, "image": base + picture[0], "creator": person(site)}
+    if not data["genre"]:
+        del data["genre"]
+    signs = {w["id"]: w["labels"] for w in site.get("process", {}).get("way", [])}
+    body = hook("project").body(p, pages, ROOT / "content" / "pages" / "shots", inline, site["work"].get("code", True), signs)
+    title = " · ".join(x for x in (p["name"], c.get("kind", ""), site.get("title", "")) if x)
+    return page(site, title, says, "../../", body, path=f"work/{p['id']}/", share=picture, data=data)
 
 
 WORK_BEFORE = ("hikiteos", "suite", "system", "more-work")   # the groups of /work/ until row PF-36
@@ -1201,7 +1212,7 @@ def home(site, projects, topo, entries=()):
     conf = home_conf(site)
     if conf["layout"] == "story":
         return page(site, site.get("title", ""), conf["main"].replace("*", "") or site.get("thesis", ""), "./",
-                    story_home(site, projects, conf), path="", share=site_share(site, projects), data=json.loads(template("home.ld.json")))
+                    story_home(site, projects, conf, hook("project").load(ROOT / "content")), path="", share=site_share(site, projects), data=json.loads(template("home.ld.json")))
     if conf["layout"] == "lead":
         return page(site, site.get("title", ""), conf["main"].replace("*", "") or site.get("thesis", ""), "./",
                     lead_home(site, projects, topo, conf, entries), path="", share=site_share(site, projects), data=json.loads(template("home.ld.json")))
@@ -1880,24 +1891,28 @@ def method_case(site, projects):
     return p
 
 
-def moved_addresses(site, projects):
-    """The addresses of before that lead to /method/: the two pages of its case, and [method] `moved`."""
-    p = method_case(site, projects)
-    if not p:
-        return []
-    more = site["method"].get("moved", [])
+def moved_addresses(site, projects, pages):
+    """[(an address of before, the words of the page it leads to, that page's address)]: [method] `moved` leads to /method/; the deep page of each
+    project to its one page; the two pages of a project of [work.moved] to the page that took it in (row PF-37)."""
+    more = site["method"].get("moved", []) if method_case(site, projects) else []
     if not isinstance(more, list) or not all(isinstance(x, str) and re.fullmatch(r"(?:[\w-]+/)+", x) for x in more):
         raise SystemExit('site.toml [method] moved: a list of addresses, each as "beliefs/"')
-    return [f"work/{p['id']}/", f"work/{p['id']}/deep/", *more]
+    out = [(x, "Method", "method/") for x in more]
+    out += [(f"work/{i}/deep/", p["name"], f"work/{i}/") for i, p in pages.items()]
+    for old, new in moved_projects(site).items():
+        if old in pages or new not in pages:
+            raise SystemExit(f"site.toml [work.moved]: {old} has no page in content/pages/ and {new} has one")
+        out += [(f"work/{old}/{x}", pages[new]["name"], f"work/{new}/") for x in ("", "deep/")]
+    return out
 
 
-def moved_page(site, path):
-    """The page at an address of before: it sends the browser on to /method/ at once, and shows the link for a
+def moved_page(site, path, word, to):
+    """The page at an address of before: it sends the browser on to `to` at once, and shows the link for a
     reader whose browser does not."""
     root = "../" * path.count("/")
     base = base_of(site)
-    return leading_page(site, path, "Method", f"{root}method/", f'<meta http-equiv="refresh" content="0; url={root}method/">\n<meta name="robots" content="noindex">'
-                        + (f'\n<link rel="canonical" href="{esc(base)}method/">' if base else ""))
+    return leading_page(site, path, word, root + to, f'<meta http-equiv="refresh" content="0; url={root}{to}">\n<meta name="robots" content="noindex">'
+                        + (f'\n<link rel="canonical" href="{esc(base + to)}">' if base else ""))
 
 
 def leading_page(site, path, word, to, head, foot=None, about=""):
@@ -2412,25 +2427,22 @@ def build(root=ROOT, out=None):
 
         written = [out / "index.html"]
         (out / "index.html").write_text(home(site, projects, topo, entries), encoding="utf-8")
-        pages = [p for p in projects if p["page"]]   # previous and next run over the projects with a page
-        method = method_case(site, projects)
-        for n, p in enumerate(pages):
-            prev = pages[n - 1] if n > 0 else None
-            nxt = pages[n + 1] if n + 1 < len(pages) else None
-            d = out / "work" / p["id"]
-            d.mkdir(parents=True)
-            if p is method:   # row 113: its two old addresses lead to /method/ (written below, with the other moved ones)
-                continue
+        pages, method = hook("project").load(root / "content"), method_case(site, projects)
+        for p in projects:   # the pictures of each folder: the board of /systems/ and the other homes show them, and a link to one of before still gives it
             if (p["dir"] / "shots").is_dir():
-                shutil.copytree(p["dir"] / "shots", d / "shots")
-            brief, deep = case_pages(p, prev, nxt, topo, viz, site)
-            (d / "index.html").write_text(brief, encoding="utf-8")
-            (d / "deep").mkdir()
-            (d / "deep" / "index.html").write_text(deep, encoding="utf-8")
-            written += [d / "index.html", d / "deep" / "index.html"]
-        if site.get("work"):   # row HOME-HUB; its folder is there: each project's page is in it
+                shutil.copytree(p["dir"] / "shots", out / "work" / p["id"] / "shots")
+        by_id = {p["id"]: p for p in projects}
+        for i, p in pages.items():   # row PF-37
+            (out / "work" / i).mkdir(parents=True, exist_ok=True)
+            written.append(out / "work" / i / "index.html")
+            written[-1].write_text(project_page(site, p, pages, by_id.get(i)), encoding="utf-8")
+        for name in dict.fromkeys(s for p in pages.values() for s in hook("project").shots_of(p)):
+            for at in ("", "small/"):
+                (out / "work" / "shots" / at).mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(root / "content" / "pages" / "shots" / at / f"{name}.jpg", out / "work" / "shots" / at / f"{name}.jpg")
+        if site.get("work"):   # row HOME-HUB
             (out / "work").mkdir(exist_ok=True)
-            (out / "work" / "index.html").write_text(work_page(site, projects), encoding="utf-8")
+            (out / "work" / "index.html").write_text(work_page(site, projects, pages), encoding="utf-8")
             written.append(out / "work" / "index.html")
         cv = load_toml(root / "cv.toml") if (root / "cv.toml").exists() else {}
         for slug_, html_ in (*((("process", process_page(site, projects)),) if PROCESS else ()),
@@ -2447,9 +2459,9 @@ def build(root=ROOT, out=None):
             written.append(out / "privacy.html")
         if blog:
             written += write_blog(out, site, projects, blog)
-        for path in moved_addresses(site, projects):   # row 113: no address of before gives a dead page
+        for path, word, to in moved_addresses(site, projects, pages):   # row 113: no address of before gives a dead page
             (out / path).mkdir(parents=True, exist_ok=True)
-            (out / path / "index.html").write_text(moved_page(site, path), encoding="utf-8")
+            (out / path / "index.html").write_text(moved_page(site, path, word, to), encoding="utf-8")
             written.append(out / path / "index.html")
         with (out / "theme.css").open("a", encoding="utf-8", newline="") as css:
             css.write(strip_css(w.read_text(encoding="utf-8") for w in written))

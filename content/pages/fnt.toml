@@ -1,0 +1,141 @@
+name = "fnt"
+line = "A full Latin typeface, everything as sliders, no predefined choices."
+colours = ["#f2c14e", "#e58a5a", "#7fb0a0"]
+ink = "dark"
+go = "Open fnt"
+big = "A font that you make here is yours."
+next = "academy"
+
+[why]
+title = "Why"
+text = "With rstr, having images with distinctive looks depended entirely on having access to many fonts. I have extensive knowledge and experience in typeface design, so I built an app from the ground up, with the baseline of the major font styles. People can customize them to be more or less creative, outlandish or simple, and use them on a poster right away."
+
+[strategy]
+text = "A poster needs its own voice, and a font gives it one. So instead of looking for more fonts, people make the one that they need."
+
+[[strategy.part]]
+glyph = "slider"
+word = "sliders"
+title = "Turn decisions into sliders."
+text = "Weight, width, contrast, serifs. You think about the character of the font, not about each point."
+
+[[strategy.part]]
+glyph = "fence"
+word = "limits"
+title = "Build the judgement in."
+text = "Each slider has a limit, and it stops there and says why. The letters hold together."
+
+[[strategy.part]]
+glyph = "out"
+word = "use"
+title = "Make a font you can use."
+text = "You save it, add it to rstr and it's on a poster. It installs on a computer too."
+
+[screens]
+title = "One slider, the whole font."
+text = "Everything should be sliders to set values within constraints. Long serif or no serif is 0 and 100, geometric or circular the same."
+
+[[screens.item]]
+shot = "fntd-1"
+says = "Start here."
+
+[[screens.item]]
+shot = "fntd-2"
+says = "Rounder."
+
+[[screens.item]]
+shot = "fntd-4"
+says = "Tighter."
+
+[[screens.item]]
+shot = "fntd-6"
+says = "With serifs."
+
+[works]
+text = "The font stays on your device, and a link holds all of the slider values."
+hot = 0
+plates = [
+  ["Sliders", "weight, width, contrast"],
+  ["Letters", "the whole Latin set"],
+  ["Spacing", "calculated for balance"],
+  ["Font file", "for a computer, or for rstr"],
+]
+
+[built]
+text = "The letters are drawn by rules. No outline comes from another font."
+hot = 0
+plates = [
+  ["Rules", "how each letter is drawn"],
+  ["Shapes", "joined with paper.js"],
+  ["Spacing", "calculated for balance"],
+  ["Font file", "a TTF, made on the device"],
+  ["Page", "TypeScript, armory"],
+]
+
+[[built.detail]]
+name = "Language"
+text = "TypeScript with Vite and no framework."
+
+[[built.detail]]
+name = "Letters"
+text = "a to z, A to Z, 0 to 9 and the basic signs, all from the same rules."
+
+[[built.detail]]
+name = "Font file"
+text = "The TTF is written in the browser. paper.js joins the shapes, and it only loads when you save."
+
+[[built.detail]]
+name = "Sharing"
+text = "A link holds all of the slider values, so a font travels as an address."
+
+[[built.detail]]
+name = "Privacy"
+text = "The fonts stay on the device, and it works with no network after the first visit."
+
+[[built.detail]]
+name = "Checks"
+text = "Random settings are drawn by the hundreds, to find a letter that breaks."
+
+[two]
+name = "fonts"
+shots = ["fnt-0", "hkd-fntL"]
+text = [
+  "I built fnt as a standalone app. As I was creating the idea for hikite, it made sense for it to become part of the third layer, [create](../create/). I did not want to give up on it being an app of its own, so it has two UIs.",
+  "On its own it has every slider in sight. Inside hikite it takes the look of hikite, and it's called fonts. It's the same app underneath, and I update it once.",
+]
+
+[[shaped]]
+title = "A full font, no titles first."
+text = "A full Latin typeface, for text and for titles. Ligatures, ink traps, wavy lines and small caps are all in the first version."
+shots = ["fnt-s"]
+
+[[shaped]]
+title = "No predefined choices, all sliders."
+text = "For things with jumps, like an a with one or two storeys, the sliders have fixed steps. A slider stops at its limit and says why."
+shots = ["fnt-0"]
+
+[[shaped]]
+title = "My own fonts were the reference."
+text = "I want to be able to go super wide or super narrow. The styles for the shapes started from two fonts that I made."
+shots = ["fnt-6"]
+
+[here]
+text = [
+  "I set the scope first: a full Latin typeface, for text and not only titles, with no predefined choices. Then we looked at typeface guides and at my own two fonts, and those became the start of the decorative styles.",
+  "I set what can be changed and how far it can go, and I judged the letters one by one. Agents did the research and wrote the code.",
+]
+
+[ethos]
+text = "What we're working towards is a real typeface for anyone who has an idea of one, with no account and no licence to pay for."
+
+[[link]]
+text = "Open fnt"
+to = "https://apcanario.github.io/fnt/"
+
+[[link]]
+text = "fonts, in hikiteOS"
+to = "https://hikite.org/fonts/"
+
+[[link]]
+text = "The code"
+code = "fnt"

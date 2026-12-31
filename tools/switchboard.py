@@ -154,7 +154,7 @@ def screens(p, root, build, wait):
 def ways(p, root):
     live = p["case"].get("links", {}).get("live", "")
     return (f'<li class="live"><a href="{esc(live)}">Live</a></li>' if live.startswith("https://") else "") + (
-        f'<li><a href="{root}work/{esc(p["id"])}/">Case</a></li>' if p["page"] else "")
+        f'<li><a href="{root}{esc(p["href"])}">Case</a></li>' if p["page"] else "")
 
 
 def app_band(p, root, build, wait):

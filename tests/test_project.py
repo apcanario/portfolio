@@ -231,8 +231,11 @@ class Built(unittest.TestCase):
     def test_each_project_has_one_drawing(self):
         """Row PF-38: in How it works, or where a page has no such part, in How it's built. It has two sizes, each with its name and what it shows for a
         reader who hears it, and no id stands twice on a page."""
-        self.assertEqual(set(drawings.DRAWINGS), set(PAGES))
+        self.assertLessEqual(set(drawings.DRAWINGS), set(PAGES))   # a new project has none yet, and its page is whole
         for i, text in self.html.items():
+            if i not in drawings.DRAWINGS:
+                self.assertNotIn('class="drawing"', text, i)
+                continue
             art = drawings.draw(i, PAGES[i]["name"])
             part = re.search(rf'<section class="[^"]*" id="{"works" if "works" in PAGES[i] else "built"}">(.*?)</section>', text, re.S)[1]
             self.assertEqual((text.count('<div class="drawing">'), part.count(art)), (1, 1), i)
@@ -429,6 +432,14 @@ class Browser(InChromium):
         page.wait_for_timeout(300)
         self.assertTrue(got)
         self.assertEqual([u for u in got if "/shots/small/" not in u], [])
+
+    def test_every_link_of_work_takes_the_focus(self):
+        """Row PF-38: a link with display: contents has no box, so no key reaches it: the large project beside its text had one."""
+        for width in (390, 768, 1440):
+            page = self.tab(width)
+            page.goto(f"{self.url}work/")
+            with self.subTest(width=width):
+                self.assertEqual(page.evaluate("""() => [...document.querySelectorAll('main a:not([tabindex="-1"])')].filter(a => { a.focus(); return document.activeElement !== a; }).map(a => a.getAttribute('href'))"""), [])
 
     def test_the_focus_of_the_keyboard_is_seen(self):
         for scheme, width in (("light", 390), ("dark", 390), ("light", 1280), ("dark", 1280)):

@@ -1031,6 +1031,9 @@ def family(site, pages):
         raise SystemExit("site.toml [work.family]: id, line, parts and apps")
     if conf["id"] not in pages:
         return "", ()
+    for i in (*conf["parts"], *conf["apps"]):
+        if i not in pages:
+            warn(f"site.toml [work.family]: {i} has no page in content/pages/; left out")
     lines = {x.get("id"): x.get("line") for x in site["work"]["tile"]}
     own, holder = pages[conf["id"]], conf["parts"][-1]
     parts, apps = [i for i in conf["parts"] if i in pages], [i for i in conf["apps"] if i in pages and holder in pages]

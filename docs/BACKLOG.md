@@ -99,12 +99,6 @@ Folded on 6 Dec 2026 (Pedro: "depile it now") from 46 rows into the groups below
 
 **Done**
 
-## Doing
-
-### 138-pf-38-one-drawing-for-each-project-words-that-ca · PF-38: one drawing for each project, words that can be read, a new work page (M)
-
-
-
 ## Waiting
 
 ### 012-a4-the-run-rule-line · A4 The run-rule line (S · waits for rstr: a build chat changelog entry that shows the run-rule line followed)
@@ -373,6 +367,10 @@ Section: Proposed
 Found by row PF-11, 27 December 2026. Repaired in the toolkit, not here: the button of eightbit (ui/concepts/eightbit/plain.css, line 58), the case of rcl (ui/fronts/rcl/app.toml, line 2), the margin of the token sheet (ui/tokens/showcase.css, line 6). What each needs: docs/plans/pf-11/README.md, findings 12, 13 and 14.
 
 ## Done
+
+### 138-pf-38-one-drawing-for-each-project-words-that-ca · PF-38: one drawing for each project, words that can be read, a new work page (M · closed 2026-12-31)
+
+
 
 ### 137-pf-37-one-page-for-each-project-in-the-form-of-t · PF-37: one page for each project, in the form of the drawing (M · closed 2026-12-31)
 

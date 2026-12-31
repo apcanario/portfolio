@@ -54,25 +54,9 @@ says = "Drills for sport kumite."
 
 [works]
 text = "I gathered the documents and built one source, and asked the masters around me if it was correct."
-hot = 1
-plates = [
-  ["Documents", "one source"],
-  ["Masters", "confirm the content"],
-  ["Syllabus", "kata, kumite, weapons"],
-  ["Drills", "from multiple coaches"],
-  ["One page", "English and Portuguese"],
-]
 
 [built]
 text = "A karate association won't maintain a server, so there isn't one."
-hot = 1
-plates = [
-  ["Sources", "documents, photos, masters"],
-  ["Content", "one file for each part"],
-  ["Page", "React, built with Vite"],
-  ["Service worker", "opens with no network"],
-  ["GitHub Pages", "no server to look after"],
-]
 
 [[built.detail]]
 name = "Page"

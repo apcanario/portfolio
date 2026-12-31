@@ -1,6 +1,6 @@
 name = "product pipeline"
 line = "One process manages all of my projects, from idea to release."
-colours = ["#3c9f85", "#4569c6", "#e07c43"]
+colours = ["#3c9f85", "#4569c6", "#de7438"]
 ink = "dark"
 big = "I plan the scope of the work, and until I give the green light, it doesn't get deployed."
 next = "rcl"
@@ -48,15 +48,6 @@ says = "Systems: how the experience is made."
 
 [built]
 text = "All of it lives in one public repo, the toolkit. Each project takes its own copy, locked to a version."
-hot = 5
-plates = [
-  ["GitHub Actions", "the checks of each change"],
-  ["Guard", "agents can't edit it"],
-  ["Gate", "only the tests that matter"],
-  ["Template", "a new project, complete"],
-  ["Agents", "plan, build, review"],
-  ["My yes", "before it goes live"],
-]
 
 [[built.detail]]
 name = "Repo"

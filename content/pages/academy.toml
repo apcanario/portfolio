@@ -53,25 +53,9 @@ says = "A unit, with its sources."
 
 [works]
 text = "I choose what I want to learn and set the rules. A fresh agent checks every claim before a unit is filed."
-hot = 3
-plates = [
-  ["My question", "what I want to know"],
-  ["Syllabus", "the plan of a course"],
-  ["Writer", "one unit at a time"],
-  ["Fresh checker", "every claim, at its source"],
-  ["Unit", "something I can use"],
-]
 
 [built]
 text = "The courses are plain text, and one program turns them into the site."
-hot = 1
-plates = [
-  ["Courses", "Markdown, a folder each"],
-  ["Method", "rules for every unit"],
-  ["Builder", "one Python program"],
-  ["Checks", "sources, pages, links"],
-  ["Site", "plain HTML and one theme"],
-]
 
 [[built.detail]]
 name = "Content"

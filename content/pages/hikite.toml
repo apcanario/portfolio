@@ -1,6 +1,6 @@
 name = "hikiteOS"
 line = "An always evolving system of interconnected tools."
-colours = ["#f0776d", "#4db4d6", "#eeae4c"]
+colours = ["#ee655a", "#2d9cc1", "#eeae4c"]
 ground = "picture"
 ink = "dark"
 go = "Open hikiteOS"
@@ -60,25 +60,9 @@ says = "A beat."
 [works]
 title = "Your files stay with you."
 text = "When you open the website, it downloads the app into your browser. Everything is processed on your own computer, and no file is sent back into the internet. A tool you've used once works without a network."
-drawing = "local"
-said = "hikite.org sends the app to your computer, the work is done there, and no file goes back"
-plates = [
-  ["Your computer", "opens and saves the file"],
-  ["No file goes up", "nothing is sent back"],
-  ["hikite.org", "sends the app to you"],
-]
 
 [built]
 text = "From the files on the host to the UI kit in front of it. The engines and the tools don't know what they look like, so I can change the look without touching how they work."
-hot = 4
-plates = [
-  ["GitHub Pages", "static files, no server of mine"],
-  ["Service worker", "keeps the app for offline"],
-  ["Engines", "WebAssembly, JavaScript"],
-  ["Tools", "TypeScript, in Web Workers"],
-  ["armory", "96 components"],
-  ["UI kit", "the hikite theme"],
-]
 
 [[built.detail]]
 name = "Hosting"

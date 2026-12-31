@@ -56,10 +56,11 @@ PROBE = r"""named => {
     for (const t of s.querySelectorAll('text')) {
       const b = t.getBoundingClientRect(), u = t.getBBox(), cs = getComputedStyle(t), said_ = t.textContent.trim();
       if (!said_ || !b.width || cs.visibility === 'hidden') continue;
-      const px = parseFloat(cs.fontSize) * b.height / u.height;
+      const m = t.getScreenCTM(), up = Math.abs(m.b) > Math.abs(m.a);   // a word that stands up: the back of a book (row PF-38)
+      const px = parseFloat(cs.fontSize) * (up ? b.width : b.height) / u.height;
       const may = Math.min(11, ...(named || []).filter(([, q]) => t.matches(q)).map(([n]) => n));   // theme.css, @min
       if (px - may < least - floor) { least = px; said = said_; floor = may; }
-      const mid = (b.top + b.bottom) / 2, i = {said: said_, l: b.left, r: b.right, t: mid - px * .36, b: mid + px * .36};
+      const mid = up ? (b.left + b.right) / 2 : (b.top + b.bottom) / 2, i = {said: said_, l: b.left, r: b.right, t: b.top, b: b.bottom, [up ? 'l' : 't']: mid - px * .36, [up ? 'r' : 'b']: mid + px * .36};
       if (i.l < L - .5 || i.r > r + .5 || i.t < T - .5 || i.b > B + .5) wrong.push(`"${said_}" is cut or leaves the drawing`);
       for (const o of ink) if (i.l < o.r - .5 && o.l < i.r - .5 && i.t < o.b - .5 && o.t < i.b - .5) wrong.push(`"${said_}" lies on "${o.said}"`);
       ink.push(i);

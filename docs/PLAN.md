@@ -179,6 +179,7 @@ The totals on the home are computed from the projects' data. No page of the site
     verify.spec.ts          built-site checks: this site's config of the toolkit's rule pack (package.json, verify.config.ts)
     tools/project.py        the page of a project, from content/pages/<id>.toml (row PF-37)
     tools/pictures.py       the picture of each project
+    tools/drawings.py       the one drawing of each project (row PF-38)
     tools/sheet.py          the page of a project measured in a browser
     tools/viz.py            diagram kinds
     tools/topo.py           terrain generator

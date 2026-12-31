@@ -588,10 +588,9 @@ class ProjectPages(unittest.TestCase):
         self.assertEqual([check.fmt(i) for i in self.rep.errors()], [])
         self.assertNotIn("pages", self.sources)
 
-    def test_the_letters_that_may_have_less_are_no_more_than_they_were(self):
-        """PROJECT_CONTRAST lists what Pedro was told. A page that has its 4.5 to 1 leaves the list, and one that gets worse fails."""
-        weak = {pathlib.Path(i["file"]).stem for i in self.rep.items if i["rule"] == "project.contrast"}
-        self.assertEqual(weak, set(check.PROJECT_CONTRAST))
+    def test_no_page_has_weak_letters_on_its_ground(self):
+        """esc and wado-ryu had less until row PF-38. No page may now, and there is no list of exceptions."""
+        self.assertEqual([i for i in self.rep.items if i["rule"] == "project.contrast"], [])
         with tempfile.TemporaryDirectory() as tmp:
             folder = pathlib.Path(tmp) / "pages"
             shutil.copytree(self.folder, folder)

@@ -53,24 +53,9 @@ says = "Up to an A3 print."
 
 [works]
 text = "The image is never stored. It is redrawn from a style, a format and four seeds."
-hot = 2
-plates = [
-  ["Rules", "from design movements"],
-  ["Style", "Swiss, Brutalist and more"],
-  ["Four seeds", "layout, colour, graphic, type"],
-  ["Poster", "your words and photos"],
-]
 
 [built]
 text = "A poster is never stored as a picture. It's four numbers and a set of rules, drawn again each time."
-hot = 1
-plates = [
-  ["Fonts", "free ones, or your own"],
-  ["Styles", "ten, each a set of rules"],
-  ["Seeds", "layout, colour, graphic"],
-  ["Canvas", "draws the poster"],
-  ["Screens", "TypeScript and Preact"],
-]
 
 [[built.detail]]
 name = "Language"

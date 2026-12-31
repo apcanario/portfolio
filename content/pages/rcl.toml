@@ -48,24 +48,9 @@ says = "The line, with the chat around it."
 
 [works]
 text = "The index is inside the app, so searching needs no network. Only Ask goes online."
-hot = 1
-plates = [
-  ["My second brain", "notes, chats, days"],
-  ["Index", "inside the app"],
-  ["Search", "with no network"],
-  ["Ask", "an answer with its sources"],
-]
 
 [built]
 text = "The index travels inside the app. That's the reason why searching works anywhere."
-hot = 2
-plates = [
-  ["Second brain", "notes, days, chats"],
-  ["SQLite", "a full-text index"],
-  ["WebAssembly", "runs it on the phone"],
-  ["The globe", "drawn on a canvas"],
-  ["Ask", "Claude, with four tools"],
-]
 
 [[built.detail]]
 name = "App"

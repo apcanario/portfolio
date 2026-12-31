@@ -23,6 +23,7 @@ import build  # noqa: E402
 import check  # noqa: E402
 import contrast  # noqa: E402
 import coverage  # noqa: E402
+import drawings  # noqa: E402
 import gate  # noqa: E402
 import pictures  # noqa: E402
 import project  # noqa: E402
@@ -227,6 +228,22 @@ class Built(unittest.TestCase):
                         self.assertEqual((self.out / "work" / "shots" / at / f"{s}.jpg").read_bytes(), (SHOTS / at / f"{s}.jpg").read_bytes())
                     self.assertEqual(build.image_size(SHOTS / "small" / f"{s}.jpg")[0], project.SMALL)
 
+    def test_each_project_has_one_drawing(self):
+        """Row PF-38: in How it works, or where a page has no such part, in How it's built. It has two sizes, each with its name and what it shows for a
+        reader who hears it, and no id stands twice on a page."""
+        self.assertEqual(set(drawings.DRAWINGS), set(PAGES))
+        for i, text in self.html.items():
+            art = drawings.draw(i, PAGES[i]["name"])
+            part = re.search(rf'<section class="[^"]*" id="{"works" if "works" in PAGES[i] else "built"}">(.*?)</section>', text, re.S)[1]
+            self.assertEqual((text.count('<div class="drawing">'), part.count(art)), (1, 1), i)
+            self.assertEqual(re.findall(r'<svg class="dr (\w+)" viewBox="0 0 (\d+) \d+" role="img"', art), [("dn", "362"), ("dw", "1328")], i)
+            self.assertEqual(re.findall(r"<title [^>]*>(.*?)</title>", art), [html.escape(PAGES[i]["name"])] * 2)
+            ids = re.findall(r'\sid="([^"]+)"', text)
+            self.assertEqual(len(ids), len(set(ids)), i)
+            for by in re.findall(r'aria-labelledby="([^"]+)"', art):
+                self.assertLessEqual(set(by.split()), set(ids), i)
+        self.assertEqual(drawings.draw("a-new-one", "A new one"), "")
+
     def test_the_page_is_whole_without_a_script(self):
         """The one script of the page opens the technical details on a computer; they are a native details that any reader opens, and closed in the file."""
         for i, text in self.html.items():
@@ -245,13 +262,13 @@ class Built(unittest.TestCase):
 
 class Signs(unittest.TestCase):
     def test_the_word_of_a_step_is_read_on_its_colour(self):
-        """It is a picture, and the title beside it is in ink; so 2.05 to one, the least that the drawing has, on every colour of every page."""
+        """It is a picture, and the title beside it is in ink; so 3 to one, on every colour of every page. The map lines behind it: tests/test_contrast.py."""
         for i, p in PAGES.items():
             for k, x in enumerate(p["strategy"]["part"]):
                 if "glyph" in x:
                     colour = p["colours"][k % len(p["colours"])]
                     ink = re.search(r'fill="([^"]+)" text-anchor', pictures.sign(x["glyph"], x["word"], colour, k))[1]
-                    self.assertGreaterEqual(contrast.ratio(ink.replace("#fff", "#ffffff"), colour), 2.05, f"{i}: {x['word']}")
+                    self.assertGreaterEqual(contrast.ratio(ink.replace("#fff", "#ffffff"), colour), 3, f"{i}: {x['word']}")
 
 
 class Shape(unittest.TestCase):
@@ -266,7 +283,7 @@ class Shape(unittest.TestCase):
                              ({"strategy": {"text": "x", "part": [{**part[0], "glyph": "nope"}]}}, "no glyph 'nope'"),
                              ({"strategy": {"text": "x", "part": [{**part[0], "page": "esc"}]}}, "a glyph and its word, or a page"),
                              ({"screens": {**page["screens"], "item": [{**item[0], "shot": "nope"}]}}, "shots/nope.jpg does not exist"),
-                             ({"built": {**page["built"], "hot": 99}}, "the place of the orange plate"),
+                             ({"built": {**page["built"], "plates": [["a", "b"]]}}, "no key 'plates'"),
                              ({"link": [{"text": "x", "to": "http://example.org/"}]}, "is not https"), ({"link": [{"text": "x", "to": "https://a.b/", "code": "c"}]}, "an address `to`, or `code`"),
                              ({"ethos": {"text": "See [this](http://example.org/)."}}, "is not https"), ({"ethos": {"text": "See [this](../nope/)."}}, "no page 'nope'"),
                              ({"next": "nope"}, "no page 'nope'")):
@@ -387,6 +404,20 @@ class Browser(InChromium):
                 page.goto(f"{self.url}work/{i}/")
                 with self.subTest(page=i, width=width):
                     self.assertEqual(page.evaluate(probe), [len(project.shots_of(p)), []])
+
+    def test_a_drawing_has_the_size_of_its_screen_and_moves_only_where_motion_is_wanted(self):
+        probe = """() => [[...document.querySelectorAll('.dr')].filter(e => e.checkVisibility()).map(e => e.classList[1]),
+          document.getAnimations().filter(a => a.effect.target.closest('.dr')).length, document.documentElement.scrollWidth - innerWidth]"""
+        for motion in ("reduce", "no-preference"):
+            for width in (320, 767, 1023, 1024, 1440):
+                page = self.tab(width)
+                page.emulate_media(reduced_motion=motion)
+                for i in ("groovebox", "rdr", "esc", "vdo", "ram", "pipeline"):
+                    page.goto(f"{self.url}work/{i}/")
+                    with self.subTest(page=i, width=width, motion=motion):
+                        shown, moving, over = page.evaluate(probe)
+                        self.assertEqual((shown, over), (["dw" if width >= 1024 else "dn"], 0))
+                        self.assertEqual(moving > 0, motion != "reduce" and i in ("groovebox", "rdr", "esc", "vdo"))
 
     def test_a_small_screen_loads_the_small_file_and_what_is_far_down_waits(self):
         page, got = self.tab(390, 844, device_scale_factor=1), []

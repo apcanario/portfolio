@@ -1,6 +1,6 @@
 name = "vdo"
 line = "Moving pictures made of flat shapes, light and ink, and they move to a beat."
-colours = ["#5097dc", "#f0705c", "#e9b646"]
+colours = ["#4d95db", "#ef6550", "#e9b646"]
 ink = "dark"
 go = "Open vdo"
 big = "You don't have to know about video to be able to vibe with video."
@@ -53,25 +53,9 @@ says = "Play, with a scene on each key."
 
 [works]
 text = "A beat, a sound file or the microphone moves the picture, and it goes out as a video."
-hot = 2
-plates = [
-  ["Sound", "a beat, a file, the mic"],
-  ["Theme", "Swiss, Brutalist and more"],
-  ["Scene", "evolves into the next"],
-  ["Video", "an MP4, or full screen"],
-]
 
 [built]
 text = "Every frame is worked out from the time and the sound, so a film can be played live or exported."
-hot = 2
-plates = [
-  ["Sound", "a beat, a file, the mic"],
-  ["Engine", "a frame for each moment"],
-  ["Scenes", "59, in five themes"],
-  ["Effects", "while you hold them"],
-  ["Strip", "one slider for everything"],
-  ["Export", "an MP4 with its sound"],
-]
 
 [[built.detail]]
 name = "Language"

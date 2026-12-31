@@ -27,8 +27,6 @@ says = "It starts here."
 
 [built]
 text = "Three layers."
-hot = 1
-plates = [["Pages", "static files"], ["Engine", "JavaScript"]]
 
 [[built.detail]]
 name = "Hosting"

@@ -49,24 +49,9 @@ says = "Pool."
 
 [works]
 text = "One thumb, and the game follows it. If you lift your finger, the game pauses."
-hot = 0
-plates = [
-  ["One thumb", "at the bottom of the screen"],
-  ["Hidden pace", "follows your play"],
-  ["Game", "Bricks or Pool"],
-  ["Nothing saved", "no score, no sound"],
-]
 
 [built]
 text = "It's one of the smallest things I've made. The whole arcade weighs less than a single photo."
-hot = 2
-plates = [
-  ["Canvas", "pixels, drawn live"],
-  ["Physics", "a ball, a table"],
-  ["Hidden pace", "follows your play"],
-  ["Haptics", "in place of sound"],
-  ["Service worker", "plays with no network"],
-]
 
 [[built.detail]]
 name = "Language"

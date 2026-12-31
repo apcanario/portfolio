@@ -53,25 +53,9 @@ says = "Plan tomorrow."
 
 [works]
 text = "You focus on today. You dictate something for later. When you're planning, then you go looking for it."
-hot = 3
-plates = [
-  ["Voice", "say it, or type it"],
-  ["Parked", "out of sight"],
-  ["Plan", "the evening before"],
-  ["Today", "up to four slots"],
-]
 
 [built]
 text = "Everything I plan stays on the phone. Only a voice note goes out, to be turned into a task."
-hot = 5
-plates = [
-  ["Phone", "the data lives here"],
-  ["IndexedDB", "days, tasks, categories"],
-  ["Voice", "Android's own speech"],
-  ["Claude Haiku", "files a voice note"],
-  ["armory", "the controls"],
-  ["Screens", "Today, Plan, Parked"],
-]
 
 [[built.detail]]
 name = "Language"

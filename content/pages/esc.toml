@@ -1,6 +1,6 @@
 name = "esc"
 line = "A handpan that plays itself over rain, birds and waves, with a pad to play, guided breathing and scenes to watch."
-colours = ["#157f8c", "#2f86b8", "#2f9c86"]
+colours = ["#147783", "#2b7ba9", "#188262"]
 ground = "picture"
 ink = "light"
 go = "Open esc"
@@ -54,26 +54,9 @@ says = "See."
 
 [works]
 text = "One clock drives the melody, the scenes and the breathing guide."
-hot = 0
-plates = [
-  ["One breath clock", "drives everything"],
-  ["Handpan", "plays itself, or you play"],
-  ["Nature", "rain, birds, river, waves"],
-  ["Breathe", "four guided cards"],
-  ["See", "six scenes"],
-]
 
 [built]
 text = "One clock drives the sound, the breathing and the pictures, so everything moves together."
-hot = 1
-plates = [
-  ["Web Audio", "plays on the phone"],
-  ["Breath clock", "six breaths a minute"],
-  ["Handpan", "modelled on a real note"],
-  ["Scenes", "drawn on a canvas"],
-  ["armory", "the controls"],
-  ["Theme", "lagoon glass, or hikite"],
-]
 
 [[built.detail]]
 name = "Language"
@@ -111,7 +94,7 @@ text = [
 title = "Research first, and it cut features."
 text = "I asked for frequency therapy if it was proven. The research found mixed studies for binaural beats, small pilot trials for 432 Hz and no trial for 1111 Hz. Only slow-breath pacing went in."
 shots = ["esc-settings"]
-colour = "#2f86b8"
+colour = "#2b7ba9"
 
 [[shaped]]
 title = "One breath clock."

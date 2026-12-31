@@ -1,6 +1,6 @@
 name = "editor"
 line = "The place to work on your documents, between the converter and create."
-colours = ["#4db4d6", "#5b82dd", "#eeae4c"]
+colours = ["#2d9cc1", "#5b82dd", "#eeae4c"]
 ink = "dark"
 go = "Open the editor"
 big = "Convert it, change it, make something new."
@@ -57,25 +57,9 @@ says = "Slides, coming."
 
 [works]
 text = "It's the middle layer. A file comes in from the converter or from your device, and you change it. Create is one step up."
-hot = 2
-plates = [
-  ["Your device", "your file never leaves it"],
-  ["Converter", "brings the file in"],
-  ["Editor", "PDF now, more coming"],
-  ["Create", "makes something new"],
-]
 
 [built]
 text = "One engine reads the PDF and another one writes it, so the new file is checked by code that didn't make it."
-hot = 4
-plates = [
-  ["pdf.js", "reads and draws the page"],
-  ["pdf-lib", "writes the new file"],
-  ["Web Worker", "works in the background"],
-  ["Check", "the reader opens the result"],
-  ["armory", "page, handles, undo"],
-  ["UI kit", "the hikite theme"],
-]
 
 [[built.detail]]
 name = "Reading"

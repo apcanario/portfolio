@@ -17,6 +17,7 @@ import struct
 import sys
 import tomllib
 
+import drawings
 import pictures
 import process
 
@@ -33,12 +34,12 @@ SHAPE = {   # the keys of each table: their type; a ? marks one that a page may 
          "built": T, "two": "?T", "shaped": L, "here": T, "ethos": T, "link": "?L"},
     "why": {"title": S, "text": S}, "strategy": {"text": S, "part": L}, "strategy.part": {"glyph": "?S", "word": "?S", "page": "?S", "title": S, "text": S},
     "screens": {"title": S, "text": S, "item": L}, "screens.item": {"shot": "?S", "drawing": "?S", "says": S},
-    "works": {"title": "?S", "text": S, "drawing": "?S", "said": "?S", "hot": "?I", "plates": L},
-    "built": {"text": S, "hot": int, "plates": L, "detail": L}, "built.detail": {"name": S, "text": S},
+    "works": {"title": "?S", "text": S},
+    "built": {"text": S, "detail": L}, "built.detail": {"name": S, "text": S},
     "two": {"name": S, "shots": L, "text": L}, "shaped": {"title": S, "text": S, "shots": "?L", "colour": "?S"},
     "here": {"text": L}, "ethos": {"text": S}, "link": {"text": S, "to": "?S", "code": "?S"},
 }
-TYPES = {"?S": S, "?T": T, "?L": L, "?I": int}
+TYPES = {"?S": S, "?T": T, "?L": L}
 e = functools.partial(html.escape, quote=True)
 
 
@@ -98,15 +99,6 @@ def faults(p, folder=None, ids=None):
     for x in p["screens"]["item"]:
         if ("shot" in x) == ("drawing" in x) or x.get("drawing", "method") not in process.SIGNS:
             out.append(f"screens.item {x['says']!r}: a shot, or a drawing of {', '.join(process.SIGNS)}")
-    for part in ("works", "built"):
-        x = p.get(part, {"plates": [["a", "b"]], "hot": 0})
-        if not all(isinstance(r, list) and len(r) == 2 and all(isinstance(w, str) and w.strip() for w in r) for r in x["plates"]):
-            out.append(f"{part}.plates: a pair of words for each plate")
-        elif "drawing" in x:
-            if x["drawing"] != "local" or not x.get("said") or len(x["plates"]) != 3:
-                out.append(f'{part}.drawing: "local", with said and three plates')
-        elif not 0 <= x.get("hot", -1) < len(x["plates"]):
-            out.append(f"{part}.hot: the place of the orange plate, from 0")
     if "two" in p and len(p["two"]["shots"]) != 2:
         out.append("two.shots: the app on its own, then in hikiteOS")
     for x in p.get("link", []):
@@ -178,11 +170,12 @@ def body(p, pages, shots, inline, code=True, signs=None, process_page=True):
     def name(x):
         return f'<span class="as-is">{e(x["name"])}</span>'
 
-    def ground(colour=""):
+    def ground(colour="", lines=0.34):
         nonlocal n
         n += 1
-        return pictures.ground(colour, "" if colour else p["id"], f"g{n}")
-    own = ground if p.get("ground") else lambda: ground(colours[0])
+        return pictures.ground(colour, "" if colour else p["id"], f"g{n}", lines)
+    quiet = 0.34 if p["ink"] == "dark" else 0.12   # the map lines are white: under white letters they are faint
+    own = lambda: ground("" if p.get("ground") else colours[0], quiet)
 
     def img(s, alt, sizes):
         w, h = size(shots / f"{s}.jpg")
@@ -215,15 +208,14 @@ def body(p, pages, shots, inline, code=True, signs=None, process_page=True):
                     f'<li>{img(x["shot"], x["says"], "(max-width: 767px) min(64vw, 290px), 270px")}<p>{inline(x["says"])}</p></li>' for x in p["screens"]["item"])
     o += sec("screens", p["screens"]["title"], "@" + lede(p["screens"]["text"]) + f'<div class="flow ground {p["ink"]}">{own()}<ol tabindex="0" aria-label="Screens">{items}</ol></div>', " p-flow")
 
-    def drawn(x, title, anchor, more="", cls=""):
-        art = process.local(x["plates"], x["said"]) if "drawing" in x else process.plates(x["plates"], x["hot"])
-        inner = f'<div>@{lede(x["text"])}</div>{art}'
-        return sec(anchor, title, f'<div class="split level">{inner}</div>{more}' if more else inner, cls or " split level")
+    def told(x, title, anchor, more="", cls="", art=""):
+        return sec(anchor, title, f'<div class="split">@{lede(x["text"])}</div>{art}{more}', cls)
+    art = drawings.draw(p["id"], p["name"])   # it stands in How it works, or where a page has no such part, in How it's built
     if "works" in p:
-        o += drawn(p["works"], p["works"].get("title", UI[1]), "works")
+        o += told(p["works"], p["works"].get("title", UI[1]), "works", art=art)
     details = "".join(f'<div><dt>{inline(x["name"])}</dt><dd>{inline(x["text"])}</dd></div>' for x in p["built"]["detail"])
-    o += drawn(p["built"], UI[2], "built", f'<details class="tech"><summary>{UI[3]}</summary><dl>{details}</dl></details>'
-               '<script>if(innerWidth>767)document.currentScript.previousElementSibling.open=true</script>', " built")   # closed on a phone, open on a computer
+    o += told(p["built"], UI[2], "built", f'<details class="tech"><summary>{UI[3]}</summary><dl>{details}</dl></details>'
+               '<script>if(innerWidth>767)document.currentScript.previousElementSibling.open=true</script>', " built", "" if "works" in p else art)   # closed on a phone, open on a computer
     if "two" in p:
         x = p["two"]
         pair = "".join(img(s, alt, "(max-width: 767px) 40vw, 20vw") for s, alt in zip(x["shots"], (f'{p["name"]} on its own', f'{x["name"]} in hikiteOS')))

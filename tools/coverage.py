@@ -42,11 +42,9 @@ NOT_TEXT = {
     "strategy.part[].page": "an input: the page that a step leads to, with its picture",
     "screens.item[].shot": "a screen; tests/test_project.py holds that it is there",
     "screens.item[].drawing": "an input: the drawing of Method, Stack or Systems, with the words of site.toml [[process.way]]",
-    "works.drawing": "an input: which drawing", "works.hot": "an input: the orange plate", "built.hot": "an input: the orange plate",
     "two.shots": "screens; tests/test_project.py holds that they are there", "shaped[].shots": "screens; tests/test_project.py holds that they are there",
     "shaped[].colour": "an input: the ground of the picture", "link[].to": "an address; every link of a page is followed by tests/test_project.py",
     "link[].code": "an address, the name of a public repo", "two.name": "read aloud with the second screen, not drawn",
-    "works.said": "read aloud in the place of the drawing",
 }
 KEPT = "row PF-37: the texts of a page are content/pages/<id>.toml's; the folder is the project's own record"
 NO_PAGE = "the project has no page of its own"
@@ -233,9 +231,6 @@ def expected(p, pages, site):
     at = lambda *paths: [(path, build.field(p, path)) for path in paths]
     each = lambda path, items, *keys: [(f"{path}[{n}].{k}", x[k]) for n, x in enumerate(items) for k in keys if k in x]
 
-    def plates(path):   # tools/process.py draws them from the foot to the top, "local" from the top to the foot
-        x = [(f"{path}.plates[{n}]", pair) for n, pair in enumerate(build.field(p, path)["plates"])]
-        return [(at, w) for at, pair in (x[::-1] if "drawing" in build.field(p, path) else x) for w in pair]
     listed = lambda path: [(f"{path}[{n}]", t) for n, t in enumerate(build.field(p, path))]
     out = [("p-hero", at("name", "line") + (at("go") if "go" in p else [])), ("why", at("why.title", "why.text")),
            ("strategy", [("UI", ui[0]), *at("strategy.text"), *each("strategy.part", p["strategy"]["part"], "word", "title", "text")])]
@@ -244,8 +239,8 @@ def expected(p, pages, site):
         screens += [("site.toml process.way", w) for pair in labels.get(x.get("drawing"), []) for w in pair] + [(f"screens.item[{n}].says", x["says"])]
     out.append(("screens", screens))
     if "works" in p:
-        out.append(("works", [("works.title", p["works"]["title"]) if "title" in p["works"] else ("UI", ui[1]), *at("works.text"), *plates("works")]))
-    out.append(("built", [("UI", ui[2]), *at("built.text"), *plates("built"), ("UI", ui[3]), *each("built.detail", p["built"]["detail"], "name", "text")]))
+        out.append(("works", [("works.title", p["works"]["title"]) if "title" in p["works"] else ("UI", ui[1]), *at("works.text")]))
+    out.append(("built", [("UI", ui[2]), *at("built.text"), ("UI", ui[3]), *each("built.detail", p["built"]["detail"], "name", "text")]))
     if "two" in p:
         out.append(("two", [("UI", ui[4]), *listed("two.text")]))
     out += [("shaped", [("UI", ui[5]), *each("shaped", p["shaped"], "title", "text")]), ("here", [("UI", ui[6]), *listed("here.text")]),
@@ -265,7 +260,7 @@ BLOCKS = {"h1", "h2", "h3", "p", "dt", "dd", "summary", "a", "text"}   # `a`: on
 
 def said(page_html):
     """[(part, [text])]: what a built page says, part by part. The arrow of a link and the words of a project's own picture, its logo, are left out: a
-    reader hears neither. The word of a step's sign is there."""
+    reader hears neither. So are the words of its drawing, which are of no file (tools/drawings.py). The word of a step's sign is there."""
     tree = check.Tree()
     tree.feed(page_html)
     main = next(n for n in tree.root.walk() if n.tag == "main")
@@ -274,7 +269,7 @@ def said(page_html):
         texts = []
 
         def read(n):
-            if n.tag in ("script", "style", "title", "desc") or {"ar", "back", "shared"} & set(n.classes()) or n.tag == "a" and "aria-hidden" in n.attrs:
+            if n.tag in ("script", "style", "title", "desc") or {"ar", "back", "shared", "drawing"} & set(n.classes()) or n.tag == "a" and "aria-hidden" in n.attrs:
                 return
             if "pic" in n.classes():
                 word = [t for t in n.walk() if t.tag == "text"][-1:] if any("steps" in a.classes() for a in n.ancestors()) and not brand_of(n) else []
@@ -323,7 +318,7 @@ def page_rows(p, pages, site, site_dir):
     if [part for part, _ in got] != [part for part, _ in want]:
         rows.append((p["id"], "the order of the parts", "MISSING", f"{[x for x, _ in got]}, not {[x for x, _ in want]}"))
     rows += [(p["id"], f"{t[:60]!r}", "NO FIELD", f"#{part}") for part, texts in found.items() for t in texts]
-    texts = {re.sub(r"(\.plates|\.text)\[\d+\]$", r"\1", path) for _, items in want for path, _ in items}
+    texts = {re.sub(r"\.text\[\d+\]$", ".text", path) for _, items in want for path, _ in items}
     for path, _ in walk({k: v for k, v in p.items() if k != "id"}, ""):
         if path in texts and path != "next":
             continue
@@ -529,7 +524,8 @@ WORD = re.compile(r"[^\W_]+(?:['’.-][^\W_]+)*")
 
 
 def page_words(root=ROOT, site_dir=None):
-    """{id: how many words its page says}, the words of the drawings and of the closed details too."""
+    """{id: how many words its page says}, those of the closed details and of Method, Stack and Systems among the screens too, but not those of its
+    own drawing (said())."""
     root = pathlib.Path(root)
     site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
     return {i: sum(len(WORD.findall(t)) for _, texts in said((site_dir / "work" / i / "index.html").read_text(encoding="utf-8")) for t in texts)

@@ -1,6 +1,6 @@
 name = "grv"
 line = "A phone groovebox for deep house, techno, drum and bass and their neighbours."
-colours = ["#e07c43", "#5fae94", "#a48fd6"]
+colours = ["#de7438", "#509f85", "#9b84d2"]
 ink = "dark"
 go = "Open grv"
 big = "This is the tool I wish I had during all those years when I was writing and producing music."
@@ -53,24 +53,9 @@ says = "Advanced."
 
 [works]
 text = "The sequencer plays every note, and my hands shape what it plays. Every sound is made in the app."
-hot = 1
-plates = [
-  ["Vibe", "the genre and its rules"],
-  ["Sequencer", "plays every note"],
-  ["Layers", "drums, bass, synth, two more"],
-  ["My hands", "knobs, sections, the drop"],
-]
 
 [built]
 text = "There are no samples in it. Every sound is made on the phone, from maths."
-hot = 3
-plates = [
-  ["Web Audio", "Tone.js, on the phone"],
-  ["Sound", "every voice synthesized"],
-  ["Music", "25 vibes, 172 progressions"],
-  ["Sequencer", "lands on the next bar"],
-  ["Screens", "TypeScript and Preact"],
-]
 
 [[built.detail]]
 name = "Language"

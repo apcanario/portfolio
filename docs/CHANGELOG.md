@@ -1,5 +1,20 @@
 # Portfolio: changelog
 
+## 2026-12-31 · Row PF-38: one drawing for each project, and words that can be read (branch `run/PF-38`)
+
+- PF-38 · 2026-12-31. Parts 1 and 2 of 3; part 3, the new `/work/`, goes into the same pull request.
+- Models: one Claude worker, unattended.
+- Order: Pedro approved the drawings and the colours on 31 December 2026. They are built as approved, each label word for word.
+- **One drawing for each project,** `tools/drawings.py`, in the place of 35 drawings, 34 of them stacks of plates. It stands in How it works (`pipeline`: in How it's built), as wide as the page from 1024 px, with a layout of its own for a phone. How it's built is its sentence and the technical details. Four drawings move (`groovebox`, `rdr`, `esc`, `vdo`); with reduced motion they stand still.
+- Out: `plates()`, `local()` and their marks in `tools/process.py`, their styles, and the keys `plates`, `hot`, `drawing` and `said` of `content/pages/`. A page with no drawing yet is whole without one, so a new project still asks for no code.
+- **Contrast:** deeper colours in nine files of `content/pages/` and in the pictures of `esc`, `groovebox`, `vdo`, `wado-ryu`, `rlx` and the three parts of hikiteOS. The map lines stop before a word of a picture and are fainter under white captions. A sign is dark where white has less than 3 to 1. `esc` and `wado-ryu` are no exceptions of `project.contrast` any more, and the list of exceptions is gone.
+- New test, `tests/test_contrast.py`: Chromium draws `/work/` and the 18 pages with their words and without them, and each letter is measured against what is behind it. 3 to 1 for a word of a picture and for large text, 4.5 for any other. The lowest is 3.07, `rdr` on its violet. A second test shows that it can fail.
+- The link pictures (`design/root/link-*.jpg`) are not changed: they show the name in light on the dark ground and a screen of the app, and none of the colours that changed.
+- Facts of the drawings, read at their sources on 31 December 2026: the 76 pairs of the converter are those of its tools and of hikite.org. The belt follows `kata.json` of the handbook; `exams.json` asks for some kata again at a later grade and writes Pinan Yodan for Pinan Yondan. The shelf has the courses and the planned ones of the catalog; four that it shows as "Can be read" have a syllabus and no unit yet: Planning, AI, Automation and Career.
+- Compared with the approved mock by picture: the 18 pages at 390, 768 and 1440 px are the same to the pixel, but for an orange hairline round the last frame of `vdo`: its two full frames are a plain ground now, for a shape larger than its frame is wider than the screen to the rule pack.
+- Tests: those of the plates went with them; none is switched off. The probe of `tests/test_drawings.py` reads a word that stands up, such as the back of a book, by its width.
+- Not checked: a real phone, Safari, Firefox, a screen reader.
+
 ## 2026-12-31 · Row PF-37: one page for each project, in the form of the drawing (branch `run/PF-37`)
 
 - PF-37 · 2026-12-31.

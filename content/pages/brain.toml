@@ -52,25 +52,9 @@ says = "I say the task, it finds the place."
 
 [works]
 text = "An AI of any maker starts at one page and goes on only where an index or the router sends it."
-hot = 4
-plates = [
-  ["Projects", "each in its own repo"],
-  ["Archive", "every chat, when needed"],
-  ["Notes, log", "what happened, by day"],
-  ["Router", "I say the task"],
-  ["Start page", "any AI, any model"],
-]
 
 [built]
 text = "It's a repo and not an app. What makes it work is the order in which things are read."
-hot = 3
-plates = [
-  ["Git", "every change has a date"],
-  ["Markdown and CSV", "plain text, no database"],
-  ["Indexes", "made by Python scripts"],
-  ["Router", "where each task goes"],
-  ["Any AI", "reads the start page"],
-]
 
 [[built.detail]]
 name = "Storage"

@@ -321,8 +321,8 @@ class Story(unittest.TestCase):
         a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]
         said = io.StringIO()
         with contextlib.redirect_stderr(said):
-            page = self.work(tile=[a, {**a, "id": "nope"}], large=[b, {**b, "id": "nope"}])
-        self.assertEqual((page.count("nope"), said.getvalue().count("nope has no page")), (0, 2))
+            page = self.work(tile=[a, {**a, "id": "nope"}], large=[b, {**b, "id": "gone"}])
+        self.assertEqual([page.count("nope") + page.count("gone"), said.getvalue().count("has no page")], [0, 2])
 
     def test_a_wrong_table_stops_the_build(self):
         a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]

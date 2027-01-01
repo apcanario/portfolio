@@ -1,5 +1,14 @@
 # Portfolio: changelog
 
+## 2027-01-01 · The records brought up to the truth (branch `claude/peaceful-davinci-q0x7z3`)
+
+- Records only: no page, text, style or test changed, so the merge deploys nothing.
+- Order: Pedro, 1 January 2027: close or join the items that are built, double or overtaken, by a pull request.
+- Closed as done, each with its proof in the item: 012, 014, 024, 043, 059, 104, 118, 125. Dropped as overtaken or double: 005, 015, 040, 060 (joined into 123), 066, 067, 069.
+- Put right: 047, 061, 063, 068, 122, 123, 124, 127, 131, 132, 133, 134; `docs/NEXT.md`, `backlog/README.md`, and the part on hikiteOS in `docs/CONTRACT.md` (hikite is public since 30 December 2026).
+- New in the inbox: 139, 140, 141. 141 is a fault of today: the shared link of `/work/pipeline/` has a picture that is a 404.
+- Not checked: a browser, a phone, the tests.
+
 ## 2026-12-31 · Row PF-38: one drawing for each project, and words that can be read (branch `run/PF-38`)
 
 - PF-38 · 2026-12-31.

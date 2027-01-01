@@ -1,14 +1,14 @@
 ---
 id: 124-armory-its-case-and-its-place-on-the-site
 type: code
-size: M
+size: S
 state: ready
 blocked_by: []
 touches:
-needs_pedro: read the case of armory on the live site
+needs_pedro: One line on armory at the top of /systems/: yes, or your own words.
 place:
 model:
-done_when: Pedro has read the case of armory on the live site and changed what is not his voice
+done_when: Pedro has said yes to `line` of `[library]` in site.toml, or his own line is there
 claim:
 ---
 
@@ -16,16 +16,15 @@ claim:
 
 Built and live with the pull request of branch `restructure/PF-ARMORY`.
 
-Open for him: `line` of `[library]` in `site.toml` (the sentence at the top of `/systems/`), and `use`, one line on how he uses armory: only he writes it.
+1 January 2027: the text of the case is new and passed (`content/pages/armory.toml`, row PF-37). Left: `line` of `[library]` in `site.toml`, the sentence at the top of `/systems/`, still a draft: "My design system, one set of parts in lots of different looks, free for anyone to use."
 
 ## For Pedro
 Device: phone
 App: Chrome, then the Claude app
-Button: open each link, then send what is not your voice to a new chat on apcanario/portfolio
+Button: open the link, read the line on armory at the top, then send yes or your own words to a new chat on apcanario/portfolio
 Paste:
 ```
-https://pedrocanario.info/work/armory/deep/
 https://pedrocanario.info/systems/
 ```
-You see: the case study of armory, and armory at the top of Systems
-Minutes: 5
+You see: armory at the top of Systems, with its line
+Minutes: 2

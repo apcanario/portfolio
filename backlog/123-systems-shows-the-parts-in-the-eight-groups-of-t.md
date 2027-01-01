@@ -16,6 +16,8 @@ claim:
 
 Built 26 December 2026 (row PF-28, branch `sprint/PF-28`); its merge deploys. `/systems/` has 53 tiles in the eight groups of the library, each one time: Actions 3, Inputs and selection 19, Navigation 4, Layout and overlays 4, Lists and data 8, Feedback and status 4, Reading and media 4, Music 7. The page of each look has the 24 tiles that need no script of the board, the same as before, now in six groups. Pictures: `docs/plans/pf-28/`.
 
+1 January 2027: item 060 is joined into this one: the look is at `/systems/` and at the page of each look.
+
 ## For Pedro
 Device: phone
 App: Chrome
@@ -24,5 +26,5 @@ Paste:
 ```
 https://pedrocanario.info/systems/
 ```
-You see: a line of links to eight groups, and the parts under their names; the slider is in "Inputs and selection"
+You see: a line of links to eight groups, and the parts under their names; the slider is in "Inputs and selection". A tap on a look opens its own page
 Minutes: 5

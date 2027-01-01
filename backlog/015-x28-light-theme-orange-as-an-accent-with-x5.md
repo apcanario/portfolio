@@ -2,7 +2,7 @@
 id: 015-x28-light-theme-orange-as-an-accent-with-x5
 type: code
 size:
-state: inbox
+state: dropped
 blocked_by: [053-look-at-the-bundle-6-screenshots]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place:
 model:
 done_when:
 claim:
+closed: 2027-01-01
 ---
 
 # X28 Light theme: orange as an accent (with X5)
@@ -19,3 +20,5 @@ claim:
 Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
 
 Still open, 26 December 2026: the answers of 25 December 2026 name light and dark for About and CV only, and the numbers with the orange bar are on the project pages and `/work/`. Left: Pedro says if those numbers are right in light.
+
+Dropped 1 January 2027, overtaken: the numbers with the orange bar are no longer on the project pages or `/work/` (rows PF-36 and PF-37, `docs/CHANGELOG.md`), and Pedro approved the colours of those pages on 31 December 2026 (row PF-38). The four weights on `/stack/` still have that bar.

@@ -2,7 +2,7 @@
 id: 005-r2-fully-responsive
 type: code
 size:
-state: inbox
+state: dropped
 blocked_by: [051-the-case-pages-brief-and-deep-rlx-rstr-and-groov]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place:
 model:
 done_when:
 claim:
+closed: 2027-01-01
 ---
 
 # R2 Fully responsive
@@ -19,3 +20,5 @@ claim:
 Section: Queue › Responsive pass
 
 Still open, 26 December 2026: Pedro said on 25 December 2026 that the project pages, About, CV and Method are right. Left: the look of a fresh agent at every page, at each width and in both themes, was done only in part (28 November 2026), and no later change replaced it. The rule pack measures five widths, not twelve; it does not look.
+
+Dropped 1 January 2027, overtaken: the brief and the deep page that it names are gone (row PF-37, `docs/CHANGELOG.md`). The pages in their place were compared with the approved drawings at 390, 768 and 1440 px (row PF-38), and the home, `/work/`, `/about/` and the menu at five widths, light and dark (row PF-36).

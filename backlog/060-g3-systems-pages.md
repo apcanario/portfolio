@@ -2,7 +2,7 @@
 id: 060-g3-systems-pages
 type: code
 size:
-state: inbox
+state: dropped
 blocked_by: [123-systems-shows-the-parts-in-the-eight-groups-of-t]
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place:
 model:
 done_when:
 claim:
+closed: 2027-01-01
 ---
 
 # G3 Systems pages
@@ -19,3 +20,5 @@ claim:
 Section: Restructure run
 
 Still open, 26 December 2026: no answer of 25 December 2026 covers `/systems/`: the question was about the project pages (item 103), and what he said of the board that day is that the groups of its parts are wrong (item 110). Left: item 123 draws the new groups, then Pedro looks at `/systems/` and the page of each look.
+
+Dropped 1 January 2027, double: joined into item 123, which now asks for his look at the page of each look too.

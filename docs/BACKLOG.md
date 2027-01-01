@@ -9,7 +9,7 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 
 Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`docs/style-reference.jpg`, approved by Pedro: "that's the style") and three real project folders (`content/rlx/`, `content/academy/`, `content/wado-ryu/`) are in place. One chat per bundle, from the starter in `docs/RUN.md`. Each bundle ends with something Pedro can open on his phone.
 
-**Next: Bundle 23 (R-T3, the review of the seven rewritten folders).** Bundles 15 to 21 (T3a to T3g) and Bundle 22 (T4) are built (11 Dec 2026); Pedro asked for the rewrites first and the review after ("Let's do the rest of the projects before going back and reviewing"). Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundle 14 and its follow-up T2e are built (10 Dec 2026; closed 26 Dec 2026 on Pedro's answers). Bundles 12 and 13 are folded into Bundles 15 and 16 (10 Dec 2026), so there is one sequence. Bundles 1 to 11 are built: a chat does not rework them. Pedro's answers of 25 Dec 2026 closed their rows but three, 005, 015 and 024, which say what is left.
+**State, 1 January 2027: no bundle is open.** Bundle 23 (R-T3) is dropped, overtaken by row PF-37: no page shows the seven folders' texts. What is open is an item of its own, under Waiting, Ready and Inbox. Bundles 15 to 21 (T3a to T3g) and Bundle 22 (T4) are built (11 Dec 2026); Pedro asked for the rewrites first and the review after ("Let's do the rest of the projects before going back and reviewing"). Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundle 14 and its follow-up T2e are built (10 Dec 2026; closed 26 Dec 2026 on Pedro's answers). Bundles 12 and 13 are folded into Bundles 15 and 16 (10 Dec 2026), so there is one sequence. Bundles 1 to 11 are built: a chat does not rework them. Pedro's answers of 25 Dec 2026 closed their rows but three, 005, 015 and 024, closed on 1 January 2027.
 
 **Bundle 1 · a live site with three case studies**
 
@@ -35,7 +35,7 @@ Same two rows as Bundle 4, for `apcanario/groovebox`.
 
 **Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)**
 
-Rows X28 to X31 are visual: BUILT, every checkable line passes. X29 to X31 closed 26 Dec 2026; X28 (item 015) waits for Pedro's word on the light theme.
+Rows X28 to X31 are visual: BUILT, every checkable line passes. X29 to X31 closed 26 Dec 2026; X28 (item 015) was dropped on 1 January 2027, overtaken.
 
 **Bundle 7 · the opening passage (built 29 Nov 2026; one chat; this repo only)**
 
@@ -101,76 +101,38 @@ Folded on 6 Dec 2026 (Pedro: "depile it now") from 46 rows into the groups below
 
 ## Waiting
 
-### 012-a4-the-run-rule-line · A4 The run-rule line (S · waits for rstr: a build chat changelog entry that shows the run-rule line followed)
+### 068-p-learning-in-apcanario-learning-s-backlog · P-learning In apcanario/learning's backlog (S · waits for learning: item 76, portfolio/ in NOBUILD of kit/land.py)
 
-**A4 The run-rule line** in rstr's process file, by the same chat. BUILT 29 Nov: the line is in rstr's `docs/PROCESS.md` Rules and as a sub-step of step 3 in `docs/RUN.md` §4. Open: rstr's next build chat's changelog entry must show it was followed; this row closes when that entry exists.
+**P-learning In `apcanario/learning`'s backlog** (X1, X2): leave `portfolio/` out of `kit/land.py`'s build-relevant paths; the standing line in `docs/method.md`.
 
-Section: Queue › Bundle 4 · rstr feeds itself (worked 29 Nov 2026; pushed to `apcanario/rstr` as 7975941)
+Section: Proposed
 
-### 014-a4-grv-the-run-rule-line · A4 (grv) The run-rule line (S · waits for groovebox: a build chat changelog entry that shows the run-rule line followed)
-
-**A4 (grv) The run-rule line** in groovebox's process file, by the same chat. BUILT 29 Nov: groovebox has no `PROCESS.md`; the line is in its `docs/RUN.md` §4 step 3. Open: groovebox's next build chat's changelog entry must show it was followed; this row closes when that entry exists.
-
-Section: Queue › Bundle 5 · groovebox feeds itself (worked 29 Nov 2026 on Pedro's word; pushed to `apcanario/groovebox` as 96e890d)
-
-### 059-h5 · H5 (S · needs Pedro)
-
-**H5** `apcanario/wado-ryu` keeps three third-party PDFs in `sources/` in a public repo (the federation handbook, its translation, the competition rules). Decide whether they stay. Left out of the published decisions on purpose.
-
-Section: Only Pedro
-
-#### For Pedro
-Device: phone
-App: Claude app
-Button: send one line to a new chat on apcanario/portfolio
-Paste:
-```
-keep them
-```
-You see: a reply that records your choice
-Minutes: 3
-
-### 104-the-guard-ruleset-must-not-block-the-daily-snaps · The guard ruleset must not block the daily snapshot push (S · waits for toolkit: guard/ruleset.sh stops the daily push of the snapshot commits from site.yml to main)
-
-
-
-### 118-site-repair-a-refused-token-file-must-not-take-a · SITE-REPAIR: a refused token file must not take a page away (S · waits for wado-ryu: belt-white, belt-red-ink and neutral-gray stand in one tier of design/tokens.json)
-
-On 25 December 2026 a snapshot of wado-ryu with a token file that the token tools refuse was pushed and deployed with a warning only, and /systems/wado-ryu/ was a 404.
-
-What would have stopped it: tools/fetch.py asks the pinned token tools before it replaces a good token file, as it asks check.py before it replaces a folder. Built in row SITE-REPAIR, with tests. The other half is in the toolkit: its check.mjs, which wado-ryu runs, does not know the rule that a name stands in one tier. Both changes for the other repos, word for word: docs/plans/site-repair/README.md.
+1 January 2027: the work is now item 76 of `apcanario/learning`. `portfolio/` is still not in `NOBUILD` of `kit/land.py`.
 
 ## Ready
 
-### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november)
+### 122-the-blog-the-case-of-the-suite-and-vdo-on-work · The blog, the case of the suite, and vdo on /work/ (S · needs Pedro)
 
-**R-T3 A fresh review of T3a to T3g and T4.** One fresh Opus 5.5 reviewer that saw none of the writing reads each folder against its repo's record, `docs/TONE.md` and `docs/CONTRACT.md`, and T4's test changes against `docs/RUN.md` ("tests stay lean"). Known before it starts, from the T3a and T3b review of 11 Dec (`apcanario/groovebox`, `docs/archive/2026-12-11-t3a-t3b-review.md`): groovebox's and rstr's `case.md` share the sentence "I designed with the most capable model", and their `[role].me` open alike (TONE rule 8). Done when: its findings are listed for Pedro, a fix in a project repo waits for his word, and the browser tests and `verify.py` pass on the seven new pages.
+Built and live with the pull request of branch `restructure/PF-BLOG`. Left: Pedro reads the first post on the live site.
 
-Section: Queue › Bundle 23 · R-T3, the review of the seven rewritten folders (after Pedro's look; one chat, this repo, read only in the project repos unless he says)
-
-### 122-the-blog-the-case-of-the-suite-and-vdo-on-work · The blog, the case of the suite, and vdo on /work/ (M · needs Pedro)
-
-Built and live with the pull request of branch `restructure/PF-BLOG`. Pedro reads both texts on the live site.
-
-Open for him:
-- `use` of the suite, one line on how he uses it: only he writes it.
-- Closed by row 125 (PF-WORK): the text under "Suite" names the six apps of the suite, and fnt has a tile on `/work/`.
+1 January 2027: the case of the suite is gone: `/work/suite/` leads to hikiteOS (`[work.moved]` in `site.toml`, row PF-37), and with it his line on how he uses the suite. fnt and vdo have their pages.
 
 #### For Pedro
 Device: phone
 App: Chrome, then the Claude app
-Button: open each link, then send what is not your voice to a new chat on apcanario/portfolio
+Button: open the link, then send what is not your voice to a new chat on apcanario/portfolio
 Paste:
 ```
-https://pedrocanario.info/work/suite/deep/
 https://pedrocanario.info/blog/three-days-in-december/
 ```
-You see: the case study of the suite and the first post
-Minutes: 10
+You see: the first post
+Minutes: 5
 
 ### 123-systems-shows-the-parts-in-the-eight-groups-of-t · /systems/ shows the parts in the eight groups of the library (M · needs Pedro)
 
 Built 26 December 2026 (row PF-28, branch `sprint/PF-28`); its merge deploys. `/systems/` has 53 tiles in the eight groups of the library, each one time: Actions 3, Inputs and selection 19, Navigation 4, Layout and overlays 4, Lists and data 8, Feedback and status 4, Reading and media 4, Music 7. The page of each look has the 24 tiles that need no script of the board, the same as before, now in six groups. Pictures: `docs/plans/pf-28/`.
+
+1 January 2027: item 060 is joined into this one: the look is at `/systems/` and at the page of each look.
 
 #### For Pedro
 Device: phone
@@ -180,44 +142,25 @@ Paste:
 ```
 https://pedrocanario.info/systems/
 ```
-You see: a line of links to eight groups, and the parts under their names; the slider is in "Inputs and selection"
+You see: a line of links to eight groups, and the parts under their names; the slider is in "Inputs and selection". A tap on a look opens its own page
 Minutes: 5
 
-### 124-armory-its-case-and-its-place-on-the-site · armory: its case, and its place on the site (M · needs Pedro)
+### 124-armory-its-case-and-its-place-on-the-site · armory: its case, and its place on the site (S · needs Pedro)
 
 Built and live with the pull request of branch `restructure/PF-ARMORY`.
 
-Open for him: `line` of `[library]` in `site.toml` (the sentence at the top of `/systems/`), and `use`, one line on how he uses armory: only he writes it.
+1 January 2027: the text of the case is new and passed (`content/pages/armory.toml`, row PF-37). Left: `line` of `[library]` in `site.toml`, the sentence at the top of `/systems/`, still a draft: "My design system, one set of parts in lots of different looks, free for anyone to use."
 
 #### For Pedro
 Device: phone
 App: Chrome, then the Claude app
-Button: open each link, then send what is not your voice to a new chat on apcanario/portfolio
+Button: open the link, read the line on armory at the top, then send yes or your own words to a new chat on apcanario/portfolio
 Paste:
 ```
-https://pedrocanario.info/work/armory/deep/
 https://pedrocanario.info/systems/
 ```
-You see: the case study of armory, and armory at the top of Systems
-Minutes: 5
-
-### 125-pf-work-the-suite-is-the-hero-of-work-and-the-ho · PF-WORK: the suite is the hero of /work/, and the home counts the case studies (M · needs Pedro)
-
-Built with the pull request of branch `restructure/PF-WORK`.
-
-Open for him: the line of fnt, "A full Latin typeface, everything as sliders, no predefined choices.", is a draft from his first post. The case of rcl is a draft, and `use`, one line on how he uses it, is not written: only he writes it.
-
-#### For Pedro
-Device: phone
-App: Chrome, then the Claude app
-Button: open each link, then send what you want different to a new chat on apcanario/portfolio
-Paste:
-```
-https://pedrocanario.info/work/
-https://pedrocanario.info/work/rcl/deep/
-```
-You see: the suite first, with its six apps inside it, and rcl in Second brain; then the case of rcl
-Minutes: 10
+You see: armory at the top of Systems, with its line
+Minutes: 2
 
 ### 126-pf-11-the-findings-of-the-page-design-that-wait · PF-11: the findings of the page design that wait for Pedro (S · needs Pedro)
 
@@ -252,57 +195,33 @@ Found by row AM-10. Since 0.6.0 14 themes draw 115 components with one markup, b
 
 Found by row AM-10. The commit of ui-v0.6.0 does not have the line. It did no harm, because the release is from a merge commit; for another one built_from() of tools/fetch.py would refuse the pin. The commit of ui-v0.7.0 does not have it either (row AM-14): the pin was found by the bytes of the files.
 
+1 January 2027: 0.7.0 is still the newest release, so nothing has changed.
+
 ### 132-the-files-of-armory-name-the-new-address-of-the · The files of armory name the new address of the site (S)
 
 Found by row DM-1. The portfolio stands at https://pedrocanario.info/ since 30 December 2026. Six files of the copy in `tools/vendor/ui/` still name the address of before; they are never edited here. The source is `apcanario/toolkit`: `ui/docs/build.py` (`SITE`, the address that a person gives to an AI), `ui/docs/README.md`, `ui/docs/pages/build-with-ai.md`, `ui/fronts/portfolio/app.toml` (`live`), `ui/product/README.md` (the README of the public repo armory) and `design/md/portfolio/DESIGN.md`, which is made from the front. The built site is right already: `at_home()` in `tools/library.py` puts the address of `site.toml` in the place of `SITE`. The old address leads to the new one (301), so nothing is broken meanwhile. The repair comes here with a pin.
 
 Row AM-12, 30 December 2026: the documentation stands at https://armory-kit.com/, and `at_home()` is gone. The sentence "Read ... llms.txt and use armory to build" there still names the address of before. It works: that address leads to the file here, which stays and says the new one. Of the six files only `fronts/portfolio/app.toml` is still in the pin.
 
+1 January 2027: https://armory-kit.com/ says https://armory-kit.com/llms.txt now. Left, both in the toolkit: `live` in `ui/fronts/portfolio/app.toml`, and `design/md/portfolio/DESIGN.md`, which is made from it. Then a new pin here.
+
 ### 133-the-link-picture-of-a-case-says-when-it-is-old · The link picture of a case says when it is old (S)
 
 Found by row WP-2. The words are drawn on the picture, and a project's folder can change its summary each night. The page then says the new words in og:image:alt and the picture still has the old ones. Nothing says so today. A list of the drawn words beside the pictures is enough for a check; a new picture is made by hand. The same holds for the description of `/work/groovebox/deep/` in site.toml `[head]`: it is cut from the `line` of `content/groovebox/case.toml`, which the daily fetch can change.
 
+1 January 2027: six project pages have no picture of their own in `design/root/`: converter, editor, create, fnt, vdo and pipeline. The first five share a screen in its place; for pipeline see item 141.
+
 ### 134-the-case-of-hikiteos-comes-from-its-own-repo-whe · The case of hikiteOS comes from its own repo when that is public (S)
 
 Found by row PF-34. `content/hikite/` is a copy that is made by hand, and so are the commits in its `facts.json`, because the repo is private. Its `summary` differs there: it is not one of the 16 approved texts, so the site has the text of `line`. Its `notes.md` and `proposed/` were not copied.
+
+1 January 2027: apcanario/hikite is public since 30 December 2026 and has `portfolio/`, so this can start. `sources.toml` still says `local = true`, with a comment that the repo is private. The table `[inside]` of `site.toml` is gone since row PF-37, and its half of this item with it. The texts of the page stay in `content/pages/`.
 
 ### 135-the-board-of-the-toolkit-keeps-the-signs-of-its · The board of the toolkit keeps the signs of its instruments (S)
 
 Found by row AM-14. In armory 0.7.0 the library is right and its board is not (the toolkit's own board has the same): in esc, grv, portfolio and rcl the first dress() of ui/gallery/board.js removes an <i> of the bare markup with no data-el (data-lamp, data-lens, data-cross, data-way, data-thumb), for cellsOf() takes it for a stamp of the look before; and played_by_base() of board_build.py gives facets no drawing for its rows, which are task cards. The hand of the dial (draw/dial.css, ::after) is a square that turns, and its corners take the finger beside the dial. asked() of lib/core.js reads --a-art one time for a root, so after a change of look the board has no ornament on the card of portfolio and rcl. This site repairs the first three in mended() of tools/switchboard.py and the last in adorn() of templates/switchboard.js. Also there: in rcl and portfolio at 390 px the pager says "2 of 5" in three lines, one word in each.
 
 ## Inbox
-
-### 005-r2-fully-responsive · R2 Fully responsive (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov)
-
-**R2 Fully responsive.** BUILT 28 Nov, awaiting Pedro's look; every checkable line passes (verify at twelve widths, 236 tests). Looked at by eye by a fresh agent only in part: not every page at every width in both themes. Pedro, 27 Nov 2026: the site is fully responsive, not phone-first with wider bands. Real layouts at phone, tablet and desktop: a type and spacing scale that grows, a content width and a column grid per band, multi-column briefs, decisions, shots and tables where the width allows, the terrain scaled to the width, the bar adapting, and nothing stretched, tiny or lost between 320 and 2560 px. `tools/verify.py` runs 320, 360, 412, 560, 600, 768, 820, 1024, 1280, 1440, 1920 and 2560 px in both themes. Done when: verify.py passes at all twelve widths; every page of the site screenshotted at each in both themes has been looked at by a fresh agent against `docs/style-reference.jpg` and PLAN §6 with no open finding; no horizontal scroll except inside a diagram or screen strip; line length of reading text at most about 75 characters at every width. Whether it looks right is Pedro's call, from the screenshots.
-
-Section: Queue › Responsive pass
-
-Still open, 26 December 2026: Pedro said on 25 December 2026 that the project pages, About, CV and Method are right. Left: the look of a fresh agent at every page, at each width and in both themes, was done only in part (28 November 2026), and no later change replaced it. The rule pack measures five widths, not twelve; it does not look.
-
-### 015-x28-light-theme-orange-as-an-accent-with-x5 · X28 Light theme: orange as an accent (with X5) (blocked by 053-look-at-the-bundle-6-screenshots)
-
-**X28 Light theme: orange as an accent (with X5).** BUILT 29 Nov. Look call for Pedro (PLAN §6). In light, a number is ink on the ground with an orange bar under it (brief and deep stats, home totals, verdict tallies, timeline times); the small orange blocks that remain have 4 px padding. One block in `design/theme.css` marked "X28": delete it to revert. Dark is pixel-identical. Orange share of a page in light over dark: at most 1.30x (1.95x before). Original finding: the timeline's times and the stats' numbers are orange blocks (the light theme's orange for text, X5), so on the deep page's Outcome and head orange becomes the dominant colour, not the accent.
-
-Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
-
-Still open, 26 December 2026: the answers of 25 December 2026 name light and dark for About and CV only, and the numbers with the orange bar are on the project pages and `/work/`. Left: Pedro says if those numbers are right in light.
-
-### 024-bundle-11-n3c-academy · Bundle 11 · N3c academy (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**Bundle 11 · N3c academy** (`apcanario/learning`, through `kit/land.py`). BUILT 30 Nov, landed as a50b230 (row S-PF2), fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; academy brief 316 words). Awaiting Pedro's look at the academy brief and at two passage clauses the record only partly supports (X67).
-
-Section: Queue › Bundles 9 to 13 · the passages land in the project repos (after Bundle 7; one repo per bundle, one bundle per chat)
-
-Still open, 26 December 2026: the academy page has his "They are fine" (25 December 2026, item 103). Left: two clauses of the opening text, "I don't know these subjects yet" and "I set the questions" (X67). They are still on the page, and they wait for his words.
-
-### 043-p1-a-private-project · P1 A private project (blocked by 103-look-at-the-pages-built-since-29-november)
-
-**P1 A private project.** Renamed the same day from `rcl` to `brain` (`content/brain/`) and rewritten on Pedro's word: the system is the project, the app is one way in. BUILT 12 Dec, awaiting Pedro's look at the rcl brief and deep page; every checkable line passes. `content/rcl/` is local content: its two repos are private, so `sources.toml` marks it `local = true` and `tools/fetch.py` does not fetch it; `private = true` in `case.toml` frees it from `links.live`; `facts.json` is kept by hand. Done when: `check.py` passes with rcl in it, the site builds its two pages, and no page links a private repo. The passage was written on 12 Dec on Pedro's word, from his own statements (`docs/NARRATIVE.md`); it is not agreed word for word yet. Open: `[outcome].use` in Pedro's words; a shot of Ask as it is now.
-
-Section: Queue › Row P1 · rcl joins the site, as a private project (12 Dec 2026, on Pedro's word, out of sequence; Bundle 23 stays next)
-
-Still open, 26 December 2026: the page has his "They are fine" (25 December 2026, item 103), the shot of Ask is in, and he approved the opening text on 24 December 2026 (row PF9b). Left: the line on use (`[outcome].use`) in his own words; the one on the page was written by a chat.
 
 ### 047-s2 · S2 (blocked by 103-look-at-the-pages-built-since-29-november)
 
@@ -312,13 +231,7 @@ Section: Queue › Row S2 · first screen, three lead, live links, /beliefs/, re
 
 Still open, 26 December 2026: the home has his yes (row HOME-HUB), `/beliefs/` leads to `/method/` (row 113), and the mail address is on About and CV (row PF-10), all by 25 December 2026. Left: a screen recording for each lead case, which only Pedro can give or drop.
 
-### 060-g3-systems-pages · G3 Systems pages (blocked by 123-systems-shows-the-parts-in-the-eight-groups-of-t)
-
-**G3 Systems pages.** BUILT 22 Dec 2026, awaiting Pedro's look. `/systems/` and `/systems/<id>/` from each source's `design/tokens.json` (`docs/CONTRACT.md`, The token file). Done when: the rule pack passes on the new pages; every older page is byte for byte the same but for the one link on `/about/`.
-
-Section: Restructure run
-
-Still open, 26 December 2026: no answer of 25 December 2026 covers `/systems/`: the question was about the project pages (item 103), and what he said of the board that day is that the groups of its parts are wrong (item 110). Left: item 123 draws the new groups, then Pedro looks at `/systems/` and the page of each look.
+1 January 2027: the case pages are now one short page with pictures (row PF-37), approved with no recording. Recommendation: drop this. No answer of Pedro to it is on file, so it stays open.
 
 ### 061-x-swell-12-dec-2026-found-in-row-p1 · X-swell (12 Dec 2026, found in row P1)
 
@@ -326,11 +239,15 @@ Still open, 26 December 2026: no answer of 25 December 2026 covers `/systems/`: 
 
 Section: Proposed
 
+1 January 2027: still so. `tests/test_theme.py` (`drawn_home`, `test_the_swell_stays_visible`) measures a terrain drawn from the live projects, and since row PF-36 the home does not show it.
+
 ### 063-p-targets-tap-targets-under-44-px · P-targets Tap targets under 44 px
 
 **P-targets Tap targets under 44 px** (restructure step C2, 21 Dec 2026; Pedro, the same day: leave the rule out, he reviews the buttons later). The rule pack's `targets` rule gave 6,072 findings on 77 elements: the header links 35 px tall, the theme switch 28 px, the Brief / Deep dive tabs. `verify.spec.ts` leaves the rule out. Open: raise the targets, exempt them (`@target <selector>` in `theme.css`) or lower the threshold, then put the rule back. No button was changed.
 
 Section: Proposed
+
+1 January 2027: the menu is larger on every page (row PF-36), and the brief and deep pages are gone (row PF-37). The rule is still left out in `verify.spec.ts`; the buttons of today are not measured.
 
 ### 064-p-comments-design-theme-css-still-names-tools-ve · P-comments design/theme.css still names tools/verify.py
 
@@ -338,33 +255,23 @@ Section: Proposed
 
 Section: Proposed
 
-### 066-p-look-look-calls-for-pedro · P-look Look calls for Pedro
-
-**P-look Look calls for Pedro**: orange in the light theme still close to dominant (X35, X62); the terrain's rings and heights read wrong in places (X33, X69, X70); passage and summary set alike (X54); the passages on the home (X51); `line` on the brief (X57); the Limits layout at 1024 (X34).
-
-Section: Proposed
-
-### 067-p-story-each-project-s-design-chat-by-deletion · P-story Each project's design chat, by deletion
-
-**P-story Each project's design chat, by deletion** (X24, X50 for all): rstr X21, X25, X39 to X41, X43; groovebox X21, X23, X27, X45, X46, X48, X49; rlx X20, X63 to X65; academy X67, X68.
-
-Section: Proposed
-
-### 068-p-learning-in-apcanario-learning-s-backlog · P-learning In apcanario/learning's backlog
-
-**P-learning In `apcanario/learning`'s backlog** (X1, X2): leave `portfolio/` out of `kit/land.py`'s build-relevant paths; the standing line in `docs/method.md`.
-
-Section: Proposed
-
-### 069-p-check · P-check
-
-**P-check** (X52): `why.sentences`, a warning above three sentences. X53 is closed by A5: a new folder carries the placeholder until Pedro writes its passage.
-
-Section: Proposed
-
 ### 127-pf-11-three-findings-for-the-library-then-a-new · PF-11: three findings for the library, then a new pin (S)
 
 Found by row PF-11, 27 December 2026. Repaired in the toolkit, not here: the button of eightbit (ui/concepts/eightbit/plain.css, line 58), the case of rcl (ui/fronts/rcl/app.toml, line 2), the margin of the token sheet (ui/tokens/showcase.css, line 6). What each needs: docs/plans/pf-11/README.md, findings 12, 13 and 14.
+
+1 January 2027: 13 is done, the pin has `case = "rcl"`. 14 is repaired in the toolkit (`--sx-margin` in `tokens/showcase.css`); left here: a pin with it, and the page that gives the margin. 12 is open in the toolkit: line 58 still has no room over and under the words.
+
+### 139-google-search-console-knows-pedrocanario-info · Google Search Console knows pedrocanario.info (S)
+
+Found 1 January 2027. `robots.txt` and `sitemap.xml` are live. Not confirmed: that the domain is verified in Search Console and the sitemap is sent. Only Pedro can do or confirm it.
+
+### 140-the-academy-page-says-that-a-cheaper-model-runs · The Academy page says that a cheaper model runs each session (S)
+
+Found 1 January 2027. `content/pages/academy.toml`, the detail Models: "The most capable model designs a course, a cheaper one runs each session". Since 25 December 2026 one model does all of it (`docs/method.md` of learning, "Models"). The sentence is public text that Pedro passed: new words need his yes.
+
+### 141-the-shared-link-of-the-pipeline-page-has-a-broke · The shared link of the pipeline page has a broken picture (S)
+
+Found 1 January 2027. `og:image` of https://pedrocanario.info/work/pipeline/ is `work/shots/.jpg`, which is a 404. The page has no screens and no `design/root/link-pipeline.jpg`, and the fallback in `tools/build.py` (`link_picture(...) or ...`) then makes an address with no name. Repair: fall back to `link.png`, or make the picture (item 133).
 
 ## Done
 
@@ -383,6 +290,26 @@ Found by row PF-11, 27 December 2026. Repaired in the toolkit, not here: the but
 ### 128-a-release-of-armory-is-built-from-a-merge-commit · A release of armory is built from a merge commit of the toolkit (S · closed 2026-12-29)
 
 
+
+### 125-pf-work-the-suite-is-the-hero-of-work-and-the-ho · PF-WORK: the suite is the hero of /work/, and the home counts the case studies (M · closed 2027-01-01)
+
+Built with the pull request of branch `restructure/PF-WORK`.
+
+Open for him: the line of fnt, "A full Latin typeface, everything as sliders, no predefined choices.", is a draft from his first post. The case of rcl is a draft, and `use`, one line on how he uses it, is not written: only he writes it.
+
+#### For Pedro
+Device: phone
+App: Chrome, then the Claude app
+Button: open each link, then send what you want different to a new chat on apcanario/portfolio
+Paste:
+```
+https://pedrocanario.info/work/
+https://pedrocanario.info/work/rcl/deep/
+```
+You see: the suite first, with its six apps inside it, and rcl in Second brain; then the case of rcl
+Minutes: 10
+
+Closed 1 January 2027: `/work/` is new, and Pedro approved it on 31 December 2026 (row PF-38, `docs/CHANGELOG.md`). The text of rcl is `content/pages/rcl.toml`, one of the 18 final texts of the same day (row PF-37). The suite is part of hikiteOS there.
 
 ### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory in public (S · closed 2026-12-26)
 
@@ -409,6 +336,14 @@ Minutes: 5
 
 #### Answer
 Decided by the restructure run on 25 December 2026, not by Pedro's words: Work, All projects, System and More work stay as placeholders until he writes his own. The six apps that lead to a page with ten projects stay as they are.
+
+### 118-site-repair-a-refused-token-file-must-not-take-a · SITE-REPAIR: a refused token file must not take a page away (S · closed 2027-01-01)
+
+On 25 December 2026 a snapshot of wado-ryu with a token file that the token tools refuse was pushed and deployed with a warning only, and /systems/wado-ryu/ was a 404.
+
+What would have stopped it: tools/fetch.py asks the pinned token tools before it replaces a good token file, as it asks check.py before it replaces a folder. Built in row SITE-REPAIR, with tests. The other half is in the toolkit: its check.mjs, which wado-ryu runs, does not know the rule that a name stands in one tier. Both changes for the other repos, word for word: docs/plans/site-repair/README.md.
+
+Closed 1 January 2027: https://pedrocanario.info/systems/wado-ryu/ answers with 200, and wado-ryu has the names in one tier since 25 December 2026. The other half, a check in the toolkit, is not there yet.
 
 ### 117-docs-pin-the-newest-version-of-the-component-lib · DOCS-PIN: the newest version of the component library, on /systems/ and in its documentation (M · closed 2026-12-25)
 
@@ -588,6 +523,10 @@ Row of the restructure run (22 Dec 2026). Structure only: the main line, the ope
 On 22 Dec 2026 a new sentence in wado-ryu's case.toml stopped the build of the whole site: tools/build.py raises an error when a habit is not word for word in its source. Rule 5 of README.md says that a project that fails keeps its last good snapshot and the others still update.
 
 Closed by row 113 (24 Dec 2026): the habits and the lessons are gone, so no page quotes a project's folder under a check. `tests/test_pages.py`, `test_a_changed_sentence_in_a_project_does_not_stop_the_build`, builds the site with the three folders of `docs/plans/pf9b/` whose sentences changed.
+
+### 104-the-guard-ruleset-must-not-block-the-daily-snaps · The guard ruleset must not block the daily snapshot push (S · closed 2027-01-01)
+
+Closed 1 January 2027: `guard/ruleset.sh` of the toolkit has `--no-ruleset`, "for a repo with a workflow that pushes to main". Use it with that option here.
 
 ### 103-look-at-the-pages-built-since-29-november · Look at the pages built since 29 November (S · closed 2026-12-25)
 
@@ -821,6 +760,25 @@ Built 27 December 2026 (row PF-13, branch `sprint/PF-13`); its merge deploys, af
 
 Section: Proposed
 
+### 059-h5 · H5 (S · closed 2027-01-01)
+
+**H5** `apcanario/wado-ryu` keeps three third-party PDFs in `sources/` in a public repo (the federation handbook, its translation, the competition rules). Decide whether they stay. Left out of the published decisions on purpose.
+
+Section: Only Pedro
+
+#### For Pedro
+Device: phone
+App: Claude app
+Button: send one line to a new chat on apcanario/portfolio
+Paste:
+```
+keep them
+```
+You see: a reply that records your choice
+Minutes: 3
+
+Answer, 25 December 2026: "Move them to a private place" (`sources/kept-privately.txt` of wado-ryu). Done the same day (row WADO-PDF, `docs/CHANGELOG.md` there). Closed 1 January 2027. The old history of that repo is a matter of its own (its `docs/NEXT.md`).
+
 ### 058-h4 · H4
 
 **H4** People: the referees from your earlier site (still willing, current titles). The page lists four: Gary Jarvis, Nathan Guideau, Frank D'Andrea, Filipe Lima. Paste each full text into `[[references]]` in `site.toml` (`text`), keep the ones you want, then set `confirmed = true`; until then nothing of them is published.  The handbook's case study names no one.
@@ -1013,6 +971,16 @@ Section: Queue › Row P2 · the lead figure, and brain first (12 Dec 2026, on P
 
 Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 103). The deep page of the second brain shows the architecture open and the loop folded. The diagram on the brief came with row P3 (item 045).
 
+### 043-p1-a-private-project · P1 A private project (blocked by 103-look-at-the-pages-built-since-29-november · closed 2027-01-01)
+
+**P1 A private project.** Renamed the same day from `rcl` to `brain` (`content/brain/`) and rewritten on Pedro's word: the system is the project, the app is one way in. BUILT 12 Dec, awaiting Pedro's look at the rcl brief and deep page; every checkable line passes. `content/rcl/` is local content: its two repos are private, so `sources.toml` marks it `local = true` and `tools/fetch.py` does not fetch it; `private = true` in `case.toml` frees it from `links.live`; `facts.json` is kept by hand. Done when: `check.py` passes with rcl in it, the site builds its two pages, and no page links a private repo. The passage was written on 12 Dec on Pedro's word, from his own statements (`docs/NARRATIVE.md`); it is not agreed word for word yet. Open: `[outcome].use` in Pedro's words; a shot of Ask as it is now.
+
+Section: Queue › Row P1 · rcl joins the site, as a private project (12 Dec 2026, on Pedro's word, out of sequence; Bundle 23 stays next)
+
+Still open, 26 December 2026: the page has his "They are fine" (25 December 2026, item 103), the shot of Ask is in, and he approved the opening text on 24 December 2026 (row PF9b). Left: the line on use (`[outcome].use`) in his own words; the one on the page was written by a chat.
+
+Closed 1 January 2027: how he uses it stands in `content/pages/brain.toml`, `[screens]`, one of the 18 final texts that Pedro said "Go" to on 31 December 2026 (row PF-37, `docs/CHANGELOG.md`).
+
 ### 042-g1-the-grid-takes-any-number-of-projects · G1 The grid takes any number of projects (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
 
 **G1 The grid takes any number of projects.** BUILT 6 Dec, awaiting Pedro's look. Pedro, 6 Dec 2026: "Fix the layout to allow the grid to expand. Projects will come." From 768 px the squares wrap to as many rows as needed (three across to 1023 px with the stance square after the last project, five across from 1024 px); every square is ruled along its foot, so a short last row is closed, the last rule lying on the band's. The phone list grows a row per project. The tests that held five now scale: the Work band at 412 at most 250 px a project (1250 at five), the 1440 page 2400 px plus 300 a further row of five, the 820 grid as many rows as it needs, one peak per featured project. Look call: at 820 the stance square sits alone on a third row; at 1024 and up ram is alone on a second row.
@@ -1109,6 +1077,16 @@ Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They ar
 
 Section: Queue › Bundle 14 · the format follows the tone (specified 10 Dec 2026; one build chat; this repo only)
 
+### 024-bundle-11-n3c-academy · Bundle 11 · N3c academy (blocked by 103-look-at-the-pages-built-since-29-november · closed 2027-01-01)
+
+**Bundle 11 · N3c academy** (`apcanario/learning`, through `kit/land.py`). BUILT 30 Nov, landed as a50b230 (row S-PF2), fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; academy brief 316 words). Awaiting Pedro's look at the academy brief and at two passage clauses the record only partly supports (X67).
+
+Section: Queue › Bundles 9 to 13 · the passages land in the project repos (after Bundle 7; one repo per bundle, one bundle per chat)
+
+Still open, 26 December 2026: the academy page has his "They are fine" (25 December 2026, item 103). Left: two clauses of the opening text, "I don't know these subjects yet" and "I set the questions" (X67). They are still on the page, and they wait for his words.
+
+Closed 1 January 2027: both clauses stand in `content/pages/academy.toml`, `[why]`, one of the 18 final texts that Pedro said "Go" to on 31 December 2026 (row PF-37, `docs/CHANGELOG.md`).
+
 ### 023-bundle-10-n3e-rlx · Bundle 10 · N3e rlx (blocked by 103-look-at-the-pages-built-since-29-november · closed 2026-12-26)
 
 **Bundle 10 · N3e rlx** (`apcanario/4rk4d3`). BUILT 30 Nov, pushed as a546921, fetched here; every checkable line passes (`why` equals the passage; no `why` or `summary` warning on the folder; suite 370 passed; `verify.py` 0 failures; rlx brief 283 words). Awaiting Pedro's look at the rlx brief.
@@ -1171,6 +1149,14 @@ Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass
 
 Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 051). The word Mockup stands in the caption there, not on the picture.
 
+### 014-a4-grv-the-run-rule-line · A4 (grv) The run-rule line (S · closed 2027-01-01)
+
+**A4 (grv) The run-rule line** in groovebox's process file, by the same chat. BUILT 29 Nov: groovebox has no `PROCESS.md`; the line is in its `docs/RUN.md` §4 step 3. Open: groovebox's next build chat's changelog entry must show it was followed; this row closes when that entry exists.
+
+Section: Queue › Bundle 5 · groovebox feeds itself (worked 29 Nov 2026 on Pedro's word; pushed to `apcanario/groovebox` as 96e890d)
+
+Closed 1 January 2027: groovebox's `docs/CHANGELOG.md`, 7 December 2026, row U3, is a build chat that changed the lines of `portfolio/` with the app.
+
 ### 013-a1-grv-the-case-prompt-in-groovebox · A1 (grv) The case prompt in groovebox (blocked by 054-look-at-rstr-s-brief-and-deep-page · closed 2026-12-26)
 
 **A1 (grv) The case prompt in groovebox.** BUILT 29 Nov, awaiting Pedro's look at the groovebox brief and deep page (phone screenshots in the reply); every checkable line passes. `portfolio/` is in `apcanario/groovebox` (commits a28e7a2 and 96e890d); the snapshot is fetched here (333 commits, head 96e890d) and replaces `content/groovebox/`. The story is the approved one, refreshed against the record at 5df76e7: tests 972 to 1524, reviews 31/324/31 to 38/383/36, F0 to F4 and the melody spec added, Pedro's 29 Nov listening verdict on the version 3 lead and the lab's first round added from `docs/MELODY-SPEC.md` (the review's error). Changes are listed in `content/groovebox/notes.md` and the groovebox `docs/CHANGELOG.md`. All eight app shots recaptured from a build of 5df76e7; the three mockups are the repo's design files, unchanged. "A known failure" keeps its verdict, needs work, though F0 fixed the failure; whether it changes is Pedro's call (with the "ears caught up" wording in the summary). Done when: the fetched snapshot replaces the local folder and the page is unchanged apart from what the prompt's reply lists.
@@ -1178,6 +1164,14 @@ Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They ar
 Section: Queue › Bundle 5 · groovebox feeds itself (worked 29 Nov 2026 on Pedro's word; pushed to `apcanario/groovebox` as 96e890d)
 
 Closed 26 December 2026: Pedro, 25 December 2026, on the project pages: "They are fine" (item 054). The story that this row asked about was replaced by the rewrite T3a (11 December 2026): no page has the verdict of "A known failure" or the words "ears caught up".
+
+### 012-a4-the-run-rule-line · A4 The run-rule line (S · closed 2027-01-01)
+
+**A4 The run-rule line** in rstr's process file, by the same chat. BUILT 29 Nov: the line is in rstr's `docs/PROCESS.md` Rules and as a sub-step of step 3 in `docs/RUN.md` §4. Open: rstr's next build chat's changelog entry must show it was followed; this row closes when that entry exists.
+
+Section: Queue › Bundle 4 · rstr feeds itself (worked 29 Nov 2026; pushed to `apcanario/rstr` as 7975941)
+
+Closed 1 January 2027: rstr's `docs/CHANGELOG.md`, 8 December 2026, "Bundle 10 viewer check: fixes" (M5), is a build chat that brought the figures of `portfolio/` up to date with the app. Commit 1efb581 of rstr (27 December, row RS-6) did the same.
 
 ### 011-a1-the-case-prompt-in-rstr · A1 The case prompt in rstr (blocked by 054-look-at-rstr-s-brief-and-deep-page · closed 2026-12-26)
 
@@ -1259,6 +1253,40 @@ Section: Queue
 
 ## Dropped
 
+### 069-p-check · P-check (closed 2027-01-01)
+
+**P-check** (X52): `why.sentences`, a warning above three sentences. X53 is closed by A5: a new folder carries the placeholder until Pedro writes its passage.
+
+Section: Proposed
+
+Dropped 1 January 2027, overtaken: the pages take their opening from `content/pages/`, not from `why` of a case (row PF-37, `docs/CHANGELOG.md`).
+
+### 067-p-story-each-project-s-design-chat-by-deletion · P-story Each project's design chat, by deletion (closed 2027-01-01)
+
+**P-story Each project's design chat, by deletion** (X24, X50 for all): rstr X21, X25, X39 to X41, X43; groovebox X21, X23, X27, X45, X46, X48, X49; rlx X20, X63 to X65; academy X67, X68.
+
+Section: Proposed
+
+Dropped 1 January 2027, overtaken: new short texts, final and word for word, stand in `content/pages/` in the place of the old story texts (row PF-37, `docs/CHANGELOG.md`).
+
+### 066-p-look-look-calls-for-pedro · P-look Look calls for Pedro (closed 2027-01-01)
+
+**P-look Look calls for Pedro**: orange in the light theme still close to dominant (X35, X62); the terrain's rings and heights read wrong in places (X33, X69, X70); passage and summary set alike (X54); the passages on the home (X51); `line` on the brief (X57); the Limits layout at 1024 (X34).
+
+Section: Proposed
+
+Dropped 1 January 2027, overtaken: the brief, the deep page and the old home that these questions are about are replaced (rows PF-36 and PF-37), and Pedro approved the drawings and the colours on 31 December 2026 (row PF-38, `docs/CHANGELOG.md`).
+
+### 060-g3-systems-pages · G3 Systems pages (blocked by 123-systems-shows-the-parts-in-the-eight-groups-of-t · closed 2027-01-01)
+
+**G3 Systems pages.** BUILT 22 Dec 2026, awaiting Pedro's look. `/systems/` and `/systems/<id>/` from each source's `design/tokens.json` (`docs/CONTRACT.md`, The token file). Done when: the rule pack passes on the new pages; every older page is byte for byte the same but for the one link on `/about/`.
+
+Section: Restructure run
+
+Still open, 26 December 2026: no answer of 25 December 2026 covers `/systems/`: the question was about the project pages (item 103), and what he said of the board that day is that the groups of its parts are wrong (item 110). Left: item 123 draws the new groups, then Pedro looks at `/systems/` and the page of each look.
+
+Dropped 1 January 2027, double: joined into item 123, which now asks for his look at the page of each look too.
+
 ### 055-read-docs-narrative-md-29-nov-2026 · Read docs/NARRATIVE.md (29 Nov 2026)
 
 Read `docs/NARRATIVE.md` (29 Nov 2026): the rule and the five opening passages. Two carry your words; three are drafts you agreed in the chat. Change any wording there before Bundle 9 copies it. Then say when a project repo is busy, so Bundles 9 to 13 wait for it, and decide X51 (the passages on the home).
@@ -1275,6 +1303,14 @@ Section: Only Pedro
 
 Dropped 22 Dec 2026: Bundle 3 is built and live, so there is no spec left to veto.
 
+### 040-r-t3-a-fresh-review-of-t3a-to-t3g-and-t4 · R-T3 A fresh review of T3a to T3g and T4 (M · blocked by 103-look-at-the-pages-built-since-29-november · closed 2027-01-01)
+
+**R-T3 A fresh review of T3a to T3g and T4.** One fresh Opus 5.5 reviewer that saw none of the writing reads each folder against its repo's record, `docs/TONE.md` and `docs/CONTRACT.md`, and T4's test changes against `docs/RUN.md` ("tests stay lean"). Known before it starts, from the T3a and T3b review of 11 Dec (`apcanario/groovebox`, `docs/archive/2026-12-11-t3a-t3b-review.md`): groovebox's and rstr's `case.md` share the sentence "I designed with the most capable model", and their `[role].me` open alike (TONE rule 8). Done when: its findings are listed for Pedro, a fix in a project repo waits for his word, and the browser tests and `verify.py` pass on the seven new pages.
+
+Section: Queue › Bundle 23 · R-T3, the review of the seven rewritten folders (after Pedro's look; one chat, this repo, read only in the project repos unless he says)
+
+Dropped 1 January 2027, overtaken: no page shows the texts of the seven folders any more. The texts of the project pages stand in `content/pages/`, and Pedro passed them on 31 December 2026 (row PF-37, `docs/CHANGELOG.md`).
+
 ### 026-bundle-13-n3b-groovebox · Bundle 13 · N3b groovebox
 
 **Bundle 13 · N3b groovebox** (`apcanario/groovebox`). FOLDED 10 Dec into Bundle 15 (T3a).
@@ -1290,3 +1326,23 @@ Dropped 22 Dec 2026: folded into Bundle 15 (the row says so).
 Section: Queue › Bundles 9 to 13 · the passages land in the project repos (after Bundle 7; one repo per bundle, one bundle per chat)
 
 Dropped 22 Dec 2026: folded into Bundle 16 (the row says so).
+
+### 015-x28-light-theme-orange-as-an-accent-with-x5 · X28 Light theme: orange as an accent (with X5) (blocked by 053-look-at-the-bundle-6-screenshots · closed 2027-01-01)
+
+**X28 Light theme: orange as an accent (with X5).** BUILT 29 Nov. Look call for Pedro (PLAN §6). In light, a number is ink on the ground with an orange bar under it (brief and deep stats, home totals, verdict tallies, timeline times); the small orange blocks that remain have 4 px padding. One block in `design/theme.css` marked "X28": delete it to revert. Dark is pixel-identical. Orange share of a page in light over dark: at most 1.30x (1.95x before). Original finding: the timeline's times and the stats' numbers are orange blocks (the light theme's orange for text, X5), so on the deep page's Outcome and head orange becomes the dominant colour, not the accent.
+
+Section: Queue › Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)
+
+Still open, 26 December 2026: the answers of 25 December 2026 name light and dark for About and CV only, and the numbers with the orange bar are on the project pages and `/work/`. Left: Pedro says if those numbers are right in light.
+
+Dropped 1 January 2027, overtaken: the numbers with the orange bar are no longer on the project pages or `/work/` (rows PF-36 and PF-37, `docs/CHANGELOG.md`), and Pedro approved the colours of those pages on 31 December 2026 (row PF-38). The four weights on `/stack/` still have that bar.
+
+### 005-r2-fully-responsive · R2 Fully responsive (blocked by 051-the-case-pages-brief-and-deep-rlx-rstr-and-groov · closed 2027-01-01)
+
+**R2 Fully responsive.** BUILT 28 Nov, awaiting Pedro's look; every checkable line passes (verify at twelve widths, 236 tests). Looked at by eye by a fresh agent only in part: not every page at every width in both themes. Pedro, 27 Nov 2026: the site is fully responsive, not phone-first with wider bands. Real layouts at phone, tablet and desktop: a type and spacing scale that grows, a content width and a column grid per band, multi-column briefs, decisions, shots and tables where the width allows, the terrain scaled to the width, the bar adapting, and nothing stretched, tiny or lost between 320 and 2560 px. `tools/verify.py` runs 320, 360, 412, 560, 600, 768, 820, 1024, 1280, 1440, 1920 and 2560 px in both themes. Done when: verify.py passes at all twelve widths; every page of the site screenshotted at each in both themes has been looked at by a fresh agent against `docs/style-reference.jpg` and PLAN §6 with no open finding; no horizontal scroll except inside a diagram or screen strip; line length of reading text at most about 75 characters at every width. Whether it looks right is Pedro's call, from the screenshots.
+
+Section: Queue › Responsive pass
+
+Still open, 26 December 2026: Pedro said on 25 December 2026 that the project pages, About, CV and Method are right. Left: the look of a fresh agent at every page, at each width and in both themes, was done only in part (28 November 2026), and no later change replaced it. The rule pack measures five widths, not twelve; it does not look.
+
+Dropped 1 January 2027, overtaken: the brief and the deep page that it names are gone (row PF-37, `docs/CHANGELOG.md`). The pages in their place were compared with the approved drawings at 390, 768 and 1440 px (row PF-38), and the home, `/work/`, `/about/` and the menu at five widths, light and dark (row PF-36).

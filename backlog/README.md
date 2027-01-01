@@ -6,7 +6,7 @@ Rows are defined here and in `docs/PLAN.md`. Nothing is built that is not a row.
 
 Ready to build since 27 Nov 2026: the format (`docs/CONTRACT.md`), the look (`docs/style-reference.jpg`, approved by Pedro: "that's the style") and three real project folders (`content/rlx/`, `content/academy/`, `content/wado-ryu/`) are in place. One chat per bundle, from the starter in `docs/RUN.md`. Each bundle ends with something Pedro can open on his phone.
 
-**Next: Bundle 23 (R-T3, the review of the seven rewritten folders).** Bundles 15 to 21 (T3a to T3g) and Bundle 22 (T4) are built (11 Dec 2026); Pedro asked for the rewrites first and the review after ("Let's do the rest of the projects before going back and reviewing"). Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundle 14 and its follow-up T2e are built (10 Dec 2026; closed 26 Dec 2026 on Pedro's answers). Bundles 12 and 13 are folded into Bundles 15 and 16 (10 Dec 2026), so there is one sequence. Bundles 1 to 11 are built: a chat does not rework them. Pedro's answers of 25 Dec 2026 closed their rows but three, 005, 015 and 024, which say what is left.
+**State, 1 January 2027: no bundle is open.** Bundle 23 (R-T3) is dropped, overtaken by row PF-37: no page shows the seven folders' texts. What is open is an item of its own, under Waiting, Ready and Inbox. Bundles 15 to 21 (T3a to T3g) and Bundle 22 (T4) are built (11 Dec 2026); Pedro asked for the rewrites first and the review after ("Let's do the rest of the projects before going back and reviewing"). Bundles run in number order, one per chat, and this line names the next one; the chat that closes a bundle moves it on. Bundle 14 and its follow-up T2e are built (10 Dec 2026; closed 26 Dec 2026 on Pedro's answers). Bundles 12 and 13 are folded into Bundles 15 and 16 (10 Dec 2026), so there is one sequence. Bundles 1 to 11 are built: a chat does not rework them. Pedro's answers of 25 Dec 2026 closed their rows but three, 005, 015 and 024, closed on 1 January 2027.
 
 **Bundle 1 · a live site with three case studies**
 
@@ -32,7 +32,7 @@ Same two rows as Bundle 4, for `apcanario/groovebox`.
 
 **Bundle 6 · look and layout fixes from Bundle 3's visual pass (29 Nov 2026)**
 
-Rows X28 to X31 are visual: BUILT, every checkable line passes. X29 to X31 closed 26 Dec 2026; X28 (item 015) waits for Pedro's word on the light theme.
+Rows X28 to X31 are visual: BUILT, every checkable line passes. X29 to X31 closed 26 Dec 2026; X28 (item 015) was dropped on 1 January 2027, overtaken.
 
 **Bundle 7 · the opening passage (built 29 Nov 2026; one chat; this repo only)**
 

@@ -1088,7 +1088,8 @@ def project_page(site, p, pages, project):
     approved for it (row WP-2); a page with no case says its line."""
     c, base = project["case"] if project else {}, base_of(site)
     says = plain(c.get("summary") or p["line"])
-    picture = link_picture(f"link-{p['id']}.jpg", f"{p['name']}: {says}") or (f"work/shots/{(hook('project').shots_of(p) or [''])[0]}.jpg", "")
+    shots = hook('project').shots_of(p)   # the pipeline has drawings and no screens: then the picture of the site (item 141)
+    picture = link_picture(f"link-{p['id']}.jpg", f"{p['name']}: {says}") or ((f"work/shots/{shots[0]}.jpg", "") if shots else link_picture("link.png", plain(site["home"]["main"])) or ("link.png", ""))
     data = {"@context": "https://schema.org", "@type": "CreativeWork", "url": f"{base}work/{p['id']}/", "name": p["name"], "genre": c.get("kind", ""),
             "description": says, "image": base + picture[0], "creator": person(site)}
     if not data["genre"]:

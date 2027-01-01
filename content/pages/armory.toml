@@ -17,7 +17,7 @@ text = "The more apps I build, the more it pays off. A component is made once, a
 glyph = "layers"
 word = "behaviour"
 title = "Behaviour first."
-text = "How a button works is the same everywhere: a finger, the keys, a screen reader. That part is hard to get right, so it's only done once."
+text = "How a button works is the same everywhere: a finger, the keys, the names that a screen reader says. That part is hard to get right, so it's only done once, and tests hold it."
 
 [[strategy.part]]
 glyph = "drop"

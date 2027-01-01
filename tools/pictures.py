@@ -113,7 +113,7 @@ def large(pid, name):
             f'<rect x="840" width="800" height="640" fill="url(#sky)"/><g class="map">{contours("hikite")}</g>'
             f'<svg class="lg" x="1090" y="170" width="300" height="300" viewBox="2 2 12 12">{HALF}</svg>',
         )
-    return square(pid, name, B)
+    return brand(pid, name) if pid in BRANDS else square(pid, name, B)
 
 
 # ---------------------------------------------------------------- the pictures in the brand of each project (row PF-37)

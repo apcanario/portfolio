@@ -131,7 +131,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--ground); scroll-padding-top: calc(var(--bar-h) + var(--s4)); }
-body { margin: 0; background: var(--ground); color: var(--ink);
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--ground); color: var(--ink);
   font: 400 var(--t-body)/1.5 var(--sans); font-stretch: 100%; overflow-wrap: break-word; }
 a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -566,6 +566,8 @@ dd { margin: var(--s1) 0 var(--s3); }
 .links li { padding: var(--s2) 0; border-top: var(--row-rule) solid var(--ink); }
 .links a { font: 700 clamp(12px, 11px + .1vw, 14px)/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
 .links a::after { content: " \2197"; }
+body > footer { margin-top: auto; }   /* a short page has its foot at the end of the screen */
+body > footer .links a { display: inline-block; padding: 14px 0; }   /* 44 px for a finger */
 body > footer .links a::after { content: none; }   /* row PV-8: the foot is one word and no more */
 blockquote { margin-left: 0; padding-left: var(--s4); border-left: var(--band-rule) solid var(--ink);
   font-size: var(--t-lead); line-height: 1.4; }
@@ -1014,6 +1016,9 @@ p + .among { margin-top: var(--s2); }
   .band.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: 48px; align-items: start; }
   .band.split > .lede { margin-top: 0; }
   .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+  .duo:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }   /* three leads stand in one row */
+  .duo:has(> :nth-child(3):last-child) h3 { font-size: clamp(26px, 10px + 2vw, 44px); }
+  .duo:has(> :nth-child(3):last-child) p { font-size: 18px; }
   .squares { gap: 56px 40px; margin-top: 64px; }
   .ln { display: flex; }
   .saids { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1069,6 +1074,7 @@ p + .among { margin-top: var(--s2); }
   .apps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; margin-top: 32px; }
   .apps .says { display: block; }
   .rest > .duo { display: block; }
+  .rest > .duo > article + article { margin-top: 40px; }
   .rest > .duo > article { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; align-content: end; }
   .rest > .duo > article > a { grid-area: 1 / 1 / 3 / 3; display: grid; grid-template: subgrid / subgrid; }   /* a box of its own: with display: contents no key reaches it */
   .rest > .duo .pic { grid-area: 1 / 1 / 3 / 2; }

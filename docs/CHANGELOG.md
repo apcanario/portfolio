@@ -1,5 +1,15 @@
 # Portfolio: changelog
 
+## 2027-01-01 · One general portfolio, strategy first: a draft for Pedro's look (branch `claude/peaceful-davinci-q0x7z3`)
+
+- Home: his small line, an opening that begins with strategy, a shorter why, and three leads in one row: hikiteOS, armory, product pipeline (143, 144).
+- Work: the pipeline is a large project; Academy, Wado-Ryu handbook, second brain and ram come first among the others.
+- Four pages say what is true: vdo, fnt, wado-ryu, armory (142).
+- Layout (147): a short page has its foot at the end of the screen, and the link in the foot is 44 px high. The empty links of the review are not on the live site.
+- The shared link of the pipeline page has a picture (141).
+- The site of before stands on the branch `archive/site-2027-01-01`; its build gives the same bytes as the live site of that day.
+- Not done: 145, 146, and three points of 147 (the label of an open reference, the order of the bar on `/systems/`, the links of the foot).
+
 ## 2027-01-01 · No blog (branch `claude/peaceful-davinci-q0x7z3`)
 
 - Order: Pedro, 1 January 2027. The word in the bar, the page, its one post with its pictures, the code, the style and the tests are gone; the text stays in the history.

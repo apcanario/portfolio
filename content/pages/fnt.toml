@@ -23,7 +23,7 @@ text = "Weight, width, contrast, serifs. You think about the character of the fo
 glyph = "fence"
 word = "limits"
 title = "Build the judgement in."
-text = "Each slider has a limit, and it stops there and says why. The letters hold together."
+text = "Each slider has a range where the letters still hold together, so you can go far without breaking the font."
 
 [[strategy.part]]
 glyph = "out"
@@ -55,7 +55,7 @@ says = "With serifs."
 text = "The font stays on your device, and a link holds all of the slider values."
 
 [built]
-text = "The letters are drawn by rules. No outline comes from another font."
+text = "The letters are drawn by rules. The decorative styles started from two fonts that I made, and no outline comes from anybody else's."
 
 [[built.detail]]
 name = "Language"
@@ -91,12 +91,12 @@ text = [
 
 [[shaped]]
 title = "A full font, no titles first."
-text = "A full Latin typeface, for text and for titles. Ligatures, ink traps, wavy lines and small caps are all in the first version."
+text = "A full Latin typeface, for text and for titles. Ink traps and accents are in. Small caps, ligatures and wavy lines come later."
 shots = ["fnt-s"]
 
 [[shaped]]
 title = "No predefined choices, all sliders."
-text = "For things with jumps, like an a with one or two storeys, the sliders have fixed steps. A slider stops at its limit and says why."
+text = "For things with jumps, like an a with one or two storeys, there are fixed steps."
 shots = ["fnt-0"]
 
 [[shaped]]

@@ -401,7 +401,7 @@ class Method(unittest.TestCase):
             self.assertEqual((self.out / path / up).resolve(), self.out.resolve(), path)
 
     def test_the_project_and_its_method_are_two_pages(self):
-        self.assertIn(f'<article id="p-{self.pid}"><a href="{self.pid}/">', read(self.out, "work/"))   # row HOME-HUB: the list of all projects
+        self.assertIn(f'<article id="p-{self.pid}"><a href="../work/{self.pid}/">', read(self.out, "work/"))   # row HOME-HUB: the list of all projects
         self.assertIn('href="method/"', read(self.out))
         self.assertNotIn('http-equiv="refresh"', read(self.out, f"work/{self.pid}/"))
         self.assertIn('<a href="../systems/">Design systems</a>', self.html)

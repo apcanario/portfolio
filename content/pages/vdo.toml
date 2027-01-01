@@ -11,7 +11,7 @@ title = "Why"
 text = "It's what I was trying to do with grv, for video. You don't have to know about music or video to be able to vibe with music or video. It's generative, so you open the page, play with the settings and vibe with it."
 
 [strategy]
-text = "My other apps make sound, letters and posters. vdo is where they meet, because a film can take all three."
+text = "My other apps make sound, letters and posters. vdo is where they'll meet, because a film can take all three."
 
 [[strategy.part]]
 glyph = "shapes"
@@ -23,7 +23,7 @@ text = "It has its own themes and scenes, so anyone can open it and have somethi
 glyph = "link"
 word = "together"
 title = "It connects the others."
-text = "A font goes into a poster, the poster becomes a film, and one of the sound apps drives it."
+text = "A track from one of the sound apps already drives a film. A poster that becomes a film comes later."
 
 [[strategy.part]]
 glyph = "stage"
@@ -96,7 +96,7 @@ shots = ["vdo-3"]
 
 [[shaped]]
 title = "It plays with my other apps."
-text = "It has the option to animate the rstr output or use its own. A font goes into an image, the image becomes an animation, and one of the sound apps drives it in real time."
+text = "The first idea was to animate a poster from rstr. I left that out on purpose, so that vdo could stand on its own scenes first. The sound is there: save a track in one of the sound apps and it moves the picture."
 shots = ["vdo-2"]
 
 [[shaped]]

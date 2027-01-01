@@ -231,7 +231,8 @@ main [hidden] { display: none; }
   :root { --foot: 0px; --bars: 0px; --names: calc(var(--bar-h) + 72px + var(--bars)); scroll-padding: calc(var(--names) + 58px) 0 8px; }
   main { display: grid; grid-template-columns: auto minmax(0, 1fr); }
   main > * { grid-column: 1 / -1; min-width: 0; }
-  main > .board-head { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 10px 0 10px var(--edge); }
+  main > .trio { grid-row: 1; }   /* under the bar first, as on /method/ and /stack/ */
+  main > .board-head { grid-column: 1; grid-row: 2; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 10px 0 10px var(--edge); }
   #of { display: none; }
   main > #library { margin-bottom: 12px; }
   .board-head h1 { font-size: 27px; line-height: 28px; }
@@ -244,7 +245,7 @@ main [hidden] { display: none; }
   .board-head .links li:is(.live, li) a { line-height: 24px; font-size: 12px; }
   /* the title, the way to the app and the switches stay in view under the site's bar, wherever the reader is */
   main > :is(.board-head, #bar) { position: sticky; z-index: 9; inset: var(--bar-h) auto auto; background: var(--ground); }
-  main > #bar { --b: 0; --c: var(--n); --k: calc(var(--n) - 2); --label: 148px; grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr) 48px; gap: 4px;
+  main > #bar { --b: 0; --c: var(--n); --k: calc(var(--n) - 2); --label: 148px; grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr) 48px; gap: 4px;
     place-self: start stretch; margin: 0; padding: 10px var(--edge) 10px 12px; border: 0; }
   /* the bar is in view already: the focus of a switch must not scroll the page for the scroll-padding */
   :is(.switch, #mode, #ways a, #compare-close) { scroll-margin-block: -120px 120px; }

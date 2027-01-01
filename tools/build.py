@@ -306,7 +306,7 @@ UI = (
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "Method", "About", "Location",
     "Education", "Pace", "days.", "Site",   # row S1: the Pace band
     "More work",   # row S4: the head of the home's following projects
-    "Read the full reference",   # row PF-36: what opens the whole text of a reference on /about/
+    "Read the full reference", "Close the reference",   # row PF-36: what opens and closes the whole text of a reference on /about/
     "In full", "Live",   # row S2: a reference's link to its whole, a live app
     "Early results", "The code",   # row PF9: a part of /method/, and the link of its case to the code
     # aria-labels (not text nodes, kept here so every fixed word is in one list)
@@ -505,17 +505,22 @@ def nav_html(root, path):
 
 
 def menu_contact(site):
-    """LinkedIn and the mail address at the foot of the menu of a phone (row PF-36), from site.toml [about]."""
+    """LinkedIn and the mail address at the foot of the menu of a phone (row PF-36)."""
+    return "".join(ways_to_him(site))
+
+
+def ways_to_him(site):
+    """LinkedIn and the mail address, from site.toml [about]."""
     a = site.get("about", {})
     ways = [(a.get("linkedin", ""), "LinkedIn"), (f'mailto:{a["contact"].strip()}' if a.get("contact", "").strip() else "", "Email")]
-    return "".join(f'<a href="{esc(to)}">{word}</a>' for to, word in ways if to)
+    return [f'<a href="{esc(to)}">{word}</a>' for to, word in ways if to]
 
 
-def foot_html(root):
-    """The foot of each page (row PV-8): the way to /privacy.html, set as the links that a page ends on."""
+def foot_html(root, site):
+    """The foot of each page: the way to /privacy.html (row PV-8), then LinkedIn and Email, which a phone had in its menu alone (item 147)."""
     if not HAS_PRIVACY:
         return ""
-    return f'<footer class="band ways"><ul class="links"><li><a href="{root}privacy.html">Privacy</a></li></ul></footer>'
+    return f'<footer class="band ways"><ul class="links"><li><a href="{root}privacy.html">Privacy</a></li>{"".join(f"<li>{a}</li>" for a in ways_to_him(site))}</ul></footer>'
 
 
 def base_of(site):
@@ -560,7 +565,7 @@ def page(site, title, description, root, body, path="", share=None, data=None):
     return fill(template("base.html"), {
         "title": esc(title), "description": esc(plain(description)), "root": root, "body": as_written(body),
         "share": tags, "name": esc(site.get("title", "")), "nav": nav_html(root, path), "contact": menu_contact(site),
-        "foot": foot_html(root)})
+        "foot": foot_html(root, site)})
 
 
 def number(p):
@@ -1419,7 +1424,7 @@ def leading_page(site, path, word, to, head, foot=None, about=""):
         return fill(template("base.html"), {
             "title": esc(title), "description": esc(plain(about or site.get("thesis", ""))), "root": root, "body": body,
             "share": head, "name": esc(site.get("title", "")), "nav": nav_html(root, path), "contact": menu_contact(site),
-            "foot": foot_html(root)})
+            "foot": foot_html(root, site)})
     finally:
         HAS_PRIVACY = keep
 
@@ -1743,7 +1748,7 @@ def about_page(site, projects, cv):
         arts = "".join(
             f'<article class="said"><blockquote>{inline(" ".join((r.get("quote") or r.get("pull") or r["text"]).split()))}</blockquote>'
             f'<p class="by"><cite><a href="{esc(r["link"])}">{esc(r["name"])}</a></cite> <span class="role">{inline(r["role"])}</span>{full(r)}</p>'
-            f'<details><summary>Read the full reference</summary>{paras(r["text"])}</details></article>' for r in refs)
+            f'<details><summary><span>Read the full reference</span><span>Close the reference</span></summary>{paras(r["text"])}</details></article>' for r in refs)
         band = f'<section class="band sec" id="references"><h2 class="hd">References</h2><div class="saids">{arts}</div></section>'
     bio = bio_html(a, "bio")
     body = fill(template("about.html"), {

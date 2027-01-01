@@ -2,7 +2,7 @@
 id: 142-four-project-pages-say-only-what-is-true
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place:
 model:
 done_when: the pages of vdo, fnt, wado-ryu and armory agree with the records of their repos
 claim:
+closed: 2027-01-01
 ---
 
 # Four project pages say only what is true

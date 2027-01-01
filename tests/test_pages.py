@@ -276,7 +276,7 @@ class About(unittest.TestCase):
             shown, whole = html.split("<details>")
             self.assertIn(f'<blockquote>{build.inline(r["quote"])}</blockquote>', shown)
             self.assertIn(f'<a href="{r["link"]}">{build.esc(r["name"])}</a></cite> <span class="role">{build.inline(r["role"])}</span>', shown)
-            self.assertIn(f'<summary>Read the full reference</summary>{build.paras(r["text"])}</details>', whole)
+            self.assertIn(f'<summary><span>Read the full reference</span><span>Close the reference</span></summary>{build.paras(r["text"])}</details>', whole)
 
     def test_no_list_of_the_repos_and_its_address_stays(self):
         """Row PF-36: the list is out; a link to /about/#repos still lands."""

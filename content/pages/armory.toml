@@ -11,7 +11,7 @@ title = "Why build my own"
 text = "I know that Carbon and Material exist. But I'm building apps with a lot of components that are non-standard, because of the challenges that I set for myself, like creating instruments. The best way to keep a sustainable development environment was to build my own system. It gives me the right infrastructure, and a lean way of building components across all of my projects."
 
 [strategy]
-text = "The more apps I build, the more it pays off. A component is made once, and every app after that starts with it already there."
+text = "The more apps I build, the more it pays off. A component is made once, and every app after that starts with it already there. How a component behaves came first. One look for everything stayed out, because each app has its own."
 
 [[strategy.part]]
 glyph = "layers"

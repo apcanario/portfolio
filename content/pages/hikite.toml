@@ -12,7 +12,7 @@ title = "None of them exist together."
 text = "Strong document editors exist, strong PDF editors exist, file converters exist, font editors exist, video editors exist, but none of them exist together. The simple ones are usually behind a paywall or an account. I wanted a one-stop shop for the tools that people use daily."
 
 [strategy]
-text = "I chose people over companies. Each part of the system has a job. Every tool that I build also feeds armory, and armory feeds the next one."
+text = "I chose people over companies. The files that they use every day came first: pictures, documents and PDFs. Accounts and servers stayed out. Each part of the system has a job. Every tool that I build also feeds armory, and armory feeds the next one."
 
 [[strategy.part]]
 page = "converter"

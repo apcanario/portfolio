@@ -204,17 +204,9 @@ Found by row PF-34. `content/hikite/` is a copy that is made by hand, and so are
 
 Found by row AM-14. In armory 0.7.0 the library is right and its board is not (the toolkit's own board has the same): in esc, grv, portfolio and rcl the first dress() of ui/gallery/board.js removes an <i> of the bare markup with no data-el (data-lamp, data-lens, data-cross, data-way, data-thumb), for cellsOf() takes it for a stamp of the look before; and played_by_base() of board_build.py gives facets no drawing for its rows, which are task cards. The hand of the dial (draw/dial.css, ::after) is a square that turns, and its corners take the finger beside the dial. asked() of lib/core.js reads --a-art one time for a root, so after a change of look the board has no ornament on the card of portfolio and rcl. This site repairs the first three in mended() of tools/switchboard.py and the last in adorn() of templates/switchboard.js. Also there: in rcl and portfolio at 390 px the pager says "2 of 5" in three lines, one word in each.
 
-### 142-four-project-pages-say-only-what-is-true · Four project pages say only what is true (S)
-
-vdo: a poster does not become a film yet. wado-ryu: the films are players of YouTube, which may store data (its own privacy page). armory: no person with a screen reader has tried a part. fnt: compare each sentence with its backlog first. fnt and vdo leave /work/ until their sentences hold.
-
 ### 143-the-home-begins-with-strategy · The home begins with strategy (S)
 
 Small line: Product leader with broad experience in UX and AI. The headline stays. New opening and why: short, no plea.
-
-### 144-three-projects-lead-hikiteos-armory-product-pipe · Three projects lead: hikiteOS, armory, product pipeline (S)
-
-Order of Pedro, 1 January 2027: the pipeline first, then hikiteOS as one thing, then armory. Then Academy, Wado-Ryu handbook, second brain, ram, rlx. The products of hikiteOS stand on its page, rcl on that of the second brain; each keeps its own page.
 
 ### 145-the-pages-of-the-three-leads-begin-with-their-st · The pages of the three leads begin with their strategy (M)
 
@@ -223,10 +215,6 @@ All 18 pages have a part on strategy already: move it up and sharpen it. The pag
 ### 146-about-and-cv-say-what-he-leads · About and CV say what he leads (S)
 
 Three facts from Pedro: one result that may be public, one AI workflow that changed daily work, the scope that he leads from Porto.
-
-### 147-five-layout-faults-of-the-review-of-1-january-20 · Five layout faults of the review of 1 January 2027 (S)
-
-Claims of an outside review, not checked: the foot floats on short desktop pages; the button of a reference keeps its label and leaves a gap; cards on /work/ with no heading and empty links; the bar on /systems/ stands in another order and covers headings; small targets in the foot on a phone (see 063).
 
 ## Inbox
 
@@ -281,6 +269,18 @@ Found 1 January 2027. `content/pages/academy.toml`, the detail Models: "The most
 Found 1 January 2027. `og:image` of https://pedrocanario.info/work/pipeline/ is `work/shots/.jpg`, which is a 404. The page has no screens and no `design/root/link-pipeline.jpg`, and the fallback in `tools/build.py` (`link_picture(...) or ...`) then makes an address with no name. Repair: fall back to `link.png`, or make the picture (item 133).
 
 ## Done
+
+### 147-five-layout-faults-of-the-review-of-1-january-20 · Five layout faults of the review of 1 January 2027 (S · closed 2027-01-01)
+
+Claims of an outside review, not checked: the foot floats on short desktop pages; the button of a reference keeps its label and leaves a gap; cards on /work/ with no heading and empty links; the bar on /systems/ stands in another order and covers headings; small targets in the foot on a phone (see 063).
+
+### 144-three-projects-lead-hikiteos-armory-product-pipe · Three projects lead: hikiteOS, armory, product pipeline (S · closed 2027-01-01)
+
+Order of Pedro, 1 January 2027: the pipeline first, then hikiteOS as one thing, then armory. Then Academy, Wado-Ryu handbook, second brain, ram, rlx. The products of hikiteOS stand on its page, rcl on that of the second brain; each keeps its own page.
+
+### 142-four-project-pages-say-only-what-is-true · Four project pages say only what is true (S · closed 2027-01-01)
+
+vdo: a poster does not become a film yet. wado-ryu: the films are players of YouTube, which may store data (its own privacy page). armory: no person with a screen reader has tried a part. fnt: compare each sentence with its backlog first. fnt and vdo leave /work/ until their sentences hold.
 
 ### 138-pf-38-one-drawing-for-each-project-words-that-ca · PF-38: one drawing for each project, words that can be read, a new work page (M · closed 2026-12-31)
 

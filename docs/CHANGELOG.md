@@ -6,6 +6,9 @@
 - Home and Work: product pipeline, hikiteOS, armory. Under them on Work five smaller pictures: Academy, Wado-Ryu handbook, second brain, ram, rlx. Work has 8 pictures in place of 17.
 - `[work.inside]` in `site.toml` takes the place of `[work.family]`: converter, editor, create and the six apps stand on the page of hikiteOS, rcl on the page of the second brain. Each keeps its own page and address, and an old link to its tile lands on `/work/`.
 - The three steps of the strategy of hikiteOS have new titles, on his word: "The converter brings people in.", "The editor keeps them working.", "Create brings them back."
+- The strategy of each of the three leads says what came first and what stayed out (145). He has not read these sentences yet.
+- Layout (147), each looked at in a browser: an open reference says "Close the reference", and the name beside it stays under its quote; on `/systems/` the three ways of Process stand first on a wide screen too; the foot has LinkedIn and Email. No heading of `/systems/` is covered at 390 or 1280 px.
+- He approved the corrected sentences of vdo, fnt, wado-ryu and armory (142), and Work as it is (144).
 - The banner of hikiteOS on Work is gone. armory stays a lead: the brief took it off the home, but it is the proof of UX in his line.
 - Two browser tests were out of date before this change and are repaired: the bar has four links, and the picture of the pipeline is no square of Process.
 

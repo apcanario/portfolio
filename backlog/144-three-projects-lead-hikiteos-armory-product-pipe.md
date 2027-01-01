@@ -2,7 +2,7 @@
 id: 144-three-projects-lead-hikiteos-armory-product-pipe
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro:
@@ -10,6 +10,7 @@ place:
 model:
 done_when: /work/ and the home show three large tiles, then the others in the new order; and it has his word: yes to a picture of both pages
 claim:
+closed: 2027-01-01
 ---
 
 # Three projects lead: hikiteOS, armory, product pipeline

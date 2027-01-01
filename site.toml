@@ -141,7 +141,9 @@ suite = "hikite"
 headline = "Senior Director of Product Management, *User Experience Design*"   # his title is the headline of the page (Pedro, 30 Dec 2026, row PF-36); cv.toml keeps the line of before
 # Pedro's, approved word for word on 23 Dec 2026 (row PF9) and its first sentence on 30 Dec 2026 (row PF-36); a blank line starts a new paragraph. Before: git history.
 bio = """
-At Infios I look after product management and experience design for supply chain software, so order, warehouse and transport management, and lately the AI agents going into them. I took my first job in UX to pay the bills, while I was still finishing my master's thesis in type design. I never left, because I love technology. From there I built and ran a global design team, and moved into product strategy. I've been part of many product releases at Jscrambler, Critical TechWorks and Infios.
+At Infios I look after product management and experience design for supply chain software, so order, warehouse and transport management, and lately the AI agents going into them. There was no UX department before, so I was hired to start one. We grew from 3 people in April 2021 to 10 at our peak, working across more than 20 products. Back then the work was maintenance on legacy products. Since then we've built a full design system from scratch, for complex B2B software that needs a lot of specialized components, and it now supports every product in the portfolio. It's also a skill, so Claude or any other AI can build live pages with it.
+
+I took my first job in UX to pay the bills, while I was still finishing my master's thesis in type design. I never left, because I love technology. From there I moved into product strategy. I've been part of many product releases at Jscrambler, Critical TechWorks and Infios.
 
 That's also why I still build. I like to stay up to date with what's happening, and I believe a leader needs to know how to execute, and has to love at least part of it, to be able to relate to teams, partners and clients."""
 location = "Porto, Portugal"

@@ -5,7 +5,7 @@ name = "Pedro Canário"
 headline = "Strategist who takes products from idea to release."
 location = "Porto, Portugal"
 linkedin = "https://www.linkedin.com/in/apcanario"
-summary = "I lead product management and experience design across a global supply chain portfolio: order, warehouse and transport management. In five years I went from setting up a design centre of excellence to driving core product strategy. My focus now is getting agentic AI into daily operations, with people in the loop. I still build: the projects on this site are mine, end to end."
+summary = "I lead product management and experience design for a global portfolio of over 20 supply chain products. I started the company's first UX department and grew it from 3 people to 10. Our design system supports every product, and any AI can build pages with it. Now I'm getting agentic AI into daily operations, with people in the loop. I still build, end to end."
 skills = ["Product strategy", "Enterprise AI", "Supply chain management (OMS, WMS, TMS)", "Building products with AI agents"]
 languages = ["Portuguese (native)", "English (full professional)"]
 

@@ -33,6 +33,7 @@
 :root:is([data-wait], [data-placed]) #themes .looks::before { transition: none; }
 @keyframes board-shown { to { opacity: 1; } }
 body { padding-bottom: var(--foot); }
+@media (max-width: 359px) { body > footer li + li { display: none; } }   /* beside the fixed bar the foot is Privacy alone; LinkedIn and Email are in the menu */
 main [hidden] { display: none; }
 
 .board-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 52px; padding: 0 var(--edge); }

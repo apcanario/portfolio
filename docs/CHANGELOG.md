@@ -5,6 +5,7 @@
 - Order: Pedro, 1 January 2027: the toolkit is the main project, hikiteOS is one thing whose page has all of its products, and no project is lost.
 - Home and Work: product pipeline, hikiteOS, armory. Under them on Work five smaller pictures: Academy, Wado-Ryu handbook, second brain, ram, rlx. Work has 8 pictures in place of 17.
 - `[work.inside]` in `site.toml` takes the place of `[work.family]`: converter, editor, create and the six apps stand on the page of hikiteOS, rcl on the page of the second brain. Each keeps its own page and address, and an old link to its tile lands on `/work/`.
+- The three steps of the strategy of hikiteOS have new titles, on his word: "The converter brings people in.", "The editor keeps them working.", "Create brings them back."
 - The banner of hikiteOS on Work is gone. armory stays a lead: the brief took it off the home, but it is the proof of UX in his line.
 - Two browser tests were out of date before this change and are repaired: the bar has four links, and the picture of the pipeline is no square of Process.
 

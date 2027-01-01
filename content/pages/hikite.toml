@@ -16,17 +16,17 @@ text = "I chose people over companies. Each part of the system has a job. Every 
 
 [[strategy.part]]
 page = "converter"
-title = "Come for the converter."
+title = "The converter brings people in."
 text = "Simple file converters are hidden behind paywalls, so that's where it starts. People search for HEIC to JPG and not for a suite, so each pair of formats has its own page."
 
 [[strategy.part]]
 page = "editor"
-title = "Stay for the editor."
+title = "The editor keeps them working."
 text = "The file is already open, so people can edit it right away."
 
 [[strategy.part]]
 page = "create"
-title = "Come back to create."
+title = "Create brings them back."
 text = "They can create right there, without having to know design or video or music."
 
 [screens]

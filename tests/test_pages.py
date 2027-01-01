@@ -214,7 +214,7 @@ class About(unittest.TestCase):
         for key in ("location", "education"):
             self.assertIn(build.inline(a[key]), self.html, key)
         ps = [p for p in a["bio"].split("\n\n") if p.strip()]
-        self.assertEqual(len(ps), 2)   # row PF9: a blank line starts a paragraph
+        self.assertEqual(len(ps), 3)   # row PF9: a blank line starts a paragraph
         for p in ps:
             self.assertIn(f'<p class="bio">{build.inline(p.strip())}</p>', self.html)
         self.assertEqual(build.bio_html({"bio": "One."}, "bio"), '<p class="bio">One.</p>')

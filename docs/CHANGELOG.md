@@ -1,5 +1,10 @@
 # Portfolio: changelog
 
+## 2027-01-01 · About and CV say what he leads (branch `claude/peaceful-davinci-q0x7z3`)
+
+- Item 146, from his dictation of this day: the first UX department, from 3 people to 10, more than 20 products, and a design system that supports all of them and that an AI can build with. The printed CV stays on one A4 page.
+- Repaired after the merge of 74: at 320 px the rule pack read the third link of the foot of `/systems/` on the bar of the switches; the foot there is Privacy alone, and the menu has the other two.
+
 ## 2027-01-01 · The pipeline leads, and hikiteOS is one thing (branch `claude/peaceful-davinci-q0x7z3`, same draft)
 
 - Order: Pedro, 1 January 2027: the toolkit is the main project, hikiteOS is one thing whose page has all of its products, and no project is lost.

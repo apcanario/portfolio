@@ -252,16 +252,3 @@
   .opening:has(> .opening-text:only-child) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: var(--s5); padding-top: var(--s3); }
   .opening > .opening-text:only-child { grid-column: 2; }
 }
-
-/* the posts of /blog/: a group of small tiles, the way /work/ had them until row PF-36 */
-.group { padding: 0; }
-.band.group > h2 { margin: 0; }
-.group .project .line { display: block; max-width: 34em; }
-.group .project .kind { padding-top: 6px; }
-@media (max-width: 767px) { .group .project > a:not(.live) { column-gap: 0; grid-template-areas: "code kind" "name name" "line line" "fact fact"; } }
-@media (max-width: 767px) { .group .project .kind { padding-bottom: var(--s1); } }
-@media (min-width: 768px) {
-  .group { padding: 0 var(--gut); }
-  .band.group > h2 { margin-inline: calc(var(--gut) * -1); }
-  .group .small > .project .line { margin-top: var(--s3); font-size: var(--t-small); line-height: 1.4; }
-}

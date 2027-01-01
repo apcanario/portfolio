@@ -248,8 +248,8 @@ class ContentIsData(TempDir):
         self.assertFalse((self.tmp / "s" / "work" / "facts-only").exists())
 
     def test_an_unclosed_fence_stops_the_build(self):
-        """In the texts that a page is made of: the case of /method/ and a post. Another folder is tools/check.py's to hold (md.*)."""
-        for rel in ("pipeline/case.md", "blog/three-days-in-december.md"):
+        """In the texts that a page is made of: the case of /method/. Another folder is tools/check.py's to hold (md.*)."""
+        for rel in ("pipeline/case.md",):
             f = (self.tmp / "repo" if (self.tmp / "repo").exists() else self.make_root()) / "content" / rel
             text = f.read_text(encoding="utf-8")
             f.write_text(text + "\n```\nnever closed\n", encoding="utf-8")

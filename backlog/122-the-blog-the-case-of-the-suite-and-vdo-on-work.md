@@ -2,7 +2,7 @@
 id: 122-the-blog-the-case-of-the-suite-and-vdo-on-work
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches:
 needs_pedro: read the first post on the live site
@@ -10,6 +10,7 @@ place:
 model:
 done_when: Pedro has read the first post on the live site and changed what is not his voice
 claim:
+closed: 2027-01-01
 ---
 
 # The blog, the case of the suite, and vdo on /work/

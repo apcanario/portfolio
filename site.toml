@@ -6,7 +6,7 @@ stance = "Built for me. Shared with the world for free, except the one that hold
 order = ["suite", "rcl", "groovebox", "academy", "rstr", "wado-ryu", "rlx", "ram", "rdr", "esc"]   # the projects that are not in `featured`, as the small tiles show them
 featured = ["brain", "pipeline", "hikite", "armory"]   # the first projects of every list, and the large tiles of layout "lead"; the order is Pedro's (23 Dec 2026); the suite in the place of groovebox is his too (25 Dec 2026: "I would remove Groove and eventually replace it with the Creative Suite"). hikiteOS in the place of the suite since 30 Dec 2026 (row PF-34). The home shows [[work.large]]
 counts = false   # row PF9, 23 Dec 2026: a project's number is its place alone ("02", not "02 / 10"), because Pedro does not want his projects counted
-nav = ["process", "work", "blog", "about", "cv"]   # the bar's links, in order, of: work, process, method, systems, blog (content/blog/), about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
+nav = ["process", "work", "about", "cv"]   # the bar's links, in order, of: work, process, method, systems, about, cv; a page left out stays built (row HUB: Process leads to Method, Stack and Systems)
 hero_who = true   # row S2: the name and the about headline over the thesis, so the first screen says who this is
 # The home's new order (row PF4; on since row PF9, 23 Dec 2026). The texts are Pedro's, approved word for word that day:
 # none is written or changed by a build chat. tests/fixtures/home/on.toml has every key on, off.toml every key as before. With layout "lead": the small line and the main

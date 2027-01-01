@@ -190,9 +190,9 @@ class Public(unittest.TestCase):
             json.loads((self.folder / name).read_text(encoding="utf-8"))
 
     def test_the_pages_that_lead_to_the_case_of_armory(self):
-        """Row PF-ARMORY: the home, /work/, /stack/, /method/, /systems/, the post, and the page of hikiteOS, which it feeds."""
+        """Row PF-ARMORY: the home, /work/, /stack/, /method/, /systems/, and the page of hikiteOS, which it feeds."""
         leads = {p.relative_to(self.out).parent.as_posix() for p in self.out.rglob("index.html") if "work/armory/" in p.read_text(encoding="utf-8")}
-        self.assertLessEqual({".", "work", "stack", "method", "systems", "blog/three-days-in-december"}, leads)
+        self.assertLessEqual({".", "work", "stack", "method", "systems"}, leads)
         self.assertIn('href="../armory/"', (self.out / "work" / "hikite" / "index.html").read_text(encoding="utf-8"))
         with mock.patch.object(build, "HAS_LIBRARY", False):
             self.assertEqual(build.library_link(self.site, ""), "")

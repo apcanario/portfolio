@@ -14,4 +14,4 @@ claim:
 
 # Three projects lead: hikiteOS, armory, product pipeline
 
-Product, UX and AI: one each. Then Academy, Wado-Ryu handbook, second brain, ram, esc, then the rest. The layout of 31 December 2026 stays; converter, editor and create keep their pages.
+Order of Pedro, 1 January 2027: the pipeline first, then hikiteOS as one thing, then armory. Then Academy, Wado-Ryu handbook, second brain, ram, rlx. The products of hikiteOS stand on its page, rcl on that of the second brain; each keeps its own page.

@@ -283,51 +283,49 @@ class Story(unittest.TestCase):
             page = build.project_page(self.site, self.pages[gone], self.pages, None)
             self.assertIn(f'<meta name="description" content="{build.esc(self.pages[gone]["line"])}">', page)
 
-    def test_work_has_every_project_once_in_the_order_of_the_table(self):
-        """Row PF-38: the banner, its parts and the apps of the last one first, then the large project and the squares, each project once."""
+    def test_work_has_every_project_that_no_other_holds_once_in_the_order_of_the_table(self):
         page, conf = self.work(), self.site["work"]
-        inside = [conf["family"]["id"], *conf["family"]["parts"], *conf["family"]["apps"]]
-        want = [*inside, *(x["id"] for x in (*conf["large"], *conf["tile"]) if x["id"] not in inside)]
-        self.assertEqual(re.findall(r'<(?:section|article|li)[^>]* id="p-([\w-]+)"', page), want)
-        self.assertEqual(sorted(want), sorted(self.pages))
-        for line in (conf["family"]["line"], *(x["line"] for x in (*conf["large"], *conf["tile"]) if x["id"] != inside[0])):
-            self.assertEqual(page[page.index("<main>"):].count(build.inline(line)), 1, line)
+        inside = [i for v in conf["inside"].values() for i in v]
+        shown = [x for x in (*conf["large"], *conf["tile"]) if x["id"] not in inside]
+        self.assertEqual(re.findall(r'<article id="p-([\w-]+)"', page), [x["id"] for x in shown])
+        self.assertEqual(sorted([*inside, *(x["id"] for x in shown)]), sorted(self.pages))
+        for x in shown:
+            self.assertEqual(page[page.index("<main>"):].count(build.inline(x["line"])), 1, x["line"])
+        for i in inside:   # a link to its tile of before still lands on /work/
+            self.assertIn(f'<span class="old" id="p-{i}"></span>', page)
         self.assertNotRegex(page, r'href="(?:work|method)/')
 
     def test_a_square_leads_to_its_page(self):
         page = self.work()
-        family = self.site["work"]["family"]
+        inside = [i for v in self.site["work"]["inside"].values() for i in v]
         for x in self.site["work"]["tile"]:
-            if x["id"] in (*family["parts"], *family["apps"]):
+            if x["id"] in inside:
                 continue
             tile = re.search(rf'<article id="p-{x["id"]}">.*?</article>', page, re.S).group(0)
             self.assertEqual(re.findall(r'<a[^>]* href="([^"]+)"', tile), [f'{x["id"]}/'])
             self.assertIn(f'<h2 class="sr">{build.esc(self.pages[x["id"]]["name"])}</h2>', tile)
 
-    def test_the_banner_and_what_is_in_it_lead_to_their_pages(self):
-        """Row PF-38: hikiteOS alone on its colours, then each part on the ground of the page. Each has one link that is read, and an app its name in hikiteOS."""
-        page, family = self.work(), self.site["work"]["family"]
-        banner = re.search(r'<section class="band family[^"]*" id="p-hikite">.*?</section>', page, re.S).group(0)
-        self.assertEqual(re.findall(r'<a[^>]* href="([^"]+)"', banner), ["hikite/"])
-        for i in family["parts"]:
-            self.assertIn(f'<h3><a href="{i}/"><span>{self.pages[i]["name"]}</span> ', page)
-        for i in family["apps"]:
-            app = re.search(rf'<li id="p-{i}">.*?</li>', page, re.S).group(0)
-            self.assertEqual(re.findall(r'<a[^>]* href="([^"]+)"', app), [f"{i}/"])
-            self.assertIn(f'<b> {self.pages[i]["two"]["name"]}</b>', app)
-        self.assertEqual({i for i, p in self.pages.items() if "two" in p}, set(family["apps"]))
+    def test_the_page_of_a_project_leads_to_all_that_it_holds(self):
+        """Pedro, 1 January 2027: hikiteOS is one thing, and its page has all of its products. Each stands there once, an app by its name in hikiteOS."""
+        for holder, held in self.site["work"]["inside"].items():
+            page = build.project_page(self.site, self.pages[holder], self.pages, None)
+            strategy = re.search(r'<section[^>]* id="strategy">.*?</section>', page, re.S).group(0)
+            self.assertEqual(sorted(re.findall(r'<a href="\.\./([\w-]+)/"', strategy)), sorted(held), holder)
+            for i in held:
+                if "two" in self.pages[i]:
+                    self.assertIn(f'<b> {self.pages[i]["two"]["name"]}</b>', strategy)
+        self.assertLessEqual({i for i, p in self.pages.items() if "two" in p}, set(self.site["work"]["inside"]["hikite"]))
 
-    def test_no_project_is_lost_with_a_page_of_the_banner(self):
-        """tools/gate.py may take one page out: a part or an app goes alone; without create its apps are squares, and without hikiteOS all of them are."""
-        family, all_ = self.site["work"]["family"], dict(self.pages)
-        for gone in (family["id"], *family["parts"], family["apps"][0]):
-            self.pages = {i: p for i, p in all_.items() if i != gone}
-            with contextlib.redirect_stderr(io.StringIO()):
-                page = self.work()
-            with self.subTest(gone):
-                self.assertEqual(sorted(re.findall(r' id="p-([\w-]+)"', re.sub(r'<span class="old"[^>]*>', "", page))), sorted(self.pages))
-                self.assertEqual('class="band family' in page, gone != family["id"])
-                self.assertEqual('class="apps"' in page, gone not in (family["id"], family["parts"][-1]))
+    def test_no_project_is_lost_with_a_page_that_holds_others(self):
+        """tools/gate.py may take one page out: without hikiteOS, what it held is squares again."""
+        all_ = dict(self.pages)
+        for holder, held in self.site["work"]["inside"].items():
+            for gone in (holder, held[0]):
+                self.pages = {i: p for i, p in all_.items() if i != gone}
+                with contextlib.redirect_stderr(io.StringIO()):
+                    there = set(re.findall(r'<article id="p-([\w-]+)"', self.work()))
+                with self.subTest(gone):
+                    self.assertEqual(there & set(held), set(held) if gone == holder else set())
 
     def test_each_app_names_both_homes(self):
         """Rows PF-34 and PF-37: an app with two looks has two addresses, its own first and then the one in hikiteOS; and the page that says which
@@ -358,7 +356,7 @@ class Story(unittest.TestCase):
         a, b = self.site["work"]["tile"][0], self.site["work"]["large"][0]
         for bad in ({"tile": []}, {"lede": ""}, {"group": []}, {"tile": [a, a]}, {"tile": [{**a, "colour": "#ffffff"}]}, {"tile": [{**a, "line": " "}]},
                     {"tile": [{**a, "id": b["id"]}]}, {"large": [{"id": b["id"]}]}, {"large": [{**b, "id": "rlx"}]}, {"moved": ["suite"]},
-                    {"family": {"id": "hikite"}}, {"family": {**self.site["work"]["family"], "apps": []}}):
+                    {"inside": ["rcl"]}, {"inside": {"brain": []}}, {"inside": {"brain": ["rcl"], "hikite": ["rcl"]}}):
             with self.assertRaises(SystemExit):
                 self.work(**bad)
 

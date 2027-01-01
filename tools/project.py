@@ -159,9 +159,9 @@ def links_of(p, code):
     return [(x["text"], x.get("to") or GITHUB + x["code"]) for x in p.get("link", []) if code or "to" in x]
 
 
-def body(p, pages, shots, inline, code=True, signs=None, process_page=True):
+def body(p, pages, shots, inline, code=True, signs=None, process_page=True, members=()):
     """`shots`: the folder of the screens on the disk. `inline`: build.inline. `signs`: {id: labels} of site.toml [[process.way]].
-    `process_page`: whether the site has /process/, where the last link goes."""
+    `process_page`: whether the site has /process/, where the last link goes. `members`: [(page, line)], the projects that this one holds (site.toml [work.inside])."""
     n, colours, words = 0, p["colours"], inline
 
     def inline(t):   # a page that tools/gate.py left out: its name stays, with no link
@@ -203,7 +203,10 @@ def body(p, pages, shots, inline, code=True, signs=None, process_page=True):
         picture = pictures.brand(x["page"], x["page"], colours[0], "s") if "page" in x else pictures.sign(x["glyph"], x["word"], colours[k % len(colours)], k)
         title = f'<a href="../{e(q["id"])}/">{inline(x["title"])}</a>' if q else inline(x["title"])
         steps += f'<li>{picture}<div><h3>{title}</h3><p>{inline(x["text"])}</p></div></li>'
-    o += sec("strategy", UI[0], "@" + lede(p["strategy"]["text"]) + f'<ol class="steps">{steps}</ol>')
+    holds = "".join(f'<li><a href="../{e(q["id"])}/">{pictures.brand(q["id"], q["name"], q["colours"][0], "f")}<span class="sr">{e(q["name"])}</span>'
+                    f'<b> {e(q.get("two", {}).get("name") or q["name"])}</b><span class="says"> {inline(line)}</span></a></li>' for q, line in members)
+    holds = f'<ul class="apps">{holds}</ul>' if holds else ""
+    o += sec("strategy", UI[0], "@" + lede(p["strategy"]["text"]) + f'<ol class="steps">{steps}</ol>{holds}')
     items = "".join(f'<li class="drawn"><div class="card">{process.SIGNS[x["drawing"]]((signs or {})[x["drawing"]])}</div><p>{inline(x["says"])}</p></li>' if "drawing" in x else
                     f'<li>{img(x["shot"], x["says"], "(max-width: 767px) min(64vw, 290px), 270px")}<p>{inline(x["says"])}</p></li>' for x in p["screens"]["item"])
     o += sec("screens", p["screens"]["title"], "@" + lede(p["screens"]["text"]) + f'<div class="flow ground {p["ink"]}">{own()}<ol tabindex="0" aria-label="Screens">{items}</ol></div>', " p-flow")

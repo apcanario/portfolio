@@ -233,8 +233,7 @@ class ContentIsData(TempDir):
         large = [x["id"] for x in site["work"]["large"]]
         self.assertGreater(len(large), 1)
         there = [i for i in large if (root / "content" / i / "case.toml").exists()]
-        banner = site["work"]["family"]["id"]   # /work/ has it first, in a section of its own (row PF-38)
-        for path, want in (("index.html", there), ("work/index.html", [i for i in there if i != banner])):
+        for path, want in (("index.html", there), ("work/index.html", there)):
             page = (self.tmp / "s" / path).read_text(encoding="utf-8")
             rest = page[page.index('<div class="duo">'):]
             self.assertEqual(re.findall(r'<article id="p-([\w-]+)">', rest)[:len(want)], want, path)

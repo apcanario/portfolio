@@ -233,7 +233,8 @@ def expected(p, pages, site):
 
     listed = lambda path: [(f"{path}[{n}]", t) for n, t in enumerate(build.field(p, path))]
     out = [("p-hero", at("name", "line") + (at("go") if "go" in p else [])), ("why", at("why.title", "why.text")),
-           ("strategy", [("UI", ui[0]), *at("strategy.text"), *each("strategy.part", p["strategy"]["part"], "word", "title", "text")])]
+           ("strategy", [("UI", ui[0]), *at("strategy.text"), *each("strategy.part", p["strategy"]["part"], "word", "title", "text"),
+                        *[(f"site.toml work.inside.{p['id']}", w) for q, line in build.members(site, p, pages) for w in (q["name"], q.get("two", {}).get("name") or q["name"], line)]])]
     screens = at("screens.title", "screens.text")
     for n, x in enumerate(p["screens"]["item"]):
         screens += [("site.toml process.way", w) for pair in labels.get(x.get("drawing"), []) for w in pair] + [(f"screens.item[{n}].says", x["says"])]
@@ -275,7 +276,7 @@ def said(page_html):
                 word = [t for t in n.walk() if t.tag == "text"][-1:] if any("steps" in a.classes() for a in n.ancestors()) and not brand_of(n) else []
                 texts.extend(" ".join("".join(t.texts()).split()) for t in word)
                 return
-            if n.tag in BLOCKS:
+            if n.tag in BLOCKS and not (n.tag == "a" and any("apps" in a.classes() for a in n.ancestors())):   # a project that another holds: its names and its line, one by one
                 texts.append(" ".join("".join(words_of(n)).split()))
                 return
             for k in n.kids:
@@ -311,7 +312,7 @@ def page_rows(p, pages, site, site_dir):
             there = t in left
             if there:
                 left.remove(t)
-            if path not in ("UI", "site.toml process.way") or not there:
+            if path != "UI" and not path.startswith("site.toml ") or not there:
                 rows.append((p["id"], path, "shown" if there else "MISSING", f"#{part}"))
         if moved:
             rows.append((p["id"], f"the order of #{part}", "MISSING", "its texts stand in another order than in the file"))
@@ -551,9 +552,8 @@ SITE_NOT_SHOWN = {
     "site.toml home.method": "a switch: whether the home has the Method tiles",
     "site.toml work.large[].id": "an input: a large project of the home and of /work/ (row PF-36)",
     "site.toml work.tile[].id": "an input: the project that a square of /work/ leads to (row PF-36)",
-    "site.toml work.family.id": "an input: the project of the banner of /work/ (row PF-38)",
-    "site.toml work.family.parts": "an input: the parts of that project, under the banner",
-    "site.toml work.family.apps": "an input: the apps that the last part holds",
+    "site.toml work.inside.hikite": "an input: the projects that stand on the page of hikiteOS and not on /work/",
+    "site.toml work.inside.brain": "an input: the same, for the second brain",
     "site.toml work.code": "a switch: whether the pages of the projects lead to the repos (row PF-37)",
     "site.toml references[].place": "an input: the place of a reference on /about/ (row PF-36)",
     "site.toml home.pictures": "an input: which shot each large tile shows",
@@ -587,7 +587,7 @@ def site_rows(root=ROOT, site_dir=None):
     root = pathlib.Path(root)
     site_dir = pathlib.Path(site_dir) if site_dir else root / "site"
     pages = {}
-    for name in ("", "work/", "process/", "method/", "about/", "cv/", "systems/"):
+    for name in ("", "work/", "process/", "method/", "about/", "cv/", "systems/", *(f"work/{f.parent.name}/" for f in sorted((site_dir / "work").glob("*/index.html")))):
         f = site_dir / name / "index.html"
         pg = Page()
         if f.exists():
@@ -674,13 +674,16 @@ def site_rows(root=ROOT, site_dir=None):
             add("site.toml", path, text_on("", value), "home")
         elif path in ("title", "stance"):
             add("site.toml", path, text_on("", value), "home")
-        elif path.startswith("work."):   # row PF-36: a large project stands on the home too; that of the banner has a line of its own on /work/ (row PF-38)
+        elif path.startswith("work."):   # row PF-36: a large project stands on the home too; one that another holds stands on the page of that one
             large = re.match(r"work\.large\[(\d+)\]", path)
-            banner = large and site["work"]["large"][int(large[1])]["id"] == site["work"].get("family", {}).get("id")
-            if banner and not story:
-                rows.append(("site.toml", path, "not shown", "its line is the home's, and only the layout \"story\" shows it; /work/ has the line of [work.family]"))
-                continue
-            on = ("",) if banner else ("", "work/") if story and large else ("work/",)
+            tile = re.match(r"work\.tile\[(\d+)\]", path)
+            holder = tile and next((h for h, v in site["work"].get("inside", {}).items() if site["work"]["tile"][int(tile[1])]["id"] in v), None)
+            if holder:
+                pid = site["work"]["tile"][int(tile[1])]["id"]
+                if pid in {x.get("page") for x in tomllib.loads((root / "content" / "pages" / f"{holder}.toml").read_text(encoding="utf-8"))["strategy"]["part"]}:
+                    rows.append(("site.toml", path, "not shown", f"a step of the strategy of {holder}, whose page has words of its own for it"))
+                    continue
+            on = (f"work/{holder}/",) if holder else ("", "work/") if story and large else ("work/",)
             add("site.toml", path, all(text_on(q, value) for q in on), " and ".join(q or "home" for q in on))
         elif path == "about.contact":
             if not str(value).strip():

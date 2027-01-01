@@ -10,7 +10,7 @@ title = "Why"
 text = "I run most of my projects at the same time. Things I thought worked in the first don't work in the fifth or sixth, and a smoke test that would take 30 seconds in the first will take 5 hours in the eighth. This is my attempt to take the lessons learned and create one process that can manage the whole system."
 
 [strategy]
-text = "I can't look after this many projects one by one. So I look after the process, and the process looks after them."
+text = "I can't look after this many projects one by one. So I look after the process, and the process looks after them. One standard for all of them came first. The agents that only managed other agents went out."
 
 [[strategy.part]]
 glyph = "one"

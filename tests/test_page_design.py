@@ -90,7 +90,7 @@ PROBE = r"""() => {
   // large name of the banner of /work/, by 3.5 px at the most: the room that the letter has on its side is outside, so its edge is on the line
   for (const x of things) {
     if (x.e.closest('.fig-n, .fig, svg, .looks, nav.trio, .bar') || scrolls(x.e) || x.e.matches('svg')) continue;
-    if (x.l < edge - (x.e.closest('.family h2') ? 3.5 : 1.5) || x.r > W - edge + 1.5) out.push(`"${x.said}" leaves the margin of ${edge} px: ${x.l.toFixed(1)} to ${(W - x.r).toFixed(1)}`);
+    if (x.l < edge - 1.5 || x.r > W - edge + 1.5) out.push(`"${x.said}" leaves the margin of ${edge} px: ${x.l.toFixed(1)} to ${(W - x.r).toFixed(1)}`);
   }
   // the box that an arrow (::after) is placed in
   const frame = a => (getComputedStyle(a).position === 'static' ? a.offsetParent : a).getBoundingClientRect();
@@ -185,7 +185,7 @@ class PageDesign(unittest.TestCase):
                     self.assertEqual(bad, [])
         self.open(page, "work/index.html")   # the proof that it can fail
         page.set_viewport_size({"width": 320, "height": 900})
-        page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .family h2 { max-width: 60px; } .family .as-is { overflow-wrap: anywhere; }")
+        page.add_style_tag(content=".as-is { text-transform: uppercase !important; white-space: normal !important; } .duo h2 { max-width: 60px; } .duo .as-is { overflow-wrap: anywhere; }")
         self.assertTrue({"not as written", "in two lines"} <= {x.rsplit(": ", 1)[1] for x in page.evaluate(probe)[1]})
 
     def test_the_photo_stands_whole_beside_the_bio(self):
@@ -273,8 +273,8 @@ class PageDesign(unittest.TestCase):
             page.goto(self.url + "work/")
             with self.subTest(width=width):
                 links = page.locator(".bar-nav a")
-                self.assertEqual(links.count(), 5)
-                for n in range(5):
+                self.assertEqual(links.count(), 4)
+                for n in range(4):
                     box = links.nth(n).bounding_box()
                     self.assertTrue(links.nth(n).is_visible() and box["x"] + box["width"] <= width and box["height"] >= 44)
                 self.assertFalse(page.locator(".burger").is_visible())
@@ -285,7 +285,7 @@ class PageDesign(unittest.TestCase):
             page = self.tab(width)
             for path in ("", "process/"):
                 self.open(page, path)
-                got = page.locator(".sign").evaluate_all("""all => all.map(s => { const k = s.getScreenCTM().a, w = document.documentElement.clientWidth;
+                got = page.locator(".sign:not(.pic *)").evaluate_all("""all => all.map(s => { const k = s.getScreenCTM().a, w = document.documentElement.clientWidth;
                     return [Math.min(...[...s.querySelectorAll('text')].map(t => k * parseFloat(getComputedStyle(t).fontSize))), Math.max(...[...s.querySelectorAll('text')].map(t => t.getBoundingClientRect().right)) <= w]; })""")
                 with self.subTest(width=width, page=path):
                     self.assertEqual(len(got), 3)

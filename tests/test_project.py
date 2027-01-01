@@ -146,12 +146,13 @@ class Built(unittest.TestCase):
         self.assertIn(PAGES[parts[-1]]["next"], ring)
 
     def test_every_way_in_lands_on_a_page(self):
-        """The home and /work/ lead to the page of each project, and /work/ to every one of them."""
+        """The home and /work/ lead to the page of each project, and /work/ to every one that no other holds."""
         for path in ("", "work/"):
             found = {self.lands(path, a["href"])[0].parent.name for a in tags(main_of(read(self.out, path)), "a") if "://" not in a["href"]}
             self.assertLessEqual(found & {p.name for p in (self.out / "work").iterdir()}, set(PAGES), path)
             if path:
-                self.assertEqual(found & set(PAGES), set(PAGES))
+                inside = {i for v in SITE["work"]["inside"].values() for i in v}   # the page of the project that holds them leads to these
+                self.assertEqual(found & set(PAGES), set(PAGES) - inside)
 
     def test_every_address_of_before_leads_to_its_page(self):
         want = {f"work/{i}/deep/": f"work/{i}/" for i in PAGES}

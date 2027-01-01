@@ -306,7 +306,7 @@ UI = (
     "No case study yet", "Repo", "Totals", "projects", "case studies", "commits", "Method", "About", "Location",
     "Education", "Pace", "days.", "Site",   # row S1: the Pace band
     "More work",   # row S4: the head of the home's following projects
-    "Read the full reference",   # row PF-36: what opens the whole text of a reference on /about/
+    "Read the full reference", "Close the reference",   # row PF-36: what opens and closes the whole text of a reference on /about/
     "In full", "Live",   # row S2: a reference's link to its whole, a live app
     "Early results", "The code",   # row PF9: a part of /method/, and the link of its case to the code
     # aria-labels (not text nodes, kept here so every fixed word is in one list)
@@ -505,17 +505,22 @@ def nav_html(root, path):
 
 
 def menu_contact(site):
-    """LinkedIn and the mail address at the foot of the menu of a phone (row PF-36), from site.toml [about]."""
+    """LinkedIn and the mail address at the foot of the menu of a phone (row PF-36)."""
+    return "".join(ways_to_him(site))
+
+
+def ways_to_him(site):
+    """LinkedIn and the mail address, from site.toml [about]."""
     a = site.get("about", {})
     ways = [(a.get("linkedin", ""), "LinkedIn"), (f'mailto:{a["contact"].strip()}' if a.get("contact", "").strip() else "", "Email")]
-    return "".join(f'<a href="{esc(to)}">{word}</a>' for to, word in ways if to)
+    return [f'<a href="{esc(to)}">{word}</a>' for to, word in ways if to]
 
 
-def foot_html(root):
-    """The foot of each page (row PV-8): the way to /privacy.html, set as the links that a page ends on."""
+def foot_html(root, site):
+    """The foot of each page: the way to /privacy.html (row PV-8), then LinkedIn and Email, which a phone had in its menu alone (item 147)."""
     if not HAS_PRIVACY:
         return ""
-    return f'<footer class="band ways"><ul class="links"><li><a href="{root}privacy.html">Privacy</a></li></ul></footer>'
+    return f'<footer class="band ways"><ul class="links"><li><a href="{root}privacy.html">Privacy</a></li>{"".join(f"<li>{a}</li>" for a in ways_to_him(site))}</ul></footer>'
 
 
 def base_of(site):
@@ -560,7 +565,7 @@ def page(site, title, description, root, body, path="", share=None, data=None):
     return fill(template("base.html"), {
         "title": esc(title), "description": esc(plain(description)), "root": root, "body": as_written(body),
         "share": tags, "name": esc(site.get("title", "")), "nav": nav_html(root, path), "contact": menu_contact(site),
-        "foot": foot_html(root)})
+        "foot": foot_html(root, site)})
 
 
 def number(p):
@@ -965,15 +970,13 @@ def old_anchors(ids):
     return "".join(f'<span class="old" id="{esc(i)}"></span>' for i in ids)
 
 
-def large_projects(site, pages, root, level, without=()):
+def large_projects(site, pages, root, level):
     """The large projects (site.toml [[work.large]]: `id` and `line`), on the home and on /work/: a picture, the name and the line."""
     out = ""
     for n, x in enumerate(site["work"].get("large", [])):
         where = f"site.toml [[work.large]] {n + 1}"
         if set(x) != {"id", "line"}:
             raise SystemExit(f"{where}: its keys are id and line")
-        if x["id"] in without:
-            continue
         p = pages.get(x["id"])
         if not p:   # tools/gate.py left it out: the others still publish
             warn(f"{where}: {x['id']} has no page in content/pages/; left out")
@@ -1004,54 +1007,35 @@ def story_home(site, projects, conf, pages):
             f'<a class="onto" href="work/"><span>{inline(conf["all_text"])}</span>{ARROW}</a></section>')
 
 
-def family(site, pages):
-    """The banner of a system of projects on /work/ (site.toml [work.family], row PF-38): its sign, its name and `line`, and nothing else on its
-    colours. Under it, on the ground of the page, each of its `parts`: its name, its picture and its line; the last part has no picture, for it
-    holds the `apps`, each with its name in the system. The lines are those of [[work.tile]]. Gives the banner and the ids that stand in it: a
-    page that tools/gate.py left out is not there, and the apps of a last part that is not there are squares again."""
-    conf, pictures = site["work"].get("family"), hook("pictures")
-    if not conf:
-        return "", ()
-    if set(conf) != {"id", "line", "parts", "apps"} or not all(conf.values()):
-        raise SystemExit("site.toml [work.family]: id, line, parts and apps")
-    if conf["id"] not in pages:
-        return "", ()
-    for i in (*conf["parts"], *conf["apps"]):
+def held(site, pages):
+    """site.toml [work.inside]: {a project: [the projects on its page and not on /work/]}. A page that tools/gate.py left out is not there,
+    and what it held stands on /work/ again, so no project is lost."""
+    conf = site["work"].get("inside", {})
+    if not isinstance(conf, dict) or not all(isinstance(v, list) and v for v in conf.values()):
+        raise SystemExit('site.toml [work.inside]: <id> = ["<id>"]')
+    every = [i for v in conf.values() for i in v]
+    if len(every) != len(set(every)) or set(every) & set(conf):
+        raise SystemExit("site.toml [work.inside]: a project stands in one other, once")
+    for i in (*conf, *every):
         if i not in pages:
-            warn(f"site.toml [work.family]: {i} has no page in content/pages/; left out")
-    lines = {x.get("id"): x.get("line") for x in site["work"]["tile"]}
-    own, holder = pages[conf["id"]], conf["parts"][-1]
-    parts, apps = [i for i in conf["parts"] if i in pages], [i for i in conf["apps"] if i in pages and holder in pages]
+            warn(f"site.toml [work.inside]: {i} has no page in content/pages/; left out")
+    return {i: [x for x in v if x in pages] for i, v in conf.items() if i in pages}
 
-    def line_of(i):
-        return inline(lines.get(i) or pages[i]["line"])
 
-    def picture(i):
-        return pictures.brand(i, pages[i]["name"], pages[i]["colours"][0], "f")
-
-    def app(i):
-        p = pages[i]
-        return (f'<li id="p-{esc(i)}"><a href="{esc(i)}/">{picture(i)}<span class="sr">{esc(p["name"])}</span>'
-                f'<b> {esc(p.get("two", {}).get("name") or p["name"])}</b><span class="says"> {line_of(i)}</span></a></li>')
-    out = ""
-    for i in parts:
-        cls, inner = "", f'<div class="one"><a href="{esc(i)}/" tabindex="-1" aria-hidden="true">{picture(i)}</a><p>{line_of(i)}</p></div>'
-        if i == holder and apps:
-            cls, inner = ' class="holds"', f'<p>{line_of(i)}</p><ul class="apps">{"".join(map(app, apps))}</ul>'
-        out += f'<article id="p-{esc(i)}"{cls}><h3><a href="{esc(i)}/"><span>{esc(pages[i]["name"])}</span> {ARROW}</a></h3>{inner}</article>'
-    members = f'<section class="band sec members">{out}</section>\n' if out else ""
-    return (f'<section class="band family ground dark" id="p-{esc(own["id"])}">{pictures.ground("", own["id"], "fam")}'
-            f'<a href="{esc(own["id"])}/">{pictures.sign_of()}<h2><span class="as-is">{esc(own["name"])}</span></h2><p>{inline(conf["line"])}</p>{ARROW}</a></section>\n'
-            f'{members}'), (own["id"], *parts, *apps)
+def members(site, p, pages):
+    """[(page, line)]: what the page of `p` shows of the projects it holds: those that are no step of its strategy already."""
+    steps = {x.get("page") for x in p["strategy"]["part"]}
+    lines = {x.get("id"): x.get("line") for x in site.get("work", {}).get("tile", [])}
+    return [(pages[i], lines.get(i) or pages[i]["line"]) for i in (held(site, pages) if site.get("work") else {}).get(p["id"], []) if i not in steps]
 
 
 def work_page(site, projects, pages):
-    """/work/ (rows PF-36 to PF-38): the banner of hikiteOS with what is in it, then the large projects, then the picture of each other one, in the
+    """/work/ (rows PF-36 to PF-38): the large projects, then the picture of each other one that no project holds (held()), in the
     order of site.toml [[work.tile]]: `id` and `line`. A page that no table names comes last, with its own line, so a new one is never lost."""
     conf, pictures = site["work"], hook("pictures")
-    if set(conf) - {"lede", "large", "tile", "moved", "code", "family"} or not conf.get("lede") or not conf.get("tile"):
-        raise SystemExit("site.toml [work]: lede, code, [[work.large]], [[work.tile]], [work.family] and [work.moved]")
-    banner, inside = family(site, pages)
+    if set(conf) - {"lede", "large", "tile", "moved", "code", "inside"} or not conf.get("lede") or not conf.get("tile"):
+        raise SystemExit("site.toml [work]: lede, code, [[work.large]], [[work.tile]], [work.inside] and [work.moved]")
+    inside = [i for v in held(site, pages).values() for i in v]
     tiles, named = [], {x.get("id") for x in conf.get("large", [])}
     for n, x in enumerate(conf["tile"]):
         where = f"site.toml [[work.tile]] {n + 1}"
@@ -1060,18 +1044,18 @@ def work_page(site, projects, pages):
         if x["id"] in named:
             raise SystemExit(f"{where}: {x['id']} stands there twice")
         named.add(x["id"])
-        if x["id"] in inside:   # family() has its line
+        if x["id"] in inside:   # the page of the project that holds it has its line
             continue
         if x["id"] not in pages:
             warn(f"{where}: {x['id']} has no page in content/pages/; left out")
             continue
         tiles.append((pages[x["id"]], x["line"]))
-    tiles += [(p, p["line"]) for i, p in pages.items() if i not in named]
+    tiles += [(p, p["line"]) for i, p in pages.items() if i not in named and i not in inside]
     out = "".join(f'<article id="p-{esc(p["id"])}"><a href="{esc(p["id"])}/">{pictures.brand(p["id"], p["name"], p["colours"][0], "w")}<h2 class="sr">{esc(p["name"])}</h2>'
                   f'<span class="ln"><span>{inline(line)}</span>{ARROW}</span></a></article>' for p, line in tiles)
-    gone = [f"p-{i}" for i in moved_projects(site)] + [f"live-{i}" for i in ("vdo", "fnt")]   # the anchors of tiles until row PF-37
+    gone = [f"p-{i}" for i in moved_projects(site)] + [f"live-{i}" for i in ("vdo", "fnt")] + [f"p-{i}" for i in inside]   # the anchors of tiles until row PF-37
     body = (f'<section class="band sec work-head">{old_anchors([*WORK_BEFORE, *gone])}<h1 class="hd">Work</h1><p class="lede">{inline(conf["lede"])}</p></section>\n'
-            f'{banner}<section class="band sec{" rest" if banner else ""}">{large_projects(site, pages, "../", 2, inside)}<div class="squares">{out}</div></section>')
+            f'<section class="band sec rest">{large_projects(site, pages, "../", 2)}<div class="squares">{out}</div></section>')
     return page(site, f'Work · {site.get("title", "")}', conf["lede"], "../", pictures.shared(body), path="work/", share=site_share(site, projects))
 
 
@@ -1088,7 +1072,8 @@ def project_page(site, p, pages, project):
     approved for it (row WP-2); a page with no case says its line."""
     c, base = project["case"] if project else {}, base_of(site)
     says = plain(c.get("summary") or p["line"])
-    picture = link_picture(f"link-{p['id']}.jpg", f"{p['name']}: {says}") or (f"work/shots/{(hook('project').shots_of(p) or [''])[0]}.jpg", "")
+    shots = hook('project').shots_of(p)   # the pipeline has drawings and no screens: then the picture of the site (item 141)
+    picture = link_picture(f"link-{p['id']}.jpg", f"{p['name']}: {says}") or ((f"work/shots/{shots[0]}.jpg", "") if shots else link_picture("link.png", plain(site["home"]["main"])) or ("link.png", ""))
     data = {"@context": "https://schema.org", "@type": "CreativeWork", "url": f"{base}work/{p['id']}/", "name": p["name"], "genre": c.get("kind", ""),
             "description": says, "image": base + picture[0], "creator": person(site)}
     if not data["genre"]:
@@ -1096,7 +1081,7 @@ def project_page(site, p, pages, project):
     signs = {w["id"]: w["labels"] for w in site.get("process", {}).get("way", [])}
     if not {x["drawing"] for x in p["screens"]["item"] if "drawing" in x} <= set(signs):
         raise SystemExit(f"content/pages/{p['id']}.toml draws a page of site.toml [[process.way]] that is not there")
-    body = hook("project").body(p, pages, ROOT / "content" / "pages" / "shots", inline, site.get("work", {}).get("code", True), signs, bool(PROCESS))
+    body = hook("project").body(p, pages, ROOT / "content" / "pages" / "shots", inline, site.get("work", {}).get("code", True), signs, bool(PROCESS), members(site, p, pages))
     title = " · ".join(x for x in (p["name"], c.get("kind", ""), site.get("title", "")) if x)
     return page(site, title, says, "../../", body, path=f"work/{p['id']}/", share=picture, data=data)
 
@@ -1439,7 +1424,7 @@ def leading_page(site, path, word, to, head, foot=None, about=""):
         return fill(template("base.html"), {
             "title": esc(title), "description": esc(plain(about or site.get("thesis", ""))), "root": root, "body": body,
             "share": head, "name": esc(site.get("title", "")), "nav": nav_html(root, path), "contact": menu_contact(site),
-            "foot": foot_html(root)})
+            "foot": foot_html(root, site)})
     finally:
         HAS_PRIVACY = keep
 
@@ -1763,7 +1748,7 @@ def about_page(site, projects, cv):
         arts = "".join(
             f'<article class="said"><blockquote>{inline(" ".join((r.get("quote") or r.get("pull") or r["text"]).split()))}</blockquote>'
             f'<p class="by"><cite><a href="{esc(r["link"])}">{esc(r["name"])}</a></cite> <span class="role">{inline(r["role"])}</span>{full(r)}</p>'
-            f'<details><summary>Read the full reference</summary>{paras(r["text"])}</details></article>' for r in refs)
+            f'<details><summary><span>Read the full reference</span><span>Close the reference</span></summary>{paras(r["text"])}</details></article>' for r in refs)
         band = f'<section class="band sec" id="references"><h2 class="hd">References</h2><div class="saids">{arts}</div></section>'
     bio = bio_html(a, "bio")
     body = fill(template("about.html"), {

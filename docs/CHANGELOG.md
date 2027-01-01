@@ -1,5 +1,27 @@
 # Portfolio: changelog
 
+## 2027-01-01 · The pipeline leads, and hikiteOS is one thing (branch `claude/peaceful-davinci-q0x7z3`, same draft)
+
+- Order: Pedro, 1 January 2027: the toolkit is the main project, hikiteOS is one thing whose page has all of its products, and no project is lost.
+- Home and Work: product pipeline, hikiteOS, armory. Under them on Work five smaller pictures: Academy, Wado-Ryu handbook, second brain, ram, rlx. Work has 8 pictures in place of 17.
+- `[work.inside]` in `site.toml` takes the place of `[work.family]`: converter, editor, create and the six apps stand on the page of hikiteOS, rcl on the page of the second brain. Each keeps its own page and address, and an old link to its tile lands on `/work/`.
+- The three steps of the strategy of hikiteOS have new titles, on his word: "The converter brings people in.", "The editor keeps them working.", "Create brings them back."
+- The strategy of each of the three leads says what came first and what stayed out (145). He has not read these sentences yet.
+- Layout (147), each looked at in a browser: an open reference says "Close the reference", and the name beside it stays under its quote; on `/systems/` the three ways of Process stand first on a wide screen too; the foot has LinkedIn and Email. No heading of `/systems/` is covered at 390 or 1280 px.
+- He approved the corrected sentences of vdo, fnt, wado-ryu and armory (142), and Work as it is (144).
+- The banner of hikiteOS on Work is gone. armory stays a lead: the brief took it off the home, but it is the proof of UX in his line.
+- Two browser tests were out of date before this change and are repaired: the bar has four links, and the picture of the pipeline is no square of Process.
+
+## 2027-01-01 · One general portfolio, strategy first: a draft for Pedro's look (branch `claude/peaceful-davinci-q0x7z3`)
+
+- Home: his small line, an opening that begins with strategy, a shorter why, and three leads in one row: hikiteOS, armory, product pipeline (143, 144).
+- Work: the pipeline is a large project; Academy, Wado-Ryu handbook, second brain and ram come first among the others.
+- Four pages say what is true: vdo, fnt, wado-ryu, armory (142).
+- Layout (147): a short page has its foot at the end of the screen, and the link in the foot is 44 px high. The empty links of the review are not on the live site.
+- The shared link of the pipeline page has a picture (141).
+- The site of before stands on the branch `archive/site-2027-01-01`; its build gives the same bytes as the live site of that day.
+- Not done: 145, 146, and three points of 147 (the label of an open reference, the order of the bar on `/systems/`, the links of the foot).
+
 ## 2027-01-01 · No blog (branch `claude/peaceful-davinci-q0x7z3`)
 
 - Order: Pedro, 1 January 2027. The word in the bar, the page, its one post with its pictures, the code, the style and the tests are gone; the text stays in the history.

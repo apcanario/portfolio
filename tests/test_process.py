@@ -118,7 +118,8 @@ class Drawing(unittest.TestCase):
         svg = pictures.square("wado-ryu", "Wado-Ryū Handbook", "#d14a62")
         self.assertEqual(re.findall(r"<text[^>]*>([^<]+)</text>", svg), ["Wado-Ryū", "Handbook"])
         self.assertIn('fill="#d14a62"', svg)
-        self.assertEqual(pictures.large("rlx", "rlx"), pictures.square("rlx", "rlx", pictures.B))   # a large project with no picture of its own
+        self.assertEqual(pictures.large("rlx", "rlx"), pictures.brand("rlx", "rlx"))   # a large project shows its brand
+        self.assertEqual(pictures.large("new", "new"), pictures.square("new", "new", pictures.B))   # and a new one its name
 
 
 if __name__ == "__main__":

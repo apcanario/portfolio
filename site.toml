@@ -15,14 +15,14 @@ hero_who = true   # row S2: the name and the about headline over the thesis, so 
 [home]
 layout = "story"      # "lead": the home of 23 December 2026; "today": the one before it. Row PF-36, 30 Dec 2026: the story uses small, main, opening
                       # and the four texts under it, the `thesis`, [process] and [[work.large]]; the other keys are for the other two
-small = "Senior Director of Product Management, User Experience Design"   # the small line over the headline: his title alone, no name and no employer beside it (row PF-36)
+small = "Product leader with broad experience in UX and AI"   # the small line over the headline: his words, 1 January 2027; no name, no employer and no sport beside it
 main = "I'm a product strategist who executes, from idea to release."   # the main line, at most 10 words, one word marked with *stars* or the last in orange; empty: the thesis is the headline
 # the opening passage, at most 90 words; empty: no passage
-opening = "I've created strategies, launched products and managed teams. I don't execute every part of the process, but I've been through it enough times to know how to command AI on my behalf. My career started in UX, the middle of that process, and I've spent it as the bridge between product management and product development. I still build in my free time, but not for the sake of it. Each project starts with a strategy and solves a problem, even a small, personal one. That keeps me sharp."
+opening = "Strategy is my core. I'm a methodical planner: before anything gets built, I decide what it's for, what comes first and what stays out. I started in UX, moved into product strategy, and I lead a global team from Porto. Now I direct AI to take my plans all the way to release. Each of my own projects starts the same way, even the small, personal ones. That keeps me sharp."
 # The texts of the story, Pedro's yes to each on 30 December 2026 (row PF-36). The head over `why_text` is the `thesis`.
 process_text = "All of my projects share one process. I plan out the scope of the work, a team of agents sets out to do it, and until I give the green light, it doesn't get deployed."
 brain_link = "Learn more about this process in my second brain project"
-why_text = "I'm building tools because I love tech, because I love tinkering. At the end of the day, I'm making apps for myself. It's all about the process of learning and making things that make my life easier. If other people find that useful too, that's awesome. That's why I'm giving it all away for free. Most of it has the GitHub repositories public for people to fork."
+why_text = "I'm building tools because I love tech. It's all about the process of learning and making things that make my life easier. Most of it has the GitHub repositories public for people to fork."
 all_text = "See all my projects"
 # `numbers`, for layout "lead": two or three: {from = "academy / stats[0]"} (a case's number under the case's own label) or {value = "12", label = "..."}; a label has at most 12 words
 numbers = [
@@ -44,29 +44,33 @@ method = false     # true: the Method tiles
 "/cv/" = {description = "I lead product management and experience design across a global supply chain portfolio: order, warehouse and transport management."}
 "/process/" = {description = "I have a lot of ideas, and not all of them are good. The more of them I test, the faster I get to the good ones."}
 
-# /work/ (row PF-36, 30 Dec 2026): `lede` under its name, then the large projects, which the home shows too, then a square for each other
+# /work/ (row PF-36, 30 Dec 2026): `lede` under its name, the large projects, which the home shows too, then a square for each other
 # one, in this order. The words are Pedro's yes to the drawing of that day.
 # Row PF-37, 31 Dec 2026: each project is a page, content/pages/<id>.toml (docs/CONTRACT.md, "The page of a project"), so every tile has an `id`.
 # The pictures are drawn by tools/pictures.py. A page that stands in no table comes last, with its own line.
 # `code`: whether the pages of the projects and /method/ lead to the repos ("The code", "The toolkit"). false when a repo becomes private: every such link is gone at once.
 [work]
 code = true
-lede = "All of my projects are in this page. They're things that make sense for me, and all of them are solving problems, even if it's very small and personal problems."
+lede = "All of my projects are in this page. Each one starts with a strategy and solves a problem, even if it's very small and personal."
 
-# The banner over the whole width of /work/: one system, and under it, on the ground of the page, its parts and the apps that the last part holds. What stands here is in no other group of the page; its lines are those of [[work.tile]].
-[work.family]
-id = "hikite"
-line = "Tools that are accessible, local and free, from the mundane to the creative."
-parts = ["converter", "editor", "create"]
-apps = ["groovebox", "rdr", "esc", "rstr", "fnt", "vdo"]
+# What a project holds: {its id = the projects that stand on its page and not on /work/}. Each keeps a page of its own. Those that are no step of its
+# strategy already stand there as pictures, with the lines of [[work.tile]]. Pedro, 1 January 2027: hikiteOS is one thing, and its page has all of its products
+[work.inside]
+hikite = ["converter", "editor", "create", "groovebox", "rdr", "esc", "rstr", "fnt", "vdo"]
+brain = ["rcl"]
 
+# The process leads, then the product, then the design system (Pedro, 1 January 2027)
 [[work.large]]
-id = "armory"
-line = "My design system, a free resource that shares how a button works and leaves the look to the app. I can give the same app to different people and they can create their themes and off they go, with their apps all working in the same way and the front end looking completely different."
+id = "pipeline"
+line = "One process manages all of my projects, from idea to release. I plan the scope of the work, a team of agents sets out to do it, and until I give the green light, it doesn't get deployed."
 
 [[work.large]]
 id = "hikite"
 line = "An always evolving system of interconnected tools. Tools that are accessible, local and free, from the mundane to the creative. You open the website and it does it all locally, without ever going into the cloud, and you don't even open an account."
+
+[[work.large]]
+id = "armory"
+line = "My design system, a free resource that shares how a button works and leaves the look to the app. I can give the same app to different people and they can create their themes and off they go, with their apps all working in the same way and the front end looking completely different."
 
 [[work.tile]]
 id = "converter"
@@ -81,12 +85,20 @@ id = "create"
 line = "Music, posters, fonts and video."
 
 [[work.tile]]
+id = "academy"
+line = "A school with one student, built around what I want to know and what I am missing."
+
+[[work.tile]]
+id = "wado-ryu"
+line = "A bilingual training reference for the students and instructors of the Portuguese Wado-Ryū association."
+
+[[work.tile]]
 id = "brain"
 line = "Coordinates my memory and all of my projects and processes."
 
 [[work.tile]]
-id = "pipeline"
-line = "One process manages all of my projects, from idea to release."
+id = "ram"
+line = "A day planner for what I say yes to and what I say no to."
 
 [[work.tile]]
 id = "rcl"
@@ -115,18 +127,6 @@ line = "Rings that play themselves: slow, blooming melodies over chords that gli
 [[work.tile]]
 id = "fnt"
 line = "A full Latin typeface, everything as sliders, no predefined choices."
-
-[[work.tile]]
-id = "academy"
-line = "A school with one student, built around what I want to know and what I am missing."
-
-[[work.tile]]
-id = "wado-ryu"
-line = "A bilingual training reference for the students and instructors of the Portuguese Wado-Ryū association."
-
-[[work.tile]]
-id = "ram"
-line = "A day planner for what I say yes to and what I say no to."
 
 [[work.tile]]
 id = "rlx"

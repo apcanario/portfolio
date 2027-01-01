@@ -238,7 +238,7 @@ class Story(unittest.TestCase):
 
     def test_the_home_of_the_repo(self):
         page, h = self.home(), self.site["home"]
-        self.assertEqual((h["layout"], self.site["nav"]), ("story", ["process", "work", "blog", "about", "cv"]))
+        self.assertEqual((h["layout"], self.site["nav"]), ("story", ["process", "work", "about", "cv"]))
         text = coverage.norm(re.sub(r"<[^>]+>", " ", page[page.index("<main>"):]).replace("\u00a0", " "))
         said = [h["small"], h["main"], h["opening"], h["process_text"], *(w["says"] for w in self.site["process"]["way"]), h["brain_link"],
                 self.site["thesis"], h["why_text"], *(x["line"] for x in self.site["work"]["large"]), h["all_text"]]

@@ -1,5 +1,12 @@
 # Portfolio: changelog
 
+## 2027-01-01 · No blog (branch `claude/peaceful-davinci-q0x7z3`)
+
+- Order: Pedro, 1 January 2027. The word in the bar, the page, its one post with its pictures, the code, the style and the tests are gone; the text stays in the history.
+- `/blog/` and `/blog/three-days-in-december/` lead to `/work/`, so no link of before is dead.
+- Item 122 is closed. New items 142 to 147: the next step of the site. It mostly puts in order what is there.
+- Checked: `tools/check.py`, the build, the built site, and all tests that need no browser.
+
 ## 2027-01-01 · The records brought up to the truth (branch `claude/peaceful-davinci-q0x7z3`)
 
 - Records only: no page, text, style or test changed, so the merge deploys nothing.

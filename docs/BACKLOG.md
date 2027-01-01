@@ -111,23 +111,6 @@ Section: Proposed
 
 ## Ready
 
-### 122-the-blog-the-case-of-the-suite-and-vdo-on-work · The blog, the case of the suite, and vdo on /work/ (S · needs Pedro)
-
-Built and live with the pull request of branch `restructure/PF-BLOG`. Left: Pedro reads the first post on the live site.
-
-1 January 2027: the case of the suite is gone: `/work/suite/` leads to hikiteOS (`[work.moved]` in `site.toml`, row PF-37), and with it his line on how he uses the suite. fnt and vdo have their pages.
-
-#### For Pedro
-Device: phone
-App: Chrome, then the Claude app
-Button: open the link, then send what is not your voice to a new chat on apcanario/portfolio
-Paste:
-```
-https://pedrocanario.info/blog/three-days-in-december/
-```
-You see: the first post
-Minutes: 5
-
 ### 123-systems-shows-the-parts-in-the-eight-groups-of-t · /systems/ shows the parts in the eight groups of the library (M · needs Pedro)
 
 Built 26 December 2026 (row PF-28, branch `sprint/PF-28`); its merge deploys. `/systems/` has 53 tiles in the eight groups of the library, each one time: Actions 3, Inputs and selection 19, Navigation 4, Layout and overlays 4, Lists and data 8, Feedback and status 4, Reading and media 4, Music 7. The page of each look has the 24 tiles that need no script of the board, the same as before, now in six groups. Pictures: `docs/plans/pf-28/`.
@@ -221,6 +204,30 @@ Found by row PF-34. `content/hikite/` is a copy that is made by hand, and so are
 
 Found by row AM-14. In armory 0.7.0 the library is right and its board is not (the toolkit's own board has the same): in esc, grv, portfolio and rcl the first dress() of ui/gallery/board.js removes an <i> of the bare markup with no data-el (data-lamp, data-lens, data-cross, data-way, data-thumb), for cellsOf() takes it for a stamp of the look before; and played_by_base() of board_build.py gives facets no drawing for its rows, which are task cards. The hand of the dial (draw/dial.css, ::after) is a square that turns, and its corners take the finger beside the dial. asked() of lib/core.js reads --a-art one time for a root, so after a change of look the board has no ornament on the card of portfolio and rcl. This site repairs the first three in mended() of tools/switchboard.py and the last in adorn() of templates/switchboard.js. Also there: in rcl and portfolio at 390 px the pager says "2 of 5" in three lines, one word in each.
 
+### 142-four-project-pages-say-only-what-is-true · Four project pages say only what is true (S)
+
+vdo: a poster does not become a film yet. wado-ryu: the films are players of YouTube, which may store data (its own privacy page). armory: no person with a screen reader has tried a part. fnt: compare each sentence with its backlog first. fnt and vdo leave /work/ until their sentences hold.
+
+### 143-the-home-begins-with-strategy · The home begins with strategy (S)
+
+Small line: Product leader with broad experience in UX and AI. The headline stays. New opening and why: short, no plea.
+
+### 144-three-projects-lead-hikiteos-armory-product-pipe · Three projects lead: hikiteOS, armory, product pipeline (S)
+
+Product, UX and AI: one each. Then Academy, Wado-Ryu handbook, second brain, ram, esc, then the rest. The layout of 31 December 2026 stays; converter, editor and create keep their pages.
+
+### 145-the-pages-of-the-three-leads-begin-with-their-st · The pages of the three leads begin with their strategy (M)
+
+All 18 pages have a part on strategy already: move it up and sharpen it. The page of the pipeline has no screens; item 141 is the same gap in its shared link.
+
+### 146-about-and-cv-say-what-he-leads · About and CV say what he leads (S)
+
+Three facts from Pedro: one result that may be public, one AI workflow that changed daily work, the scope that he leads from Porto.
+
+### 147-five-layout-faults-of-the-review-of-1-january-20 · Five layout faults of the review of 1 January 2027 (S)
+
+Claims of an outside review, not checked: the foot floats on short desktop pages; the button of a reference keeps its label and leaves a gap; cards on /work/ with no heading and empty links; the bar on /systems/ stands in another order and covers headings; small targets in the foot on a phone (see 063).
+
 ## Inbox
 
 ### 047-s2 · S2 (blocked by 103-look-at-the-pages-built-since-29-november)
@@ -310,6 +317,23 @@ You see: the suite first, with its six apps inside it, and rcl in Second brain; 
 Minutes: 10
 
 Closed 1 January 2027: `/work/` is new, and Pedro approved it on 31 December 2026 (row PF-38, `docs/CHANGELOG.md`). The text of rcl is `content/pages/rcl.toml`, one of the 18 final texts of the same day (row PF-37). The suite is part of hikiteOS there.
+
+### 122-the-blog-the-case-of-the-suite-and-vdo-on-work · The blog, the case of the suite, and vdo on /work/ (S · closed 2027-01-01)
+
+Built and live with the pull request of branch `restructure/PF-BLOG`. Left: Pedro reads the first post on the live site.
+
+1 January 2027: the case of the suite is gone: `/work/suite/` leads to hikiteOS (`[work.moved]` in `site.toml`, row PF-37), and with it his line on how he uses the suite. fnt and vdo have their pages.
+
+#### For Pedro
+Device: phone
+App: Chrome, then the Claude app
+Button: open the link, then send what is not your voice to a new chat on apcanario/portfolio
+Paste:
+```
+https://pedrocanario.info/blog/three-days-in-december/
+```
+You see: the first post
+Minutes: 5
 
 ### 121-pf-10-the-mail-address-and-the-documentation-of · PF-10: the mail address, and the documentation of Armory in public (S · closed 2026-12-26)
 

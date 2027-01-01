@@ -43,7 +43,6 @@ class Built(unittest.TestCase):
             path = re.sub(r"(^|/)index\.html$", r"\1", f.relative_to(cls.out).as_posix())
             text = f.read_text(encoding="utf-8")
             (cls.moved if 'http-equiv="refresh"' in text else cls.all)[path] = Head(path, text)
-        cls.posts = {f'blog/{x["id"]}/': x for x in build.blog_of(ROOT / "content")["posts"]}
         cls.projects = {p["id"]: p for p in build.load_projects(ROOT / "content", SITE)}
         cls.pages = project.load(ROOT / "content")
         cls.looks = [p for p in cls.all if re.fullmatch(r"systems/[^/]+/", p) and "Design systems" in cls.all[p].title]
@@ -58,15 +57,14 @@ class Built(unittest.TestCase):
         return (self.pages[m[1]], self.projects.get(m[1], {}).get("case", {})) if m else None
 
     def test_every_kind_of_page_is_read(self):
-        for path in ("", "about/", "cv/", "process/", "method/", "stack/", "work/", "blog/", "systems/", "privacy.html"):
+        for path in ("", "about/", "cv/", "process/", "method/", "stack/", "work/", "systems/", "privacy.html"):
             self.assertIn(path, self.all)
-        self.assertTrue(self.posts and self.looks and self.moved)
-        self.assertTrue(set(self.posts) <= set(self.all))
+        self.assertTrue(self.looks and self.moved)
 
     def picture(self, path):
-        """The link picture of a page. A new project or post may have none yet: it then has the tags of a screen, or of the site."""
-        p, post = self.case(path), self.posts.get(path)
-        name = f'link-{p[0]["id"] if p else post["id"]}.jpg' if p or post else "link.png"
+        """The link picture of a page. A new project may have none yet: it then has the tags of a screen, or of the site."""
+        p = self.case(path)
+        name = f'link-{p[0]["id"]}.jpg' if p else "link.png"
         return name if (FILES / name).is_file() else None
 
     def test_the_tags_of_every_page(self):
@@ -83,7 +81,7 @@ class Built(unittest.TestCase):
                 self.assertEqual(h.meta["og:title"], h.title)
                 self.assertEqual(h.meta["og:description"], h.meta["description"])
                 self.assertEqual(h.meta["og:url"], BASE + path)
-                self.assertEqual(h.meta["og:type"], "article" if path in self.posts else "website")
+                self.assertEqual(h.meta["og:type"], "website")
 
     def test_the_picture_of_every_page(self):
         for path, h in self.all.items():
@@ -91,12 +89,10 @@ class Built(unittest.TestCase):
             if not name:
                 continue
             with self.subTest(path):
-                p, post = self.case(path), self.posts.get(path)
+                p = self.case(path)
                 alt = SITE["home"]["main"].replace("*", "")
                 if p:
                     alt = f'{p[0]["name"]}: {build.plain(p[1].get("summary") or p[0]["line"])}'
-                elif post:
-                    alt = f'{post["title"]}: {post["summary"]}'
                 self.assertEqual(h.meta["og:image"], BASE + name)
                 self.assertEqual(h.meta["og:image:alt"], alt)
                 self.assertEqual((h.meta["og:image:width"], h.meta["og:image:height"]), ("1200", "630"))
@@ -156,17 +152,14 @@ class Built(unittest.TestCase):
         self.assertEqual(who["sameAs"], [SITE["about"]["linkedin"]])
         self.assertIn(who["alumniOf"]["name"], SITE["about"]["education"])
 
-    def test_the_data_of_a_project_and_of_a_post(self):
+    def test_the_data_of_a_project(self):
         seen = {"", "about/"}
         for path, h in self.all.items():
-            p, post = self.case(path), self.posts.get(path)
+            p = self.case(path)
             me = {"@type": "Person", "@id": BASE + "#pedro", "name": SITE["title"]}
             if p:
                 want = {"@context": "https://schema.org", "@type": "CreativeWork", "url": BASE + path, "name": p[0]["name"], **({"genre": p[1]["kind"]} if p[1] else {}),
                         "description": h.meta["description"], "image": h.meta["og:image"], "creator": me}
-            elif post:
-                want = {"@context": "https://schema.org", "@type": "BlogPosting", "url": BASE + path, "headline": post["title"],
-                        "description": h.meta["description"], "datePublished": str(post["date"]), "image": h.meta["og:image"], "author": {**me, "url": BASE}}
             else:
                 continue
             seen.add(path)

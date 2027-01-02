@@ -14,7 +14,7 @@ Rules that win over every reference file: his words are his or marked as mine (p
 
 ## Steps
 
-**0. Voice.** Read `about-me/voice.md` of `apcanario/personal-assistant-vault`, section "Prose on a page", and `about-me/voice-profile.md`, section "How he builds an argument". Nothing else from the vault.
+**0. Voice.** Read `about-me/voice.md` of `apcanario/personal-assistant-vault`, section "Prose on a page", `about-me/voice-profile.md`, sections "Working order for a page text" and "How he builds an argument", and `about-me/voice-phrases.md` (his real words, counted, and ten model passages). Then find by grep in `about-me/voice-dictations.md` what he said about this subject: a text is cut out of those sentences, never written and then checked. Nothing else from the vault.
 
 **1. Clean (only for a raw dictation).** Read `references/spoken-draft-cleanup.md` and follow it: mechanical only, `[?: ...]` flags, a log. Save the raw text and the cleaned text, dated, where the project keeps source text (portfolio: `docs/reference/`).
 
